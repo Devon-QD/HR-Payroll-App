@@ -14,6 +14,7 @@ describe("employeeEntityTabs", () => {
 
     expect(primary.map((tab) => tab.id)).toEqual([
       "profile",
+      "joining",
       "contracts",
       "file",
       "assets",
@@ -24,6 +25,7 @@ describe("employeeEntityTabs", () => {
     ]);
     expect(primary.map((tab) => tab.label)).toEqual([
       "Overview",
+      "Joining and leaving",
       "Contracts",
       "Employee file",
       "Assets",
@@ -44,6 +46,7 @@ describe("employeeEntityTabs", () => {
       isFullEmployee: false,
     });
     expect(primary.map((tab) => tab.id)).not.toContain("history");
+    expect(primary.map((tab) => tab.id)).not.toContain("joining");
   });
 
   it("marks Job description and Appraisals current on their routes", () => {
@@ -76,6 +79,7 @@ describe("employeeEntityTabs", () => {
 
     expect(primary.map((tab) => tab.id)).toEqual([
       "profile",
+      "joining",
       "contracts",
       "assets",
       "payroll",
@@ -95,6 +99,7 @@ describe("employeeEntityTabs", () => {
 
     expect(primary.map((tab) => tab.id)).toEqual([
       "profile",
+      "joining",
       "contracts",
       "file",
       "history",

@@ -116,7 +116,7 @@ Every step is additive, changes no existing row, starts nobody on onboarding and
 
 ## How leaving works (step 7)
 
-An exit has four parts that do not wait for each other: the tasks, the equipment, the login and the hand-over. All four are on Hire / exit.
+An exit has four parts that do not wait for each other: the tasks, the equipment, the login and the hand-over. All four are on the Joining and leaving tab.
 
 - **Equipment.** The list comes from the Asset Register, never from what was issued at onboarding. What they held when the exit started is kept (`hr.exit_asset_items`). Anything given to them later is added and HR is told once. Each item is settled by the register: returned, given to someone else, retired, or removed. Lost, stolen or "awaiting check" is not settled. Furniture and office equipment is checked where it stands.
 - **The final check.** Giving somebody equipment and closing their exit take the same lock, and the register is read again under it. A return task that was done is needed again while anything is outstanding. If the template has no return task, one is added. Once an exit is finished, nothing can be assigned to that person until they are brought back.
@@ -181,7 +181,7 @@ Going back: the migration only adds three tables. An older version ignores them,
 
 - **Templates.** The list editor stays the one way to change a template. Tasks can be dragged or moved with the arrows. A new one can start from three ready-made lists or a copy. A task can be limited to employment types, departments, positions or locations; where more than one is filled in, all must match. That is checked once, when the case opens. Something not known about a person never drops a task.
 - **Order and trial.** Below the list is a read-only picture of the order, worked out from "Do these first". "Try it" shows what one person would get, who would do each task and when it is due. It saves and sends nothing.
-- **Documents.** HR issues 15 kinds from a person's Hire / exit page. Each gets a number (LD-2026-0001) and keeps what it said that day. A mistake is cancelled with a reason, never changed or deleted. No pay amounts, no task notes; identity numbers show only the last three characters. Equipment documents also need access to the Asset Register, and can be opened later only by whoever issued them or somebody who may see every asset.
+- **Documents.** HR issues 15 kinds from a person's Joining and leaving tab. Each gets a number (LD-2026-0001) and keeps what it said that day. A mistake is cancelled with a reason, never changed or deleted. No pay amounts, no task notes; identity numbers show only the last three characters. Equipment documents also need access to the Asset Register, and can be opened later only by whoever issued them or somebody who may see every asset.
 - **People lifecycle page** (was the Hire / exit queue, same address and place in the menu). One line of stages, then people with what is open for each; every item opens the page where it is settled. A requirement that somebody already has a task for is shown as that task.
 - **Report.** Reports, People, Outstanding lifecycle requirements, with the same filters, print and Download Excel.
 

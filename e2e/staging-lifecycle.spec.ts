@@ -90,7 +90,7 @@ test("a document is issued with a number, can be read, and is cancelled, not del
     await page.waitForLoadState("networkidle");
     await expect(page.getByTestId("lifecycle-person")).toHaveCount(0);
     await expect(page.getByTestId("lifecycle-document")).toHaveCount(0);
-    await expect(page.locator("main, body").first()).not.toContainText(/LD-\d{4}-\d{4}|Outstanding lifecycle requirements|Hire \/ exit templates/);
+    await expect(page.locator("main, body").first()).not.toContainText(/LD-\d{4}-\d{4}|Outstanding lifecycle requirements|Joining and leaving templates/);
   }
   expect((await page.request.get("/reports/people/lifecycle/export?format=xlsx")).status()).not.toBe(200);
 });
@@ -137,4 +137,34 @@ test("a job change shows what it affects, is sent for approval, and is cancelled
   // Nothing moved: they still hold the same position.
   await page.goto(`/people/employees/${EMPLOYEE_ID}`);
   await expect(page.getByText(position, { exact: true }).first()).toBeVisible();
+});
+
+test("the Overview and the Joining and leaving tab agree on what is left", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto(`/people/employees/${EMPLOYEE_ID}`);
+  const tabs = page.locator("nav.nx-record-tabs");
+  await expect(tabs.locator('[aria-current="page"]').first()).toHaveText("Overview");
+  const line = page.getByTestId("to-do-line");
+  const said = (await line.count()) ? Number((await line.innerText()).match(/^\d+/)![0]) : 0;
+  await shot(page, "overview");
+  await tabs.getByRole("link", { name: "Joining and leaving" }).click();
+  await page.waitForURL(/\/lifecycle$/);
+  await expect(tabs.locator('[aria-current="page"]').first()).toHaveText("Joining and leaving");
+  await expect(page.getByTestId("to-do-count")).toHaveText(said === 0 ? "Nothing" : String(said));
+  await expect(page.getByTestId("to-do-list").getByRole("listitem")).toHaveCount(said);
+  await shot(page, "joining-leaving");
+
+  // One menu starts things; looking at a dialog starts nothing.
+  await page.getByRole("button", { name: "Actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Start onboarding" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/Only what is missing/).check();
+  await expect(dialog.getByTestId("requirement-picker")).toBeVisible();
+  await shot(page, "start-onboarding");
+  await dialog.getByLabel(/The full checklist/).check();
+  await expect(dialog.getByLabel("First day")).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Start leaving process" }).click();
+  await expect(dialog.getByRole("heading", { name: "Start leaving process" })).toBeVisible();
 });

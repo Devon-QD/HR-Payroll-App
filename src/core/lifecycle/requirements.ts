@@ -54,6 +54,8 @@ export type RequirementFact = {
   waitingOn: "EMPLOYEE" | "HR" | "PAYROLL" | "ICT" | "ADMINISTRATION" | "SUPERVISOR" | null;
   /** The owning module's own screen where it gets settled. */
   href: string | null;
+  /** The day it has to be settled by, when it has one. */
+  dueOn?: string;
 };
 
 export type AreaReadiness = {

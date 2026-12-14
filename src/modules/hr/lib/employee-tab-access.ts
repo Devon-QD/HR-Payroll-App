@@ -55,6 +55,7 @@ export function employeeTabAllowed(
     case "payroll":
       return viewer.canAny(...PAYROLL_SETUP);
     // requirePeopleManageAccess
+    case "joining":
     case "job-description":
     case "appraisals":
       return viewer.can("people.manage");

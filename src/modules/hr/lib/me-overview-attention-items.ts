@@ -1,4 +1,4 @@
-import { attentionItemCountLabel } from "@/src/modules/hr/components/employee-overview-attention-items";
+import { attentionItemCountLabel } from "@/src/modules/hr/lib/attention-count";
 import type {
   SelfServiceLeaveBalanceSummary,
   SelfServiceVacationForfeitureWarning,

@@ -11,6 +11,7 @@ import {
   Pencil,
   UserRound,
   Wallet,
+  Waypoints,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,6 +34,7 @@ import { resolveEmployeeSupervisor } from "@/src/modules/hr/data/resolve-employe
 
 const SECTION_LABEL: Record<EmployeeEntityTabId, string> = {
   profile: "Overview",
+  joining: "Joining and leaving",
   contracts: "Contracts",
   file: "Employee file",
   "job-description": "Job description",
@@ -44,6 +46,7 @@ const SECTION_LABEL: Record<EmployeeEntityTabId, string> = {
 
 const SECTION_ICON: Record<EmployeeEntityTabId, LucideIcon> = {
   profile: UserRound,
+  joining: Waypoints,
   contracts: FileSignature,
   file: FolderOpen,
   "job-description": FileText,
@@ -183,7 +186,10 @@ export async function EmployeeSectionChrome({
 
   return (
     <BreadcrumbLabelOverridesProvider
-      labels={{ [`/people/employees/${chrome.id}`]: chrome.displayName }}
+      labels={{
+        [`/people/employees/${chrome.id}`]: chrome.displayName,
+        [`/people/employees/${chrome.id}/lifecycle`]: SECTION_LABEL.joining,
+      }}
     >
       <PageShell size={size} className={bandOnly ? "pb-0 sm:pb-0 md:pb-0 lg:pb-0" : undefined}>
         {summary ? (

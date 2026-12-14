@@ -11,7 +11,7 @@ import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { listTemplates } from "@/src/modules/hr/services/lifecycle-template-admin";
 
-export const metadata: Metadata = { title: "Hire / exit templates" };
+export const metadata: Metadata = { title: "Joining and leaving templates" };
 export const dynamic = "force-dynamic";
 
 export default async function LifecycleTemplatesPage() {
@@ -20,7 +20,7 @@ export default async function LifecycleTemplatesPage() {
   return (
     <PageShell>
       <PeoplePageHeader
-        title="Hire / exit templates"
+        title="Joining and leaving templates"
         description="The tasks a new onboarding or exit case starts with."
         actions={<Button nativeButton={false} variant="outline" render={<Link href="/people/lifecycle" />}>Back to the queue</Button>}
       />

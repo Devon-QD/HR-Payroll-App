@@ -17,7 +17,7 @@ import { STARTERS } from "@/src/modules/hr/lib/lifecycle-starters";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { BUILT_IN_STEPS, CASE_TYPES, EXIT_REASONS, getTemplate, listTemplates, listTemplateVersions } from "@/src/modules/hr/services/lifecycle-template-admin";
 
-export const metadata: Metadata = { title: "Hire / exit template" };
+export const metadata: Metadata = { title: "Joining and leaving template" };
 export const dynamic = "force-dynamic";
 
 export default async function LifecycleTemplatePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kind?: string; from?: string }> }) {

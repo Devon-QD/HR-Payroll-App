@@ -51,6 +51,8 @@ type EmployeeOverviewProps = {
   jobChanges?: JobChangeLine[];
   /** Where pay lives for this viewer (footnote), e.g. "Contracts and Payslips". */
   payTabsLabel?: string | null;
+  /** The to-do line above already names what is missing. */
+  missingShownAbove?: boolean;
   /** Show the "past changes on History" footnote. */
   hasHistoryTab?: boolean;
   /** Field tiers; default full (own record / HR). */
@@ -242,6 +244,7 @@ export function EmployeeProfile({
   leaveWorkflowAssignment = null,
   jobChanges = [],
   payTabsLabel = null,
+  missingShownAbove = false,
   hasHistoryTab = false,
   fieldAccess = { personal: true, identityReveal: true },
 }: EmployeeOverviewProps) {
@@ -258,7 +261,7 @@ export function EmployeeProfile({
   return (
     <div id="record" className="flex scroll-mt-24 flex-col gap-3.5">
       <MissingDetails
-        items={fieldAccess.personal ? missing : []}
+        items={fieldAccess.personal && !missingShownAbove ? missing : []}
         action={editHref ? { label: "Add", href: editHref } : null}
         note={
           isSelfService ? (

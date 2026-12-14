@@ -132,7 +132,7 @@ export async function getContractSeatImpact(organizationId: string, contract: { 
   return { place: `${row.position.title}, ${row.position.department.name}`, rows: openLinks(await assessSeatChange(organizationId, contract.employeeId, seat), can) };
 }
 
-/** Everyone's open changes, for the Hire / exit page. */
+/** Everyone's open changes, for the People lifecycle page. */
 export async function listOpenJobChanges(organizationId: string) {
   const rows = await prisma.employeeJobChange.findMany({
     where: { organizationId, status: { in: ["PROPOSED", "APPROVED", "APPLIED"] }, employee: staffOnlyEmployeeWhere(), OR: [{ status: { in: ["PROPOSED", "APPROVED"] } }, { placement: "BESIDE", effectiveTo: { gte: new Date(`${todayIsoDate()}T00:00:00.000Z`) } }] },

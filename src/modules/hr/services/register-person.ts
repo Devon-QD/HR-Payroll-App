@@ -466,6 +466,6 @@ async function startOnboarding(actor: RegisterActor, employeeId: string, method:
       where: { employeeId },
       data: { standing: "RETROSPECTIVE_REQUIRED", standingNote: "Onboarding could not be opened when they were added.", standingAt: new Date() },
     });
-    return "Their onboarding could not be opened. Start it from Hire / exit on their record.";
+    return "Their onboarding could not be opened. Start it from Joining and leaving on their record.";
   }
 }

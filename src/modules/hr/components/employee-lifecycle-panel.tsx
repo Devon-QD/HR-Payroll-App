@@ -1,19 +1,15 @@
 "use client";
 
 import { humanizeEnum } from "@/src/lib/format";
-import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   cancelEmployeeOffboarding,
   cancelEmployeeOnboarding,
-  startEmployeeOnboarding,
   type LifecycleActionState,
 } from "@/src/modules/hr/actions/manage-employee-lifecycle";
-import { OffboardingStartDialog } from "@/src/modules/hr/components/offboarding-start-dialog";
 import { LifecycleTaskList } from "@/src/modules/hr/components/lifecycle-task-list";
 import type {
   LifecycleCaseView,
@@ -23,28 +19,16 @@ import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record
 
 const idle: LifecycleActionState = { status: "idle", message: "" };
 
+/** Their open onboarding and leaving checklists. Starting one is in the Actions menu. */
 export function EmployeeLifecyclePanel({
   employeeId,
   cases,
-  templates,
   owners,
-  defaultStartDate = null,
-  startDateFromContract = false,
 }: {
   employeeId: string;
-  /** Their open onboarding and exit cases. */
   cases: LifecycleCaseView[];
-  templates: { id: string; kind: LifecycleCaseView["kind"]; name: string }[];
   owners: OwnerOptions;
-  /** Prefills onboarding start — contract start SoT, else hire date. */
-  defaultStartDate?: string | null;
-  startDateFromContract?: boolean;
 }) {
-  const [startOnState, startOnAction, startOnPending] = useActionState(
-    startEmployeeOnboarding,
-    idle,
-  );
-  const [startingExit, setStartingExit] = useState(false);
   const [cancelOnState, cancelOnAction, cancelOnPending] = useActionState(
     cancelEmployeeOnboarding,
     idle,
@@ -55,114 +39,27 @@ export function EmployeeLifecyclePanel({
   );
 
   useEffect(() => {
-    for (const state of [
-      startOnState,
-      cancelOnState,
-      cancelOffState,
-    ]) {
+    for (const state of [cancelOnState, cancelOffState]) {
       if (state.status === "success") toast.success(state.message);
       if (state.status === "error" && state.message) toast.error(state.message);
     }
-  }, [
-    startOnState,
-    cancelOnState,
-    cancelOffState,
-  ]);
-
-  const openOnboarding = cases.find((row) => row.kind === "onboarding");
-  const openOffboarding = cases.find((row) => row.kind === "offboarding");
-  const templatePicker = (kind: LifecycleCaseView["kind"]) => (
-    <label className="space-y-1 text-xs">
-      <span className="block text-muted-foreground">Template</span>
-      <select
-        name="templateId"
-        defaultValue=""
-        className="flex h-8 rounded-md border border-input bg-transparent px-2 text-sm"
-      >
-        <option value="">The one that matches</option>
-        {templates
-          .filter((row) => row.kind === kind)
-          .map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.name}
-            </option>
-          ))}
-      </select>
-    </label>
-  );
+  }, [cancelOnState, cancelOffState]);
 
   return (
-    <section
-      id="lifecycle"
-      className="scroll-mt-24 space-y-4 border-y border-border py-5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[0.9375rem] font-semibold text-heading">
-          Hire / exit lifecycle
-        </h2>
-        <Button
-          nativeButton={false}
-          size="sm"
-          variant="ghost"
-          render={<Link href="/people/lifecycle" />}
-        >
-          People lifecycle
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {!openOnboarding ? (
-          <form action={startOnAction} className="flex flex-wrap items-end gap-2">
-            <input type="hidden" name="employeeId" value={employeeId} />
-            <label className="space-y-1 text-xs">
-              <span className="block text-muted-foreground">
-                Start date
-                {startDateFromContract ? " (from contract)" : ""}
-              </span>
-              <Input
-                type="date"
-                name="proposedStartDate"
-                defaultValue={defaultStartDate ?? undefined}
-                className="h-8 w-40"
-              />
-            </label>
-            {templatePicker("onboarding")}
-            <Button type="submit" variant="outline" disabled={startOnPending}>
-              {startOnPending ? "Opening…" : "Start onboarding"}
-            </Button>
-          </form>
-        ) : null}
-        {!openOffboarding ? (
-          <div id="offboarding" className="flex scroll-mt-24 items-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setStartingExit(true)}
-            >
-              Start offboarding
-            </Button>
-            <OffboardingStartDialog
-              employeeId={employeeId}
-              open={startingExit}
-              onOpenChange={setStartingExit}
-              navigateOnSuccess={false}
-              templates={templates.filter((row) => row.kind === "offboarding")}
-            />
-          </div>
-        ) : null}
-      </div>
-
+    <>
       {cases.map((row) => {
         const joining = row.kind === "onboarding";
-        const word = joining ? "onboarding" : "offboarding";
+        const word = joining ? "onboarding" : "leaving";
         const pending = joining ? cancelOnPending : cancelOffPending;
         return (
-          <div key={row.id} id={word} className="scroll-mt-24 space-y-3">
+          <section key={row.id} id={row.kind} className="scroll-mt-24 space-y-3 border-y border-border py-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-sm font-medium">
+                <h2 className="text-[0.9375rem] font-semibold text-heading">
+                  {joining ? "Onboarding checklist" : "Leaving checklist"}
+                </h2>
+                <p className="text-sm text-muted-foreground">
                   {[
-                    joining ? "Onboarding" : "Offboarding",
                     row.caseNumber,
                     humanizeEnum(row.status),
                     row.type ? humanizeEnum(row.type) : null,
@@ -187,7 +84,7 @@ export function EmployeeLifecyclePanel({
                     variant="ghost"
                     disabled={pending}
                   >
-                    {pending ? "Cancelling…" : `Cancel ${word}`}
+                    {pending ? "Cancelling…" : joining ? "Cancel onboarding" : "Cancel leaving process"}
                   </Button>
                 </form>
                 <RemoveRecordButton
@@ -205,9 +102,9 @@ export function EmployeeLifecyclePanel({
               employeeId={employeeId}
               owners={owners}
             />
-          </div>
+          </section>
         );
       })}
-    </section>
+    </>
   );
 }

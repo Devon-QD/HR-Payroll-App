@@ -74,7 +74,7 @@ export const HISTORY_KIND_LABEL: Record<HistoryEventKind, string> = {
   contract: "Contract",
   leave: "Leave",
   asset: "Asset",
-  lifecycle: "Hire / exit",
+  lifecycle: "Joining and leaving",
   correspondence: "Document",
   change: "Change",
   training: "Training",

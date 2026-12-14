@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getEmployeeReadiness } from "@/src/core/lifecycle/get-employee-readiness";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { OnboardingStandingCard } from "@/src/modules/hr/components/onboarding-standing-card";
+import { PersonStageCard } from "@/src/modules/hr/components/person-stage-card";
+import { PersonToDoCard } from "@/src/modules/hr/components/person-to-do-card";
+import { getPersonToDos } from "@/src/modules/hr/data/get-person-to-dos";
+import { isNewStarter, personStage } from "@/src/modules/hr/lib/person-to-do";
+import { todayIsoDate } from "@/src/lib/today";
 import { getOnboardingStanding } from "@/src/modules/hr/data/get-onboarding-standing";
 import { PersonPoliciesCard } from "@/src/modules/signoff/components/person-policies-card";
-import { EmployeeReadinessCard } from "@/src/modules/hr/components/employee-readiness-card";
 import { EmployeeLifecyclePanel } from "@/src/modules/hr/components/employee-lifecycle-panel";
 import { ExitAccessCard } from "@/src/modules/hr/components/exit-access-card";
 import { ExitEquipmentCard } from "@/src/modules/hr/components/exit-equipment-card";
@@ -29,7 +32,7 @@ import { listTemplates } from "@/src/modules/hr/services/lifecycle-template-admi
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
-  title: "Hire / exit",
+  title: "Joining and leaving",
 };
 
 export const dynamic = "force-dynamic";
@@ -88,6 +91,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     contracts: { activatableContractId, currentContractId },
   });
 
+  const toDos = await getPersonToDos(organizationId, employee, viewer);
   const exit = readiness?.leaving
     ? await getExitView(organizationId, id, viewer)
     : null;
@@ -100,32 +104,40 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     contractStartDate: contractStartIso,
   });
 
+  const today = todayIsoDate();
+  const joining = cases.find((row) => row.kind === "onboarding");
+  const leaving = cases.find((row) => row.kind === "offboarding");
+  const day = (value: string | null | undefined) => value?.slice(0, 10) ?? null;
+  const contract = employee.currentContract;
+  const stage = personStage({
+    today,
+    employmentStatus: employee.employmentStatus,
+    hireDate: day(employee.hireDate),
+    leaving: leaving ? { lastDay: day(leaving.date) } : null,
+    joining: joining ? { firstDay: day(joining.date) } : null,
+    probation: contract ? { endsOn: day(contract.probationEndDate), confirmed: Boolean(contract.probationConfirmedOn) } : null,
+  });
+  const templatesFor = (kind: "onboarding" | "offboarding") =>
+    templates.filter((row) => row.kind === kind).map(({ id, name }) => ({ id, name }));
+
   return (
-    <EmployeeSectionChrome
-      chrome={chrome}
-      current="profile"
-      section="Hire / exit"
-    >
-      {readiness ? (
-        <EmployeeReadinessCard facts={readiness.facts} leaving={readiness.leaving} />
-      ) : null}
+    <EmployeeSectionChrome chrome={chrome} current="joining">
       {standing ? (
-        <OnboardingStandingCard
-          employeeId={id}
-          view={standing}
-          missing={(readiness?.facts ?? []).filter((fact) => fact.state === "OUTSTANDING").map((fact) => fact.key)}
-          leaving={readiness?.leaving ?? false}
+        <PersonStageCard
+          stage={stage}
+          standing={standing}
+          onboarding={{
+            employeeId: id,
+            missing: (readiness?.facts ?? []).filter((fact) => fact.state === "OUTSTANDING").map((fact) => fact.key),
+            templates: templatesFor("onboarding"),
+            startDate: day(defaultStartDate),
+            newStarter: isNewStarter(day(defaultStartDate), today),
+          }}
+          exitTemplates={templatesFor("offboarding")}
         />
       ) : null}
-      {standing?.left ? null : <PersonPoliciesCard organizationId={organizationId} employeeId={id} />}
-      <EmployeeLifecyclePanel
-        employeeId={id}
-        cases={cases}
-        templates={templates.map(({ id, kind, name }) => ({ id, kind, name }))}
-        owners={owners}
-        defaultStartDate={defaultStartDate}
-        startDateFromContract={Boolean(contractStartIso)}
-      />
+      {toDos ? <PersonToDoCard toDos={toDos} /> : null}
+      <EmployeeLifecyclePanel employeeId={id} cases={cases} owners={owners} />
       {exit ? (
         <>
           <ExitEquipmentCard view={exit} />
@@ -133,6 +145,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
           <ExitHandoverCard view={exit} />
         </>
       ) : null}
+      {standing?.left ? null : <PersonPoliciesCard organizationId={organizationId} employeeId={id} />}
       <LifecycleDocumentsCard employeeId={id} documents={documents} equipment={reach != null} mayIssue={viewer.employeeId !== id} />
     </EmployeeSectionChrome>
   );

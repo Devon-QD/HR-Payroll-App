@@ -12,7 +12,7 @@ Red items to look at first:
 ## Somebody joins
 
 1. Add the person and choose how they are being added. Somebody who already works for you is not put through onboarding.
-2. Open a case on their **Hire / exit** page. The matching template gives the tasks.
+2. On their **Joining and leaving** tab choose **Actions → Start onboarding**. The matching template gives the tasks.
 3. Tasks tied to another part of the app close by themselves when that part is done. The rest are marked done by whoever has them.
 4. A salary can be "Not known yet". Pay runs leave the person out and name them until it is entered.
 
@@ -22,7 +22,7 @@ Use **Change position** on their record. Somebody else approves it. It takes eff
 
 ## Somebody leaves
 
-1. Open an exit with the reason and last working day.
+1. On their **Joining and leaving** tab choose **Actions → Start leaving process**, with the reason and last working day.
 2. Choose when their login closes. Nothing closes it unless you choose.
 3. Move what they approve and look after to somebody else.
 4. Equipment is read from the Asset Register. Leaving does not return it.
@@ -36,7 +36,7 @@ A template can't be published while tasks wait for each other, while a required 
 
 ## Documents
 
-On the person's Hire / exit page choose a document, **Preview**, then **Issue**. Print it or save it as a PDF. If it is wrong, cancel it and issue another.
+On the person's Joining and leaving tab, under Letters and forms, choose a document, **Preview**, then **Issue**. Print it or save it as a PDF. If it is wrong, cancel it and issue another.
 
 ## For employees
 

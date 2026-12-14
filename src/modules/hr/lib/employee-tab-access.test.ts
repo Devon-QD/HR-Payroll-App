@@ -38,7 +38,7 @@ describe("employee record tabs follow page access", () => {
     const tabs = tabsFor(viewer(["people.manage", "people.directory.view", "assets.view"]));
     expect(tabs).not.toContain("payroll");
     expect(tabs).toEqual(
-      expect.arrayContaining(["profile", "contracts", "file", "assets", "history", "job-description", "appraisals"]),
+      expect.arrayContaining(["profile", "joining", "contracts", "file", "assets", "history", "job-description", "appraisals"]),
     );
   });
 
@@ -48,6 +48,7 @@ describe("employee record tabs follow page access", () => {
     expect(tabs).not.toContain("contracts");
     expect(tabs).not.toContain("file");
     expect(tabs).not.toContain("job-description");
+    expect(tabs).not.toContain("joining");
     expect(tabs).not.toContain("assets");
   });
 

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { HubAttentionStrip } from "@/src/components/layout/hub-ui";
 import { ProgressFill } from "@/src/components/progress-fill";
-import { attentionItemCountLabel } from "@/src/modules/hr/components/employee-overview-attention-items";
+import { attentionItemCountLabel } from "@/src/modules/hr/lib/attention-count";
 import {
   EMPLOYEE_FILE_ATTENTION_PREVIEW_LIMIT,
   type EmployeeFileAttentionItem,

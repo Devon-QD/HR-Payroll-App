@@ -16,7 +16,6 @@ import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeContractHistory } from "@/src/modules/hr/data/get-employment-contracts";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
-import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 import { viewerAccessFor } from "@/src/modules/employment-config/data/load-employment-config";
 
@@ -49,10 +48,6 @@ export default async function EmployeeContractsPage({
   // Pay is removed from the data, not just hidden, when the viewer may not see it.
   const showPay = viewerAccessFor(access.capabilities, id).remuneration;
   const displayName = `${history.employee.firstName} ${history.employee.lastName}`;
-  const lifecycleHref = employeeLifecycleHref(
-    history.employee.id,
-    "offboarding",
-  );
   const headerActions = access.canManage ? (
     <PageActionsEnd>
       <div className="flex flex-wrap items-center gap-2">
@@ -74,18 +69,6 @@ export default async function EmployeeContractsPage({
               key: "acting",
               label: "New acting appointment",
               href: `/people/employees/${history.employee.id}/contracts/appointments/new`,
-            },
-            {
-              key: "hire-exit",
-              label: "Hire / exit",
-              href: employeeLifecycleHref(history.employee.id),
-            },
-            {
-              key: "offboarding",
-              label: "Start / continue offboarding",
-              href: lifecycleHref,
-              separatorBefore: true,
-              destructive: true,
             },
           ]}
         />

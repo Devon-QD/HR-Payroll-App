@@ -25,11 +25,11 @@ export function LifecycleDocumentsCard({ employeeId, documents, equipment, mayIs
   const base = `/people/employees/${employeeId}/lifecycle/documents`;
   const kinds = (Object.keys(DOCUMENT_KINDS) as DocumentKind[]).filter((k) => equipment || !needsAssetAccess(k));
   return (
-    <CalmCard title="Documents">
+    <CalmCard title="Letters and forms">
       {mayIssue ? (
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-0 flex-1 basis-60">
-            <FieldLabel htmlFor="document-kind">New document</FieldLabel>
+            <FieldLabel htmlFor="document-kind">New letter or form</FieldLabel>
             <select id="document-kind" className="mt-1.5 w-full" value={kind} onChange={(e) => { change.clear(); setKind(e.target.value); }}>
               <option value="">Choose a document…</option>
               {DOCUMENT_GROUPS.map((g) => {

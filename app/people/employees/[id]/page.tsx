@@ -7,11 +7,12 @@ import { prisma } from "@/lib/prisma";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { type OverflowMenuItem } from "@/src/components/overflow-menu";
 import { EmployeeLifecycleHashRedirect } from "@/src/modules/hr/components/employee-lifecycle-hash-redirect";
-import { EmployeeOverviewAttention } from "@/src/modules/hr/components/employee-overview-attention";
-import { buildEmployeeOverviewAttentionItems } from "@/src/modules/hr/components/employee-overview-attention-items";
 import { EmployeeOverviewMoreActions } from "@/src/modules/hr/components/employee-overview-more-actions";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
 import { EmployeeSignInNotice } from "@/src/modules/hr/components/employee-sign-in-notice";
+import { PersonToDoLine } from "@/src/modules/hr/components/person-to-do-card";
+import { getPersonToDos } from "@/src/modules/hr/data/get-person-to-dos";
+import { hasLeft } from "@/src/modules/hr/lib/registration";
 import { PersonDeleteSection } from "@/src/modules/hr/components/person-delete-section";
 import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
@@ -23,11 +24,8 @@ import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-sect
 import { listJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
-import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
 import { getEmployeeLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import { resolveEmployeeProfileAccess } from "@/src/modules/hr/data/require-people-access";
-import { suggestMissingEmployeeFileItems } from "@/src/modules/hr/lib/compliance-packs";
-import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
 import {
   employeeHeaderBadgeLabel,
   resolveEmployeeLeadershipRole,
@@ -37,7 +35,6 @@ import {
   requiresEmployeeFile,
   workforceCategoryBadgeLabel,
 } from "@/src/modules/hr/lib/workforce-category";
-import { getEmployeeLifecycleCases } from "@/src/modules/hr/services/employee-lifecycle-cases";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
@@ -59,10 +56,6 @@ function label(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function isOpenLifecycleStatus(status: string): boolean {
-  return status !== "COMPLETED" && status !== "CANCELLED";
-}
-
 export default async function EmployeePage({ params }: EmployeePageProps) {
   const { id } = await params;
   await redirectBoardMemberRecord(id);
@@ -71,25 +64,15 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   const [
     loadedEmployee,
     chrome,
-    checklist,
-    lifecycle,
-    activeContractCount,
+    leaving,
     leaveWorkflowAssignment,
     payrollEnabled,
   ] = await Promise.all([
     getEmployeeProfile(id),
     getEmployeeEntityChrome(id),
-    access.canManage ? getEmployeeFileChecklist(id) : Promise.resolve(null),
     access.canManage
-      ? getEmployeeLifecycleCases(id)
-      : Promise.resolve({ onboarding: [], offboarding: [] }),
-    access.canManage
-      ? prisma.employmentContract.count({
-          where: {
-            employeeId: id,
-            isCurrent: true,
-            status: "ACTIVE",
-          },
+      ? prisma.employeeOffboardingCase.count({
+          where: { employeeId: id, status: { in: ["OPEN", "CLEARED"] } },
         })
       : Promise.resolve(0),
     access.canManage
@@ -115,6 +98,10 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   const employee = withFieldTiers(loadedEmployee, fieldAccess);
   const organizationId = await getSessionOrganizationId();
   const jobChanges = access.canManage && organizationId ? (await listJobChanges(organizationId, id)).filter((change) => change.open) : [];
+  const toDos =
+    access.canManage && organizationId
+      ? await getPersonToDos(organizationId, loadedEmployee, access.capabilities)
+      : null;
   const comments = organizationId
     ? await getRecordComments(organizationId, "EMPLOYEE", id, {
         userId: access.capabilities.userId,
@@ -140,21 +127,8 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       ])
     : [[], []];
 
-  const showFileCompleteness =
-    access.canManage &&
-    requiresEmployeeFile(employee.workforceCategory) &&
-    checklist != null;
   const showEmployeeFile = requiresEmployeeFile(employee.workforceCategory);
   const fullEmployee = isFullEmployee(employee.workforceCategory);
-
-  const suggestions =
-    access.canManage && checklist
-      ? suggestMissingEmployeeFileItems({
-          hasActiveContract: activeContractCount > 0,
-          checklistMissingLabels: checklist.missingLabels,
-          openUpdateRequestCount: 0,
-        })
-      : [];
 
   const categoryBadge = workforceCategoryBadgeLabel(employee.workforceCategory);
   const leadershipRole = resolveEmployeeLeadershipRole({
@@ -173,41 +147,6 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
 
   const base = `/people/employees/${employee.id}`;
   const documentsHref = `${base}/documents`;
-  const contractHref = employee.currentContract
-    ? `${base}/contracts/${employee.currentContract.id}`
-    : null;
-  const probation = resolveProbationStatus(
-    employee.currentContract?.probationEndDate ?? null,
-    undefined,
-    Boolean(employee.currentContract?.probationConfirmedOn),
-  );
-
-  const attentionItems = access.canManage
-    ? buildEmployeeOverviewAttentionItems({
-        employeeId: id,
-        fileCompleteness: showFileCompleteness
-          ? {
-              completeCount: checklist!.completeCount,
-              totalCount: checklist!.totalCount,
-              isComplete: checklist!.isComplete,
-              missingLabels: checklist!.missingLabels,
-            }
-          : null,
-        probation,
-        lifecycle: {
-          onboardingOpen: lifecycle.onboarding.filter((row) =>
-            isOpenLifecycleStatus(row.status),
-          ).length,
-          offboardingOpen: lifecycle.offboarding.filter((row) =>
-            isOpenLifecycleStatus(row.status),
-          ).length,
-        },
-        suggestions,
-        documentsHref,
-        contractHref,
-      })
-    : [];
-
   const overflowItems: OverflowMenuItem[] = [];
   if (access.canManage) {
     overflowItems.push({
@@ -263,6 +202,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       employeeId={employee.id}
       items={overflowItems}
       leaveWorkflowAssignment={leaveWorkflowAssignment}
+      canStartLeaving={leaving === 0 && !hasLeft(employee.employmentStatus)}
     />
   ) : undefined;
 
@@ -281,7 +221,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         <EmployeeLifecycleHashRedirect employeeId={id} />
       ) : null}
 
-      <EmployeeOverviewAttention items={attentionItems} />
+      {toDos ? <PersonToDoLine employeeId={id} left={toDos.left} /> : null}
 
       {access.canManage ? (
         <EmployeeSignInNotice
@@ -295,6 +235,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       <EmployeeProfile
         employee={employee}
         canManage={access.canManage}
+        missingShownAbove={toDos != null}
         leaveWorkflowAssignment={leaveWorkflowAssignment}
         jobChanges={jobChanges}
         payTabsLabel={payTabs.length > 0 ? payTabs.join(" and ") : null}

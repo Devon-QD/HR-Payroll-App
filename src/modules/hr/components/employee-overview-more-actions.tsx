@@ -28,11 +28,13 @@ type EmployeeOverviewMoreActionsProps = {
    * and mounts the frost dialog.
    */
   leaveWorkflowAssignment?: EmployeeLeaveWorkflowAssignment | null;
+  /** False once they are leaving or have left. */
+  canStartLeaving: boolean;
 };
 
 /**
  * Identity-row ⋮ More for employee Overview — mounts OffboardingStartDialog
- * and adds the Offboarding menu entry (not Hire / exit). Optionally Leave
+ * and adds the "Start leaving process" entry. Optionally Leave
  * workflow profile assign.
  */
 export function EmployeeOverviewMoreActions({
@@ -40,6 +42,7 @@ export function EmployeeOverviewMoreActions({
   items,
   openCustodyCount = 0,
   leaveWorkflowAssignment = null,
+  canStartLeaving,
 }: EmployeeOverviewMoreActionsProps) {
   const [offboardingOpen, setOffboardingOpen] = useState(false);
   const [leaveWorkflowOpen, setLeaveWorkflowOpen] = useState(false);
@@ -55,7 +58,7 @@ export function EmployeeOverviewMoreActions({
     );
   }
 
-  menuItems.push(
+  if (canStartLeaving) menuItems.push(
     OffboardingStartMenuItem({
       onOffboardingClick: () => setOffboardingOpen(true),
       separatorBefore: menuItems.length > 0,

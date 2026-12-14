@@ -140,7 +140,7 @@ export function EmploymentContractDetailActions({
       : []),
     {
       key: "hire-exit",
-      label: "Hire / exit",
+      label: "Joining and leaving",
       href: `/people/employees/${employeeId}/lifecycle`,
       separatorBefore: hasLeadingItems,
       disabled: pending,

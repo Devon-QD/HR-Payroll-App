@@ -248,7 +248,7 @@ export async function getNeedsYouActions(
   if ((dashboard.unassignedLifecycleTaskCount ?? 0) > 0) {
     actions.push({
       id: "lifecycle-unassigned",
-      title: "Hire / exit tasks with no one assigned",
+      title: "Joining and leaving tasks with no one assigned",
       reason: `${dashboard.unassignedLifecycleTaskCount} open task${dashboard.unassignedLifecycleTaskCount === 1 ? " has" : "s have"} nobody who can do ${dashboard.unassignedLifecycleTaskCount === 1 ? "it" : "them"}`,
       href: "/people/lifecycle",
       urgency: "medium",
@@ -465,7 +465,7 @@ export async function getNeedsYouActions(
   if (lifecycleCount > 0) {
     categories.push({
       id: "lifecycle",
-      label: "Hire / exit tasks",
+      label: "Joining and leaving tasks",
       count: lifecycleCount,
       href: dashboard.unassignedLifecycleTaskCount ? "/people/lifecycle" : "/notifications?type=lifecycle",
     });

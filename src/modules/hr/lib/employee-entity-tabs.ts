@@ -2,6 +2,7 @@ import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 
 export type EmployeeEntityTabId =
   | "profile"
+  | "joining"
   | "contracts"
   | "file"
   | "job-description"
@@ -19,7 +20,7 @@ export type EmployeeEntityTab = {
 
 export type EmployeeEntityTabModel = {
   /**
-   * One strip: Overview · Contracts · File · Assets · Payroll · History ·
+   * One strip: Overview · Joining and leaving · Contracts · File · Assets · Payroll · History ·
    * Appraisals · Job description (Job description always last).
    */
   primary: EmployeeEntityTab[];
@@ -61,6 +62,10 @@ export function employeeEntityTabs(input: {
       label: "Overview",
       current: input.current === "profile",
     },
+    // Board members are payroll-only: they neither join nor leave here.
+    ...(input.workforceCategory === "BOARD"
+      ? []
+      : [{ id: "joining" as const, href: `${base}/lifecycle`, label: "Joining and leaving", current: input.current === "joining" }]),
     {
       id: "contracts",
       href: `${base}/contracts`,

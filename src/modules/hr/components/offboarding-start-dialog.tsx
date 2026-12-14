@@ -331,7 +331,7 @@ function OffboardingStartForm({
           type="submit"
           disabled={pending || !canConfirm}
         >
-          {pending ? "Opening…" : "Start offboarding"}
+          {pending ? "Opening…" : "Start leaving process"}
         </Button>
       </DialogFooter>
     </div>
@@ -395,10 +395,10 @@ export function OffboardingStartDialog({
         data-open-custody-count={custodyHint}
       >
         <DialogHeader>
-          <DialogTitle className="text-lg">Start offboarding</DialogTitle>
+          <DialogTitle className="text-lg">Start leaving process</DialogTitle>
           <DialogDescription>
-            Their tasks, equipment, login and hand-over are then listed on Hire /
-            exit. Pay and leave do not change.
+            Their tasks, equipment, login and hand-over are then listed on Joining
+            and leaving. Pay and leave do not change.
           </DialogDescription>
         </DialogHeader>
 
@@ -428,7 +428,7 @@ export function OffboardingStartDialog({
 }
 
 /**
- * OverflowMenu item factory — label is always "Offboarding".
+ * OverflowMenu item factory — label is always "Start leaving process".
  * Pass `onOffboardingClick` from the chrome host that owns dialog open state.
  */
 export function OffboardingStartMenuItem(input: {
@@ -438,7 +438,7 @@ export function OffboardingStartMenuItem(input: {
 }): OverflowMenuItem {
   return {
     key: "offboarding",
-    label: "Offboarding",
+    label: "Start leaving process",
     onSelect: input.onOffboardingClick,
     separatorBefore: input.separatorBefore,
     disabled: input.disabled,

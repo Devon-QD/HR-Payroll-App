@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { LifecycleSubject } from "@/src/core/lifecycle/subject";
 import type { RequirementFact } from "@/src/core/lifecycle/requirements";
+import { formatDisplayDate } from "@/src/lib/format";
 import { leaveRouteProblem } from "@/src/modules/hr/data/check-leave-route";
 import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
 import { summarizeChecklistCompleteness } from "@/src/modules/hr/lib/employee-file-checklist";
@@ -30,7 +31,7 @@ export function contractFact(employeeId: string, contract: ContractState, today:
       : !contract
         ? "There is no current contract."
         : agreed && contract.startDate > today
-          ? `Agreed, and starts on ${contract.startDate}.`
+          ? `Agreed, and starts on ${formatDisplayDate(contract.startDate)}.`
           : "The contract is prepared but not active yet.",
     gates: ["AREA", "FINAL_COMPLETION"],
     waitingOn: "HR",
@@ -49,11 +50,12 @@ export function probationFact(employeeId: string, contract: ContractState, today
     area: "PROBATION",
     label: "Probation",
     state: decided ? "MET" : due ? "OUTSTANDING" : "AWAITING_CHECK",
-    reason: decided ? "Confirmed." : due ? `Ended on ${end} with no decision recorded.` : `On probation until ${end}.`,
+    reason: decided ? "Confirmed." : due ? `Ended on ${formatDisplayDate(end)} with no decision recorded.` : `On probation until ${formatDisplayDate(end)}.`,
     // Being on probation holds nothing back; a missed decision does.
     gates: due ? ["AREA"] : [],
     waitingOn: due ? "HR" : null,
     href: `${person(employeeId)}/contracts`,
+    ...(decided ? {} : { dueOn: end }),
   }];
 }
 
@@ -97,7 +99,7 @@ export function lateReviewFact(employeeId: string, late: { label: string; dueOn:
     area: "PROBATION",
     label: "Probation reviews",
     state: "OUTSTANDING",
-    reason: `${late.map((r) => r.label).join(", ")}: due on ${late[0]!.dueOn} and not done.`,
+    reason: `${late.map((r) => r.label).join(", ")}: due on ${formatDisplayDate(late[0]!.dueOn)} and not done.`,
     gates: [],
     waitingOn: "SUPERVISOR",
     href: `${person(employeeId)}/contracts/${late[0]!.contractId}/probation-plan`,
