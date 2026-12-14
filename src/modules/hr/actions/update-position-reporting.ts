@@ -216,8 +216,6 @@ export async function updatePositionReporting(
     revalidatePath("/people/structure/chart");
     revalidatePath(`/people/structure/positions/${positionId}`);
     revalidatePath(`/people/structure/positions/${positionId}/reporting`);
-    revalidatePath("/administration/organization");
-    revalidatePath("/administration/organization/reporting");
 
     if (returnTo) {
       redirect(returnTo);

@@ -8,13 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
-import { OverflowMenu } from "@/src/components/overflow-menu";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
-import { OrganizationReportingLinesSection } from "@/src/modules/admin/components/organization-reporting-lines-section";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
-import { getOrganizationReportingLinesPreview } from "@/src/modules/admin/data/get-organization-reporting-lines";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Company profile",
@@ -70,49 +66,8 @@ function OrganizationContentFallback() {
   );
 }
 
-function ReportingLinesFallback() {
-  return (
-    <section
-      aria-busy="true"
-      aria-label="Loading reporting lines"
-      className="border-t border-border pt-8"
-    >
-      <Skeleton className="mb-4 h-5 w-40" />
-      <Skeleton className="mb-3 h-4 w-full max-w-xl" />
-      <Skeleton className="h-40 w-full" />
-    </section>
-  );
-}
-
-async function OrganizationReportingPreview({
-  organizationId,
-  canManage,
-}: {
-  organizationId: string;
-  canManage: boolean;
-}) {
-  const reportingLines =
-    await getOrganizationReportingLinesPreview(organizationId);
-
-  if (!reportingLines) {
-    return null;
-  }
-
-  return (
-    <OrganizationReportingLinesSection
-      data={reportingLines}
-      canManage={canManage}
-    />
-  );
-}
-
 async function OrganizationPageContent() {
-  const [organization, capabilities] = await Promise.all([
-    getOrganizationProfile(),
-    getUserCapabilities(),
-  ]);
-
-  const canManageReporting = Boolean(capabilities?.can("people.manage"));
+  const organization = await getOrganizationProfile();
 
   if (!organization) {
     return (
@@ -144,7 +99,7 @@ async function OrganizationPageContent() {
       description={
         metaBits.length > 0
           ? `${metaBits.join(" · ")}. Contact and regional defaults for this workspace.`
-          : "Contact and regional defaults for this workspace. Structure and reporting live under People → Organization."
+          : "Contact and regional defaults for this workspace."
       }
       status={
         <div className="flex flex-wrap items-center gap-1.5">
@@ -166,16 +121,6 @@ async function OrganizationPageContent() {
             <Pencil />
             Edit
           </Button>
-          <OverflowMenu
-            label="Organization actions"
-            items={[
-              {
-                key: "people-structure",
-                label: "People Organization",
-                href: "/people/structure",
-              },
-            ]}
-          />
         </PageActionsEnd>
       }
     >
@@ -225,22 +170,11 @@ async function OrganizationPageContent() {
           </>
         ) : null}
       </p>
-
-      <div className="border-t border-border pt-8">
-        <Suspense fallback={<ReportingLinesFallback />}>
-          <OrganizationReportingPreview
-            organizationId={organization.id}
-            canManage={canManageReporting}
-          />
-        </Suspense>
-      </div>
     </SettingsSectionChrome>
   );
 }
 
-/**
- * Sync shell: profile + reporting stream.
- */
+/** Sync shell: the company profile streams in. Structure lives on People → Organisation. */
 export default function OrganizationPage() {
   return (
     <Suspense fallback={<OrganizationContentFallback />}>
