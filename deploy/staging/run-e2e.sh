@@ -236,16 +236,18 @@ staging_sql() {
 BASELINE_FLAG="${1:-}"
 
 # Who's Out (v0.92.0): the spec needs someone on approved leave today. Give
-# one staff member approved vacation from two days ago to three days ahead.
+# one staff member approved vacation from two days ago to three days ahead. On a
+# Monday it starts on the Friday, so that a working day of it has been taken.
 # It is never a sign-in another spec uses, nor the first or last
 # employee-only login by email (leave-year and contract-year use those). Not tied to a
 # balance, so nothing is deducted. Staging only; a refresh removes it.
+away_since=2; [ "$(TZ=America/Port_of_Spain date +%u)" = 1 ] && away_since=3
 case "${E2E_SPECS:-staging-whos-out}" in *staging-whos-out*|*staging-duty*)
   staging_sql "
     insert into hr.leave_requests (id, \"organizationId\", \"employeeId\", \"contractId\", \"leaveTypeId\",
       \"startDate\", \"endDate\", \"requestedQuantity\", status, \"submittedAt\", \"approvedAt\", \"updatedAt\")
     select 'e2e-whos-out-live', e.\"organizationId\", e.id, c.id, t.id,
-      (now() at time zone 'America/Port_of_Spain')::date - 2, (now() at time zone 'America/Port_of_Spain')::date + 3,
+      (now() at time zone 'America/Port_of_Spain')::date - $away_since, (now() at time zone 'America/Port_of_Spain')::date + 3,
       4, 'APPROVED', now(), now(), now()
     from hr.employees e
     join lateral (select id from hr.employment_contracts where \"employeeId\" = e.id order by \"startDate\" desc limit 1) c on true
@@ -260,7 +262,7 @@ case "${E2E_SPECS:-staging-whos-out}" in *staging-whos-out*|*staging-duty*)
       and not exists (
         select 1 from hr.leave_requests o where o.\"employeeId\" = e.id
           and o.status in ('SUBMITTED', 'PENDING_APPROVAL', 'MANAGER_APPROVED', 'APPROVED', 'RECEIVED')
-          and o.\"endDate\" >= (now() at time zone 'America/Port_of_Spain')::date - 2
+          and o.\"endDate\" >= (now() at time zone 'America/Port_of_Spain')::date - $away_since
           and o.\"startDate\" <= (now() at time zone 'America/Port_of_Spain')::date + 3)
     order by (select min(u.email) from core.users u where u.\"employeeId\" = e.id) nulls last
     -- Second by email: leave-year takes the first, contract-year the last.

@@ -165,7 +165,7 @@ export function dutyGap(kind: DutyKind, details: DutyDetails, expectedOn: string
 }
 
 export const gapAdvice = (kind: DutyKind, gap: DutyGap): string | null =>
-  gap === "EARLY" ? "They came back before the leave ended. Change the leave dates, so the unused days go back to their balance."
+  gap === "EARLY" ? "They came back before the leave ended. Change its last day, or cancel it if none of it was taken, so the unused days go back to their balance."
   : gap === "LATE" ? (kind === "LEAVE" ? "They came back later than expected. Extend the leave, or record the extra days as an absence." : "They started later than the contract. Check whether the start date or their pay has to change.")
   : null;
 
