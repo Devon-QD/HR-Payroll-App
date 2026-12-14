@@ -24,9 +24,12 @@ import { governedLeaveContext } from "@/src/modules/governance/data/leave-contex
 import { ClipboardCheck } from "lucide-react";
 import { CalmCard } from "@/src/components/record/detail";
 import { DutyCard } from "@/src/modules/hr/components/duty-card";
-import { EarlyReturnButton } from "@/src/modules/hr/components/duty-form";
+import { CallBackForm, EarlyReturnButton, StartDutyButton } from "@/src/modules/hr/components/duty-form";
 import { getDutyFor } from "@/src/modules/hr/data/get-duty-sign-offs";
-import { leaveDutyState } from "@/src/modules/hr/services/duty-sign-offs";
+import { leaveDutyState, mayRecall, mayStart } from "@/src/modules/hr/services/duty-sign-offs";
+import { todayIsoDate } from "@/src/lib/today";
+import { dutyViewer } from "@/src/modules/hr/lib/duty-access";
+import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 
 export const metadata: Metadata = {
@@ -143,7 +146,16 @@ export default async function LeaveRequestPage({
     : null;
 
   const dutySeen = request.isOwner || (capabilities?.canAny("leave.manage", "people.manage") ?? false);
-  const [dutyState, dutyForm] = await Promise.all([leaveDutyState(viewerOrganizationId, request.id), getDutyFor(viewerOrganizationId, { leaveRequestId: request.id })]);
+  const dutyActor = capabilities ? { ...dutyViewer(capabilities, "LEAVE"), organizationId: viewerOrganizationId } : null;
+  const [dutyState, dutyForm, recall, start] = await Promise.all([
+    leaveDutyState(viewerOrganizationId, request.id),
+    getDutyFor(viewerOrganizationId, { leaveRequestId: request.id }),
+    dutyActor ? mayRecall(dutyActor, request.id) : false,
+    dutyActor ? mayStart(dutyActor, { leaveRequestId: request.id }) : false,
+  ]);
+  // From the second day of the leave, and never a day that has passed.
+  const recallFrom = [todayIsoDate(), addIsoDays(request.startDate.slice(0, 10), 1)].sort().at(-1)!;
+  const callBack = recall ? <CallBackForm leaveRequestId={request.id} min={recallFrom} max={request.endDate.slice(0, 10)} /> : null;
 
   return (
     <>
@@ -153,9 +165,15 @@ export default async function LeaveRequestPage({
         coverOptions={coverOptions}
         duty={{
           replaces: dutyState.replaces,
-          card: dutyForm ? <DutyCard form={dutyForm} canOpen={dutySeen || dutyForm.supervisorUserId === capabilities?.userId} /> : dutyState.early && dutySeen ? (
-            <CalmCard icon={ClipboardCheck} title="Assumption of duty">
-              <div className="space-y-3 text-sm"><p>The form to sign starts by itself on the first day back.</p><EarlyReturnButton leaveRequestId={request.id} own={request.isOwner} /></div>
+          card: dutyForm ? <DutyCard form={dutyForm} canOpen={dutySeen || dutyForm.supervisorUserId === capabilities?.userId}>{callBack}</DutyCard> : (dutyState.early && dutySeen) || callBack || start ? (
+            <CalmCard icon={ClipboardCheck} title="Resumption of duty">
+              <div className="space-y-3 text-sm"><p>{start ? "No form was needed under the rules for this leave." : "The form to sign starts by itself on the first day back."}</p>
+                <div className="flex flex-wrap items-start gap-3">
+                  {dutyState.early && dutySeen ? <EarlyReturnButton leaveRequestId={request.id} own={request.isOwner} /> : null}
+                  {callBack}
+                  {start ? <StartDutyButton subject={{ leaveRequestId: request.id }} label="Start a form" /> : null}
+                </div>
+              </div>
             </CalmCard>
           ) : null,
         }}

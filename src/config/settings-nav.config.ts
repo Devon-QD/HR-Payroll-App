@@ -248,9 +248,9 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: LEAVE_COVER_VIEW,
       },
       {
-        label: "Assumption of duty",
+        label: "Duty forms",
         description:
-          "Which leave and contracts need a signed assumption of duty, and what is still open.",
+          "Resumption of duty after leave and assumption of duty for contracts: when one is needed, and what is still open.",
         href: "/people/leave/duty",
         icon: ClipboardCheck,
         anyOf: LEAVE_MANAGE,

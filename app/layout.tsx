@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { Geist_Mono, Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
 
@@ -12,6 +12,7 @@ import { getMotionMode } from "@/src/modules/appearance/data/get-motion-mode";
 import { MOTION_COOKIE, MOTION_SCRIPT, parseMotionPreference } from "@/src/lib/theme/motion";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
+import { DutyGateLoader } from "@/src/modules/hr/components/duty-gate-loader";
 import { getScopedAssetNavPermissions } from "@/src/modules/assets/authz/get-asset-access";
 import {
   COLOR_SCHEME_COOKIE,
@@ -142,6 +143,7 @@ export default async function RootLayout({
           theme={orgTheme}
           navMode={navMode}
           shellNav={shellNav}
+          gate={<Suspense fallback={null}><DutyGateLoader /></Suspense>}
           capabilities={
             capabilities
               ? {

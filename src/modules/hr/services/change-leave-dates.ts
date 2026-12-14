@@ -1,0 +1,28 @@
+/**
+ * New dates on leave that is already approved: the days go back to the balance,
+ * the new days are taken from it, and the calendar days follow. Used by an agreed
+ * change of dates and by a confirmed early return.
+ */
+import { Prisma } from "@/generated/prisma/client";
+import type { ValidatedContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
+import { settleLeaveBalance, type SettledLeave } from "@/src/modules/hr/services/settle-leave-balance";
+
+export type LeaveWithDates = SettledLeave & { endDate: Date; status: Prisma.LeaveRequestUncheckedCreateInput["status"] };
+export type NewLeaveDates = Pick<ValidatedContractLeaveRequest, "leaveBalanceId" | "requestedQuantity" | "vacationSliceQuantity" | "vacationLeaveBalanceId" | "days"> & { startDate: Date; endDate: Date };
+
+/** Throws when the leave is no longer as it was read. */
+export async function applyLeaveDates(tx: Prisma.TransactionClient, leave: LeaveWithDates, to: NewLeaveDates, by: { actorUserId: string; now: Date; because: string; /** The return stands, or has to be confirmed again. */ clearReturn: boolean }): Promise<void> {
+  await settleLeaveBalance(tx, leave, { movement: "cancelTaken", actorUserId: by.actorUserId, now: by.now, because: by.because });
+  const moved = await tx.leaveRequest.updateMany({
+    where: { id: leave.id, status: leave.status, startDate: leave.startDate, endDate: leave.endDate, requestedQuantity: leave.requestedQuantity },
+    data: { startDate: to.startDate, endDate: to.endDate, requestedQuantity: to.requestedQuantity, leaveBalanceId: to.leaveBalanceId, vacationSliceQuantity: to.vacationSliceQuantity, ...(by.clearReturn ? { returnConfirmedAt: null, returnConfirmedByUserId: null } : {}) },
+  });
+  if (moved.count !== 1) throw new Error("The leave changed since this was asked for.");
+  await settleLeaveBalance(
+    tx,
+    { ...leave, startDate: to.startDate, requestedQuantity: to.requestedQuantity, leaveBalanceId: to.leaveBalanceId, vacationSliceQuantity: to.vacationSliceQuantity },
+    { movement: "takeDirect", actorUserId: by.actorUserId, now: by.now, because: by.because, vacationLeaveBalanceId: to.vacationLeaveBalanceId },
+  );
+  await tx.leaveRequestDay.deleteMany({ where: { leaveRequestId: leave.id } });
+  await tx.leaveRequestDay.createMany({ data: to.days.map((d) => ({ leaveRequestId: leave.id, leaveDate: d.leaveDate, quantity: d.quantity, isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })) });
+}

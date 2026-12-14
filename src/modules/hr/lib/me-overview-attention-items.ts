@@ -1,4 +1,5 @@
 import { attentionItemCountLabel } from "@/src/modules/hr/lib/attention-count";
+import { dutyName } from "@/src/modules/hr/lib/duty-sign-off";
 import type {
   SelfServiceLeaveBalanceSummary,
   SelfServiceVacationForfeitureWarning,
@@ -20,8 +21,8 @@ export function buildMeOverviewAttentionItems(input: {
   pendingCorrespondenceCount?: number;
   /** Onboarding or exit tasks that are theirs to do. */
   lifecycleTasks?: { label: string; href: string }[];
-  /** Assumption of duty forms waiting for their signature. */
-  dutyForms?: { id: string; about: string }[];
+  /** Duty forms waiting for their signature. */
+  dutyForms?: { id: string; kind: string; about: string }[];
   expiringFileCount?: number;
   leaveBalances?: SelfServiceLeaveBalanceSummary[];
   vacationForfeitureWarning?: SelfServiceVacationForfeitureWarning | null;
@@ -44,7 +45,7 @@ export function buildMeOverviewAttentionItems(input: {
   }
 
   for (const form of input.dutyForms ?? []) {
-    items.push({ key: `duty-${form.id}`, label: "Sign your assumption of duty", detail: form.about, href: `/me/duty/${form.id}` });
+    items.push({ key: `duty-${form.id}`, label: `Sign your ${dutyName(form.kind)}`, detail: form.about, href: `/me/duty/${form.id}` });
   }
 
   const tasks = input.lifecycleTasks ?? [];

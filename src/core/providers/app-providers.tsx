@@ -40,6 +40,7 @@ export function AppProviders({
   theme,
   navMode,
   shellNav,
+  gate,
 }: {
   children: ReactNode;
   user: CurrentUser | null;
@@ -48,6 +49,8 @@ export function AppProviders({
   theme: OrgTheme;
   navMode: NavMode;
   shellNav: ShellServerNav;
+  /** What the person must do before they go on, over the app but never over sign-in or a print view. */
+  gate?: ReactNode;
 }) {
   const pathname = usePathname();
   const printDocument = isPrintDocumentRoute(pathname);
@@ -68,9 +71,12 @@ export function AppProviders({
           ) : shellLess ? (
             children
           ) : (
-            <AppShell initialNavMode={navMode} serverNav={shellNav}>
-              {children}
-            </AppShell>
+            <>
+              <AppShell initialNavMode={navMode} serverNav={shellNav}>
+                {children}
+              </AppShell>
+              {gate}
+            </>
           )}
           <Toaster position="top-right" richColors closeButton />
         </NotificationProvider>

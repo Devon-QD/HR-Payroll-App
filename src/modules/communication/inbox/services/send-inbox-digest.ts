@@ -101,7 +101,7 @@ export async function summarizeInboxForDigest(user: {
     { label: "Pay runs ready for review", count: runs },
     { label: "Payment batches needing a second approval", count: batches },
     { label: "Announcements to acknowledge", count: toAcknowledge },
-    { label: "Assumption of duty forms", count: (await listDutyTodos(user.organizationId, { userId: user.id, employeeId: user.employeeId, canAny: (...codes) => codes.some((code) => permissions.includes(code)) })).filter((d) => d.tab === "todo").length },
+    { label: "Duty forms", count: (await listDutyTodos(user.organizationId, { userId: user.id, employeeId: user.employeeId, canAny: (...codes) => codes.some((code) => permissions.includes(code)) })).filter((d) => d.tab === "todo").length },
     { label: "Joining and leaving tasks", count: await countOwnLifecycleTasks({ userId: user.id, employeeId: user.employeeId, organizationId: user.organizationId }) },
   ].filter((line) => line.count > 0);
 }

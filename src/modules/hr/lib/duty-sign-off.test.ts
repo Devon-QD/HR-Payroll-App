@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { checkResumeDate, contractNeedsForm, dueBack, dutyDeclaration, dutyGap, dutyRights, dutyTodo, firstDayAtWork, isoDate, leaveNeedsForm, parseDutyDetails, parseDutySettings, type LeaveSpan } from "./duty-sign-off";
+import { checkRecallDay, checkResumeDate, contractNeedsForm, dueBack, dutyDeclaration, dutyGap, dutyRights, dutyTodo, firstDayAtWork, isoDate, lastDayOfLeave, leaveNeedsForm, parseDutyDetails, parseDutySettings, type LeaveSpan } from "./duty-sign-off";
 
-const settings = { on: true, vacation: true, otherLeaveDays: 3, contracts: true, from: "2026-12-14" };
+const settings = { on: true, vacation: true, otherLeaveDays: 3, contracts: true, popup: true, from: "2026-12-14" };
 const HOLIDAYS = new Set(["2026-12-25", "2026-12-28"]);
 const leave = (id: string, start: string, end: string, category = "VACATION", returnAsked = false): LeaveSpan => ({ id, start, end, category, returnAsked });
 const details = parseDutyDetails({ name: "Ana One", about: "Vacation leave", from: "2026-12-14", to: "2026-12-18" });
@@ -67,6 +67,29 @@ describe("assumption of duty", () => {
     expect(can(hr, "COMPLETED")).toMatchObject({ cancel: false, reopen: true });
   });
 
+  it("lets the employee correct it until it is confirmed, and HR alone delete it", () => {
+    const can = (viewer: typeof own, over = {}) => dutyRights({ ...row, status: "AWAITING_SUPERVISOR", ...over }, viewer, "2026-12-22");
+    expect([can(own).resign, can(sup).resign, can(hr).resign]).toEqual([true, false, false]);
+    expect(can(own, { status: "AWAITING_HR", confirmed: true }).resign).toBe(false);
+    expect([can(own).remove, can(sup).remove, can(hr).remove, can({ ...own, isHr: true }).remove]).toEqual([false, false, true, false]);
+    expect(can(sup, { status: "AWAITING_EMPLOYEE", recalled: true }).dropRecall).toBe(true);
+    expect(can(own, { status: "AWAITING_EMPLOYEE", recalled: true }).dropRecall).toBe(false);
+  });
+
+  it("ends the leave on the last working day taken", () => {
+    expect(lastDayOfLeave("2026-12-14", "2026-12-16", HOLIDAYS)).toBe("2026-12-15");
+    // Back on Tuesday 29th, after a weekend with holidays on both sides.
+    expect(lastDayOfLeave("2026-12-21", "2026-12-29", HOLIDAYS)).toBe("2026-12-24");
+    expect(lastDayOfLeave("2026-12-19", "2026-12-21", HOLIDAYS)).toBeNull();
+  });
+
+  it("calls back only to a day inside the leave", () => {
+    const check = (day: string | null, today = "2026-12-15") => checkRecallDay({ start: "2026-12-14", end: "2026-12-18" }, day, today);
+    expect([check("2026-12-15"), check("2026-12-18")]).toEqual([null, null]);
+    expect([null, "2026-12-14", "2026-12-21"].map((d) => Boolean(check(d)))).toEqual([true, true, true]);
+    expect(check("2026-12-14", "2026-12-13")).toMatch(/Cancel the leave/);
+  });
+
   it("puts it in the right person's list on the right day", () => {
     const todo = (viewer: typeof own, over: object = {}, today = "2026-12-21") => dutyTodo({ ...row, notBack: false, employeeHasLogin: true, ...over }, viewer, today);
     expect(todo(own)).toEqual({ tab: "todo", ask: "Sign" });
@@ -85,7 +108,7 @@ describe("assumption of duty", () => {
 
   it("reads stored settings, and starts afresh from anything else", () => {
     expect(parseDutySettings(settings)).toEqual(settings);
-    expect(parseDutySettings({ from: "2026-12-14", otherLeaveDays: -4 })).toEqual(settings);
+    expect(parseDutySettings({ from: "2026-12-14", otherLeaveDays: -4 })).toEqual({ ...settings, otherLeaveDays: 1 });
     expect([parseDutySettings(null), parseDutySettings({ on: true })]).toEqual([null, null]);
   });
 

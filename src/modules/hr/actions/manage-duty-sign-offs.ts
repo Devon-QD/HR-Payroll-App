@@ -9,7 +9,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { dutyViewer } from "@/src/modules/hr/lib/duty-access";
 import { isoDate, MAX_OTHER_LEAVE_DAYS } from "@/src/modules/hr/lib/duty-sign-off";
-import { cancelDuty, confirmDuty, openEarlyReturn, recordPaperDuty, reopenDuty, reportNotBack, saveDutySettings, settleDuty, signDuty, type DutyActor, type DutyResult } from "@/src/modules/hr/services/duty-sign-offs";
+import { cancelDuty, confirmDuty, dropRecall, openEarlyReturn, recallFromLeave, recordPaperDuty, removeDuty, reopenDuty, reportNotBack, saveDutySettings, settleDuty, signDuty, startForm, type DutyActor, type DutyResult } from "@/src/modules/hr/services/duty-sign-offs";
 
 const text = (value: unknown, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const SIGN_IN: DutyResult = { ok: false, message: "Sign in again." };
@@ -66,6 +66,33 @@ export async function reopenDutyForm(input: { id: string; reason: string }): Pro
   return run(input, (actor) => reopenDuty(actor, { id: text(input.id, 60), reason: text(input.reason) }));
 }
 
+export async function deleteDutyForm(input: { id: string; reason: string }): Promise<DutyResult> {
+  return run(input, (actor) => removeDuty(actor, { id: text(input.id, 60), reason: text(input.reason) }));
+}
+
+export async function callBackToWork(input: { leaveRequestId: string; day: string; reason: string }): Promise<DutyResult> {
+  const actor = await actorFor("LEAVE");
+  if (!actor) return SIGN_IN;
+  const result = await recallFromLeave(actor, { leaveRequestId: text(input?.leaveRequestId, 60), day: isoDate(input?.day), reason: text(input?.reason) });
+  if (result.ok) refresh();
+  return result;
+}
+
+export async function withdrawCallBack(input: { id: string }): Promise<DutyResult> {
+  return run(input, (actor) => dropRecall(actor, { id: text(input.id, 60) }));
+}
+
+/** HR starts a form the rules did not start. */
+export async function startDutyForm(input: { leaveRequestId?: string; contractId?: string }): Promise<DutyResult & { id?: string }> {
+  const leaveRequestId = text(input?.leaveRequestId, 60), contractId = text(input?.contractId, 60);
+  if (!leaveRequestId === !contractId) return { ok: false, message: "Choose what the form is for." };
+  const actor = await actorFor(leaveRequestId ? "LEAVE" : "CONTRACT");
+  if (!actor) return SIGN_IN;
+  const result = await startForm(actor, leaveRequestId ? { leaveRequestId } : { contractId });
+  if (result.ok) refresh();
+  return result;
+}
+
 export async function startEarlyReturn(leaveRequestId: string): Promise<DutyResult & { id?: string }> {
   const actor = await actorFor("LEAVE");
   if (!actor) return SIGN_IN;
@@ -74,14 +101,14 @@ export async function startEarlyReturn(leaveRequestId: string): Promise<DutyResu
   return result;
 }
 
-export async function saveDutyRules(input: { on: boolean; vacation: boolean; otherLeaveDays: number; contracts: boolean }): Promise<DutyResult> {
+export async function saveDutyRules(input: { on: boolean; vacation: boolean; otherLeaveDays: number; contracts: boolean; popup: boolean }): Promise<DutyResult> {
   const actor = await actorFor("LEAVE");
   const who = await getUserCapabilities();
   if (!actor || !who) return SIGN_IN;
   if (!who.can("leave.manage")) return { ok: false, message: "Only someone who manages leave can change this." };
   const days = Number(input?.otherLeaveDays);
   if (!Number.isInteger(days) || days < 0 || days > MAX_OTHER_LEAVE_DAYS) return { ok: false, message: `Enter a whole number of days, from 0 to ${MAX_OTHER_LEAVE_DAYS}.` };
-  const result = await saveDutySettings(actor, { on: input.on === true, vacation: input.vacation === true, otherLeaveDays: days, contracts: input.contracts === true });
+  const result = await saveDutySettings(actor, { on: input.on === true, vacation: input.vacation === true, otherLeaveDays: days, contracts: input.contracts === true, popup: input.popup === true });
   if (result.ok) refresh();
   return result;
 }

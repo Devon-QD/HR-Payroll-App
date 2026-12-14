@@ -26,6 +26,7 @@ import {
 } from "@/src/modules/communication/inbox/lib/inbox-types";
 import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
+import { DUTY_TITLE, dutyName } from "@/src/modules/hr/lib/duty-sign-off";
 import { listMyProbationReviews } from "@/src/modules/hr/data/get-probation-plan";
 import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
@@ -571,7 +572,7 @@ async function probationReviewItems(organizationId: string, userId: string): Pro
   }));
 }
 
-/** Assumption of duty: to sign, to confirm, or for HR to settle. */
+/** Duty forms: to sign, to confirm, or for HR to settle. */
 async function dutyItems(organizationId: string, reader: Parameters<typeof listDutyTodos>[1]): Promise<InboxItem[]> {
   const today = todayIsoDate();
   return (await listDutyTodos(organizationId, reader)).map((d) => {
@@ -580,7 +581,7 @@ async function dutyItems(organizationId: string, reader: Parameters<typeof listD
       key: `duty:${d.id}:${d.status}`,
       type: "duty" as const,
       tab: d.tab,
-      title: d.own ? "Your assumption of duty" : `Assumption of duty · ${d.name}`,
+      title: d.own ? `Your ${dutyName(d.kind)}` : `${DUTY_TITLE[d.kind]} · ${d.name}`,
       subtitle: `${d.about} · expected at work ${formatDisplayDate(d.expectedOn)}`,
       at: d.at,
       href: `/me/duty/${d.id}`,

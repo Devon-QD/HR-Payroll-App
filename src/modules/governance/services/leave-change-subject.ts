@@ -9,6 +9,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import { dayNumber } from "@/src/modules/governance/lib/model";
 import { leaveGate, staffingFor } from "@/src/modules/governance/services/leave-checks";
 import type { Tx, WorkflowSubject } from "@/src/modules/governance/services/subjects";
+import { applyLeaveDates } from "@/src/modules/hr/services/change-leave-dates";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
 
 export const LEAVE_CHANGE = "LeaveChange";
@@ -130,12 +131,12 @@ export const leaveChangeSubject: WorkflowSubject = {
     }
     const plan = c.plan as unknown as ChangePlan;
     const slice = plan.vacationSliceQuantity == null ? null : new Prisma.Decimal(plan.vacationSliceQuantity);
-    await settleLeaveBalance(tx, r, { movement: "cancelTaken", actorUserId: by, now, because: "changed" });
-    await claim({ startDate: c.newStartDate!, endDate: c.newEndDate!, requestedQuantity: c.newQuantity!, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice, returnConfirmedAt: null, returnConfirmedByUserId: null });
-    await settleLeaveBalance(tx, { ...r, startDate: c.newStartDate!, requestedQuantity: c.newQuantity!, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice }, { movement: "takeDirect", actorUserId: by, now, because: "changed", vacationLeaveBalanceId: plan.vacationLeaveBalanceId });
-    // The calendar days follow the dates. The earlier dates stay in `before` and the audit.
-    await tx.leaveRequestDay.deleteMany({ where: { leaveRequestId: r.id } });
-    await tx.leaveRequestDay.createMany({ data: plan.days.map((d) => ({ leaveRequestId: r.id, leaveDate: new Date(d.leaveDate), quantity: d.quantity, isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })) });
+    if (r.status !== was.status || iso(r.startDate) !== was.startDate.slice(0, 10) || iso(r.endDate) !== was.endDate.slice(0, 10) || !r.requestedQuantity.equals(was.quantity)) throw new Error("The leave changed since this was asked for.");
+    // The earlier dates stay in `before` and the audit.
+    await applyLeaveDates(tx, r, {
+      startDate: c.newStartDate!, endDate: c.newEndDate!, requestedQuantity: c.newQuantity!, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice, vacationLeaveBalanceId: plan.vacationLeaveBalanceId,
+      days: plan.days.map((d) => ({ leaveDate: new Date(d.leaveDate), quantity: new Prisma.Decimal(d.quantity), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })),
+    }, { actorUserId: by, now, because: "changed", clearReturn: true });
     await audit("UPDATE", `Changed the dates of ${what} after approval.`, { changeId: id, startDate: c.newStartDate!.toISOString(), endDate: c.newEndDate!.toISOString(), quantity: c.newQuantity!.toString() });
     return { title: "Leave dates changed", message: `${what} is now ${dates(c.newStartDate!, c.newEndDate!)}, ${Number(c.newQuantity)} days.`, severity: "SUCCESS" };
   },

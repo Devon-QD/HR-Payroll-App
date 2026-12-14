@@ -2148,7 +2148,7 @@ model DutySignOff {
   id             String   @id @default(cuid())
   organizationId String
   employeeId     String
-  /// AD-2026-0001
+  /// AD-2026-0001 for a contract, RD-2026-0001 for a return from leave
   reference      String
   /// LEAVE | CONTRACT
   kind           String
@@ -2191,6 +2191,18 @@ model DutySignOff {
   cancelledAt       DateTime?
   cancelledByUserId String?
   cancelReason      String?
+
+  /// Called back to work before the leave ends: the day they are asked to be there.
+  recalledFor      DateTime?
+  recalledAt       DateTime?
+  recalledByUserId String?
+  recallReason     String?
+  /// The last day of the leave before this return ended it early, and the days given back.
+  leaveEndWas       DateTime?
+  leaveDaysReturned Decimal?  @db.Decimal(9, 2)
+  /// Removed by HR. The row stays so the daily run does not start it again.
+  deletedAt       DateTime?
+  deletedByUserId String?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 

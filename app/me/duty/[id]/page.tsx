@@ -9,13 +9,13 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { DutyAside, DutyStepForm } from "@/src/modules/hr/components/duty-form";
+import { DutyAside, DutyStepForm, WithdrawCallBackButton } from "@/src/modules/hr/components/duty-form";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { getDutyPage, type DutyPage } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
-import { DUTY_STATUS_LABEL, dutyDeclaration, gapAdvice, resumeRange } from "@/src/modules/hr/lib/duty-sign-off";
+import { DUTY_STATUS_LABEL, DUTY_TITLE, dutyDeclaration, gapAdvice, resumeRange } from "@/src/modules/hr/lib/duty-sign-off";
 
-export const metadata: Metadata = { title: "Assumption of duty" };
+export const metadata: Metadata = { title: "Duty form" };
 export const dynamic = "force-dynamic";
 
 function NextStep({ page }: { page: DutyPage }) {
@@ -28,8 +28,17 @@ function NextStep({ page }: { page: DutyPage }) {
       <DutyStepForm key="sign" {...range} step="SIGN" day={likely} dayLabel={kind === "LEAVE" ? "The day I came back to work" : "The day I started work"} noteLabel="Anything to add" agree="This is true, and I sign it." button="Sign" />
     </CalmCard>
   );
+  if (can.resign) return (
+    <CalmCard icon={PenLine} title="Change what you signed">
+      <div className="space-y-4">
+        <p className="text-sm">You can correct this until it is confirmed.</p>
+        <DutyStepForm key={`again-${page.employee?.at}`} {...range} step="SIGN" day={signed} note={page.employee?.note ?? ""} dayLabel={kind === "LEAVE" ? "The day I came back to work" : "The day I started work"} noteLabel="Anything to add" agree="This is true, and I sign it." button="Sign again" />
+      </div>
+    </CalmCard>
+  );
   if (can.confirm) return (
     <CalmCard icon={PenLine} title="Confirm">
+      {kind === "LEAVE" && details.to && signed <= details.to ? <p className="mb-4 text-sm">This is before the leave ends. When you confirm it, the leave ends and the days not taken go back to their balance.</p> : null}
       <DutyStepForm key="confirm" {...range} step="CONFIRM" day={signed} dayLabel={`The day ${details.name} was at work from`} noteLabel="Anything to add" button="Confirm" />
     </CalmCard>
   );
@@ -59,15 +68,17 @@ export default async function DutyPageView({ params }: { params: Promise<{ id: s
     <PageShell>
       <BreadcrumbRecordName href={`/me/duty/${page.id}`} name={page.reference} />
       <PeoplePageHeader
-        title="Assumption of duty"
+        title={DUTY_TITLE[page.kind]}
         description={`${details.name} · ${page.kind === "LEAVE" ? `back from ${details.about.toLowerCase()}` : details.about} · ${DUTY_STATUS_LABEL[page.status].replace(/^./, (letter) => letter.toLowerCase())}`}
         actions={<Button variant="outline" nativeButton={false} render={<Link href={`/me/duty/${page.id}/print`} prefetch={false} />}><Printer />Print</Button>}
       />
       {page.cancelled ? <p role="note" className="text-sm font-medium text-warning-ink">Cancelled{page.cancelled.by ? ` by ${page.cancelled.by}` : ""}, {formatDisplayDateTime(page.cancelled.at)}. {page.cancelled.reason}</p> : null}
       {page.notBack && !employee ? <p role="note" className="flex items-start gap-2 text-sm font-medium text-warning-ink"><CircleAlert className="mt-0.5 size-4 shrink-0" />{page.notBack.by ?? "Their supervisor"} told HR on {formatDisplayDateTime(page.notBack.at)} that they are not at work.{page.notBack.note ? ` ${page.notBack.note}` : ""}</p> : null}
+      {page.recalled ? <p role="note" className="text-sm font-medium text-warning-ink">Called back to work{page.recalled.by ? ` by ${page.recalled.by}` : ""} for {formatDisplayDate(page.recalled.day)}. {page.recalled.reason}</p> : null}
+      {page.endedEarly ? <p role="note" className="text-sm" data-testid="duty-ended-early">The leave was due to end on {formatDisplayDate(page.endedEarly.was)}. It ended early.{page.endedEarly.daysReturned > 0 ? ` Days given back to the balance: ${page.endedEarly.daysReturned}.` : ""}</p> : null}
       <CalmCard icon={ClipboardCheck} title="The form">
         <div className="space-y-5">
-          <p className="text-sm">{dutyDeclaration(page.kind, details, supervisor?.day ?? employee?.day ?? null)}</p>
+          <p className="text-sm">{dutyDeclaration(page.kind, details, supervisor?.day ?? employee?.day ?? null, page.recalled != null)}</p>
           <DetailList>
             <DetailItem label="Position" value={[details.position, details.department].filter(Boolean).join(", ")} />
             <DetailItem label={page.kind === "LEAVE" ? "Leave" : "Contract"} value={`${formatDisplayDate(details.from)} to ${details.to ? formatDisplayDate(details.to) : "no end date"}`} />
@@ -80,7 +91,8 @@ export default async function DutyPageView({ params }: { params: Promise<{ id: s
         </div>
       </CalmCard>
       <NextStep page={page} />
-      {can.notBack ? (
+      {can.notBack && can.own ? <div className="flex flex-wrap gap-3"><DutyAside id={page.id} kind={page.kind === "LEAVE" ? "NOT_BACK_SELF" : "NOT_STARTED_SELF"} /></div> : null}
+      {can.notBack && !can.own ? (
         <CalmCard icon={PenLine} title="Not signed yet">
           <div className="space-y-3 text-sm"><p>If {details.name} is at work, ask them to sign. If not, tell HR.</p>{page.notBack ? <p className="text-muted-foreground">HR has been told.</p> : <DutyAside id={page.id} kind="NOT_BACK" />}</div>
         </CalmCard>
@@ -93,7 +105,13 @@ export default async function DutyPageView({ params }: { params: Promise<{ id: s
           </div>
         </CalmCard>
       ) : null}
-      {can.cancel || can.reopen ? <div className="flex flex-wrap gap-3"><DutyAside key={page.status} id={page.id} kind={can.cancel ? "CANCEL" : "REOPEN"} /></div> : null}
+      {can.dropRecall || can.cancel || can.reopen || can.remove ? (
+        <div className="flex flex-wrap items-start gap-3">
+          {can.dropRecall ? <WithdrawCallBackButton id={page.id} /> : null}
+          {can.cancel || can.reopen ? <DutyAside key={page.status} id={page.id} kind={can.cancel ? "CANCEL" : "REOPEN"} /> : null}
+          {can.remove ? <DutyAside id={page.id} kind="DELETE" /> : null}
+        </div>
+      ) : null}
     </PageShell>
   );
 }

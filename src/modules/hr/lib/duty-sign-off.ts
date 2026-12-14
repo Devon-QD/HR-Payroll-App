@@ -1,12 +1,16 @@
 /**
- * Assumption of duty: who signs when somebody comes back from leave or starts
- * a contract. Pure rules, client-safe. Days are ISO dates.
+ * Resumption of duty, after leave, and assumption of duty, at the start of a
+ * contract: one process with two names. Who signs, and when. Pure rules, client-safe. Days are ISO dates.
  */
 import { formatDisplayDate } from "@/src/lib/format";
 import { addIsoDays, countWorkingDays, isWorkingDay, nextWorkingDay } from "@/src/modules/hr/lib/whos-out-live";
 
 export const DUTY_KINDS = ["LEAVE", "CONTRACT"] as const;
 export type DutyKind = (typeof DUTY_KINDS)[number];
+export const DUTY_TITLE: Record<DutyKind, string> = { LEAVE: "Resumption of duty", CONTRACT: "Assumption of duty" };
+export const DUTY_PREFIX: Record<DutyKind, string> = { LEAVE: "RD", CONTRACT: "AD" };
+/** Inside a sentence. */
+export const dutyName = (kind: string) => DUTY_TITLE[kind === "CONTRACT" ? "CONTRACT" : "LEAVE"].toLowerCase();
 export const DUTY_STATUSES = ["AWAITING_EMPLOYEE", "AWAITING_SUPERVISOR", "AWAITING_HR", "COMPLETED", "CANCELLED"] as const;
 export type DutyStatus = (typeof DUTY_STATUSES)[number];
 export const OPEN_DUTY = ["AWAITING_EMPLOYEE", "AWAITING_SUPERVISOR", "AWAITING_HR"] as const;
@@ -29,10 +33,12 @@ export type DutySettings = {
   /** Sick, personal and other leave of at least this many working days. 0 = never. */
   otherLeaveDays: number;
   contracts: boolean;
+  /** Ask on every page, until the employee signs. */
+  popup: boolean;
   /** Nothing due before this day gets a form, so old leave and contracts are left alone. */
   from: string;
 };
-export const DUTY_DEFAULTS = { on: true, vacation: true, otherLeaveDays: 3, contracts: true } as const;
+export const DUTY_DEFAULTS = { on: true, vacation: true, otherLeaveDays: 1, contracts: true, popup: true } as const;
 export const MAX_OTHER_LEAVE_DAYS = 60;
 
 const isIso = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(`${value}T00:00:00.000Z`).toISOString().startsWith(value);
@@ -49,6 +55,7 @@ export function parseDutySettings(raw: unknown): DutySettings | null {
     vacation: r.vacation !== false,
     otherLeaveDays: Number.isInteger(days) && days >= 0 && days <= MAX_OTHER_LEAVE_DAYS ? days : DUTY_DEFAULTS.otherLeaveDays,
     contracts: r.contracts !== false,
+    popup: r.popup !== false,
     from: r.from,
   };
 }
@@ -85,6 +92,22 @@ export function dueBack(leave: LeaveSpan, all: readonly LeaveSpan[], settings: D
   return passed.some((l) => leaveNeedsForm(l, settings, holidays)) ? null : day;
 }
 
+/** The last day of leave when somebody is back at work on `day`. Null when no working day of it was taken. */
+export function lastDayOfLeave(start: string, day: string, holidays: ReadonlySet<string>): string | null {
+  for (let at = addIsoDays(day, -1); at >= start; at = addIsoDays(at, -1)) if (isWorkingDay(at, holidays)) return at;
+  return null;
+}
+
+/** Call-back days must fall after the first day of the leave and before it is over. */
+export function checkRecallDay(leave: { start: string; end: string }, day: string | null, today: string): string | null {
+  if (!day) return "Enter the day they are needed.";
+  if (leave.end < today) return "This leave has ended.";
+  if (day < today) return "That day has passed.";
+  if (day <= leave.start) return "That is before any of the leave is taken. Cancel the leave instead.";
+  if (day > leave.end) return "The leave is over by then, so there is nothing to call them back from.";
+  return null;
+}
+
 /** Amendments, extensions and salary changes carry on the same engagement. */
 export const contractNeedsForm = (changeType: string) => changeType === "INITIAL" || changeType === "RENEWAL";
 
@@ -112,10 +135,10 @@ export function parseDutyDetails(raw: unknown): DutyDetails {
 }
 
 /** The words above the signature. */
-export const dutyDeclaration = (kind: DutyKind, details: DutyDetails, resumedOn: string | null) => {
+export const dutyDeclaration = (kind: DutyKind, details: DutyDetails, resumedOn: string | null, recalled = false) => {
   const on = resumedOn ? formatDisplayDate(resumedOn) : "the date written beside my signature";
   return kind === "LEAVE"
-    ? `I resumed the duties of my position on ${on}, after ${details.about.toLowerCase()} from ${formatDisplayDate(details.from)} to ${formatDisplayDate(details.to ?? details.from)}.`
+    ? `I resumed the duties of my position on ${on}, ${recalled ? "when I was called back from" : resumedOn && details.to && resumedOn <= details.to ? "before the end of" : "after"} ${details.about.toLowerCase()} from ${formatDisplayDate(details.from)} to ${formatDisplayDate(details.to ?? details.from)}.`
     : `I assumed the duties of my position on ${on}, under ${details.about}, which starts on ${formatDisplayDate(details.from)}.`;
 };
 
@@ -149,7 +172,7 @@ export const gapAdvice = (kind: DutyKind, gap: DutyGap): string | null =>
 // ---- Who may do what ------------------------------------------------------
 
 export type DutyViewer = { userId: string; employeeId: string | null; /** May act for HR on this kind of form. */ isHr: boolean };
-type Row = { kind: string; status: string; employeeId: string; supervisorUserId: string | null; expectedOn: string };
+type Row = { kind: string; status: string; employeeId: string; supervisorUserId: string | null; expectedOn: string; /** Somebody has already confirmed the day. */ confirmed?: boolean; recalled?: boolean };
 
 export function dutyRights(row: Row, viewer: DutyViewer, today: string) {
   const own = viewer.employeeId != null && viewer.employeeId === row.employeeId;
@@ -163,12 +186,16 @@ export function dutyRights(row: Row, viewer: DutyViewer, today: string) {
     supervisor,
     hr,
     sign: own && row.status === "AWAITING_EMPLOYEE",
+    /** Put right what they signed, until somebody confirms it. */
+    resign: own && !row.confirmed && (row.status === "AWAITING_SUPERVISOR" || row.status === "AWAITING_HR"),
     confirm: row.status === "AWAITING_SUPERVISOR" && (supervisor || hr),
-    notBack: row.status === "AWAITING_EMPLOYEE" && supervisor && row.expectedOn <= today,
+    notBack: row.status === "AWAITING_EMPLOYEE" && (own || supervisor) && row.expectedOn <= today,
     paper: hr && (row.status === "AWAITING_EMPLOYEE" || row.status === "AWAITING_SUPERVISOR"),
     settle: hr && row.status === "AWAITING_HR",
     cancel: hr && open,
     reopen: hr && !open,
+    remove: hr,
+    dropRecall: row.recalled === true && row.status === "AWAITING_EMPLOYEE" && (supervisor || hr),
   };
 }
 

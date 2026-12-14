@@ -46,7 +46,7 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   lifecycle: "Joining & leaving",
   salary: "Salaries and back pay",
   jobchange: "Job changes",
-  duty: "Assumption of duty",
+  duty: "Duty form",
 };
 
 export type InboxUrgency = "high" | "medium" | "low";

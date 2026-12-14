@@ -18568,6 +18568,14 @@ export const DutySignOffScalarFieldEnum = {
   cancelledAt: 'cancelledAt',
   cancelledByUserId: 'cancelledByUserId',
   cancelReason: 'cancelReason',
+  recalledFor: 'recalledFor',
+  recalledAt: 'recalledAt',
+  recalledByUserId: 'recalledByUserId',
+  recallReason: 'recallReason',
+  leaveEndWas: 'leaveEndWas',
+  leaveDaysReturned: 'leaveDaysReturned',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

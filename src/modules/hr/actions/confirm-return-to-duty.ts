@@ -86,7 +86,7 @@ export async function confirmReturnToDuty(
   }
 
   if ((await leaveDutyState(request.organizationId, request.id)).replaces) {
-    return { status: "error", message: "This return is confirmed on the assumption of duty form, once the leave has ended." };
+    return { status: "error", message: "This return is confirmed on the resumption of duty form, once the leave has ended." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

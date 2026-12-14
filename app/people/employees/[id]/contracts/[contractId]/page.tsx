@@ -44,7 +44,10 @@ import {
 } from "@/src/modules/hr/lib/contract-probation";
 import { canUseRegistryForAuthority } from "@/src/modules/hr/data/can-use-registry-for-authority";
 import { DutyCard } from "@/src/modules/hr/components/duty-card";
+import { StartDutyButton } from "@/src/modules/hr/components/duty-form";
 import { getDutyFor } from "@/src/modules/hr/data/get-duty-sign-offs";
+import { dutyViewer } from "@/src/modules/hr/lib/duty-access";
+import { mayStart } from "@/src/modules/hr/services/duty-sign-offs";
 import { ImpactList } from "@/src/modules/hr/components/impact-list";
 import { getContractSeatImpact } from "@/src/modules/hr/data/get-job-changes";
 import { getProbationDecisions } from "@/src/modules/hr/data/get-probation-decisions";
@@ -142,6 +145,7 @@ export default async function EmploymentContractPage({
   });
   const closeHref = `/people/employees/${id}/contracts/${contract.id}/close`;
   const dutyForm = await getDutyFor(await requireSessionOrganizationId(), { contractId: contract.id });
+  const mayStartDuty = dutyForm ? false : await mayStart({ ...dutyViewer(access.capabilities, "CONTRACT"), organizationId: await requireSessionOrganizationId() }, { contractId: contract.id });
 
   const employeeDisplayName = `${contract.employee.firstName} ${contract.employee.lastName}`;
   const employeePhotoSrc = canViewProfilePhoto(access.capabilities, id)
@@ -394,7 +398,7 @@ export default async function EmploymentContractPage({
         canManage={access.canManage}
       />
 
-      {dutyForm ? <DutyCard form={dutyForm} canOpen={access.canManage || isEmployeeSelf} /> : null}
+      {dutyForm ? <DutyCard form={dutyForm} canOpen={access.canManage || isEmployeeSelf} /> : mayStartDuty ? <StartDutyButton subject={{ contractId: contract.id }} label="Start an assumption of duty" /> : null}
 
       <ContractVersionHistoryTabs
         employeeId={id}

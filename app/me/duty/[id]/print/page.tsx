@@ -8,10 +8,10 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
 import { getDutyPage } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
-import { dutyDeclaration } from "@/src/modules/hr/lib/duty-sign-off";
+import { DUTY_TITLE, dutyDeclaration } from "@/src/modules/hr/lib/duty-sign-off";
 import { DocumentPrintToolbar } from "@/src/modules/registry/components/document-print-toolbar";
 
-export const metadata: Metadata = { title: "Assumption of duty" };
+export const metadata: Metadata = { title: "Duty form" };
 export const dynamic = "force-dynamic";
 
 function Signature({ role, name, at }: { role: string; name: string | null; at: string | null }) {
@@ -42,7 +42,7 @@ export default async function DutyPrintPage({ params }: { params: Promise<{ id: 
         <header className="flex items-start justify-between gap-6 border-b border-border pb-4">
           <div>
             <p className="text-xs tracking-wide text-muted-foreground uppercase">{organization?.name} · Confidential</p>
-            <h1 className="mt-1 text-xl font-semibold">Assumption of duty</h1>
+            <h1 className="mt-1 text-xl font-semibold">{DUTY_TITLE[page.kind]}</h1>
             <p className="mt-1 text-xs text-muted-foreground">{page.reference}</p>
           </div>
           {chrome.logoVersion != null ? (
@@ -52,7 +52,7 @@ export default async function DutyPrintPage({ params }: { params: Promise<{ id: 
         </header>
         {page.cancelled ? <p className="border border-destructive p-3 font-medium text-destructive">Cancelled, {formatDisplayDateTime(page.cancelled.at)}: {page.cancelled.reason}</p> : null}
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label} className="break-inside-avoid"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>)}</dl>
-        <section className="space-y-2"><h2 className="text-sm font-semibold">Declaration</h2><p>{dutyDeclaration(page.kind, details, supervisor?.day ?? employee?.day ?? null)}</p></section>
+        <section className="space-y-2"><h2 className="text-sm font-semibold">Declaration</h2><p>{dutyDeclaration(page.kind, details, supervisor?.day ?? employee?.day ?? null, page.recalled != null)}</p></section>
         <section className="grid grid-cols-2 gap-x-8 gap-y-10 pt-10 break-inside-avoid">
           <Signature role="Employee" name={inApp ? (employee?.name ?? null) : null} at={inApp ? (employee?.at ?? null) : null} />
           <Signature role="Supervisor" name={inApp ? (supervisor?.name ?? null) : null} at={inApp ? (supervisor?.at ?? null) : null} />

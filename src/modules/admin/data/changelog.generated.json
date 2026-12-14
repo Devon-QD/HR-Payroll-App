@@ -1,5 +1,86 @@
 [
   {
+    "version": "v0.125.0",
+    "title": "Resumption of duty, and back from leave early",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Two duty forms"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A resumption of duty is signed after leave. An assumption of duty is signed by new employees, and at the start of a new or renewed contract. Both start by themselves.",
+                "children": []
+              },
+              {
+                "text": "When a form is due, it opens over every page and can't be closed until the employee signs. Someone who isn't at work yet can say so, which tells HR and their supervisor and lets them use the app that day.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Back from leave early"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When an early return is confirmed, the leave ends by itself and the days not taken go back to the balance. HR no longer has to correct it.",
+                "children": []
+              },
+              {
+                "text": "HR or the supervisor can call someone back to work from their leave request. The employee is told in the app and by email, and signs on the day. A call back can be withdrawn.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Correcting the forms"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employees can correct what they signed until it is confirmed.",
+                "children": []
+              },
+              {
+                "text": "HR can start a form by hand, start one again or delete it. Starting one again also puts back the leave it ended early.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Settings"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings, Leave, Duty forms can switch off the pop-up.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-14",
+    "live": false
+  },
+  {
     "version": "v0.124.0",
     "title": "Every setting in one place",
     "sections": [

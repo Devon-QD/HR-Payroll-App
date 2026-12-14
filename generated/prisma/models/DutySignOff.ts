@@ -23,8 +23,18 @@ export type DutySignOffModel = runtime.Types.Result.DefaultSelection<Prisma.$Dut
 
 export type AggregateDutySignOff = {
   _count: DutySignOffCountAggregateOutputType | null
+  _avg: DutySignOffAvgAggregateOutputType | null
+  _sum: DutySignOffSumAggregateOutputType | null
   _min: DutySignOffMinAggregateOutputType | null
   _max: DutySignOffMaxAggregateOutputType | null
+}
+
+export type DutySignOffAvgAggregateOutputType = {
+  leaveDaysReturned: runtime.Decimal | null
+}
+
+export type DutySignOffSumAggregateOutputType = {
+  leaveDaysReturned: runtime.Decimal | null
 }
 
 export type DutySignOffMinAggregateOutputType = {
@@ -58,6 +68,14 @@ export type DutySignOffMinAggregateOutputType = {
   cancelledAt: Date | null
   cancelledByUserId: string | null
   cancelReason: string | null
+  recalledFor: Date | null
+  recalledAt: Date | null
+  recalledByUserId: string | null
+  recallReason: string | null
+  leaveEndWas: Date | null
+  leaveDaysReturned: runtime.Decimal | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -93,6 +111,14 @@ export type DutySignOffMaxAggregateOutputType = {
   cancelledAt: Date | null
   cancelledByUserId: string | null
   cancelReason: string | null
+  recalledFor: Date | null
+  recalledAt: Date | null
+  recalledByUserId: string | null
+  recallReason: string | null
+  leaveEndWas: Date | null
+  leaveDaysReturned: runtime.Decimal | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -129,11 +155,27 @@ export type DutySignOffCountAggregateOutputType = {
   cancelledAt: number
   cancelledByUserId: number
   cancelReason: number
+  recalledFor: number
+  recalledAt: number
+  recalledByUserId: number
+  recallReason: number
+  leaveEndWas: number
+  leaveDaysReturned: number
+  deletedAt: number
+  deletedByUserId: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type DutySignOffAvgAggregateInputType = {
+  leaveDaysReturned?: true
+}
+
+export type DutySignOffSumAggregateInputType = {
+  leaveDaysReturned?: true
+}
 
 export type DutySignOffMinAggregateInputType = {
   id?: true
@@ -166,6 +208,14 @@ export type DutySignOffMinAggregateInputType = {
   cancelledAt?: true
   cancelledByUserId?: true
   cancelReason?: true
+  recalledFor?: true
+  recalledAt?: true
+  recalledByUserId?: true
+  recallReason?: true
+  leaveEndWas?: true
+  leaveDaysReturned?: true
+  deletedAt?: true
+  deletedByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -201,6 +251,14 @@ export type DutySignOffMaxAggregateInputType = {
   cancelledAt?: true
   cancelledByUserId?: true
   cancelReason?: true
+  recalledFor?: true
+  recalledAt?: true
+  recalledByUserId?: true
+  recallReason?: true
+  leaveEndWas?: true
+  leaveDaysReturned?: true
+  deletedAt?: true
+  deletedByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -237,6 +295,14 @@ export type DutySignOffCountAggregateInputType = {
   cancelledAt?: true
   cancelledByUserId?: true
   cancelReason?: true
+  recalledFor?: true
+  recalledAt?: true
+  recalledByUserId?: true
+  recallReason?: true
+  leaveEndWas?: true
+  leaveDaysReturned?: true
+  deletedAt?: true
+  deletedByUserId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -280,6 +346,18 @@ export type DutySignOffAggregateArgs<ExtArgs extends runtime.Types.Extensions.In
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: DutySignOffAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: DutySignOffSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: DutySignOffMinAggregateInputType
@@ -310,6 +388,8 @@ export type DutySignOffGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   _count?: DutySignOffCountAggregateInputType | true
+  _avg?: DutySignOffAvgAggregateInputType
+  _sum?: DutySignOffSumAggregateInputType
   _min?: DutySignOffMinAggregateInputType
   _max?: DutySignOffMaxAggregateInputType
 }
@@ -346,9 +426,19 @@ export type DutySignOffGroupByOutputType = {
   cancelledAt: Date | null
   cancelledByUserId: string | null
   cancelReason: string | null
+  recalledFor: Date | null
+  recalledAt: Date | null
+  recalledByUserId: string | null
+  recallReason: string | null
+  leaveEndWas: Date | null
+  leaveDaysReturned: runtime.Decimal | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
   createdAt: Date
   updatedAt: Date
   _count: DutySignOffCountAggregateOutputType | null
+  _avg: DutySignOffAvgAggregateOutputType | null
+  _sum: DutySignOffSumAggregateOutputType | null
   _min: DutySignOffMinAggregateOutputType | null
   _max: DutySignOffMaxAggregateOutputType | null
 }
@@ -403,6 +493,14 @@ export type DutySignOffWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
   cancelledByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
   cancelReason?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  recalledFor?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  recalledAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  recalledByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  recallReason?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  leaveEndWas?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  leaveDaysReturned?: Prisma.DecimalNullableFilter<"DutySignOff"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DutySignOff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DutySignOff"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -443,6 +541,14 @@ export type DutySignOffOrderByWithRelationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  recalledFor?: Prisma.SortOrderInput | Prisma.SortOrder
+  recalledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  recalledByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  recallReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveEndWas?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveDaysReturned?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -487,6 +593,14 @@ export type DutySignOffWhereUniqueInput = Prisma.AtLeast<{
   cancelledAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
   cancelledByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
   cancelReason?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  recalledFor?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  recalledAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  recalledByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  recallReason?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  leaveEndWas?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  leaveDaysReturned?: Prisma.DecimalNullableFilter<"DutySignOff"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DutySignOff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DutySignOff"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -527,11 +641,21 @@ export type DutySignOffOrderByWithAggregationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  recalledFor?: Prisma.SortOrderInput | Prisma.SortOrder
+  recalledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  recalledByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  recallReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveEndWas?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveDaysReturned?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DutySignOffCountOrderByAggregateInput
+  _avg?: Prisma.DutySignOffAvgOrderByAggregateInput
   _max?: Prisma.DutySignOffMaxOrderByAggregateInput
   _min?: Prisma.DutySignOffMinOrderByAggregateInput
+  _sum?: Prisma.DutySignOffSumOrderByAggregateInput
 }
 
 export type DutySignOffScalarWhereWithAggregatesInput = {
@@ -569,6 +693,14 @@ export type DutySignOffScalarWhereWithAggregatesInput = {
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DutySignOff"> | Date | string | null
   cancelledByUserId?: Prisma.StringNullableWithAggregatesFilter<"DutySignOff"> | string | null
   cancelReason?: Prisma.StringNullableWithAggregatesFilter<"DutySignOff"> | string | null
+  recalledFor?: Prisma.DateTimeNullableWithAggregatesFilter<"DutySignOff"> | Date | string | null
+  recalledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DutySignOff"> | Date | string | null
+  recalledByUserId?: Prisma.StringNullableWithAggregatesFilter<"DutySignOff"> | string | null
+  recallReason?: Prisma.StringNullableWithAggregatesFilter<"DutySignOff"> | string | null
+  leaveEndWas?: Prisma.DateTimeNullableWithAggregatesFilter<"DutySignOff"> | Date | string | null
+  leaveDaysReturned?: Prisma.DecimalNullableWithAggregatesFilter<"DutySignOff"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DutySignOff"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableWithAggregatesFilter<"DutySignOff"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DutySignOff"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DutySignOff"> | Date | string
 }
@@ -601,6 +733,14 @@ export type DutySignOffCreateInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDutySignOffsInput
@@ -641,6 +781,14 @@ export type DutySignOffUncheckedCreateInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -673,6 +821,14 @@ export type DutySignOffUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDutySignOffsNestedInput
@@ -713,6 +869,14 @@ export type DutySignOffUncheckedUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -749,6 +913,14 @@ export type DutySignOffCreateManyInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -781,6 +953,14 @@ export type DutySignOffUpdateManyMutationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -817,6 +997,14 @@ export type DutySignOffUncheckedUpdateManyInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -873,8 +1061,20 @@ export type DutySignOffCountOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelledByUserId?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
+  recalledFor?: Prisma.SortOrder
+  recalledAt?: Prisma.SortOrder
+  recalledByUserId?: Prisma.SortOrder
+  recallReason?: Prisma.SortOrder
+  leaveEndWas?: Prisma.SortOrder
+  leaveDaysReturned?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type DutySignOffAvgOrderByAggregateInput = {
+  leaveDaysReturned?: Prisma.SortOrder
 }
 
 export type DutySignOffMaxOrderByAggregateInput = {
@@ -908,6 +1108,14 @@ export type DutySignOffMaxOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelledByUserId?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
+  recalledFor?: Prisma.SortOrder
+  recalledAt?: Prisma.SortOrder
+  recalledByUserId?: Prisma.SortOrder
+  recallReason?: Prisma.SortOrder
+  leaveEndWas?: Prisma.SortOrder
+  leaveDaysReturned?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -943,8 +1151,20 @@ export type DutySignOffMinOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelledByUserId?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
+  recalledFor?: Prisma.SortOrder
+  recalledAt?: Prisma.SortOrder
+  recalledByUserId?: Prisma.SortOrder
+  recallReason?: Prisma.SortOrder
+  leaveEndWas?: Prisma.SortOrder
+  leaveDaysReturned?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type DutySignOffSumOrderByAggregateInput = {
+  leaveDaysReturned?: Prisma.SortOrder
 }
 
 export type DutySignOffCreateNestedManyWithoutOrganizationInput = {
@@ -1123,6 +1343,14 @@ export type DutySignOffCreateWithoutOrganizationInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutDutySignOffsInput
@@ -1161,6 +1389,14 @@ export type DutySignOffUncheckedCreateWithoutOrganizationInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1226,6 +1462,14 @@ export type DutySignOffScalarWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
   cancelledByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
   cancelReason?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  recalledFor?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  recalledAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  recalledByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  recallReason?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
+  leaveEndWas?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  leaveDaysReturned?: Prisma.DecimalNullableFilter<"DutySignOff"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"DutySignOff"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"DutySignOff"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DutySignOff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DutySignOff"> | Date | string
 }
@@ -1258,6 +1502,14 @@ export type DutySignOffCreateWithoutEmployeeInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDutySignOffsInput
@@ -1296,6 +1548,14 @@ export type DutySignOffUncheckedCreateWithoutEmployeeInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1354,6 +1614,14 @@ export type DutySignOffCreateWithoutLeaveRequestInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDutySignOffsInput
@@ -1392,6 +1660,14 @@ export type DutySignOffUncheckedCreateWithoutLeaveRequestInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1440,6 +1716,14 @@ export type DutySignOffUpdateWithoutLeaveRequestInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDutySignOffsNestedInput
@@ -1478,6 +1762,14 @@ export type DutySignOffUncheckedUpdateWithoutLeaveRequestInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1510,6 +1802,14 @@ export type DutySignOffCreateWithoutContractInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDutySignOffsInput
@@ -1548,6 +1848,14 @@ export type DutySignOffUncheckedCreateWithoutContractInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1596,6 +1904,14 @@ export type DutySignOffUpdateWithoutContractInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDutySignOffsNestedInput
@@ -1634,6 +1950,14 @@ export type DutySignOffUncheckedUpdateWithoutContractInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1669,6 +1993,14 @@ export type DutySignOffCreateManyOrganizationInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1701,6 +2033,14 @@ export type DutySignOffUpdateWithoutOrganizationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutDutySignOffsNestedInput
@@ -1739,6 +2079,14 @@ export type DutySignOffUncheckedUpdateWithoutOrganizationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1774,6 +2122,14 @@ export type DutySignOffUncheckedUpdateManyWithoutOrganizationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1809,6 +2165,14 @@ export type DutySignOffCreateManyEmployeeInput = {
   cancelledAt?: Date | string | null
   cancelledByUserId?: string | null
   cancelReason?: string | null
+  recalledFor?: Date | string | null
+  recalledAt?: Date | string | null
+  recalledByUserId?: string | null
+  recallReason?: string | null
+  leaveEndWas?: Date | string | null
+  leaveDaysReturned?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1841,6 +2205,14 @@ export type DutySignOffUpdateWithoutEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDutySignOffsNestedInput
@@ -1879,6 +2251,14 @@ export type DutySignOffUncheckedUpdateWithoutEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1914,6 +2294,14 @@ export type DutySignOffUncheckedUpdateManyWithoutEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recalledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recalledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recallReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveEndWas?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaveDaysReturned?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1952,6 +2340,14 @@ export type DutySignOffSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   cancelledAt?: boolean
   cancelledByUserId?: boolean
   cancelReason?: boolean
+  recalledFor?: boolean
+  recalledAt?: boolean
+  recalledByUserId?: boolean
+  recallReason?: boolean
+  leaveEndWas?: boolean
+  leaveDaysReturned?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1992,6 +2388,14 @@ export type DutySignOffSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   cancelledAt?: boolean
   cancelledByUserId?: boolean
   cancelReason?: boolean
+  recalledFor?: boolean
+  recalledAt?: boolean
+  recalledByUserId?: boolean
+  recallReason?: boolean
+  leaveEndWas?: boolean
+  leaveDaysReturned?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -2032,6 +2436,14 @@ export type DutySignOffSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   cancelledAt?: boolean
   cancelledByUserId?: boolean
   cancelReason?: boolean
+  recalledFor?: boolean
+  recalledAt?: boolean
+  recalledByUserId?: boolean
+  recallReason?: boolean
+  leaveEndWas?: boolean
+  leaveDaysReturned?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -2072,11 +2484,19 @@ export type DutySignOffSelectScalar = {
   cancelledAt?: boolean
   cancelledByUserId?: boolean
   cancelReason?: boolean
+  recalledFor?: boolean
+  recalledAt?: boolean
+  recalledByUserId?: boolean
+  recallReason?: boolean
+  leaveEndWas?: boolean
+  leaveDaysReturned?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DutySignOffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "reference" | "kind" | "status" | "leaveRequestId" | "contractId" | "details" | "expectedOn" | "supervisorUserId" | "employeeSignedAt" | "employeeSignedByUserId" | "employeeSignedName" | "resumedOn" | "employeeNote" | "onPaper" | "supervisorSignedAt" | "supervisorSignedByUserId" | "supervisorSignedName" | "confirmedOn" | "supervisorNote" | "notBackAt" | "notBackByUserId" | "notBackNote" | "settledAt" | "settledByUserId" | "settledNote" | "cancelledAt" | "cancelledByUserId" | "cancelReason" | "createdAt" | "updatedAt", ExtArgs["result"]["dutySignOff"]>
+export type DutySignOffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "reference" | "kind" | "status" | "leaveRequestId" | "contractId" | "details" | "expectedOn" | "supervisorUserId" | "employeeSignedAt" | "employeeSignedByUserId" | "employeeSignedName" | "resumedOn" | "employeeNote" | "onPaper" | "supervisorSignedAt" | "supervisorSignedByUserId" | "supervisorSignedName" | "confirmedOn" | "supervisorNote" | "notBackAt" | "notBackByUserId" | "notBackNote" | "settledAt" | "settledByUserId" | "settledNote" | "cancelledAt" | "cancelledByUserId" | "cancelReason" | "recalledFor" | "recalledAt" | "recalledByUserId" | "recallReason" | "leaveEndWas" | "leaveDaysReturned" | "deletedAt" | "deletedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["dutySignOff"]>
 export type DutySignOffInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -2109,7 +2529,7 @@ export type $DutySignOffPayload<ExtArgs extends runtime.Types.Extensions.Interna
     organizationId: string
     employeeId: string
     /**
-     * AD-2026-0001
+     * AD-2026-0001 for a contract, RD-2026-0001 for a return from leave
      */
     reference: string
     /**
@@ -2164,6 +2584,23 @@ export type $DutySignOffPayload<ExtArgs extends runtime.Types.Extensions.Interna
     cancelledAt: Date | null
     cancelledByUserId: string | null
     cancelReason: string | null
+    /**
+     * Called back to work before the leave ends: the day they are asked to be there.
+     */
+    recalledFor: Date | null
+    recalledAt: Date | null
+    recalledByUserId: string | null
+    recallReason: string | null
+    /**
+     * The last day of the leave before this return ended it early, and the days given back.
+     */
+    leaveEndWas: Date | null
+    leaveDaysReturned: runtime.Decimal | null
+    /**
+     * Removed by HR. The row stays so the daily run does not start it again.
+     */
+    deletedAt: Date | null
+    deletedByUserId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["dutySignOff"]>
@@ -2624,6 +3061,14 @@ export interface DutySignOffFieldRefs {
   readonly cancelledAt: Prisma.FieldRef<"DutySignOff", 'DateTime'>
   readonly cancelledByUserId: Prisma.FieldRef<"DutySignOff", 'String'>
   readonly cancelReason: Prisma.FieldRef<"DutySignOff", 'String'>
+  readonly recalledFor: Prisma.FieldRef<"DutySignOff", 'DateTime'>
+  readonly recalledAt: Prisma.FieldRef<"DutySignOff", 'DateTime'>
+  readonly recalledByUserId: Prisma.FieldRef<"DutySignOff", 'String'>
+  readonly recallReason: Prisma.FieldRef<"DutySignOff", 'String'>
+  readonly leaveEndWas: Prisma.FieldRef<"DutySignOff", 'DateTime'>
+  readonly leaveDaysReturned: Prisma.FieldRef<"DutySignOff", 'Decimal'>
+  readonly deletedAt: Prisma.FieldRef<"DutySignOff", 'DateTime'>
+  readonly deletedByUserId: Prisma.FieldRef<"DutySignOff", 'String'>
   readonly createdAt: Prisma.FieldRef<"DutySignOff", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DutySignOff", 'DateTime'>
 }

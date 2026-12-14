@@ -34,7 +34,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "leave.forfeiture": { label: "Leave approval options", href: "/people/leave/workflow" },
   "leave.calendar_visibility": { label: "Who sees whose leave", href: "/people/leave/visibility" },
   "leave.year": { label: "Leave year", href: "/people/leave/year" },
-  "hr.assumption_of_duty": { label: "Assumption of duty", href: "/people/leave/duty" },
+  "hr.assumption_of_duty": { label: "Duty forms", href: "/people/leave/duty" },
   "backup.offsite": { label: "Backups", href: "/settings/backups" },
   "helpdesk.settings": { label: "Help desk", href: "/settings/help-desk" },
   "messages.enabled": { label: "Direct messages", href: "/administration/messages" },
