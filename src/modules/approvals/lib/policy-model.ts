@@ -88,6 +88,8 @@ export type PolicyView = {
   /** Rules that always apply (no self-approval, backups when away…). */
   rules: string[];
   /** Where it is configured today (null when fixed in code). */
+  /** New requests follow a published workflow in Workflow Studio, not this route. */
+  decidedInStudio?: boolean;
   editHref: string | null;
   editLabel: string | null;
   /** Requests waiting on this process now. */

@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { inOrg } from "@/src/modules/auth/lib/tenant-scope";
+import { settingOwner } from "@/src/modules/admin/lib/setting-owners";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 
 export type DomainSettingsFormState = {
@@ -187,6 +188,15 @@ export async function saveDomainSettings(
           };
         }
 
+        const owner = settingOwner(current.settingCode);
+        if (owner) {
+          return {
+            outcome: "owned" as const,
+            settingName: current.name,
+            page: owner.label,
+          };
+        }
+
         if (
           !Number.isInteger(submittedVersion) ||
           current.version !== submittedVersion
@@ -345,6 +355,13 @@ export async function saveDomainSettings(
         status: "conflict",
         message:
           "A setting was updated elsewhere. Refresh the page before saving again.",
+      };
+    }
+
+    if (result.outcome === "owned") {
+      return {
+        status: "error",
+        message: `${result.settingName} is changed in Settings → ${result.page}, not here.`,
       };
     }
 

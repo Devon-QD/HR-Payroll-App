@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/src/components/layout/page-header";
@@ -7,10 +8,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
-import {
-  DigestSettingForm,
-  NotificationPreferencesForm,
-} from "@/src/modules/communication/inbox/components/preferences-forms";
+import { NotificationPreferencesForm } from "@/src/modules/communication/inbox/components/preferences-forms";
 import {
   DIGEST_SETTING_CODE,
   parseDigestSettings,
@@ -50,14 +48,13 @@ export default async function InboxPreferencesPage() {
         />
       </PageSection>
       {canManageOrg ? (
-        <PageSection className="space-y-4">
-          <SectionHeading>Organisation · daily digest</SectionHeading>
-          <p className="text-sm text-muted-foreground">
-            Off by default. When on, the background job emails each person who opted in once a day, at the hour below, and
-            only when something is waiting.
-          </p>
-          <DigestSettingForm settings={digest} />
-        </PageSection>
+        <p className="text-sm text-muted-foreground">
+          Whether your organisation sends daily digests, and at what hour, is in{" "}
+          <Link href="/administration/notifications/email/digest" className="font-medium text-primary underline-offset-2 hover:underline">
+            Settings → Email → Daily digest
+          </Link>
+          .
+        </p>
       ) : null}
     </PageShell>
   );

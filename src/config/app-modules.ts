@@ -905,6 +905,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
       const groups = filterSettingsGroups({
         canAny: viewer.canAny,
         isSystemAdmin: viewer.isSystemAdmin,
+        assetsEnabled: viewer.server.assetsEnabled,
       });
       if (groups.length === 0) return [];
       return [

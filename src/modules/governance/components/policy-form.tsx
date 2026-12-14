@@ -1,10 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { CalmCard } from "@/src/components/record/detail";
 import { saveGovernanceSettings } from "@/src/modules/governance/actions/workspace";
 import { useChange } from "@/src/modules/governance/components/use-change";
@@ -16,7 +16,7 @@ export function PolicyForm({ policy, canEdit }: { policy: GovernancePolicy; canE
   const [p, set] = useState(policy);
   const change = useChange();
   const move = (i: number, by: number) => { const next = [...p.fallback]; [next[i], next[i + by]] = [next[i + by]!, next[i]!]; set({ ...p, fallback: next }); };
-  const check = (key: "requireExplicitAuthority" | "superiorsHoldAuthority" | "returnToPrimary" | "coverageBeforeFinalApproval" | "enforceStaffing", label: string, hint: string) => (
+  const check = (key: "requireExplicitAuthority" | "superiorsHoldAuthority" | "returnToPrimary" | "coverageBeforeFinalApproval", label: string, hint: string) => (
     <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={p[key]} onChange={(e) => set({ ...p, [key]: e.target.checked })} /><span><span className="font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span></label>
   );
   return (
@@ -37,8 +37,7 @@ export function PolicyForm({ policy, canEdit }: { policy: GovernancePolicy; canE
       </div></CalmCard>
       <CalmCard title="Leave"><div className="space-y-4">
         {check("coverageBeforeFinalApproval", "Arrange signing cover before an officer's leave is approved", "The last approval waits until someone can sign for them.")}
-        <div className="text-sm"><label htmlFor="max-away" className="block font-medium">Most people away at once in a department</label><Input id="max-away" type="number" min={1} className="mt-1.5 w-28" value={p.maxSimultaneousAbsences ?? ""} onChange={(e) => set({ ...p, maxSimultaneousAbsences: e.target.value ? Number(e.target.value) : null })} /><p className="mt-1 text-xs text-muted-foreground">Blank means no limit. The minimum at work is set on each department.</p></div>
-        {check("enforceStaffing", "Refuse approval when a limit is broken", "When off, the officer is only warned.")}
+        <p className="text-sm text-muted-foreground">How many people can be away at once is in <Link href="/people/leave/cover" className="font-medium text-primary underline-offset-2 hover:underline">Settings → Leave cover limits</Link>.</p>
       </div></CalmCard>
       {canEdit ? <div className="flex items-center gap-3 lg:col-span-2"><Button type="button" onClick={() => change.run(() => saveGovernanceSettings(p))}>{change.pending ? "Saving…" : "Save policy"}</Button>{change.error ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}</div> : null}
     </fieldset>

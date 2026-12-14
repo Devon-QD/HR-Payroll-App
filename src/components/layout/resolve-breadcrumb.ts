@@ -157,7 +157,12 @@ const PATH_LABELS: Record<string, string> = {
   "/people/leave/types": "Leave types",
   "/people/employees/import": "Import people",
   "/people/lifecycle": "People lifecycle",
-  "/people/lifecycle/templates": "Templates",
+  "/people/lifecycle/templates": "Joining & leaving templates",
+  "/appraisals/templates": "Appraisal templates",
+  "/announcements/work-locations": "Where people work",
+  "/people/leave/cover": "Leave cover limits",
+  "/payroll/settings/expense-categories": "Expense categories",
+  "/administration/notifications/email/digest": "Daily digest",
   "/people/leave/absences": "Absence notices",
   "/me/leave/absent": "Report an absence",
   "/people/leave/holidays": "Public holidays",
@@ -175,7 +180,6 @@ const PATH_LABELS: Record<string, string> = {
   "/administration/access/role-migration": "Role migration",
   "/people/leave/calendar": "Who’s Out",
   "/people/leave/balances": "Balances",
-  "/contracts/workflow": "Contract approval",
   "/payroll/settings": "Payroll settings",
   "/payroll/settings/ach": "ACH salary file",
   "/payroll/settings/components": "Deduction & earning types",
@@ -235,6 +239,7 @@ function isLeaveConfigPath(pathname: string): boolean {
     pathname.startsWith("/people/leave/holidays") ||
     pathname.startsWith("/people/leave/year") ||
     pathname.startsWith("/people/leave/visibility") ||
+    pathname.startsWith("/people/leave/cover") ||
     pathname.startsWith("/people/leave/duty") ||
     pathname.startsWith("/people/leave/workflow")
   );
@@ -247,17 +252,6 @@ function isPayrollSettingsPath(pathname: string): boolean {
   return (
     pathname === "/payroll/settings" ||
     pathname.startsWith("/payroll/settings/")
-  );
-}
-
-/**
- * Contract approval workflow is a Settings catalog destination
- * (URL remains /contracts/workflow).
- */
-function isContractWorkflowPath(pathname: string): boolean {
-  return (
-    pathname === "/contracts/workflow" ||
-    pathname.startsWith("/contracts/workflow/")
   );
 }
 
@@ -435,14 +429,6 @@ export function resolveBreadcrumb(
         label: "Payroll settings",
         href: "/payroll/settings",
       },
-      labelOverrides,
-    });
-  }
-
-  // Contract approval workflow → Settings › … (catalog SoT).
-  if (isContractWorkflowPath(pathname)) {
-    return buildSettingsRootedCrumbs(pathname, {
-      skipPrefixSegments: 1,
       labelOverrides,
     });
   }

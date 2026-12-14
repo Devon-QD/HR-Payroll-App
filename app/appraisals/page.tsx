@@ -11,29 +11,32 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { cn } from "@/lib/utils";
 import { AppraisalList } from "@/src/modules/appraisals/components/appraisal-list";
-import { getMyAppraisals, getRounds, getTemplates } from "@/src/modules/appraisals/data/get-appraisals";
+import { getMyAppraisals, getRounds } from "@/src/modules/appraisals/data/get-appraisals";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export const metadata: Metadata = { title: "Appraisals" };
 export const dynamic = "force-dynamic";
 
-type Tab = "todo" | "mine" | "team" | "approvals" | "rounds" | "templates";
+type Tab = "todo" | "mine" | "team" | "approvals" | "rounds";
 
 export default async function AppraisalsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const data = await getMyAppraisals();
   if (!data) redirect("/login");
   const { isHr } = data;
   const organizationId = await getSessionOrganizationId();
-  const [rounds, templates] = isHr && organizationId ? await Promise.all([getRounds(organizationId), getTemplates(organizationId)]) : [[], []];
+  const rounds = isHr && organizationId ? await getRounds(organizationId) : [];
 
   const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: "todo", label: "To do", count: data.toAct.length + data.mine.filter((m) => m.myActions.length > 0).length },
     ...(data.mine.length ? [{ key: "mine" as const, label: "My appraisals", count: data.mine.length }] : []),
     ...(data.asSupervisor.length ? [{ key: "team" as const, label: "As supervisor", count: data.asSupervisor.length }] : []),
     ...(data.approvals.length ? [{ key: "approvals" as const, label: "Approvals", count: data.approvals.length }] : []),
-    ...(isHr ? [{ key: "rounds" as const, label: "Rounds", count: rounds.length }, { key: "templates" as const, label: "Templates", count: templates.length }] : []),
+    ...(isHr ? [{ key: "rounds" as const, label: "Rounds", count: rounds.length }] : []),
   ];
-  const requested = (await searchParams).tab as Tab | undefined;
+  const asked = (await searchParams).tab;
+  // Templates moved to Settings; old links still land there.
+  if (asked === "templates" && isHr) redirect("/appraisals/templates");
+  const requested = asked as Tab | undefined;
   const tab: Tab = tabs.some((t) => t.key === requested) ? requested! : "todo";
   const todo = [...data.mine.filter((m) => m.myActions.some((a) => a !== "CHANGE_SUPERVISOR" && a !== "CANCEL")), ...data.toAct];
 
@@ -50,9 +53,9 @@ export default async function AppraisalsPage({ searchParams }: { searchParams: P
                 <BarChart3 />
                 Report
               </Button>
-              <Button nativeButton={false} variant="outline" render={<Link href="/appraisals/templates/new" />}>
+              <Button nativeButton={false} variant="outline" render={<Link href="/appraisals/templates" />}>
                 <FileStack />
-                New template
+                Templates
               </Button>
               <Button nativeButton={false} render={<Link href="/appraisals/rounds/new" />} data-testid="appraisal-new-round">
                 <Plus />
@@ -107,28 +110,6 @@ export default async function AppraisalsPage({ searchParams }: { searchParams: P
                     </span>
                     <Badge variant={r.status === "OPEN" ? "info" : "secondary"}>{r.status === "OPEN" ? "Open" : r.status === "CLOSED" ? "Closed" : "Cancelled"}</Badge>
                   </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )
-      ) : null}
-
-      {tab === "templates" ? (
-        templates.length === 0 ? (
-          <HubEmptyState message="No templates yet. A template sets the sections, questions, weights and the meaning of each rating." />
-        ) : (
-          <ul className="divide-y divide-border/70 rounded-xl border border-border bg-card" data-testid="appraisal-templates">
-            {templates.map((t) => (
-              <li key={t.id}>
-                <Link href={`/appraisals/templates/${t.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-muted/30">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-medium">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t.sections} sections · {t.questions} questions · used by {t.rounds} round{t.rounds === 1 ? "" : "s"}
-                    </p>
-                  </div>
-                  <Badge variant={t.status === "ACTIVE" ? "success" : "secondary"}>{t.status === "ACTIVE" ? "Active" : t.status === "DRAFT" ? "Draft" : "Archived"}</Badge>
                 </Link>
               </li>
             ))}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageSection } from "@/src/components/layout/page-section";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
-import { ExpenseCategories } from "@/src/modules/expenses/components/expense-categories";
 import { ExpenseClaimList } from "@/src/modules/expenses/components/expense-claim-list";
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Payroll → Expenses (payroll and HR): claims to approve, approved claims
- * waiting to be paid, every recent claim, and the categories people claim in.
+ * waiting to be paid, and every recent claim. Categories are in Settings.
  * Staff claim from My Profile → Expenses.
  */
 export default async function PayrollExpensesPage() {
@@ -42,10 +42,13 @@ export default async function PayrollExpensesPage() {
         <SectionHeading id="expenses-recent">All recent claims</SectionHeading>
         <ExpenseClaimList claims={page.recent} showEmployee empty="No claims yet." />
       </PageSection>
-      <PageSection aria-labelledby="expenses-categories" className="space-y-3">
-        <SectionHeading id="expenses-categories">Categories</SectionHeading>
-        <ExpenseCategories categories={page.categories} />
-      </PageSection>
+      <p className="text-sm text-muted-foreground">
+        What people can claim for, and the limits, are in{" "}
+        <Link href="/payroll/settings/expense-categories" className="font-medium text-primary underline-offset-2 hover:underline">
+          Settings → Expense categories
+        </Link>
+        .
+      </p>
     </div>
   );
 }

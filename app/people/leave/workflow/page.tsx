@@ -4,7 +4,7 @@ import { LeaveWorkflowSettingsForm } from "@/src/modules/hr/components/leave-wor
 import { getLeaveWorkflowSettingsPageData } from "@/src/modules/hr/data/get-leave-workflow-settings-page";
 
 export const metadata: Metadata = {
-  title: "Leave workflow",
+  title: "Leave approval options",
 };
 
 export const dynamic = "force-dynamic";

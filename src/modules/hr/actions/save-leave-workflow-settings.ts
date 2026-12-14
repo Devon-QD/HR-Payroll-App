@@ -16,12 +16,6 @@ import {
   toLeaveWorkflowSettingValue,
   type LeaveWorkflowSettings,
 } from "@/src/modules/hr/lib/leave-workflow-settings";
-import {
-  DEFAULT_LEAVE_FORFEITURE_SETTINGS,
-  LEAVE_FORFEITURE_SETTING_CODE,
-  parseLeaveForfeitureSettings,
-  type LeaveForfeitureSettings,
-} from "@/src/modules/hr/lib/leave-forfeiture-settings";
 
 export type LeaveWorkflowFormState = {
   status: "idle" | "error" | "success";
@@ -137,32 +131,6 @@ export async function saveLeaveWorkflowSettings(
   };
   const nextValue = toLeaveWorkflowSettingValue(nextSettings);
 
-  const hrRoleCodesRaw = textValue(formData, "notifyHrRoleCodes");
-  const forfeitureValue: LeaveForfeitureSettings = {
-    notifyEmployee:
-      formData.get("notifyEmployee") === "on" ||
-      formData.get("notifyEmployee") === "true",
-    notifySupervisor:
-      formData.get("notifySupervisor") === "on" ||
-      formData.get("notifySupervisor") === "true",
-    notifyLeaveManagers:
-      formData.get("notifyLeaveManagers") === "on" ||
-      formData.get("notifyLeaveManagers") === "true",
-    sendEmailAlerts:
-      formData.get("sendEmailAlerts") === "on" ||
-      formData.get("sendEmailAlerts") === "true",
-    notifyHrRoleCodes: hrRoleCodesRaw
-      .split(/[,;\s]+/)
-      .map((code) => code.trim().toUpperCase())
-      .filter((code) => code.length > 0),
-  };
-
-  if (forfeitureValue.notifyHrRoleCodes.length === 0) {
-    forfeitureValue.notifyHrRoleCodes = [
-      ...DEFAULT_LEAVE_FORFEITURE_SETTINGS.notifyHrRoleCodes,
-    ];
-  }
-
   const metadata = await getAuditRequestMetadata(formData);
 
   try {
@@ -196,50 +164,6 @@ export async function saveLeaveWorkflowSettings(
       });
     }
 
-    const existingForfeiture = await prisma.domainSetting.findUnique({
-      where: {
-        organizationId_settingCode: {
-          organizationId,
-          settingCode: LEAVE_FORFEITURE_SETTING_CODE,
-        },
-      },
-      select: {
-        id: true,
-        value: true,
-        version: true,
-      },
-    });
-
-    if (existingForfeiture) {
-      await prisma.domainSetting.update({
-        where: { id: existingForfeiture.id },
-        data: {
-          value: forfeitureValue,
-          version: existingForfeiture.version + 1,
-          status: ConfigurationStatus.ACTIVE,
-          name: "Vacation use-or-lose alerts",
-          description:
-            "Controls who receives vacation forfeiture reminders near contract end.",
-          dataType: SettingDataType.JSON,
-          moduleKey: "leave",
-        },
-      });
-    } else {
-      await prisma.domainSetting.create({
-        data: {
-          organizationId,
-          settingCode: LEAVE_FORFEITURE_SETTING_CODE,
-          moduleKey: "leave",
-          name: "Vacation use-or-lose alerts",
-          description:
-            "Controls who receives vacation forfeiture reminders near contract end.",
-          dataType: SettingDataType.JSON,
-          value: forfeitureValue,
-          status: ConfigurationStatus.ACTIVE,
-        },
-      });
-    }
-
     await prisma.auditEvent.create({
       data: {
         userId: user.id,
@@ -247,18 +171,14 @@ export async function saveLeaveWorkflowSettings(
         action: "UPDATE",
         entityType: "DomainSetting",
         entityId: LEAVE_WORKFLOW_SETTING_CODE,
-        description: "Updated leave approval workflow and forfeiture settings.",
+        description: "Updated the earlier leave approval mode.",
         oldValues: {
           workflow: existing
             ? parseLeaveWorkflowSettings(existing.value)
             : DEFAULT_LEAVE_WORKFLOW_SETTINGS,
-          forfeiture: existingForfeiture
-            ? parseLeaveForfeitureSettings(existingForfeiture.value)
-            : DEFAULT_LEAVE_FORFEITURE_SETTINGS,
         },
         newValues: {
           workflow: nextSettings,
-          forfeiture: forfeitureValue,
         },
         ipAddress: metadata.ipAddress,
         userAgent: metadata.userAgent,

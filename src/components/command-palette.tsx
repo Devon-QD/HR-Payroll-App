@@ -561,6 +561,8 @@ export function CommandPalette() {
     const groups = filterSettingsGroups({
       canAny,
       isSystemAdmin: capabilities?.isSystemAdmin ?? false,
+      // The Assets app is only listed while assets are switched on.
+      assetsEnabled: shellModules ? shellModules.some((app) => app.id === "assets") : undefined,
     });
     const items: PaletteCommand[] = [];
     for (const group of groups) {
@@ -592,7 +594,7 @@ export function CommandPalette() {
       }
     }
     return items;
-  }, [canAny, capabilities?.isSystemAdmin]);
+  }, [canAny, capabilities?.isSystemAdmin, shellModules]);
 
   const staticCommands = useMemo(() => {
     const allowed = (command: PaletteCommand) => {

@@ -108,8 +108,8 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     remove: async (tx, organizationId, id) => {
       await tx.appraisalTemplate.deleteMany({ where: { id, organizationId } });
     },
-    paths: ["/appraisals"],
-    after: "/appraisals?tab=templates",
+    paths: ["/appraisals", "/appraisals/templates"],
+    after: "/appraisals/templates",
   },
   appraisalRound: {
     noun: "appraisal round",
@@ -394,7 +394,7 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     remove: async (tx, organizationId, id) => {
       await tx.expenseCategory.deleteMany({ where: { id, organizationId } });
     },
-    paths: ["/expenses"],
+    paths: ["/payroll/settings/expense-categories", "/me/expenses"],
   },
   financialInstitution: {
     noun: "bank",

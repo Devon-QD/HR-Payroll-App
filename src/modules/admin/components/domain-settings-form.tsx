@@ -205,8 +205,8 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
     <form onSubmit={formAction}>
 
       <SettingsSectionChrome
-        title="Advanced Settings"
-        description="Raw key/value configuration for advanced use — values, effective dates, and status. Prefer the dedicated pages in Settings where one exists."
+        title="Edit advanced settings"
+        description="Only the stored values that have no page of their own. Everything else is changed on its own page in Settings."
         actions={
           <FormPageActions cancelHref="/administration/settings">
             <Button type="submit" disabled={isPending}>

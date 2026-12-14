@@ -4,6 +4,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { DEFAULT_PAYROLL_APPROVER, editableProcess, parseConfig, type CheckFacts, type EditableProcess, type PolicyConfig } from "@/src/modules/approvals/lib/editable-policies";
 import { loadCheckFacts, readLiveConfig, syncLiveVersion } from "@/src/modules/approvals/services/policy-versions";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getWorkflowEngineSettings } from "@/src/modules/workflow/services/leave-workflow-engine";
 
 export type PolicyVersionRow = {
   id: string;
@@ -21,6 +22,10 @@ export type PolicyVersionRow = {
 export type PolicyEditor = {
   process: EditableProcess;
   canEdit: boolean;
+  /** Holds the permission that edits this route, even when it is only for older requests now. */
+  mayView: boolean;
+  /** New leave follows a published workflow instead, so this route is only for older requests. */
+  decidedInStudio: boolean;
   live: PolicyConfig;
   draft: PolicyVersionRow | null;
   scheduled: PolicyVersionRow | null;
@@ -80,9 +85,12 @@ export async function getPolicyEditor(processKey: string, capabilities: UserCapa
     activatedByName: r.activatedByUserId ? (name.get(r.activatedByUserId) ?? null) : null,
   }));
 
+  const decidedInStudio = process.type === "leave" && (await getWorkflowEngineSettings(organizationId)).leaveMode === "GOVERNANCE";
   return {
     process,
-    canEdit,
+    mayView: canEdit,
+    canEdit: canEdit && !decidedInStudio,
+    decidedInStudio,
     live,
     draft: versions.find((v) => v.status === "DRAFT") ?? null,
     scheduled: versions.find((v) => v.status === "SCHEDULED") ?? null,

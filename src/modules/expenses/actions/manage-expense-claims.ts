@@ -453,7 +453,7 @@ export async function saveExpenseCategory(_previous: ExpenseFormState, formData:
     }
     throw error;
   }
-  revalidatePath("/expenses");
+  revalidatePath("/payroll/settings/expense-categories");
   revalidatePath("/me/expenses");
   return { status: "success", message: id ? `${name} updated.` : `${name} added.` };
 }

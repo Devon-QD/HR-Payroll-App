@@ -115,7 +115,7 @@ export default async function AnnouncementsPage({
           {capabilities?.can("people.manage") ? (
             <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/announcements/work-locations" />}>
               <MapPin />
-              Work locations
+              Where people work
             </Button>
           ) : null}
           <Button nativeButton={false} size="sm" render={<Link href="/announcements/new" />}>

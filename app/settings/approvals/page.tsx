@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { NotFoundState } from "@/src/components/app/states/states";
 import { PageHeader } from "@/src/components/layout/page-header";
@@ -28,6 +29,15 @@ export default async function ApprovalPoliciesPage() {
         title="Approval routes"
         description="Who prepares, approves, verifies, signs and acknowledges each process in the app, and where a route has a gap or a risk."
       />
+      {page.policies.some((policy) => policy.decidedInStudio) ? (
+        <p className="rounded-xl border border-info/40 bg-info-bg p-3 text-sm">
+          New leave follows the published workflows in{" "}
+          <Link href="/governance/studio" className="font-medium underline underline-offset-2">
+            Workflow Studio
+          </Link>
+          . Everything else follows the routes below.
+        </p>
+      ) : null}
       <ApprovalPoliciesWorkspace policies={page.policies} findings={page.findings} summary={page.summary} />
     </PageShell>
   );

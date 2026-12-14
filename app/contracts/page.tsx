@@ -1011,8 +1011,8 @@ export default async function ContractsPage({
               items={[
                 {
                   key: "workflow",
-                  label: "Workflow settings",
-                  href: "/contracts/workflow",
+                  label: "Contract approval",
+                  href: "/settings/approvals/contract-employment",
                 },
               ]}
             />

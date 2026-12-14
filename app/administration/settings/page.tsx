@@ -15,6 +15,7 @@ import {
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
 import { recordStatusBadgeVariant } from "@/src/config/ui-colors";
+import { settingOwner } from "@/src/modules/admin/lib/setting-owners";
 import {
   getDomainSettings,
   type DomainSettingRecord,
@@ -124,6 +125,18 @@ function SettingStatusBadges({ setting }: { setting: DomainSettingRecord }) {
   );
 }
 
+function SettingPageLink({ settingCode }: { settingCode: string }) {
+  const owner = settingOwner(settingCode);
+  return (
+    <Link
+      href={owner?.href ?? "/administration/settings/edit"}
+      className="font-medium text-primary underline-offset-2 hover:underline"
+    >
+      {owner?.label ?? "Here"}
+    </Link>
+  );
+}
+
 export default async function DomainSettingsPage({
   searchParams,
 }: {
@@ -152,7 +165,7 @@ export default async function DomainSettingsPage({
   return (
     <SettingsSectionChrome
         title="Advanced settings"
-        description="Raw key/value configuration for advanced use. Most of these values have a dedicated page in Settings — prefer those. See the privacy notice for how personal data is processed."
+        description="Every value the app has stored, to look at. Each one is changed on its own page; only the few without a page can be changed here."
         actions={
           <PageActionsEnd>
             <Button
@@ -162,13 +175,16 @@ export default async function DomainSettingsPage({
             >
               Privacy notice
             </Button>
-            <Button
-              nativeButton={false}
-              render={<Link href="/administration/settings/edit" />}
-            >
-              <Pencil />
-              Edit settings
-            </Button>
+            {settings.some((setting) => !settingOwner(setting.settingCode)) ? (
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href="/administration/settings/edit" />}
+              >
+                <Pencil />
+                Edit the ones without a page
+              </Button>
+            ) : null}
           </PageActionsEnd>
         }
       >
@@ -240,7 +256,7 @@ export default async function DomainSettingsPage({
                   {moduleSettings.map((setting) => (
                     <DirectoryListCard
                       key={setting.id}
-                      href="/administration/settings/edit"
+                      href={settingOwner(setting.settingCode)?.href ?? "/administration/settings/edit"}
                       title={setting.name}
                       subtitle={setting.settingCode}
                       meta={settingValue(setting)}
@@ -256,14 +272,16 @@ export default async function DomainSettingsPage({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] table-fixed text-left text-sm">
                 <colgroup>
-                  <col className="w-[36%]" />
-                  <col className="w-[44%]" />
-                  <col className="w-[20%]" />
+                  <col className="w-[32%]" />
+                  <col className="w-[32%]" />
+                  <col className="w-[22%]" />
+                  <col className="w-[14%]" />
                 </colgroup>
                 <thead className="border-b border-border text-xs uppercase text-muted-foreground">
                   <tr>
                     <th className="px-3 py-3 font-medium">Setting</th>
                     <th className="px-3 py-3 font-medium">Value</th>
+                    <th className="px-3 py-3 font-medium">Changed in</th>
                     <th className="px-3 py-3 font-medium">Status</th>
                   </tr>
                 </thead>
@@ -275,7 +293,7 @@ export default async function DomainSettingsPage({
                     >
                       <tr className="bg-muted/25">
                         <th
-                          colSpan={3}
+                          colSpan={4}
                           scope="colgroup"
                           className="px-3 py-2.5 text-left text-xs font-semibold tracking-wide uppercase text-muted-foreground"
                         >
@@ -305,6 +323,9 @@ export default async function DomainSettingsPage({
                             <p className="mt-0.5 text-xs text-muted-foreground">
                               {label(setting.dataType)}
                             </p>
+                          </td>
+                          <td className="px-3 py-3 align-top">
+                            <SettingPageLink settingCode={setting.settingCode} />
                           </td>
                           <td className="px-3 py-3 align-top">
                             <SettingStatusBadges setting={setting} />

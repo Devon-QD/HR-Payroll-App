@@ -3,10 +3,12 @@ import {
   ArrowRightLeft,
   BookMarked,
   BookOpenCheck,
+  Boxes,
   Building2,
   CalendarDays,
   DatabaseBackup,
   ClipboardCheck,
+  ClipboardList,
   Eye,
   FileClock,
   FileSpreadsheet,
@@ -18,21 +20,28 @@ import {
   ImageIcon,
   Landmark,
   Layers,
+  ListChecks,
   LockKeyhole,
   Mail,
+  MapPin,
+  MapPinned,
   Network,
   Palette,
   Percent,
   Receipt,
   RefreshCw,
   Route,
+  Scale,
   Settings2,
   ShieldCheck,
   Sparkles,
   Tags,
   ToggleRight,
   UserCog,
+  UserPlus,
+  Users,
   Wallet,
+  Waypoints,
   Workflow,
 } from "lucide-react";
 
@@ -42,6 +51,7 @@ export type SettingsGroupId =
   | "organization"
   | "workflows"
   | "registry"
+  | "assets"
   | "people"
   | "leave"
   | "payroll"
@@ -69,6 +79,8 @@ export type SettingsItem = {
   tabs?: readonly SettingsTab[];
   /** Other paths that keep this link highlighted. */
   alsoOwns?: readonly string[];
+  /** Only offered while the organisation uses this part of the app. */
+  feature?: "assets";
 };
 
 export type SettingsTab = { label: string; href: string };
@@ -86,6 +98,18 @@ const LEAVE_MANAGE = ["leave.manage"] as const;
 const REGISTRY_MANAGE = ["registry.manage"] as const;
 const REGISTRY_SETTINGS = ["registry.manage", "registry.numbering.manage"] as const;
 const PEOPLE_MANAGE = ["people.manage"] as const;
+const ASSETS_MANAGE = ["assets.manage"] as const;
+/** Same as the guard on the governance pages. */
+const GOVERNANCE_VIEW = [
+  "governance.view",
+  "governance.manage",
+  "governance.authority.manage",
+  "governance.workflow.publish",
+] as const;
+/** Same as the guard on /payroll/settings/expense-categories. */
+const EXPENSE_ADMIN = ["payroll.manage", "people.manage"] as const;
+/** Same as the guard on /people/leave/cover. */
+export const LEAVE_COVER_VIEW = ["leave.manage", "people.manage", "governance.manage"] as const;
 const CONTRACTS_MANAGE = ["contracts.manage", "people.manage"] as const;
 /** Same as the guard on /settings/approvals. */
 export const APPROVAL_POLICIES_VIEW = ["administration.view", "people.manage"] as const;
@@ -124,6 +148,23 @@ export const settingsGroups: readonly SettingsGroup[] = [
         icon: Network,
         anyOf: PEOPLE_MANAGE,
       },
+      {
+        label: "Locations",
+        description:
+          "Sites, buildings, floors and rooms, used for assets and for where people work.",
+        href: "/assets/locations",
+        icon: MapPin,
+        anyOf: ASSETS_MANAGE,
+        feature: "assets",
+      },
+      {
+        label: "Where people work",
+        description:
+          "The location each person works at, so announcements can go to one place.",
+        href: "/announcements/work-locations",
+        icon: MapPinned,
+        anyOf: PEOPLE_MANAGE,
+      },
     ],
   },
   {
@@ -145,6 +186,22 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Standard letters generated for employees.",
         href: "/people/documents/templates",
         icon: FileText,
+        anyOf: PEOPLE_MANAGE,
+      },
+      {
+        label: "Joining & leaving templates",
+        description:
+          "The tasks a new onboarding or exit case starts with.",
+        href: "/people/lifecycle/templates",
+        icon: UserPlus,
+        anyOf: PEOPLE_MANAGE,
+      },
+      {
+        label: "Appraisal templates",
+        description:
+          "Sections, questions, weights and what each rating means.",
+        href: "/appraisals/templates",
+        icon: ClipboardList,
         anyOf: PEOPLE_MANAGE,
       },
     ],
@@ -183,6 +240,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: LEAVE_MANAGE,
       },
       {
+        label: "Leave cover limits",
+        description:
+          "How many people must stay at work in each department, and how many can be away at once.",
+        href: "/people/leave/cover",
+        icon: Users,
+        anyOf: LEAVE_COVER_VIEW,
+      },
+      {
         label: "Assumption of duty",
         description:
           "Which leave and contracts need a signed assumption of duty, and what is still open.",
@@ -204,13 +269,12 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/settings/approvals",
         icon: ShieldCheck,
         anyOf: APPROVAL_POLICIES_VIEW,
-        alsoOwns: ["/contracts/workflow"],
       },
       {
         label: "Contract approval",
         description:
           "Who reviews and approves new and changed employment contracts.",
-        href: "/contracts/workflow",
+        href: "/settings/approvals/contract-employment",
         icon: Workflow,
         anyOf: CONTRACTS_MANAGE,
         hideIfAny: APPROVAL_POLICIES_VIEW,
@@ -218,15 +282,47 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Leave approval options",
         description:
-          "Leave approval steps, reminders and escalation, alternative chains, and use-or-lose alerts.",
+          "Reminders and escalation, alternative chains for some people, and use-or-lose alerts.",
         href: "/people/leave/workflow",
         icon: Route,
         anyOf: LEAVE_MANAGE,
         tabs: [
-          { label: "Steps & alerts", href: "/people/leave/workflow" },
+          { label: "Routes & alerts", href: "/people/leave/workflow" },
           { label: "Reminders & escalation", href: "/people/leave/workflow/routing" },
           { label: "Alternative chains", href: "/people/leave/workflow/profiles" },
         ],
+      },
+      {
+        label: "Workflow Studio",
+        description:
+          "Design the route a request takes, test it, then publish it.",
+        href: "/governance/studio",
+        icon: Workflow,
+        anyOf: GOVERNANCE_VIEW,
+      },
+      {
+        label: "Who approves for whom",
+        description:
+          "The officer each person answers to, and exceptions for one person.",
+        href: "/governance/relationships",
+        icon: Waypoints,
+        anyOf: GOVERNANCE_VIEW,
+      },
+      {
+        label: "Signing authority",
+        description:
+          "Who may sign what, up to which limit, and who covers for them.",
+        href: "/governance/authority",
+        icon: Scale,
+        anyOf: GOVERNANCE_VIEW,
+      },
+      {
+        label: "Approval policy",
+        description:
+          "What happens when an officer is away, has two stages, or the structure changes.",
+        href: "/governance/settings",
+        icon: Settings2,
+        anyOf: GOVERNANCE_VIEW,
       },
     ],
   },
@@ -266,6 +362,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/payroll/settings/components",
         icon: Wallet,
         anyOf: PAYROLL_VIEW,
+      },
+      {
+        label: "Expense categories",
+        description:
+          "What people can claim for, the limit per claim, and when a receipt is needed.",
+        href: "/payroll/settings/expense-categories",
+        icon: Receipt,
+        anyOf: EXPENSE_ADMIN,
       },
       {
         label: "Gratuity policy",
@@ -340,7 +444,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Reference numbers",
         description:
-          "Prefixes, counters, and reset rules for employee, contract, leave, pay run and asset numbers.",
+          "How every automatic number looks and when it restarts: employees, contracts, leave, pay runs and assets.",
         href: "/administration/numbering-sequences",
         icon: Hash,
         anyOf: ADMINISTRATION_VIEW,
@@ -354,12 +458,37 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: REGISTRY_SETTINGS,
       },
       {
-        label: "Destinations & categories",
+        label: "Authorities & categories",
         description:
           "Where references are sent, such as the Board, and how they are grouped.",
         href: "/settings/registry/lists",
         icon: Landmark,
         anyOf: REGISTRY_MANAGE,
+      },
+    ],
+  },
+  {
+    id: "assets",
+    label: "Assets",
+    description: "How assets are grouped, described and looked after.",
+    items: [
+      {
+        label: "Asset groups & categories",
+        description:
+          "The teams that look after assets, and the details asked for each kind.",
+        href: "/assets/setup",
+        icon: Boxes,
+        anyOf: ASSETS_MANAGE,
+        feature: "assets",
+      },
+      {
+        label: "Asset usage & ownership",
+        description:
+          "The lists for how assets are used, moved and owned.",
+        href: "/assets/setup/lists",
+        icon: ListChecks,
+        anyOf: ASSETS_MANAGE,
+        feature: "assets",
       },
     ],
   },
@@ -371,13 +500,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Email",
         description:
-          "The mail server (SMTP), test messages, and what was delivered or failed.",
+          "What was delivered or failed, the mail server (SMTP), and the daily digest.",
         href: "/administration/notifications/email",
         icon: Mail,
         anyOf: ADMINISTRATION_VIEW,
         tabs: [
           { label: "Delivery log", href: "/administration/notifications/email" },
           { label: "Mail server", href: "/administration/notifications/email/setup" },
+          { label: "Daily digest", href: "/administration/notifications/email/digest" },
         ],
       },
       {
@@ -429,6 +559,15 @@ export const settingsGroups: readonly SettingsGroup[] = [
         allOf: ["identity.role.manage"],
       },
       {
+        label: "Asset access",
+        description:
+          "Give a person or role access to some asset categories or locations only.",
+        href: "/assets/access",
+        icon: ShieldCheck,
+        anyOf: ASSETS_MANAGE,
+        feature: "assets",
+      },
+      {
         label: "Security switches",
         description:
           "Two-step verification for everyone, and whether records can be deleted.",
@@ -478,7 +617,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Advanced settings",
         description:
-          "Raw key/value configuration for advanced use. Prefer the dedicated pages above.",
+          "Every stored value behind the pages above, to look at. Only the few without a page can be changed here.",
         href: "/administration/settings",
         icon: Settings2,
         anyOf: ADMINISTRATION_VIEW,
@@ -506,6 +645,8 @@ export const SETTINGS_ACCESS_PERMISSIONS: readonly string[] = [
 export function filterSettingsGroups(viewer: {
   canAny: (...permissions: string[]) => boolean;
   isSystemAdmin: boolean;
+  /** Assets switched on for the organisation; asset pages are left out when false. */
+  assetsEnabled?: boolean;
 }): SettingsGroup[] {
   return settingsGroups
     .map((group) => ({
@@ -513,6 +654,7 @@ export function filterSettingsGroups(viewer: {
       items: group.items.filter(
         (item) =>
           (!item.systemAdminOnly || viewer.isSystemAdmin) &&
+          !(item.feature === "assets" && viewer.assetsEnabled === false) &&
           viewer.canAny(...(item.anyoneInSettings ? SETTINGS_ACCESS_PERMISSIONS : item.anyOf)) &&
           (item.allOf ?? []).every((permission) => viewer.canAny(permission)) &&
           !(item.hideIfAny && viewer.canAny(...item.hideIfAny)),

@@ -209,7 +209,8 @@ export async function saveGovernanceSettings(input: GovernancePolicy): Promise<R
   const { actor } = gate;
   const result = await changing(actor.organizationId, async (tx) => {
     const before = await getGovernancePolicy(actor.organizationId, tx);
-    const after = parseGovernancePolicy(input);
+    // The leave cover limits have their own page (saveLeaveAwayLimit), so they are never changed from here.
+    const after = { ...parseGovernancePolicy(input), maxSimultaneousAbsences: before.maxSimultaneousAbsences, enforceStaffing: before.enforceStaffing };
     await saveGovernancePolicy(tx, actor.organizationId, after);
     await audit(tx, actor, { action: "UPDATE", entityType: "GovernancePolicy", entityId: actor.organizationId, description: "Changed the authority and approval policy.", before, after });
     return { ok: true as const, message: "Saved." };

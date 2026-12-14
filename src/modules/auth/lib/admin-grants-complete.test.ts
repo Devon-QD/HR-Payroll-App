@@ -33,6 +33,7 @@ const NON_PERMISSION_KEYS = new Set([
   "payroll.ach.trace_sequence",
   "payroll.employer_filing",
   "payroll.accounting_export",
+  "identity.mfa_required",
   "payroll.gratuity_fallback_policy",
   "payroll.payslip.appearance",
   "payroll.payslip.released",

@@ -127,5 +127,6 @@ export async function saveDigestSetting(
     });
   });
   revalidatePath("/notifications/preferences");
+  revalidatePath("/administration/notifications/email/digest");
   return { status: "success", message: enabled ? `Daily digest on (${hourLocal}:00).` : "Daily digest off." };
 }

@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "playwright/test";
 
 /**
- * Settings menu on STAGING, read-only: every link opens, pages that share a
- * link have tabs between them, and old addresses still land somewhere.
+ * Settings menu on STAGING: every link opens, pages that share a link have
+ * tabs between them, old addresses still land somewhere, and each setting is
+ * changed in one place. What it saves, it puts back.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -36,7 +37,11 @@ const TAB_SETS: Record<string, string[]> = {
   ],
   "Employer & TD4 filing pages": ["/payroll/settings/filing", "/payroll/settings/td4"],
   "Salary payment files pages": ["/payroll/settings/ach", "/payroll/settings/export-profiles"],
-  "Email pages": ["/administration/notifications/email", "/administration/notifications/email/setup"],
+  "Email pages": [
+    "/administration/notifications/email",
+    "/administration/notifications/email/setup",
+    "/administration/notifications/email/digest",
+  ],
   "Leave year & holidays pages": ["/people/leave/holidays", "/people/leave/year"],
   "Leave approval options pages": [
     "/people/leave/workflow",
@@ -49,6 +54,8 @@ const MOVED: [string, RegExp][] = [
   ["/settings/two-step-verification", /\/settings\/security/],
   ["/settings/deletion", /\/settings\/security/],
   ["/settings/changelog", /\/whats-new$/],
+  ["/contracts/workflow", /\/settings\/approvals\/contract-employment$/],
+  ["/appraisals?tab=templates", /\/appraisals\/templates$/],
   ["/payroll/settings/institutions", /\/payroll\/settings\/ach\/banks$/],
 ];
 
@@ -61,7 +68,7 @@ test("every Settings link opens a page", async ({ page }) => {
     .locator("main section[id] a[href^='/']")
     .evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))]);
   console.log(`settings: ${hrefs.length} links`);
-  expect(hrefs.length).toBeGreaterThanOrEqual(30);
+  expect(hrefs.length).toBeGreaterThanOrEqual(45);
   for (const href of hrefs) {
     const response = await page.goto(href);
     expect(response?.status(), href).toBeLessThan(400);
@@ -102,4 +109,88 @@ test("old addresses go to the combined pages", async ({ page }) => {
   await page.goto("/payroll/settings/ach/banks");
   await expect(page.getByRole("heading", { name: "Banks & routing", level: 1 })).toBeVisible({ timeout: SETTLE });
   await shot(page, "banks");
+});
+
+test("each setting is changed in one place", async ({ page }) => {
+  await signIn(page);
+
+  // The bank file switch is on the bank file page only.
+  await page.goto("/payroll/settings");
+  await expect(page.getByRole("heading", { name: "Statutory rates", level: 1 })).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByText("ACH bank file export")).toHaveCount(0);
+  await shot(page, "statutory-rates");
+  await page.goto("/payroll/settings/ach");
+  await expect(page.getByLabel("Enable FCB ACH salary file export")).toBeVisible({ timeout: SETTLE });
+
+  // Leave routes are shown, and changed in Approval routes.
+  await page.goto("/people/leave/workflow");
+  const routes = page.getByTestId("leave-routes");
+  await expect(routes.getByRole("listitem")).toHaveCount(4, { timeout: SETTLE });
+  await expect(page.getByRole("button", { name: "Save pipelines" })).toHaveCount(0);
+  await shot(page, "leave-approval-options");
+  await routes.getByRole("link").first().click();
+  await page.waitForURL(/\/settings\/approvals\/leave-/, { timeout: SETTLE });
+
+  // Stored values with their own page are links, not boxes to type in.
+  await page.goto("/administration/settings");
+  await expect(page.getByRole("link", { name: "Security switches" }).filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+  await shot(page, "advanced");
+  await page.goto("/administration/settings/edit");
+  await expect(page.getByRole("heading", { name: "Edit advanced settings" })).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByText("leave.workflow", { exact: true })).toHaveCount(0);
+
+  await page.goto("/administration/numbering-sequences");
+  await expect(page.getByRole("heading", { name: "Record numbers" })).toBeVisible({ timeout: SETTLE });
+  await shot(page, "numbers");
+});
+
+test("use-or-lose alerts, the daily digest and leave cover limits save", async ({ page }) => {
+  await signIn(page);
+
+  await page.goto("/people/leave/workflow");
+  await page.getByTestId("leave-forfeiture-form").getByRole("button", { name: "Save alerts" }).click();
+  await expect(page.getByText("Use-or-lose alerts saved.")).toBeVisible({ timeout: SETTLE });
+
+  await page.goto("/administration/notifications/email/digest");
+  const hour = page.getByLabel("Hour (Trinidad time)");
+  const was = await hour.inputValue();
+  await hour.fill(was === "8" ? "9" : "8");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/^Daily digest (on|off)/).first()).toBeVisible({ timeout: SETTLE });
+  await page.reload();
+  await expect(hour).toHaveValue(was === "8" ? "9" : "8");
+  await hour.fill(was);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/^Daily digest (on|off)/).first()).toBeVisible({ timeout: SETTLE });
+
+  // A department's number, saved here, shows on the department itself.
+  await page.goto("/people/leave/cover");
+  const minimum = page.getByTestId("department-minimums").getByRole("spinbutton").first();
+  await expect(minimum).toBeVisible({ timeout: SETTLE });
+  const before = await minimum.inputValue();
+  const next = before === "1" ? "2" : "1";
+  await minimum.fill(next);
+  await page.getByRole("button", { name: "Save departments" }).click();
+  await expect(page.getByText("1 department saved.")).toBeVisible({ timeout: SETTLE });
+  await page.reload();
+  await expect(minimum).toHaveValue(next);
+  await shot(page, "leave-cover");
+  await minimum.fill(before);
+  await page.getByRole("button", { name: "Save departments" }).click();
+  await expect(page.getByText("1 department saved.")).toBeVisible({ timeout: SETTLE });
+
+  // The limit on people away keeps the rest of the approval policy as it was.
+  const limit = page.getByLabel("Most people away at once in a department");
+  const limitWas = await limit.inputValue();
+  await limit.fill("7");
+  await page.getByRole("button", { name: "Save limits" }).click();
+  await expect(page.getByText("Leave limits saved.")).toBeVisible({ timeout: SETTLE });
+  await page.goto("/governance/settings");
+  await page.getByRole("button", { name: "Save policy" }).click();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible({ timeout: SETTLE });
+  await page.goto("/people/leave/cover");
+  await expect(limit).toHaveValue("7", { timeout: SETTLE });
+  await limit.fill(limitWas);
+  await page.getByRole("button", { name: "Save limits" }).click();
+  await expect(page.getByText("Leave limits saved.")).toBeVisible({ timeout: SETTLE });
 });

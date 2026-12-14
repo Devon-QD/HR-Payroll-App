@@ -103,7 +103,7 @@ export function AssignPositionLeaveWorkflowProfileDialog({
             </FieldHint>
             {assignment.profiles.length === 0 ? (
               <FieldHint>
-                No named profiles yet. Create one under People → Leave workflow
+                No named profiles yet. Create one under Settings → Leave approval options
                 → Profiles.
               </FieldHint>
             ) : null}

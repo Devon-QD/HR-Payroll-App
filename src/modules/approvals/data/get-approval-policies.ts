@@ -168,6 +168,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
   }
 
   const policies: PolicyView[] = [];
+  const inStudio = engine.leaveMode === "GOVERNANCE";
   const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
   for (const key of ["SICK", "VACATION", "PERSONAL", "OTHER"] as const) {
@@ -182,15 +183,17 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       steps: leaveSteps(pipeline),
       source: leave.categoryPipelinesSource === "default" ? "BUILT_IN" : "CONFIGURED",
       status: engine.leaveMode !== "SHADOW" ? "ACTIVE" : "SHADOW",
+      decidedInStudio: inStudio,
       rules: [
+        ...(inStudio ? ["New leave follows the published workflow in Workflow Studio. This route only applies to requests that started on it."] : []),
         "Nobody approves their own leave.",
         "When the approver is away: their backup for this person, then their alternate, then the next person up.",
         "Each request keeps the route it started with.",
         ...(engine.remindersEnabled ? [`Reminder after ${engine.reminderAfterHours} hours.`] : []),
         ...(engine.escalationEnabled ? [`Escalates after ${engine.escalateAfterHours} hours.`] : []),
       ],
-      editHref: "/people/leave/workflow",
-      editLabel: "Leave approval & forfeiture",
+      editHref: inStudio ? "/governance/studio" : `/settings/approvals/leave-${key.toLowerCase()}`,
+      editLabel: inStudio ? "Workflow Studio" : `${LEAVE_NAMES[key]} route`,
       pending: w.count,
       oldestPendingAt: iso(w.oldest),
       lastChangedAt: iso(leaveRow?.updatedAt),
@@ -245,8 +248,8 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       contract.mode === "FINAL_APPROVER_POSITION" ? "Waits for the final approver before signing." : "Approved when HR submits it (no separate approver).",
       contract.requireDualSignature ? "Both the employee and the organisation sign before it starts." : "The employee's signature is enough.",
     ],
-    editHref: "/contracts/workflow",
-    editLabel: "Contract approval workflow",
+    editHref: "/settings/approvals/contract-employment",
+    editLabel: "Employment contract route",
     pending: approvalWait.count + signatureWait.count,
     oldestPendingAt: iso([approvalWait.oldest, signatureWait.oldest].filter((d): d is Date => Boolean(d)).sort((a, b) => a.getTime() - b.getTime())[0] ?? null),
     lastChangedAt: iso(contractRow?.updatedAt),
@@ -499,8 +502,8 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       title: "Employment contract: a final approver is set but not used",
       detail: `${finalPosition?.title ?? "A position"} is saved as the final approver, but contracts are approved when HR submits them, so it is skipped.`,
       policyKey: "contract:employment",
-      fixHref: "/contracts/workflow",
-      fixLabel: "Contract approval workflow",
+      fixHref: "/settings/approvals/contract-employment",
+      fixLabel: "Open the route",
     });
   }
   if (engine.leaveMode === "SHADOW") {

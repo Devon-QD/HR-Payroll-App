@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { NotFoundState } from "@/src/components/app/states/states";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
@@ -17,7 +18,7 @@ export default async function PolicyRoutePage({ params }: { params: Promise<{ pr
   const [{ process }, capabilities] = await Promise.all([params, requireAuthenticatedCapabilities()]);
   const key = process.replace("-", ":");
   const data = await getPolicyEditor(key, capabilities);
-  if (!data || !(capabilities.canAny(...APPROVAL_POLICIES_VIEW) || data.canEdit)) return <NotFoundState />;
+  if (!data || !(capabilities.canAny(...APPROVAL_POLICIES_VIEW) || data.mayView)) return <NotFoundState />;
   return (
     <BreadcrumbLabelOverridesProvider labels={{ [`/settings/approvals/${process}`]: data.process.name }}>
       <PageShell size="lg">
@@ -29,6 +30,15 @@ export default async function PolicyRoutePage({ params }: { params: Promise<{ pr
               : "The route in use and its history. You can test it with a person; changing it needs the right access."
           }
         />
+        {data.decidedInStudio ? (
+          <p className="rounded-xl border border-info/40 bg-info-bg p-3 text-sm">
+            New leave follows the published workflow in{" "}
+            <Link href="/governance/studio" className="font-medium underline underline-offset-2">
+              Workflow Studio
+            </Link>
+            . Change it there: this route only applies to requests that started on it.
+          </p>
+        ) : null}
         <PolicyEditor data={data} />
       </PageShell>
     </BreadcrumbLabelOverridesProvider>

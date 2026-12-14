@@ -136,7 +136,7 @@ test("appraisals: a used template is refused; deleting the round frees it", asyn
   await page.goto(templatePath);
   await page.getByTestId("remove-appraisalTemplate").click();
   await confirmDelete(page);
-  await page.waitForURL(/\/appraisals\?tab=templates/, { timeout: SETTLE });
+  await page.waitForURL(/\/appraisals\/templates$/, { timeout: SETTLE });
   await page.goto(templatePath);
   await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
 });

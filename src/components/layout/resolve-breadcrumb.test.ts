@@ -97,14 +97,11 @@ describe("module-owned settings breadcrumbs", () => {
     ]);
   });
 
-  it("roots contract workflow under Settings (catalog SoT)", () => {
-    expect(labels("/contracts/workflow")).toEqual([
-      "Settings",
-      "Contract approval",
-    ]);
-    expect(shouldShowAppBreadcrumbs(resolveBreadcrumb("/contracts/workflow"))).toBe(
-      true,
-    );
+  it("names the settings pages that live in other modules", () => {
+    expect(labels("/people/leave/cover")).toEqual(["Settings", "Leave cover limits"]);
+    expect(labels("/payroll/settings/expense-categories").at(-1)).toBe("Expense categories");
+    expect(labels("/appraisals/templates").at(-1)).toBe("Appraisal templates");
+    expect(labels("/administration/notifications/email/digest").at(-1)).toBe("Daily digest");
   });
 
   it("roots payroll settings under Settings (catalog SoT)", () => {

@@ -17,6 +17,8 @@ import {
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
 import { getNumberingSequences } from "@/src/modules/admin/data/get-numbering-sequences";
+import { listOfficialSequences } from "@/src/modules/numbering/data/get-sequences";
+import { getRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { previewNextReference } from "@/src/modules/admin/lib/numbering-sequence";
 
 export const metadata: Metadata = {
@@ -87,7 +89,12 @@ export default async function NumberingSequencesPage({
 }) {
   const params = await searchParams;
   const filter = parseFilter(params.filter);
-  const sequences = await getNumberingSequences();
+  const [sequences, viewer] = await Promise.all([getNumberingSequences(), getRegistryViewer()]);
+  // The Registry's own numbers, for the people who can change them.
+  const registry = viewer?.settings.enabled && viewer.canManageNumbering ? viewer : null;
+  const officialSequences = registry
+    ? await listOfficialSequences(registry.organizationId, registry.timeZone)
+    : [];
 
   const inactiveSequences = sequences.filter((sequence) => !sequence.isActive);
   const filteredSequences =
@@ -96,7 +103,7 @@ export default async function NumberingSequencesPage({
   return (
     <SettingsSectionChrome
         title="Reference numbers"
-        description="Prefixes, counters, reset rules, and next-reference previews."
+        description="How every automatic number looks, when it restarts, and the next one to be given out."
         actions={
           <PageActionsEnd>
             <Button
@@ -145,7 +152,7 @@ export default async function NumberingSequencesPage({
               id="sequences-heading"
               className="text-[0.9375rem] font-semibold text-heading"
             >
-              Reference sequences
+              Record numbers
             </h2>
             <span className="text-xs tabular-nums text-muted-foreground">
               {filteredSequences.length}
@@ -264,6 +271,52 @@ export default async function NumberingSequencesPage({
           </>
         )}
       </section>
+
+      {registry ? (
+        <section aria-labelledby="official-heading" className="space-y-4" data-testid="official-sequences">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="official-heading" className="text-[0.9375rem] font-semibold text-heading">
+                Official reference numbers
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Letters, memos and other papers numbered by the Registry.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href="/settings/registry/sequences" />}
+            >
+              Change these
+            </Button>
+          </div>
+          {officialSequences.length === 0 ? (
+            <p className="text-sm text-muted-foreground">None set up yet.</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+              {officialSequences.map((sequence) => (
+                <li key={sequence.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <span>
+                    <Link
+                      href={`/settings/registry/sequences/${sequence.id}`}
+                      className="font-medium text-heading hover:underline"
+                    >
+                      {sequence.name}
+                    </Link>
+                    <span className="block text-xs text-muted-foreground">
+                      {sequence.types.join(", ") || "Not used by any type"}
+                    </span>
+                  </span>
+                  <span className="font-mono text-xs">
+                    {sequence.next ? `Next: ${sequence.next}` : "Not published"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
     </SettingsSectionChrome>
   );
 }

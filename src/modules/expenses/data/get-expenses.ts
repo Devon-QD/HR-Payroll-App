@@ -98,6 +98,21 @@ export type ExpensesPage = {
   recent: ExpenseClaimRow[];
 };
 
+/** What people can claim for, with the limits (Settings → Expense categories). */
+export async function getExpenseCategories(organizationId: string): Promise<ExpenseCategoryRow[]> {
+  const rows = await prisma.expenseCategory.findMany({
+    where: { organizationId },
+    orderBy: [{ isActive: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+  });
+  return rows.map((c) => ({
+    id: c.id,
+    name: c.name,
+    limitAmount: c.limitAmount === null ? null : Number(c.limitAmount),
+    receiptRequiredAbove: c.receiptRequiredAbove === null ? null : Number(c.receiptRequiredAbove),
+    isActive: c.isActive,
+  }));
+}
+
 /** Everything the Expenses page shows to this viewer (one place for everyone). */
 export async function getExpensesPage(capabilities: UserCapabilities): Promise<ExpensesPage | null> {
   const organizationId = await getSessionOrganizationId();
@@ -111,10 +126,7 @@ export async function getExpensesPage(capabilities: UserCapabilities): Promise<E
     : null;
 
   const [categories, mine, toApprove, waiting, recent] = await Promise.all([
-    prisma.expenseCategory.findMany({
-      where: { organizationId },
-      orderBy: [{ isActive: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
-    }),
+    getExpenseCategories(organizationId),
     employee
       ? prisma.expenseClaim.findMany({ where: { organizationId, employeeId: employee.id, status: { not: "DELETED" } }, orderBy: { submittedAt: "desc" }, take: 50, select: claimSelect })
       : Promise.resolve([]),
@@ -141,13 +153,7 @@ export async function getExpensesPage(capabilities: UserCapabilities): Promise<E
     today: todayIsoDate(),
     isAdmin,
     isStaff: Boolean(employee),
-    categories: categories.map((c) => ({
-      id: c.id,
-      name: c.name,
-      limitAmount: c.limitAmount === null ? null : Number(c.limitAmount),
-      receiptRequiredAbove: c.receiptRequiredAbove === null ? null : Number(c.receiptRequiredAbove),
-      isActive: c.isActive,
-    })),
+    categories,
     mine: mine.map((c) => toRow(c, names)),
     toApprove: toApprove.map((c) => toRow(c, names)),
     waitingForPayroll: waiting.map((c) => toRow(c, names)),

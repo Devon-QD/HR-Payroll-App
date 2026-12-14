@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
 import { CollectionTemplate, DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
@@ -11,7 +13,7 @@ import { WorkLocationSelect } from "@/src/modules/communication/announcements/co
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export const metadata: Metadata = {
-  title: "Work locations",
+  title: "Where people work",
 };
 
 export const dynamic = "force-dynamic";
@@ -57,12 +59,23 @@ export default async function WorkLocationsPage() {
 
   return (
     <CollectionTemplate
-      title="Work locations"
+      title="Where people work"
       description="Where each person works, so announcements can go to one location. Changes save straight away and are audited."
       summary={`${rows.filter((r) => r.locationId).length} of ${rows.length} set`}
     >
       {locations.length === 0 ? (
-        <EmptyState icon={MapPin} title="No locations yet" description="Add locations in Settings → Organisation first." />
+        <EmptyState
+          icon={MapPin}
+          title="No locations yet"
+          description="Add your sites and buildings in Settings → Locations first."
+          action={
+            capabilities.can("assets.manage") ? (
+              <Button nativeButton={false} variant="outline" render={<Link href="/assets/locations" />}>
+                Open Locations
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <DataTable
           caption="Work location per person"

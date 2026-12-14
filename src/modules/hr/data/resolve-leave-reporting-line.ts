@@ -406,7 +406,7 @@ export function describeLeaveReportingLineIssue(
     case "NO_POSITION":
       return "You must be assigned to a position before leave can be submitted.";
     case "FINAL_NOT_CONFIGURED":
-      return "Leave workflow requires a final approver position. Configure it under People → Leave workflow.";
+      return "Leave workflow requires a final approver position. Set it in Settings → Leave approval options.";
     case "FINAL_POSITION_NOT_FOUND":
       return "The configured final leave approver position could not be found.";
     case "FINAL_POSITION_VACANT":

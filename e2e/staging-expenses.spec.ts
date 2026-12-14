@@ -41,7 +41,7 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
 
 test("HR adds a category with a limit", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/payroll/expenses");
+  await page.goto("/payroll/settings/expense-categories");
   await page.getByRole("button", { name: "Add category" }).click();
   await page.getByLabel("Name").fill(CATEGORY);
   await page.getByLabel(/Limit per claim/).fill("300");

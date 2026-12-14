@@ -34,6 +34,7 @@ describe("settings hub catalog", () => {
       "payroll",
       "banking",
       "registry",
+      "assets",
       "notifications",
       "access",
       "system",
@@ -51,10 +52,15 @@ describe("settings hub catalog", () => {
     expect([...SETTINGS_ACCESS_PERMISSIONS].sort()).toEqual(
       [
         "administration.view",
+        "assets.manage",
         "contracts.manage",
         "desk.settings",
         "employment_config.manage",
         "employment_config.view",
+        "governance.authority.manage",
+        "governance.manage",
+        "governance.view",
+        "governance.workflow.publish",
         "leave.manage",
         "payroll.manage",
         "payroll.setup",
@@ -80,7 +86,7 @@ describe("filterSettingsGroups", () => {
     const groups = filterSettingsGroups(viewer(["contracts.manage"]));
     expect(groups.map((group) => group.id)).toEqual(["workflows", "system"]);
     expect(groups[0]?.items.map((item) => item.href)).toEqual([
-      "/contracts/workflow",
+      "/settings/approvals/contract-employment",
     ]);
   });
 
@@ -91,6 +97,37 @@ describe("filterSettingsGroups", () => {
 
   it("returns nothing for users without settings permissions", () => {
     expect(groupIds(["people.directory.view", "reports.view"])).toEqual([]);
+  });
+});
+
+describe("settings that used to sit elsewhere", () => {
+  const hrefs = (permissions: string[], assetsEnabled?: boolean) =>
+    filterSettingsGroups({ ...viewer(permissions), assetsEnabled }).flatMap((group) => group.items.map((item) => item.href));
+
+  it("offers approvals set-up to people who hold a governance permission", () => {
+    expect(hrefs(["governance.view"])).toEqual(
+      expect.arrayContaining(["/governance/studio", "/governance/relationships", "/governance/authority", "/governance/settings"]),
+    );
+    expect(hrefs(["leave.manage"])).not.toContain("/governance/studio");
+  });
+
+  it("offers asset set-up to asset managers, only while assets are switched on", () => {
+    const assets = ["/assets/locations", "/assets/setup", "/assets/setup/lists", "/assets/access"];
+    expect(hrefs(["assets.manage"], true)).toEqual(expect.arrayContaining(assets));
+    for (const href of assets) expect(hrefs(["assets.manage"], false)).not.toContain(href);
+    expect(hrefs(["assets.view"], true)).toEqual([]);
+  });
+
+  it("offers templates, expense categories and leave cover to HR", () => {
+    expect(hrefs(["people.manage"])).toEqual(
+      expect.arrayContaining([
+        "/people/lifecycle/templates",
+        "/appraisals/templates",
+        "/payroll/settings/expense-categories",
+        "/announcements/work-locations",
+        "/people/leave/cover",
+      ]),
+    );
   });
 });
 
@@ -134,7 +171,10 @@ describe("matchSettingsItem", () => {
     expect(label("/people/leave/year")).toBe("Leave year & holidays");
     expect(label("/administration/access/users/abc")).toBe("Users & roles");
     expect(label("/administration/access/review")).toBe("Access review");
-    expect(label("/contracts/workflow")).toBe("Approval routes");
+    expect(label("/settings/approvals/leave-sick")).toBe("Approval routes");
+    expect(label("/payroll/settings/expense-categories")).toBe("Expense categories");
+    expect(label("/appraisals/templates/abc")).toBe("Appraisal templates");
+    expect(label("/assets/setup/classify")).toBe("Asset groups & categories");
   });
 
   it("treats catalog pages as settings and leaves leave requests alone", () => {
@@ -143,6 +183,9 @@ describe("matchSettingsItem", () => {
     expect(isSettingsRoute("/people/leave/types/abc")).toBe(true);
     expect(isSettingsRoute("/people/leave")).toBe(false);
     expect(isSettingsRoute("/payroll")).toBe(false);
+    expect(isSettingsRoute("/appraisals")).toBe(false);
+    expect(isSettingsRoute("/assets")).toBe(false);
+    expect(isSettingsRoute("/people/lifecycle")).toBe(false);
   });
 });
 
@@ -150,8 +193,8 @@ describe("merged settings pages", () => {
   it("offers contract approval on its own only to people without Approval routes", () => {
     const hrefs = (permissions: string[]) =>
       filterSettingsGroups(viewer(permissions)).flatMap((group) => group.items.map((item) => item.href));
-    expect(hrefs(["contracts.manage"])).toContain("/contracts/workflow");
-    expect(hrefs(["people.manage"])).not.toContain("/contracts/workflow");
+    expect(hrefs(["contracts.manage"])).toContain("/settings/approvals/contract-employment");
+    expect(hrefs(["people.manage"])).not.toContain("/settings/approvals/contract-employment");
     expect(hrefs(["people.manage"])).toContain("/settings/approvals");
   });
 

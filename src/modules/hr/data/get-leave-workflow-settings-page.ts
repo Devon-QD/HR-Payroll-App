@@ -1,77 +1,41 @@
-import { getPermissionOptions } from "@/src/modules/admin/data/get-access-administration";
-import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { loadLeaveCategoryPipelines } from "@/src/modules/hr/data/leave-category-pipeline-server";
+import { describeConfig, EDITABLE_PROCESSES } from "@/src/modules/approvals/lib/editable-policies";
+import { loadCheckFacts, readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 import { getLeaveForfeitureSettings } from "@/src/modules/hr/data/get-leave-forfeiture-settings";
-import { listLeaveWorkflowProfiles } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import { getLeaveWorkflowSettings } from "@/src/modules/hr/data/get-leave-workflow-settings";
 import { getWorkflowPositionOptions } from "@/src/modules/hr/data/get-workflow-position-options";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
-import { LEAVE_MANAGE_CAPABILITY_CODE } from "@/src/modules/hr/lib/leave-category-pipeline-api";
-
-const CAPABILITY_MODULE_KEYS = new Set(["leave", "people", "hr"]);
+import { getWorkflowEngineSettings } from "@/src/modules/workflow/services/leave-workflow-engine";
 
 export async function getLeaveWorkflowSettingsPageData() {
   await requireLeaveManageAccess();
-
-  const [user, chrome] = await Promise.all([
-    getCurrentUser(),
-    getApplicationChrome(),
-  ]);
-
-  const organizationId = user?.organizationId;
+  const organizationId = (await getCurrentUser())?.organizationId;
   if (!organizationId) {
     throw new Error("No organization is configured for the current user.");
   }
 
-  const [
-    settings,
-    forfeitureSettings,
-    positions,
-    pipelineLoad,
-    permissions,
-    leaveWorkflowProfiles,
-  ] = await Promise.all([
+  const leave = EDITABLE_PROCESSES.filter((process) => process.type === "leave");
+  const [settings, forfeitureSettings, positions, engine, facts, configs] = await Promise.all([
     getLeaveWorkflowSettings(organizationId),
     getLeaveForfeitureSettings(organizationId),
     getWorkflowPositionOptions(organizationId),
-    loadLeaveCategoryPipelines(organizationId),
-    getPermissionOptions(),
-    listLeaveWorkflowProfiles(organizationId),
+    getWorkflowEngineSettings(organizationId),
+    loadCheckFacts(organizationId),
+    Promise.all(leave.map((process) => readLiveConfig(organizationId, process))),
   ]);
 
-  const capabilities = permissions
-    .filter(
-      (permission) =>
-        CAPABILITY_MODULE_KEYS.has(permission.moduleKey) ||
-        permission.code.startsWith("leave.") ||
-        permission.code.startsWith("people."),
-    )
-    .map((permission) => ({
-      code: permission.code,
-      name: permission.name,
-    }));
-
-  if (
-    !capabilities.some(
-      (capability) => capability.code === LEAVE_MANAGE_CAPABILITY_CODE,
-    )
-  ) {
-    capabilities.unshift({
-      code: LEAVE_MANAGE_CAPABILITY_CODE,
-      name: "Leave managers",
-    });
-  }
-
   return {
-    organizationName: chrome.organizationName,
     settings,
     forfeitureSettings,
     positions,
-    categoryPipelines: pipelineLoad.pipelines,
-    pipelinesSource: pipelineLoad.source,
-    capabilities,
-    leaveWorkflowProfiles,
+    /** New leave follows the published workflows instead of the routes below. */
+    decidedInStudio: engine.leaveMode === "GOVERNANCE",
+    routes: leave.map((process, index) => ({
+      key: process.key,
+      name: process.name,
+      href: `/settings/approvals/${process.key.replace(":", "-")}`,
+      steps: describeConfig(configs[index]!, facts).map((line) => line.replace(/^\d+\. /, "")),
+    })),
   };
 }
 

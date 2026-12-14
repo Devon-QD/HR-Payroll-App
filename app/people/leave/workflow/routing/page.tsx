@@ -83,6 +83,15 @@ export default async function LeaveRoutingPage() {
       title="Reminders & escalation"
       description="The workflow engine behind leave approvals: who routes new requests, reminders and escalation."
     >
+      {settings.leaveMode === "GOVERNANCE" ? (
+        <p className="rounded-xl border border-info/40 bg-info-bg p-3 text-sm">
+          New leave follows the published workflows, with their own reminders. Set who approves for one person in{" "}
+          <Link href="/governance/relationships" className="font-medium underline underline-offset-2">
+            Who approves for whom
+          </Link>
+          . What is on this page only applies to requests that started earlier.
+        </p>
+      ) : null}
       <PageSection aria-labelledby="engine-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SectionHeading id="engine-heading" icon={GitBranch}>

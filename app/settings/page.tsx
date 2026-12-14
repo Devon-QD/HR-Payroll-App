@@ -10,6 +10,7 @@ import {
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { filterSettingsGroups } from "@/src/config/settings-nav.config";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
@@ -25,7 +26,11 @@ export default async function SettingsPage() {
     redirect("/login");
   }
 
-  const groups = filterSettingsGroups(capabilities);
+  const groups = filterSettingsGroups({
+    canAny: capabilities.canAny,
+    isSystemAdmin: capabilities.isSystemAdmin,
+    assetsEnabled: await isFeatureEnabled("assets"),
+  });
 
   if (groups.length === 0) {
     notFound();

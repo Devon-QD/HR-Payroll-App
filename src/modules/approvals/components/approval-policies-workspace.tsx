@@ -106,7 +106,9 @@ function PolicyPanel({ policy, findings }: { policy: PolicyView; findings: Healt
         </section>
       ) : null}
       <p className="text-xs text-muted-foreground">
-        {EDITABLE_KEYS.has(policy.key)
+        {policy.decidedInStudio
+          ? "Changed in Workflow Studio (link below)."
+          : EDITABLE_KEYS.has(policy.key)
           ? "Use Edit route to change it, test it with a person and keep every version."
           : policy.editHref
             ? "Changed where it is set up today (link below)."
@@ -222,7 +224,7 @@ export function ApprovalPoliciesWorkspace({ policies, findings, summary }: { pol
         title={open?.name ?? ""}
         description={open ? `${open.module} · ${sequenceText(open.steps)}` : undefined}
         footer={
-          open && EDITABLE_KEYS.has(open.key) ? (
+          open && EDITABLE_KEYS.has(open.key) && !open.decidedInStudio ? (
             <Button nativeButton={false} render={<Link href={`/settings/approvals/${open.key.replace(":", "-")}`} />} data-testid="edit-policy-route">
               Edit route
             </Button>
