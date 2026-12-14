@@ -128,7 +128,7 @@ test("each setting is changed in one place", async ({ page }) => {
   await expect(routes.getByRole("listitem")).toHaveCount(4, { timeout: SETTLE });
   await expect(page.getByRole("button", { name: "Save pipelines" })).toHaveCount(0);
   await shot(page, "leave-approval-options");
-  await routes.getByRole("link").first().click();
+  await routes.locator("a").first().click();
   await page.waitForURL(/\/settings\/approvals\/leave-/, { timeout: SETTLE });
 
   // Stored values with their own page are links, not boxes to type in.
