@@ -1,5 +1,104 @@
 [
   {
+    "version": "v0.124.0",
+    "title": "Every setting in one place",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Now in the Settings menu"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Organisation: locations, and where people work.",
+                "children": []
+              },
+              {
+                "text": "People & HR: joining and leaving templates, and appraisal templates.",
+                "children": []
+              },
+              {
+                "text": "Leave: leave cover limits, a new page with the people each department needs at work and the most who can be away at once.",
+                "children": []
+              },
+              {
+                "text": "Approvals: Workflow Studio, who approves for whom, signing authority and approval policy, beside approval routes.",
+                "children": []
+              },
+              {
+                "text": "Payroll & Tax: expense categories.",
+                "children": []
+              },
+              {
+                "text": "Communication: the daily digest, as a tab of Email.",
+                "children": []
+              },
+              {
+                "text": "Assets: a new group for asset groups, categories, usage and ownership. Asset access is under Users & Security.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Changed in one place only"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Contract approval is one of the approval routes. The second page that changed the same setting is gone.",
+                "children": []
+              },
+              {
+                "text": "Leave approval options shows the route for each kind of leave and links to it, instead of a second editor.",
+                "children": []
+              },
+              {
+                "text": "The bank file (ACH) switch is on Salary payment files only.",
+                "children": []
+              },
+              {
+                "text": "Reference numbers also lists the Registry's official numbers.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Tidied up"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Statutory rates shows only NIS, PAYE and Health Surcharge.",
+                "children": []
+              },
+              {
+                "text": "Advanced settings says which page changes each stored value. Only the few values without a page can be edited there.",
+                "children": []
+              },
+              {
+                "text": "Use-or-lose alerts are shown on Leave approval options instead of behind a menu, and save on their own.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-14",
+    "live": false
+  },
+  {
     "version": "v0.123.0",
     "title": "Assumption of duty",
     "sections": [

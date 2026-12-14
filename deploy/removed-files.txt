@@ -99,7 +99,10 @@ src/modules/hr/actions/attach-job-description-to-contract.ts
 src/modules/hr/actions/delete-job-descriptions.ts
 src/modules/hr/actions/import-job-descriptions.ts
 src/modules/hr/actions/manage-manager-cover.ts
+src/modules/hr/actions/save-contract-workflow-settings.ts
 src/modules/hr/actions/save-job-description.ts
+src/modules/hr/actions/save-leave-category-pipelines.ts
+src/modules/hr/components/contract-workflow-settings-form.tsx
 src/modules/hr/components/delete-job-descriptions-button.tsx
 src/modules/hr/components/employee-employment-pulse.tsx
 src/modules/hr/components/employee-employment-span-graph.tsx
@@ -131,6 +134,7 @@ src/modules/hr/components/people-nav.tsx
 src/modules/hr/components/people-section-menu.tsx
 src/modules/hr/components/people-structure-workspace.tsx
 src/modules/hr/components/position-reporting-form.tsx
+src/modules/hr/data/get-contract-workflow-settings-page.ts
 src/modules/hr/data/get-job-descriptions.ts
 src/modules/hr/data/get-org-lifecycle-queue-page.ts
 src/modules/hr/lib/apply-job-description-org-placement.ts
@@ -160,6 +164,7 @@ src/modules/hr/lib/resolve-complete-job-description.ts
 src/modules/hr/services/calculate-contract-gratuity.ts
 src/modules/notifications/data/mock-notifications.ts
 src/modules/payroll/actions/manage-statutory-rate.ts
+src/modules/payroll/components/ach-export-settings-toggle.tsx
 src/modules/payroll/components/employee-payment-history-report.tsx
 src/modules/payroll/components/financial-institutions-manager.tsx
 src/modules/payroll/components/payroll-reports-hub.tsx
