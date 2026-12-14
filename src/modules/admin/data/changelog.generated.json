@@ -1,5 +1,88 @@
 [
   {
+    "version": "v0.123.0",
+    "title": "Assumption of duty",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Assumption of duty"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When someone comes back from leave, or a new or renewed contract starts, their assumption of duty form starts by itself on the first working day.",
+                "children": []
+              },
+              {
+                "text": "The employee signs it from To do, and their supervisor confirms the day. HR confirms it when there is no supervisor.",
+                "children": []
+              },
+              {
+                "text": "If the day is earlier or later than expected, HR is asked to sort out the leave dates or the absence, and says what was done.",
+                "children": []
+              },
+              {
+                "text": "The form can be printed, signed by hand and recorded by HR, for people who don't use the app.",
+                "children": []
+              },
+              {
+                "text": "Someone who comes back before their leave ends can say so on the leave request.",
+                "children": []
+              },
+              {
+                "text": "A supervisor can tell HR in one step that someone is not at work. Reminders go to the employee, the supervisor and then HR.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Where it shows"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Who's Out lists returns that are not confirmed, to HR and to the person's supervisor.",
+                "children": []
+              },
+              {
+                "text": "A pay run names people whose form is still open. It never changes anyone's pay.",
+                "children": []
+              },
+              {
+                "text": "The leave request, the contract and the employee's record show where the form stands.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Settings"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings, Leave, Assumption of duty sets when a form is needed, and lists the open and finished ones. It starts with all vacation leave, other leave of three working days or more, and new and renewed contracts.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-14",
+    "live": false
+  },
+  {
     "version": "v0.122.0",
     "title": "Joining and leaving gets its own tab",
     "sections": [
