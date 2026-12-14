@@ -38,9 +38,11 @@ describe("personToDos", () => {
     expect(list([], { missingDetails: ["emergency contact"], leaving: true }).left).toEqual([]);
   });
 
-  it("puts an open checklist first, with the tasks still open", () => {
-    const tasks = [{ status: "PENDING" }, { status: "COMPLETED" }, { status: "BLOCKED" }];
-    expect(list([fact("documents")], { openCases: [{ kind: "onboarding", tasks }] }).left[0]).toMatchObject({ label: "Onboarding checklist", detail: "2 tasks left.", href: "/people/employees/e/lifecycle#onboarding" });
+  it("puts an open checklist first, and counts what it asks for once", () => {
+    const tasks = [{ status: "PENDING", requirementKeys: ["documents"] }, { status: "COMPLETED", requirementKeys: ["salary"] }, { status: "BLOCKED", requirementKeys: [] }];
+    const { left } = list([fact("documents"), fact("salary")], { openCases: [{ kind: "onboarding", tasks }] });
+    expect(keys(left)).toEqual(["case:onboarding", "salary"]);
+    expect(left[0]).toMatchObject({ label: "Onboarding checklist", detail: "2 tasks left.", href: "/people/employees/e/lifecycle#onboarding" });
   });
 
   it("gives no link to a screen the viewer can't open", () => {

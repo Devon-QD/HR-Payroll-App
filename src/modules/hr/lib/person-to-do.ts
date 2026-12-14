@@ -28,7 +28,7 @@ export type PersonToDos = {
   done: ToDo[];
 };
 
-type OpenCase = { kind: "onboarding" | "offboarding"; tasks: readonly { status: string }[] };
+type OpenCase = { kind: "onboarding" | "offboarding"; tasks: readonly { status: string; requirementKeys: readonly string[] }[] };
 
 const order = (fact: RequirementFact) => AREAS.indexOf(fact.area);
 /** It holds something back, or its day is close. */
@@ -54,7 +54,9 @@ export function personToDos(input: {
     href: fact.href && input.canOpen(fact.href) ? fact.href : null,
   });
   const facts = [...input.facts].sort((a, b) => order(a) - order(b));
-  const open = facts.filter((fact) => !isSettled(fact));
+  // What an open task already asks for is counted with its checklist, once.
+  const asked = new Set(input.openCases.flatMap((row) => row.tasks.filter((task) => isLifecycleTaskOpen(task.status)).flatMap((task) => task.requirementKeys)));
+  const open = facts.filter((fact) => !isSettled(fact) && !asked.has(fact.key));
   // A preferred name is optional, so going without one is not a gap.
   const details = input.leaving ? [] : input.missingDetails.filter((detail) => detail !== "preferred name");
   return {

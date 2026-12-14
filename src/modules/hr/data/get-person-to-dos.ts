@@ -8,7 +8,7 @@ import { hasLeft } from "@/src/modules/hr/lib/registration";
 
 type Viewer = { canAny: (...codes: string[]) => boolean };
 
-const CASE = { orderBy: { openedAt: "desc" }, select: { tasks: { select: { status: true } } } } as const;
+const CASE = { orderBy: { openedAt: "desc" }, select: { tasks: { select: { status: true, requirementKeys: true } } } } as const;
 
 /**
  * The one list of what is left for a person, for HR. The caller has checked
