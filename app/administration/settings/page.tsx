@@ -15,7 +15,7 @@ import {
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
 import { recordStatusBadgeVariant } from "@/src/config/ui-colors";
-import { settingOwner } from "@/src/modules/admin/lib/setting-owners";
+import { isEditableInAdvanced, isRetiredSetting, settingOwner } from "@/src/modules/admin/lib/setting-owners";
 import {
   getDomainSettings,
   type DomainSettingRecord,
@@ -126,6 +126,7 @@ function SettingStatusBadges({ setting }: { setting: DomainSettingRecord }) {
 }
 
 function SettingPageLink({ settingCode }: { settingCode: string }) {
+  if (isRetiredSetting(settingCode)) return <span className="text-muted-foreground">No longer used</span>;
   const owner = settingOwner(settingCode);
   return (
     <Link
@@ -175,7 +176,7 @@ export default async function DomainSettingsPage({
             >
               Privacy notice
             </Button>
-            {settings.some((setting) => !settingOwner(setting.settingCode)) ? (
+            {settings.some((setting) => isEditableInAdvanced(setting.settingCode)) ? (
               <Button
                 variant="outline"
                 nativeButton={false}
@@ -256,7 +257,7 @@ export default async function DomainSettingsPage({
                   {moduleSettings.map((setting) => (
                     <DirectoryListCard
                       key={setting.id}
-                      href={settingOwner(setting.settingCode)?.href ?? "/administration/settings/edit"}
+                      href={settingOwner(setting.settingCode)?.href ?? (isRetiredSetting(setting.settingCode) ? "/administration/settings" : "/administration/settings/edit")}
                       title={setting.name}
                       subtitle={setting.settingCode}
                       meta={settingValue(setting)}

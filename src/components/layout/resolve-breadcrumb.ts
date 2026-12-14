@@ -157,7 +157,7 @@ const PATH_LABELS: Record<string, string> = {
   "/people/leave/types": "Leave types",
   "/people/employees/import": "Import people",
   "/people/lifecycle": "People lifecycle",
-  "/people/lifecycle/templates": "Joining & leaving templates",
+  "/people/lifecycle/templates": "Joining & leaving tasks",
   "/appraisals/templates": "Appraisal templates",
   "/announcements/work-locations": "Where people work",
   "/people/leave/cover": "Leave cover limits",

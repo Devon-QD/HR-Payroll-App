@@ -53,4 +53,13 @@ export function settingOwner(settingCode: string): SettingOwner | null {
   return Object.hasOwn(SETTING_OWNERS, settingCode) ? SETTING_OWNERS[settingCode]! : null;
 }
 
+/** Still stored from an earlier version, but nothing reads it now. */
+const RETIRED = new Set(["ui.login_layout"]);
+
+export const isRetiredSetting = (settingCode: string): boolean => RETIRED.has(settingCode);
+
+/** Only the settings in use that have no page of their own. */
+export const isEditableInAdvanced = (settingCode: string): boolean =>
+  !isRetiredSetting(settingCode) && settingOwner(settingCode) === null;
+
 export const OWNED_SETTING_CODES: readonly string[] = Object.keys(SETTING_OWNERS);

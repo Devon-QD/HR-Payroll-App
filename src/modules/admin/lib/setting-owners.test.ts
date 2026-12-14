@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { EDITABLE_PROCESSES } from "@/src/modules/approvals/lib/editable-policies";
 import { settingsGroups } from "@/src/config/settings-nav.config";
-import { OWNED_SETTING_CODES, settingOwner } from "@/src/modules/admin/lib/setting-owners";
+import { isEditableInAdvanced, OWNED_SETTING_CODES, settingOwner } from "@/src/modules/admin/lib/setting-owners";
 
 /** Settings without a page of their own: these stay editable in Advanced settings. */
 const NO_PAGE = new Set([
@@ -45,5 +45,11 @@ describe("setting owners", () => {
   it("leaves settings without a page alone", () => {
     for (const code of NO_PAGE) expect(settingOwner(code)).toBeNull();
     expect(settingOwner("toString")).toBeNull();
+  });
+
+  it("only edits values in use that have no page", () => {
+    expect(isEditableInAdvanced("payroll.gratuity_fallback_policy")).toBe(true);
+    expect(isEditableInAdvanced("leave.workflow")).toBe(false);
+    expect(isEditableInAdvanced("ui.login_layout")).toBe(false);
   });
 });

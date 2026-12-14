@@ -189,7 +189,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: PEOPLE_MANAGE,
       },
       {
-        label: "Joining & leaving templates",
+        label: "Joining & leaving tasks",
         description:
           "The tasks a new onboarding or exit case starts with.",
         href: "/people/lifecycle/templates",
