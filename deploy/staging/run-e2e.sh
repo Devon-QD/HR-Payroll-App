@@ -235,6 +235,12 @@ staging_sql() {
 }
 BASELINE_FLAG="${1:-}"
 
+# A duty form still to be signed in the production copy opens over every page
+# for that person (v0.125.0), and would stop a spec that signs in as them.
+staging_sql "
+  update hr.duty_sign_offs set status = 'CANCELLED', \"cancelledAt\" = now(), \"cancelReason\" = 'Staging tests'
+  where status = 'AWAITING_EMPLOYEE'" >/dev/null
+
 # Who's Out (v0.92.0): the spec needs someone on approved leave today. Give
 # one staff member approved vacation from two days ago to three days ahead. On a
 # Monday it starts on the Friday, so that a working day of it has been taken.
