@@ -99,6 +99,10 @@ src/modules/hr/actions/save-job-description.ts
 src/modules/hr/components/delete-job-descriptions-button.tsx
 src/modules/hr/components/employee-employment-pulse.tsx
 src/modules/hr/components/employee-employment-span-graph.tsx
+src/modules/hr/components/employee-overview-attention-items.ts
+src/modules/hr/components/employee-overview-attention.test.ts
+src/modules/hr/components/employee-overview-attention.tsx
+src/modules/hr/components/employee-readiness-card.tsx
 src/modules/hr/components/employee-timeline-panel.tsx
 src/modules/hr/components/inline-assignment-reporting-form.tsx
 src/modules/hr/components/job-description-attach-form.tsx
@@ -110,6 +114,7 @@ src/modules/hr/components/job-description-print-view.tsx
 src/modules/hr/components/me-employment-pulse.tsx
 src/modules/hr/components/me-overview-timeline.tsx
 src/modules/hr/components/me-section-menu.tsx
+src/modules/hr/components/onboarding-standing-card.tsx
 src/modules/hr/components/organization-chart-fullscreen.tsx
 src/modules/hr/components/organization-chart-workspace.tsx
 src/modules/hr/components/organization-chart.tsx

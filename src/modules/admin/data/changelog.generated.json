@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.122.0",
+    "title": "Joining and leaving gets its own tab",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Employee record"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Joining and leaving is now its own tab beside Overview. It replaces the Hire / exit page, and old links still open it.",
+                "children": []
+              },
+              {
+                "text": "The tab starts with where the person is now, such as \"Working, on probation\", then what is left to do. What is already in place is folded away.",
+                "children": []
+              },
+              {
+                "text": "Overview shows the same list in one line, so the two always agree.",
+                "children": []
+              },
+              {
+                "text": "One Actions menu starts onboarding, records where onboarding stands, or starts the leaving process. It only offers what fits the person.",
+                "children": []
+              },
+              {
+                "text": "Starting onboarding asks one question: the full checklist, or only what is missing.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fixes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The count on Overview no longer includes general reminders that were not checked against the person's record.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-14",
+    "live": false
+  },
+  {
     "version": "v0.121.0",
     "title": "One Organisation page, and workflows you can edit and delete",
     "sections": [
