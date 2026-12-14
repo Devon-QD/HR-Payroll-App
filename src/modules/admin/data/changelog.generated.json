@@ -38,6 +38,20 @@
           },
           {
             "type": "subheading",
+            "text": "Company profile"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Company profile in Settings now holds only the organisation's own details. Reporting lines are changed in one place: People, Organisation. The old editor's link opens it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
             "text": "Fixes"
           },
           {
