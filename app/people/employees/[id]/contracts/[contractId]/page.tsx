@@ -43,6 +43,8 @@ import {
   resolveProbationStatus,
 } from "@/src/modules/hr/lib/contract-probation";
 import { canUseRegistryForAuthority } from "@/src/modules/hr/data/can-use-registry-for-authority";
+import { DutyCard } from "@/src/modules/hr/components/duty-card";
+import { getDutyFor } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { ImpactList } from "@/src/modules/hr/components/impact-list";
 import { getContractSeatImpact } from "@/src/modules/hr/data/get-job-changes";
 import { getProbationDecisions } from "@/src/modules/hr/data/get-probation-decisions";
@@ -139,6 +141,7 @@ export default async function EmploymentContractPage({
     access: viewerAccess,
   });
   const closeHref = `/people/employees/${id}/contracts/${contract.id}/close`;
+  const dutyForm = await getDutyFor(await requireSessionOrganizationId(), { contractId: contract.id });
 
   const employeeDisplayName = `${contract.employee.firstName} ${contract.employee.lastName}`;
   const employeePhotoSrc = canViewProfilePhoto(access.capabilities, id)
@@ -390,6 +393,8 @@ export default async function EmploymentContractPage({
         versions={documentVersions}
         canManage={access.canManage}
       />
+
+      {dutyForm ? <DutyCard form={dutyForm} canOpen={access.canManage || isEmployeeSelf} /> : null}
 
       <ContractVersionHistoryTabs
         employeeId={id}

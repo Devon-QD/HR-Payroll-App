@@ -21,6 +21,12 @@ import { PastLeaveChanges, PendingLeaveChange } from "@/src/modules/governance/c
 import { getLeaveChanges } from "@/src/modules/governance/data/leave-changes";
 import { getGovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { governedLeaveContext } from "@/src/modules/governance/data/leave-context";
+import { ClipboardCheck } from "lucide-react";
+import { CalmCard } from "@/src/components/record/detail";
+import { DutyCard } from "@/src/modules/hr/components/duty-card";
+import { EarlyReturnButton } from "@/src/modules/hr/components/duty-form";
+import { getDutyFor } from "@/src/modules/hr/data/get-duty-sign-offs";
+import { leaveDutyState } from "@/src/modules/hr/services/duty-sign-offs";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 
 export const metadata: Metadata = {
@@ -136,12 +142,23 @@ export default async function LeaveRequestPage({
       })
     : null;
 
+  const dutySeen = request.isOwner || (capabilities?.canAny("leave.manage", "people.manage") ?? false);
+  const [dutyState, dutyForm] = await Promise.all([leaveDutyState(viewerOrganizationId, request.id), getDutyFor(viewerOrganizationId, { leaveRequestId: request.id })]);
+
   return (
     <>
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
       <LeaveRequestDetailView
         request={request}
         coverOptions={coverOptions}
+        duty={{
+          replaces: dutyState.replaces,
+          card: dutyForm ? <DutyCard form={dutyForm} canOpen={dutySeen || dutyForm.supervisorUserId === capabilities?.userId} /> : dutyState.early && dutySeen ? (
+            <CalmCard icon={ClipboardCheck} title="Assumption of duty">
+              <div className="space-y-3 text-sm"><p>The form to sign starts by itself on the first day back.</p><EarlyReturnButton leaveRequestId={request.id} own={request.isOwner} /></div>
+            </CalmCard>
+          ) : null,
+        }}
         pendingChange={changes?.pending ? <PendingLeaveChange leaveRequestId={request.id} change={changes.pending} people={changePeople} mayWithdraw={changes.mayWithdraw} /> : null}
         changes={changes ? (
           <>

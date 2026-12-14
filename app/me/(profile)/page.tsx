@@ -11,6 +11,7 @@ import { getRecordComments } from "@/src/modules/admin/data/get-record-comments"
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { MyLeavingCard } from "@/src/modules/hr/components/my-leaving-card";
 import { MySetUpCard } from "@/src/modules/hr/components/my-set-up-card";
+import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { getMyLeaving } from "@/src/modules/hr/data/get-my-leaving";
 import { getMySetUp } from "@/src/modules/hr/data/get-my-set-up";
@@ -56,7 +57,7 @@ export default async function MyProfilePage() {
 
   const employeeId = capabilities.employeeId;
 
-  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving] =
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving, duty] =
     await Promise.all([
       getEmployeeProfile(employeeId),
       getSelfServiceProfileExtras(employeeId),
@@ -68,6 +69,7 @@ export default async function MyProfilePage() {
       getMyLifecycleTasks(),
       getMySetUp(employeeId),
       getMyLeaving(employeeId),
+      getSessionOrganizationId().then((id) => (id ? listDutyTodos(id, capabilities) : [])),
     ]);
 
   if (!employee) {
@@ -93,6 +95,7 @@ export default async function MyProfilePage() {
       // Their own part is on the set-up card while that shows.
       (task) => asksSomething(task.state) && !(setUp && task.employeeName === null),
     ),
+    dutyForms: duty.filter((d) => d.own && d.tab === "todo"),
     vacationForfeitureWarning: extras.vacationForfeitureWarning,
   });
 

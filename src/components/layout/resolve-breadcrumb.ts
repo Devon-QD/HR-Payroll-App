@@ -99,6 +99,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   absences: "Absence notice",
   positions: "Position",
   "probation-reviews": "Probation review",
+  duty: "Assumption of duty",
   policies: "Policy",
   cases: "Case",
   qualifications: "Qualification",
@@ -162,6 +163,7 @@ const PATH_LABELS: Record<string, string> = {
   "/people/leave/holidays": "Public holidays",
   "/people/leave/year": "Leave year",
   "/people/leave/visibility": "Who sees whose leave",
+  "/people/leave/duty": "Assumption of duty",
   "/people/leave/workflow": "Leave approval options",
   "/people/leave/workflow/routing": "Reminders & escalation",
   "/people/leave/workflow/profiles": "Alternative chains",
@@ -192,7 +194,8 @@ const isHiddenPath = (href: string) =>
   /^\/announcements\/policies\/[^/]+\/record$/.test(href) ||
   // No list page of their own: the record they belong to comes before them.
   /^\/people\/employees\/[^/]+\/job-changes$/.test(href) ||
-  href === "/me/probation-reviews";
+  href === "/me/probation-reviews" ||
+  href === "/me/duty";
 
 /**
  * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader
@@ -232,6 +235,7 @@ function isLeaveConfigPath(pathname: string): boolean {
     pathname.startsWith("/people/leave/holidays") ||
     pathname.startsWith("/people/leave/year") ||
     pathname.startsWith("/people/leave/visibility") ||
+    pathname.startsWith("/people/leave/duty") ||
     pathname.startsWith("/people/leave/workflow")
   );
 }

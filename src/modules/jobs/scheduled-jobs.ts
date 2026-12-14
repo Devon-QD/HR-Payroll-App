@@ -9,6 +9,8 @@ import { notifyAppraisalDueReminders } from "@/src/modules/hr/services/notify-ap
 import { notifyAppraisalRoundReminders } from "@/src/modules/appraisals/services/appraisal-reminders";
 import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { commenceScheduledEmploymentContracts } from "@/src/modules/hr/services/commence-scheduled-employment-contracts";
+import { prepareDutySignOffs } from "@/src/modules/hr/services/duty-sign-offs";
+import { notifyDutySignOffs } from "@/src/modules/hr/services/notify-duty-sign-offs";
 import { notifyContractExpiryReminders } from "@/src/modules/hr/services/notify-contract-expiry";
 import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/services/notify-correspondence-acknowledgement";
 import { closeDueLogins } from "@/src/modules/hr/services/exit-access";
@@ -102,6 +104,12 @@ const jobs: ScheduledJob[] = [
   {
     name: "commence-scheduled-employment-contracts",
     run: () => commenceScheduledEmploymentContracts(),
+  },
+  {
+    // Back from leave, or on a new contract: after contracts commence, so a
+    // contract that starts today is included.
+    name: "assumption-of-duty",
+    run: async () => ({ ...(await prepareDutySignOffs()), ...(await notifyDutySignOffs()) }),
   },
   {
     name: "contract-expiry-reminders",

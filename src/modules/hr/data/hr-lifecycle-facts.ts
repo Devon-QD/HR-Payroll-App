@@ -4,6 +4,7 @@ import type { RequirementFact } from "@/src/core/lifecycle/requirements";
 import { formatDisplayDate } from "@/src/lib/format";
 import { leaveRouteProblem } from "@/src/modules/hr/data/check-leave-route";
 import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
+import { OPEN_DUTY } from "@/src/modules/hr/lib/duty-sign-off";
 import { summarizeChecklistCompleteness } from "@/src/modules/hr/lib/employee-file-checklist";
 import { PROBATION_DECISIONS_FROM } from "@/src/modules/hr/lib/probation-decision";
 import { confirmedProbationSelect, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
@@ -74,9 +75,28 @@ async function currentContract(employeeId: string): Promise<ContractState> {
   };
 }
 
+/** An assumption of duty still to be signed or confirmed. It holds nothing back. */
+export function dutyFacts(open: { id: string; status: string; expectedOn: string }[]): RequirementFact[] {
+  return open.map((form) => ({
+    key: `employment:duty:${form.id}`,
+    area: "EMPLOYMENT",
+    label: "Assumption of duty",
+    state: form.status === "AWAITING_EMPLOYEE" ? "OUTSTANDING" : "AWAITING_CHECK",
+    reason: `Expected at work ${formatDisplayDate(form.expectedOn)}. ${form.status === "AWAITING_EMPLOYEE" ? "Not signed." : form.status === "AWAITING_SUPERVISOR" ? "Signed, and waiting for the supervisor." : "Waiting for HR."}`,
+    gates: [],
+    waitingOn: form.status === "AWAITING_EMPLOYEE" ? "EMPLOYEE" : form.status === "AWAITING_SUPERVISOR" ? "SUPERVISOR" : "HR",
+    href: `/me/duty/${form.id}`,
+    dueOn: form.expectedOn,
+  }));
+}
+
 export async function loadEmploymentFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
   if (s.leaving) return [];
-  return [contractFact(s.employeeId, await currentContract(s.employeeId), s.today)];
+  const [contract, duty] = await Promise.all([
+    currentContract(s.employeeId),
+    prisma.dutySignOff.findMany({ where: { employeeId: s.employeeId, status: { in: [...OPEN_DUTY] }, expectedOn: { lte: new Date(`${s.today}T00:00:00.000Z`) } }, orderBy: { expectedOn: "asc" }, select: { id: true, status: true, expectedOn: true } }),
+  ]);
+  return [contractFact(s.employeeId, contract, s.today), ...dutyFacts(duty.map((d) => ({ ...d, expectedOn: iso(d.expectedOn) })))];
 }
 
 export async function loadProbationFacts(s: LifecycleSubject): Promise<RequirementFact[]> {

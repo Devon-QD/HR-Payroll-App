@@ -758,6 +758,7 @@ model Organization {
   employeeFilePacks            EmployeeFilePack[]
   employeeLifecycleTemplates   EmployeeLifecycleTemplate[]
   lifecycleDocuments LifecycleDocument[]
+  dutySignOffs DutySignOff[]
   employeeOnboardingCases      EmployeeOnboardingCase[]
   employeeOffboardingCases     EmployeeOffboardingCase[]
 
@@ -1679,6 +1680,7 @@ model Employee {
   payrollStanding EmployeePayrollStanding?
   jobChanges     EmployeeJobChange[]
   lifecycleDocuments LifecycleDocument[]
+  dutySignOffs DutySignOff[]
   backPayDecisions BackPayDecision[]
   payrollProfile PayrollProfile?
   taxProfiles    EmployeeTaxProfile[]
@@ -2086,6 +2088,7 @@ model LeaveRequest {
   acknowledgements LeaveRequestAcknowledgement[]
   attachments      LeaveAttachment[]
   changes          LeaveChangeRequest[]
+  dutySignOff      DutySignOff?
 
   @@unique([organizationId, requestNumber])
   @@index([organizationId, status, createdAt])
@@ -2134,6 +2137,73 @@ model LeaveChangeRequest {
   @@index([leaveRequestId, status])
   @@index([organizationId, status])
   @@map("leave_change_requests")
+  @@schema("hr")
+}
+
+/// Assumption of duty: one form for each leave somebody returns from, and one
+/// for each new or renewed contract. The employee signs, the supervisor
+/// confirms the date. HR settles it when the dates don't match, or when there
+/// is no supervisor.
+model DutySignOff {
+  id             String   @id @default(cuid())
+  organizationId String
+  employeeId     String
+  /// AD-2026-0001
+  reference      String
+  /// LEAVE | CONTRACT
+  kind           String
+  /// AWAITING_EMPLOYEE | AWAITING_SUPERVISOR | AWAITING_HR | COMPLETED | CANCELLED
+  status         String   @default("AWAITING_EMPLOYEE")
+  leaveRequestId String?  @unique
+  contractId     String?  @unique
+  /// Name, position, supervisor and leave or contract, as they were. Follows
+  /// the records until the employee signs; never changes after that.
+  details        Json
+  /// First working day after the leave, or of the contract.
+  expectedOn     DateTime
+  supervisorUserId String?
+
+  employeeSignedAt       DateTime?
+  employeeSignedByUserId String?
+  employeeSignedName     String?
+  /// The day the employee says they resumed.
+  resumedOn              DateTime?
+  employeeNote           String?
+  /// HR recorded a form signed by hand.
+  onPaper                Boolean   @default(false)
+
+  supervisorSignedAt       DateTime?
+  supervisorSignedByUserId String?
+  supervisorSignedName     String?
+  /// The day the supervisor confirms. This is the one that counts.
+  confirmedOn              DateTime?
+  supervisorNote           String?
+
+  /// The supervisor told HR the person is not back.
+  notBackAt       DateTime?
+  notBackByUserId String?
+  notBackNote     String?
+
+  settledAt       DateTime?
+  settledByUserId String?
+  settledNote     String?
+
+  cancelledAt       DateTime?
+  cancelledByUserId String?
+  cancelReason      String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee            @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveRequest LeaveRequest?       @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+  contract     EmploymentContract? @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, reference])
+  @@index([organizationId, status, expectedOn])
+  @@index([employeeId, expectedOn])
+  @@index([supervisorUserId, status])
+  @@map("duty_sign_offs")
   @@schema("hr")
 }
 
@@ -2815,6 +2885,7 @@ model EmploymentContract {
   probationDecisions EmploymentProbationDecision[]
   salarySteps    ContractSalaryStep[]
   probationPlan  ProbationPlan?
+  dutySignOff DutySignOff?
 
   @@index([employeeId, isCurrent])
   @@index([status])

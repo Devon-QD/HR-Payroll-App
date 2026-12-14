@@ -177,6 +177,17 @@ BEGIN
   END IF;
 END $$;
 
+-- Assumption of duty forms keep the names as signed.
+DO $$
+BEGIN
+  IF to_regclass('hr.duty_sign_offs') IS NOT NULL THEN
+    UPDATE hr.duty_sign_offs SET
+      "employeeSignedName" = CASE WHEN "employeeSignedName" IS NULL THEN NULL ELSE 'Staging signature' END,
+      "supervisorSignedName" = CASE WHEN "supervisorSignedName" IS NULL THEN NULL ELSE 'Staging signature' END,
+      details = details || '{"name": "Staging person", "supervisor": "Staging supervisor"}'::jsonb;
+  END IF;
+END $$;
+
 -- 6. Free text, audit payloads, outbox, sessions -------------------------------
 DO $$
 DECLARE c record;

@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarDays,
   DatabaseBackup,
+  ClipboardCheck,
   Eye,
   FileClock,
   FileSpreadsheet,
@@ -179,6 +180,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Who can see whose leave on the Who's Out calendar.",
         href: "/people/leave/visibility",
         icon: Eye,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Assumption of duty",
+        description:
+          "Which leave and contracts need a signed assumption of duty, and what is still open.",
+        href: "/people/leave/duty",
+        icon: ClipboardCheck,
         anyOf: LEAVE_MANAGE,
       },
     ],

@@ -274,13 +274,19 @@ function OpenDetail({ item }: { item: InboxItem }) {
                       ? "Open the job change"
                       : item.type === "probation"
                         ? "Open the review"
+                        : item.type === "duty"
+                          ? "Open the form"
                     : "Read and sign"}
             <ArrowUpRight />
           </Button>
         }
       />
       <Fact label="What to do">
-        {item.type === "jobchange"
+        {item.type === "duty"
+          ? item.tab === "waiting"
+            ? "You have signed. It leaves this list once it is confirmed."
+            : "Open the form and do your step. It leaves your list once that is saved."
+          : item.type === "jobchange"
           ? item.tab === "waiting"
             ? "You proposed this, so someone else has to approve it."
             : "See what the change would do, then approve or decline it. If it could not take effect, the page says why."
@@ -435,7 +441,7 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <LifecycleInboxDetail item={item} />
       ) : item.type === "desk" ? (
         <DeskInboxDetail ticketId={item.ref.ticketId!} />
-      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" || item.type === "jobchange" || item.key.startsWith("probation-review:") ? (
+      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" || item.type === "jobchange" || item.type === "duty" || item.key.startsWith("probation-review:") ? (
         <OpenDetail item={item} />
       ) : (
         <ReminderDetail item={item} />

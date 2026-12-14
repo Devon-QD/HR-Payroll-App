@@ -251,6 +251,14 @@ export type LeaveRequest = Prisma.LeaveRequestModel
  */
 export type LeaveChangeRequest = Prisma.LeaveChangeRequestModel
 /**
+ * Model DutySignOff
+ * Assumption of duty: one form for each leave somebody returns from, and one
+ * for each new or renewed contract. The employee signs, the supervisor
+ * confirms the date. HR settles it when the dates don't match, or when there
+ * is no supervisor.
+ */
+export type DutySignOff = Prisma.DutySignOffModel
+/**
  * Model AbsenceNotice
  * "I am absent today." Kept apart from leave: it never touches a balance.
  */

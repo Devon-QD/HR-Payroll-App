@@ -20,6 +20,8 @@ export function buildMeOverviewAttentionItems(input: {
   pendingCorrespondenceCount?: number;
   /** Onboarding or exit tasks that are theirs to do. */
   lifecycleTasks?: { label: string; href: string }[];
+  /** Assumption of duty forms waiting for their signature. */
+  dutyForms?: { id: string; about: string }[];
   expiringFileCount?: number;
   leaveBalances?: SelfServiceLeaveBalanceSummary[];
   vacationForfeitureWarning?: SelfServiceVacationForfeitureWarning | null;
@@ -39,6 +41,10 @@ export function buildMeOverviewAttentionItems(input: {
       detail: "Review and acknowledge on your employee file",
       href: "/me/documents",
     });
+  }
+
+  for (const form of input.dutyForms ?? []) {
+    items.push({ key: `duty-${form.id}`, label: "Sign your assumption of duty", detail: form.about, href: `/me/duty/${form.id}` });
   }
 
   const tasks = input.lifecycleTasks ?? [];

@@ -14,6 +14,7 @@ import {
   Receipt,
   Signature,
   UserRoundCheck,
+  UserRoundPen,
   UserPlus,
 } from "lucide-react";
 
@@ -38,6 +39,7 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   lifecycle: UserPlus,
   salary: Banknote,
   jobchange: ArrowRightLeft,
+  duty: UserRoundPen,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {

@@ -3,6 +3,9 @@ import { cookies } from "next/headers";
 
 import { PageShell } from "@/src/components/layout/page-shell";
 import { LeaveCalendarBoard } from "@/src/modules/hr/components/leave-calendar-board";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { ReturnsNotConfirmed } from "@/src/modules/hr/components/duty-card";
+import { listReturnsNotConfirmed } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { getLeaveCalendarBoard } from "@/src/modules/hr/data/get-leave-calendar";
 import {
   CALENDAR_HIDDEN_COOKIE,
@@ -45,6 +48,7 @@ export default async function LeaveCalendarPage({
   });
 
   const viewerUserId = board.access.capabilities.userId;
+  const notConfirmed = await listReturnsNotConfirmed(await requireSessionOrganizationId(), board.access.capabilities);
   const hiddenKinds = parseHiddenCalendarKinds(
     (await cookies()).get(CALENDAR_HIDDEN_COOKIE)?.value,
     viewerUserId,
@@ -52,6 +56,7 @@ export default async function LeaveCalendarPage({
 
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
+      <ReturnsNotConfirmed forms={notConfirmed} />
       <LeaveCalendarBoard
         view={board.view}
         anchor={board.anchor}

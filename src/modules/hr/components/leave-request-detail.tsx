@@ -326,12 +326,15 @@ export function LeaveRequestDetailView({
   coverOptions = null,
   pendingChange = null,
   changes = null,
+  duty = null,
 }: {
   request: LeaveRequestDetail;
   /** A change waiting on this leave, shown first. */
   pendingChange?: ReactNode;
   /** Asking for new dates, and earlier changes. */
   changes?: ReactNode;
+  /** Assumption of duty: its state on this leave, and whether it takes the place of the plain confirmation. */
+  duty?: { replaces: boolean; card: ReactNode } | null;
   /** Colleagues to choose from; given only when the viewer may change the cover. */
   coverOptions?: LeaveCoverOption[] | null;
   /** Workflow engine route + history; replaces the step list when given. */
@@ -569,7 +572,7 @@ export function LeaveRequestDetailView({
             ) : null}
           </div>
         ) : null}
-        {request.canConfirmReturn ? (
+        {request.canConfirmReturn && !duty?.replaces ? (
           <ConfirmReturnToDutyForm leaveRequestId={request.id} />
         ) : null}
         {request.canResubmit ? (
@@ -628,7 +631,7 @@ export function LeaveRequestDetailView({
               span="full"
             />
           ) : null}
-          {request.returnToDutyRequired ? (
+          {request.returnToDutyRequired && !duty?.replaces ? (
             <DetailItem
               label="Return to duty"
               value={
@@ -867,6 +870,7 @@ export function LeaveRequestDetailView({
         </DisclosureSection>
       ) : null}
 
+      {duty?.card}
       {changes}
 
       {showLifecycle ? (

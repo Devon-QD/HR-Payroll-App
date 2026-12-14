@@ -10,6 +10,7 @@ import {
 } from "@/src/modules/communication/inbox/lib/notification-preferences";
 import { noticesWaitingOn } from "@/src/modules/governance/data/absence-notices";
 import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
+import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { countOwnLifecycleTasks } from "@/src/modules/hr/services/lifecycle-task-owners";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
@@ -100,6 +101,7 @@ export async function summarizeInboxForDigest(user: {
     { label: "Pay runs ready for review", count: runs },
     { label: "Payment batches needing a second approval", count: batches },
     { label: "Announcements to acknowledge", count: toAcknowledge },
+    { label: "Assumption of duty forms", count: (await listDutyTodos(user.organizationId, { userId: user.id, employeeId: user.employeeId, canAny: (...codes) => codes.some((code) => permissions.includes(code)) })).filter((d) => d.tab === "todo").length },
     { label: "Joining and leaving tasks", count: await countOwnLifecycleTasks({ userId: user.id, employeeId: user.employeeId, organizationId: user.organizationId }) },
   ].filter((line) => line.count > 0);
 }

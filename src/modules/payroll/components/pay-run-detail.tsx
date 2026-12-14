@@ -1716,10 +1716,13 @@ export function PayRunDetailView({
   pendingExpenseCount = 0,
   references = null,
   leftOut = [],
+  dutyNotice = null,
 }: {
   run: PayRunDetail;
   /** People in the group who work here and are not on the run. */
   leftOut?: LeftOutPerson[];
+  /** People whose assumption of duty is still open (server-rendered). */
+  dutyNotice?: React.ReactNode;
   /** Registry references card (server-rendered). */
   references?: React.ReactNode;
   /** Approved expense claims for people on this draft run. */
@@ -2038,6 +2041,7 @@ export function PayRunDetailView({
 
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
+      {!isPosted ? dutyNotice : null}
 
       {isPosted ? (
         <HubPanel className="mt-4">

@@ -9,6 +9,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { leaveDutyState } from "@/src/modules/hr/services/duty-sign-offs";
 
 export type ConfirmReturnToDutyState = {
   status: "idle" | "error" | "success";
@@ -82,6 +83,10 @@ export async function confirmReturnToDuty(
 
   if (request.returnConfirmedAt) {
     return { status: "success", message: "Return to duty is already confirmed." };
+  }
+
+  if ((await leaveDutyState(request.organizationId, request.id)).replaces) {
+    return { status: "error", message: "This return is confirmed on the assumption of duty form, once the leave has ended." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

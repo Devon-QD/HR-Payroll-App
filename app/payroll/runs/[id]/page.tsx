@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { countApprovedExpensesForPayRun } from "@/src/modules/expenses/data/get-expenses";
+import { DutyPayNotice } from "@/src/modules/hr/components/duty-card";
+import { listDutyOpenForPay } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { PayRunDetailView } from "@/src/modules/payroll/components/pay-run-detail";
 import { getPayRunPaymentStatusSummary } from "@/src/modules/payroll/data/get-payroll-payments";
 import { getPayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
@@ -62,9 +64,15 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
         })
       : [];
 
+  const dutyForms =
+    organizationId && (run.status === "DRAFT" || run.status === "APPROVED")
+      ? await listDutyOpenForPay(organizationId, { employeeIds: run.payslips.filter((slip) => !slip.isExcluded).map((slip) => slip.employeeId), periodEnd: run.period.periodEnd.slice(0, 10) })
+      : [];
+
   return (
     <PayRunDetailView
       leftOut={leftOut}
+      dutyNotice={<DutyPayNotice forms={dutyForms} />}
       run={run}
       canManage={capabilities.can("payroll.manage")}
       canApproveRun={canApprovePayroll(

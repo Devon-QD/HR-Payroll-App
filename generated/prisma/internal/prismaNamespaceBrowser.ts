@@ -89,6 +89,7 @@ export const ModelName = {
   LeaveBalanceTransaction: 'LeaveBalanceTransaction',
   LeaveRequest: 'LeaveRequest',
   LeaveChangeRequest: 'LeaveChangeRequest',
+  DutySignOff: 'DutySignOff',
   AbsenceNotice: 'AbsenceNotice',
   LeaveRequestDay: 'LeaveRequestDay',
   LeaveApprovalStep: 'LeaveApprovalStep',
@@ -1053,6 +1054,45 @@ export const LeaveChangeRequestScalarFieldEnum = {
 } as const
 
 export type LeaveChangeRequestScalarFieldEnum = (typeof LeaveChangeRequestScalarFieldEnum)[keyof typeof LeaveChangeRequestScalarFieldEnum]
+
+
+export const DutySignOffScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  reference: 'reference',
+  kind: 'kind',
+  status: 'status',
+  leaveRequestId: 'leaveRequestId',
+  contractId: 'contractId',
+  details: 'details',
+  expectedOn: 'expectedOn',
+  supervisorUserId: 'supervisorUserId',
+  employeeSignedAt: 'employeeSignedAt',
+  employeeSignedByUserId: 'employeeSignedByUserId',
+  employeeSignedName: 'employeeSignedName',
+  resumedOn: 'resumedOn',
+  employeeNote: 'employeeNote',
+  onPaper: 'onPaper',
+  supervisorSignedAt: 'supervisorSignedAt',
+  supervisorSignedByUserId: 'supervisorSignedByUserId',
+  supervisorSignedName: 'supervisorSignedName',
+  confirmedOn: 'confirmedOn',
+  supervisorNote: 'supervisorNote',
+  notBackAt: 'notBackAt',
+  notBackByUserId: 'notBackByUserId',
+  notBackNote: 'notBackNote',
+  settledAt: 'settledAt',
+  settledByUserId: 'settledByUserId',
+  settledNote: 'settledNote',
+  cancelledAt: 'cancelledAt',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelReason: 'cancelReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DutySignOffScalarFieldEnum = (typeof DutySignOffScalarFieldEnum)[keyof typeof DutySignOffScalarFieldEnum]
 
 
 export const AbsenceNoticeScalarFieldEnum = {

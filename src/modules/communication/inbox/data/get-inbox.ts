@@ -25,6 +25,7 @@ import {
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
 import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
+import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { listMyProbationReviews } from "@/src/modules/hr/data/get-probation-plan";
 import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
@@ -570,6 +571,28 @@ async function probationReviewItems(organizationId: string, userId: string): Pro
   }));
 }
 
+/** Assumption of duty: to sign, to confirm, or for HR to settle. */
+async function dutyItems(organizationId: string, reader: Parameters<typeof listDutyTodos>[1]): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await listDutyTodos(organizationId, reader)).map((d) => {
+    const late = d.tab === "todo" && (d.notBack || d.expectedOn < today);
+    return {
+      key: `duty:${d.id}:${d.status}`,
+      type: "duty" as const,
+      tab: d.tab,
+      title: d.own ? "Your assumption of duty" : `Assumption of duty · ${d.name}`,
+      subtitle: `${d.about} · expected at work ${formatDisplayDate(d.expectedOn)}`,
+      at: d.at,
+      href: `/me/duty/${d.id}`,
+      urgency: late ? ("high" as const) : ("medium" as const),
+      badge: { label: d.ask, tone: d.tab === "waiting" ? ("secondary" as const) : late ? ("warning" as const) : ("info" as const) },
+      unread: true,
+      canMarkDone: false,
+      ref: { dutyId: d.id },
+    };
+  });
+}
+
 /** Round appraisals waiting for the viewer's step (rating, review, signing, approval). */
 async function appraisalItems(): Promise<InboxItem[]> {
   const data = await getMyAppraisals();
@@ -683,6 +706,7 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     salaryItems(organizationId, permissions),
     jobChangeItems(organizationId, user, permissions),
     probationReviewItems(organizationId, user.id),
+    capabilities ? dutyItems(organizationId, capabilities) : [],
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {
