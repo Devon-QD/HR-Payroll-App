@@ -15,9 +15,17 @@ test("a workflow can be made, renamed and deleted", async ({ page }) => {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
 
   const first = `Trial ${Date.now()}`, second = `${first} renamed`;
+  // A click before the page is ready does nothing, so open the menu until it shows.
+  const choose = async (name: string, item: string) => {
+    const entry = page.getByRole("menuitem", { name: item, exact: true });
+    await expect(async () => {
+      if (!(await entry.isVisible())) await page.getByRole("button", { name: `Actions for ${name}`, exact: true }).click({ timeout: 2_000 });
+      await expect(entry).toBeVisible({ timeout: 1_500 });
+    }).toPass({ timeout: 20_000 });
+    await entry.click();
+  };
   const remove = async (name: string) => {
-    await page.getByRole("button", { name: `Actions for ${name}`, exact: true }).click();
-    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    await choose(name, "Delete");
     await page.getByRole("button", { name: "Delete workflow" }).click();
     await expect(page.getByRole("button", { name: `Actions for ${name}`, exact: true })).toHaveCount(0);
   };
@@ -30,8 +38,7 @@ test("a workflow can be made, renamed and deleted", async ({ page }) => {
   await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill(first);
   await page.getByRole("button", { name: "Create draft" }).click();
   await page.waitForURL(/studio\/[a-z0-9]{10,}/);
-  await page.getByRole("button", { name: `Actions for ${first}`, exact: true }).click();
-  await page.getByRole("menuitem", { name: "Edit details" }).click();
+  await choose(first, "Edit details");
   await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill(second);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("button", { name: `Actions for ${second}`, exact: true })).toBeVisible();
