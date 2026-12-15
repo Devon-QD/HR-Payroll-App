@@ -11,7 +11,6 @@ import {
   type RefObject,
 } from "react";
 import Link from "@/src/components/app/link";
-import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import {
   Archive,
@@ -2097,36 +2096,6 @@ export function PayRunDetailView({
 
       <PayRunCloseStatusRail steps={closeSteps} />
 
-      {/* Maker-checker: the names behind each step, and the approval note. */}
-      <div className="mb-4 grid gap-1">
-        <WhoDidWhat
-          steps={[
-            { action: "Created", name: run.createdByName, at: run.createdAt },
-            ...(run.lastRecalc
-              ? [{ action: "Calculated", name: run.lastRecalc.byName, at: run.lastRecalc.at }]
-              : []),
-            ...(run.approvedAt
-              ? [{ action: "Approved", name: run.approvedByName, at: run.approvedAt }]
-              : []),
-            ...(run.postedAt
-              ? [{ action: "Posted", name: run.postedByName, at: run.postedAt }]
-              : []),
-          ]}
-          waiting={
-            run.status === "DRAFT"
-              ? ["Not approved yet"]
-              : run.status === "APPROVED"
-                ? ["Not posted yet"]
-                : []
-          }
-        />
-        {run.approvalNote ? (
-          <p className="text-xs text-muted-foreground">
-            Approval note:{" "}
-            <span className="text-foreground">{run.approvalNote}</span>
-          </p>
-        ) : null}
-      </div>
 
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}

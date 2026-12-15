@@ -26,6 +26,8 @@ export type PayRunWorkspaceChrome = {
   postedAt: string | null;
   /** Who created, approved and posted it. */
   people: DidStep[];
+  /** The approver's note (required when there were variances). */
+  approvalNote: string | null;
 };
 
 /**
@@ -61,6 +63,7 @@ export async function getPayRunWorkspaceChrome(
       postedAt: true,
       createdById: true,
       approvedById: true,
+      approvalNote: true,
       postedById: true,
       payrollPeriod: {
         select: { name: true, periodStart: true, periodEnd: true },
@@ -92,6 +95,7 @@ export async function getPayRunWorkspaceChrome(
     createdAt: run.createdAt.toISOString(),
     approvedAt: run.approvedAt?.toISOString() ?? null,
     postedAt: run.postedAt?.toISOString() ?? null,
+    approvalNote: run.approvalNote ?? null,
     people: didSteps(names, [
       { action: "Created", userId: run.createdById, at: run.createdAt },
       { action: "Approved", userId: run.approvedById, at: run.approvedAt },

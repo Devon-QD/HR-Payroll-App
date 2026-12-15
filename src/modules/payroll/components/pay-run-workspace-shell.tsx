@@ -219,6 +219,11 @@ export function PayRunWorkspaceShell({
               ...(chrome.postedAt ? [] : ["Not posted yet"]),
             ]}
           />
+          {chrome.approvalNote ? (
+            <p className="-mt-3 mb-4 text-xs text-muted-foreground">
+              Approval note: <span className="text-foreground">{chrome.approvalNote}</span>
+            </p>
+          ) : null}
           {children}
         </PayRunHeaderActionsSlotContext.Provider>
         </RecordShell>

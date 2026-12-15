@@ -67,7 +67,7 @@
             "ordered": false,
             "items": [
               {
-                "text": "Each pay run shows who created, calculated, approved and posted it, and when, plus the approval note.",
+                "text": "The approver's note now shows under the names at the top of each pay run.",
                 "children": []
               },
               {
