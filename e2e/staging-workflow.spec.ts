@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "playwright/test";
+import { LEAVE_GOVERNED } from "./leave-mode";
 
 /**
  * Leave workflow write path against STAGING ONLY (anonymised, disposable
@@ -80,6 +81,21 @@ async function continueToReview(page: Page) {
   await expect(page).toHaveURL(/\/leave\/new/);
 }
 
+/** The route on a leave request: Workflow Studio stages, or the earlier engine's steps. */
+function route(page: Page) {
+  return LEAVE_GOVERNED ? page.getByTestId("governed-stages").last() : page.getByTestId("workflow-route").last();
+}
+function routeSteps(page: Page) {
+  return LEAVE_GOVERNED ? route(page).locator(":scope > li").filter({ has: page.getByText(/^(Done|With them now|On hold|Passed over|Not reached)$/) }) : route(page).getByTestId("workflow-step");
+}
+
+/** Sign the stage waiting on this person (Workflow Studio). */
+async function signGoverned(page: Page, name: RegExp) {
+  const button = page.getByTestId("governed-decision").getByRole("button", { name });
+  await button.click();
+  await expect(page.getByTestId("governed-decision")).toHaveCount(0, { timeout: ACTION_SETTLE_MS });
+}
+
 let firstRequestUrl = "";
 let correctedRequestUrl = "";
 
@@ -97,8 +113,8 @@ test("employee submits; nothing is created before Submit request", async ({ brow
   await page.getByRole("button", { name: "Submit request" }).click();
   await page.waitForURL(/\/people\/leave\/[^/]+$/, { timeout: 30_000 });
   firstRequestUrl = new URL(page.url()).pathname;
-  await expect(page.getByTestId("workflow-route").last()).toBeVisible();
-  await expect(page.getByTestId("workflow-route").last().getByTestId("workflow-step").first()).toContainText(/With them now/);
+  await expect(route(page)).toBeVisible();
+  await expect(routeSteps(page).first()).toContainText(/With them now/);
   await page.context().close();
 });
 
@@ -111,11 +127,19 @@ test("approver sees it in the queue and returns it for correction", async ({ bro
   await shot(page, "approvals-queue-approver");
 
   await page.goto(firstRequestUrl);
-  await page.getByRole("button", { name: "Return for correction" }).click();
-  await page.getByLabel("What needs correcting").fill("E2E: please add a comment for your approver.");
-  await page.getByRole("button", { name: "Return to employee" }).click();
-  await expect(page.locator("main")).toContainText(/Returned for correction/, { timeout: ACTION_SETTLE_MS });
-  await expect(page.getByTestId("workflow-history").last()).toContainText(/Returned for correction/);
+  if (LEAVE_GOVERNED) {
+    const decision = page.getByTestId("governed-decision");
+    await decision.getByLabel("Comment").fill("E2E: please add a comment for your approver.");
+    await decision.getByRole("button", { name: "Return for correction" }).click();
+    await expect(decision).toHaveCount(0, { timeout: ACTION_SETTLE_MS });
+    await expect(page.locator("main")).toContainText(/Returned/, { timeout: ACTION_SETTLE_MS });
+  } else {
+    await page.getByRole("button", { name: "Return for correction" }).click();
+    await page.getByLabel("What needs correcting").fill("E2E: please add a comment for your approver.");
+    await page.getByRole("button", { name: "Return to employee" }).click();
+    await expect(page.locator("main")).toContainText(/Returned for correction/, { timeout: ACTION_SETTLE_MS });
+    await expect(page.getByTestId("workflow-history").last()).toContainText(/Returned for correction/);
+  }
   await page.context().close();
 });
 
@@ -139,8 +163,13 @@ test("employee corrects and resubmits as a linked request", async ({ browser }) 
 test("approver approves the corrected request", async ({ browser }) => {
   const page = await signedIn(browser, APPROVER);
   await page.goto(correctedRequestUrl);
-  await page.getByRole("button", { name: "Approve", exact: true }).click();
-  await expect(page.getByTestId("workflow-history").last()).toContainText(/Approved/, { timeout: ACTION_SETTLE_MS });
+  if (LEAVE_GOVERNED) {
+    await signGoverned(page, /^(approve|recommend)/i);
+    await expect(routeSteps(page).first()).toContainText(/Done/, { timeout: ACTION_SETTLE_MS });
+  } else {
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(page.getByTestId("workflow-history").last()).toContainText(/Approved/, { timeout: ACTION_SETTLE_MS });
+  }
   await shot(page, "leave-timeline-after-manager");
   await page.context().close();
 });
@@ -151,12 +180,20 @@ test("HR confirms; the request is approved and the timeline shows every step", a
   await page.goto("/people/leave/approvals?view=all");
   await shot(page, "approvals-queue-hr-all");
   await page.goto(correctedRequestUrl);
-  await page.getByRole("button", { name: /^(Approve|Confirm \(HR\))$/ }).click();
-  const route = page.getByTestId("workflow-route").last();
-  await expect(route.getByTestId("workflow-step").nth(1)).toContainText(/Approved/, { timeout: ACTION_SETTLE_MS });
-  const steps = route.getByTestId("workflow-step");
-  await expect(steps).toHaveCount(2);
-  await expect(steps.nth(1)).toContainText(/Approved/);
+  if (LEAVE_GOVERNED) {
+    await signGoverned(page, /^(approve|confirm|verify|acknowledge|process|complete)/i);
+    await expect(page.locator("main")).toContainText(/Approved/, { timeout: ACTION_SETTLE_MS });
+    // Every stage of the workflow is signed.
+    const steps = routeSteps(page);
+    expect(await steps.count()).toBeGreaterThanOrEqual(2);
+    await expect(steps.filter({ hasNotText: /Done|Passed over/ })).toHaveCount(0);
+  } else {
+    await page.getByRole("button", { name: /^(Approve|Confirm \(HR\))$/ }).click();
+    await expect(routeSteps(page).nth(1)).toContainText(/Approved/, { timeout: ACTION_SETTLE_MS });
+    const steps = routeSteps(page);
+    await expect(steps).toHaveCount(2);
+    await expect(steps.nth(1)).toContainText(/Approved/);
+  }
   await shot(page, "leave-timeline-approved");
   await page.goto(firstRequestUrl);
   await expect(page.locator("main")).toContainText(/Resubmitted as/);

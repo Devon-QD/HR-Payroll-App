@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "playwright/test";
+import { LEAVE_GOVERNED } from "./leave-mode";
 
 /**
  * Organization page on STAGING: tabs, clickable tiles, the position panel
@@ -110,7 +111,13 @@ test("set and remove a person's backup approver", async ({ page }) => {
   expect(choice, "someone to choose as backup").toBeTruthy();
   await select.selectOption({ label: choice! });
   const backupName = choice!.split(" · ")[0]!;
-  await expect(dialog.getByTestId("approval-path-route")).toContainText(backupName);
+  if (LEAVE_GOVERNED) {
+    // Workflow Studio decides the rest of the route, so the dialog says so instead of listing it.
+    await expect(dialog).toContainText("Then the rest of the workflow");
+    await expect(dialog.getByTestId("approval-path-route")).toHaveCount(0);
+  } else {
+    await expect(dialog.getByTestId("approval-path-route")).toContainText(backupName);
+  }
   await shot(page, "org-approval-path");
   await page.getByRole("button", { name: "Save path" }).click();
   await expect(page.getByText(/Approval path saved/)).toBeVisible({ timeout: SETTLE_MS });

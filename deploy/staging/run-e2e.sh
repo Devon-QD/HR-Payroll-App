@@ -207,6 +207,10 @@ team_expected="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_
         and s.\"hireDate\"::date <= (now() at time zone 'America/Port_of_Spain')::date), ',' order by u.email)
   from seat me join core.users u on u.\"employeeId\" = me.id and u.\"isActive\"
   where not exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE')")"
+# How new leave is routed in the copied data: GOVERNANCE (Workflow Studio) or
+# the earlier engine. Leave specs follow whichever production uses.
+leave_mode="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select coalesce(value->>'leaveMode', '') from core.domain_settings where \"settingCode\" = 'workflow.engine' limit 1")"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUT"
 chmod 700 "$HOME/hr-baselines"
@@ -216,7 +220,7 @@ playwright() {
     -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
     -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
     -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_REGISTRY_APPROVER_EMAIL="$registry_approver" -e E2E_DESK_HR_EMAIL="$desk_hr" -e E2E_CASES_HR_EMAIL="$cases_hr" \
-    -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
+    -e E2E_LEAVE_MODE="${leave_mode:-}" -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
     -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
     -e E2E_STAFF_ACTIVE="$staff_active" -e E2E_TEAM_EXPECTED="$team_expected" \
     -e E2E_NEXT_STAFF_NUMBER="${next_staff_number:-}" -e E2E_PAID_EMPLOYEE_ID="${paid_employee_id:-}" \

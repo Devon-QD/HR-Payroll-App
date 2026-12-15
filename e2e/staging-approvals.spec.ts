@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "playwright/test";
+import { LEAVE_GOVERNED } from "./leave-mode";
 
 /**
  * Approval policies (Settings → Workflows & Approvals) on STAGING, read-only:
@@ -64,6 +65,16 @@ test("the admin edits the vacation route: draft, check, activate, test with a pe
   const page = await signIn(browser, ADMIN);
   await page.goto("/settings/approvals");
   await page.getByTestId("approval-policies").getByRole("button", { name: "Vacation leave", exact: true }).click();
+  if (LEAVE_GOVERNED) {
+    // Workflow Studio decides leave: the route is shown, not edited here.
+    await expect(page.getByRole("link", { name: "Open Workflow Studio" })).toBeVisible({ timeout: SETTLE });
+    await expect(page.getByTestId("edit-policy-route")).toHaveCount(0);
+    await page.goto("/settings/approvals/leave-vacation");
+    await expect(page.locator("main").getByText(/New leave follows the published workflow/).first()).toBeVisible({ timeout: SETTLE });
+    await expect(page.locator("main").locator('a[href="/governance/studio"]').first()).toBeVisible();
+    await expect(page.getByTestId("save-policy-draft")).toHaveCount(0);
+    return;
+  }
   await page.getByTestId("edit-policy-route").click();
   await page.waitForURL(/\/settings\/approvals\/leave-vacation$/, { timeout: SETTLE });
   const versions = page.getByTestId("policy-versions");

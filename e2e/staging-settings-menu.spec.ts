@@ -128,7 +128,9 @@ test("each setting is changed in one place", async ({ page }) => {
   await expect(routes.getByRole("listitem")).toHaveCount(4, { timeout: SETTLE });
   await expect(page.getByRole("button", { name: "Save pipelines" })).toHaveCount(0);
   await shot(page, "leave-approval-options");
-  await routes.locator("a").first().click();
+  // The route's own button: when Workflow Studio decides leave, a note with
+  // its link comes first.
+  await routes.getByRole("listitem").first().locator("a").click();
   await page.waitForURL(/\/settings\/approvals\/leave-/, { timeout: SETTLE });
 
   // Stored values with their own page are links, not boxes to type in.

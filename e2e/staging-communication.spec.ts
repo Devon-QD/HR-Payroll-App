@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "playwright/test";
+import { LEAVE_GOVERNED } from "./leave-mode";
 
 /**
  * Communication write paths against STAGING ONLY (anonymised, disposable
@@ -85,10 +86,37 @@ async function submitLeave(page: Page, day: string): Promise<string> {
 // ── 1. Unified inbox ────────────────────────────────────────────────────
 
 let leaveId = "";
+let leaveDay = "";
+
+/** "21 Oct 2027", as the To do list shows a one-day request. */
+function shownDate(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${d} ${months[m! - 1]} ${y}`;
+}
+
+/**
+ * The request's row in someone's To do. A Workflow Studio stage is keyed by
+ * its task, so it is found by the request's date instead of its id.
+ */
+function todoRow(page: Page) {
+  return LEAVE_GOVERNED
+    ? page.locator('[data-item-key^="leave-task:"]').filter({ visible: true }).filter({ hasText: shownDate(leaveDay) })
+    : page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
+}
+
+/** Sign the Workflow Studio stage waiting on this person, on the request itself. */
+async function signGoverned(page: Page, name: RegExp) {
+  await page.goto(`/people/leave/${leaveId}`);
+  const decision = page.getByTestId("governed-decision");
+  await decision.getByRole("button", { name }).click();
+  await expect(decision).toHaveCount(0, { timeout: SETTLE_MS });
+}
 
 test("to do: employee submits leave; it appears in the approver's To do, counted on the bell (no Inbox in the sidebar)", async ({ browser }) => {
   const employee = await signedIn(browser, EMPLOYEE);
-  leaveId = await submitLeave(employee, uniqueWeekday());
+  leaveDay = uniqueWeekday();
+  leaveId = await submitLeave(employee, leaveDay);
   // The employee sees it under "Waiting on others".
   await employee.goto("/notifications?tab=waiting");
   await expect(employee.locator(`[data-item-key="leave-own:${leaveId}"]`).filter({ visible: true })).toBeVisible();
@@ -98,7 +126,7 @@ test("to do: employee submits leave; it appears in the approver's To do, counted
   await approver.goto("/notifications");
   await expect(approver.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
   await expect(approver.getByTestId("notifications-tab-todo").filter({ visible: true })).toHaveAttribute("aria-current", "page");
-  const row = approver.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
+  const row = todoRow(approver);
   await expect(row).toBeVisible();
   // The Inbox item is gone from the sidebar; its count is on the bell and the To do tab.
   await expect(approver.getByRole("link", { name: /^Inbox/ })).toHaveCount(0);
@@ -116,12 +144,22 @@ test("to do: an old /inbox link lands on To do; the approver approves from the d
   // Old links (bookmarks, emails) keep working: same view, same item.
   const itemKey = await (async () => {
     await page.goto("/notifications");
-    return (await page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true }).getAttribute("data-item-key"))!;
+    return (await todoRow(page).getAttribute("data-item-key"))!;
   })();
   await page.goto(`/inbox?item=${encodeURIComponent(itemKey)}`);
   await page.waitForURL((url) => url.pathname === "/notifications" && url.searchParams.get("item") === itemKey);
   const detail = page.getByTestId("inbox-detail").filter({ visible: true });
   await expect(detail).toBeVisible({ timeout: 20_000 });
+  if (LEAVE_GOVERNED) {
+    // Workflow Studio stages are signed on the request; To do opens it.
+    await shot(page, "todo-leave-detail-desktop");
+    await signGoverned(page, /^(approve|recommend)/i);
+    await page.goto("/notifications");
+    await expect(page.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
+    await expect(todoRow(page)).toHaveCount(0);
+    await page.context().close();
+    return;
+  }
   await expect(detail.getByTestId("inbox-leave-actions")).toBeVisible();
   await expect(detail.getByRole("button", { name: "Return for correction" })).toBeVisible();
   await shot(page, "todo-leave-detail-desktop");
@@ -149,6 +187,14 @@ test("to do: HR confirms from To do; the request is approved", async ({ browser 
   test.skip(!HR, "Set E2E_HR_EMAIL (a user holding leave.manage)");
   const page = await signedIn(browser, HR);
   await page.goto("/notifications");
+  if (LEAVE_GOVERNED) {
+    await expect(todoRow(page)).toBeVisible({ timeout: SETTLE_MS });
+    await shot(page, "todo-hr-desktop");
+    await signGoverned(page, /^(approve|confirm|verify|acknowledge|process|complete)/i);
+    await expect(page.locator("main")).toContainText(/Approved/, { timeout: SETTLE_MS });
+    await page.context().close();
+    return;
+  }
   const row = page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
   if ((await row.count()) === 0) {
     // HR rights shortcut: the approver's decision already finalised it.
