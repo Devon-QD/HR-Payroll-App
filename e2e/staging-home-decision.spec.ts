@@ -54,6 +54,9 @@ test("an approver signs a leave step from Home's side panel", async ({ browser }
 
   const panel = approver.getByTestId("home-decision-panel");
   await expect(panel.getByTestId("governed-decision")).toBeVisible({ timeout: 30_000 });
+  // The item's own line (type and dates) names this request on Home.
+  const line = (await approver.getByTestId("home-decision-reason").innerText()).trim();
+  expect(line).toMatch(/\d{4}/);
   await expect(panel).toContainText("Dates");
   await expect(panel).toContainText("Asked for");
   expect(approver.url()).toBe(url);
@@ -66,9 +69,15 @@ test("an approver signs a leave step from Home's side panel", async ({ browser }
   await expect(panel).toHaveCount(0, { timeout: 30_000 });
   expect(approver.url()).toBe(url);
   await expect(card.locator(`[data-item-id="leave-${requestId}"]`)).toHaveCount(0, { timeout: 60_000 });
+  // Gone from the whole card, not only from focus: reload to be sure.
+  await approver.reload();
+  await expect(approver.getByTestId("needs-you-focus").or(approver.locator("h1").first())).toBeVisible();
+  await expect(approver.getByTestId("needs-you-focus")).not.toContainText(line);
 
   // The request itself moved on: the approver's step is signed.
   await approver.goto(`/people/leave/${requestId}`);
+  // Wait for the request itself, not the loading placeholders.
+  await expect(approver.getByText("Request #")).toBeVisible({ timeout: 30_000 });
   await expect(approver.getByTestId("governed-decision")).toHaveCount(0);
   if (SHOTS) await approver.screenshot({ path: `${SHOTS}/home-decision-after.png`, fullPage: true });
   await approver.context().close();

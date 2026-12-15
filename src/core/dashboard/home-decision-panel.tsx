@@ -59,7 +59,7 @@ export function HomeDecisionPanel({
       open={open}
       onOpenChange={onOpenChange}
       title={action?.shortTitle ?? action?.title ?? "Decision"}
-      description={action?.reason}
+      description={action ? <span data-testid="home-decision-reason">{action.reason}</span> : undefined}
       leading={
         action?.personName ? (
           <PersonAvatar name={action.personName} photoUrl={action.photoUrl} />
