@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
+import {
+  OPEN_PAY_RUN_STATUSES,
+  type OpenPayRunForRateChange,
+} from "@/src/modules/payroll/lib/rate-change-impact";
 
 /**
  * Draft and approved pay runs: the ones a statutory rate save recalculates.
@@ -10,7 +13,7 @@ export async function getOpenPayRunsForRateChange(): Promise<OpenPayRunForRateCh
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return [];
   const runs = await prisma.payRun.findMany({
-    where: { organizationId, status: { in: ["DRAFT", "APPROVED"] } },
+    where: { organizationId, status: { in: [...OPEN_PAY_RUN_STATUSES] } },
     select: {
       id: true,
       runNumber: true,

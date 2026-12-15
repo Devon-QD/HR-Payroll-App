@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  OPEN_PAY_RUN_STATUSES,
   payRunsAffectedByRateChange,
+  rateChangeReachesPayRun,
   rateChangeConfirmCopy,
   rateChangeResultMessage,
   rateChangeResultQuery,
@@ -32,6 +34,11 @@ describe("payRunsAffectedByRateChange", () => {
 
   it("does not reach into another tax year", () => {
     expect(payRunsAffectedByRateChange(runs, "2027-01-01").map((r) => r.id)).toEqual(["jan"]);
+  });
+
+  it("uses the tax year the form names, as the save does", () => {
+    expect(payRunsAffectedByRateChange(runs, "2026-12-01", 2027).map((r) => r.id)).toEqual(["jan"]);
+    expect(payRunsAffectedByRateChange(runs, "2026-12-01", Number.NaN).map((r) => r.id)).toEqual(["dec"]);
   });
 
   it("ignores an empty or invalid date", () => {
@@ -76,5 +83,18 @@ describe("rateChangeResultMessage", () => {
 
   it("is null without the saved marker", () => {
     expect(rateChangeResultMessage(new URLSearchParams("recalculated=3"))).toBeNull();
+  });
+});
+
+describe("rateChangeReachesPayRun", () => {
+  it("is the one rule: same tax year, period ending on or after the date", () => {
+    const scope = { taxYear: 2026, effectiveFromKey: "2026-12-01" };
+    expect(rateChangeReachesPayRun({ periodYear: 2026, periodEndKey: "2026-12-31" }, scope)).toBe(true);
+    expect(rateChangeReachesPayRun({ periodYear: 2026, periodEndKey: "2026-11-30" }, scope)).toBe(false);
+    expect(rateChangeReachesPayRun({ periodYear: 2027, periodEndKey: "2027-01-31" }, scope)).toBe(false);
+  });
+
+  it("only reaches runs that are not posted", () => {
+    expect([...OPEN_PAY_RUN_STATUSES]).toEqual(["DRAFT", "APPROVED"]);
   });
 });

@@ -15,7 +15,8 @@ import {
 /**
  * Holds a rate save while open pay runs would be recalculated by it, and
  * lists them (and any approval that will be cleared) in a confirm dialog.
- * Reads the form's `effectiveFrom` field; no dialog when nothing is affected.
+ * Reads the form's `effectiveFrom` (and PAYE's `taxYear`) fields; no dialog
+ * when nothing is affected.
  *
  *   const rateConfirm = useRateChangeConfirm(openPayRuns);
  *   <form onSubmit={afterChecks(rateConfirm.check, onSubmit)}>
@@ -25,10 +26,15 @@ export function useRateChangeConfirm(openPayRuns: readonly OpenPayRunForRateChan
   const confirmSubmit = useConfirmSubmit();
 
   const check = confirmSubmit.handler((event: FormEvent<HTMLFormElement>) => {
-    const field = event.currentTarget.elements.namedItem("effectiveFrom");
+    const fields = event.currentTarget.elements;
+    const field = fields.namedItem("effectiveFrom");
     const effectiveFrom = field instanceof HTMLInputElement ? field.value : "";
+    // PAYE names its tax year; the save action uses it the same way.
+    const yearField = fields.namedItem("taxYear");
+    const taxYear =
+      yearField instanceof HTMLInputElement ? Number.parseInt(yearField.value, 10) : null;
     const copy = rateChangeConfirmCopy(
-      payRunsAffectedByRateChange(openPayRuns, effectiveFrom),
+      payRunsAffectedByRateChange(openPayRuns, effectiveFrom, taxYear),
     );
     if (!copy) return null;
     return {

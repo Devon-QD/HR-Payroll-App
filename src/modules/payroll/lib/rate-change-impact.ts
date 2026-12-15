@@ -20,20 +20,37 @@ export type OpenPayRunForRateChange = {
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Pay runs a rate change still recalculates: not yet posted. */
+export const OPEN_PAY_RUN_STATUSES = ["DRAFT", "APPROVED"] as const;
+
 /**
- * The open runs a save with this effective date would recalculate: same tax
- * year, period ending on or after the date (as recalculateAfterTaxChange).
+ * The one rule for which open pay runs a rate change reaches: same tax year,
+ * period ending on or after the effective date. recalculateAfterTaxChange
+ * and the form's warning both use it, so they cannot disagree.
+ */
+export function rateChangeReachesPayRun(
+  run: { periodYear: number; periodEndKey: string },
+  scope: { taxYear: number; effectiveFromKey: string },
+): boolean {
+  return run.periodYear === scope.taxYear && run.periodEndKey >= scope.effectiveFromKey;
+}
+
+/**
+ * The open runs a save with this effective date would recalculate. The tax
+ * year defaults to the effective date's year (PAYE lets the form name it).
  */
 export function payRunsAffectedByRateChange(
   runs: readonly OpenPayRunForRateChange[],
   effectiveFromKey: string,
+  taxYear?: number | null,
 ): OpenPayRunForRateChange[] {
   const key = effectiveFromKey.trim().slice(0, 10);
   if (!DATE_KEY.test(key)) return [];
-  const taxYear = taxYearFromAsOfKey(key);
-  return runs.filter(
-    (run) => run.periodYear === taxYear && run.periodEndKey >= key,
-  );
+  const scope = {
+    taxYear: taxYear && Number.isInteger(taxYear) ? taxYear : taxYearFromAsOfKey(key),
+    effectiveFromKey: key,
+  };
+  return runs.filter((run) => rateChangeReachesPayRun(run, scope));
 }
 
 function runLabel(run: OpenPayRunForRateChange): string {

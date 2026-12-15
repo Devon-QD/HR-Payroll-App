@@ -14,6 +14,10 @@ import { projectionToPersistedFields } from "@/src/modules/payroll/data/get-empl
 import { taxYearFromAsOfKey, toStatutoryAsOfKey } from "@/src/modules/payroll/lib/statutory-as-of";
 import { recalculateDraftPayRunCore } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
 import { notifyPayRunReadyForReview } from "@/src/modules/payroll/services/notify-payroll-events";
+import {
+  OPEN_PAY_RUN_STATUSES,
+  rateChangeReachesPayRun,
+} from "@/src/modules/payroll/lib/rate-change-impact";
 
 const emptyAudit: AuditRequestMetadata = {
   ipAddress: null,
@@ -192,20 +196,30 @@ async function listMutablePayRuns(input: {
   employeeId?: string;
   effectiveFrom: Date;
 }) {
-  return prisma.payRun.findMany({
+  const runs = await prisma.payRun.findMany({
     where: {
       organizationId: input.organizationId,
-      status: { in: ["DRAFT", "APPROVED"] },
-      payrollPeriod: {
-        year: input.taxYear,
-        periodEnd: { gte: input.effectiveFrom },
-      },
+      status: { in: [...OPEN_PAY_RUN_STATUSES] },
       ...(input.employeeId
         ? { payslips: { some: { employeeId: input.employeeId } } }
         : {}),
     },
     include: payRunInclude,
   });
+  // Same rule the rate forms warn with (rate-change-impact).
+  const scope = {
+    taxYear: input.taxYear,
+    effectiveFromKey: input.effectiveFrom.toISOString().slice(0, 10),
+  };
+  return runs.filter((run) =>
+    rateChangeReachesPayRun(
+      {
+        periodYear: run.payrollPeriod.year,
+        periodEndKey: run.payrollPeriod.periodEnd.toISOString().slice(0, 10),
+      },
+      scope,
+    ),
+  );
 }
 
 /**
