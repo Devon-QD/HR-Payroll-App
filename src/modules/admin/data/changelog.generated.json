@@ -1,5 +1,82 @@
 [
   {
+    "version": "v0.143.0",
+    "title": "Pay engine: part months and unpaid leave, your way",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Two more pay rules are now choices on **Settings → Statutory rates → Pay rules**. Each starts on what the app did before, so pay doesn't change until you pick something else."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Part of a month, for a salary.** This applies when someone joins, leaves or changes contract partway through a month."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**By calendar days** (as before): days employed ÷ days in the month.",
+                "children": []
+              },
+              {
+                "text": "**By working days:** Monday to Friday employed ÷ Monday to Friday in the month.",
+                "children": []
+              },
+              {
+                "text": "**On a 30-day month:** days employed ÷ 30. A whole month is always paid in full, whatever its length, and a month split between two contracts still adds up to one month.",
+                "children": []
+              },
+              {
+                "text": "The payslip line shows what was counted, for example \"10 of 21 working days\".",
+                "children": []
+              },
+              {
+                "text": "The Salaries page and the Payroll Calculator's year view use the same choice, so their figures match the payslip.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Unpaid leave, for a salary"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**By calendar days** (as before): salary ÷ days in the month × days of leave, weekends included.",
+                "children": []
+              },
+              {
+                "text": "**By working days:** salary ÷ Monday to Friday in the month × the days the leave charges. Leave charges the days the way it counts them: weekends and public holidays aren't charged, and half days count half.",
+                "children": []
+              },
+              {
+                "text": "**By hours:** the hourly rate (from the hourly-rate choice on the same page) × hours in a day × the days the leave charges.",
+                "children": []
+              },
+              {
+                "text": "A new tick box, **reduce allowances too**, takes the allowances' share as well as base salary. It is off, as before.",
+                "children": []
+              },
+              {
+                "text": "Daily-paid and hourly-paid staff are unchanged: days without hours are simply not paid.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.142.0",
     "title": "A livelier Home: clearer dates, a peek at what is next, and a week to pick from",
     "sections": [

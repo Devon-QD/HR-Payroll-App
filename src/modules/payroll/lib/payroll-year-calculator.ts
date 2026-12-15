@@ -10,6 +10,7 @@
  * to deduct.
  */
 import type { StatutoryConfigBundle } from "@/src/modules/payroll/data/get-statutory-bundle";
+import { partMonthShares, type PartMonthMethod } from "@/src/modules/payroll/lib/pay-rules";
 import { fromCents, roundToCents, sumMoney, toCents } from "@/src/modules/payroll/lib/money";
 import {
   computePayeContribution,
@@ -75,6 +76,8 @@ export type YearInput = CalculatorTd1 & {
   nonTaxableCountsForNis: boolean;
   age: number | null;
   receivingNisRetirementBenefit: boolean;
+  /** How a part month is paid (Settings → Pay rules). Default: calendar days. */
+  partMonth?: PartMonthMethod;
 };
 
 export type YearRow = {
@@ -200,7 +203,7 @@ type Slice = {
 type Dated = { period: YearPeriod; start: string; end: string; slices: Slice[] };
 
 /** Cut a period into calendar months, pro-rated by day as payroll does. */
-function datePeriod(period: YearPeriod, year: number): Dated {
+function datePeriod(period: YearPeriod, year: number, partMonth: PartMonthMethod = "CALENDAR_DAYS"): Dated {
   const start = laterOf(period.start, `${year}-01-01`);
   const end = earlierOf(period.end, `${year}-12-31`);
   const parts: Array<{ month: string; start: string; end: string; factor: number }> = [];
@@ -216,7 +219,7 @@ function datePeriod(period: YearPeriod, year: number): Dated {
       month,
       start: from,
       end: to,
-      factor: exactDayFactor(inclusiveDays(from, to), bounds.end.getUTCDate()),
+      factor: partMonthShares(partMonth, { start: first, end: last }, [{ start: from, end: to }]).shares[0]!,
     });
   }
   const totalFactor = parts.reduce((sum, part) => sum + part.factor, 0);
@@ -424,7 +427,7 @@ function overlapWarnings(dated: Dated[]): string[] {
 
 /** The year's position. Call `yearProblems` first; this expects valid input. */
 export function calculateYear(input: YearInput, rates: YearRates): YearResult {
-  const dated = input.periods.map((period) => datePeriod(period, input.year));
+  const dated = input.periods.map((period) => datePeriod(period, input.year, input.partMonth));
   const warnings = overlapWarnings(dated);
   const rows: YearRow[] = [];
 

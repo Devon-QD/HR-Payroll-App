@@ -1,5 +1,9 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { loadPeriodHours, type PeriodHours } from "@/src/modules/payroll/data/get-period-hours";
+import { holidayNames, loadPeriodHours, type PeriodHours } from "@/src/modules/payroll/data/get-period-hours";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { PAY_RULES_DEFAULT, payRulesOn, salariedHourlyRate, weekdaysBetween, type PayRulesVersion } from "@/src/modules/payroll/lib/pay-rules";
+import { toMonthlyPeriodAmount } from "@/src/modules/payroll/lib/payslip-preview";
+import { paidLeaveDays } from "@/src/modules/payroll/lib/time-off-pay";
 import { hoursNotApprovedReason, hoursPay, monthPeriodKey, type HoursSegment } from "@/src/modules/payroll/lib/hours-pay";
 import type { OvertimeVersion } from "@/src/modules/payroll/lib/overtime-rules";
 import type { DeductionCode, EarningCode } from "@/src/modules/payroll/lib/pay-line-codes";
@@ -322,6 +326,7 @@ const previewContractSelect = {
   baseSalary: true,
   payBasis: true,
   standardHoursPerDay: true,
+  standardHoursPerWeek: true,
   overtimePaid: true,
   salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
   jobTitle: true,
@@ -364,7 +369,8 @@ type PayslipPreviewInputs = {
     leaveRequests: Array<{
       startDate: Date;
       endDate: Date;
-      leaveType: { name: string };
+      requestedQuantity: { toString(): string };
+      leaveType: { name: string; unit: "DAYS" | "HOURS"; category: string };
     }>;
   } | null;
   contracts: Prisma.EmploymentContractGetPayload<{
@@ -381,6 +387,10 @@ type PayslipPreviewInputs = {
 
 type SharedPayslipPreviewInputs = {
   overtime: OvertimeVersion[];
+  /** The pay rules in force at the period's end (Settings → Pay rules). */
+  payRules: PayRulesVersion;
+  /** Public holidays over the unpaid leave in the period, for counting leave days. */
+  leaveHolidays: string[];
   statutoryBundle: Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>;
   organization: Awaited<ReturnType<typeof getOrganizationProfile>> | null;
   watermarkSrc: string | null;
@@ -390,6 +400,8 @@ type SharedPayslipPreviewInputs = {
   showSoftwareAttribution: boolean;
   printFormat: "standard" | "compact";
 };
+
+const iso10 = (date: Date) => date.toISOString().slice(0, 10);
 
 async function loadPayslipPreviewInputs(
   employeeIds: string[],
@@ -446,7 +458,8 @@ async function loadPayslipPreviewInputs(
           select: {
             startDate: true,
             endDate: true,
-            leaveType: { select: { name: true } },
+            requestedQuantity: true,
+            leaveType: { select: { name: true, unit: true, category: true } },
           },
         },
       },
@@ -485,6 +498,21 @@ async function loadPayslipPreviewInputs(
     organizationId != null
       ? await loadPeriodHours({ organizationId, employeeIds: hoursIds, periodStart, periodEnd })
       : { byEmployee: new Map<string, PeriodHours>(), overtime: [] as OvertimeVersion[] };
+  const payRules = organizationId != null ? payRulesOn((await getPayRules(organizationId)).versions, iso10(periodEnd)) : PAY_RULES_DEFAULT[0]!;
+  // Leave counted in working days needs the holidays it skips, over the whole of each leave.
+  const unpaidLeave = employeeExtrasRows.flatMap((row) => row.leaveRequests);
+  const leaveHolidays =
+    organizationId != null && unpaidLeave.length > 0 && payRules.unpaidLeave !== "CALENDAR_DAYS"
+      ? [
+          ...(
+            await holidayNames(
+              organizationId,
+              unpaidLeave.reduce((min, request) => (iso10(request.startDate) < min ? iso10(request.startDate) : min), iso10(periodStart)),
+              unpaidLeave.reduce((max, request) => (iso10(request.endDate) > max ? iso10(request.endDate) : max), iso10(periodEnd)),
+            )
+          ).keys(),
+        ]
+      : [];
   const contractsByEmployee = new Map<string, typeof contractRows>();
   for (const row of contractRows) {
     const list = contractsByEmployee.get(row.employeeId) ?? [];
@@ -515,6 +543,8 @@ async function loadPayslipPreviewInputs(
   return {
     shared: {
       overtime: periodHours.overtime,
+      payRules,
+      leaveHolidays,
       statutoryBundle,
       organization,
       watermarkSrc: presentation.watermarkSrc,
@@ -649,6 +679,7 @@ function buildEmployeePayslipPreview(
     }));
 
   const coverage = resolveContractPaySegments({
+    partMonth: shared.payRules.partMonth,
     periodStart,
     periodEnd,
     employeeHireDate: setup.employee.hireDate
@@ -727,6 +758,9 @@ function buildEmployeePayslipPreview(
         days: segment.days,
         periodDays: coverage.periodDays,
         monthlyRate: segment.baseSalary,
+        counted: segment.counted,
+        countedOf: segment.countedOf,
+        countUnit: segment.countUnit,
       }),
     });
 
@@ -745,6 +779,9 @@ function buildEmployeePayslipPreview(
           days: segment.days,
           periodDays: coverage.periodDays,
           monthlyRate: allowance.monthlyAmount,
+          counted: segment.counted,
+          countedOf: segment.countedOf,
+          countUnit: segment.countUnit,
         }),
       });
     }
@@ -809,24 +846,81 @@ function buildEmployeePayslipPreview(
     return coverage.segments.find((segment) => segment.startDate <= day && segment.endDate >= day)?.baseSalary ?? unpaidLeaveDailyRateBase;
   };
 
+  const rules = shared.payRules;
+  const periodFrom = iso10(periodStart);
+  const periodTo = iso10(periodEnd);
+  const segmentOn = (leaveStart: Date) => {
+    const day = iso10(leaveStart < periodStart ? periodStart : leaveStart);
+    return coverage.segments.find((segment) => segment.startDate <= day && segment.endDate >= day) ?? coverage.segments.at(-1) ?? null;
+  };
+  // The month's pay that unpaid leave comes off: base salary, and the allowances when the pay rules say so.
+  const monthlyForLeave = (leaveStart: Date) => {
+    const base = unpaidLeaveRate(leaveStart);
+    if (!rules.unpaidLeaveAllowances) return base;
+    const allowances = segmentOn(leaveStart)?.allowances ?? [];
+    return base + allowances.reduce((sum, allowance) => sum + toMonthlyPeriodAmount(allowance.amount, allowance.frequency), 0);
+  };
+  const hoursPerWeekOn = (leaveStart: Date) => {
+    const contract = contracts.find((row) => row.id === segmentOn(leaveStart)?.contractId);
+    const hours = contract?.standardHoursPerWeek == null ? null : Number(contract.standardHoursPerWeek.toString());
+    return hours && hours > 0 ? hours : 40;
+  };
+  const withAllowances = rules.unpaidLeaveAllowances ? " (salary and allowances)" : "";
+
   const unpaidLeaveDeductions = allByTime
     ? []
     : employeeExtras?.leaveRequests.map((request) => {
-      const days = calculateCalendarOverlapDays({
-        periodStart,
-        periodEnd,
-        startDate: request.startDate,
-        endDate: request.endDate,
-      });
-      const dailyRate =
-        coverage.periodDays > 0
-          ? unpaidLeaveRate(request.startDate) / coverage.periodDays
-          : 0;
+      const label = `Unpaid leave — ${request.leaveType.name}`;
+      if (rules.unpaidLeave === "CALENDAR_DAYS") {
+        const days = calculateCalendarOverlapDays({
+          periodStart,
+          periodEnd,
+          startDate: request.startDate,
+          endDate: request.endDate,
+        });
+        const dailyRate = coverage.periodDays > 0 ? monthlyForLeave(request.startDate) / coverage.periodDays : 0;
+        return {
+          label,
+          code: "UNPAID_LEAVE" as const,
+          amount: roundToCents(days * dailyRate),
+          detail: `${days} calendar day${days === 1 ? "" : "s"} overlapping period${withAllowances}`,
+        };
+      }
+      // Working days or hours: the days leave charges (Monday to Friday, not holidays; half days count half).
+      const charged = paidLeaveDays(
+        [
+          {
+            startDate: iso10(request.startDate),
+            endDate: iso10(request.endDate),
+            quantity: Number(request.requestedQuantity.toString()),
+            unit: request.leaveType.unit,
+            name: request.leaveType.name,
+            category: request.leaveType.category,
+          },
+        ],
+        shared.leaveHolidays,
+        periodFrom,
+        periodTo,
+      );
+      const hoursPerDay = hoursPerWeekOn(request.startDate) / 5;
+      const days = charged.reduce((sum, day) => sum + (day.days ?? (day.hours ?? 0) / hoursPerDay), 0);
+      const shown = Math.round(days * 100) / 100;
+      const monthly = monthlyForLeave(request.startDate);
+      if (rules.unpaidLeave === "WORKING_DAYS") {
+        const workingDays = weekdaysBetween(periodFrom, periodTo);
+        return {
+          label,
+          code: "UNPAID_LEAVE" as const,
+          amount: workingDays > 0 ? roundToCents((monthly * days) / workingDays) : 0,
+          detail: `${shown} of ${workingDays} working day${workingDays === 1 ? "" : "s"}${withAllowances}`,
+        };
+      }
+      const hourly = salariedHourlyRate({ monthly, hoursPerWeek: hoursPerWeekOn(request.startDate), rules, month: periodTo });
       return {
-        label: `Unpaid leave — ${request.leaveType.name}`,
+        label,
         code: "UNPAID_LEAVE" as const,
-        amount: roundToCents(days * dailyRate),
-        detail: `${days} calendar day${days === 1 ? "" : "s"} overlapping period`,
+        amount: roundToCents(hourly * hoursPerDay * days),
+        detail: `${shown} day${shown === 1 ? "" : "s"} × ${Math.round(hoursPerDay * 100) / 100} h × ${hourly.toFixed(2)} an hour${withAllowances}`,
       };
     }) ?? [];
 

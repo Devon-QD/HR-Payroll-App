@@ -1,5 +1,6 @@
 type DateLike = Date | string | null | undefined;
 import { fromCents, roundToCents, toCents } from "@/src/modules/payroll/lib/money";
+import { partMonthShares, type PartMonthMethod } from "@/src/modules/payroll/lib/pay-rules";
 
 function toUtcNoon(value: DateLike): Date | null {
   if (!value) {
@@ -251,6 +252,10 @@ export type ContractPaySegment = {
   endDate: string;
   days: number;
   factor: number;
+  /** What the part-month method counted: e.g. 15 of 21 working days. Absent: calendar days. */
+  counted?: number;
+  countedOf?: number;
+  countUnit?: string;
   detail: string | null;
 };
 
@@ -313,6 +318,8 @@ function pickContractForDay(
 function formatSegmentDetail(input: {
   days: number;
   periodDays: number;
+  counted: number;
+  countUnit: string;
   factor: number;
   contractNumber: string | null;
   startDate: string;
@@ -327,7 +334,7 @@ function formatSegmentDetail(input: {
     : `${input.startDate}–${input.endDate}`;
 
   if (input.factor > 0 && input.factor < 1) {
-    return `Pro-rated by calendar days worked: ${input.days}/${input.periodDays} (${identity})`;
+    return `Pro-rated by ${input.countUnit}: ${input.counted}/${input.periodDays} (${identity})`;
   }
 
   return `Contract period ${identity}`;
@@ -350,6 +357,8 @@ export function resolveContractPaySegments(input: {
   employeeHireDate?: DateLike;
   employeeTerminationDate?: DateLike;
   contracts: ContractPaySegmentInput[];
+  /** How a part month is paid (Settings → Pay rules). Default: calendar days. */
+  partMonth?: PartMonthMethod;
 }): {
   periodDays: number;
   workedDays: number;
@@ -450,10 +459,16 @@ export function resolveContractPaySegments(input: {
     });
   }
 
-  const segments: ContractPaySegment[] = ranges.map((range) => {
+  const counting = partMonthShares(
+    input.partMonth ?? "CALENDAR_DAYS",
+    { start: isoDay(employmentStart), end: isoDay(employmentEnd) },
+    ranges.map((range) => ({ start: isoDay(range.start), end: isoDay(range.end) })),
+  );
+  const segments: ContractPaySegment[] = ranges.map((range, index) => {
     const contract = byId.get(range.contractId)!;
     const days = inclusiveCalendarDays(range.start, range.end);
-    const factor = exactDayFactor(days, periodDays);
+    const factor = counting.shares[index] ?? 0;
+    const counted = counting.counted[index] ?? 0;
     const contractNumber = contract.contractNumber?.trim() || null;
     const startDate = isoDay(range.start);
     const endDate = isoDay(range.end);
@@ -470,9 +485,14 @@ export function resolveContractPaySegments(input: {
       endDate,
       days,
       factor,
+      counted,
+      countedOf: counting.of,
+      countUnit: counting.unit,
       detail: formatSegmentDetail({
         days,
-        periodDays,
+        periodDays: counting.of,
+        counted,
+        countUnit: counting.unit,
         factor,
         contractNumber,
         startDate,

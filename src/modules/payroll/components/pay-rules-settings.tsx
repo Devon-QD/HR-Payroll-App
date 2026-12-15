@@ -15,6 +15,10 @@ import { deletePayRulesVersion, savePayRulesVersion } from "@/src/modules/payrol
 import {
   LEAVE_PAY_LABEL,
   LEAVE_PAY_METHODS,
+  PART_MONTH_LABEL,
+  PART_MONTH_METHODS,
+  UNPAID_LEAVE_LABEL,
+  UNPAID_LEAVE_METHODS,
   SALARIED_HOURLY_LABEL,
   SALARIED_HOURLY_METHODS,
   leavePayText,
@@ -23,7 +27,9 @@ import {
   salariedHourlyText,
   weekdaysInMonth,
   type LeavePayMethod,
+  type PartMonthMethod,
   type PayRulesVersion,
+  type UnpaidLeaveMethod,
   type SalariedHourlyMethod,
 } from "@/src/modules/payroll/lib/pay-rules";
 
@@ -37,6 +43,9 @@ type Draft = {
   monthlyHours: string;
   leavePay: LeavePayMethod;
   averageWeeks: string;
+  partMonth: PartMonthMethod;
+  unpaidLeave: UnpaidLeaveMethod;
+  unpaidLeaveAllowances: boolean;
 };
 
 const toDraft = (version: PayRulesVersion, from: string): Draft => ({
@@ -46,6 +55,9 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   monthlyHours: String(version.monthlyHours),
   leavePay: version.leavePay,
   averageWeeks: String(version.averageWeeks),
+  partMonth: version.partMonth,
+  unpaidLeave: version.unpaidLeave,
+  unpaidLeaveAllowances: version.unpaidLeaveAllowances,
 });
 
 /** Settings → Statutory rates → Pay rules. */
@@ -115,6 +127,13 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               <dd data-testid="pay-rules-salaried-hourly">{salariedHourlyText(version)}</dd>
               <dt className="text-muted-foreground">Paid leave, for hourly pay</dt>
               <dd data-testid="pay-rules-leave-pay">{leavePayText(version)}</dd>
+              <dt className="text-muted-foreground">Part of a month</dt>
+              <dd data-testid="pay-rules-part-month">{PART_MONTH_LABEL[version.partMonth]}</dd>
+              <dt className="text-muted-foreground">Unpaid leave, for a salary</dt>
+              <dd data-testid="pay-rules-unpaid-leave">
+                {UNPAID_LEAVE_LABEL[version.unpaidLeave]}
+                {version.unpaidLeaveAllowances ? ". Allowances are reduced too." : ". Allowances are not reduced."}
+              </dd>
             </dl>
           </li>
         ))}
@@ -227,6 +246,37 @@ function PayRulesEditor({
             ) : null}
           </label>
         ))}
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className={LABEL}>Part of a month, for a salary</legend>
+        <p className="text-xs text-muted-foreground">When someone joins, leaves or changes contract partway through a month.</p>
+        {PART_MONTH_METHODS.map((method) => (
+          <label key={method} className="flex items-center gap-2 text-sm">
+            <input type="radio" name="partMonth" value={method} checked={draft.partMonth === method} onChange={() => setDraft({ ...draft, partMonth: method })} />
+            {PART_MONTH_LABEL[method]}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className={LABEL}>Unpaid leave, for a salary</legend>
+        <p className="text-xs text-muted-foreground">Daily-paid and hourly-paid staff are simply not paid for days without hours.</p>
+        {UNPAID_LEAVE_METHODS.map((method) => (
+          <label key={method} className="flex items-center gap-2 text-sm">
+            <input type="radio" name="unpaidLeave" value={method} checked={draft.unpaidLeave === method} onChange={() => setDraft({ ...draft, unpaidLeave: method })} />
+            {UNPAID_LEAVE_LABEL[method]}
+          </label>
+        ))}
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.unpaidLeaveAllowances}
+            data-testid="pay-rules-unpaid-leave-allowances"
+            onChange={(event) => setDraft({ ...draft, unpaidLeaveAllowances: event.target.checked })}
+          />
+          Reduce allowances too, not only base salary
+        </label>
       </fieldset>
 
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}

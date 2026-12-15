@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 
 import { PayrollCalculator } from "@/src/modules/payroll/components/payroll-calculator";
 import { resolveStatutoryConfigBundle } from "@/src/modules/payroll/data/get-statutory-bundle";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import {
   calculatorMonthBounds,
   isCalculatorMonth,
@@ -65,6 +68,8 @@ export default async function PayrollCalculatorPage({
       ? params.month
       : today.slice(0, 7);
   const yearRates = await ratesForYear(month.slice(0, 4));
+  const organizationId = await getSessionOrganizationId();
+  const partMonth = organizationId ? payRulesOn((await getPayRules(organizationId)).versions, `${month}-28`).partMonth : undefined;
 
   return (
     <PayrollCalculator
@@ -72,6 +77,7 @@ export default async function PayrollCalculatorPage({
       months={months}
       rates={yearRates[Number(month.slice(5)) - 1]!}
       yearRates={yearRates}
+      partMonth={partMonth}
     />
   );
 }

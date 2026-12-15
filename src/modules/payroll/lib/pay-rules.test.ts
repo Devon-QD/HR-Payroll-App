@@ -5,8 +5,10 @@ import {
   PAY_RULES_DEFAULT,
   checkPayRulesVersion,
   normalizePayRules,
+  partMonthShares,
   payRulesOn,
   salariedHourlyRate,
+  weekdaysBetween,
   weekdaysInMonth,
 } from "@/src/modules/payroll/lib/pay-rules";
 
@@ -42,7 +44,17 @@ describe("pay rules versions", () => {
   it("checks a version and refuses bad numbers", () => {
     expect(checkPayRulesVersion({ from: "2027-01-01", salariedHourly: "MONTHLY_HOURS", monthlyHours: "173.333", leavePay: "AVERAGE_DAY", averageWeeks: "8" })).toEqual({
       ok: true,
-      version: { from: "2027-01-01", source: null, salariedHourly: "MONTHLY_HOURS", monthlyHours: 173.33, leavePay: "AVERAGE_DAY", averageWeeks: 8 },
+      version: {
+        from: "2027-01-01",
+        source: null,
+        salariedHourly: "MONTHLY_HOURS",
+        monthlyHours: 173.33,
+        leavePay: "AVERAGE_DAY",
+        averageWeeks: 8,
+        partMonth: "CALENDAR_DAYS",
+        unpaidLeave: "CALENDAR_DAYS",
+        unpaidLeaveAllowances: false,
+      },
     });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });
     expect(checkPayRulesVersion({ from: "2027-01-01", averageWeeks: 0 })).toEqual({ ok: false, message: "Weeks to average must be a whole number from 1 to 52." });
@@ -60,3 +72,40 @@ describe("pay rules versions", () => {
     expect(payRulesOn(versions, "2027-03-01").leavePay).toBe("AVERAGE_DAY");
   });
 });
+
+describe("part of a month", () => {
+  const JAN = { start: "2027-01-01", end: "2027-01-31" };
+  const FEB = { start: "2027-02-01", end: "2027-02-28" };
+
+  it("calendar days: days employed ÷ days in the month (as before)", () => {
+    expect(partMonthShares("CALENDAR_DAYS", JAN, [{ start: "2027-01-18", end: "2027-01-31" }])).toEqual({ shares: [14 / 31], counted: [14], of: 31, unit: "calendar days" });
+  });
+
+  it("working days: Monday to Friday employed ÷ Monday to Friday in the month", () => {
+    // 18–31 January 2027: two full weeks, 10 working days of 21.
+    expect(weekdaysBetween("2027-01-18", "2027-01-31")).toBe(10);
+    expect(partMonthShares("WORKING_DAYS", JAN, [{ start: "2027-01-18", end: "2027-01-31" }])).toEqual({ shares: [10 / 21], counted: [10], of: 21, unit: "working days" });
+  });
+
+  it("30-day month: days ÷ 30, a whole month in full, and parts of a whole month add up to one", () => {
+    expect(partMonthShares("THIRTY_DAY", JAN, [{ start: "2027-01-18", end: "2027-01-31" }]).shares[0]).toBeCloseTo(14 / 30, 12);
+    expect(partMonthShares("THIRTY_DAY", FEB, [{ start: "2027-02-01", end: "2027-02-28" }]).shares).toEqual([1]);
+    const split = partMonthShares("THIRTY_DAY", JAN, [
+      { start: "2027-01-01", end: "2027-01-15" },
+      { start: "2027-01-16", end: "2027-01-31" },
+    ]);
+    expect(split.shares[0]! + split.shares[1]!).toBeCloseTo(1, 12);
+    // Never more than a month.
+    expect(partMonthShares("THIRTY_DAY", JAN, [{ start: "2027-01-01", end: "2027-01-30" }]).shares[0]).toBe(1);
+  });
+
+  it("keeps the new choices on saved versions, defaulting to today's behaviour", () => {
+    const checked = checkPayRulesVersion({ from: "2027-01-01", partMonth: "WORKING_DAYS", unpaidLeave: "HOURS", unpaidLeaveAllowances: true });
+    expect(checked).toMatchObject({ ok: true, version: { partMonth: "WORKING_DAYS", unpaidLeave: "HOURS", unpaidLeaveAllowances: true } });
+    expect(checkPayRulesVersion({ from: "2027-01-01" })).toMatchObject({
+      ok: true,
+      version: { partMonth: "CALENDAR_DAYS", unpaidLeave: "CALENDAR_DAYS", unpaidLeaveAllowances: false },
+    });
+  });
+});
+

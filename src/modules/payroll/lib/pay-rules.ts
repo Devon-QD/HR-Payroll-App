@@ -14,6 +14,14 @@ export type SalariedHourlyMethod = (typeof SALARIED_HOURLY_METHODS)[number];
 export const LEAVE_PAY_METHODS = ["NORMAL_DAY", "AVERAGE_DAY"] as const;
 export type LeavePayMethod = (typeof LEAVE_PAY_METHODS)[number];
 
+/** How a month someone works only part of is paid. */
+export const PART_MONTH_METHODS = ["CALENDAR_DAYS", "WORKING_DAYS", "THIRTY_DAY"] as const;
+export type PartMonthMethod = (typeof PART_MONTH_METHODS)[number];
+
+/** How a day of unpaid leave is taken off a monthly salary. */
+export const UNPAID_LEAVE_METHODS = ["CALENDAR_DAYS", "WORKING_DAYS", "HOURS"] as const;
+export type UnpaidLeaveMethod = (typeof UNPAID_LEAVE_METHODS)[number];
+
 export type PayRulesVersion = {
   /** First day it applies, "YYYY-MM-DD". */
   from: string;
@@ -25,6 +33,10 @@ export type PayRulesVersion = {
   leavePay: LeavePayMethod;
   /** Weeks of approved hours to average, for AVERAGE_DAY. */
   averageWeeks: number;
+  partMonth: PartMonthMethod;
+  unpaidLeave: UnpaidLeaveMethod;
+  /** Unpaid leave also takes the allowances' share, not only base salary. */
+  unpaidLeaveAllowances: boolean;
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -41,8 +53,23 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     monthlyHours: DEFAULT_MONTHLY_HOURS,
     leavePay: "NORMAL_DAY",
     averageWeeks: DEFAULT_AVERAGE_WEEKS,
+    partMonth: "CALENDAR_DAYS",
+    unpaidLeave: "CALENDAR_DAYS",
+    unpaidLeaveAllowances: false,
   },
 ];
+
+export const PART_MONTH_LABEL: Record<PartMonthMethod, string> = {
+  CALENDAR_DAYS: "By calendar days: days employed ÷ days in the month",
+  WORKING_DAYS: "By working days: Monday to Friday employed ÷ Monday to Friday in the month",
+  THIRTY_DAY: "On a 30-day month: days employed ÷ 30 (a full month is always a full month)",
+};
+
+export const UNPAID_LEAVE_LABEL: Record<UnpaidLeaveMethod, string> = {
+  CALENDAR_DAYS: "By calendar days: salary ÷ days in the month × days of leave, weekends included",
+  WORKING_DAYS: "By working days: salary ÷ Monday to Friday in the month × days of leave charged",
+  HOURS: "By hours: the hourly rate (above) × hours in a day × days of leave charged",
+};
 
 export const SALARIED_HOURLY_LABEL: Record<SalariedHourlyMethod, string> = {
   WEEKLY_HOURS: "Salary × 12 ÷ 52 ÷ the contract's hours a week",
@@ -94,6 +121,47 @@ export function salariedHourlyRate(input: {
   }
 }
 
+const dayNumber = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+
+/** Monday to Friday from `from` to `to`, inclusive ("YYYY-MM-DD"). */
+export function weekdaysBetween(from: string, to: string): number {
+  let count = 0;
+  for (let day = dayNumber(from); day <= dayNumber(to); day += 1) {
+    const weekday = new Date(day * 86_400_000).getUTCDay();
+    if (weekday !== 0 && weekday !== 6) count += 1;
+  }
+  return count;
+}
+
+const calendarDays = (from: string, to: string) => Math.max(0, dayNumber(to) - dayNumber(from) + 1);
+
+/**
+ * How much of a month each part is paid, by the chosen method. `parts` are
+ * the stretches someone is paid in the period, in order, not overlapping.
+ * Returns each part's share (exact, not rounded) and what was counted.
+ */
+export function partMonthShares(
+  method: PartMonthMethod,
+  period: { start: string; end: string },
+  parts: ReadonlyArray<{ start: string; end: string }>,
+): { shares: number[]; counted: number[]; of: number; unit: string } {
+  const periodDays = calendarDays(period.start, period.end);
+  if (method === "WORKING_DAYS") {
+    const of = weekdaysBetween(period.start, period.end);
+    const counted = parts.map((part) => weekdaysBetween(part.start, part.end));
+    return { shares: counted.map((days) => (of > 0 ? days / of : 0)), counted, of, unit: "working days" };
+  }
+  const days = parts.map((part) => calendarDays(part.start, part.end));
+  if (method === "THIRTY_DAY") {
+    const total = days.reduce((sum, value) => sum + value, 0);
+    // A whole month pays in full, whatever its length; otherwise days ÷ 30, at most a month.
+    const whole = total >= periodDays ? 1 : Math.min(total, 30) / 30;
+    const shares = days.map((value) => (total > 0 ? (whole * value) / total : 0));
+    return { shares, counted: shares.map((share) => Math.round(share * 30 * 100) / 100), of: 30, unit: "days of a 30-day month" };
+  }
+  return { shares: days.map((value) => (periodDays > 0 ? value / periodDays : 0)), counted: days, of: periodDays, unit: "calendar days" };
+}
+
 /** Plain words for a version's hourly-rate choice. */
 export function salariedHourlyText(version: PayRulesVersion): string {
   return version.salariedHourly === "MONTHLY_HOURS"
@@ -128,9 +196,24 @@ export function checkPayRulesVersion(value: unknown): Checked {
   if (!Number.isInteger(averageWeeks) || averageWeeks < 1 || averageWeeks > 52) {
     return { ok: false, message: "Weeks to average must be a whole number from 1 to 52." };
   }
+  const partMonth = (PART_MONTH_METHODS as readonly string[]).includes(raw.partMonth as string) ? (raw.partMonth as PartMonthMethod) : "CALENDAR_DAYS";
+  const unpaidLeave = (UNPAID_LEAVE_METHODS as readonly string[]).includes(raw.unpaidLeave as string)
+    ? (raw.unpaidLeave as UnpaidLeaveMethod)
+    : "CALENDAR_DAYS";
+  const unpaidLeaveAllowances = raw.unpaidLeaveAllowances === true;
   return {
     ok: true,
-    version: { from, source, salariedHourly, monthlyHours: Math.round(monthlyHours * 100) / 100, leavePay, averageWeeks },
+    version: {
+      from,
+      source,
+      salariedHourly,
+      monthlyHours: Math.round(monthlyHours * 100) / 100,
+      leavePay,
+      averageWeeks,
+      partMonth,
+      unpaidLeave,
+      unpaidLeaveAllowances,
+    },
   };
 }
 

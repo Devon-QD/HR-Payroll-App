@@ -111,9 +111,17 @@ export function formatContractPeriodSalaryDetail(input: {
   days: number;
   periodDays: number;
   monthlyRate: number;
+  /** When a part month is counted another way (Settings → Pay rules). */
+  counted?: number;
+  countedOf?: number;
+  countUnit?: string;
 }): string {
   const range = formatDisplayRange(input.startDate, input.endDate);
-  return `${range} · ${input.days} of ${input.periodDays} days · monthly rate ${input.monthlyRate.toFixed(2)}`;
+  const count =
+    input.countUnit && input.countUnit !== "calendar days"
+      ? `${input.counted} of ${input.countedOf} ${input.countUnit}`
+      : `${input.days} of ${input.periodDays} days`;
+  return `${range} · ${count} · monthly rate ${input.monthlyRate.toFixed(2)}`;
 }
 
 export type SegmentNisStamp = {

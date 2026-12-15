@@ -1,5 +1,6 @@
 "use client";
 
+import type { PartMonthMethod } from "@/src/modules/payroll/lib/pay-rules";
 import {
   useDeferredValue,
   useId,
@@ -245,7 +246,10 @@ export function PayrollCalculator({
   months,
   rates,
   yearRates,
+  partMonth,
 }: {
+  /** How a part month is paid (Settings → Pay rules). */
+  partMonth?: PartMonthMethod;
   month: string;
   months: Array<{ value: string; label: string }>;
   rates: StatutoryConfigBundle;
@@ -426,6 +430,7 @@ export function PayrollCalculator({
         onYearChange={(next) => changeMonth(`${next}-${month.slice(5)}`)}
         changingYear={changingMonth}
         rates={yearRates}
+        partMonth={partMonth}
         form={yearForm}
         onFormChange={setYearForm}
       />

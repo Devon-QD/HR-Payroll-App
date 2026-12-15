@@ -1,5 +1,6 @@
 "use client";
 
+import type { PartMonthMethod } from "@/src/modules/payroll/lib/pay-rules";
 import { useDeferredValue, useId, useMemo, useState, type ReactNode } from "react";
 import { Copy, CopyPlus, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -534,7 +535,9 @@ export function PayrollYearCalculator({
   rates,
   form,
   onFormChange,
+  partMonth,
 }: {
+  partMonth?: PartMonthMethod;
   modeToggle: ReactNode;
   year: number;
   years: number[];
@@ -547,8 +550,9 @@ export function PayrollYearCalculator({
   const id = useId();
   const deferred = useDeferredValue(form);
   const outcome = useMemo(() => {
-    const input = readForm(deferred, year);
-    if (!input) return { kind: "invalid" as const };
+    const read = readForm(deferred, year);
+    if (!read) return { kind: "invalid" as const };
+    const input = { ...read, partMonth };
     const problems = yearProblems(input, rates);
     const general = problems.find((problem) => problem.periodId == null);
     if (general) return { kind: "noRates" as const, message: general.message };

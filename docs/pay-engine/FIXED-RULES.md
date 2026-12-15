@@ -13,13 +13,13 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - "Pays overtime", per contract (daily and hourly pay).
 - "Not checked against the minimum wage", per person, with a reason.
 
+**v0.143.0**
+- Part months: by calendar days, working days or a 30-day month.
+- Unpaid leave from a salary: by calendar days, working days, or hours at the hourly rate. Also whether allowances are reduced too.
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
-- Part months are pro-rated by calendar days worked ÷ calendar days in the period (`payroll-period-adjustments.ts`). Choices to offer: calendar days, working days, or a 30-day month.
-- The unpaid leave deduction is base ÷ calendar days × calendar days of leave (`get-employee-payslip-preview.ts`). It includes weekends and holidays, which disagrees with leave counting (Monday to Friday).
-  - Choices to offer: calendar days, working days, or the hourly rate × hours.
-  - Also choose whether allowances are reduced.
 - Unpaid leave is never deducted from daily or hourly pay. That is fine, because they're paid only for hours; record it as a statement, not a setting.
 - Frequency to monthly conversions: weekly ×52÷12, fortnightly ×26÷12 (`payslip-preview.ts`, `payslip-contract-periods.ts`). These go with weekly and fortnightly runs (step 5b).
 - Rounding is half away from zero, to the cent (`money.ts`). It could be a setting, but that is low value.

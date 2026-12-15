@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { isSalaried } from "@/src/modules/payroll/lib/pay-basis";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
@@ -206,6 +208,7 @@ export async function getPayrollSalaries(
   const periodEnd = new Date(
     Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() + 1, 0, 12),
   );
+  const rules = payRulesOn((await getPayRules(organizationId)).versions, periodEnd.toISOString().slice(0, 10));
   const coveragePeriodLabel = periodStart.toLocaleString("en-US", {
     month: "long",
     year: "numeric",
@@ -292,6 +295,7 @@ export async function getPayrollSalaries(
     const profile = employee.payrollProfile;
 
     const coverage = resolveContractPaySegments({
+      partMonth: rules.partMonth,
       periodStart,
       periodEnd,
       contracts: contracts.map((contract) => ({

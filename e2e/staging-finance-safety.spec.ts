@@ -202,6 +202,8 @@ test("pay rules: the page lists the rules in force and Try it works out an hourl
   await page.goto("/payroll/settings/pay-rules");
   await expect(page.getByTestId("pay-rules-salaried-hourly").first()).toContainText("× 12 ÷ 52", { timeout: SETTLE });
   await expect(page.getByTestId("pay-rules-leave-pay").first()).toContainText("normal day");
+  await expect(page.getByTestId("pay-rules-part-month").first()).toContainText("By calendar days");
+  await expect(page.getByTestId("pay-rules-unpaid-leave").first()).toContainText("Allowances are not reduced");
   await page.locator("#try-salary").fill("5200");
   await page.locator("#try-hours").fill("40");
   await expect(page.getByTestId("pay-rules-try-result")).toContainText("30.00 an hour");

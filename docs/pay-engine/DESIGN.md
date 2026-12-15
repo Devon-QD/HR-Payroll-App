@@ -460,3 +460,4 @@ Each step is its own release through staging, with your OK before production.
 - Paid leave and unworked public holidays for daily-paid and hourly-paid staff, paid as normal days at the contract rate (holiday pay a switch on the overtime rules, default on, to confirm with the accountant): v0.139.0.
 - NIS checks: a missing NIS schedule refuses the payslip; pay runs flag earnings below the lowest class and note who is capped at the top class: v0.140.0.
 - Pay rules as settings, first batch (Pay rules page, daily-overtime-counts-weekly switch, per-contract no overtime, per-person minimum wage exemption); the remaining fixed rules are listed in FIXED-RULES.md: v0.141.0.
+- Pay rules batch 2: part months and unpaid leave deductions as choices: v0.143.0.
