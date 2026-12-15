@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { HoursUpload } from "@/src/modules/payroll/components/hours-upload";
 import type { HoursMonthRow } from "@/src/modules/payroll/data/get-time-sheets";
 import { PAY_BASIS_LABEL } from "@/src/modules/payroll/lib/pay-basis";
 import { TIME_SHEET_STATUS_LABEL } from "@/src/modules/payroll/lib/time-sheet-rules";
@@ -23,7 +24,7 @@ export function shiftMonth(periodKey: string, by: number): string {
 }
 
 /** Payroll → Hours: who is paid by the day or the hour this month, and how far their hours are. */
-export function HoursMonth({ periodKey, monthName, rows }: { periodKey: string; monthName: string; rows: HoursMonthRow[] }) {
+export function HoursMonth({ periodKey, monthName, rows, canManage }: { periodKey: string; monthName: string; rows: HoursMonthRow[]; canManage: boolean }) {
   const waiting = rows.filter((row) => row.status !== "APPROVED").length;
   return (
     <div className="space-y-4" data-testid="hours-month">
@@ -65,6 +66,7 @@ export function HoursMonth({ periodKey, monthName, rows }: { periodKey: string; 
           ))}
         </ul>
       )}
+      {canManage && rows.length > 0 ? <HoursUpload periodKey={periodKey} monthName={monthName} /> : null}
     </div>
   );
 }

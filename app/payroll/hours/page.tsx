@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function PayrollHoursPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  await requirePayrollViewAccess();
+  const capabilities = await requirePayrollViewAccess();
   const params = await searchParams;
   const requested = typeof params.month === "string" ? params.month : "";
   const bounds = monthBounds(requested) ?? monthBounds(defaultMonthlyPeriodKey())!;
   const organizationId = await getSessionOrganizationId();
   const rows = organizationId ? await getHoursMonth(organizationId, bounds.periodKey) : [];
-  return <HoursMonth periodKey={bounds.periodKey} monthName={bounds.name} rows={rows} />;
+  return <HoursMonth periodKey={bounds.periodKey} monthName={bounds.name} rows={rows} canManage={capabilities.can("payroll.manage")} />;
 }

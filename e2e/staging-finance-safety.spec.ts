@@ -181,3 +181,12 @@ test("hours: the month list and a person's month open, and the menu links to the
   await expect(page.getByTestId("time-sheet-pay")).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/hours-person.png`, fullPage: true });
 });
+
+test("hours: the month's spreadsheet downloads", async ({ page }) => {
+  await signIn(page);
+  const response = await page.request.get("/payroll/hours/template?month=2027-01");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("spreadsheetml");
+  expect(response.headers()["content-disposition"]).toContain('filename="hours-2027-01.xlsx"');
+  expect((await response.body()).subarray(0, 2).toString()).toBe("PK");
+});

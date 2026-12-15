@@ -1,5 +1,128 @@
 [
   {
+    "version": "v0.138.0",
+    "title": "Pay engine: hours from a spreadsheet",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll → Hours → Upload hours from a spreadsheet"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Get the month's spreadsheet.** It has:",
+                "children": [
+                  {
+                    "text": "one row per person paid by the day or the hour that month;",
+                    "children": []
+                  },
+                  {
+                    "text": "one column per day;",
+                    "children": []
+                  },
+                  {
+                    "text": "any hours already entered.",
+                    "children": []
+                  },
+                  {
+                    "text": "Weekends are grey. Public holidays are yellow, with the holiday's name on the heading.",
+                    "children": []
+                  },
+                  {
+                    "text": "A second sheet explains how to fill it in.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Fill it in and upload it** (Excel or CSV).",
+                "children": [
+                  {
+                    "text": "Hours can be typed as 8, 7.5 or 7:30.",
+                    "children": []
+                  },
+                  {
+                    "text": "A blank day means no hours.",
+                    "children": []
+                  },
+                  {
+                    "text": "A file from another system works too, if it has **Employee number**, **Date** and **Hours** columns (one row per day).",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**You see what the file will do before anything is saved.** Each person in the file is shown with their hours and days and one of four labels:",
+                "children": [
+                  {
+                    "text": "**Will save**;",
+                    "children": []
+                  },
+                  {
+                    "text": "**No change**;",
+                    "children": []
+                  },
+                  {
+                    "text": "**Left as is**: hours already approved or waiting for approval, or a month already paid in a posted run. A file never changes these;",
+                    "children": []
+                  },
+                  {
+                    "text": "**Fix first**, with the reason. For example:",
+                    "children": [
+                      {
+                        "text": "an unknown employee number;",
+                        "children": []
+                      },
+                      {
+                        "text": "someone on a monthly salary;",
+                        "children": []
+                      },
+                      {
+                        "text": "hours on a day no daily or hourly contract covers;",
+                        "children": []
+                      },
+                      {
+                        "text": "something that isn't a number of hours, with its line in the file.",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "People paid by the day or the hour who are **not in the file** are listed. Their hours stay as they are.",
+                "children": []
+              },
+              {
+                "text": "Each person's row replaces their whole month.",
+                "children": []
+              },
+              {
+                "text": "Days over 16 hours must be ticked as right before saving.",
+                "children": []
+              },
+              {
+                "text": "**Send them for approval as well** (on by default) sends the saved hours straight for approval. As always, somebody else approves them.",
+                "children": []
+              },
+              {
+                "text": "Every person saved goes in the audit log with the file's name.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.137.0",
     "title": "Pay engine: hours for daily-paid and hourly-paid staff",
     "sections": [
