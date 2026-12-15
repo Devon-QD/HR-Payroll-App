@@ -86,7 +86,7 @@ export function RestoreConfirmFields({ organizationName, requesting, idPrefix = 
           Backup passphrase
         </label>
         <Input id={`${idPrefix}Passphrase`} name="passphrase" type="password" autoComplete="off" required />
-        <p className="text-xs text-muted-foreground">The passphrase of the install that made the backup (kept off the server by whoever looks after it). For a file from another install, use that install&apos;s passphrase.</p>
+        <p className="text-xs text-muted-foreground">The passphrase of the install that made the backup. For this server&apos;s backups, use Show passphrase under Saved backups. For a file from another install, use that install&apos;s passphrase.</p>
       </div>
       <div className="space-y-1.5">
         <label htmlFor={`${idPrefix}Confirmation`} className="text-sm font-medium">

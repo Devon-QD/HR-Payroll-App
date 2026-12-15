@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
  * Settings → Backups → Download: streams one encrypted backup bundle made by
  * the server's nightly script. System administrators only, with a recent
  * two-step check; every download is audited. The file stays encrypted with
- * the backup passphrase, which is never stored in the app.
+ * the backup passphrase, which is never put in the download: the page shows
+ * it in a separate window (revealBackupPassphrase).
  */
 export async function GET(_request: Request, context: { params: Promise<{ name: string }> }) {
   const { name } = await context.params;

@@ -143,6 +143,12 @@ if [ ! -s "$SB/daily/$DUMMY" ]; then
   (cd "$SB/daily" && sha256sum "$DUMMY" > "$DUMMY.sha256")
   chmod 644 "$SB/daily/$DUMMY" "$SB/daily/$DUMMY.sha256"
 fi
+# Stand-in backup passphrase for Settings → Backups → Show passphrase. Made up
+# here, never production's (that one stays in ~/.config/hr-backup).
+SS="${HR_STAGING_BACKUP_SECRET_DIR:-$HOME/.local/state/hr-staging/backup-secret}"
+mkdir -p "$SS" && chmod 755 "$SS"
+[ -s "$SS/passphrase" ] || printf 'staging-stand-in-passphrase-not-real' > "$SS/passphrase"
+chmod 644 "$SS/passphrase"
 "${COMPOSE[@]}" up -d app edge >/dev/null
 for _ in $(seq 1 90); do
   curl -ksf https://10.1.1.40:3443/api/health 2>/dev/null | grep -q '"status":"ok"' && break; sleep 2

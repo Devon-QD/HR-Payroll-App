@@ -7,7 +7,8 @@
 #   BACKUP: runs hr-backup.sh for that request (same as the nightly one).
 #   RESTORE: runs hr-restore.sh for an uploaded backup (Restore from a backup).
 #   UPDATE: runs hr-update.sh (Settings → Updates → Install).
-# It also keeps marker rows fresh, so the app knows requests are picked up
+# It also gives the app a copy of the backup passphrase (share_passphrase_with_app)
+# for system administrators to see in Settings → Backups, and keeps marker rows fresh, so the app knows requests are picked up
 # (BACKUP_HELPER) and that it can offer Install (UPDATE_HELPER, when updates
 # are set up here). POLL_KINDS limits which requests it carries out.
 set -uo pipefail
@@ -23,6 +24,7 @@ DB_USER="${DB_USER:-turhc_connect}"
 BACKUP_ROOT="${BACKUP_ROOT:-$HOME/backups/hr-payroll}"
 USB_BACKUP_LABEL="${USB_BACKUP_LABEL:-HRBACKUP}"
 USB_BACKUP_PATH="${USB_BACKUP_PATH:-}"
+PASSPHRASE_FILE="${PASSPHRASE_FILE:-$HOME/.config/hr-backup/passphrase}"
 HERE="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=hr-backup-lib.sh
 . "$HERE/hr-backup-lib.sh"
@@ -33,6 +35,29 @@ log() { echo "[$(date -u +%FT%TZ)] $*"; logger -t hr-backup-poll -- "$*" 2>/dev/
 mkdir -p "$BACKUP_ROOT"
 exec 8>"$BACKUP_ROOT/.poll.lock"
 flock -n 8 || exit 0
+
+# The app shows the backup passphrase to system administrators (after a
+# two-step check, audited) beside each download. It reads a copy from its own
+# /app/backup-secret volume, readable only by the app's user (1001); the
+# original stays here. Written only when missing or changed, through stdin so
+# it never appears in a process list. Never in a backup: only the uploads
+# volume is backed up.
+share_passphrase_with_app() {
+  [ -s "$PASSPHRASE_FILE" ] || return 0
+  [ "$(docker inspect -f '{{.State.Running}}' "$APP_CONTAINER" 2>/dev/null)" = "true" ] || return 0
+  local want have
+  want="$(sha256sum < "$PASSPHRASE_FILE" | cut -d' ' -f1)"
+  have="$(docker exec -u 0 "$APP_CONTAINER" sh -c 'sha256sum < /app/backup-secret/passphrase' 2>/dev/null | cut -d' ' -f1)"
+  [ "$want" = "$have" ] && return 0
+  if docker exec -u 0 -i "$APP_CONTAINER" sh -c '
+      set -e; umask 077; d=/app/backup-secret; mkdir -p "$d"; chmod 755 "$d"
+      t="$d/.passphrase.$$"; cat > "$t"; chown 1001:1001 "$t"; chmod 400 "$t"; mv -f "$t" "$d/passphrase"' < "$PASSPHRASE_FILE"; then
+    log "shared the backup passphrase with the app"
+  else
+    log "could not share the backup passphrase with the app"
+  fi
+}
+share_passphrase_with_app
 
 # Which requests this copy carries out. An install with the helper container
 # (docker-compose.install.yml) leaves only UPDATE to the server's cron.

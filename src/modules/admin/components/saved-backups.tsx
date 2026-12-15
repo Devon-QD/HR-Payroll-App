@@ -1,11 +1,12 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
-import { Download, History } from "lucide-react";
+import { Download, History, KeyRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatDisplayDate } from "@/src/lib/format";
+import { BackupPassphraseDialog } from "@/src/modules/admin/components/backup-passphrase-dialog";
 import { BACKUP_STATUS_BADGE } from "@/src/modules/admin/components/backup-settings-form";
 import { RestoreConfirmFields, RestoreStatus, RestoreVerifyPrompt, useRestoreRequest } from "@/src/modules/admin/components/backup-restore-panel";
 import type { SavedBackupRow } from "@/src/modules/admin/lib/saved-backups";
@@ -50,6 +51,9 @@ export function SavedBackups({
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [, request, requesting] = useRestoreRequest(() => setSelected(null));
+  // The passphrase window: opened by a download (its name) or on its own (null).
+  const [passphraseFor, setPassphraseFor] = useState<{ name: string | null; key: number } | null>(null);
+  const openPassphrase = (name: string | null) => setPassphraseFor((previous) => ({ name, key: (previous?.key ?? 0) + 1 }));
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-5" data-testid="saved-backups">
@@ -115,6 +119,7 @@ export function SavedBackups({
                             <a
                               href={`/settings/backups/download/${encodeURIComponent(row.name)}`}
                               download={row.name}
+                              onClick={() => openPassphrase(row.name)}
                               className={buttonVariants({ size: "sm", variant: "outline" })}
                               data-testid="backup-download"
                             >
@@ -162,9 +167,29 @@ export function SavedBackups({
         </div>
       )}
 
-      <p className="border-t border-border pt-3 text-xs text-muted-foreground">
-        Backups stay encrypted, on the server and when downloaded; opening or restoring one needs the backup passphrase. Keep the passphrase somewhere safe away from the server. Downloads and restores are recorded in the audit trail.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+        <p className="max-w-prose text-xs text-muted-foreground">
+          Backups stay encrypted, on the server and when downloaded; opening or restoring one needs the backup passphrase, shown when you
+          download. Keep it in a password manager, apart from the files. Downloads, restores and passphrase views are recorded in the audit
+          trail.
+        </p>
+        {verifyHref ? null : (
+          <Button type="button" variant="ghost" size="sm" onClick={() => openPassphrase(null)} data-testid="backup-passphrase-show">
+            <KeyRound />
+            Show passphrase
+          </Button>
+        )}
+      </div>
+      {passphraseFor ? (
+        <BackupPassphraseDialog
+          key={passphraseFor.key}
+          backupName={passphraseFor.name}
+          open
+          onOpenChange={(next) => {
+            if (!next) setPassphraseFor(null);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

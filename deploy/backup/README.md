@@ -71,8 +71,9 @@ install -m 600 deploy/backup/hr-backup-lib.sh deploy/backup/decrypt-share-passwo
 
 **Settings → Backups → Download a backup** lists every bundle kept on the server (daily, weekly and monthly) and downloads one to the administrator's computer, a USB stick or a network drive.
 - **System administrators only.** Each download needs a two-step verification code from the last 15 minutes, and is recorded in the audit trail as `EXPORT BackupFile`.
-- **Downloads stay encrypted.** You need the backup passphrase to open or restore one, and the app never sees it.
-- **How the app reads the files:** the production stack mounts only `daily/`, `weekly/` and `monthly/` into the app, read-only, at `/app/backups` (`BACKUP_FILES_DIR`). The logs, locks and passphrase are never mounted.
+- **Downloads stay encrypted.** You need the backup passphrase to open or restore one. It is never put in the download: pressing **Download** also opens a window with the passphrase (hidden until asked for, with Copy), and **Show passphrase** under Saved backups opens it on its own. System administrators only, after a recent two-step check; every view is in the audit trail.
+- **How the app gets the passphrase:** `hr-backup-poll.sh` (every 5 minutes) copies `PASSPHRASE_FILE` into the app's `/app/backup-secret` volume (`turhc-connect-backup-secret`; `backup-secret` on installs), owned by the app's user, mode 400, through stdin and only when it changed. That volume is not in the backups. Until the first poll after the app starts, the window says the server hasn't shared it yet.
+- **How the app reads the files:** the production stack mounts only `daily/`, `weekly/` and `monthly/` into the app, read-only, at `/app/backups` (`BACKUP_FILES_DIR`). The logs, locks and passphrase file are never mounted (the app gets its own copy of the passphrase, above).
 - **Permissions:** the app runs as uid 1001, so `hr-backup.sh` makes the three folders `755` and each bundle (and its `.sha256`) `644`. The root folder stays `700`.
 - **Restoring a downloaded bundle** on a new server: see "Restoring a backup into a new install" in `deploy/install/README.md`.
 

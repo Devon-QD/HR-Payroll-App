@@ -99,6 +99,9 @@ services:
       - uploads:/app/uploads
       - restore:/app/restore-incoming
       - backups:/app/backups:ro
+      # A copy of the backup passphrase, put here by the helper's poller
+      # (hr-backup-poll.sh) for Settings → Backups to show system administrators.
+      - backup-secret:/app/backup-secret
     networks:
       - internal
     shm_size: "256mb"
@@ -217,3 +220,4 @@ volumes:
   restore:
   backups:
   helper:
+  backup-secret:

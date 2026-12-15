@@ -60,6 +60,8 @@ services:
       - hr-staging-uploads:/app/uploads
       - hr-staging-restore:/app/restore-incoming
       - ${HR_STAGING_BACKUP_DIR:-/home/devon/.local/state/hr-staging/backups}:/app/backups:ro
+      # A stand-in passphrase (refresh-staging.sh writes it; not production's).
+      - ${HR_STAGING_BACKUP_SECRET_DIR:-/home/devon/.local/state/hr-staging/backup-secret}:/app/backup-secret:ro
       - ./:/staging:ro
     networks: [internal]
     deploy:

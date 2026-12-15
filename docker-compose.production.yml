@@ -109,11 +109,14 @@ services:
       - turhc-connect-data:/app/uploads
       - turhc-connect-restore:/app/restore-incoming
       # The nightly backup bundles (deploy/backup/hr-backup.sh), read-only.
-      # They stay GPG-encrypted; the passphrase is never mounted.
+      # They stay GPG-encrypted; the passphrase file itself is never mounted.
       # Only the three bundle folders: logs and locks beside them stay private.
       - ${HR_BACKUP_DIR:-/home/devon/backups/hr-payroll}/daily:/app/backups/daily:ro
       - ${HR_BACKUP_DIR:-/home/devon/backups/hr-payroll}/weekly:/app/backups/weekly:ro
       - ${HR_BACKUP_DIR:-/home/devon/backups/hr-payroll}/monthly:/app/backups/monthly:ro
+      # A copy of the backup passphrase, put here by the server's backup poller
+      # (hr-backup-poll.sh) for Settings → Backups to show system administrators.
+      - turhc-connect-backup-secret:/app/backup-secret
     networks:
       - turhc-connect-net
     shm_size: "256mb"
@@ -224,3 +227,5 @@ volumes:
     name: turhc-connect-clamav
   turhc-connect-restore:
     name: turhc-connect-restore
+  turhc-connect-backup-secret:
+    name: turhc-connect-backup-secret
