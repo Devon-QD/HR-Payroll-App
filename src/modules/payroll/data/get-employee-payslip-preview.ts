@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import type { DeductionCode, EarningCode } from "@/src/modules/payroll/lib/pay-line-codes";
 import type { PayslipLineDetailVisibility } from "@/src/modules/payroll/lib/payslip-appearance";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
 import { prisma } from "@/lib/prisma";
@@ -270,11 +271,13 @@ export type EmployeePayslipPreviewOptions = {
     amount: number;
     isTaxable: boolean;
     detail?: string;
+    code?: EarningCode;
   }>;
   variableDeductions?: Array<{
     label: string;
     amount: number;
     detail?: string;
+    code?: DeductionCode;
   }>;
 };
 
@@ -615,6 +618,7 @@ function buildEmployeePayslipPreview(
       amount: line.amount,
       isTaxable: line.isTaxable,
       detail: line.detail,
+      code: "RECURRING_EARNING" as const,
     }));
   const recurringDeductions = recurringLines
     .filter((line) => line.kind === "DEDUCTION")
@@ -622,6 +626,7 @@ function buildEmployeePayslipPreview(
       label: line.label,
       amount: line.amount,
       detail: line.detail,
+      code: "RECURRING_DEDUCTION" as const,
     }));
 
   const coverage = resolveContractPaySegments({
@@ -744,6 +749,7 @@ function buildEmployeePayslipPreview(
           : 0;
       return {
         label: `Unpaid leave — ${request.leaveType.name}`,
+        code: "UNPAID_LEAVE" as const,
         amount: roundToCents(days * dailyRate),
         detail: `${days} calendar day${days === 1 ? "" : "s"} overlapping period`,
       };
@@ -847,6 +853,7 @@ function buildEmployeePayslipPreview(
         isTaxable: line.isTaxable,
         source: "VARIABLE_EARNING" as const,
         detail: line.detail,
+        code: line.code,
       })),
       (options?.variableEarnings ?? []).map((line) => ({
         label: line.label,
@@ -855,6 +862,7 @@ function buildEmployeePayslipPreview(
         isTaxable: line.isTaxable,
         source: "VARIABLE_EARNING" as const,
         detail: line.detail,
+        code: line.code,
       })),
     ),
     deductions: [

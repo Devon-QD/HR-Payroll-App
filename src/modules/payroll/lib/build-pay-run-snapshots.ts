@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 
+import { lineItemPayCode, type DeductionCode, type EarningCode } from "@/src/modules/payroll/lib/pay-line-codes";
 import { prisma } from "@/lib/prisma";
 import {
   getEmployeePayslipPreview,
@@ -87,10 +88,10 @@ export function payRunLineItemsToVariableLines(
   lineItems: PayRunLineItemInput[] | undefined,
 ): {
   variableEarnings:
-    | Array<{ label: string; amount: number; isTaxable: boolean; detail: string }>
+    | Array<{ label: string; amount: number; isTaxable: boolean; detail: string; code: EarningCode }>
     | undefined;
   variableDeductions:
-    | Array<{ label: string; amount: number; detail: string }>
+    | Array<{ label: string; amount: number; detail: string; code: DeductionCode }>
     | undefined;
 } {
   return {
@@ -101,6 +102,7 @@ export function payRunLineItemsToVariableLines(
         amount: Number(line.amount.toString()),
         isTaxable: line.isTaxable,
         detail: payRunLineDetail(line),
+        code: lineItemPayCode(line) as EarningCode,
       })),
     variableDeductions: lineItems
       ?.filter((line) => line.lineType === "DEDUCTION")
@@ -108,6 +110,7 @@ export function payRunLineItemsToVariableLines(
         label: line.label,
         amount: Number(line.amount.toString()),
         detail: payRunLineDetail(line),
+        code: lineItemPayCode(line) as DeductionCode,
       })),
   };
 }

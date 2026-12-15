@@ -45,7 +45,10 @@ export type Td4Mapping = { items: Record<string, Td4EarningField> };
 const BASE_SALARY = /^base salary\b/i;
 
 /** The pay item a payslip line belongs to: one "Base salary" for every job title, one "Expense reimbursement" for every claim. */
-export function td4ItemName(label: string): string {
+export function td4ItemName(label: string, code?: string | null): string {
+  // Pay engine: a coded line says what it is, whatever its label.
+  if (code === "BASE_SALARY") return "Base salary";
+  if (code === "EXPENSE_REIMBURSEMENT") return "Expense reimbursement";
   const name = label.trim().replace(/\s+/g, " ");
   if (BASE_SALARY.test(name)) return "Base salary";
   if (name.toLowerCase().startsWith(EXPENSE_REIMBURSEMENT_PREFIX)) return "Expense reimbursement";
@@ -77,20 +80,20 @@ export function parseTd4Mapping(value: unknown): Td4Mapping {
   return { items };
 }
 
-export type Td4FieldResolver = (label: string) => Td4EarningField;
+export type Td4FieldResolver = (label: string, code?: string | null) => Td4EarningField;
 
 /** Field for a payslip line: the saved choice, otherwise the default. */
 export function td4FieldResolver(mapping: Td4Mapping, allowanceCategoryNames: Iterable<string>): Td4FieldResolver {
   const categories = new Set([...allowanceCategoryNames].map((name) => name.trim().replace(/\s+/g, " ").toLowerCase()));
-  return (label) => {
-    const item = td4ItemName(label);
+  return (label, code) => {
+    const item = td4ItemName(label, code);
     return LOCKED_TD4_ITEMS[item] ?? mapping.items[item] ?? defaultTd4Field(item, categories);
   };
 }
 
 /** Item names that still use the default (nobody has confirmed them). */
 export function unconfirmedTd4Items(itemNames: Iterable<string>, mapping: Td4Mapping): string[] {
-  const names = new Set([...itemNames].map(td4ItemName));
+  const names = new Set([...itemNames].map((name) => td4ItemName(name)));
   return [...names].filter((name) => !LOCKED_TD4_ITEMS[name] && !mapping.items[name]).sort((a, b) => a.localeCompare(b));
 }
 

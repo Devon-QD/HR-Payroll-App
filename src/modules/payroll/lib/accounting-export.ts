@@ -7,6 +7,7 @@
  * Client-safe (no Prisma). Amounts are summed in cents.
  */
 
+import { deductionCode, earningCode } from "@/src/modules/payroll/lib/pay-line-codes";
 import { toCsv } from "@/src/modules/payroll/lib/csv";
 import { fromCents, toCents } from "@/src/modules/payroll/lib/money";
 
@@ -170,8 +171,8 @@ export type JournalPayslipInput = {
   grossPay: number;
   netPay: number;
   totalDeductions: number;
-  earnings: Array<{ label: string; amount: number }>;
-  deductions: Array<{ label: string; amount: number }>;
+  earnings: Array<{ label: string; amount: number; code?: string | null }>;
+  deductions: Array<{ label: string; amount: number; code?: string | null }>;
   /** Employer NIS for the slip, including Class Z. */
   employerNis: number;
 };
@@ -198,22 +199,32 @@ export type PayrollJournal = {
 
 export type EarningKind = "baseSalary" | "allowances" | "otherEarnings" | "expenseReimbursements";
 
-/** Which expense account an earning line belongs to, from its label. */
-export function classifyEarning(label: string): EarningKind {
-  const value = label.trim().toLowerCase();
-  if (value.startsWith("expense reimbursement")) return "expenseReimbursements";
-  if (/^(base salary|base|salary)\b/.test(value) && !/adjust|arrear|bonus/.test(value)) return "baseSalary";
-  if (/allowance|travel|phone|telephone|transport|housing|uniform/.test(value)) return "allowances";
+/**
+ * Which expense account an earning line belongs to, from its code
+ * (pay-line-codes.ts). Older payslips without codes are read by label, as
+ * before. Lines whose code doesn't say (other or recurring pay items) keep
+ * the label hint for allowances.
+ */
+export function classifyEarning(line: string | { label: string; code?: string | null }): EarningKind {
+  const input = typeof line === "string" ? { label: line } : line;
+  const code = earningCode(input);
+  if (code === "BASE_SALARY") return "baseSalary";
+  if (code === "EXPENSE_REIMBURSEMENT") return "expenseReimbursements";
+  if (code === "ALLOWANCE") return "allowances";
+  if ((code === "OTHER_EARNING" || code === "RECURRING_EARNING") && /allowance|travel|phone|telephone|transport|housing|uniform/i.test(input.label)) {
+    return "allowances";
+  }
   return "otherEarnings";
 }
 
 type DeductionTarget = { key: JournalAccountKey } | { rule: DeductionRule };
 
-function classifyDeduction(label: string, rules: DeductionRule[]): DeductionTarget {
-  if (label === "PAYE (income tax)") return { key: "paye" };
-  if (label === "NIS (employee)") return { key: "nis" };
-  if (label === "Health Surcharge") return { key: "healthSurcharge" };
-  const lower = label.toLowerCase();
+function classifyDeduction(line: { label: string; code?: string | null }, rules: DeductionRule[]): DeductionTarget {
+  const code = deductionCode(line);
+  if (code === "PAYE") return { key: "paye" };
+  if (code === "NIS_EMPLOYEE") return { key: "nis" };
+  if (code === "HEALTH_SURCHARGE") return { key: "healthSurcharge" };
+  const lower = line.label.toLowerCase();
   const rule = rules.find((r) => lower.includes(r.match.toLowerCase()));
   return rule ? { rule } : { key: "otherDeductions" };
 }
@@ -258,7 +269,7 @@ export function buildPayrollJournals(settings: AccountingExportSettings, slips: 
       for (const line of slip.earnings) {
         const cents = toCents(line.amount);
         earningCents += cents;
-        const kind = classifyEarning(line.label);
+        const kind = classifyEarning(line);
         post(settings.accounts[kind], costCentre, cents, MEMO[kind], true);
       }
       // Gross pay is authoritative; anything the lines don't explain is "other".
@@ -273,7 +284,7 @@ export function buildPayrollJournals(settings: AccountingExportSettings, slips: 
       for (const line of slip.deductions) {
         const cents = toCents(line.amount);
         lineDeductionCents += cents;
-        const target = classifyDeduction(line.label, settings.deductionRules);
+        const target = classifyDeduction(line, settings.deductionRules);
         if ("key" in target) post(settings.accounts[target.key], "", -cents, MEMO[target.key], false);
         else post({ code: target.rule.code, name: target.rule.name }, "", -cents, target.rule.match, false);
       }

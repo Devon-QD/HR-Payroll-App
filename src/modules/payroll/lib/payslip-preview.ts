@@ -10,6 +10,13 @@
  */
 
 import {
+  deductionCode,
+  earningCode,
+  type DeductionCode,
+  type EarningCode,
+  type PayLineCode,
+} from "@/src/modules/payroll/lib/pay-line-codes";
+import {
   classifyAllowancePeriod,
   type AllowancePeriodInput,
 } from "@/src/modules/payroll/lib/allowance-classification";
@@ -78,6 +85,12 @@ import {
 export type PayslipLineItem = {
   label: string;
   amount: number;
+  /**
+   * Pay engine: what the line is (pay-line-codes.ts). Lines in payslips
+   * saved before v0.131.0 have none; read them with earningCode /
+   * deductionCode, which fall back to the label.
+   */
+  code?: PayLineCode;
   /** Optional detail shown under the label (e.g. class code, weekly rate). */
   detail?: string;
   /**
@@ -172,6 +185,8 @@ export type PayslipEarningInput = {
   frequency: string;
   isTaxable: boolean;
   source: "CONTRACT_SALARY" | "CONTRACT_ALLOWANCE" | "VARIABLE_EARNING";
+  /** What the line is; defaults from `source` (salary, allowance, other). */
+  code?: EarningCode;
   detail?: string;
   /**
    * When set, PAYE, NIS and Health use this treatment instead of `isTaxable`.
@@ -183,6 +198,8 @@ export type PayslipEarningInput = {
 export type PayslipDeductionInput = {
   label: string;
   amount: number;
+  /** What the line is; worked out from the label when absent. */
+  code?: DeductionCode;
   isTaxable?: boolean;
   detail?: string;
 };
@@ -1107,6 +1124,7 @@ export function applyFixedBankAllocations(input: {
     const paidAmount = fromCents(paidCents);
 
     deductions.push({
+      code: "PAYMENT_ALLOCATION",
       label: paymentAllocationDeductionLabel({
         bankName: account.bankName,
         settlementMethod: account.settlementMethod,
@@ -1285,6 +1303,13 @@ export function assemblePayslipPreview(
     earnings.push({
       label: element.label,
       amount: periodAmount,
+      code:
+        element.code ??
+        (element.source === "CONTRACT_SALARY"
+          ? "BASE_SALARY"
+          : element.source === "CONTRACT_ALLOWANCE"
+            ? "ALLOWANCE"
+            : earningCode(element)),
       detail: element.detail
         ? element.detail
         : element.source === "CONTRACT_ALLOWANCE" &&
@@ -1616,6 +1641,7 @@ export function assemblePayslipPreview(
       .join(" + ");
     deductions.push({
       label: "NIS (employee)",
+      code: "NIS_EMPLOYEE",
       amount: nis.employeeMonthly,
       detail: mixedPeriodRates
         ? periodBreakdownDetail
@@ -1633,6 +1659,7 @@ export function assemblePayslipPreview(
     const cumulativeEnabled = input.cumulativePaye?.enabled === true;
     deductions.push({
       label: "PAYE (income tax)",
+      code: "PAYE",
       amount: paye.monthlyPaye,
       detail: taxYearMethod
         ? `Tax-year estimate ${paye.monthlyPaye.toFixed(2)}`
@@ -1646,6 +1673,7 @@ export function assemblePayslipPreview(
   } else if (exemptFromPaye && td1Resolution?.disclosure === TD1_TAX_EXEMPT_LINE) {
     deductions.push({
       label: "PAYE (income tax)",
+      code: "PAYE",
       amount: 0,
       disclosure: TD1_TAX_EXEMPT_LINE,
     });
@@ -1654,6 +1682,7 @@ export function assemblePayslipPreview(
   if (health && !health.exempt) {
     deductions.push({
       label: "Health Surcharge",
+      code: "HEALTH_SURCHARGE",
       amount: health.periodAmount,
       detail: `Standard ${health.weeklyAmount.toFixed(2)}/wk × ${health.weeksInPeriod}`,
     });
@@ -1677,6 +1706,7 @@ export function assemblePayslipPreview(
       } else {
         deductions.push({
           label: "PAYE (income tax)",
+          code: "PAYE",
           amount,
           detail: `Override${overrides.reason ? ` · ${overrides.reason}` : ""}`,
         });
@@ -1698,6 +1728,7 @@ export function assemblePayslipPreview(
       } else if (amount > 0) {
         deductions.push({
           label: "NIS (employee)",
+          code: "NIS_EMPLOYEE",
           amount,
           detail: `Override${overrides.reason ? ` · ${overrides.reason}` : ""}`,
         });
@@ -1750,6 +1781,7 @@ export function assemblePayslipPreview(
       } else if (amount > 0) {
         deductions.push({
           label: "Health Surcharge",
+          code: "HEALTH_SURCHARGE",
           amount,
           detail: `Override${overrides.reason ? ` · ${overrides.reason}` : ""}`,
         });
@@ -1772,6 +1804,7 @@ export function assemblePayslipPreview(
     deductions.push({
       label: deduction.label,
       amount: roundToCents(deduction.amount),
+      code: deduction.code ?? deductionCode(deduction),
       detail: deduction.detail,
     });
   }
@@ -1843,6 +1876,7 @@ export function assemblePayslipPreview(
   if (nis?.category === "CLASS_Z" && nis.classZEmployerMonthly > 0) {
     employerContributions.push({
       label: "NIS Class Z (employer)",
+      code: "NIS_CLASS_Z",
       amount: nis.classZEmployerMonthly,
       detail: `Class Z · ${nis.classZEmployerWeekly.toFixed(2)}/wk × ${nis.weeksInPeriod} · employer injury — not deducted from net`,
     });
@@ -1866,6 +1900,7 @@ export function assemblePayslipPreview(
       .join(" + ");
     employerContributions.push({
       label: "NIS (employer)",
+      code: "NIS_EMPLOYER",
       amount: nis.employerMonthly,
       detail: mixedPeriodRates
         ? `${periodBreakdownDetail} · informational — not deducted from net`

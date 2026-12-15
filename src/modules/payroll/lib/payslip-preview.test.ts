@@ -121,6 +121,7 @@ describe("applyFixedBankAllocations", () => {
     expect(warnings).toEqual([]);
     expect(deductions).toEqual([
       {
+        code: "PAYMENT_ALLOCATION",
         label: "Bank transfer — Secondary Bank",
         amount: 2_000,
         detail: "••••7777",
@@ -169,6 +170,7 @@ describe("applyFixedBankAllocations", () => {
 
     expect(deductions).toEqual([
       {
+        code: "PAYMENT_ALLOCATION",
         label: "Manual payment — PSCU Credit Union",
         amount: 9_300,
         detail: "Paid outside ACH",

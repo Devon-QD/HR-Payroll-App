@@ -111,7 +111,7 @@ export type Td4PayslipInput = {
   allowancesTotal: number;
   paye: number;
   nisEmployee: number;
-  earnings: Array<{ label: string; amount: number; approvedExempt?: number }>;
+  earnings: Array<{ label: string; amount: number; approvedExempt?: number; code?: string | null }>;
   health: { tier: "HIGHER" | "LOWER" | "EXEMPT"; weeksInPeriod: number; periodAmount: number } | null;
 };
 
@@ -195,12 +195,12 @@ const FIELD_TOTAL: Record<Exclude<Td4LineField, "notReported">, keyof Td4Totals>
  * Allowance, other contract allowances to Other Allowance, the rest is
  * Remuneration.
  */
-export function sumTd4Payslips(slips: Td4PayslipInput[], fieldFor?: (label: string) => Td4LineField): Td4Totals {
+export function sumTd4Payslips(slips: Td4PayslipInput[], fieldFor?: (label: string, code?: string | null) => Td4LineField): Td4Totals {
   const totals = emptyTd4Totals();
   for (const slip of slips) {
     if (fieldFor) {
       for (const line of slip.earnings) {
-        const field = fieldFor(line.label);
+        const field = fieldFor(line.label, line.code);
         if (field === "notReported") continue;
         const cents = toCents(line.amount);
         totals[FIELD_TOTAL[field]] = addCents(totals[FIELD_TOTAL[field]], cents);
@@ -463,9 +463,9 @@ export type Td4SlipBreakdown = {
  * payslip and per line. Summing every slip's breakdown gives the TD4 record
  * (before any opening balance).
  */
-export function td4SlipBreakdown(slip: Td4PayslipInput, fieldFor: (label: string) => Td4LineField): Td4SlipBreakdown {
+export function td4SlipBreakdown(slip: Td4PayslipInput, fieldFor: (label: string, code?: string | null) => Td4LineField): Td4SlipBreakdown {
   const totals = sumTd4Payslips([slip], fieldFor);
-  const lines = slip.earnings.map((line) => ({ label: line.label, field: fieldFor(line.label), cents: toCents(line.amount) }));
+  const lines = slip.earnings.map((line) => ({ label: line.label, field: fieldFor(line.label, line.code), cents: toCents(line.amount) }));
   return {
     lines,
     fieldCents: {

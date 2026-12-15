@@ -1,5 +1,89 @@
 [
   {
+    "version": "v0.131.0",
+    "title": "Pay engine, step 1b: every pay line says what it is",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Pay lines carry a code, not just a name"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every line on a new or recalculated payslip now records what it is, for example:",
+                "children": [
+                  {
+                    "text": "earnings: base salary, allowance, overtime, bonus, commission, expense repayment, gratuity, recurring item;",
+                    "children": []
+                  },
+                  {
+                    "text": "deductions: PAYE, employee NIS, Health Surcharge, unpaid leave, bank split, gratuity tax;",
+                    "children": []
+                  },
+                  {
+                    "text": "employer contributions: employer NIS, Class Z.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The name stays as the text you see. Renaming a pay item no longer changes where it goes in the accounting journal or the TD4.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Accounting journal"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "PAYE, NIS and Health Surcharge are found by their code.",
+                "children": []
+              },
+              {
+                "text": "Contract allowances always go to the Allowances account, whatever they are called. Before, only allowances with names like \"travel\", \"phone\" or \"housing\" went there; others went to Other earnings.",
+                "children": []
+              },
+              {
+                "text": "Your deduction rules in the journal settings still match by name, as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "TD4"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Base salary and expense repayments go to their fixed TD4 items by code, even if renamed.",
+                "children": []
+              },
+              {
+                "text": "Other pay items still follow the TD4 pay item choices you confirmed.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.130.0",
     "title": "Pay engine, step 1: one set of pay run rules",
     "sections": [
