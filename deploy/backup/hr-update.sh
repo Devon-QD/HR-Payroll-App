@@ -3,7 +3,9 @@
 # Settings → Updates. Started by hr-backup-poll.sh.
 #
 #   1. Checks that the version asked for is still the newest one on GitHub.
-#   2. Backs up the install (hr-backup.sh) and stops if that fails.
+#   2. Checks Docker Hub will let this server download the base images
+#      (anonymous servers get 100 a hour), then backs up the install
+#      (hr-backup.sh) and stops if either fails.
 #   3. Waits for a free build slot and enough memory on this server.
 #   4. Starts the update one of two ways (backup.env):
 #        UPDATE_WEBHOOK_FILE  a file (mode 600) holding the Portainer stack's
@@ -13,6 +15,7 @@
 #                             (downloaded the first time) and the install's
 #                             stack.env, for an install without Portainer.
 #   5. Waits until the app reports the new version, and records the result.
+#      If Docker Hub refuses a download meanwhile, it says so at once.
 #   6. Removes earlier versions' images and old build cache (hr-image-clean.sh).
 # A build that fails leaves the running version in place.
 #
@@ -36,6 +39,8 @@ UPDATE_BRANCH="${UPDATE_BRANCH:-deploy/ubuntu-portainer}"
 UPDATE_RELEASE_URL="${UPDATE_RELEASE_URL:-https://raw.githubusercontent.com/Devon-QD/HR-Payroll-App/deploy/ubuntu-portainer/release.json}"
 UPDATE_MIN_MEM_MIB="${UPDATE_MIN_MEM_MIB:-4096}"
 UPDATE_WAIT_SECONDS="${UPDATE_WAIT_SECONDS:-1500}"
+# Downloads from Docker Hub an update may need (base images); fewer left = wait.
+UPDATE_MIN_HUB_PULLS="${UPDATE_MIN_HUB_PULLS:-10}"
 GUARD="$HOME/.local/lib/host-guard/safe-build.sh"
 BUILD_LOCK="${HOST_GUARD_LOCK:-$HOME/.local/state/host-guard/build.lock}"
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -76,6 +81,26 @@ running_version() {
   docker exec "$APP_CONTAINER" node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(h=>{if(h.status==='ok'&&h.db==='up')console.log('v'+h.build.version)}).catch(()=>process.exit(1))" 2>/dev/null || true
 }
 
+# Downloads this server may still make from Docker Hub this hour, or nothing
+# when Docker Hub can't be asked. Asking doesn't use one up.
+docker_hub_left() {
+  local token
+  token="$(curl -fsS --max-time 15 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull' 2>/dev/null \
+    | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["token"])' 2>/dev/null)" || return 0
+  [ -n "$token" ] || return 0
+  printf 'header = "Authorization: Bearer %s"\n' "$token" \
+    | curl -sI --max-time 15 -K - https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest 2>/dev/null \
+    | tr -d '\r' | sed -n 's/^ratelimit-remaining: *\([0-9]*\).*/\1/Ip' | head -1 || true
+}
+HUB_REFUSED="Docker Hub refused to let this server download what the update needs (too many downloads from this server this hour)."
+# Since SINCE (epoch seconds), did Docker refuse a download with "429 Too Many
+# Requests"? Only where this script can read Docker's log (journalctl).
+docker_refused_since() {
+  command -v journalctl >/dev/null || return 1
+  # grep reads it all (not -q), so pipefail doesn't see journalctl cut off.
+  journalctl -u docker --since "@$1" --no-pager -q 2>/dev/null | grep '429 Too Many Requests' >/dev/null
+}
+
 TARGET="$(echo "SELECT \"uploadName\" FROM core.backup_runs WHERE id = '$RUN_ID' AND kind = 'UPDATE' AND status = 'REQUESTED';" | db_sql)"
 [[ "$TARGET" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The request didn't name a version."
 [ -n "$WAY" ] || fail "Updating from the app isn't set up on this server."
@@ -86,6 +111,11 @@ LATEST="$(curl -fsS --max-time 20 "$UPDATE_RELEASE_URL" 2>/dev/null | python3 -I
 [ -n "$LATEST" ] || fail "The server couldn't reach GitHub. Nothing was changed."
 [ "$LATEST" = "$TARGET" ] || fail "GitHub now has $LATEST, not $TARGET. Nothing was changed. Check for updates again."
 if [ "$WAS" = "$TARGET" ]; then finish OK "$TARGET was already installed."; exit 0; fi
+
+LEFT="$(docker_hub_left || true)"
+if [ -n "$LEFT" ] && [ "$LEFT" -lt "$UPDATE_MIN_HUB_PULLS" ]; then
+  fail "Docker Hub is limiting downloads from this server right now ($LEFT left this hour), so the update wasn't started. Nothing was changed. Try again in an hour."
+fi
 
 progress "Backing up before the update."
 BEFORE="$(date +%s)"
@@ -113,6 +143,7 @@ if [ "$WAY" = "webhook" ]; then
     export HR_BUILD_LOCK_HELD=1
   fi
   progress "Installing $TARGET. The app restarts when it is ready."
+  STARTED="$(date +%s)"
   # The address is a secret: passed on stdin, never on the command line or in a log.
   rc=0; code="$(printf 'url = "%s"\n' "$(tr -d '\r\n' < "$UPDATE_WEBHOOK_FILE")" | curl -sk --max-time 60 -o /dev/null -w '%{http_code}' -X POST -K -)" || rc=$?
   # 28 = Portainer took the request but is still working on it after a minute.
@@ -130,12 +161,16 @@ else
   INSTANCE="$(sed -n 's/^INSTANCE_NAME=//p' "$UPDATE_STACK_ENV" | head -1)"
   [[ "$INSTANCE" =~ ^[a-z0-9][a-z0-9-]{1,30}$ ]] || fail "The install's settings don't name it."
   progress "Building $TARGET. The app keeps running meanwhile."
+  STARTED="$(date +%s)"
   if [ -x "$GUARD" ]; then
     build=("$GUARD" --wait 900 -- -q -t "hr-app-$INSTANCE:local" .)
   else
     build=(docker build -q -t "hr-app-$INSTANCE:local" .)
   fi
-  (cd "$UPDATE_REPO" && "${build[@]}") || fail "The new version couldn't be built. The app is still on ${WAS:-the previous version}."
+  if ! (cd "$UPDATE_REPO" && "${build[@]}"); then
+    [ "$(docker_hub_left || true)" = 0 ] && fail "$HUB_REFUSED The app is still on ${WAS:-the previous version}. Try again in an hour."
+    fail "The new version couldn't be built. The app is still on ${WAS:-the previous version}."
+  fi
   progress "Installing $TARGET. The app restarts now."
   OVERRIDE="$(mktemp --suffix=.yml)"
   printf 'services:\n  app:\n    pull_policy: never\n' > "$OVERRIDE"
@@ -152,6 +187,12 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
     # The result is already recorded: a failed clean-up never fails the update.
     if [ -x "$HERE/hr-image-clean.sh" ]; then "$HERE/hr-image-clean.sh" || true; fi
     exit 0
+  fi
+  # Portainer gives up at once when Docker Hub refuses a download, and says
+  # nothing back: don't wait the whole time for a version that isn't coming.
+  if docker_refused_since "$STARTED"; then
+    [ -n "$NOW" ] && fail "$HUB_REFUSED The app is still on $NOW. Try again in an hour."
+    fail "$HUB_REFUSED The app isn't answering: check its containers on the server. Its data was backed up first."
   fi
   sleep 10
 done
