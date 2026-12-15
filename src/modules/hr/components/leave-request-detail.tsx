@@ -47,7 +47,8 @@ import { DecisionForm } from "@/src/modules/governance/components/decision-forms
 import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
 import type { GovernedLeaveContext } from "@/src/modules/governance/data/leave-context";
 import type { GovernedRequest } from "@/src/modules/governance/data/my-tasks";
-import { LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
+import { LeaveCorrectionLinksText, LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
+import type { LeaveCorrectionLinks } from "@/src/modules/workflow/lib/leave-correction-links";
 import type { LeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 import { PEOPLE_SHELL_SIZE } from "@/src/modules/hr/lib/people-shell";
 import { leaveStatusLabel } from "@/src/modules/hr/lib/leave-status-label";
@@ -323,6 +324,7 @@ export function LeaveRequestDetailView({
   timeline = null,
   governed = null,
   governedContext = null,
+  correctionLinks = null,
   coverOptions = null,
   pendingChange = null,
   changes = null,
@@ -342,6 +344,8 @@ export function LeaveRequestDetailView({
   /** Set when the governance engine decides this request. */
   governed?: GovernedRequest | null;
   governedContext?: GovernedLeaveContext | null;
+  /** The returned request this corrects, and its replacement (Workflow Studio routes). */
+  correctionLinks?: LeaveCorrectionLinks | null;
   /** Year-scoped entitlement for everyone viewing the request. */
   balanceContext?: LeaveApproverBalanceContext | null;
   approverContext?: {
@@ -645,7 +649,11 @@ export function LeaveRequestDetailView({
       </CalmCard>
 
       {governed ? (
-        <GovernedRequestSection workflow={governed} people={governedContext?.people ?? []} />
+        <GovernedRequestSection
+          workflow={governed}
+          people={governedContext?.people ?? []}
+          intro={correctionLinks ? <LeaveCorrectionLinksText links={correctionLinks} /> : null}
+        />
       ) : timeline ? (
         <LeaveWorkflowTimelineSection
           timeline={timeline}

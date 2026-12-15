@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Bell, Check, CircleDashed, GitBranch, History, Pause, SkipForward } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -18,10 +19,11 @@ const STATUS: Record<GovernedStage["status"], { label: string; variant: "success
 };
 
 /** Stages, signatures, who holds each one and why, then the history. */
-export function GovernedRequestSection({ workflow, people, title = "Approval route" }: { workflow: GovernedRequest; people: { id: string; name: string }[]; title?: string }) {
+export function GovernedRequestSection({ workflow, people, title = "Approval route", intro = null }: { workflow: GovernedRequest; people: { id: string; name: string }[]; title?: string; /** Shown above the stages, e.g. links to a corrected request. */ intro?: ReactNode }) {
   return (
     <>
       <CalmCard icon={GitBranch} title={title} meta={<span className="text-xs text-muted-foreground">{workflow.workflowName}{workflow.version ? ` · version ${workflow.version}` : ""}</span>}>
+        {intro ? <div className="mb-3 space-y-1">{intro}</div> : null}
         <ol className="space-y-0" data-testid="governed-stages">
           {workflow.stages.map((s) => {
             const look = STATUS[s.status];

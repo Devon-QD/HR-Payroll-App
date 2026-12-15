@@ -10,6 +10,33 @@ import type {
   LeaveTimelineStep,
   LeaveWorkflowTimeline,
 } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
+import type { LeaveCorrectionLinks } from "@/src/modules/workflow/lib/leave-correction-links";
+
+/** "Corrected version of …" and "Resubmitted as …", for either engine's route. */
+export function LeaveCorrectionLinksText({ links }: { links: LeaveCorrectionLinks }) {
+  return (
+    <>
+      {links.resubmissionOf ? (
+        <p className="text-sm text-muted-foreground" data-testid="leave-corrected-from">
+          Corrected version of{" "}
+          <Link className="text-primary underline-offset-4 hover:underline" href={`/people/leave/${links.resubmissionOf.id}`}>
+            {links.resubmissionOf.requestNumber ?? "the returned request"}
+          </Link>
+          .
+        </p>
+      ) : null}
+      {links.resubmittedAs ? (
+        <p className="text-sm text-muted-foreground" data-testid="leave-resubmitted-as">
+          Resubmitted as{" "}
+          <Link className="text-primary underline-offset-4 hover:underline" href={`/people/leave/${links.resubmittedAs.id}`}>
+            {links.resubmittedAs.requestNumber ?? "a corrected request"}
+          </Link>
+          .
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 const STATUS_LABEL: Record<string, string> = {
   WAITING: "Waiting",
@@ -160,24 +187,7 @@ export function LeaveWorkflowTimelineSection({
         ) : null}
       </div>
 
-      {timeline.resubmissionOf ? (
-        <p className="text-sm text-muted-foreground">
-          Corrected version of{" "}
-          <Link className="text-primary underline-offset-4 hover:underline" href={`/people/leave/${timeline.resubmissionOf.id}`}>
-            {timeline.resubmissionOf.requestNumber ?? "the returned request"}
-          </Link>
-          .
-        </p>
-      ) : null}
-      {timeline.resubmittedAs ? (
-        <p className="text-sm text-muted-foreground">
-          Resubmitted as{" "}
-          <Link className="text-primary underline-offset-4 hover:underline" href={`/people/leave/${timeline.resubmittedAs.id}`}>
-            {timeline.resubmittedAs.requestNumber ?? "a corrected request"}
-          </Link>
-          .
-        </p>
-      ) : null}
+      <LeaveCorrectionLinksText links={timeline} />
 
       {timeline.steps.length === 0 ? (
         <p className="text-sm text-muted-foreground">No acknowledgement or approval steps on this request.</p>

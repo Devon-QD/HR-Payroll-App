@@ -30,6 +30,7 @@ import { leaveDutyState, mayRecall, mayStart } from "@/src/modules/hr/services/d
 import { todayIsoDate } from "@/src/lib/today";
 import { dutyViewer } from "@/src/modules/hr/lib/duty-access";
 import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
+import { getLeaveCorrectionLinks } from "@/src/modules/workflow/data/get-leave-correction-links";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 
 export const metadata: Metadata = {
@@ -91,6 +92,8 @@ export default async function LeaveRequestPage({
     governed && (governed.act || (canManageLeave && !request.isOwner))
       ? await governedLeaveContext(viewerOrganizationId, request.id, governed.canReassign)
       : null;
+  // The earlier engine's timeline carries these links itself.
+  const correctionLinks = governed ? await getLeaveCorrectionLinks(viewerOrganizationId, request.id) : null;
   const timeline = governed ? null : await getLeaveWorkflowTimeline({
     leaveRequestId: request.id,
     canManageLeave: capabilities?.can("leave.manage") ?? false,
@@ -187,6 +190,7 @@ export default async function LeaveRequestPage({
         timeline={timeline}
         governed={governed}
         governedContext={governedContext}
+        correctionLinks={correctionLinks}
         balanceContext={balance}
         approverContext={
           showApproverContext
