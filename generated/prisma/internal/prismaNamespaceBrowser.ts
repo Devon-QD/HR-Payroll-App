@@ -165,6 +165,8 @@ export const ModelName = {
   PayrollPeriod: 'PayrollPeriod',
   StatutoryRemittanceLedgerEntry: 'StatutoryRemittanceLedgerEntry',
   PayEngineJob: 'PayEngineJob',
+  TimeSheet: 'TimeSheet',
+  TimeEntry: 'TimeEntry',
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
@@ -2959,6 +2961,36 @@ export const PayEngineJobScalarFieldEnum = {
 } as const
 
 export type PayEngineJobScalarFieldEnum = (typeof PayEngineJobScalarFieldEnum)[keyof typeof PayEngineJobScalarFieldEnum]
+
+
+export const TimeSheetScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  periodKey: 'periodKey',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  status: 'status',
+  submittedById: 'submittedById',
+  submittedAt: 'submittedAt',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  returnNote: 'returnNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TimeSheetScalarFieldEnum = (typeof TimeSheetScalarFieldEnum)[keyof typeof TimeSheetScalarFieldEnum]
+
+
+export const TimeEntryScalarFieldEnum = {
+  id: 'id',
+  timeSheetId: 'timeSheetId',
+  date: 'date',
+  hours: 'hours'
+} as const
+
+export type TimeEntryScalarFieldEnum = (typeof TimeEntryScalarFieldEnum)[keyof typeof TimeEntryScalarFieldEnum]
 
 
 export const PayRunScalarFieldEnum = {

@@ -22,6 +22,7 @@ export type PayProblemCode =
   | "READINESS"
   | "NET_PAY_CHANGE"
   | "CONTRACT_ENDED"
+  | "HOURS_NOT_APPROVED"
   | "DUTY_OPEN"
   | "MINIMUM_WAGE"
   | "BANK_CHANGED_AFTER_FILE";
@@ -48,6 +49,8 @@ const money = (value: number) => value.toLocaleString("en-US", { minimumFraction
 
 export type PayRunProblemInputs = {
   runId: string;
+  /** "2026-12": the month paid, for links to its hours. */
+  periodKey?: string;
   /** People on the run, with what payroll readiness found. */
   people: Array<{ employeeId: string; name: string; blocking: string[]; warnings: string[] }>;
   variance: Array<{ employeeId: string; employeeName: string; priorNet: number; currentNet: number; deltaNet: number; reason: string }>;
@@ -111,6 +114,18 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
   }
 
   for (const person of input.leftOut) {
+    if (/Hours for .+ are not approved yet\./.test(person.reason)) {
+      add({
+        code: "HOURS_NOT_APPROVED",
+        severity: "check",
+        employeeId: person.employeeId,
+        name: person.name,
+        reason: `Not on this run: ${person.reason}`,
+        fixHref: `/payroll/hours/${person.employeeId}${input.periodKey ? `?month=${input.periodKey}` : ""}`,
+        fixLabel: "Open hours",
+      });
+      continue;
+    }
     add({ code: "CONTRACT_ENDED", severity: "check", employeeId: person.employeeId, name: person.name, reason: `Not on this run: ${person.reason}`, fixHref: personHref(person.employeeId), fixLabel: "Open" });
   }
 

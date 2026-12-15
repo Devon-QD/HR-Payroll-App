@@ -1,4 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { loadPeriodHours, type PeriodHours } from "@/src/modules/payroll/data/get-period-hours";
+import { hoursNotApprovedReason, hoursPay, monthPeriodKey, type HoursSegment } from "@/src/modules/payroll/lib/hours-pay";
+import type { OvertimeVersion } from "@/src/modules/payroll/lib/overtime-rules";
 import type { DeductionCode, EarningCode } from "@/src/modules/payroll/lib/pay-line-codes";
 import type { PayslipLineDetailVisibility } from "@/src/modules/payroll/lib/payslip-appearance";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
@@ -317,6 +320,8 @@ const previewContractSelect = {
   endDate: true,
   terminationDate: true,
   baseSalary: true,
+  payBasis: true,
+  standardHoursPerDay: true,
   salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
   jobTitle: true,
   currency: true,
@@ -369,9 +374,12 @@ type PayslipPreviewInputs = {
   openingYtd: EmployeeOpeningYtdAmounts;
   statutoryOverride: StatutoryOverrideAmounts | null;
   treatmentOverrides: Map<string, ApprovedEarningTreatmentOverride>;
+  /** Approved hours for daily-paid and hourly-paid contracts (Pay engine). */
+  hours: PeriodHours | null;
 };
 
 type SharedPayslipPreviewInputs = {
+  overtime: OvertimeVersion[];
   statutoryBundle: Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>;
   organization: Awaited<ReturnType<typeof getOrganizationProfile>> | null;
   watermarkSrc: string | null;
@@ -469,6 +477,13 @@ async function loadPayslipPreviewInputs(
   const employeeExtrasById = new Map(
     employeeExtrasRows.map((row) => [row.id, row]),
   );
+  // Hours only matter for people with a daily or hourly contract.
+  const hoursIds = [...new Set(contractRows.filter((row) => row.payBasis !== "SALARIED").map((row) => row.employeeId))];
+  const organizationId = setups.values().next().value?.employee.organizationId ?? null;
+  const periodHours =
+    organizationId != null
+      ? await loadPeriodHours({ organizationId, employeeIds: hoursIds, periodStart, periodEnd })
+      : { byEmployee: new Map<string, PeriodHours>(), overtime: [] as OvertimeVersion[] };
   const contractsByEmployee = new Map<string, typeof contractRows>();
   for (const row of contractRows) {
     const list = contractsByEmployee.get(row.employeeId) ?? [];
@@ -492,11 +507,13 @@ async function loadPayslipPreviewInputs(
       statutoryOverride: statutoryOverrideByEmployee.get(employeeId) ?? null,
       treatmentOverrides:
         treatmentOverridesByEmployee.get(employeeId) ?? new Map(),
+      hours: periodHours.byEmployee.get(employeeId) ?? null,
     });
   }
 
   return {
     shared: {
+      overtime: periodHours.overtime,
       statutoryBundle,
       organization,
       watermarkSrc: presentation.watermarkSrc,
@@ -529,6 +546,7 @@ function buildEmployeePayslipPreview(
     openingYtd,
     statutoryOverride,
     treatmentOverrides,
+    hours,
   } = inputs;
   const {
     statutoryBundle,
@@ -673,10 +691,27 @@ function buildEmployeePayslipPreview(
 
   const earnings: PayslipEarningInput[] = [];
 
+  // Daily-paid and hourly-paid contracts are paid from approved hours, not
+  // a monthly salary (Pay engine).
+  const contractById = new Map(contracts.map((contract) => [contract.id, contract]));
+  const hoursSegments: HoursSegment[] = [];
+
   for (const segment of coverage.segments) {
     const prorated = prorateContractSegment(segment);
     const salaryAmount = prorated.baseSalary;
-    if (!segment.salaryUnknown) earnings.push({
+    const segmentContract = contractById.get(segment.contractId);
+    const byTime = segmentContract != null && segmentContract.payBasis !== "SALARIED";
+    if (byTime && !segment.salaryUnknown) {
+      hoursSegments.push({
+        startDate: segment.startDate,
+        endDate: segment.endDate,
+        basis: segmentContract.payBasis as HoursSegment["basis"],
+        rate: segment.baseSalary,
+        hoursPerDay: segmentContract.standardHoursPerDay == null ? null : Number(segmentContract.standardHoursPerDay.toString()),
+        jobTitle: segment.jobTitle,
+      });
+    }
+    if (!segment.salaryUnknown && !byTime) earnings.push({
       label: formatContractPeriodSalaryLabel({
         jobTitle: segment.jobTitle,
       }),
@@ -713,6 +748,34 @@ function buildEmployeePayslipPreview(
     }
   }
 
+  let hoursProblem: string | null = null;
+  const hoursWarnings: string[] = [];
+  if (hoursSegments.length > 0) {
+    if (hours?.status !== "APPROVED") {
+      hoursProblem = hoursNotApprovedReason(hours?.periodKey ?? monthPeriodKey(periodStart));
+    } else {
+      const paid = hoursPay({ days: hours.days, contextDays: hours.contextDays, segments: hoursSegments, overtime: shared.overtime });
+      for (const line of paid.earnings) {
+        earnings.push({
+          label: line.label,
+          amount: line.amount,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: line.code === "BASE_SALARY" ? "CONTRACT_SALARY" : "VARIABLE_EARNING",
+          code: line.code,
+          detail: line.detail,
+        });
+      }
+      if (paid.unpaidDays.length > 0) {
+        hoursWarnings.push(
+          `Hours on ${paid.unpaidDays.map((day) => formatDisplayDate(day)).join(", ")} are not paid: no daily or hourly contract covers ${paid.unpaidDays.length === 1 ? "that day" : "those days"}.`,
+        );
+      }
+    }
+  }
+  // Unpaid leave is not deducted from daily or hourly pay: those days simply have no hours.
+  const allByTime = hoursSegments.length > 0 && hoursSegments.length === coverage.segments.length;
+
   const unpaidLeaveDailyRateBase =
     coverage.segments.find((segment) =>
       contracts.some(
@@ -735,8 +798,9 @@ function buildEmployeePayslipPreview(
     return coverage.segments.find((segment) => segment.startDate <= day && segment.endDate >= day)?.baseSalary ?? unpaidLeaveDailyRateBase;
   };
 
-  const unpaidLeaveDeductions =
-    employeeExtras?.leaveRequests.map((request) => {
+  const unpaidLeaveDeductions = allByTime
+    ? []
+    : employeeExtras?.leaveRequests.map((request) => {
       const days = calculateCalendarOverlapDays({
         periodStart,
         periodEnd,
@@ -817,6 +881,17 @@ function buildEmployeePayslipPreview(
           ],
         };
 
+  const readinessWithHours = hoursProblem
+    ? {
+        ...readiness,
+        isReady: false,
+        blockingIssues: [...readiness.blockingIssues, hoursProblem],
+        softWarnings: [...(readiness.softWarnings ?? []), ...hoursWarnings],
+      }
+    : hoursWarnings.length > 0
+      ? { ...readiness, softWarnings: [...(readiness.softWarnings ?? []), ...hoursWarnings] }
+      : readiness;
+
   const payslip = assemblePayslipPreview({
     employee: {
       id: setup.employee.id,
@@ -887,7 +962,7 @@ function buildEmployeePayslipPreview(
       priority: account.sortOrder,
     })),
     postNetSplitEnabled: setup.bankingFlags.postNetSplitEnabled,
-    readiness,
+    readiness: readinessWithHours,
     td1OtherApprovedAnnual: resolvedTax.td1OtherApprovedAnnual,
     td1Claim: td1ClaimFromProfile({
       ...setup.taxProfile.td1Source,

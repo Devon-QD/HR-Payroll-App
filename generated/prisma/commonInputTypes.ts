@@ -2142,6 +2142,23 @@ export type EnumPayEngineJobStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel>
 }
 
+export type EnumTimeSheetStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TimeSheetStatus | Prisma.EnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTimeSheetStatusFilter<$PrismaModel> | $Enums.TimeSheetStatus
+}
+
+export type EnumTimeSheetStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TimeSheetStatus | Prisma.EnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTimeSheetStatusWithAggregatesFilter<$PrismaModel> | $Enums.TimeSheetStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTimeSheetStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTimeSheetStatusFilter<$PrismaModel>
+}
+
 export type EnumPayRunStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.PayRunStatus | Prisma.EnumPayRunStatusFieldRefInput<$PrismaModel>
   in?: $Enums.PayRunStatus[] | Prisma.ListEnumPayRunStatusFieldRefInput<$PrismaModel>
@@ -5264,6 +5281,23 @@ export type NestedEnumPayEngineJobStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTimeSheetStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TimeSheetStatus | Prisma.EnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTimeSheetStatusFilter<$PrismaModel> | $Enums.TimeSheetStatus
+}
+
+export type NestedEnumTimeSheetStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TimeSheetStatus | Prisma.EnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TimeSheetStatus[] | Prisma.ListEnumTimeSheetStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTimeSheetStatusWithAggregatesFilter<$PrismaModel> | $Enums.TimeSheetStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTimeSheetStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTimeSheetStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumPayRunStatusFilter<$PrismaModel = never> = {

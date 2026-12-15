@@ -20,7 +20,7 @@ import {
   isManualAccountPlaceholder,
   normalizeAchAccountType,
 } from "@/src/modules/payroll/lib/ach-employee-fields";
-import { payBasisNotPaidYet, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
+import type { PayBasis } from "@/src/modules/payroll/lib/pay-basis";
 import { toCents } from "@/src/modules/payroll/lib/money";
 import {
   statutoryDefaultMismatchWarnings,
@@ -51,7 +51,7 @@ export type PayrollBankAccountInput = {
 export type PayrollReadinessInput = {
   hasCurrentContract: boolean;
   baseSalary: number | null;
-  /** How the current contract is paid; daily and hourly wait for hours entry. */
+  /** How the current contract is paid. Daily and hourly pay needs approved hours, checked by the pay run for each month. */
   payBasis?: PayBasis | null;
   nisNumber: string | null;
   birNumber: string | null;
@@ -110,8 +110,8 @@ export function evaluatePayrollReadiness(
   } else if (input.baseSalary <= 0) {
     blockingIssues.push(SALARY_ZERO);
   }
-  const notPaidYet = input.hasCurrentContract && input.payBasis ? payBasisNotPaidYet(input.payBasis) : null;
-  if (notPaidYet) blockingIssues.push(notPaidYet);
+  // Daily and hourly contracts are paid from approved hours: whether a
+  // month's hours are approved is checked by the pay run, per month.
 
   if (!input.exemptFromNis && !input.nisNumber?.trim()) {
     blockingIssues.push("NIS number missing.");

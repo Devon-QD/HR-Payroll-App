@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hourlyRateOf, isSalaried, parsePayBasis, payBasisNotPaidYet } from "./pay-basis";
+import { hourlyRateOf, isSalaried, parsePayBasis } from "./pay-basis";
 
 describe("pay basis", () => {
   it("works out an hourly rate for each basis", () => {
@@ -16,10 +16,5 @@ describe("pay basis", () => {
     expect(parsePayBasis("weekly")).toBeNull();
     expect(isSalaried(null)).toBe(true);
     expect(isSalaried("DAILY")).toBe(false);
-  });
-
-  it("holds daily and hourly contracts out of monthly pay with a reason", () => {
-    expect(payBasisNotPaidYet("SALARIED")).toBeNull();
-    expect(payBasisNotPaidYet("HOURLY")).toMatch(/hours worked/);
   });
 });

@@ -1250,6 +1250,15 @@ export const PayEngineJobStatus = {
 export type PayEngineJobStatus = (typeof PayEngineJobStatus)[keyof typeof PayEngineJobStatus]
 
 
+export const TimeSheetStatus = {
+  DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
+  APPROVED: 'APPROVED'
+} as const
+
+export type TimeSheetStatus = (typeof TimeSheetStatus)[keyof typeof TimeSheetStatus]
+
+
 export const PayrollComponentKind = {
   EARNING: 'EARNING',
   DEDUCTION: 'DEDUCTION'

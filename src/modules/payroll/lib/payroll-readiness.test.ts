@@ -330,11 +330,9 @@ describe("pay basis (Pay engine step 5)", () => {
     bankAccounts: [{ bankName: "RBL", accountNumber: "123", amount: null, isPrimary: true, ...achReady }],
   };
 
-  it("holds a daily or hourly contract out of monthly pay, with the reason", () => {
-    const hourly = evaluatePayrollReadiness({ ...person, payBasis: "HOURLY" });
-    expect(hourly.isReady).toBe(false);
-    expect(hourly.blockingIssues.join(" ")).toMatch(/Paid by the hour/);
-    expect(evaluatePayrollReadiness({ ...person, payBasis: "DAILY" }).blockingIssues.join(" ")).toMatch(/Paid by the day/);
+  it("lets daily and hourly contracts be paid; the pay run checks their hours", () => {
+    expect(evaluatePayrollReadiness({ ...person, payBasis: "HOURLY" }).isReady).toBe(true);
+    expect(evaluatePayrollReadiness({ ...person, payBasis: "DAILY" }).isReady).toBe(true);
   });
 
   it("leaves monthly salaries as they were", () => {

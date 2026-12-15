@@ -56,4 +56,4 @@ export function coverageProblem(
 
 /** True when the only thing missing for the period is a contract or a salary. */
 export const waitsForContractOrSalary = (issues: readonly string[]) =>
-  issues.length > 0 && issues.every((issue) => /^Salary not known|^No (active, superseded|contract covers|calendar days worked)/.test(issue));
+  issues.length > 0 && issues.every((issue) => /^Salary not known|^No (active, superseded|contract covers|calendar days worked)|^Hours for .+ are not approved yet\./.test(issue));

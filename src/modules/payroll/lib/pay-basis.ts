@@ -33,16 +33,6 @@ export function isSalaried(basis: string | null | undefined): boolean {
 }
 
 /**
- * Readiness reason for a contract paid by the day or the hour: pay runs
- * work from a monthly salary until hours entry is in place.
- */
-export function payBasisNotPaidYet(basis: PayBasis): string | null {
-  if (basis === "DAILY") return "Paid by the day: daily pay needs days worked, and entering them isn't available yet.";
-  if (basis === "HOURLY") return "Paid by the hour: hourly pay needs hours worked, and entering them isn't available yet.";
-  return null;
-}
-
-/**
  * The contract rate as an amount per hour, for the minimum wage check.
  * Salaried: monthly × 12 ÷ 52 ÷ hours a week. Daily: rate ÷ hours a day.
  * Hourly: the rate.

@@ -1,5 +1,229 @@
 [
   {
+    "version": "v0.137.0",
+    "title": "Pay engine: hours for daily-paid and hourly-paid staff",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll → Hours"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new menu item, **Hours**, under Payroll. It lists everyone paid by the day or the hour in a month, with how far their hours have got:",
+                "children": [
+                  {
+                    "text": "Not started;",
+                    "children": []
+                  },
+                  {
+                    "text": "Being entered;",
+                    "children": []
+                  },
+                  {
+                    "text": "Waiting for approval;",
+                    "children": []
+                  },
+                  {
+                    "text": "Approved.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Each list entry names who sent the hours and who approved them.",
+                "children": []
+              },
+              {
+                "text": "Arrows move to the month before or after.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "One person's month"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every day of the month has a box for the hours worked, in quarter hours (7.5 is seven and a half).",
+                "children": []
+              },
+              {
+                "text": "Next to each day the screen shows:",
+                "children": [
+                  {
+                    "text": "public holidays, from the one shared holiday list;",
+                    "children": []
+                  },
+                  {
+                    "text": "approved leave;",
+                    "children": []
+                  },
+                  {
+                    "text": "rest days, from the overtime rules;",
+                    "children": []
+                  },
+                  {
+                    "text": "days no daily or hourly contract covers. These days take no hours.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Fill normal days** puts a normal day's hours on each working day. It skips holidays, leave, rest days and Saturdays.",
+                "children": []
+              },
+              {
+                "text": "Checks:",
+                "children": [
+                  {
+                    "text": "hours must be between 0 and 24, in quarter hours;",
+                    "children": []
+                  },
+                  {
+                    "text": "more than 16 hours in a day asks \"are you sure?\" before saving.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Pay for these hours** updates as you type:",
+                "children": [
+                  {
+                    "text": "normal hours at the contract rate;",
+                    "children": []
+                  },
+                  {
+                    "text": "each overtime band, with its hours, its rate and why it applies.",
+                    "children": []
+                  },
+                  {
+                    "text": "It uses the same calculation the pay run uses. PAYE, NIS and Health Surcharge are left to the pay run.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Two people for every month's hours"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "One person saves the hours and sends them for approval. **Somebody else** approves them.",
+                "children": [
+                  {
+                    "text": "Nobody can approve hours they sent.",
+                    "children": []
+                  },
+                  {
+                    "text": "Nobody can approve their own hours.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Send back** returns hours with a reason, which is shown at the top of the month.",
+                "children": []
+              },
+              {
+                "text": "**Reopen** takes the approval away, again with a reason.",
+                "children": []
+              },
+              {
+                "text": "Changing approved hours also takes the approval away.",
+                "children": []
+              },
+              {
+                "text": "Hours that are not approved can be deleted.",
+                "children": []
+              },
+              {
+                "text": "Every step goes in the audit log, with the names shown on the screen.",
+                "children": []
+              },
+              {
+                "text": "After a month is paid in a posted run, its hours can't change. Any difference is paid through a correction run.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Pay runs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Daily-paid and hourly-paid people are now paid in the monthly run, from **approved** hours only:",
+                "children": [
+                  {
+                    "text": "an hourly rate pays each normal hour;",
+                    "children": []
+                  },
+                  {
+                    "text": "a daily rate pays each normal day (a day's rate spread over the contract's normal hours, 8 if none is set);",
+                    "children": []
+                  },
+                  {
+                    "text": "overtime comes from Settings → Statutory rates → Overtime. Each band is its own payslip line, coded OVERTIME, with its hours, rate and reasons.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A week that started last month counts last month's approved days towards the weekly limit. Each day is paid in its own month.",
+                "children": []
+              },
+              {
+                "text": "There is no unpaid-leave deduction for them: a day off simply has no hours.",
+                "children": []
+              },
+              {
+                "text": "When a month's hours are not approved, the person is **left out** of the run with the reason \"Hours for December 2026 are not approved yet.\" Everyone else is still paid.",
+                "children": [
+                  {
+                    "text": "The problem list shows it, with a link to their hours.",
+                    "children": []
+                  },
+                  {
+                    "text": "Approving the hours puts them back on the draft run and works out their pay.",
+                    "children": []
+                  },
+                  {
+                    "text": "Reopening approved hours takes them off a draft run until the hours are approved again.",
+                    "children": []
+                  },
+                  {
+                    "text": "While an **approved** run pays the hours, they can't be changed or reopened. Send the run back to draft first.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.136.0",
     "title": "Pay engine: overtime rules you set, edit and delete",
     "sections": [

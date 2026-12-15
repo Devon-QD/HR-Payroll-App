@@ -8,6 +8,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { listDutyOpenForPay } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
 import { getPayRunDetail, type PayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
+import { HOURS_NOT_APPROVED } from "@/src/modules/payroll/lib/hours-pay";
 import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import {
@@ -72,6 +73,7 @@ export async function getPayRunProblems(input: {
   const nameById = new Map(included.map((slip) => [slip.employeeId, slip.employeeName]));
   return buildPayRunProblems({
     runId: run.id,
+    periodKey: run.period.periodStart.slice(0, 7),
     people: open
       ? included.map((slip) => ({
           employeeId: slip.employeeId,
@@ -85,7 +87,7 @@ export async function getPayRunProblems(input: {
       ...leftOut,
       // On the run but left out because their contract ended.
       ...run.payslips
-        .filter((slip) => open && slip.isExcluded && isEndedContractReason(slip.exclusionReason))
+        .filter((slip) => open && slip.isExcluded && (isEndedContractReason(slip.exclusionReason) || HOURS_NOT_APPROVED.test(slip.exclusionReason ?? "")))
         .map((slip) => ({ employeeId: slip.employeeId, name: slip.employeeName, reason: slip.exclusionReason ?? "contract ended" })),
     ],
     dutyOpen: dutyForms.map((form) => ({

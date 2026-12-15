@@ -1688,6 +1688,7 @@ model Employee {
   assignments    EmployeeAssignment[]
   appraisals     PerformanceAppraisal[]
   payrollStanding EmployeePayrollStanding?
+  timeSheets      TimeSheet[]
   jobChanges     EmployeeJobChange[]
   lifecycleDocuments LifecycleDocument[]
   dutySignOffs DutySignOff[]
@@ -5608,6 +5609,59 @@ model PayEngineJob {
   @@index([status, runAfter])
   @@index([organizationId, createdAt])
   @@map("pay_engine_jobs")
+  @@schema("payroll")
+}
+
+enum TimeSheetStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+
+  @@schema("payroll")
+}
+
+/// Pay engine: a daily-paid or hourly-paid person's hours for one pay
+/// period (a month for now). One person enters and submits; someone else
+/// approves. Only approved hours reach the pay run; overtime is worked out
+/// from them with the overtime rules, never typed.
+model TimeSheet {
+  id             String          @id @default(cuid())
+  organizationId String
+  employeeId     String
+  /// "2026-12": the pay period it covers.
+  periodKey      String
+  periodStart    DateTime        @db.Date
+  periodEnd      DateTime        @db.Date
+  status         TimeSheetStatus @default(DRAFT)
+  submittedById  String?
+  submittedAt    DateTime?
+  approvedById   String?
+  approvedAt     DateTime?
+  /// Why it was sent back to draft (returned for changes, or reopened).
+  returnNote     String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  employee Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  entries  TimeEntry[]
+
+  @@unique([employeeId, periodKey])
+  @@index([organizationId, periodKey, status])
+  @@map("time_sheets")
+  @@schema("payroll")
+}
+
+/// Hours worked on one day of a time sheet.
+model TimeEntry {
+  id          String    @id @default(cuid())
+  timeSheetId String
+  date        DateTime  @db.Date
+  hours       Decimal   @db.Decimal(5, 2)
+
+  timeSheet TimeSheet @relation(fields: [timeSheetId], references: [id], onDelete: Cascade)
+
+  @@unique([timeSheetId, date])
+  @@map("time_entries")
   @@schema("payroll")
 }
 

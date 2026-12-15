@@ -156,3 +156,28 @@ test("overtime rules: read, try, add a version with a set amount, then delete it
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByTestId("overtime-version").filter({ hasText: "E2E agreement" })).toHaveCount(0, { timeout: SETTLE });
 });
+
+test("hours: the month list and a person's month open, and the menu links to them", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/runs");
+  const menuLink = page.locator('a[href="/payroll/hours"]').filter({ visible: true }).first();
+  await menuLink.waitFor({ state: "attached", timeout: SETTLE });
+  await page.goto("/payroll/hours?month=2026-12");
+  const month = page.getByTestId("hours-month");
+  await expect(month).toContainText("Hours for December 2026", { timeout: SETTLE });
+  await expect(month).toContainText("approved hours only");
+  await page.getByRole("link", { name: "Month after" }).click();
+  await expect(month).toContainText("Hours for January 2027", { timeout: SETTLE });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/hours-month.png`, fullPage: true });
+
+  const employeeId = process.env.E2E_EMPLOYEE_ID ?? "";
+  test.skip(!employeeId, "no employee on this staging copy");
+  await page.goto(`/payroll/hours/${employeeId}?month=2026-12`);
+  const sheet = page.getByTestId("time-sheet");
+  await expect(sheet).toContainText("December 2026", { timeout: SETTLE });
+  await expect(page.getByTestId("time-sheet-status")).toBeVisible();
+  // 25 December is on the shared holiday list on staging.
+  await expect(sheet).toContainText("Public holiday");
+  await expect(page.getByTestId("time-sheet-pay")).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/hours-person.png`, fullPage: true });
+});

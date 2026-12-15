@@ -1,13 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import type { WorkforceCategory } from "@/generated/prisma/client";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
+import { hoursNotApprovedReason, monthPeriodKey } from "@/src/modules/payroll/lib/hours-pay";
 import { coverageProblem, type LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
-import { toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
+import { effectiveContractEnd, toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import { suspensionExclusionReason } from "@/src/modules/payroll/lib/payroll-suspension";
 import { loadSuspendedEmployeesForPeriod } from "@/src/modules/payroll/services/payroll-suspensions";
 
 export const coverageContractSelect = {
   status: true,
+  payBasis: true,
   startDate: true,
   endDate: true,
   terminationDate: true,
@@ -55,12 +57,32 @@ export async function findLeftOutPeople(input: {
     loadSuspendedEmployeesForPeriod(input),
   ]);
   const byId = new Map(people.map((person) => [person.id, person]));
+  // Daily and hourly pay waits for the month's hours to be approved.
+  const periodKey = monthPeriodKey(input.periodStart);
+  const byTime = people
+    .filter((person) =>
+      person.contracts.some((contract) => {
+        if (contract.payBasis === "SALARIED" || contract.startDate > input.periodEnd) return false;
+        const end = effectiveContractEnd(contract);
+        return end == null || end >= input.periodStart;
+      }),
+    )
+    .map((person) => person.id);
+  const approved = new Set(
+    (
+      await prisma.timeSheet.findMany({
+        where: { organizationId: input.organizationId, periodKey, status: "APPROVED", employeeId: { in: byTime } },
+        select: { employeeId: true },
+      })
+    ).map((sheet) => sheet.employeeId),
+  );
   return missing.flatMap((row) => {
     const person = byId.get(row.employeeId);
     if (!person) return [];
     const suspension = suspended.get(row.employeeId);
     const coverage = coverageProblem(person.contracts.map(toCoverageContract), input);
-    const issues = [...new Set([...row.blockingIssues, ...(coverage ? [coverage] : [])])];
+    const hours = byTime.includes(row.employeeId) && !approved.has(row.employeeId) ? hoursNotApprovedReason(periodKey) : null;
+    const issues = [...new Set([...row.blockingIssues, ...(coverage ? [coverage] : []), ...(hours ? [hours] : [])])];
     const reason = suspension ? suspensionExclusionReason(suspension) : issues.join(" ") || "Ready now.";
     return [{ employeeId: row.employeeId, name: row.displayName, number: row.employeeNumber, reason, ready: !suspension && issues.length === 0 }];
   });

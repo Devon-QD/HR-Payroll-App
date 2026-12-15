@@ -193,7 +193,6 @@ export function calculateOvertime(input: {
     }
   }
 
-  const rateCents = toCents(input.hourlyRate);
   const order: OvertimeWhen[] = ["DAY_OVER", "WEEK_OVER", "REST_DAY", "PUBLIC_HOLIDAY"];
   const lines: OvertimeLine[] = [...buckets.values()]
     .sort((a, b) => order.indexOf(a.when) - order.indexOf(b.when) || a.bandIndex - b.bandIndex)
@@ -201,7 +200,8 @@ export function calculateOvertime(input: {
       const owner = rule(bucket.when)!;
       const pay = owner.bands[bucket.bandIndex]!.pay;
       // One rounding, per line: hours × rate × multiple, or hours × amount.
-      const perHourExact = pay.kind === "MULTIPLIER" ? (rateCents * pay.value) / 100 : pay.value;
+      // The rate is not rounded first: a daily rate of 155.00 over 8 hours is 19.375 an hour.
+      const perHourExact = pay.kind === "MULTIPLIER" ? input.hourlyRate * pay.value : pay.value;
       const amount = fromCents(Math.round((bucket.quarters * Math.round(perHourExact * 10000)) / 4 / 100));
       return {
         ruleId: owner.id,

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Banknote,
   Calculator,
+  Clock,
   BookMarked,
   BookOpen,
   Boxes,
@@ -580,6 +581,13 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
             label: "Pay runs",
             href: "/payroll/runs",
             icon: Wallet,
+            anyOf: PAYROLL_VIEW,
+          },
+          {
+            id: "finance-hours",
+            label: "Hours",
+            href: "/payroll/hours",
+            icon: Clock,
             anyOf: PAYROLL_VIEW,
           },
           {

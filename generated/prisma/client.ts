@@ -666,6 +666,19 @@ export type StatutoryRemittanceLedgerEntry = Prisma.StatutoryRemittanceLedgerEnt
  */
 export type PayEngineJob = Prisma.PayEngineJobModel
 /**
+ * Model TimeSheet
+ * Pay engine: a daily-paid or hourly-paid person's hours for one pay
+ * period (a month for now). One person enters and submits; someone else
+ * approves. Only approved hours reach the pay run; overtime is worked out
+ * from them with the overtime rules, never typed.
+ */
+export type TimeSheet = Prisma.TimeSheetModel
+/**
+ * Model TimeEntry
+ * Hours worked on one day of a time sheet.
+ */
+export type TimeEntry = Prisma.TimeEntryModel
+/**
  * Model PayRun
  * Processing event for a payroll period — draft calc then posted freeze.
  * REGULAR is the primary monthly run. CORRECTION / OFF_CYCLE are additional
