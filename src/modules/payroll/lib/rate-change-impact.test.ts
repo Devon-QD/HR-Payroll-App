@@ -98,3 +98,13 @@ describe("rateChangeReachesPayRun", () => {
     expect([...OPEN_PAY_RUN_STATUSES]).toEqual(["DRAFT", "APPROVED"]);
   });
 });
+
+describe("rate change handed to the background", () => {
+  it("says how many open pay runs are being recalculated", () => {
+    const query = rateChangeResultQuery({ draftRunsRecalculated: 0, draftRunsFailed: 0, approvalsCleared: 0, queuedPayRuns: 2 });
+    const message = rateChangeResultMessage(new URLSearchParams(query));
+    expect(message?.text).toContain("2 open pay runs are being recalculated in the background");
+    expect(message?.tone).toBe("success");
+  });
+});
+

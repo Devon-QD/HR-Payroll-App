@@ -12,6 +12,12 @@ export async function register(): Promise<void> {
     return;
   }
 
+  // Pay engine step 2: background pay jobs (rate-change recalculation,
+  // posting follow-ups) always run, whether or not the scheduled jobs below
+  // are switched on: they only pick up work someone asked for.
+  const { startPayEngineJobRunner } = await import("@/src/modules/payroll/jobs/pay-engine-jobs");
+  startPayEngineJobRunner();
+
   if (process.env.ENABLE_BACKGROUND_JOBS !== "true") {
     return;
   }

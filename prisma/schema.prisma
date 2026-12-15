@@ -5551,6 +5551,50 @@ model StatutoryRemittanceLedgerEntry {
   @@schema("payroll")
 }
 
+/// Pay engine step 2: where a background pay job stands.
+enum PayEngineJobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+
+  @@schema("payroll")
+}
+
+/// Pay engine step 2: slow payroll work done in the background with
+/// progress, retries and restart safety (a job left RUNNING by a restart is
+/// picked up again). Kinds: RATE_CHANGE_RECALC (open pay runs after a rate
+/// or tax change), POST_FOLLOW_UPS (gratuity marking and notices after
+/// posting). The pay runs it touches are listed so their pages can show
+/// progress and hold approval until it finishes.
+model PayEngineJob {
+  id             String             @id @default(cuid())
+  organizationId String
+  kind           String
+  status         PayEngineJobStatus @default(QUEUED)
+  payload        Json
+  payRunIds      String[]           @default([])
+  progressDone   Int                @default(0)
+  progressTotal  Int                @default(0)
+  progressLabel  String?
+  result         Json?
+  attempts       Int                @default(0)
+  maxAttempts    Int                @default(3)
+  lastError      String?
+  runAfter       DateTime           @default(now())
+  lockedAt       DateTime?
+  createdById    String?
+  createdAt      DateTime           @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  updatedAt      DateTime           @updatedAt
+
+  @@index([status, runAfter])
+  @@index([organizationId, createdAt])
+  @@map("pay_engine_jobs")
+  @@schema("payroll")
+}
+
 /// Processing event for a payroll period — draft calc then posted freeze.
 /// REGULAR is the primary monthly run. CORRECTION / OFF_CYCLE are additional
 /// runs on the same period after a posted regular (never rewrite the original).

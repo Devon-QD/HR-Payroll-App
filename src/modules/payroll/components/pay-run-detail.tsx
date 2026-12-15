@@ -70,7 +70,7 @@ import type {
   PayRunDetail,
   PayRunPayslipRow,
 } from "@/src/modules/payroll/data/get-pay-runs";
-import { type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
+import { BUSY_RECALCULATING_REASON, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 import {
   isPayRunPosted,
   payRunStatusLabel,
@@ -1736,7 +1736,10 @@ export function PayRunDetailView({
   references = null,
   leftOut = [],
   dutyNotice = null,
+  jobNotice = null,
 }: {
+  /** Background work on the run, with progress (server-rendered). */
+  jobNotice?: React.ReactNode;
   run: PayRunDetail;
   /** People in the group who work here and are not on the run. */
   leftOut?: LeftOutPerson[];
@@ -1971,7 +1974,7 @@ export function PayRunDetailView({
                   title={approveBlockedReason}
                 >
                   <Lock className="size-3.5" />
-                  Waiting for someone else to approve
+                  {approveBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : "Waiting for someone else to approve"}
                 </span>
               ) : null}
               {postBlockedReason ? (
@@ -1980,7 +1983,7 @@ export function PayRunDetailView({
                   title={postBlockedReason}
                 >
                   <Lock className="size-3.5" />
-                  Waiting for a second officer to post
+                  {postBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : "Waiting for a second officer to post"}
                 </span>
               ) : canPost ? (
                 <form
@@ -2098,6 +2101,7 @@ export function PayRunDetailView({
 
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
+      {jobNotice}
       {!isPosted ? dutyNotice : null}
 
       {isPosted ? (

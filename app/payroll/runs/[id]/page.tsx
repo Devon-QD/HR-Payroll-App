@@ -14,6 +14,8 @@ import { RegistryReferencesCard } from "@/src/modules/registry/components/regist
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { getPayRunMoves } from "@/src/modules/payroll/data/get-pay-run-moves";
+import { PayRunJobNotice } from "@/src/modules/payroll/components/pay-run-job-notice";
+import { getPayRunJob } from "@/src/modules/payroll/jobs/pay-engine-jobs";
 import { payRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
@@ -87,9 +89,14 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       ? await listDutyOpenForPay(organizationId, { employeeIds: run.payslips.filter((slip) => !slip.isExcluded).map((slip) => slip.employeeId), periodEnd: run.period.periodEnd.slice(0, 10) })
       : [];
 
+  const backgroundJob = organizationId
+    ? await getPayRunJob({ organizationId, payRunId: run.id, runUpdatedAt: new Date(run.updatedAt) })
+    : null;
+
   return (
     <PayRunDetailView
       leftOut={leftOut}
+      jobNotice={<PayRunJobNotice job={backgroundJob} />}
       dutyNotice={<DutyPayNotice forms={dutyForms} />}
       run={run}
       canManage={canManage}

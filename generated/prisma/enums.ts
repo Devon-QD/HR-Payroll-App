@@ -1231,6 +1231,16 @@ export const StatutoryRemittanceLedgerStatus = {
 export type StatutoryRemittanceLedgerStatus = (typeof StatutoryRemittanceLedgerStatus)[keyof typeof StatutoryRemittanceLedgerStatus]
 
 
+export const PayEngineJobStatus = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  DONE: 'DONE',
+  FAILED: 'FAILED'
+} as const
+
+export type PayEngineJobStatus = (typeof PayEngineJobStatus)[keyof typeof PayEngineJobStatus]
+
+
 export const PayrollComponentKind = {
   EARNING: 'EARNING',
   DEDUCTION: 'DEDUCTION'

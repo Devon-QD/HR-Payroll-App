@@ -445,3 +445,9 @@ Each step is its own release through staging, with your OK before production.
    - Back pay must be confirmed before step 8, and severance and maternity before step 11.
    - Steps 1–4 do not depend on them.
 6. **Pay frequencies for daily and hourly pay:** both weekly and fortnightly. The engine handles monthly, fortnightly and weekly the same way; each run covers one frequency.
+
+## 12. Progress
+
+- Step 1 (move rules, one two-person rule): v0.130.0.
+- Step 1b (pay line codes): v0.131.0.
+- Step 2 (background jobs with progress, retries, restart safety; rate-change recalculation and posted notices): v0.132.0. Later steps add their slow work as new job kinds (PDFs, bank files, emails).

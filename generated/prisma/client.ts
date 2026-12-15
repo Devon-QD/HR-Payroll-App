@@ -656,6 +656,16 @@ export type PayrollPeriod = Prisma.PayrollPeriodModel
  */
 export type StatutoryRemittanceLedgerEntry = Prisma.StatutoryRemittanceLedgerEntryModel
 /**
+ * Model PayEngineJob
+ * Pay engine step 2: slow payroll work done in the background with
+ * progress, retries and restart safety (a job left RUNNING by a restart is
+ * picked up again). Kinds: RATE_CHANGE_RECALC (open pay runs after a rate
+ * or tax change), POST_FOLLOW_UPS (gratuity marking and notices after
+ * posting). The pay runs it touches are listed so their pages can show
+ * progress and hold approval until it finishes.
+ */
+export type PayEngineJob = Prisma.PayEngineJobModel
+/**
  * Model PayRun
  * Processing event for a payroll period — draft calc then posted freeze.
  * REGULAR is the primary monthly run. CORRECTION / OFF_CYCLE are additional

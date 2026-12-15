@@ -3,6 +3,7 @@ import {
   payRunPreparers,
   payrollTwoPersonRule,
 } from "@/src/modules/approvals/services/payroll-approval-guard";
+import { payRunBusyReason } from "@/src/modules/payroll/jobs/pay-engine-jobs";
 import { payRunMoves, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 
 /**
@@ -16,7 +17,8 @@ export async function getPayRunMoves(input: {
   viewer: { userId: string; employeeId: string | null; permissions: readonly string[]; canManage: boolean };
   recordDeletionAllowed: boolean;
 }): Promise<PayRunMoves> {
-  const [twoPerson, preparerUserIds, onApproverRoute] = await Promise.all([
+  const [busy, twoPerson, preparerUserIds, onApproverRoute] = await Promise.all([
+    payRunBusyReason({ organizationId: input.organizationId, payRunId: input.run.id }),
     payrollTwoPersonRule(input.organizationId),
     payRunPreparers(input.run),
     isOnPayrollApproverRoute({ organizationId: input.organizationId, processKey: "payroll:run", actor: input.viewer }),
@@ -27,6 +29,7 @@ export async function getPayRunMoves(input: {
     preparerUserIds,
     twoPerson,
     recordDeletionAllowed: input.recordDeletionAllowed,
+    busy,
     viewer: { userId: input.viewer.userId, canManage: input.viewer.canManage, onApproverRoute },
   });
 }

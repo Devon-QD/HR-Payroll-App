@@ -148,6 +148,8 @@ export type PayRunDetail = {
   createdByName: string | null;
   /** Pay engine: the creator is one of the run's preparers. */
   createdById: string | null;
+  /** Last change to the run (ISO), so a finished background job's notice can expire. */
+  updatedAt: string;
   postedByName: string | null;
   approvedAt: string | null;
   approvedByName: string | null;
@@ -881,6 +883,7 @@ export async function getPayRunDetail(
       ? (userNameById.get(run.createdById) ?? null)
       : null,
     createdById: run.createdById ?? null,
+    updatedAt: run.updatedAt.toISOString(),
     postedByName: run.postedById
       ? (userNameById.get(run.postedById) ?? null)
       : null,

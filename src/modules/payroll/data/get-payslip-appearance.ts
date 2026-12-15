@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { cache } from "react";
 
 import { ConfigurationStatus, SettingDataType } from "@/generated/prisma/enums";
@@ -120,10 +121,20 @@ function presentationFrom(
 }
 
 /** Watermark, logo, and display toggles for the shared payslip. */
+/**
+ * Pay engine step 2: background pay jobs have no signed-in session, so they
+ * name the organisation whose payslip look to use while they recalculate.
+ */
+const jobOrganization = new AsyncLocalStorage<string>();
+
+export function withPayslipOrganization<T>(organizationId: string, work: () => Promise<T>): Promise<T> {
+  return jobOrganization.run(organizationId, work);
+}
+
 export const getSessionPayslipPresentation = cache(
   async (): Promise<PayslipPresentation> => {
     try {
-      const organizationId = await getSessionOrganizationId();
+      const organizationId = jobOrganization.getStore() ?? (await getSessionOrganizationId());
       if (!organizationId) {
         return presentationFrom(DEFAULT_PAYSLIP_APPEARANCE, null);
       }

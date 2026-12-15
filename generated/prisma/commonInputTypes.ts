@@ -2108,6 +2108,23 @@ export type EnumStatutoryRemittanceLedgerStatusWithAggregatesFilter<$PrismaModel
   _max?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel>
 }
 
+export type EnumPayEngineJobStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayEngineJobStatus | Prisma.EnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel> | $Enums.PayEngineJobStatus
+}
+
+export type EnumPayEngineJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayEngineJobStatus | Prisma.EnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayEngineJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.PayEngineJobStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel>
+}
+
 export type EnumPayRunStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.PayRunStatus | Prisma.EnumPayRunStatusFieldRefInput<$PrismaModel>
   in?: $Enums.PayRunStatus[] | Prisma.ListEnumPayRunStatusFieldRefInput<$PrismaModel>
@@ -5196,6 +5213,23 @@ export type NestedEnumStatutoryRemittanceLedgerStatusWithAggregatesFilter<$Prism
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumPayEngineJobStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayEngineJobStatus | Prisma.EnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel> | $Enums.PayEngineJobStatus
+}
+
+export type NestedEnumPayEngineJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayEngineJobStatus | Prisma.EnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayEngineJobStatus[] | Prisma.ListEnumPayEngineJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayEngineJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.PayEngineJobStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPayEngineJobStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumPayRunStatusFilter<$PrismaModel = never> = {

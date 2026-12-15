@@ -1,4 +1,5 @@
 "use server";
+import { enqueuePayEngineJob, payRunBusyReason } from "@/src/modules/payroll/jobs/pay-engine-jobs";
 import { describeRegistryApprovalGaps, findRegistryApprovalGaps } from "@/src/modules/registry/services/registry-payroll-check";
 
 import { revalidatePath } from "next/cache";
@@ -70,7 +71,6 @@ import {
 import { summarizePayslipDelivery } from "@/src/modules/payroll/lib/payslip-release";
 import {
   notifyPayRunApproved,
-  notifyPayRunPosted,
   notifyPayRunReadyForReview,
 } from "@/src/modules/payroll/services/notify-payroll-events";
 import { markGratuitySettlementsPaidForPayRun } from "@/src/modules/payroll/actions/manage-gratuity-settlement";
@@ -1810,6 +1810,12 @@ export async function recalculateDraftPayRun(
     actorUserId: actor.actor.userId,
   });
 
+  // Pay engine step 2: hold while a background job is changing the figures.
+  const busy = await payRunBusyReason({ organizationId: organization.id, payRunId });
+  if (busy) {
+    return { status: "error", message: busy };
+  }
+
   const payRun = await prisma.payRun.findUnique({
     where: { id: payRunId, organizationId: organization.id },
     include: {
@@ -1929,6 +1935,12 @@ export async function approveDraftPayRun(
   const organization = await resolvePayrollOrganization({
     actorUserId: actor.actor.userId,
   });
+
+  // Pay engine step 2: hold while a background job is changing the figures.
+  const busy = await payRunBusyReason({ organizationId: organization.id, payRunId });
+  if (busy) {
+    return { status: "error", message: busy };
+  }
 
   const payRun = await prisma.payRun.findUnique({
     where: { id: payRunId, organizationId: organization.id },
@@ -2142,6 +2154,12 @@ export async function postPayRun(
     actorUserId: actor.actor.userId,
   });
 
+  // Pay engine step 2: hold while a background job is changing the figures.
+  const busy = await payRunBusyReason({ organizationId: organization.id, payRunId });
+  if (busy) {
+    return { status: "error", message: busy };
+  }
+
   const payRunForRecalc = await prisma.payRun.findUnique({
     where: { id: payRunId, organizationId: organization.id },
     include: {
@@ -2334,14 +2352,21 @@ export async function postPayRun(
 
   revalidatePayRunPaths(payRun.id);
 
-  await notifyPayRunPosted({
+  // Pay engine step 2: the posted notices go out from a background job,
+  // retried if they fail, so a mail hiccup never hangs or loses the post.
+  await enqueuePayEngineJob({
     organizationId: organization.id,
-    payRunId: payRun.id,
-    runNumber: payRun.runNumber,
-    periodName: payRun.payrollPeriod.name,
-    actorUserId: actor.actor.userId,
-    createdById: payRun.createdById,
-    approvedById: payRun.approvedById,
+    kind: "POST_FOLLOW_UPS",
+    createdById: actor.actor.userId,
+    payRunIds: [payRun.id],
+    payload: {
+      payRunId: payRun.id,
+      runNumber: payRun.runNumber,
+      periodName: payRun.payrollPeriod.name,
+      actorUserId: actor.actor.userId,
+      createdById: payRun.createdById,
+      approvedById: payRun.approvedById,
+    },
   });
 
   redirect(`/payroll/runs/${payRun.id}`);
@@ -2718,6 +2743,12 @@ export async function deleteDraftPayRun(
   const organization = await resolvePayrollOrganization({
     actorUserId: actor.actor.userId,
   });
+
+  // Pay engine step 2: hold while a background job is changing the figures.
+  const busy = await payRunBusyReason({ organizationId: organization.id, payRunId });
+  if (busy) {
+    return { status: "error", message: busy };
+  }
 
   const payRun = await prisma.payRun.findFirst({
     where: { id: payRunId, organizationId: organization.id },

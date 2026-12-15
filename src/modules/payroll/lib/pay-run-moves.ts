@@ -38,6 +38,11 @@ export type PayRunMovesInput = {
   /** Two-person rule from the Approval policy (`payroll:run` separateFromPreparer). */
   twoPerson: boolean;
   recordDeletionAllowed: boolean;
+  /**
+   * Pay engine step 2: why the run is held while background work changes
+   * its figures (e.g. a rate change recalculating it), or null.
+   */
+  busy?: string | null;
   viewer: {
     userId: string;
     /** payroll.manage: prepare, post, reconcile, close, delete. */
@@ -54,7 +59,17 @@ const blocked = (reason: string): PayRunMove => ({ allowed: false, reason });
 export const PREPARED_IT_REASON = "You prepared this pay run, so someone else approves it.";
 export const APPROVED_IT_REASON = "You approved this pay run, so another payroll officer posts it.";
 
+export const BUSY_RECALCULATING_REASON = "This pay run is being recalculated in the background. Wait for it to finish.";
+
 export function payRunMoves(input: PayRunMovesInput): PayRunMoves {
+  const moves = basicMoves(input);
+  if (!input.busy) return moves;
+  // Figures are changing: nothing that reads or replaces them can happen yet.
+  const hold = (move: PayRunMove): PayRunMove => (move.allowed || move.reason ? blocked(input.busy!) : move);
+  return { ...moves, recalculate: hold(moves.recalculate), approve: hold(moves.approve), post: hold(moves.post), delete: hold(moves.delete) };
+}
+
+function basicMoves(input: PayRunMovesInput): PayRunMoves {
   const { status, viewer } = input;
   return {
     recalculate: viewer.canManage && canRecalculatePayRun(status) ? ALLOWED : NOT_APPLICABLE,

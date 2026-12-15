@@ -164,6 +164,7 @@ export const ModelName = {
   GratuityAccrualEntry: 'GratuityAccrualEntry',
   PayrollPeriod: 'PayrollPeriod',
   StatutoryRemittanceLedgerEntry: 'StatutoryRemittanceLedgerEntry',
+  PayEngineJob: 'PayEngineJob',
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
@@ -2930,6 +2931,32 @@ export const StatutoryRemittanceLedgerEntryScalarFieldEnum = {
 } as const
 
 export type StatutoryRemittanceLedgerEntryScalarFieldEnum = (typeof StatutoryRemittanceLedgerEntryScalarFieldEnum)[keyof typeof StatutoryRemittanceLedgerEntryScalarFieldEnum]
+
+
+export const PayEngineJobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  status: 'status',
+  payload: 'payload',
+  payRunIds: 'payRunIds',
+  progressDone: 'progressDone',
+  progressTotal: 'progressTotal',
+  progressLabel: 'progressLabel',
+  result: 'result',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  lastError: 'lastError',
+  runAfter: 'runAfter',
+  lockedAt: 'lockedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PayEngineJobScalarFieldEnum = (typeof PayEngineJobScalarFieldEnum)[keyof typeof PayEngineJobScalarFieldEnum]
 
 
 export const PayRunScalarFieldEnum = {

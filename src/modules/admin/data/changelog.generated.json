@@ -1,5 +1,78 @@
 [
   {
+    "version": "v0.132.0",
+    "title": "Pay engine, step 2: background work with progress",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Rate changes recalculate open pay runs in the background"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Saving a new PAYE, NIS, Class Z or Health Surcharge rate now saves straight away. It no longer waits while every open pay run is worked out again.",
+                "children": []
+              },
+              {
+                "text": "The message after saving says how many open pay runs are being recalculated.",
+                "children": []
+              },
+              {
+                "text": "Each of those pay runs shows \"Recalculating in the background\" with a progress bar. The page updates itself and shows the new figures as soon as the work is done.",
+                "children": []
+              },
+              {
+                "text": "While a pay run is being recalculated, it can't be approved, posted, recalculated by hand or deleted. Its buttons read \"Waiting for the recalculation\". This means nobody approves figures that are about to change.",
+                "children": []
+              },
+              {
+                "text": "If the work fails, it is tried again after 30 seconds, then 2 minutes, then 5 minutes. If it still fails, the pay run says so and asks you to press Calculate all.",
+                "children": []
+              },
+              {
+                "text": "If the app restarts in the middle (for example during an update), the work picks up again where it stopped. Tax projections already updated are not done twice.",
+                "children": []
+              },
+              {
+                "text": "Changes for one person (their tax profile, opening year-to-date figures, overrides) still recalculate straight away, because they are quick.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Posting sends its notices in the background"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The \"pay run posted\" notices now go out just after posting, from the same background queue. Posting no longer waits for them.",
+                "children": []
+              },
+              {
+                "text": "If sending fails, it is tried again, and the notices are never sent twice.",
+                "children": []
+              },
+              {
+                "text": "Gratuity settlements are still marked paid during the post itself, as before.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.131.0",
     "title": "Pay engine, step 1b: every pay line says what it is",
     "sections": [

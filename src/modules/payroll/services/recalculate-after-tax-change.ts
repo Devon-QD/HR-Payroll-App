@@ -14,6 +14,7 @@ import { projectionToPersistedFields } from "@/src/modules/payroll/data/get-empl
 import { taxYearFromAsOfKey, toStatutoryAsOfKey } from "@/src/modules/payroll/lib/statutory-as-of";
 import { recalculateDraftPayRunCore } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
 import { notifyPayRunReadyForReview } from "@/src/modules/payroll/services/notify-payroll-events";
+import { enqueuePayEngineJob } from "@/src/modules/payroll/jobs/pay-engine-jobs";
 import {
   OPEN_PAY_RUN_STATUSES,
   rateChangeReachesPayRun,
@@ -93,6 +94,14 @@ export type RecalculateAfterTaxChangeResult = {
   approvalsCleared: number;
   projectionsRefreshed: number;
   payRunIds: string[];
+  /** Pay runs that could not be recalculated. */
+  failedPayRunIds: string[];
+  /**
+   * Pay engine step 2: organisation-wide changes are recalculated in the
+   * background. How many open pay runs were handed to that job (the counts
+   * above are then 0; each run's page shows its progress).
+   */
+  queuedPayRuns: number;
 };
 
 function revalidateEmployeePaths(employeeId: string, taxYear: number) {
@@ -229,6 +238,55 @@ async function listMutablePayRuns(input: {
 export async function recalculateAfterTaxChange(
   input: RecalculateAfterTaxChangeInput,
 ): Promise<RecalculateAfterTaxChangeResult> {
+  if (input.employeeId) {
+    // One person: quick, so it is done now and the result shown at once.
+    return runRateChangeRecalc(input);
+  }
+  // The whole organisation: every projection and open pay run. Done in the
+  // background (Pay engine step 2) so the save answers at once; the pay runs
+  // show progress and hold approval until it finishes.
+  const effectiveFrom = input.effectiveFrom ?? new Date(`${input.taxYear}-01-01T00:00:00.000Z`);
+  const payRunIds = (
+    await listMutablePayRuns({ organizationId: input.organizationId, taxYear: input.taxYear, effectiveFrom })
+  ).map((run) => run.id);
+  await enqueuePayEngineJob({
+    organizationId: input.organizationId,
+    kind: "RATE_CHANGE_RECALC",
+    createdById: input.actorUserId,
+    payRunIds,
+    payload: {
+      taxYear: input.taxYear,
+      actorUserId: input.actorUserId,
+      reason: input.reason,
+      effectiveFrom: effectiveFrom.toISOString(),
+      skipProjectionRefresh: Boolean(input.skipProjectionRefresh),
+      metadata: input.metadata ?? emptyAudit,
+    },
+  });
+  return {
+    draftRunsRecalculated: 0,
+    draftRunsFailed: 0,
+    approvalsCleared: 0,
+    projectionsRefreshed: 0,
+    payRunIds: [],
+    failedPayRunIds: [],
+    queuedPayRuns: payRunIds.length,
+  };
+}
+
+/**
+ * The recalculation itself: run now for one person, or by the background
+ * job for the whole organisation. `onProgress` reports each step.
+ */
+export async function runRateChangeRecalc(
+  input: RecalculateAfterTaxChangeInput,
+  onProgress?: (done: number, total: number, label: string) => Promise<void>,
+  resume?: {
+    /** Projections already refreshed by an earlier try of the same job. */
+    refreshedEmployeeIds: ReadonlySet<string>;
+    onRefreshed: (employeeId: string) => Promise<void>;
+  },
+): Promise<RecalculateAfterTaxChangeResult> {
   const metadata = input.metadata ?? emptyAudit;
   const effectiveFrom =
     input.effectiveFrom ??
@@ -240,6 +298,8 @@ export async function recalculateAfterTaxChange(
     approvalsCleared: 0,
     projectionsRefreshed: 0,
     payRunIds: [],
+    failedPayRunIds: [],
+    queuedPayRuns: 0,
   };
 
   try {
@@ -263,8 +323,19 @@ export async function recalculateAfterTaxChange(
       }
     }
 
+    const payRuns = await listMutablePayRuns({
+      organizationId: input.organizationId,
+      taxYear: input.taxYear,
+      employeeId: input.employeeId,
+      effectiveFrom,
+    });
+    const steps = employeeIds.size + payRuns.length;
+    let stepsDone = 0;
+
     for (const employeeId of employeeIds) {
-      if (!input.skipProjectionRefresh) {
+      await onProgress?.(stepsDone, steps, "updating tax projections");
+      stepsDone += 1;
+      if (!input.skipProjectionRefresh && !resume?.refreshedEmployeeIds.has(employeeId)) {
         const refreshed = await refreshProjectionVersion({
           employeeId,
           taxYear: input.taxYear,
@@ -276,18 +347,14 @@ export async function recalculateAfterTaxChange(
         if (refreshed) {
           result.projectionsRefreshed += 1;
         }
+        await resume?.onRefreshed(employeeId);
       }
       revalidateEmployeePaths(employeeId, input.taxYear);
     }
 
-    const payRuns = await listMutablePayRuns({
-      organizationId: input.organizationId,
-      taxYear: input.taxYear,
-      employeeId: input.employeeId,
-      effectiveFrom,
-    });
-
     for (const payRun of payRuns) {
+      await onProgress?.(stepsDone, steps, `pay run ${payRun.runNumber}`);
+      stepsDone += 1;
       const hadApproval = Boolean(payRun.approvedAt);
       const recalc = await recalculateDraftPayRunCore({
         payRun,
@@ -298,6 +365,7 @@ export async function recalculateAfterTaxChange(
 
       if (!recalc.ok) {
         result.draftRunsFailed += 1;
+        result.failedPayRunIds.push(payRun.id);
         console.error(
           `[recalculateAfterTaxChange] pay run ${payRun.id}: ${recalc.message}`,
         );
@@ -338,6 +406,8 @@ export async function recalculateAfterTaxChange(
     }
   } catch (error) {
     console.error("[recalculateAfterTaxChange] failed:", error);
+    // In the background job a failure is retried; inline it is logged as before.
+    if (onProgress) throw error;
   }
 
   return result;

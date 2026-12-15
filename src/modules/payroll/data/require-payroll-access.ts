@@ -118,6 +118,7 @@ export async function requireEmployeeInSessionOrganization(employeeId: string): 
   const organizationId = await getSessionOrganizationId();
   const employee = organizationId
     ? await prisma.employee.findFirst({
+        // board-allowed: single record by id; payroll pays Board members (PAYE only)
         where: { id: employeeId, organizationId },
         select: { id: true },
       })

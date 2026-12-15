@@ -80,6 +80,8 @@ export function rateChangeResultQuery(result: {
   draftRunsRecalculated: number;
   draftRunsFailed: number;
   approvalsCleared: number;
+  /** Open pay runs handed to the background recalculation (Pay engine step 2). */
+  queuedPayRuns?: number;
 }): string {
   const params = new URLSearchParams({
     saved: "1",
@@ -87,6 +89,7 @@ export function rateChangeResultQuery(result: {
     failed: String(result.draftRunsFailed),
     cleared: String(result.approvalsCleared),
   });
+  if (result.queuedPayRuns) params.set("queued", String(result.queuedPayRuns));
   return params.toString();
 }
 
@@ -103,7 +106,13 @@ export function rateChangeResultMessage(
   const recalculated = count(params.get("recalculated"));
   const failed = count(params.get("failed"));
   const cleared = count(params.get("cleared"));
+  const queued = count(params.get("queued"));
   const parts = ["Saved."];
+  if (queued > 0) {
+    parts.push(
+      `${queued} open pay run${queued === 1 ? " is" : "s are"} being recalculated in the background. Open a pay run to see its progress; approval waits until it finishes.`,
+    );
+  }
   if (recalculated > 0) {
     parts.push(
       `${recalculated} open pay run${recalculated === 1 ? "" : "s"} recalculated.`,

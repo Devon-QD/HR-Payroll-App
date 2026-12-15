@@ -60,3 +60,21 @@ describe("payRunMoves", () => {
     expect(payRunMoves(input({ status: "CLOSED" })).close.allowed).toBe(false);
   });
 });
+
+describe("payRunMoves while background work runs", () => {
+  it("holds recalculate, approve, post and delete with the busy reason", () => {
+    const moves = payRunMoves({
+      status: "DRAFT",
+      approvedById: null,
+      preparerUserIds: ["maker"],
+      twoPerson: true,
+      recordDeletionAllowed: true,
+      busy: "Recalculating",
+      viewer: { userId: "checker", canManage: true, onApproverRoute: true },
+    });
+    expect(moves.recalculate).toEqual({ allowed: false, reason: "Recalculating" });
+    expect(moves.approve).toEqual({ allowed: false, reason: "Recalculating" });
+    expect(moves.delete).toEqual({ allowed: false, reason: "Recalculating" });
+    expect(moves.post).toEqual({ allowed: false, reason: null });
+  });
+});
