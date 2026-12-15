@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.126.0",
+    "title": "Birthdays and anniversaries only for those who need them",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Birthdays and work anniversaries"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Birthdays and work anniversaries on Who's Out and in Home's Coming up now need the new permission \"See birthdays and work anniversaries\".",
+                "children": []
+              },
+              {
+                "text": "HR roles, department managers, executives and administrators have it. Anyone who can manage people records still sees them too.",
+                "children": []
+              },
+              {
+                "text": "Payroll, finance, audit and intake roles can still look people up, but no longer see personal dates. They still see who is starting and leaving.",
+                "children": []
+              },
+              {
+                "text": "An administrator can give the permission to anyone else in Roles.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.125.0",
     "title": "Resumption of duty, and back from leave early",
     "sections": [
@@ -78,7 +117,7 @@
       }
     ],
     "deployedOn": "2026-12-14",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.124.0",
