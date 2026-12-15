@@ -559,7 +559,7 @@ describe("assemblePayslipPreview", () => {
     expect(preview.warnings).toEqual(
       expect.arrayContaining([
         "NIS number missing.",
-        "No active NIS earnings classes configured.",
+        expect.stringMatching(/^No NIS classes cover .+, so NIS can't be worked out\./),
         "No active PAYE tax config configured.",
         "No active Health Surcharge config configured.",
       ]),
@@ -585,6 +585,7 @@ describe("assemblePayslipPreview", () => {
     expect(refused.readiness.blockingIssues).toEqual([
       "No NIS classes cover 31 Jan 2027, so NIS can't be worked out. Add the NIB schedule in Settings → Statutory rates → NIS classes.",
     ]);
+    expect(refused.warnings).toContain(refused.readiness.blockingIssues[0]);
     const optedOut = assemblePayslipPreview({ ...input, exemptFromNis: true });
     expect(optedOut.readiness.isReady).toBe(true);
   });

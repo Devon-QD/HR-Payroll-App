@@ -1503,7 +1503,7 @@ export function assemblePayslipPreview(
         "NIS exempt (employee opt-out) — no employee or employer contribution.",
       );
     } else {
-      warnings.push("No active NIS earnings classes configured.");
+      warnings.push(nisScheduleMissing ?? "No active NIS earnings classes configured.");
     }
 
     td1Resolution = resolvePayslipTd1({
