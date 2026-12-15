@@ -14,12 +14,22 @@ import { ACTION_LABEL, type StageAction } from "@/src/modules/governance/lib/mod
 const idle: DecisionState = { status: "idle", message: "" };
 
 /** Sign, reject or return the stage waiting on the viewer. */
-export function DecisionForm({ act }: { act: NonNullable<GovernedRequest["act"]> }) {
+export function DecisionForm({
+  act,
+  onDecided,
+}: {
+  act: NonNullable<GovernedRequest["act"]>;
+  /** Called once the decision is saved (Home's side panel closes then). */
+  onDecided?: () => void;
+}) {
   const [comment, setComment] = useState("");
   const [state, run, pending] = useActionState(async (previous: DecisionState, form: FormData) => {
     const result = await decideGovernedTask(previous, form);
     // The form goes away with the refreshed page, so the message is shown here.
-    if (result.status === "success") toast.success(result.message);
+    if (result.status === "success") {
+      toast.success(result.message);
+      onDecided?.();
+    }
     return result;
   }, idle);
   const reason = comment.trim().length >= 3;

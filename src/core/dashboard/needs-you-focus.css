@@ -500,3 +500,22 @@
   animation: none !important;
   transition: none;
 }
+
+/* Home's side panel: the facts of one leave request, label over value. */
+.nx-decision-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 1.25rem;
+}
+
+.nx-decision-fact dt {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.nx-decision-fact dd {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--heading);
+}

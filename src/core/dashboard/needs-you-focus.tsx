@@ -36,6 +36,8 @@ import {
   updateNeedsYouDay,
 } from "@/src/core/dashboard/needs-you-queue";
 import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
+import { canDecideOnHome } from "@/src/core/dashboard/home-decision-model";
+import { HomeDecisionPanel } from "@/src/core/dashboard/home-decision-panel";
 
 import "./dashboard-spotlight.css";
 import "./needs-you-focus.css";
@@ -107,6 +109,8 @@ export function NeedsYouFocus({
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
+  /** The item open in the side panel; it stays on Home until it is decided. */
+  const [panelId, setPanelId] = useState<string | null>(null);
   const reduceMotion = useReduceMotion();
   const { doneCount, doneBefore } = useDoneToday(actions, userId, today);
 
@@ -122,7 +126,10 @@ export function NeedsYouFocus({
   const total = doneCount + actions.length;
 
   const canTurn = similar.length > 1;
-  const turning = showFocus && canTurn && !paused && !hovered && !focusWithin && !reduceMotion;
+  const panelAction = actions.find((action) => action.id === panelId) ?? null;
+  // Never turn while its decision is open beside it.
+  const turning =
+    showFocus && canTurn && !paused && !hovered && !focusWithin && !reduceMotion && !panelId;
 
   /** Moved by hand: it then stays put until someone presses play. */
   const show = (id: string) => {
@@ -226,14 +233,31 @@ export function NeedsYouFocus({
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href={current.href}
-                  className={buttonVariants({ size: "lg" })}
-                  aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
-                >
-                  {current.actionLabel ?? "Open"}
-                  <ArrowRight aria-hidden />
-                </Link>
+                {canDecideOnHome(current.id) ? (
+                  <Button
+                    type="button"
+                    size="lg"
+                    aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
+                    aria-haspopup="dialog"
+                    data-item-id={current.id}
+                    onClick={() => {
+                      setPaused(true);
+                      setPanelId(current.id);
+                    }}
+                  >
+                    {current.actionLabel ?? "Open"}
+                    <ArrowRight aria-hidden />
+                  </Button>
+                ) : (
+                  <Link
+                    href={current.href}
+                    className={buttonVariants({ size: "lg" })}
+                    aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
+                  >
+                    {current.actionLabel ?? "Open"}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                )}
                 {queue.length > 0 || canTurn ? (
                   <Button
                     type="button"
@@ -357,6 +381,13 @@ export function NeedsYouFocus({
           )}
         </div>
       )}
+      <HomeDecisionPanel
+        action={panelAction}
+        open={panelAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setPanelId(null);
+        }}
+      />
     </section>
   );
 }
