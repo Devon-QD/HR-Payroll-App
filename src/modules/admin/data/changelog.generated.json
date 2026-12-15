@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.142.0",
+    "title": "A livelier Home: clearer dates, a peek at what is next, and a week to pick from",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Needs you on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The decision in focus now says what kind of work it is and when it is due, for example **Probation · 24 days left**.",
+                "children": []
+              },
+              {
+                "text": "Anything past its date reads **Overdue · 3 days late** on a solid red label, so it stands out from things that are only close.",
+                "children": []
+              },
+              {
+                "text": "If you switch **Up next** off in Customise Home, a narrow tile still shows the next decision. Click it to bring that decision into focus.",
+                "children": []
+              },
+              {
+                "text": "When something you dealt with has gone from the list, the progress line fills from where it was on your last visit, and a small tick appears beside **done today**.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Coming up on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A week strip sits at the top of the card, Monday to Sunday. Today is outlined, and a dot marks each day with something on.",
+                "children": []
+              },
+              {
+                "text": "Click a day to see only that day. **All dates** brings the full list back. The arrows move a week at a time, up to the last date in the list.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "All Home cards"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Cards lift slightly with a shadow and a tinted edge when you point at them. Nothing moves or bounces.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.141.0",
     "title": "Pay engine: pay rules you can change",
     "sections": [
