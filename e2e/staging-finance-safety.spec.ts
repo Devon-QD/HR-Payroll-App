@@ -1,0 +1,82 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * Finance safety (v0.129.0) on STAGING: a pay run names who did each step, and
+ * saving a PAYE rate that reaches an open pay run lists that run and asks
+ * first. Nothing is saved; the draft run made here is deleted again.
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+const SETTLE = 30_000;
+
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
+
+async function signIn(page: Page) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
+}
+
+/** Opens a new draft run for the first month from next month without one. */
+async function openDraftRun(page: Page): Promise<{ path: string; monthKey: string }> {
+  const now = new Date();
+  for (let ahead = 1; ahead <= 12; ahead += 1) {
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + ahead, 1));
+    const monthKey = month.toISOString().slice(0, 7);
+    await page.goto("/payroll/runs/new");
+    await page.locator("#periodKey").fill(monthKey);
+    await page.locator('input[name="payeeGroup"][value="EMPLOYEE"]').check({ force: true });
+    await page.getByRole("button", { name: "Create draft run" }).first().click();
+    const opened = await Promise.race([
+      page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: 60_000 }).then(() => true),
+      page.getByText(/regular run already exists for/).first().waitFor({ timeout: 60_000 }).then(() => false),
+    ]);
+    if (opened) return { path: new URL(page.url()).pathname, monthKey };
+  }
+  throw new Error("no month without a pay run");
+}
+
+test("pay runs name each step, and a rate save lists the open runs it recalculates", async ({ page }) => {
+  test.setTimeout(240_000);
+  await signIn(page);
+  const run = await openDraftRun(page);
+
+  try {
+    const people = page.getByTestId("who-did-what").first();
+    await expect(people).toContainText("Created by", { timeout: SETTLE });
+    await expect(people).toContainText("Not approved yet");
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/finance-safety-run.png`, fullPage: true });
+
+    // A PAYE version from the start of that month reaches the draft run.
+    const year = run.monthKey.slice(0, 4);
+    await page.goto("/payroll/settings/paye/new");
+    await page.locator("#effectiveFrom").fill(`${run.monthKey}-01`);
+    await page.locator("#versionLabel").fill(`e2e ${year}`);
+    await page.locator("#taxYear").fill(year);
+    await page.locator("#sourceReference").fill("e2e: not saved");
+    await page.getByRole("button", { name: "Save PAYE config" }).first().click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText(/Recalculate \d+ open pay runs?\?/, { timeout: SETTLE });
+    await expect(dialog).toContainText("draft.");
+    await expect(dialog).toContainText("Posted pay runs are never changed.");
+    await expect(dialog.getByRole("button", { name: /^Save and (recalculate|clear approvals)$/ })).toBeVisible();
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/finance-safety-rate-confirm.png` });
+
+    // Cancel saves nothing and keeps what was typed.
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(new URL(page.url()).pathname).toBe("/payroll/settings/paye/new");
+    await expect(page.locator("#sourceReference")).toHaveValue("e2e: not saved");
+  } finally {
+    await page.goto(run.path);
+    await page.getByRole("button", { name: "More pay run actions" }).first().click();
+    await page.getByRole("menuitem", { name: "Delete draft" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete pay run" }).click();
+    await page.waitForURL((url) => url.pathname === "/payroll/runs", { timeout: SETTLE });
+  }
+});
