@@ -32,7 +32,9 @@ export function PayRunJobNotice({ job }: { job: PayRunJobView | null }) {
     >
       <p>
         {notice.text}
-        {job?.kind === "INPUTS_REFRESH" && job.finishedAt && !notice.active ? ` (${formatDisplayDateTime(job.finishedAt)})` : null}
+        {job?.kind === "INPUTS_REFRESH" && job.status === "DONE"
+          ? `${job.finishedAt ? ` on ${formatDisplayDateTime(job.finishedAt)}` : ""}${notice.changes.length > 0 ? ":" : "."}`
+          : null}
       </p>
       {notice.changes.length > 0 ? (
         <ul className="mt-1.5 list-disc space-y-0.5 pl-5">

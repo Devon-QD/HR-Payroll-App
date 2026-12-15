@@ -77,7 +77,7 @@ export function payRunJobNotice(job: PayRunJobView | null): PayRunJobNoticeView 
     };
   }
   if (job.kind === "INPUTS_REFRESH") {
-    return { tone: "info", title: "Updated automatically", text: "Pay data changed, so this draft was recalculated:", changes, active: false };
+    return { tone: "info", title: "Updated automatically", text: "Pay data changed, so this draft was recalculated", changes, active: false };
   }
   return null;
 }
