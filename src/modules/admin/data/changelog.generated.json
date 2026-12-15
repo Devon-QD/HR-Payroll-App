@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.128.0",
+    "title": "Corrected leave requests link to each other again",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Corrected leave requests"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When a leave request is returned for correction and the employee sends a corrected one, each request now links to the other again. The returned request says \"Resubmitted as\" the new one, and the new one says \"Corrected version of\" the returned one.",
+                "children": []
+              },
+              {
+                "text": "This already worked before leave moved to Workflow Studio. It now works for Workflow Studio leave too, at the top of the Approval route.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.127.0",
     "title": "The backup passphrase beside each download",
     "sections": [
