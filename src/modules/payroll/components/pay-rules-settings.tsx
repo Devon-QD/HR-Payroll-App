@@ -1,0 +1,278 @@
+"use client";
+
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/src/components/app/overlays/confirm-dialog";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { todayIsoDate } from "@/src/lib/today";
+import { useChange } from "@/src/modules/governance/components/use-change";
+import { deletePayRulesVersion, savePayRulesVersion } from "@/src/modules/payroll/actions/manage-pay-rules";
+import {
+  LEAVE_PAY_LABEL,
+  LEAVE_PAY_METHODS,
+  SALARIED_HOURLY_LABEL,
+  SALARIED_HOURLY_METHODS,
+  leavePayText,
+  payRulesOn,
+  salariedHourlyRate,
+  salariedHourlyText,
+  weekdaysInMonth,
+  type LeavePayMethod,
+  type PayRulesVersion,
+  type SalariedHourlyMethod,
+} from "@/src/modules/payroll/lib/pay-rules";
+
+const LABEL = "text-sm font-medium";
+const money = (value: number) => formatMoney(value, { currency: "TTD" });
+
+type Draft = {
+  from: string;
+  source: string;
+  salariedHourly: SalariedHourlyMethod;
+  monthlyHours: string;
+  leavePay: LeavePayMethod;
+  averageWeeks: string;
+};
+
+const toDraft = (version: PayRulesVersion, from: string): Draft => ({
+  from,
+  source: version.source ?? "",
+  salariedHourly: version.salariedHourly,
+  monthlyHours: String(version.monthlyHours),
+  leavePay: version.leavePay,
+  averageWeeks: String(version.averageWeeks),
+});
+
+/** Settings → Statutory rates → Pay rules. */
+export function PayRulesSettings({ versions, saved, canManage }: { versions: PayRulesVersion[]; saved: boolean; canManage: boolean }) {
+  const change = useChange();
+  const [editing, setEditing] = useState<{ originalFrom: string | null; draft: Draft } | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const today = todayIsoDate();
+  const inForce = payRulesOn(versions, today).from;
+
+  return (
+    <SettingsSectionChrome
+      title="Pay rules"
+      description="How pay is worked out where practice can differ, kept by the date each choice applies. Pay runs use the rules in force at the end of the period they pay."
+      actions={
+        canManage && !editing ? (
+          <Button type="button" onClick={() => setEditing({ originalFrom: null, draft: toDraft(payRulesOn(versions, today), "") })}>
+            <Plus />
+            New rules from a date
+          </Button>
+        ) : undefined
+      }
+    >
+      <p className="mb-3 text-sm text-muted-foreground">
+        {saved
+          ? "Your own rules. Change them whenever your practice or the law changes."
+          : "These are the choices the app starts with. They are not legal advice: change them to fit how you pay. Saving any change keeps your own list from then on."}
+      </p>
+
+      {editing ? (
+        <PayRulesEditor
+          key={editing.originalFrom ?? "new"}
+          initial={editing.draft}
+          pending={change.pending}
+          error={change.error}
+          onCancel={() => {
+            change.clear();
+            setEditing(null);
+          }}
+          onSave={(draft) => change.run(() => savePayRulesVersion({ originalFrom: editing.originalFrom, version: draft }), () => setEditing(null))}
+        />
+      ) : null}
+
+      <ul className="space-y-3" data-testid="pay-rules-versions">
+        {[...versions].reverse().map((version) => (
+          <li key={version.from} className="rounded-lg border p-4" data-testid="pay-rules-version">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-medium">From {formatDisplayDate(version.from)}</span>
+              {version.from === inForce ? <Badge variant="secondary">In force</Badge> : null}
+              {version.source ? <span className="text-sm text-muted-foreground">{version.source}</span> : null}
+              {canManage && !editing ? (
+                <span className="ml-auto flex gap-1">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditing({ originalFrom: version.from, draft: toDraft(version, version.from) })}>
+                    <Pencil />
+                    Edit
+                  </Button>
+                  {versions.length > 1 ? (
+                    <Button type="button" variant="ghost" size="sm" aria-label={`Delete the rules from ${formatDisplayDate(version.from)}`} onClick={() => setDeleting(version.from)}>
+                      <Trash2 />
+                    </Button>
+                  ) : null}
+                </span>
+              ) : null}
+            </div>
+            <dl className="mt-2 grid gap-1 text-sm sm:grid-cols-[14rem_1fr]">
+              <dt className="text-muted-foreground">Hourly rate for a salary</dt>
+              <dd data-testid="pay-rules-salaried-hourly">{salariedHourlyText(version)}</dd>
+              <dt className="text-muted-foreground">Paid leave, for hourly pay</dt>
+              <dd data-testid="pay-rules-leave-pay">{leavePayText(version)}</dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+
+      {!editing && change.error ? <p role="alert" className="mt-2 text-sm text-destructive">{change.error}</p> : null}
+
+      <TryHourlyRate versions={versions} />
+
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => (open ? null : setDeleting(null))}
+        title="Delete these pay rules?"
+        description={
+          deleting
+            ? `The rules from ${formatDisplayDate(deleting)} are removed. Pay from then on uses the rules before them. Posted pay is not changed.`
+            : undefined
+        }
+        confirmLabel="Delete"
+        tone="destructive"
+        pending={change.pending}
+        onConfirm={() => {
+          const from = deleting;
+          if (!from) return;
+          change.run(() => deletePayRulesVersion({ from }), () => setDeleting(null));
+        }}
+      />
+    </SettingsSectionChrome>
+  );
+}
+
+function PayRulesEditor({
+  initial,
+  pending,
+  error,
+  onCancel,
+  onSave,
+}: {
+  initial: Draft;
+  pending: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onSave: (draft: Draft) => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  return (
+    <form
+      className="mb-4 space-y-4 rounded-lg border bg-muted/30 p-4"
+      data-testid="pay-rules-editor"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave(draft);
+      }}
+    >
+      <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+        <div className="grid gap-1.5">
+          <label className={LABEL} htmlFor="pr-from">From</label>
+          <Input id="pr-from" type="date" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} required />
+        </div>
+        <div className="grid gap-1.5">
+          <label className={LABEL} htmlFor="pr-source">Source (optional)</label>
+          <Input id="pr-source" value={draft.source} onChange={(event) => setDraft({ ...draft, source: event.target.value })} placeholder="Collective agreement, company policy" />
+        </div>
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className={LABEL}>Hourly rate for a monthly salary</legend>
+        <p className="text-xs text-muted-foreground">Used for the minimum wage check.</p>
+        {SALARIED_HOURLY_METHODS.map((method) => (
+          <label key={method} className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="salariedHourly"
+              value={method}
+              checked={draft.salariedHourly === method}
+              onChange={() => setDraft({ ...draft, salariedHourly: method })}
+            />
+            {SALARIED_HOURLY_LABEL[method]}
+            {method === "MONTHLY_HOURS" && draft.salariedHourly === method ? (
+              <Input
+                aria-label="Hours a month"
+                className="ml-2 h-8 w-24"
+                inputMode="decimal"
+                value={draft.monthlyHours}
+                onChange={(event) => setDraft({ ...draft, monthlyHours: event.target.value })}
+              />
+            ) : null}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className={LABEL}>Paid leave for people paid by the hour</legend>
+        <p className="text-xs text-muted-foreground">Daily-paid staff always get their day&apos;s rate.</p>
+        {LEAVE_PAY_METHODS.map((method) => (
+          <label key={method} className="flex flex-wrap items-center gap-2 text-sm">
+            <input type="radio" name="leavePay" value={method} checked={draft.leavePay === method} onChange={() => setDraft({ ...draft, leavePay: method })} />
+            {LEAVE_PAY_LABEL[method]}
+            {method === "AVERAGE_DAY" && draft.leavePay === method ? (
+              <span className="flex items-center gap-1">
+                <Input
+                  aria-label="Weeks to average"
+                  className="ml-2 h-8 w-16"
+                  inputMode="numeric"
+                  value={draft.averageWeeks}
+                  onChange={(event) => setDraft({ ...draft, averageWeeks: event.target.value })}
+                />
+                weeks before the period
+              </span>
+            ) : null}
+          </label>
+        ))}
+      </fieldset>
+
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={pending}>Save rules</Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>Cancel</Button>
+      </div>
+    </form>
+  );
+}
+
+/** Try it: a salary's hourly rate under the rules in force for a month. */
+function TryHourlyRate({ versions }: { versions: PayRulesVersion[] }) {
+  const [salary, setSalary] = useState("6000");
+  const [hours, setHours] = useState("40");
+  const [month, setMonth] = useState(todayIsoDate().slice(0, 7));
+  const monthly = Number(salary.replaceAll(",", ""));
+  const week = Number(hours);
+  const day = `${month}-01`;
+  const valid = /^\d{4}-\d{2}$/.test(month) && monthly > 0 && week > 0;
+  const rules = valid ? payRulesOn(versions, day) : null;
+  return (
+    <section className="mt-6 rounded-lg border p-4" data-testid="pay-rules-try">
+      <h3 className="font-medium">Try it</h3>
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-1.5">
+          <label className={LABEL} htmlFor="try-salary">Monthly salary</label>
+          <Input id="try-salary" inputMode="decimal" value={salary} onChange={(event) => setSalary(event.target.value)} />
+        </div>
+        <div className="grid gap-1.5">
+          <label className={LABEL} htmlFor="try-hours">Hours a week</label>
+          <Input id="try-hours" inputMode="decimal" value={hours} onChange={(event) => setHours(event.target.value)} />
+        </div>
+        <div className="grid gap-1.5">
+          <label className={LABEL} htmlFor="try-month">Month</label>
+          <Input id="try-month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+        </div>
+      </div>
+      {rules ? (
+        <p className="mt-3 text-sm" data-testid="pay-rules-try-result">
+          {money(salariedHourlyRate({ monthly, hoursPerWeek: week, rules, month: day }))} an hour ({salariedHourlyText(rules)}
+          {rules.salariedHourly === "WORKING_DAYS" ? `: ${weekdaysInMonth(day)} working days` : ""}).
+        </p>
+      ) : (
+        <p className="mt-3 text-sm text-muted-foreground">Enter a salary, hours and a month.</p>
+      )}
+    </section>
+  );
+}

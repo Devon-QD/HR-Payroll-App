@@ -1,5 +1,141 @@
 [
   {
+    "version": "v0.141.0",
+    "title": "Pay engine: pay rules you can change",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "New: Settings → Statutory rates → Pay rules"
+          },
+          {
+            "type": "paragraph",
+            "text": "Pay rules are kept by the date they apply. You can add, edit and delete them, as with overtime and the minimum wage. They cover:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The hourly rate for a monthly salary**, used for the minimum wage check. Choose one:",
+                "children": [
+                  {
+                    "text": "salary × 12 ÷ 52 ÷ the contract's hours a week (the starting choice);",
+                    "children": []
+                  },
+                  {
+                    "text": "salary ÷ a fixed number of hours a month, for example 173.33;",
+                    "children": []
+                  },
+                  {
+                    "text": "salary ÷ (the month's working days × hours a day).",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Paid leave for people paid by the hour.** Choose one:",
+                "children": [
+                  {
+                    "text": "a normal day: the contract's hours a day (the starting choice);",
+                    "children": []
+                  },
+                  {
+                    "text": "an average day: the hours of an average day worked over the last N weeks of approved hours. If they worked no days in those weeks, leave pays a normal day.",
+                    "children": []
+                  },
+                  {
+                    "text": "Daily-paid staff always get their day's rate.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Try it** shows a salary's hourly rate under the rules for a month.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Overtime rules"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new switch: **count hours paid as daily overtime towards the weekly limit too.**",
+                "children": [
+                  {
+                    "text": "It is off unless you turn it on, which is how overtime has worked so far.",
+                    "children": []
+                  },
+                  {
+                    "text": "When it is on, a week of long days can also earn weekly overtime on its normal hours.",
+                    "children": []
+                  },
+                  {
+                    "text": "No hour is ever paid as overtime twice.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Contracts"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Daily-paid and hourly-paid contracts have a **Pays overtime** tick box, which is on.",
+                "children": []
+              },
+              {
+                "text": "Untick it for a contract that pays every hour at the normal rate.",
+                "children": []
+              },
+              {
+                "text": "The note under the pay type now says pay comes from the hours approved in Payroll → Hours. The old wording said these staff were held out of pay runs.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Payroll profile"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New: **Not checked against the minimum wage**, with a reason you must give, for example an apprentice or trainee.",
+                "children": []
+              },
+              {
+                "text": "Pay runs then don't compare that person's rate with the minimum wage.",
+                "children": []
+              },
+              {
+                "text": "It changes no pay.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.140.0",
     "title": "Pay engine: NIS checks",
     "sections": [

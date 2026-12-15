@@ -39,6 +39,8 @@ export type PayrollProfileMinAggregateOutputType = {
   nisOverrideEffectiveTo: Date | null
   exemptFromHealthSurcharge: boolean | null
   exemptFromPaye: boolean | null
+  minimumWageExempt: boolean | null
+  minimumWageExemptReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +60,8 @@ export type PayrollProfileMaxAggregateOutputType = {
   nisOverrideEffectiveTo: Date | null
   exemptFromHealthSurcharge: boolean | null
   exemptFromPaye: boolean | null
+  minimumWageExempt: boolean | null
+  minimumWageExemptReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -77,6 +81,8 @@ export type PayrollProfileCountAggregateOutputType = {
   nisOverrideEffectiveTo: number
   exemptFromHealthSurcharge: number
   exemptFromPaye: number
+  minimumWageExempt: number
+  minimumWageExemptReason: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -98,6 +104,8 @@ export type PayrollProfileMinAggregateInputType = {
   nisOverrideEffectiveTo?: true
   exemptFromHealthSurcharge?: true
   exemptFromPaye?: true
+  minimumWageExempt?: true
+  minimumWageExemptReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -117,6 +125,8 @@ export type PayrollProfileMaxAggregateInputType = {
   nisOverrideEffectiveTo?: true
   exemptFromHealthSurcharge?: true
   exemptFromPaye?: true
+  minimumWageExempt?: true
+  minimumWageExemptReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -136,6 +146,8 @@ export type PayrollProfileCountAggregateInputType = {
   nisOverrideEffectiveTo?: true
   exemptFromHealthSurcharge?: true
   exemptFromPaye?: true
+  minimumWageExempt?: true
+  minimumWageExemptReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -228,6 +240,8 @@ export type PayrollProfileGroupByOutputType = {
   nisOverrideEffectiveTo: Date | null
   exemptFromHealthSurcharge: boolean
   exemptFromPaye: boolean
+  minimumWageExempt: boolean
+  minimumWageExemptReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: PayrollProfileCountAggregateOutputType | null
@@ -268,6 +282,8 @@ export type PayrollProfileWhereInput = {
   nisOverrideEffectiveTo?: Prisma.DateTimeNullableFilter<"PayrollProfile"> | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFilter<"PayrollProfile"> | boolean
   exemptFromPaye?: Prisma.BoolFilter<"PayrollProfile"> | boolean
+  minimumWageExempt?: Prisma.BoolFilter<"PayrollProfile"> | boolean
+  minimumWageExemptReason?: Prisma.StringNullableFilter<"PayrollProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PayrollProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PayrollProfile"> | Date | string
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
@@ -288,6 +304,8 @@ export type PayrollProfileOrderByWithRelationInput = {
   nisOverrideEffectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
   exemptFromHealthSurcharge?: Prisma.SortOrder
   exemptFromPaye?: Prisma.SortOrder
+  minimumWageExempt?: Prisma.SortOrder
+  minimumWageExemptReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   employee?: Prisma.EmployeeOrderByWithRelationInput
@@ -311,6 +329,8 @@ export type PayrollProfileWhereUniqueInput = Prisma.AtLeast<{
   nisOverrideEffectiveTo?: Prisma.DateTimeNullableFilter<"PayrollProfile"> | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFilter<"PayrollProfile"> | boolean
   exemptFromPaye?: Prisma.BoolFilter<"PayrollProfile"> | boolean
+  minimumWageExempt?: Prisma.BoolFilter<"PayrollProfile"> | boolean
+  minimumWageExemptReason?: Prisma.StringNullableFilter<"PayrollProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PayrollProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PayrollProfile"> | Date | string
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
@@ -331,6 +351,8 @@ export type PayrollProfileOrderByWithAggregationInput = {
   nisOverrideEffectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
   exemptFromHealthSurcharge?: Prisma.SortOrder
   exemptFromPaye?: Prisma.SortOrder
+  minimumWageExempt?: Prisma.SortOrder
+  minimumWageExemptReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PayrollProfileCountOrderByAggregateInput
@@ -356,6 +378,8 @@ export type PayrollProfileScalarWhereWithAggregatesInput = {
   nisOverrideEffectiveTo?: Prisma.DateTimeNullableWithAggregatesFilter<"PayrollProfile"> | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolWithAggregatesFilter<"PayrollProfile"> | boolean
   exemptFromPaye?: Prisma.BoolWithAggregatesFilter<"PayrollProfile"> | boolean
+  minimumWageExempt?: Prisma.BoolWithAggregatesFilter<"PayrollProfile"> | boolean
+  minimumWageExemptReason?: Prisma.StringNullableWithAggregatesFilter<"PayrollProfile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PayrollProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PayrollProfile"> | Date | string
 }
@@ -374,6 +398,8 @@ export type PayrollProfileCreateInput = {
   nisOverrideEffectiveTo?: Date | string | null
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollProfileInput
@@ -394,6 +420,8 @@ export type PayrollProfileUncheckedCreateInput = {
   nisOverrideEffectiveTo?: Date | string | null
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -412,6 +440,8 @@ export type PayrollProfileUpdateInput = {
   nisOverrideEffectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exemptFromPaye?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExemptReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollProfileNestedInput
@@ -432,6 +462,8 @@ export type PayrollProfileUncheckedUpdateInput = {
   nisOverrideEffectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exemptFromPaye?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExemptReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -451,6 +483,8 @@ export type PayrollProfileCreateManyInput = {
   nisOverrideEffectiveTo?: Date | string | null
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -469,6 +503,8 @@ export type PayrollProfileUpdateManyMutationInput = {
   nisOverrideEffectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exemptFromPaye?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExemptReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -488,6 +524,8 @@ export type PayrollProfileUncheckedUpdateManyInput = {
   nisOverrideEffectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exemptFromPaye?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExemptReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -512,6 +550,8 @@ export type PayrollProfileCountOrderByAggregateInput = {
   nisOverrideEffectiveTo?: Prisma.SortOrder
   exemptFromHealthSurcharge?: Prisma.SortOrder
   exemptFromPaye?: Prisma.SortOrder
+  minimumWageExempt?: Prisma.SortOrder
+  minimumWageExemptReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -531,6 +571,8 @@ export type PayrollProfileMaxOrderByAggregateInput = {
   nisOverrideEffectiveTo?: Prisma.SortOrder
   exemptFromHealthSurcharge?: Prisma.SortOrder
   exemptFromPaye?: Prisma.SortOrder
+  minimumWageExempt?: Prisma.SortOrder
+  minimumWageExemptReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -550,6 +592,8 @@ export type PayrollProfileMinOrderByAggregateInput = {
   nisOverrideEffectiveTo?: Prisma.SortOrder
   exemptFromHealthSurcharge?: Prisma.SortOrder
   exemptFromPaye?: Prisma.SortOrder
+  minimumWageExempt?: Prisma.SortOrder
+  minimumWageExemptReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -612,6 +656,8 @@ export type PayrollProfileCreateWithoutEmployeeInput = {
   nisOverrideEffectiveTo?: Date | string | null
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -630,6 +676,8 @@ export type PayrollProfileUncheckedCreateWithoutEmployeeInput = {
   nisOverrideEffectiveTo?: Date | string | null
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -664,6 +712,8 @@ export type PayrollProfileUpdateWithoutEmployeeInput = {
   nisOverrideEffectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exemptFromPaye?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExemptReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -682,6 +732,8 @@ export type PayrollProfileUncheckedUpdateWithoutEmployeeInput = {
   nisOverrideEffectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exemptFromHealthSurcharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exemptFromPaye?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumWageExemptReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -703,6 +755,8 @@ export type PayrollProfileSelect<ExtArgs extends runtime.Types.Extensions.Intern
   nisOverrideEffectiveTo?: boolean
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -723,6 +777,8 @@ export type PayrollProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   nisOverrideEffectiveTo?: boolean
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -743,6 +799,8 @@ export type PayrollProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   nisOverrideEffectiveTo?: boolean
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -763,11 +821,13 @@ export type PayrollProfileSelectScalar = {
   nisOverrideEffectiveTo?: boolean
   exemptFromHealthSurcharge?: boolean
   exemptFromPaye?: boolean
+  minimumWageExempt?: boolean
+  minimumWageExemptReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PayrollProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "payFrequency" | "paymentMethod" | "notes" | "pensionOnlyIncome" | "exemptFromNis" | "receivingNisRetirementBenefit" | "nisCategoryOverride" | "nisOverrideReason" | "nisOverrideEffectiveFrom" | "nisOverrideEffectiveTo" | "exemptFromHealthSurcharge" | "exemptFromPaye" | "createdAt" | "updatedAt", ExtArgs["result"]["payrollProfile"]>
+export type PayrollProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "payFrequency" | "paymentMethod" | "notes" | "pensionOnlyIncome" | "exemptFromNis" | "receivingNisRetirementBenefit" | "nisCategoryOverride" | "nisOverrideReason" | "nisOverrideEffectiveFrom" | "nisOverrideEffectiveTo" | "exemptFromHealthSurcharge" | "exemptFromPaye" | "minimumWageExempt" | "minimumWageExemptReason" | "createdAt" | "updatedAt", ExtArgs["result"]["payrollProfile"]>
 export type PayrollProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
 }
@@ -816,6 +876,11 @@ export type $PayrollProfilePayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Opt out of PAYE and BIR number readiness.
      */
     exemptFromPaye: boolean
+    /**
+     * Not checked against the minimum wage (an apprentice, a trainee): why is required.
+     */
+    minimumWageExempt: boolean
+    minimumWageExemptReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["payrollProfile"]>
@@ -1256,6 +1321,8 @@ export interface PayrollProfileFieldRefs {
   readonly nisOverrideEffectiveTo: Prisma.FieldRef<"PayrollProfile", 'DateTime'>
   readonly exemptFromHealthSurcharge: Prisma.FieldRef<"PayrollProfile", 'Boolean'>
   readonly exemptFromPaye: Prisma.FieldRef<"PayrollProfile", 'Boolean'>
+  readonly minimumWageExempt: Prisma.FieldRef<"PayrollProfile", 'Boolean'>
+  readonly minimumWageExemptReason: Prisma.FieldRef<"PayrollProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"PayrollProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PayrollProfile", 'DateTime'>
 }

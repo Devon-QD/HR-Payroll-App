@@ -378,6 +378,8 @@ const employeePayrollSetupSelect = {
       nisOverrideReason: true,
       nisOverrideEffectiveFrom: true,
       nisOverrideEffectiveTo: true,
+      minimumWageExempt: true,
+      minimumWageExemptReason: true,
       updatedAt: true,
     },
   },
@@ -817,6 +819,8 @@ async function buildEmployeePayrollSetup(
           receivingNisRetirementBenefit: profile.receivingNisRetirementBenefit,
           nisCategoryOverride: profile.nisCategoryOverride,
           nisOverrideReason: profile.nisOverrideReason,
+          minimumWageExempt: profile.minimumWageExempt,
+          minimumWageExemptReason: profile.minimumWageExemptReason,
           nisOverrideEffectiveFrom: profile.nisOverrideEffectiveFrom
             ? profile.nisOverrideEffectiveFrom.toISOString().slice(0, 10)
             : null,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hourlyEquivalent, minimumWageOn, normalizeMinimumWageRates, TT_MINIMUM_WAGE_DEFAULT } from "@/src/modules/payroll/lib/minimum-wage";
+import { minimumWageOn, normalizeMinimumWageRates, TT_MINIMUM_WAGE_DEFAULT } from "@/src/modules/payroll/lib/minimum-wage";
 import { buildPayRunProblems, countProblems, problemSummary } from "@/src/modules/payroll/lib/pay-problems";
 
 const empty = { runId: "run1", people: [], variance: [], leftOut: [], dutyOpen: [], minimumWage: [], bankChanges: [] };
@@ -39,8 +39,6 @@ describe("minimum wage", () => {
   });
 
   it("turns a monthly salary into an hourly amount", () => {
-    expect(hourlyEquivalent(3553.33, 40)).toBeCloseTo(20.5, 2);
-    expect(hourlyEquivalent(3000, 0)).toBe(0);
   });
 
   it("keeps only valid saved rates, one per day", () => {

@@ -11,6 +11,7 @@ const hourly: SheetContract = {
   baseSalary: 20.5,
   salarySteps: [],
   standardHoursPerDay: null,
+  overtimePaid: true,
   jobTitle: "Driver",
 };
 

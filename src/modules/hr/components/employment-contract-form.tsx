@@ -1862,8 +1862,7 @@ export function EmploymentContractForm({
             </select>
             {payBasis !== "SALARIED" ? (
               <FieldHint>
-                Pay runs for daily-paid and hourly-paid staff come with hours entry. Until then this person is held out
-                of pay runs, with the reason shown.
+                Their pay comes from the hours approved each month in Payroll → Hours.
               </FieldHint>
             ) : null}
           </div>
@@ -1888,6 +1887,20 @@ export function EmploymentContractForm({
               {state.fieldErrors?.standardHoursPerDay ? (
                 <p className="mt-1 text-xs text-destructive">{state.fieldErrors.standardHoursPerDay}</p>
               ) : null}
+              <label className="mt-3 flex items-start gap-2 text-sm" data-testid="contract-overtime-paid">
+                <input
+                  type="checkbox"
+                  name="overtimePaid"
+                  className="mt-0.5 shrink-0"
+                  defaultChecked={sourceContract?.overtimePaid ?? true}
+                />
+                <span>
+                  <span className="font-medium">Pays overtime</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    Untick when this contract pays every hour at the normal rate, with no overtime.
+                  </span>
+                </span>
+              </label>
             </div>
           ) : null}
 

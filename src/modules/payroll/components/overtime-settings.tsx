@@ -30,7 +30,7 @@ const LABEL = "text-sm font-medium";
 /** What the editor holds: numbers as typed text. */
 type DraftBand = { hours: string; kind: "MULTIPLIER" | "AMOUNT"; value: string };
 type DraftRule = { id: string; when: OvertimeWhen; afterHours: string; label: string; bands: DraftBand[] };
-type Draft = { from: string; source: string; restDays: number[]; holidayPay: boolean; rules: DraftRule[] };
+type Draft = { from: string; source: string; restDays: number[]; holidayPay: boolean; dailyCountsTowardWeek: boolean; rules: DraftRule[] };
 
 const DEFAULT_AFTER: Partial<Record<OvertimeWhen, string>> = { DAY_OVER: "8", WEEK_OVER: "40" };
 
@@ -40,6 +40,7 @@ function toDraft(version: OvertimeVersion, from: string): Draft {
     source: version.source ?? "",
     restDays: [...version.restDays],
     holidayPay: version.holidayPay,
+    dailyCountsTowardWeek: version.dailyCountsTowardWeek,
     rules: version.rules.map((rule) => ({
       id: rule.id,
       when: rule.when,
@@ -56,6 +57,7 @@ function fromDraft(draft: Draft) {
     source: draft.source,
     restDays: draft.restDays,
     holidayPay: draft.holidayPay,
+    dailyCountsTowardWeek: draft.dailyCountsTowardWeek,
     rules: draft.rules.map((rule) => ({
       id: rule.id,
       when: rule.when,
@@ -94,7 +96,7 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
             type="button"
             onClick={() => {
               const base = overtimeVersionOn(versions, today) ?? versions.at(-1);
-              setEditing({ originalFrom: null, draft: base ? toDraft(base, "") : { from: "", source: "", restDays: [0], holidayPay: true, rules: [] } });
+              setEditing({ originalFrom: null, draft: base ? toDraft(base, "") : { from: "", source: "", restDays: [0], holidayPay: true, dailyCountsTowardWeek: false, rules: [] } });
             }}
           >
             <Plus />
@@ -149,6 +151,11 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
               {version.holidayPay
                 ? "Public holidays on a working day that daily-paid and hourly-paid staff don't work are paid as a normal day."
                 : "Public holidays that daily-paid and hourly-paid staff don't work are not paid."}
+            </p>
+            <p className="mt-1 text-sm" data-testid="overtime-daily-counts-week">
+              {version.dailyCountsTowardWeek
+                ? "Daily overtime hours also count towards the weekly limit."
+                : "Daily overtime hours don't count towards the weekly limit."}
             </p>
             {version.rules.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No overtime: every hour is paid at the normal rate.</p>
@@ -271,6 +278,19 @@ function OvertimeEditor({
         <span>
           Pay daily-paid and hourly-paid staff a normal day for a public holiday they don&apos;t work, when it falls Monday to Friday and is not a rest day.
           A holiday they do work is paid by the public holiday rule below.
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4"
+          checked={draft.dailyCountsTowardWeek}
+          data-testid="overtime-daily-counts-week-switch"
+          onChange={(event) => setDraft({ ...draft, dailyCountsTowardWeek: event.target.checked })}
+        />
+        <span>
+          Count hours paid as daily overtime towards the weekly limit too. A week of long days then also earns weekly overtime on its normal hours.
+          No hour is paid as overtime twice.
         </span>
       </label>
 

@@ -19,6 +19,8 @@ export type SheetContract = {
   baseSalary: number | null;
   salarySteps: ReadonlyArray<{ from: string; baseSalary: number }>;
   standardHoursPerDay: number | null;
+  /** False when the contract pays no overtime. */
+  overtimePaid: boolean;
   jobTitle: string;
 };
 
@@ -83,6 +85,7 @@ export function sheetSegments(contracts: readonly SheetContract[], periodKey: st
       rate,
       hoursPerDay: contract.standardHoursPerDay ?? DEFAULT_HOURS_PER_DAY,
       jobTitle: contract.jobTitle,
+      overtimePaid: contract.overtimePaid,
     };
     segments.push(current);
   }

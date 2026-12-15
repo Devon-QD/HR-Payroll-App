@@ -139,6 +139,29 @@ describe("overtime worked examples (T&T Minimum Wages Order defaults, TT$20.50 a
   });
 });
 
+describe("daily overtime counting towards the week", () => {
+  it("off (the default): four 12-hour days give 16 daily overtime hours and no weekly overtime", () => {
+    const result = calculateOvertime({ days: week([12, 12, 12, 12]), hourlyRate: RATE, version: TT });
+    expect(amounts(result)).toEqual([["DAY_OVER", 16, 492]]);
+    expect(result.normalHours).toBe(32);
+  });
+
+  it("on: the same week counts 48 hours, so 8 of the normal hours become weekly overtime too", () => {
+    const result = calculateOvertime({ days: week([12, 12, 12, 12]), hourlyRate: RATE, version: { ...TT, dailyCountsTowardWeek: true } });
+    expect(result.normalHours).toBe(24);
+    expect(result.overtimeHours).toBe(24);
+    expect(result.totalHours).toBe(48);
+    const hoursBy = (when: string) => result.lines.filter((line) => line.when === when).reduce((sum, line) => sum + line.hours, 0);
+    expect([hoursBy("DAY_OVER"), hoursBy("WEEK_OVER")]).toEqual([16, 8]);
+  });
+
+  it("on: three 20-hour days leave 4 normal hours (60 counted, 20 over 40, taken from 24 normal)", () => {
+    const result = calculateOvertime({ days: week([20, 20, 20]), hourlyRate: RATE, version: { ...TT, dailyCountsTowardWeek: true } });
+    expect(result.normalHours).toBe(4);
+    expect(result.overtimeHours).toBe(56);
+  });
+});
+
 describe("overtime rules", () => {
   it("describes the T&T defaults in plain words", () => {
     expect(ruleWhenText(TT.rules[0]!, TT.restDays)).toBe("Over 8 hours on a working day");

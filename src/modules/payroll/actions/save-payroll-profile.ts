@@ -408,6 +408,8 @@ export async function savePayrollProfile(
     ? (nisCategoryOverrideRaw as NisCategoryOverride)
     : null;
   const nisOverrideReason = nullableText(formData, "nisOverrideReason");
+  const minimumWageExempt = formData.get("minimumWageExempt") === "on";
+  const minimumWageExemptReason = minimumWageExempt ? nullableText(formData, "minimumWageExemptReason")?.slice(0, 300) ?? null : null;
   const nisOverrideEffectiveFromRaw = nullableText(
     formData,
     "nisOverrideEffectiveFrom",
@@ -433,6 +435,10 @@ export async function savePayrollProfile(
   ) {
     fieldErrors.nisCategoryOverride =
       "Remove the NIS category override or uncheck NIS exempt — these settings conflict.";
+  }
+
+  if (minimumWageExempt && (minimumWageExemptReason ?? "").length < 3) {
+    fieldErrors.minimumWageExemptReason = "Say why this person is not checked against the minimum wage.";
   }
 
   const bankAccountsRaw = textValue(formData, "bankAccountsJson");
@@ -641,6 +647,8 @@ export async function savePayrollProfile(
     nisOverrideReason,
     nisOverrideEffectiveFrom,
     nisOverrideEffectiveTo,
+    minimumWageExempt,
+    minimumWageExemptReason,
   };
 
   try {

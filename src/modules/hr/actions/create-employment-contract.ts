@@ -229,6 +229,8 @@ export async function createEmploymentContract(
   const hoursPerDayRaw = textValue(formData, "standardHoursPerDay");
   const standardHoursPerDay =
     payBasis && payBasis !== "SALARIED" && hoursPerDayRaw ? parseDecimal(hoursPerDayRaw) : null;
+  // Daily and hourly pay only: overtime for salaried staff isn't worked out.
+  const overtimePaid = !payBasis || payBasis === "SALARIED" ? true : formData.get("overtimePaid") === "on";
   const probationEndDate = parseDate(textValue(formData, "probationEndDate"));
   const noticePeriodDaysRaw = textValue(formData, "noticePeriodDays");
   const noticePeriodDays =
@@ -856,6 +858,7 @@ export async function createEmploymentContract(
             standardHoursPerWeek,
             payBasis: payBasis ?? "SALARIED",
             standardHoursPerDay,
+            overtimePaid,
             probationEndDate,
             noticePeriodDays:
               noticePeriodDays !== null && Number.isFinite(noticePeriodDays)
@@ -1279,6 +1282,7 @@ export async function createEmploymentContract(
             standardHoursPerWeek,
             payBasis: payBasis ?? "SALARIED",
             standardHoursPerDay,
+            overtimePaid,
             probationEndDate,
             noticePeriodDays:
               noticePeriodDays !== null && Number.isFinite(noticePeriodDays)

@@ -322,6 +322,7 @@ const previewContractSelect = {
   baseSalary: true,
   payBasis: true,
   standardHoursPerDay: true,
+  overtimePaid: true,
   salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
   jobTitle: true,
   currency: true,
@@ -709,6 +710,7 @@ function buildEmployeePayslipPreview(
         rate: segment.baseSalary,
         hoursPerDay: segmentContract.standardHoursPerDay == null ? null : Number(segmentContract.standardHoursPerDay.toString()),
         jobTitle: segment.jobTitle,
+        overtimePaid: segmentContract.overtimePaid,
       });
     }
     if (!segment.salaryUnknown && !byTime) earnings.push({
@@ -761,6 +763,7 @@ function buildEmployeePayslipPreview(
         overtime: shared.overtime,
         leave: hours.leave,
         holidays: hours.holidays,
+        leaveDayHours: hours.leaveDayHours,
       });
       hoursWarnings.push(...paid.warnings);
       for (const line of paid.earnings) {

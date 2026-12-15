@@ -2859,6 +2859,8 @@ model EmploymentContract {
   /// Normal hours in a working day; used for daily-paid minimum wage and
   /// for filling hours. Null means 8.
   standardHoursPerDay Decimal?               @db.Decimal(4, 2)
+  /// False when the contract pays no overtime: every hour is paid at the normal rate.
+  overtimePaid      Boolean                  @default(true)
   probationEndDate  DateTime?                @db.Date
   noticePeriodDays  Int?
   /// Governance
@@ -4462,6 +4464,9 @@ model PayrollProfile {
   exemptFromHealthSurcharge  Boolean  @default(false)
   /// Opt out of PAYE and BIR number readiness.
   exemptFromPaye             Boolean  @default(false)
+  /// Not checked against the minimum wage (an apprentice, a trainee): why is required.
+  minimumWageExempt          Boolean  @default(false)
+  minimumWageExemptReason    String?
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
 

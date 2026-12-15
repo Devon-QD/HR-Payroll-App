@@ -380,6 +380,8 @@ export type EmploymentContractProfile = EmploymentContractListRecord & {
   /** How the rate is paid: baseSalary is per month, per day or per hour. */
   payBasis: "SALARIED" | "DAILY" | "HOURLY";
   standardHoursPerDay: string | null;
+  /** False when the contract pays no overtime (daily and hourly pay). */
+  overtimePaid: boolean;
   jobDescriptionId: string | null;
   positionId: string | null;
   approvedAt: string | null;
@@ -462,6 +464,7 @@ export async function getEmploymentContractProfile(
       standardHoursPerWeek: true,
       payBasis: true,
       standardHoursPerDay: true,
+      overtimePaid: true,
       jobDescriptionId: true,
       positionId: true,
       approvedAt: true,
@@ -653,6 +656,7 @@ export async function getEmploymentContractProfile(
     standardHoursPerWeek: contract.standardHoursPerWeek?.toString() ?? null,
     payBasis: contract.payBasis,
     standardHoursPerDay: contract.standardHoursPerDay?.toString() ?? null,
+    overtimePaid: contract.overtimePaid,
     jobDescriptionId: contract.jobDescriptionId,
     positionId: contract.positionId ?? contract.employee.positionId,
     approvedAt: contract.approvedAt?.toISOString() ?? null,

@@ -95,3 +95,29 @@ describe("leave and holiday pay for daily and hourly staff", () => {
     expect(result.earnings.map((line) => [line.label, line.amount])).toEqual([["Paid leave: Vacation", 328]]);
   });
 });
+
+describe("pay rules choices for hourly and daily staff", () => {
+  it("pays hourly leave as an average day when the rules say so; daily pay keeps its rate", () => {
+    const leave = paidLeaveDays([vacation("2026-12-07", "2026-12-08", 2)], [], "2026-12-01", "2026-12-31");
+    const average = { hours: 6.5, weeks: 13 };
+    const hourly = hoursPay({ days: [], segments: [HOURLY], overtime: TT_OVERTIME_DEFAULT, leave, leaveDayHours: average });
+    expect(hourly.earnings).toEqual([
+      { label: "Paid leave: Vacation", amount: 266.5, code: "BASE_SALARY", detail: "2 days × 6.5 h (average day, last 13 weeks) × 20.50 an hour" },
+    ]);
+    const daily = hoursPay({ days: [], segments: [DAILY], overtime: TT_OVERTIME_DEFAULT, leave, leaveDayHours: average });
+    expect(daily.earnings[0]).toMatchObject({ amount: 328, detail: "2 days × 164.00 a day" });
+    // Holidays stay a normal day.
+    const holiday = hoursPay({ days: [], segments: [HOURLY], overtime: TT_OVERTIME_DEFAULT, holidays: CHRISTMAS, leaveDayHours: average });
+    expect(holiday.earnings[0]!.amount).toBe(164);
+  });
+
+  it("a contract with no paid overtime pays every hour at the normal rate", () => {
+    const days = [{ date: "2026-12-07", hours: 12 }, { date: "2026-12-13", hours: 4 }];
+    const paid = hoursPay({ days, segments: [HOURLY], overtime: TT_OVERTIME_DEFAULT });
+    expect(paid.overtimeHours).toBeGreaterThan(0);
+    const none = hoursPay({ days, segments: [{ ...HOURLY, overtimePaid: false }], overtime: TT_OVERTIME_DEFAULT });
+    expect(none.overtimeHours).toBe(0);
+    expect(none.earnings.map((line) => [line.code, line.amount])).toEqual([["BASE_SALARY", 328]]);
+  });
+});
+

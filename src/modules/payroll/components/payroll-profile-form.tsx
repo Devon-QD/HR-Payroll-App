@@ -749,6 +749,11 @@ export function PayrollProfileForm({
                   </span>
                 </label>
               </div>
+              <MinimumWageExemptField
+                defaultExempt={setup.profile?.minimumWageExempt ?? false}
+                defaultReason={setup.profile?.minimumWageExemptReason ?? ""}
+                error={state.fieldErrors?.minimumWageExemptReason ?? null}
+              />
               <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <div className="grid gap-1.5">
                   <FieldLabel htmlFor="nisCategoryOverride">
@@ -1648,5 +1653,36 @@ export function PayrollProfileForm({
       </PageShell>
     )}
   </>
+  );
+}
+
+/** Leaves a person out of the minimum wage check (an apprentice, a trainee), with the reason. */
+function MinimumWageExemptField({ defaultExempt, defaultReason, error }: { defaultExempt: boolean; defaultReason: string; error: string | null }) {
+  const [exempt, setExempt] = useState(defaultExempt);
+  return (
+    <div className="mt-3 grid gap-2" data-testid="minimum-wage-exempt">
+      <label className="flex min-w-0 items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="minimumWageExempt"
+          className="mt-0.5 shrink-0"
+          checked={exempt}
+          onChange={(event) => setExempt(event.target.checked)}
+        />
+        <span className="min-w-0">
+          <span className="font-medium">Not checked against the minimum wage</span>
+          <span className="mt-0.5 block text-pretty text-xs font-normal text-muted-foreground">
+            Pay runs don&apos;t compare this person&apos;s rate with the minimum wage, for example an apprentice or trainee. It changes no pay.
+          </span>
+        </span>
+      </label>
+      {exempt ? (
+        <div className="grid max-w-xl gap-1.5">
+          <FieldLabel htmlFor="minimumWageExemptReason">Why</FieldLabel>
+          <Input id="minimumWageExemptReason" name="minimumWageExemptReason" defaultValue={defaultReason} placeholder="Apprentice under the apprenticeship scheme" />
+          {error ? <p className="text-xs text-destructive">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
   );
 }

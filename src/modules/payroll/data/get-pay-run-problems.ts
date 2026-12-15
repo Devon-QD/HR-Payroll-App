@@ -21,6 +21,8 @@ import {
 } from "@/src/modules/payroll/lib/minimum-wage";
 import { DEFAULT_HOURS_PER_DAY, hourlyRateOf } from "@/src/modules/payroll/lib/pay-basis";
 import { getNisClassesAsOf } from "@/src/modules/payroll/data/get-nis-classes";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn, salariedHourlyText } from "@/src/modules/payroll/lib/pay-rules";
 import { buildPayRunProblems, type NisChecks, type PayProblem } from "@/src/modules/payroll/lib/pay-problems";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { salaryOn, toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
@@ -154,13 +156,19 @@ async function belowMinimumWage(
   organizationId: string,
   employeeIds: string[],
   periodEnd: string,
-): Promise<Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number; basis: "SALARIED" | "DAILY" | "HOURLY"; hoursPerDay: number }>> {
+): Promise<Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number; basis: "SALARIED" | "DAILY" | "HOURLY"; hoursPerDay: number; how?: string }>> {
   if (employeeIds.length === 0) return [];
-  const { rates } = await getMinimumWageRates(organizationId);
+  const [{ rates }, { versions }] = await Promise.all([getMinimumWageRates(organizationId), getPayRules(organizationId)]);
   const minimum = minimumWageOn(rates, periodEnd);
   if (!minimum) return [];
+  const rules = payRulesOn(versions, periodEnd);
   const contracts = await prisma.employmentContract.findMany({
-    where: { employeeId: { in: employeeIds }, isCurrent: true, employee: { organizationId, workforceCategory: "EMPLOYEE" } },
+    where: {
+      employeeId: { in: employeeIds },
+      isCurrent: true,
+      // People marked as not checked (an apprentice, a trainee) are left out.
+      employee: { organizationId, workforceCategory: "EMPLOYEE", NOT: { payrollProfile: { minimumWageExempt: true } } },
+    },
     select: {
       employeeId: true,
       baseSalary: true,
@@ -170,7 +178,7 @@ async function belowMinimumWage(
       salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
     },
   });
-  const rows: Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number; basis: "SALARIED" | "DAILY" | "HOURLY"; hoursPerDay: number }> = [];
+  const rows: Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number; basis: "SALARIED" | "DAILY" | "HOURLY"; hoursPerDay: number; how?: string }> = [];
   for (const contract of contracts) {
     const salary = salaryOn(
       { baseSalary: contract.baseSalary == null ? null : Number(contract.baseSalary.toString()), salarySteps: toSalarySteps(contract.salarySteps) },
@@ -187,6 +195,8 @@ async function belowMinimumWage(
           rate: salary,
           hoursPerWeek,
           hoursPerDay: contract.standardHoursPerDay ? Number(contract.standardHoursPerDay.toString()) : null,
+          rules,
+          month: periodEnd,
         }) * 100,
       ) / 100;
     if (hourly < minimum.hourly) {
@@ -197,6 +207,7 @@ async function belowMinimumWage(
         hoursPerWeek,
         basis: contract.payBasis,
         hoursPerDay: contract.standardHoursPerDay ? Number(contract.standardHoursPerDay.toString()) : DEFAULT_HOURS_PER_DAY,
+        how: rules.salariedHourly === "WEEKLY_HOURS" ? undefined : `${salariedHourlyText(rules)}, ${hoursPerWeek} hours a week`,
       });
     }
   }

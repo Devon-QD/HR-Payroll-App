@@ -67,6 +67,8 @@ export type PayRunProblemInputs = {
     /** How the contract is paid; absent means a monthly salary. */
     basis?: "SALARIED" | "DAILY" | "HOURLY";
     hoursPerDay?: number;
+    /** How a salary became an hourly rate, when not ×12÷52÷hours a week. */
+    how?: string;
   }>;
   bankChanges: Array<{ employeeId: string; name: string; changedOn: string; fileMadeOn: string; batchNumber: string }>;
   /** NIS checks from the payslips on the run (absent for runs not open). */
@@ -163,7 +165,7 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
           ? `Hourly rate of ${money(row.hourly)} is below the minimum wage of ${money(row.minimum)}.`
           : row.basis === "DAILY"
             ? `Daily rate works out at ${money(row.hourly)} an hour (${row.hoursPerDay ?? 8} hours a day), below the minimum wage of ${money(row.minimum)}.`
-            : `Salary works out at ${money(row.hourly)} an hour (${row.hoursPerWeek} hours a week), below the minimum wage of ${money(row.minimum)}.`,
+            : `Salary works out at ${money(row.hourly)} an hour (${row.how ?? `${row.hoursPerWeek} hours a week`}), below the minimum wage of ${money(row.minimum)}.`,
       fixHref: personHref(row.employeeId),
       fixLabel: "Check the contract",
     });

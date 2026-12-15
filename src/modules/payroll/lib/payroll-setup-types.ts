@@ -215,6 +215,9 @@ export type EmployeePayrollSetup = {
     receivingNisRetirementBenefit: boolean;
     nisCategoryOverride: "NORMAL" | "CLASS_Z" | "EXEMPT" | null;
     nisOverrideReason: string | null;
+    /** Left out of the minimum wage check, and why. */
+    minimumWageExempt: boolean;
+    minimumWageExemptReason: string | null;
     nisOverrideEffectiveFrom: string | null;
     nisOverrideEffectiveTo: string | null;
     updatedAt: string;

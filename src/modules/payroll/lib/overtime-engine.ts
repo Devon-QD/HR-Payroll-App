@@ -13,7 +13,8 @@
  *    are normal hours.
  * 4. Normal hours over the weekly limit (Monday to Sunday) become weekly
  *    overtime, taken from the end of the week. Hours already counted as
- *    daily overtime are not counted again.
+ *    daily overtime are not paid again; they count towards the weekly limit
+ *    only when the rules say so (dailyCountsTowardWeek).
  *
  * Days outside the pay period can be passed with `inPeriod: false`: they
  * count towards the week's total but are paid in their own period.
@@ -138,8 +139,9 @@ export function calculateOvertime(input: {
     buckets.set(key, bucket);
   };
 
-  // Normal quarters per day, before the weekly check.
+  // Normal quarters per day, before the weekly check, and daily overtime per day.
   const normal = new Map<string, number>();
+  const dailyOver = new Map<string, number>();
   for (const day of days) {
     const quarters = q(day.hours);
     const premium = day.publicHoliday && holidayRule ? holidayRule : restDays.has(weekday(day.date)) && restRule ? restRule : null;
@@ -153,6 +155,7 @@ export function calculateOvertime(input: {
     const limit = dayRule?.afterHours != null ? q(dayRule.afterHours) : Number.POSITIVE_INFINITY;
     const over = Math.max(0, quarters - limit);
     normal.set(day.date, quarters - over);
+    if (dayRule) dailyOver.set(day.date, over);
     if (over > 0 && dayRule && inPeriod(day)) {
       for (const part of splitBands(dayRule.bands, 0, over)) {
         addTo("DAY_OVER", part.bandIndex, part.quarters, `${dayLabel(day.date)}: ${hoursShort(part.quarters)} over ${dayRule.afterHours} h`);
@@ -167,7 +170,11 @@ export function calculateOvertime(input: {
     for (const day of days) weeks.set(weekStart(day.date), [...(weeks.get(weekStart(day.date)) ?? []), day]);
     for (const [start, weekDays] of weeks) {
       const weekNormal = weekDays.reduce((sum, day) => sum + (normal.get(day.date) ?? 0), 0);
-      let excess = Math.max(0, weekNormal - limit);
+      const counted = input.version?.dailyCountsTowardWeek
+        ? weekNormal + weekDays.reduce((sum, day) => sum + (dailyOver.get(day.date) ?? 0), 0)
+        : weekNormal;
+      // Only normal hours can become weekly overtime.
+      let excess = Math.min(weekNormal, Math.max(0, counted - limit));
       if (excess === 0) continue;
       // Take from the last day backwards; then band in date order.
       const taken: Array<{ day: HoursDay; quarters: number }> = [];

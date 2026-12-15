@@ -21,6 +21,8 @@ export type HoursSegment = {
   rate: number;
   hoursPerDay: number | null;
   jobTitle: string;
+  /** False when the contract pays no overtime: every hour at the normal rate. */
+  overtimePaid?: boolean;
 };
 
 export type HoursEarning = {
@@ -78,6 +80,11 @@ export function hoursPay(input: {
   leave?: readonly LeaveDay[];
   /** Public holidays in the period, from the shared list. */
   holidays?: ReadonlyArray<{ date: string; name: string }>;
+  /**
+   * When the pay rules pay leave as an average day: the hours of an average
+   * day worked over the last `weeks` weeks. Absent: a normal day.
+   */
+  leaveDayHours?: { hours: number; weeks: number } | null;
 }): HoursPayResult {
   const segmentOf = (date: string) => input.segments.findIndex((segment) => segment.startDate <= date && segment.endDate >= date);
   const groups = new Map<string, { segment: number; version: OvertimeVersion | null; dates: Set<string> }>();
@@ -110,7 +117,8 @@ export function hoursPay(input: {
         ...paidDays.map((day) => ({ ...day, inPeriod: group.dates.has(day.date) })),
       ],
       hourlyRate,
-      version: group.version,
+      // A contract with no paid overtime: the same days and rest days, no overtime rules.
+      version: segment.overtimePaid === false && group.version ? { ...group.version, rules: [] } : group.version,
     });
     normalQuarters += Math.round(result.normalHours * 4);
     overtimeQuarters += Math.round(result.overtimeHours * 4);
@@ -188,6 +196,10 @@ function timeOffPay(
     groups.set(key, group);
   };
 
+  // An hourly-paid leave day: the normal day, or the average day when the pay rules say so.
+  const average = input.leaveDayHours && input.leaveDayHours.hours > 0 ? input.leaveDayHours : null;
+  const leaveHours = (segment: HoursSegment) => (segment.basis === "HOURLY" && average ? average.hours : hoursPerDayOf(segment));
+
   for (const day of input.leave ?? []) {
     const segment = segmentOf(day.date);
     if (!segment) continue;
@@ -195,7 +207,8 @@ function timeOffPay(
       warnings.push(`${formatDisplayDate(day.date)}: hours are entered on a day of ${day.name}, so the hours are paid, not the leave.`);
       continue;
     }
-    const days = day.days ?? Math.min(1, (day.hours ?? 0) / hoursPerDayOf(segment));
+    // Leave counted in hours pays those hours.
+    const days = day.days ?? Math.min(1, (day.hours ?? 0) / leaveHours(segment));
     if (days > 0) add(segment, "leave", day.name, day.date, days);
   }
 
@@ -215,12 +228,14 @@ function timeOffPay(
   for (const group of groups.values()) {
     const { segment } = group;
     const span = split ? ` — ${segment.jobTitle}` : "";
+    const leaveDay = group.kind === "leave" && segment.basis === "HOURLY" && average;
+    const dayHours = leaveDay ? average.hours : hoursPerDayOf(segment);
     // One rounding per line.
-    const amount = fromCents(Math.round(group.days * dayPayCents(segment)));
+    const amount = fromCents(Math.round(group.days * (segment.basis === "DAILY" ? dayPayCents(segment) : segment.rate * 100 * dayHours)));
     const rate =
       segment.basis === "DAILY"
         ? `${money2(segment.rate)} a day`
-        : `${hoursPerDayOf(segment)} h × ${money2(segment.rate)} an hour`;
+        : `${Math.round(dayHours * 100) / 100} h${leaveDay ? ` (average day, last ${average.weeks} weeks)` : ""} × ${money2(segment.rate)} an hour`;
     if (group.kind === "leave") {
       leaveDays += group.days;
       earnings.push({

@@ -32,12 +32,6 @@ export function minimumWageOn(rates: readonly MinimumWageRate[], day: string): M
   return [...rates].filter((rate) => rate.from <= day).sort((a, b) => a.from.localeCompare(b.from)).at(-1) ?? null;
 }
 
-/** A monthly salary as an hourly amount, for a working week of `hoursPerWeek`. */
-export function hourlyEquivalent(monthlySalary: number, hoursPerWeek: number): number {
-  if (!(hoursPerWeek > 0)) return 0;
-  return (monthlySalary * 12) / 52 / hoursPerWeek;
-}
-
 /** Cleans a saved list: valid dates and positive rates only, one per day, oldest first. */
 export function normalizeMinimumWageRates(value: unknown): MinimumWageRate[] {
   const rows = Array.isArray(value) ? value : [];

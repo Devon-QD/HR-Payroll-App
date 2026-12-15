@@ -65,6 +65,12 @@ export type OvertimeVersion = {
    * don't work. Absent in older saved rules, which means yes.
    */
   holidayPay: boolean;
+  /**
+   * Hours already paid as daily overtime also count towards the weekly
+   * limit, so a week of long days can earn weekly overtime too. No hour is
+   * ever paid as overtime twice. Absent in older saved rules, which means no.
+   */
+  dailyCountsTowardWeek: boolean;
   rules: OvertimeRule[];
 };
 
@@ -77,6 +83,7 @@ export const TT_OVERTIME_DEFAULT: readonly OvertimeVersion[] = [
     source: "Minimum Wages Order",
     restDays: [0],
     holidayPay: true,
+    dailyCountsTowardWeek: false,
     rules: [
       {
         id: "tt-day",
@@ -200,7 +207,8 @@ export function checkOvertimeVersion(input: unknown): OvertimeCheck {
   }
   rules.sort((a, b) => OVERTIME_WHEN.indexOf(a.when) - OVERTIME_WHEN.indexOf(b.when));
   const holidayPay = raw.holidayPay !== false;
-  return { ok: true, version: { from, source, restDays, holidayPay, rules } };
+  const dailyCountsTowardWeek = raw.dailyCountsTowardWeek === true;
+  return { ok: true, version: { from, source, restDays, holidayPay, dailyCountsTowardWeek, rules } };
 }
 
 /** Cleans a saved list: readable versions only, one per day, oldest first. */

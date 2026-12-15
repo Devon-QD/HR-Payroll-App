@@ -1520,6 +1520,7 @@ export const EmploymentContractScalarFieldEnum = {
   standardHoursPerWeek: 'standardHoursPerWeek',
   payBasis: 'payBasis',
   standardHoursPerDay: 'standardHoursPerDay',
+  overtimePaid: 'overtimePaid',
   probationEndDate: 'probationEndDate',
   noticePeriodDays: 'noticePeriodDays',
   approvedAt: 'approvedAt',
@@ -2397,6 +2398,8 @@ export const PayrollProfileScalarFieldEnum = {
   nisOverrideEffectiveTo: 'nisOverrideEffectiveTo',
   exemptFromHealthSurcharge: 'exemptFromHealthSurcharge',
   exemptFromPaye: 'exemptFromPaye',
+  minimumWageExempt: 'minimumWageExempt',
+  minimumWageExemptReason: 'minimumWageExemptReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -44,6 +44,7 @@ const contractSelect = {
   terminationDate: true,
   baseSalary: true,
   standardHoursPerDay: true,
+  overtimePaid: true,
   salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
   jobTitle: true,
   position: { select: { title: true } },
@@ -75,6 +76,7 @@ export async function loadSheetContracts(organizationId: string, employeeIds: re
       baseSalary: row.baseSalary == null ? null : Number(row.baseSalary.toString()),
       salarySteps: toSalarySteps(row.salarySteps),
       standardHoursPerDay: row.standardHoursPerDay == null ? null : Number(row.standardHoursPerDay.toString()),
+      overtimePaid: row.overtimePaid,
       jobTitle: row.jobDescription?.title?.trim() || row.position?.title?.trim() || row.jobTitle,
     });
     byEmployee.set(row.employeeId, list);
@@ -190,6 +192,7 @@ export type TimeSheetDetail = {
   /** Approved paid leave, paid as normal days. */
   paidLeave: LeaveDay[];
   holidays: Array<{ date: string; name: string }>;
+  leaveDayHours: { hours: number; weeks: number } | null;
   overtime: OvertimeVersion[];
   postedRun: string | null;
 };
@@ -273,6 +276,7 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
     contextDays: context.byEmployee.get(employeeId)?.contextDays ?? [],
     paidLeave: context.byEmployee.get(employeeId)?.leave ?? [],
     holidays: context.byEmployee.get(employeeId)?.holidays ?? [],
+    leaveDayHours: context.byEmployee.get(employeeId)?.leaveDayHours ?? null,
     overtime: versions,
     postedRun,
   };

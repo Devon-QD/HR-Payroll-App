@@ -52,6 +52,7 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
       overtime: detail.overtime,
       leave: detail.paidLeave,
       holidays: detail.holidays,
+      leaveDayHours: detail.leaveDayHours,
     });
   }, [days, detail, problem]);
   const total = pay ? pay.earnings.reduce((sum, line) => sum + line.amount, 0) : 0;

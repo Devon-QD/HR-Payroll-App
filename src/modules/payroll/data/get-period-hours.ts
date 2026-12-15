@@ -6,6 +6,8 @@
 import { prisma } from "@/lib/prisma";
 import { holidaysInYear } from "@/src/modules/hr/lib/tt-public-holidays";
 import { getOvertimeRules } from "@/src/modules/payroll/data/get-overtime-rules";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { monthPeriodKey } from "@/src/modules/payroll/lib/hours-pay";
 import { weekStart } from "@/src/modules/payroll/lib/overtime-engine";
 import type { OvertimeVersion } from "@/src/modules/payroll/lib/overtime-rules";
@@ -22,6 +24,8 @@ export type PeriodHours = {
   leave: LeaveDay[];
   /** Public holidays in the period, from the shared list. */
   holidays: Array<{ date: string; name: string }>;
+  /** When the pay rules pay leave as an average day: that day's hours. */
+  leaveDayHours: { hours: number; weeks: number } | null;
 };
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
@@ -120,7 +124,49 @@ export async function loadPeriodHours(input: {
         end,
       ),
       holidays: periodHolidays,
+      leaveDayHours: null,
     });
   }
+  const averages = await averageDayHours(input.organizationId, ids, start, end);
+  for (const [id, hours] of byEmployee) hours.leaveDayHours = averages.get(id) ?? null;
   return { byEmployee, overtime: versions };
+}
+
+/**
+ * The hours of an average day worked, from approved hours in the weeks
+ * before the period, for people whose pay rules pay leave that way.
+ * Nobody worked in those weeks: no average, so leave pays a normal day.
+ */
+async function averageDayHours(
+  organizationId: string,
+  ids: readonly string[],
+  start: string,
+  end: string,
+): Promise<Map<string, { hours: number; weeks: number }>> {
+  const result = new Map<string, { hours: number; weeks: number }>();
+  const { versions } = await getPayRules(organizationId);
+  const rules = payRulesOn(versions, end);
+  if (rules.leavePay !== "AVERAGE_DAY" || ids.length === 0) return result;
+  const from = new Date(Date.parse(`${start}T00:00:00Z`) - rules.averageWeeks * 7 * 86_400_000);
+  const entries = await prisma.timeEntry.findMany({
+    where: {
+      date: { gte: from, lt: new Date(`${start}T00:00:00Z`) },
+      hours: { gt: 0 },
+      timeSheet: { organizationId, employeeId: { in: [...ids] }, status: "APPROVED" },
+    },
+    select: { hours: true, timeSheet: { select: { employeeId: true } } },
+  });
+  const totals = new Map<string, { hours: number; days: number }>();
+  for (const entry of entries) {
+    const id = entry.timeSheet.employeeId;
+    const total = totals.get(id) ?? { hours: 0, days: 0 };
+    total.hours += Number(entry.hours.toString());
+    total.days += 1;
+    totals.set(id, total);
+  }
+  for (const [id, total] of totals) {
+    // Kept to the quarter hour, like hours entered.
+    result.set(id, { hours: Math.round((total.hours / total.days) * 4) / 4, weeks: rules.averageWeeks });
+  }
+  return result;
 }
