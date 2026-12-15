@@ -295,7 +295,13 @@ case "${E2E_SPECS:-staging-home-focus}" in *staging-home-focus*|*staging-probati
       where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"startDate\" <= (now() at time zone 'America/Port_of_Spain')::date
         and (c.\"probationEndDate\" is null or c.\"probationEndDate\" < (now() at time zone 'America/Port_of_Spain')::date)
       order by c.\"startDate\" desc, c.id limit greatest(0, 3 - (select n from ready)))" >/dev/null
-  echo "home-focus: three probations end in 3 days" ;;
+  echo "home-focus: three probations end in 3 days"
+  # The copied data keeps each person's Home choices. The specs read the
+  # admin's Up next list, so show it again for the admin (staging only).
+  staging_sql "
+    update core.user_home_layouts set \"hiddenCards\" = array_remove(\"hiddenCards\", 'needs-you-queue')
+    where \"userId\" in (select id from core.users where email = '$admin')" >/dev/null
+  echo "home-focus: Up next shown for the admin" ;;
 esac
 # Gratuity for early leavers: plan one last day in 10 days on a contract with
 # gratuity that has longer to run, for someone no other spec signs in as. The

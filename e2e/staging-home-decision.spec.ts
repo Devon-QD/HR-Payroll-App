@@ -71,7 +71,7 @@ test("an approver signs a leave step from Home's side panel", async ({ browser }
   await expect(card.locator(`[data-item-id="leave-${requestId}"]`)).toHaveCount(0, { timeout: 60_000 });
   // Gone from the whole card, not only from focus: reload to be sure.
   await approver.reload();
-  await expect(approver.getByTestId("needs-you-focus").or(approver.locator("h1").first())).toBeVisible();
+  await expect(approver.locator("h1").first()).toBeVisible();
   await expect(approver.getByTestId("needs-you-focus")).not.toContainText(line);
 
   // The request itself moved on: the approver's step is signed.
