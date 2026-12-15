@@ -146,6 +146,8 @@ export type PayRunDetail = {
   postedAt: string | null;
   createdAt: string;
   createdByName: string | null;
+  /** Pay engine: the creator is one of the run's preparers. */
+  createdById: string | null;
   postedByName: string | null;
   approvedAt: string | null;
   approvedByName: string | null;
@@ -878,6 +880,7 @@ export async function getPayRunDetail(
     createdByName: run.createdById
       ? (userNameById.get(run.createdById) ?? null)
       : null,
+    createdById: run.createdById ?? null,
     postedByName: run.postedById
       ? (userNameById.get(run.postedById) ?? null)
       : null,

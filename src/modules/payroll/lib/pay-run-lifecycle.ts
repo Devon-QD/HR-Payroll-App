@@ -58,15 +58,6 @@ export function canPostPayRun(status: string): boolean {
   return status === "APPROVED";
 }
 
-/**
- * Maker-checker: when on (the default; PAYROLL_RUN_APPROVAL_REQUIRED unset or
- * not "false"), posting needs an approval by someone other than the poster.
- * Server-only: the environment variable is not sent to the browser.
- */
-export function isPayRunApprovalRequired(): boolean {
-  return process.env.PAYROLL_RUN_APPROVAL_REQUIRED !== "false";
-}
-
 export function canReconcilePayRun(status: string): boolean {
   return status === "POSTED";
 }

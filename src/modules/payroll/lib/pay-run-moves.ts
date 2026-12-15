@@ -1,0 +1,89 @@
+/**
+ * Pay engine, step 1: the one place that decides what can happen to a pay
+ * run next, and who may do it. Pages ask this instead of comparing status
+ * strings, and the server actions refuse with the same reasons, so a button
+ * is shown only when pressing it would work — or it is replaced by the
+ * reason it can't be used.
+ *
+ * Client-safe: pure, no Prisma. The server works out the inputs
+ * (get-pay-run-moves.ts) from the run, the Approval policy and the audit
+ * record of who prepared the run.
+ */
+import { mayApproveAsChecker } from "@/src/modules/approvals/lib/editable-policies";
+import {
+  canApprovePayRun,
+  canClosePayRun,
+  canDeletePayRun,
+  canPostPayRun,
+  canRecalculatePayRun,
+  canReconcilePayRun,
+} from "@/src/modules/payroll/lib/pay-run-lifecycle";
+
+export const PAY_RUN_MOVE_KEYS = ["recalculate", "approve", "post", "reconcile", "close", "delete"] as const;
+export type PayRunMoveKey = (typeof PAY_RUN_MOVE_KEYS)[number];
+
+/**
+ * allowed: the viewer can make this move now.
+ * reason: why not, when the viewer would otherwise expect the button
+ * (shown in its place). null when the move simply doesn't apply.
+ */
+export type PayRunMove = { allowed: boolean; reason: string | null };
+export type PayRunMoves = Record<PayRunMoveKey, PayRunMove>;
+
+export type PayRunMovesInput = {
+  status: string;
+  approvedById: string | null;
+  /** Everyone who created, calculated or changed lines on the run. */
+  preparerUserIds: readonly (string | null)[];
+  /** Two-person rule from the Approval policy (`payroll:run` separateFromPreparer). */
+  twoPerson: boolean;
+  recordDeletionAllowed: boolean;
+  viewer: {
+    userId: string;
+    /** payroll.manage: prepare, post, reconcile, close, delete. */
+    canManage: boolean;
+    /** Matches the `payroll:run` approval route (permission or position). */
+    onApproverRoute: boolean;
+  };
+};
+
+const ALLOWED: PayRunMove = { allowed: true, reason: null };
+const NOT_APPLICABLE: PayRunMove = { allowed: false, reason: null };
+const blocked = (reason: string): PayRunMove => ({ allowed: false, reason });
+
+export const PREPARED_IT_REASON = "You prepared this pay run, so someone else approves it.";
+export const APPROVED_IT_REASON = "You approved this pay run, so another payroll officer posts it.";
+
+export function payRunMoves(input: PayRunMovesInput): PayRunMoves {
+  const { status, viewer } = input;
+  return {
+    recalculate: viewer.canManage && canRecalculatePayRun(status) ? ALLOWED : NOT_APPLICABLE,
+    approve: approveMove(input),
+    post: postMove(input),
+    reconcile: viewer.canManage && canReconcilePayRun(status) ? ALLOWED : NOT_APPLICABLE,
+    close: viewer.canManage && canClosePayRun(status) ? ALLOWED : NOT_APPLICABLE,
+    delete:
+      viewer.canManage && canDeletePayRun(status, input.recordDeletionAllowed) ? ALLOWED : NOT_APPLICABLE,
+  };
+}
+
+function approveMove(input: PayRunMovesInput): PayRunMove {
+  if (!canApprovePayRun(input.status) || !input.viewer.onApproverRoute) return NOT_APPLICABLE;
+  const independent = mayApproveAsChecker({
+    actorUserId: input.viewer.userId,
+    preparerUserIds: input.preparerUserIds,
+    separateFromPreparer: input.twoPerson,
+  });
+  return independent ? ALLOWED : blocked(PREPARED_IT_REASON);
+}
+
+function postMove(input: PayRunMovesInput): PayRunMove {
+  if (!input.viewer.canManage || !canPostPayRun(input.status)) return NOT_APPLICABLE;
+  if (input.twoPerson && input.approvedById === input.viewer.userId) return blocked(APPROVED_IT_REASON);
+  return ALLOWED;
+}
+
+/** The pay-run part of an audit record that marks its author as a preparer. */
+export function preparedPayRunMark(payRunId: string): { preparedPayRunId: string } {
+  return { preparedPayRunId: payRunId };
+}

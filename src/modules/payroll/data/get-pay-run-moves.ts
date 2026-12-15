@@ -1,0 +1,32 @@
+import {
+  isOnPayrollApproverRoute,
+  payRunPreparers,
+  payrollTwoPersonRule,
+} from "@/src/modules/approvals/services/payroll-approval-guard";
+import { payRunMoves, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
+
+/**
+ * Server side of the Pay engine's move rules: gathers the Approval policy,
+ * who prepared the run and whether the viewer is on the approval route,
+ * then asks payRunMoves. The page and the actions use the same answer.
+ */
+export async function getPayRunMoves(input: {
+  organizationId: string;
+  run: { id: string; status: string; createdById: string | null; approvedById: string | null };
+  viewer: { userId: string; employeeId: string | null; permissions: readonly string[]; canManage: boolean };
+  recordDeletionAllowed: boolean;
+}): Promise<PayRunMoves> {
+  const [twoPerson, preparerUserIds, onApproverRoute] = await Promise.all([
+    payrollTwoPersonRule(input.organizationId),
+    payRunPreparers(input.run),
+    isOnPayrollApproverRoute({ organizationId: input.organizationId, processKey: "payroll:run", actor: input.viewer }),
+  ]);
+  return payRunMoves({
+    status: input.run.status,
+    approvedById: input.run.approvedById,
+    preparerUserIds,
+    twoPerson,
+    recordDeletionAllowed: input.recordDeletionAllowed,
+    viewer: { userId: input.viewer.userId, canManage: input.viewer.canManage, onApproverRoute },
+  });
+}

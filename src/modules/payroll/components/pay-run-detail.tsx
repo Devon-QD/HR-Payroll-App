@@ -70,13 +70,8 @@ import type {
   PayRunDetail,
   PayRunPayslipRow,
 } from "@/src/modules/payroll/data/get-pay-runs";
+import { type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 import {
-  canApprovePayRun,
-  canClosePayRun,
-  canDeletePayRun,
-  canPostPayRun,
-  canRecalculatePayRun,
-  canReconcilePayRun,
   isPayRunPosted,
   payRunStatusLabel,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
@@ -1734,9 +1729,7 @@ function hasBankFileSignal(input: {
 export function PayRunDetailView({
   run,
   canManage,
-  canApproveRun = canManage,
-  recordDeletionAllowed = true,
-  viewerApprovedRun = false,
+  moves,
   paymentSummary = null,
   remittanceComplete = false,
   pendingExpenseCount = 0,
@@ -1754,12 +1747,8 @@ export function PayRunDetailView({
   /** Approved expense claims for people on this draft run. */
   pendingExpenseCount?: number;
   canManage: boolean;
-  /** Settings → Security switches. Off hides Delete on posted runs. */
-  recordDeletionAllowed?: boolean;
-  /** Approve (checker) — Finance Manager, or legacy payroll.manage holders. */
-  canApproveRun?: boolean;
-  /** Maker-checker: this viewer approved the run, so someone else posts it. */
-  viewerApprovedRun?: boolean;
+  /** Pay engine: what this viewer can do to the run next, and why not. */
+  moves: PayRunMoves;
   paymentSummary?: {
     prepared: boolean;
     paymentCount: number;
@@ -1790,12 +1779,14 @@ export function PayRunDetailView({
   const isApproved = run.status === "APPROVED";
   const isSupplemental = isSupplementalPayRunKind(run.runKind);
   const unexplainedVarianceCount = run.varianceFlags.length;
-  const canDelete = canManage && canDeletePayRun(run.status, recordDeletionAllowed);
-  const canClose = canManage && canClosePayRun(run.status);
-  const canRecalculate = canManage && canRecalculatePayRun(run.status);
-  const canApprove = canApproveRun && canApprovePayRun(run.status);
-  const canPost = canManage && canPostPayRun(run.status);
-  const canReconcile = canManage && canReconcilePayRun(run.status);
+  const canDelete = moves.delete.allowed;
+  const canClose = moves.close.allowed;
+  const canRecalculate = moves.recalculate.allowed;
+  const canApprove = moves.approve.allowed;
+  const approveBlockedReason = moves.approve.reason;
+  const canPost = moves.post.allowed;
+  const postBlockedReason = moves.post.reason;
+  const canReconcile = moves.reconcile.allowed;
   const recalculateIsPrimary = canRecalculate && !canApprove && !canPost;
 
   const closeGates = evaluatePayRunCloseGates({
@@ -1967,18 +1958,26 @@ export function PayRunDetailView({
               ) : null}
             </>
           ) : null}
-          {(canManage || canApprove) && !isPosted ? (
+          {(canManage || canApprove || approveBlockedReason) && !isPosted ? (
             <>
               {canApprove ? (
                 <ApprovePayRunButton
                   payRunId={run.id}
                   varianceFlagCount={unexplainedVarianceCount}
                 />
-              ) : null}
-              {canPost && viewerApprovedRun ? (
+              ) : approveBlockedReason ? (
                 <span
                   className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground"
-                  title="You approved this pay run, so another payroll officer must post it."
+                  title={approveBlockedReason}
+                >
+                  <Lock className="size-3.5" />
+                  Waiting for someone else to approve
+                </span>
+              ) : null}
+              {postBlockedReason ? (
+                <span
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground"
+                  title={postBlockedReason}
                 >
                   <Lock className="size-3.5" />
                   Waiting for a second officer to post

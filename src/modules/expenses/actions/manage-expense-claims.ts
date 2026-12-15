@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { preparedPayRunMark } from "@/src/modules/payroll/lib/pay-run-moves";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { canDecideClaim, EXPENSE_ADMIN_PERMISSIONS } from "@/src/modules/expenses/data/expense-access";
@@ -377,6 +378,8 @@ export async function addApprovedExpensesToPayRun(_previous: ExpenseFormState, f
         entityType: "ExpenseClaim",
         entityId: claim.id,
         description: `Added expense claim ${claim.claimNumber} to pay run ${payRun.runNumber}.`,
+        // Adding lines to a run makes this person one of its preparers.
+        newValues: { ...preparedPayRunMark(payRun.id), payrollLineItemId: line.id },
         ...metadata,
       });
     });

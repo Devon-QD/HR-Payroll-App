@@ -33,6 +33,7 @@ import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { listPayrollToSettle } from "@/src/modules/payroll/data/get-back-pay";
+import { payRunPreparers } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
 import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
 
@@ -292,8 +293,13 @@ async function payrollItems(userId: string, organizationId: string, permissions:
   ]);
 
   const items: InboxItem[] = [];
+  // Pay engine: "mine" means this person prepared the run (created it,
+  // calculated it or changed its lines), the same rule Approve uses.
+  const preparersByRun = new Map(
+    await Promise.all(draftRuns.map(async (run) => [run.id, await payRunPreparers(run)] as const)),
+  );
   for (const run of draftRuns) {
-    const mine = run.createdById === userId;
+    const mine = preparersByRun.get(run.id)?.includes(userId) ?? false;
     if (!mine && !canApproveRuns) continue;
     items.push({
       key: `payrun:${run.id}`,

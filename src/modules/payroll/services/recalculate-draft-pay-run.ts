@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { preparedPayRunMark } from "@/src/modules/payroll/lib/pay-run-moves";
 
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -407,6 +408,11 @@ export async function recalculateDraftPayRunCore(
             totalNet: aggregated.totalNet,
             totalGross: aggregated.totalGross,
             reason: input.reason ?? "manual",
+            // Pay engine: a manual "Calculate all" makes its author a
+            // preparer (the recalculations at approval and post do not).
+            ...(input.reason === "approval" || input.reason === "pre_post"
+              ? {}
+              : preparedPayRunMark(input.payRun.id)),
             figuresChanged,
             approvalCleared: clearApproval || figuresChanged,
             ...(isCorrectionDelta

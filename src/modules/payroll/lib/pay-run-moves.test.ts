@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  APPROVED_IT_REASON,
+  PREPARED_IT_REASON,
+  payRunMoves,
+  type PayRunMovesInput,
+} from "@/src/modules/payroll/lib/pay-run-moves";
+
+function input(overrides: Partial<PayRunMovesInput> = {}, viewer: Partial<PayRunMovesInput["viewer"]> = {}): PayRunMovesInput {
+  return {
+    status: "DRAFT",
+    approvedById: null,
+    preparerUserIds: ["maker"],
+    twoPerson: true,
+    recordDeletionAllowed: true,
+    ...overrides,
+    viewer: { userId: "checker", canManage: true, onApproverRoute: true, ...viewer },
+  };
+}
+
+describe("payRunMoves", () => {
+  it("lets someone who did not prepare a draft approve it", () => {
+    expect(payRunMoves(input()).approve).toEqual({ allowed: true, reason: null });
+  });
+
+  it("tells the preparer someone else approves, instead of a failing button", () => {
+    expect(payRunMoves(input({}, { userId: "maker" })).approve).toEqual({ allowed: false, reason: PREPARED_IT_REASON });
+  });
+
+  it("lets the preparer approve when the policy's two-person rule is off", () => {
+    expect(payRunMoves(input({ twoPerson: false }, { userId: "maker" })).approve.allowed).toBe(true);
+  });
+
+  it("hides Approve from people off the approval route and on non-draft runs", () => {
+    expect(payRunMoves(input({}, { onApproverRoute: false })).approve).toEqual({ allowed: false, reason: null });
+    expect(payRunMoves(input({ status: "APPROVED" })).approve).toEqual({ allowed: false, reason: null });
+  });
+
+  it("only posts approved runs, and never by their approver under the two-person rule", () => {
+    expect(payRunMoves(input()).post.allowed).toBe(false);
+    expect(payRunMoves(input({ status: "APPROVED", approvedById: "checker" })).post).toEqual({ allowed: false, reason: APPROVED_IT_REASON });
+    expect(payRunMoves(input({ status: "APPROVED", approvedById: "other" })).post.allowed).toBe(true);
+    expect(payRunMoves(input({ status: "APPROVED", approvedById: "checker", twoPerson: false })).post.allowed).toBe(true);
+  });
+
+  it("needs payroll.manage for every move except approve", () => {
+    const moves = payRunMoves(input({ status: "APPROVED", approvedById: "other" }, { canManage: false }));
+    expect(moves.post.allowed).toBe(false);
+    expect(moves.recalculate.allowed).toBe(false);
+    expect(moves.delete.allowed).toBe(false);
+  });
+
+  it("follows the lifecycle for reconcile, close and delete", () => {
+    const posted = payRunMoves(input({ status: "POSTED" }));
+    expect(posted.reconcile.allowed).toBe(true);
+    expect(posted.close.allowed).toBe(true);
+    expect(posted.recalculate.allowed).toBe(false);
+    expect(payRunMoves(input({ status: "POSTED", recordDeletionAllowed: false })).delete.allowed).toBe(false);
+    expect(payRunMoves(input({ status: "CLOSED" })).close.allowed).toBe(false);
+  });
+});

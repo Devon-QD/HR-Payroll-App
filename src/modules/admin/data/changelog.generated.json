@@ -1,5 +1,114 @@
 [
   {
+    "version": "v0.130.0",
+    "title": "Pay engine, step 1: one set of pay run rules",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "One rule for each pay run step"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "What can happen to a pay run next, and who may do it, is now decided in one place. That covers calculate, approve, post, reconcile, close and delete.",
+                "children": []
+              },
+              {
+                "text": "The pay run page and the server actions use that same rule, so a button appears only when pressing it will work.",
+                "children": []
+              },
+              {
+                "text": "When someone can't use a step, the page now says why instead of showing a button that fails:",
+                "children": [
+                  {
+                    "text": "The person who prepared a run sees \"Waiting for someone else to approve\".",
+                    "children": []
+                  },
+                  {
+                    "text": "The person who approved it sees \"Waiting for a second officer to post\".",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Two-person approval comes from the Approval policy only"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings → Approval routes → Pay run decides whether someone other than the preparer must approve. It is on by default.",
+                "children": []
+              },
+              {
+                "text": "When it is on, the approver also can't post the run.",
+                "children": []
+              },
+              {
+                "text": "The separate server setting that could disagree with the policy is no longer used.",
+                "children": []
+              },
+              {
+                "text": "Nothing changes for you: the policy and the server setting were both on.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Who prepared a run is recorded, not guessed"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "These people now count as preparers, and so can't approve the run:",
+                "children": [
+                  {
+                    "text": "whoever creates it;",
+                    "children": []
+                  },
+                  {
+                    "text": "whoever presses Calculate all;",
+                    "children": []
+                  },
+                  {
+                    "text": "whoever changes its lines;",
+                    "children": []
+                  },
+                  {
+                    "text": "whoever adds expense claims to it. This last one is new.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Older records still count.",
+                "children": []
+              },
+              {
+                "text": "To do uses the same rule. A pay run you prepared waits under \"Waiting\" instead of asking you to approve it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.129.0",
     "title": "Safer payroll steps",
     "sections": [

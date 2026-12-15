@@ -41,7 +41,8 @@ import {
   normalizeExclusionReason,
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
-import { checkPayrollApprover, payRunPreparers } from "@/src/modules/approvals/services/payroll-approval-guard";
+import { checkPayrollApprover, payRunPreparers, payrollTwoPersonRule } from "@/src/modules/approvals/services/payroll-approval-guard";
+import { APPROVED_IT_REASON } from "@/src/modules/payroll/lib/pay-run-moves";
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { deletePayRunDependents } from "@/src/modules/payroll/lib/delete-pay-run-dependents";
 import { deletePayrollPeriodDependents } from "@/src/modules/payroll/lib/delete-payroll-period-dependents";
@@ -59,7 +60,6 @@ import {
   canPostPayRun,
   canRecalculatePayRun,
   canReconcilePayRun,
-  isPayRunApprovalRequired,
   isPayRunEditable,
   isPayRunPosted,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
@@ -2001,17 +2001,8 @@ export async function approveDraftPayRun(
     };
   }
 
-  if (
-    isPayRunApprovalRequired() &&
-    payRun.createdById &&
-    payRun.createdById === actor.actor.userId
-  ) {
-    return {
-      status: "error",
-      message:
-        "Maker-checker: the user who created this pay run cannot approve it. Ask another payroll officer to approve.",
-    };
-  }
+  // The creator is one of the preparers, so checkPayrollApprover (the
+  // Approval policy's two-person rule) already refused them above.
 
   // Optional Registry check: pay items marked "needs an approved Registry
   // reference" (none by default) must have one before approval.
@@ -2084,10 +2075,10 @@ export async function approveDraftPayRun(
             employeeCount: recalc.employeeCount,
             totalNet: recalc.totalNet,
             figuresChangedOnApprove: recalc.figuresChanged,
-            // Audit M12: the environment can switch the creator-cannot-
-            // approve rule off, so each approval records whether it was
-            // in force and whether the creator approved their own run.
-            makerCheckerEnforced: isPayRunApprovalRequired(),
+            // Audit M12: the Approval policy can switch the two-person
+            // rule off, so each approval records whether it was in force
+            // and whether the creator approved their own run.
+            makerCheckerEnforced: approver.twoPerson,
             approvedByCreator:
               Boolean(payRun.createdById) &&
               payRun.createdById === actor.actor.userId,
@@ -2297,7 +2288,7 @@ export async function postPayRun(
     };
   }
 
-  if (isPayRunApprovalRequired()) {
+  if (await payrollTwoPersonRule(organization.id)) {
     if (!payRun.approvedAt || !payRun.approvedById) {
       return {
         status: "error",
@@ -2309,8 +2300,7 @@ export async function postPayRun(
     if (payRun.approvedById === actor.actor.userId) {
       return {
         status: "error",
-        message:
-          "Maker-checker: the user who approved this pay run cannot post it. Ask another payroll officer to post.",
+        message: APPROVED_IT_REASON,
       };
     }
   }

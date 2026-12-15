@@ -10,11 +10,11 @@ import { getPayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
 import { isPeriodRemittanceLedgerComplete } from "@/src/modules/payroll/data/get-statutory-remittance-ledger";
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
-import { isPayRunApprovalRequired } from "@/src/modules/payroll/lib/pay-run-lifecycle";
+import { getPayRunMoves } from "@/src/modules/payroll/data/get-pay-run-moves";
+import { payRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
@@ -53,6 +53,23 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
   const recordDeletionAllowed = organizationId
     ? await isRecordDeletionAllowed(organizationId)
     : false;
+  const canManage = capabilities.can("payroll.manage");
+  const moves = organizationId
+    ? await getPayRunMoves({
+        organizationId,
+        run: { id: run.id, status: run.status, createdById: run.createdById, approvedById: run.approvedById },
+        viewer: { userId: capabilities.userId, employeeId: capabilities.employeeId, permissions: capabilities.permissions, canManage },
+        recordDeletionAllowed,
+      })
+    : // No organisation in the session: nothing may move.
+      payRunMoves({
+        status: run.status,
+        approvedById: run.approvedById,
+        preparerUserIds: [],
+        twoPerson: true,
+        recordDeletionAllowed: false,
+        viewer: { userId: capabilities.userId, canManage: false, onApproverRoute: false },
+      });
 
   const leftOut =
     organizationId && run.runKind === "REGULAR" && (run.status === "DRAFT" || run.status === "APPROVED")
@@ -75,15 +92,8 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       leftOut={leftOut}
       dutyNotice={<DutyPayNotice forms={dutyForms} />}
       run={run}
-      canManage={capabilities.can("payroll.manage")}
-      canApproveRun={canApprovePayroll(
-        capabilities.permissions,
-        "payroll.pay_runs.approve",
-      )}
-      recordDeletionAllowed={recordDeletionAllowed}
-      viewerApprovedRun={
-        isPayRunApprovalRequired() && run.approvedById === capabilities.userId
-      }
+      canManage={canManage}
+      moves={moves}
       paymentSummary={paymentSummary}
       remittanceComplete={remittanceComplete}
       pendingExpenseCount={pendingExpenseCount}
