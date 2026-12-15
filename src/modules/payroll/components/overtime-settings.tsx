@@ -30,7 +30,7 @@ const LABEL = "text-sm font-medium";
 /** What the editor holds: numbers as typed text. */
 type DraftBand = { hours: string; kind: "MULTIPLIER" | "AMOUNT"; value: string };
 type DraftRule = { id: string; when: OvertimeWhen; afterHours: string; label: string; bands: DraftBand[] };
-type Draft = { from: string; source: string; restDays: number[]; rules: DraftRule[] };
+type Draft = { from: string; source: string; restDays: number[]; holidayPay: boolean; rules: DraftRule[] };
 
 const DEFAULT_AFTER: Partial<Record<OvertimeWhen, string>> = { DAY_OVER: "8", WEEK_OVER: "40" };
 
@@ -39,6 +39,7 @@ function toDraft(version: OvertimeVersion, from: string): Draft {
     from,
     source: version.source ?? "",
     restDays: [...version.restDays],
+    holidayPay: version.holidayPay,
     rules: version.rules.map((rule) => ({
       id: rule.id,
       when: rule.when,
@@ -54,6 +55,7 @@ function fromDraft(draft: Draft) {
     from: draft.from,
     source: draft.source,
     restDays: draft.restDays,
+    holidayPay: draft.holidayPay,
     rules: draft.rules.map((rule) => ({
       id: rule.id,
       when: rule.when,
@@ -92,7 +94,7 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
             type="button"
             onClick={() => {
               const base = overtimeVersionOn(versions, today) ?? versions.at(-1);
-              setEditing({ originalFrom: null, draft: base ? toDraft(base, "") : { from: "", source: "", restDays: [0], rules: [] } });
+              setEditing({ originalFrom: null, draft: base ? toDraft(base, "") : { from: "", source: "", restDays: [0], holidayPay: true, rules: [] } });
             }}
           >
             <Plus />
@@ -143,6 +145,11 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
                 </span>
               ) : null}
             </div>
+            <p className="mt-2 text-sm" data-testid="overtime-holiday-pay">
+              {version.holidayPay
+                ? "Public holidays on a working day that daily-paid and hourly-paid staff don't work are paid as a normal day."
+                : "Public holidays that daily-paid and hourly-paid staff don't work are not paid."}
+            </p>
             {version.rules.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No overtime: every hour is paid at the normal rate.</p>
             ) : (
@@ -253,6 +260,19 @@ function OvertimeEditor({
           ))}
         </div>
       </fieldset>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4"
+          checked={draft.holidayPay}
+          data-testid="overtime-holiday-pay-switch"
+          onChange={(event) => setDraft({ ...draft, holidayPay: event.target.checked })}
+        />
+        <span>
+          Pay daily-paid and hourly-paid staff a normal day for a public holiday they don&apos;t work, when it falls Monday to Friday and is not a rest day.
+          A holiday they do work is paid by the public holiday rule below.
+        </span>
+      </label>
 
       {draft.rules.map((rule, ruleIndex) => (
         <fieldset key={rule.id} className="space-y-3 rounded-lg border p-3" data-testid="overtime-rule-editor">

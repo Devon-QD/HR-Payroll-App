@@ -1,5 +1,126 @@
 [
   {
+    "version": "v0.139.0",
+    "title": "Pay engine: paid leave and public holidays for daily-paid and hourly-paid staff",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Paid leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Approved leave of a **paid** leave type now pays daily-paid and hourly-paid staff a **normal day** at their contract rate for each day of leave:",
+                "children": [
+                  {
+                    "text": "a daily rate pays the day's rate;",
+                    "children": []
+                  },
+                  {
+                    "text": "an hourly rate pays the contract's normal hours for a day (8 if none is set).",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The days are counted the same way leave counts them:",
+                "children": [
+                  {
+                    "text": "Monday to Friday;",
+                    "children": []
+                  },
+                  {
+                    "text": "public holidays not charged;",
+                    "children": []
+                  },
+                  {
+                    "text": "the weekend rule for sick leave;",
+                    "children": []
+                  },
+                  {
+                    "text": "half days pay half.",
+                    "children": []
+                  },
+                  {
+                    "text": "Leave counted in hours is spread over its days.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Leave that runs into the next month is paid in the month each day falls in.",
+                "children": []
+              },
+              {
+                "text": "Each kind of leave is one payslip line, for example \"Paid leave: Vacation — 3 days × 164.00 a day\".",
+                "children": []
+              },
+              {
+                "text": "Leave days don't count towards overtime: they are not hours worked.",
+                "children": []
+              },
+              {
+                "text": "If hours are entered on a day of paid leave, the hours are paid, not the leave, and the hours screen says so.",
+                "children": []
+              },
+              {
+                "text": "Unpaid leave pays nothing, as before: those days simply have no hours.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Public holidays"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A public holiday the person doesn't work is paid as a normal day when it falls Monday to Friday and is not a rest day. Each holiday is its own payslip line, for example \"Public holiday pay: Christmas Day\".",
+                "children": []
+              },
+              {
+                "text": "A holiday they **do** work is paid by the public holiday overtime rule, as before.",
+                "children": []
+              },
+              {
+                "text": "This is a switch on each set of overtime rules (**Settings → Statutory rates → Overtime**). It is on unless you turn it off.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Hours screen"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The live pay preview now includes paid leave and holiday pay.",
+                "children": []
+              },
+              {
+                "text": "Each day says whether its leave is paid or unpaid.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.138.0",
     "title": "Pay engine: hours from a spreadsheet",
     "sections": [

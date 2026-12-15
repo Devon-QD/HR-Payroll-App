@@ -9,6 +9,7 @@ import { holidayNames, loadPeriodHours } from "@/src/modules/payroll/data/get-pe
 import { getOvertimeRules } from "@/src/modules/payroll/data/get-overtime-rules";
 import type { HoursSegment } from "@/src/modules/payroll/lib/hours-pay";
 import type { OvertimeVersion } from "@/src/modules/payroll/lib/overtime-rules";
+import type { LeaveDay } from "@/src/modules/payroll/lib/time-off-pay";
 import { parsePayBasis, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
 import { buildMonthlyPeriodBounds } from "@/src/modules/payroll/lib/pay-period";
 import {
@@ -186,6 +187,9 @@ export type TimeSheetDetail = {
   segments: HoursSegment[];
   contracts: SheetContract[];
   contextDays: Array<{ date: string; hours: number; publicHoliday: string | null }>;
+  /** Approved paid leave, paid as normal days. */
+  paidLeave: LeaveDay[];
+  holidays: Array<{ date: string; name: string }>;
   overtime: OvertimeVersion[];
   postedRun: string | null;
 };
@@ -204,7 +208,7 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
       employeeNumber: true,
       leaveRequests: {
         where: { status: "APPROVED", startDate: { lte: bounds.periodEnd }, endDate: { gte: bounds.periodStart } },
-        select: { startDate: true, endDate: true, leaveType: { select: { name: true } } },
+        select: { startDate: true, endDate: true, leaveType: { select: { name: true, isPaid: true } } },
       },
     },
   });
@@ -232,8 +236,10 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
   const segments = sheetSegments(contracts, periodKey);
   const hoursBy = new Map((sheet?.entries ?? []).map((entry) => [iso(entry.date), Number(entry.hours.toString())]));
   const names = await userNames([sheet?.submittedById, sheet?.approvedById]);
-  const leaveOn = (day: string) =>
-    employee.leaveRequests.find((request) => iso(request.startDate) <= day && iso(request.endDate) >= day)?.leaveType.name ?? null;
+  const leaveOn = (day: string) => {
+    const request = employee.leaveRequests.find((entry) => iso(entry.startDate) <= day && iso(entry.endDate) >= day);
+    return request ? `${request.leaveType.isPaid ? "Paid" : "Unpaid"}: ${request.leaveType.name}` : null;
+  };
   return {
     periodKey,
     monthName: bounds.name,
@@ -265,6 +271,8 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
     segments,
     contracts,
     contextDays: context.byEmployee.get(employeeId)?.contextDays ?? [],
+    paidLeave: context.byEmployee.get(employeeId)?.leave ?? [],
+    holidays: context.byEmployee.get(employeeId)?.holidays ?? [],
     overtime: versions,
     postedRun,
   };

@@ -10,6 +10,7 @@ import { fromCents, toCents } from "@/src/modules/payroll/lib/money";
 import { calculateOvertime, type HoursDay, type OvertimeLine } from "@/src/modules/payroll/lib/overtime-engine";
 import { overtimeVersionOn, type OvertimeVersion } from "@/src/modules/payroll/lib/overtime-rules";
 import { DEFAULT_HOURS_PER_DAY, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
+import type { LeaveDay } from "@/src/modules/payroll/lib/time-off-pay";
 
 export type HoursSegment = {
   /** "YYYY-MM-DD", inclusive. */
@@ -33,6 +34,12 @@ export type HoursPayResult = {
   earnings: HoursEarning[];
   normalHours: number;
   overtimeHours: number;
+  /** Days of paid leave paid (part days count as parts). */
+  leaveDays: number;
+  /** Public holidays not worked that are paid as a normal day. */
+  holidayDays: number;
+  /** Things to check, in plain words. */
+  warnings: string[];
   /** Entered days no segment covers (no contract, or a monthly contract). */
   unpaidDays: string[];
 };
@@ -67,6 +74,10 @@ export function hoursPay(input: {
   contextDays?: readonly Omit<HoursDay, "inPeriod">[];
   segments: readonly HoursSegment[];
   overtime: readonly OvertimeVersion[];
+  /** Approved paid leave in the period (lib/time-off-pay.ts). */
+  leave?: readonly LeaveDay[];
+  /** Public holidays in the period, from the shared list. */
+  holidays?: ReadonlyArray<{ date: string; name: string }>;
 }): HoursPayResult {
   const segmentOf = (date: string) => input.segments.findIndex((segment) => segment.startDate <= date && segment.endDate >= date);
   const groups = new Map<string, { segment: number; version: OvertimeVersion | null; dates: Set<string> }>();
@@ -136,7 +147,99 @@ export function hoursPay(input: {
       });
     }
   }
-  return { earnings, normalHours: normalQuarters / 4, overtimeHours: overtimeQuarters / 4, unpaidDays };
+  const timeOff = timeOffPay(input, ordered.length > 1 || input.segments.length > 1);
+  return {
+    earnings: [...earnings, ...timeOff.earnings],
+    normalHours: normalQuarters / 4,
+    overtimeHours: overtimeQuarters / 4,
+    leaveDays: timeOff.leaveDays,
+    holidayDays: timeOff.holidayDays,
+    warnings: timeOff.warnings,
+    unpaidDays,
+  };
+}
+
+const hoursPerDayOf = (segment: HoursSegment) => (segment.hoursPerDay && segment.hoursPerDay > 0 ? segment.hoursPerDay : DEFAULT_HOURS_PER_DAY);
+
+/** A normal day's pay for a segment, in cents, unrounded. */
+const dayPayCents = (segment: HoursSegment) =>
+  segment.basis === "DAILY" ? toCents(segment.rate) : segment.rate * 100 * hoursPerDayOf(segment);
+
+const dayCount = (days: number) => `${Math.round(days * 100) / 100} ${days === 1 ? "day" : "days"}`;
+
+/**
+ * Paid leave and unworked public holidays, each paid as a normal day at the
+ * contract rate. Neither counts towards overtime: they are not hours worked.
+ * A day with hours entered pays the hours instead.
+ */
+function timeOffPay(
+  input: Parameters<typeof hoursPay>[0],
+  split: boolean,
+): { earnings: HoursEarning[]; leaveDays: number; holidayDays: number; warnings: string[] } {
+  const worked = new Map(input.days.filter((day) => day.hours > 0).map((day) => [day.date, day.hours]));
+  const segmentOf = (date: string) => input.segments.find((segment) => segment.startDate <= date && segment.endDate >= date) ?? null;
+  const warnings: string[] = [];
+  const groups = new Map<string, { segment: HoursSegment; kind: "leave" | "holiday"; name: string; days: number; dates: string[] }>();
+  const add = (segment: HoursSegment, kind: "leave" | "holiday", name: string, date: string, days: number) => {
+    const key = `${input.segments.indexOf(segment)}:${kind}:${name}`;
+    const group = groups.get(key) ?? { segment, kind, name, days: 0, dates: [] };
+    group.days += days;
+    group.dates.push(date);
+    groups.set(key, group);
+  };
+
+  for (const day of input.leave ?? []) {
+    const segment = segmentOf(day.date);
+    if (!segment) continue;
+    if (worked.has(day.date)) {
+      warnings.push(`${formatDisplayDate(day.date)}: hours are entered on a day of ${day.name}, so the hours are paid, not the leave.`);
+      continue;
+    }
+    const days = day.days ?? Math.min(1, (day.hours ?? 0) / hoursPerDayOf(segment));
+    if (days > 0) add(segment, "leave", day.name, day.date, days);
+  }
+
+  for (const holiday of input.holidays ?? []) {
+    const segment = segmentOf(holiday.date);
+    const version = overtimeVersionOn(input.overtime, holiday.date);
+    if (!segment || !version?.holidayPay || worked.has(holiday.date)) continue;
+    const weekday = new Date(`${holiday.date}T12:00:00Z`).getUTCDay();
+    if (weekday === 0 || weekday === 6 || version.restDays.includes(weekday)) continue;
+    if ((input.leave ?? []).some((day) => day.date === holiday.date)) continue;
+    add(segment, "holiday", holiday.name, holiday.date, 1);
+  }
+
+  const earnings: HoursEarning[] = [];
+  let leaveDays = 0;
+  let holidayDays = 0;
+  for (const group of groups.values()) {
+    const { segment } = group;
+    const span = split ? ` — ${segment.jobTitle}` : "";
+    // One rounding per line.
+    const amount = fromCents(Math.round(group.days * dayPayCents(segment)));
+    const rate =
+      segment.basis === "DAILY"
+        ? `${money2(segment.rate)} a day`
+        : `${hoursPerDayOf(segment)} h × ${money2(segment.rate)} an hour`;
+    if (group.kind === "leave") {
+      leaveDays += group.days;
+      earnings.push({
+        label: `Paid leave: ${group.name}${span}`,
+        amount,
+        code: "BASE_SALARY",
+        detail: `${dayCount(group.days)} × ${rate}`,
+      });
+    } else {
+      holidayDays += group.days;
+      earnings.push({
+        label: `Public holiday pay: ${group.name}${span}`,
+        amount,
+        code: "BASE_SALARY",
+        detail: `${formatDisplayDate(group.dates[0]!)}, not worked: ${dayCount(group.days)} × ${rate}`,
+      });
+    }
+  }
+  return { earnings, leaveDays, holidayDays, warnings };
 }
 
 /** "2026-12" for the month a period starts in. */

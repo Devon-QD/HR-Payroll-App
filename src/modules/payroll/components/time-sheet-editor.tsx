@@ -50,6 +50,8 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
       contextDays: detail.contextDays,
       segments: detail.segments,
       overtime: detail.overtime,
+      leave: detail.paidLeave,
+      holidays: detail.holidays,
     });
   }, [days, detail, problem]);
   const total = pay ? pay.earnings.reduce((sum, line) => sum + line.amount, 0) : 0;
@@ -124,7 +126,7 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
               const weekday = WEEKDAY_NAMES[new Date(`${day.date}T12:00:00Z`).getUTCDay()]!;
               const notes = [
                 day.holiday ? `Public holiday: ${day.holiday}` : null,
-                day.leave ? `On leave: ${day.leave}` : null,
+                day.leave ? `Leave (${day.leave})` : null,
                 restDay(day.date) ? "Rest day" : null,
                 day.workable ? null : "No daily or hourly contract",
               ].filter(Boolean);
@@ -170,9 +172,14 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
                 <p className="mt-3 flex justify-between border-t pt-2 text-sm font-semibold">
                   <span>
                     {pay.normalHours + pay.overtimeHours} h · {pay.overtimeHours} overtime
+                    {pay.leaveDays > 0 ? ` · ${pay.leaveDays} leave` : ""}
+                    {pay.holidayDays > 0 ? ` · ${pay.holidayDays} holiday` : ""}
                   </span>
                   <span className="tabular-nums" data-testid="time-sheet-total">{money(total)}</span>
                 </p>
+                {pay.warnings.map((warning) => (
+                  <p key={warning} className="mt-1 text-xs text-warning-ink">{warning}</p>
+                ))}
                 <p className="mt-1 text-xs text-muted-foreground">Before PAYE, NIS and Health Surcharge, which the pay run works out.</p>
               </>
             ) : (

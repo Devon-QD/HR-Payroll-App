@@ -59,6 +59,12 @@ export type OvertimeVersion = {
   source: string | null;
   /** Rest days, 0 = Sunday … 6 = Saturday. */
   restDays: number[];
+  /**
+   * Daily-paid and hourly-paid staff are paid a normal day for a public
+   * holiday on a working day (Monday to Friday, not a rest day) that they
+   * don't work. Absent in older saved rules, which means yes.
+   */
+  holidayPay: boolean;
   rules: OvertimeRule[];
 };
 
@@ -70,6 +76,7 @@ export const TT_OVERTIME_DEFAULT: readonly OvertimeVersion[] = [
     from: "2015-01-01",
     source: "Minimum Wages Order",
     restDays: [0],
+    holidayPay: true,
     rules: [
       {
         id: "tt-day",
@@ -192,7 +199,8 @@ export function checkOvertimeVersion(input: unknown): OvertimeCheck {
     rules.push({ id, when, afterHours, label, bands });
   }
   rules.sort((a, b) => OVERTIME_WHEN.indexOf(a.when) - OVERTIME_WHEN.indexOf(b.when));
-  return { ok: true, version: { from, source, restDays, rules } };
+  const holidayPay = raw.holidayPay !== false;
+  return { ok: true, version: { from, source, restDays, holidayPay, rules } };
 }
 
 /** Cleans a saved list: readable versions only, one per day, oldest first. */

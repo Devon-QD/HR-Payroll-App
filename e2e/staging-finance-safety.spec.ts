@@ -190,3 +190,9 @@ test("hours: the month's spreadsheet downloads", async ({ page }) => {
   expect(response.headers()["content-disposition"]).toContain('filename="hours-2027-01.xlsx"');
   expect((await response.body()).subarray(0, 2).toString()).toBe("PK");
 });
+
+test("overtime rules say whether unworked public holidays are paid", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/settings/overtime");
+  await expect(page.getByTestId("overtime-holiday-pay").first()).toContainText("paid as a normal day", { timeout: SETTLE });
+});

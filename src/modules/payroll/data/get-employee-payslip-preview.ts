@@ -754,7 +754,15 @@ function buildEmployeePayslipPreview(
     if (hours?.status !== "APPROVED") {
       hoursProblem = hoursNotApprovedReason(hours?.periodKey ?? monthPeriodKey(periodStart));
     } else {
-      const paid = hoursPay({ days: hours.days, contextDays: hours.contextDays, segments: hoursSegments, overtime: shared.overtime });
+      const paid = hoursPay({
+        days: hours.days,
+        contextDays: hours.contextDays,
+        segments: hoursSegments,
+        overtime: shared.overtime,
+        leave: hours.leave,
+        holidays: hours.holidays,
+      });
+      hoursWarnings.push(...paid.warnings);
       for (const line of paid.earnings) {
         earnings.push({
           label: line.label,
