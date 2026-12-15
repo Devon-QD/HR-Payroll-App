@@ -1,5 +1,139 @@
 [
   {
+    "version": "v0.136.0",
+    "title": "Pay engine: overtime rules you set, edit and delete",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Overtime, in Settings → Statutory rates → Overtime"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Overtime rules are kept by the date they apply from, like the other rates. You can add a new set from a date, change it and delete it.",
+                "children": []
+              },
+              {
+                "text": "Each set says **when** overtime applies:",
+                "children": [
+                  {
+                    "text": "over a number of hours in a day;",
+                    "children": []
+                  },
+                  {
+                    "text": "over a number of hours in a week;",
+                    "children": []
+                  },
+                  {
+                    "text": "on a rest day (you choose which days);",
+                    "children": []
+                  },
+                  {
+                    "text": "on a public holiday.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Each set says **what it pays**, in bands. For example: \"the first 4 hours at 1.5× the hourly rate, the next 4 hours at 2×, after that 3×\".",
+                "children": [
+                  {
+                    "text": "Each band pays either a multiple of the person's hourly rate or a set amount an hour.",
+                    "children": []
+                  },
+                  {
+                    "text": "Each band can be added and deleted.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A rule can carry a name for payslips, such as \"Call-out\".",
+                "children": []
+              },
+              {
+                "text": "The page lists every set in plain words and marks the one **in force**, plus any **upcoming** sets.",
+                "children": []
+              },
+              {
+                "text": "Deleting asks first. Every change goes in the audit log.",
+                "children": []
+              },
+              {
+                "text": "Until you save your own, the app uses the Trinidad and Tobago Minimum Wages Order rules:",
+                "children": [
+                  {
+                    "text": "over 8 hours a day or 40 a week: 1.5× for the first 4 hours, 2× for the next 4, then 3×;",
+                    "children": []
+                  },
+                  {
+                    "text": "Sundays and public holidays: 2× for the first 8 hours, then 3×.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Try it"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Enter a week of hours, an hourly rate and any holidays.",
+                "children": []
+              },
+              {
+                "text": "The page shows each overtime band with its hours, its pay an hour and why it applies, for example \"Christmas Day, Fri 25 Dec: 8 h\".",
+                "children": []
+              },
+              {
+                "text": "It uses the same calculation the pay runs will use.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "How the calculation counts hours (no hour is counted twice)"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "A public holiday or rest day pays every hour on that day at its own bands.",
+                "children": []
+              },
+              {
+                "text": "On other days, hours over the daily limit are daily overtime.",
+                "children": []
+              },
+              {
+                "text": "Normal hours over the weekly limit (Monday to Sunday) become weekly overtime, taken from the end of the week. Daily overtime hours don't count again towards the week.",
+                "children": []
+              },
+              {
+                "text": "A week that crosses into the next pay period counts the earlier days towards its limit, but pays each day in its own period.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.135.0",
     "title": "Pay engine, step 5a: contracts paid by the month, the day or the hour",
     "sections": [

@@ -116,3 +116,37 @@ test("a contract says how its rate is paid: month, day or hour", async ({ page }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/contract-pay-basis.png`, fullPage: true });
   // Nothing is saved: the form is left without submitting.
 });
+
+test("overtime rules: read, try, add a version with a set amount, then delete it", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/settings/overtime");
+  const versions = page.getByTestId("overtime-versions");
+  await expect(versions).toContainText("Over 8 hours on a working day", { timeout: SETTLE });
+  await expect(versions).toContainText("the first 4 hours at 1.5× the hourly rate");
+
+  // Try it: 12 hours on the Monday of a week in force.
+  const tryIt = page.getByTestId("overtime-try");
+  await tryIt.getByLabel("Week of").fill("2026-12-07");
+  await tryIt.getByLabel(/^Mon 7$/).fill("12");
+  await expect(page.getByTestId("overtime-try-result")).toContainText("4 overtime");
+  await expect(page.getByTestId("overtime-try-result")).toContainText("123.00");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/overtime-settings.png`, fullPage: true });
+
+  // A new version far in the future, so nothing in force changes.
+  await page.getByRole("button", { name: "New rules from a date" }).click();
+  const editor = page.getByTestId("overtime-editor");
+  await editor.getByLabel("From").fill("2099-01-01");
+  await editor.getByLabel("Source (optional)").fill("E2E agreement");
+  const firstRule = editor.getByTestId("overtime-rule-editor").first();
+  await firstRule.getByLabel("Band 1 pay type").selectOption("AMOUNT");
+  await firstRule.getByLabel("Band 1 amount").fill("45");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/overtime-editor.png`, fullPage: true });
+  await editor.getByTestId("overtime-save").click();
+  const added = page.getByTestId("overtime-version").filter({ hasText: "E2E agreement" });
+  await expect(added).toContainText("Upcoming", { timeout: SETTLE });
+  await expect(added).toContainText("the first 4 hours at TTD 45.00 an hour");
+
+  await added.getByRole("button", { name: /Delete the rules from/ }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByTestId("overtime-version").filter({ hasText: "E2E agreement" })).toHaveCount(0, { timeout: SETTLE });
+});

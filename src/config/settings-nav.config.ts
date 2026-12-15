@@ -334,7 +334,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Statutory rates",
         description:
-          "NIS, Class Z, PAYE income tax, Health Surcharge and minimum wage rates, with a what-if calculator.",
+          "NIS, Class Z, PAYE income tax, Health Surcharge, minimum wage and overtime rates, with a what-if calculator.",
         href: "/payroll/settings",
         icon: Percent,
         anyOf: PAYROLL_VIEW,
@@ -345,6 +345,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
           { label: "PAYE", href: "/payroll/settings/paye" },
           { label: "Health Surcharge", href: "/payroll/settings/health" },
           { label: "Minimum wage", href: "/payroll/settings/minimum-wage" },
+          { label: "Overtime", href: "/payroll/settings/overtime" },
           { label: "What-if", href: "/payroll/settings/what-if" },
         ],
       },
