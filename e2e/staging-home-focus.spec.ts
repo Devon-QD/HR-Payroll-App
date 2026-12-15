@@ -82,6 +82,18 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   const comingUp = page.getByTestId("dashboard-coming-up");
   if (await comingUp.count()) {
     expect((await comingUp.boundingBox())!.height).toBe(height);
+    // The week strip picks one day, and All dates brings the whole list back.
+    const rows = comingUp.locator(".nx-coming-list > li");
+    const all = await rows.count();
+    const busy = comingUp.locator(".nx-coming-day:has(.nx-coming-day-dot[data-on])").first();
+    if (await busy.count()) {
+      await busy.click();
+      await expect(busy).toHaveAttribute("aria-pressed", "true");
+      expect(await rows.count()).toBeGreaterThan(0);
+      expect(await rows.count()).toBeLessThanOrEqual(all);
+      await comingUp.getByRole("button", { name: "All dates" }).click();
+      await expect(rows).toHaveCount(all);
+    }
     await comingUp.getByRole("link", { name: "Open calendar" }).click();
     await page.waitForURL("**/people/leave/calendar");
     await page.goto("/");
@@ -250,7 +262,9 @@ test("Settings decides which alerts take turns", async ({ page }) => {
     await openProbations(page);
     const days = await card(page).locator(".nx-focus-item .nx-focus-due").allTextContents();
     expect(days.length).toBeGreaterThanOrEqual(3);
-    for (const label of days) expect(label).toMatch(/^([1-7] days? left|Today|\d+ days? late)$/);
+    for (const label of days) {
+      expect(label).toMatch(/^Probation · ([1-7] days? left|Today|Overdue · \d+ days? late)$/);
+    }
     const first = await title(page).innerText();
     await expect(title(page)).not.toHaveText(first, { timeout: TURN + 5_000 });
   } finally {

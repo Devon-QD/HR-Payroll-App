@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
   ArrowRight,
   Bell,
@@ -55,6 +55,18 @@ const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
   "follow-up": Bell,
 };
 
+/** The kind of work, said before the date on the item in focus. */
+const CATEGORY_WORD: Record<NeedsYouCategoryId, string> = {
+  leave: "Leave",
+  contracts: "Contract",
+  probation: "Probation",
+  assets: "Asset",
+  changes: "Change request",
+  lifecycle: "Joining and leaving",
+  personal: "Your leave",
+  "follow-up": "Follow-up",
+};
+
 export type NeedsYouFocusProps = {
   actions: NeedsYouAction[];
   /** Which alerts the organisation lets take turns. */
@@ -96,7 +108,7 @@ export function NeedsYouFocus({
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const reduceMotion = useReduceMotion();
-  const doneCount = useDoneToday(actions, userId, today);
+  const { doneCount, doneBefore } = useDoneToday(actions, userId, today);
 
   const ordered = useMemo(() => applyLater(actions, laterIds), [actions, laterIds]);
   const current = ordered.find((action) => action.id === focusId) ?? ordered[0];
@@ -105,6 +117,8 @@ export function NeedsYouFocus({
   // Without the decision in focus, the list is everything that is waiting.
   const queue = showFocus ? ordered.filter((action) => !similar.includes(action)) : ordered;
   const listed = showQueue ? queue.slice(0, QUEUE_SIZE) : [];
+  // Without Up next, a slice of the next decision still shows there is more.
+  const peek = showFocus && !showQueue ? queue[0] : undefined;
   const total = doneCount + actions.length;
 
   const canTurn = similar.length > 1;
@@ -161,7 +175,10 @@ export function NeedsYouFocus({
           {showFocus ? "Needs you" : "Up next"}
         </h2>
         {doneCount > 0 ? (
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <span className="nx-focus-done text-xs text-muted-foreground tabular-nums">
+            {doneCount > doneBefore ? (
+              <CheckCircle2 key={doneCount} className="nx-focus-done-mark" aria-hidden />
+            ) : null}
             {doneCount} of {total} done today
           </span>
         ) : null}
@@ -173,13 +190,26 @@ export function NeedsYouFocus({
         </Link>
         {doneCount > 0 ? (
           <span className="nx-focus-progress" aria-hidden>
-            <span style={{ transform: `scaleX(${doneCount / total})` }} />
+            {/* Fills from where it stood on the last visit, so a finished item shows as progress. */}
+            <span
+              key={doneCount}
+              style={
+                {
+                  transform: `scaleX(${doneCount / total})`,
+                  "--progress-from": Math.min(doneBefore, doneCount) / total,
+                } as CSSProperties
+              }
+            />
           </span>
         ) : null}
       </header>
 
       {current ? (
-        <div className="nx-focus-body" data-single={!showFocus || listed.length === 0 || undefined}>
+        <div
+          className="nx-focus-body"
+          data-single={(!peek && (!showFocus || listed.length === 0)) || undefined}
+          data-peek={peek ? "" : undefined}
+        >
           {showFocus ? (
             <div className="nx-focus-stage">
               {/* Quiet while it turns by itself; announced when someone moves it. */}
@@ -256,6 +286,21 @@ export function NeedsYouFocus({
             </div>
           ) : null}
 
+          {peek ? (
+            <button
+              type="button"
+              className="nx-focus-peek"
+              title={peek.title}
+              aria-label={`Up next: ${peek.title}`}
+              onClick={() => pick(peek.id)}
+            >
+              <ItemMark action={peek} />
+              <span className="nx-focus-peek-label">Up next</span>
+              <span className="nx-focus-peek-title">{peek.shortTitle ?? peek.title}</span>
+              <DuePill action={peek} short />
+            </button>
+          ) : null}
+
           {listed.length > 0 ? (
             <div className="nx-focus-queue">
               {showFocus ? <h3 className="px-2 text-xs font-medium text-muted-foreground">Up next</h3> : null}
@@ -327,7 +372,7 @@ function FocusItem({
     <div className="nx-focus-item" data-state={state} aria-hidden={state !== "current" || undefined}>
       <ItemMark action={action} large />
       <div className="nx-focus-words">
-        <DuePill action={action} />
+        <DuePill action={action} withKind />
         <p className="nx-focus-title">{action.shortTitle ?? action.title}</p>
         <p className="nx-focus-reason">{action.reason}</p>
       </div>
@@ -354,12 +399,37 @@ function ItemMark({ action, large = false }: { action: NeedsYouAction; large?: b
   );
 }
 
-function DuePill({ action, short = false }: { action: NeedsYouAction; short?: boolean }) {
+function DuePill({
+  action,
+  short = false,
+  withKind = false,
+}: {
+  action: NeedsYouAction;
+  short?: boolean;
+  /** Says the kind of work first: "Probation · 24 days left". */
+  withKind?: boolean;
+}) {
   const days = action.dueInDays;
-  if (days === undefined && (short || action.urgency !== "high")) return null;
+  const kind = withKind ? CATEGORY_WORD[action.category] : null;
+  if (days === undefined && (short || action.urgency !== "high")) {
+    return kind ? <span className="nx-focus-due">{kind}</span> : null;
+  }
+  const overdue = days !== undefined && days < 0;
+  const when =
+    days === undefined
+      ? "Urgent"
+      : short
+        ? days > 0
+          ? `${days}d`
+          : days < 0
+            ? `${-days}d late`
+            : "Today"
+        : overdue
+          ? `Overdue · ${dueLabel(days)}`
+          : dueLabel(days);
   return (
-    <span className="nx-focus-due" data-tone={dueTone(action)}>
-      {days === undefined ? "Urgent" : short && days > 0 ? `${days}d` : dueLabel(days)}
+    <span className="nx-focus-due" data-tone={overdue ? "overdue" : dueTone(action)}>
+      {kind ? `${kind} · ${when}` : when}
     </span>
   );
 }
@@ -382,8 +452,16 @@ function subscribeToMotion(onChange: () => void): () => void {
   return () => observer.disconnect();
 }
 
-function useDoneToday(actions: NeedsYouAction[], userId: string, today: string): number {
-  const [doneCount, setDoneCount] = useState(0);
+/**
+ * How many of today's items are done, and how many were already done when
+ * this browser last showed the card, so the bar can fill from there.
+ */
+function useDoneToday(
+  actions: NeedsYouAction[],
+  userId: string,
+  today: string,
+): { doneCount: number; doneBefore: number } {
+  const [state, setState] = useState({ doneCount: 0, doneBefore: 0 });
   useEffect(() => {
     const key = `${NEEDS_YOU_DAY_KEY}:${userId}`;
     try {
@@ -392,12 +470,25 @@ function useDoneToday(actions: NeedsYouAction[], userId: string, today: string):
         actions.map((action) => action.id),
       );
       localStorage.setItem(key, JSON.stringify(next));
+      const shownKey = `${key}:shown`;
+      const before = parseShownDone(localStorage.getItem(shownKey), today, done);
+      localStorage.setItem(shownKey, JSON.stringify({ day: today, done }));
       // Only this browser knows what was open earlier today, so it is read after mount.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setDoneCount(done);
+      setState({ doneCount: done, doneBefore: before });
     } catch {
       // Storage is blocked: the card works without the count.
     }
   }, [actions, userId, today]);
-  return doneCount;
+  return state;
+}
+
+/** The done count this browser last showed today; with none, nothing is new. */
+function parseShownDone(raw: string | null, today: string, done: number): number {
+  try {
+    const value = JSON.parse(raw ?? "") as { day?: unknown; done?: unknown };
+    return value?.day === today && typeof value.done === "number" ? value.done : done;
+  } catch {
+    return done;
+  }
 }

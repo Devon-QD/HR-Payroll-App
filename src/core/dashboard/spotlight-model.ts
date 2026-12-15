@@ -335,3 +335,54 @@ export function quietMorningLine(items: ComingUpItem[], today: string): string |
   if (days === 1) return `${next.title} tomorrow`;
   return `${next.title} in ${days} days`;
 }
+
+export type ComingUpDay = {
+  /** yyyy-mm-dd */
+  date: string;
+  /** 1–31 */
+  day: number;
+  /** "M", "T", … */
+  initial: string;
+  isToday: boolean;
+  /** Before today: nothing on it is still coming up. */
+  isPast: boolean;
+  /** How many Coming up items fall on it. */
+  count: number;
+};
+
+const WEEKDAY_INITIALS = ["M", "T", "W", "T", "F", "S", "S"];
+
+/**
+ * Coming up's week strip: Monday to Sunday of the week `weekOffset` weeks
+ * after the one holding `today`, each day with its item count.
+ */
+export function comingUpWeek(
+  today: string,
+  weekOffset: number,
+  items: readonly Pick<ComingUpItem, "date">[],
+): ComingUpDay[] {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item.date, (counts.get(item.date) ?? 0) + 1);
+  const monday = addDaysIso(mondayOf(today), weekOffset * 7);
+  return WEEKDAY_INITIALS.map((initial, index) => {
+    const date = addDaysIso(monday, index);
+    return {
+      date,
+      day: Number(date.slice(8, 10)),
+      initial,
+      isToday: date === today,
+      isPast: date < today,
+      count: counts.get(date) ?? 0,
+    };
+  });
+}
+
+/** How many weeks forward the strip may go: up to the week of the last item. */
+export function comingUpLastWeekOffset(
+  today: string,
+  items: readonly Pick<ComingUpItem, "date">[],
+): number {
+  const last = items.reduce((max, item) => (item.date > max ? item.date : max), today);
+  const days = (Date.parse(`${mondayOf(last)}T00:00:00Z`) - Date.parse(`${mondayOf(today)}T00:00:00Z`)) / DAY_MS;
+  return Math.max(0, Math.round(days / 7));
+}

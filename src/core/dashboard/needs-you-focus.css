@@ -151,7 +151,47 @@
   height: 100%;
   background: var(--success);
   transform-origin: left;
-  transition: transform 500ms var(--motion-ease);
+  /* Starts where it stood on the last visit (the component sets --progress-from). */
+  animation: nx-progress-fill 450ms var(--motion-ease) 150ms both;
+}
+
+@keyframes nx-progress-fill {
+  from {
+    transform: scaleX(var(--progress-from, 0));
+  }
+}
+
+.nx-focus-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* A finished item: a small tick settles beside the count. */
+.nx-focus-done-mark {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--success);
+  animation: nx-done-in 220ms var(--motion-ease) 450ms both;
+}
+
+@keyframes nx-done-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Home cards answer the pointer with a little lift: shadow and border only, nothing moves. */
+.nx-home-board .shadow-card {
+  transition:
+    box-shadow var(--motion-hover) var(--motion-ease),
+    border-color var(--motion-hover) var(--motion-ease);
+}
+
+.nx-home-board .shadow-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  box-shadow: var(--shadow-2);
 }
 
 .nx-focus-body {
@@ -301,6 +341,11 @@
   color: var(--destructive);
 }
 
+.nx-focus-due[data-tone="overdue"] {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
 .nx-focus-due[data-tone="warning"] {
   background: var(--warning-bg);
   color: var(--warning-ink);
@@ -346,9 +391,72 @@
   border-top: 0;
 }
 
+/* Up next is switched off: a slice of the next decision stays in view. */
+.nx-focus-peek {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-hover) var(--motion-ease);
+}
+
+.nx-focus-peek:hover {
+  background: var(--tint);
+}
+
+.nx-focus-peek:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.nx-focus-peek-label {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.nx-focus-peek-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (min-width: 768px) {
   .nx-focus-body:not([data-single]) {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .nx-focus-body[data-peek] {
+    grid-template-columns: minmax(0, 1fr) 10rem;
+  }
+
+  .nx-focus-peek {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 1rem;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .nx-focus-peek-title {
+    flex: none;
+    width: 100%;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .nx-focus-stage + .nx-focus-queue {
@@ -388,7 +496,7 @@
 }
 
 /* The app's Animations setting decides, not the device alone. */
-:root[data-reduce-motion] :is(.nx-focus-item, .nx-focus-item *, .nx-focus-clear-mark, .nx-focus-progress > span) {
+:root[data-reduce-motion] :is(.nx-focus-item, .nx-focus-item *, .nx-focus-clear-mark, .nx-focus-progress > span, .nx-focus-done-mark) {
   animation: none !important;
   transition: none;
 }

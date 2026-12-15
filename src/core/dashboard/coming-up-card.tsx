@@ -1,24 +1,55 @@
-import Link from "next/link";
-import { CalendarClock } from "lucide-react";
+"use client";
 
+import Link from "next/link";
+import { useState } from "react";
+import { CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
-import type { ComingUpItem } from "@/src/core/dashboard/spotlight-model";
+import {
+  comingUpLastWeekOffset,
+  comingUpWeek,
+  type ComingUpItem,
+} from "@/src/core/dashboard/spotlight-model";
+
+import "./dashboard-spotlight.css";
+
+const DAY_LABEL = new Intl.DateTimeFormat("en-TT", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
 
 /**
  * Dashboard card: the next 30 days as a still list (holidays, who is away,
  * starters and leavers, birthdays and work anniversaries, hire / exit tasks,
  * the open pay period). Probation endings stay in Needs you. A long list
- * scrolls inside the card.
+ * scrolls inside the card. A week strip on top picks one day: what is on
+ * then, and who is away.
  */
 export function ComingUpCard({
   items,
+  today,
   calendarHref,
 }: {
   items: ComingUpItem[];
+  /** yyyy-mm-dd, the organisation's today. */
+  today: string;
   /** Set when the viewer may open the calendar. */
   calendarHref?: string;
 }) {
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
   if (items.length === 0) return null;
+
+  const lastWeek = comingUpLastWeekOffset(today, items);
+  const week = comingUpWeek(today, weekOffset, items);
+  const shown = selected ? items.filter((item) => item.date === selected) : items;
+  const moveWeek = (by: number) => {
+    setWeekOffset((offset) => Math.min(lastWeek, Math.max(0, offset + by)));
+    setSelected(null);
+  };
 
   return (
     <section
@@ -42,8 +73,70 @@ export function ComingUpCard({
           <span className="text-xs text-muted-foreground">Next 30 days</span>
         )}
       </div>
+      <div className="nx-coming-week" role="group" aria-label="Pick a day">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Previous week"
+          disabled={weekOffset === 0}
+          onClick={() => moveWeek(-1)}
+        >
+          <ChevronLeft aria-hidden />
+        </Button>
+        <ol className="nx-coming-days">
+          {week.map((day) => (
+            <li key={day.date}>
+              <button
+                type="button"
+                className="nx-coming-day"
+                data-today={day.isToday || undefined}
+                data-past={day.isPast || undefined}
+                aria-pressed={selected === day.date}
+                disabled={day.isPast}
+                aria-label={`${DAY_LABEL.format(new Date(`${day.date}T12:00:00Z`))}${
+                  day.count > 0 ? `, ${day.count} ${day.count === 1 ? "item" : "items"}` : ", nothing on"
+                }`}
+                onClick={() => setSelected(selected === day.date ? null : day.date)}
+              >
+                <span className="nx-coming-day-initial" aria-hidden>{day.initial}</span>
+                <span className="nx-coming-day-number" aria-hidden>{day.day}</span>
+                <span className="nx-coming-day-dot" data-on={day.count > 0 || undefined} aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Next week"
+          disabled={weekOffset >= lastWeek}
+          onClick={() => moveWeek(1)}
+        >
+          <ChevronRight aria-hidden />
+        </Button>
+      </div>
+      {selected ? (
+        <div className="flex items-center justify-between gap-2 px-4 pt-2 text-xs text-muted-foreground sm:px-5" aria-live="polite">
+          <span className="font-medium text-heading">{DAY_LABEL.format(new Date(`${selected}T12:00:00Z`))}</span>
+          <button
+            type="button"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+            onClick={() => setSelected(null)}
+          >
+            All dates
+          </button>
+        </div>
+      ) : null}
       <div className="max-h-80 min-h-0 flex-1 overflow-y-auto py-1 lg:max-h-none">
-        <ComingUpList items={items} />
+        {shown.length > 0 ? (
+          <ComingUpList key={selected ?? "all"} items={shown} />
+        ) : (
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground sm:px-5">
+            Nothing on this day.
+          </p>
+        )}
       </div>
     </section>
   );
@@ -51,7 +144,7 @@ export function ComingUpCard({
 
 function ComingUpList({ items }: { items: ComingUpItem[] }) {
   return (
-    <ul>
+    <ul className="nx-coming-list">
       {items.map((item) => {
         const date = new Date(`${item.date}T12:00:00Z`);
         const month = new Intl.DateTimeFormat("en-TT", { month: "short", timeZone: "UTC" }).format(date);

@@ -262,6 +262,7 @@ export async function DashboardPage() {
           "coming-up": comingUp.length > 0 ? (
             <ComingUpCard
               items={comingUp}
+              today={todayIsoDate()}
               calendarHref={canOpenCalendar ? "/people/leave/calendar" : undefined}
             />
           ) : null,
