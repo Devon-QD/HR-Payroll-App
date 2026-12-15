@@ -64,6 +64,13 @@ function fromDraft(draft: Draft) {
   };
 }
 
+const LINE_NAME: Record<OvertimeWhen, string> = {
+  DAY_OVER: "Daily overtime",
+  WEEK_OVER: "Weekly overtime",
+  REST_DAY: "Rest day",
+  PUBLIC_HOLIDAY: "Public holiday",
+};
+
 const money = (value: number) => formatMoney(value, { currency: "TTD" });
 
 /** Settings → Statutory rates → Overtime. */
@@ -293,7 +300,7 @@ function OvertimeEditor({
             {rule.bands.map((band, bandIndex) => {
               const last = bandIndex === rule.bands.length - 1;
               return (
-                <div key={bandIndex} className="grid gap-2 sm:grid-cols-[auto_7rem_auto_12rem_7rem_auto] sm:items-center" data-testid="overtime-band-editor">
+                <div key={bandIndex} className="grid gap-2 sm:grid-cols-[5rem_7rem_4.5rem_14rem_7rem_auto] sm:items-center" data-testid="overtime-band-editor">
                   <span className="text-sm text-muted-foreground">{bandIndex === 0 ? "The first" : "The next"}</span>
                   <Input
                     aria-label={`Band ${bandIndex + 1} hours`}
@@ -465,7 +472,7 @@ function TryOvertime({ versions }: { versions: OvertimeVersion[] }) {
                 <li key={`${line.when}-${line.bandIndex}`} className="px-3 py-2">
                   <div className="flex flex-wrap justify-between gap-x-4">
                     <span className="font-medium">
-                      {line.label ?? OVERTIME_WHEN_LABEL[line.when]}: {line.hours} h ×{" "}
+                      {line.label ?? LINE_NAME[line.when]}: {line.hours} h ×{" "}
                       {line.pay.kind === "MULTIPLIER" ? `${line.pay.value}× = ${money(line.perHour)}` : money(line.perHour)}
                     </span>
                     <span className="tabular-nums">{money(line.amount)}</span>

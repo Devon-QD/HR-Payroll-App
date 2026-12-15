@@ -126,7 +126,13 @@ test("overtime rules: read, try, add a version with a set amount, then delete it
 
   // Try it: 12 hours on the Monday of a week in force.
   const tryIt = page.getByTestId("overtime-try");
-  await tryIt.getByLabel("Week of").fill("2026-12-07");
+  // The page may still be hydrating: fill until the week shown changes.
+  await expect(async () => {
+    // Clear first: the same value again fires no change.
+    await tryIt.getByLabel("Week of").fill("");
+    await tryIt.getByLabel("Week of").fill("2026-12-07");
+    await expect(tryIt.getByLabel(/^Mon 7$/)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: SETTLE });
   await tryIt.getByLabel(/^Mon 7$/).fill("12");
   await expect(page.getByTestId("overtime-try-result")).toContainText("4 overtime");
   await expect(page.getByTestId("overtime-try-result")).toContainText("123.00");
