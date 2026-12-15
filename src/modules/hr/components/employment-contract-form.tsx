@@ -1848,6 +1848,10 @@ export function EmploymentContractForm({
                 const next = event.target.value as PayBasis;
                 setPayBasis(next);
                 if (next !== "SALARIED") setGratuityEligible(false);
+                // A rate in another unit is never carried over: a monthly
+                // 4,700 must not become 4,700 an hour.
+                const original = sourceContract?.payBasis ?? "SALARIED";
+                setBaseSalary(next === original ? (sourceContract?.baseSalary ?? "") : "");
               }}
               className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               data-testid="contract-pay-basis"

@@ -102,7 +102,7 @@ test("a contract says how its rate is paid: month, day or hour", async ({ page }
   await signIn(page);
   await page.goto(`/people/employees/${employeeId}/contracts`);
   const link = page.locator(`a[href^="/people/employees/${employeeId}/contracts/c"]`).first();
-  await expect(link).toBeVisible({ timeout: SETTLE });
+  await link.waitFor({ state: "attached", timeout: SETTLE });
   const href = (await link.getAttribute("href"))!.split(/[?#]/)[0]!.split("/").slice(0, 6).join("/");
   await page.goto(`${href}/edit`);
   const basis = page.getByTestId("contract-pay-basis");
@@ -111,6 +111,8 @@ test("a contract says how its rate is paid: month, day or hour", async ({ page }
   await basis.selectOption("HOURLY");
   await expect(page.getByText("Rate per hour", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Hours in a normal day")).toBeVisible();
+  // The monthly figure is not carried into the hourly rate.
+  await expect(page.locator("#baseSalary")).toHaveValue("");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/contract-pay-basis.png`, fullPage: true });
   // Nothing is saved: the form is left without submitting.
 });
