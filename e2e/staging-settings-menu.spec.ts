@@ -33,6 +33,7 @@ const TAB_SETS: Record<string, string[]> = {
     "/payroll/settings/nis/class-z",
     "/payroll/settings/paye",
     "/payroll/settings/health",
+    "/payroll/settings/minimum-wage",
     "/payroll/settings/what-if",
   ],
   "Employer & TD4 filing pages": ["/payroll/settings/filing", "/payroll/settings/td4"],
