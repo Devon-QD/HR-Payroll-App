@@ -67,7 +67,7 @@ test("the admin edits the vacation route: draft, check, activate, test with a pe
   await page.getByTestId("approval-policies").getByRole("button", { name: "Vacation leave", exact: true }).click();
   if (LEAVE_GOVERNED) {
     // Workflow Studio decides leave: the route is shown, not edited here.
-    await expect(page.getByRole("link", { name: "Open Workflow Studio" })).toBeVisible({ timeout: SETTLE });
+    await expect(page.getByRole("button", { name: "Open Workflow Studio" })).toBeVisible({ timeout: SETTLE });
     await expect(page.getByTestId("edit-policy-route")).toHaveCount(0);
     await page.goto("/settings/approvals/leave-vacation");
     await expect(page.locator("main").getByText(/New leave follows the published workflow/).first()).toBeVisible({ timeout: SETTLE });

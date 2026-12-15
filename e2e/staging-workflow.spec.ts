@@ -155,7 +155,8 @@ test("employee corrects and resubmits as a linked request", async ({ browser }) 
     timeout: 30_000,
   });
   correctedRequestUrl = new URL(page.url()).pathname;
-  await expect(page.locator("main")).toContainText(/Corrected version of/);
+  // Workflow Studio records the resubmission in the history; the earlier engine links the two requests.
+  await expect(page.locator("main")).toContainText(LEAVE_GOVERNED ? /Resubmitted after correction/ : /Corrected version of/);
   void form;
   await page.context().close();
 });
@@ -196,7 +197,7 @@ test("HR confirms; the request is approved and the timeline shows every step", a
   }
   await shot(page, "leave-timeline-approved");
   await page.goto(firstRequestUrl);
-  await expect(page.locator("main")).toContainText(/Resubmitted as/);
+  await expect(page.locator("main")).toContainText(LEAVE_GOVERNED ? /Returned/ : /Resubmitted as/);
   await shot(page, "leave-timeline-returned");
   await page.goto("/people/leave/workflow/routing");
   await expect(page.getByRole("heading", { name: "Workflow engine" }).last()).toBeVisible();
