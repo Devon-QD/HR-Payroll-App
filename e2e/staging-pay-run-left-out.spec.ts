@@ -49,8 +49,15 @@ test("someone whose contract has ended is left out, and the rest of the run goes
   }
 
   // The left-out person does not stop the run being calculated.
-  await page.getByRole("button", { name: "More pay run actions" }).first().click();
-  await page.getByRole("menuitem", { name: "Calculate all" }).click();
+  // The preparer can't approve their own run, so Calculate all is their main
+  // button; for anyone else it sits in the More menu.
+  const calculate = page.getByRole("button", { name: "Calculate all", exact: true });
+  if (await calculate.isVisible()) {
+    await calculate.click();
+  } else {
+    await page.getByRole("button", { name: "More pay run actions" }).first().click();
+    await page.getByRole("menuitem", { name: "Calculate all" }).click();
+  }
   await expect(page.getByText(/Calculated \d+ included employees?.*excluded left unchanged/).first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/Cannot recalculate/)).toHaveCount(0);
   await expect(notice).toBeVisible();
