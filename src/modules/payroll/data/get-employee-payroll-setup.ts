@@ -1,4 +1,5 @@
 import { userNames } from "@/src/lib/user-names";
+import { isSalaried, PAY_BASIS_LABEL } from "@/src/modules/payroll/lib/pay-basis";
 import { didSteps } from "@/src/lib/who-did-what";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -588,13 +589,16 @@ async function buildEmployeePayrollSetup(
 
   if (contract) {
     if (contract.baseSalary) {
-      monthlyTaxableEarnings += Number(contract.baseSalary.toString());
+      const salaried = isSalaried(contract.payBasis);
+      // A daily or hourly rate is not a month's pay, so it adds nothing to
+      // the monthly estimate (Pay engine step 5).
+      if (salaried) monthlyTaxableEarnings += Number(contract.baseSalary.toString());
 
       payElements.push({
-        label: `Base salary — ${positionTitle ?? contract.jobTitle}`,
+        label: `${salaried ? "Base salary" : PAY_BASIS_LABEL[contract.payBasis]} — ${positionTitle ?? contract.jobTitle}`,
         amount: contract.baseSalary.toString(),
         currency: contract.currency,
-        frequency: "Monthly",
+        frequency: salaried ? "Monthly" : contract.payBasis === "DAILY" ? "Per day" : "Per hour",
         source: "CONTRACT_SALARY",
         isTaxable: true,
         contractAllowanceId: null,
@@ -648,7 +652,7 @@ async function buildEmployeePayrollSetup(
 
   let statutoryPreview: StatutoryPreview | null = null;
 
-  if (includeStatutoryPreview && contract && monthlyTaxableEarnings > 0) {
+  if (includeStatutoryPreview && contract && isSalaried(contract.payBasis) && monthlyTaxableEarnings > 0) {
     const previewPeriodKey = defaultMonthlyPeriodKey();
     const [previewYear, previewMonth] = previewPeriodKey.split("-").map(Number);
     const contributionWeeks = countMondaysInMonth(previewYear, previewMonth);
