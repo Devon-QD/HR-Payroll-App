@@ -1,7 +1,7 @@
 "use client";
 
 import { AddExpensesToPayRunButton } from "@/src/modules/expenses/components/add-expenses-to-pay-run";
-import { humanizeEnum } from "@/src/lib/format";
+import { formatMoney, humanizeEnum } from "@/src/lib/format";
 import { countsAsBankWorksheet, UNCERTAIN_EXPORT_LABEL, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import {
   useActionState,
@@ -11,6 +11,8 @@ import {
   type RefObject,
 } from "react";
 import Link from "@/src/components/app/link";
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import {
   Archive,
   ChevronRight,
@@ -144,6 +146,19 @@ function RecalculatePayRunButton({
     recalculateDraftPayRun,
     initialState,
   );
+  // Recalculating an approved run sends it back to draft: ask first.
+  const confirmSubmit = useConfirmSubmit();
+  const confirmUnlock = confirmSubmit.handler(() =>
+    isApproved
+      ? {
+          title: "Unlock this approved pay run?",
+          description:
+            "Calculating again clears the approval. The run goes back to draft and must be approved again before it can be posted.",
+          confirmLabel: "Unlock and calculate",
+          tone: "destructive",
+        }
+      : null,
+  );
 
   useEffect(() => {
     if (state.status === "error") {
@@ -158,8 +173,10 @@ function RecalculatePayRunButton({
     <form
       ref={formRef}
       action={formAction}
+      onSubmit={confirmUnlock}
       className={hideTrigger ? "hidden" : undefined}
     >
+      {confirmSubmit.dialog}
       <input type="hidden" name="payRunId" value={payRunId} />
       {hideTrigger ? null : (
         <Button type="submit" variant="outline" disabled={pending}>
@@ -382,6 +399,13 @@ function ReconcilePayRunButton({
     reconcilePayRun,
     initialState,
   );
+  const confirmSubmit = useConfirmSubmit();
+  const confirmReconcile = confirmSubmit.handler({
+    title: "Mark this pay run reconciled?",
+    description:
+      "Do this once the bank statement shows every payment from this run. The run is then treated as settled.",
+    confirmLabel: "Mark reconciled",
+  });
 
   useEffect(() => {
     if (state.status === "error") {
@@ -396,8 +420,10 @@ function ReconcilePayRunButton({
     <form
       ref={formRef}
       action={formAction}
+      onSubmit={confirmReconcile}
       className={hideTrigger ? "hidden" : undefined}
     >
+      {confirmSubmit.dialog}
       <input type="hidden" name="payRunId" value={payRunId} />
       {hideTrigger ? null : (
         <Button type="submit" variant="success" disabled={pending}>
@@ -1711,6 +1737,7 @@ export function PayRunDetailView({
   canManage,
   canApproveRun = canManage,
   recordDeletionAllowed = true,
+  viewerApprovedRun = false,
   paymentSummary = null,
   remittanceComplete = false,
   pendingExpenseCount = 0,
@@ -1732,6 +1759,8 @@ export function PayRunDetailView({
   recordDeletionAllowed?: boolean;
   /** Approve (checker) — Finance Manager, or legacy payroll.manage holders. */
   canApproveRun?: boolean;
+  /** Maker-checker: this viewer approved the run, so someone else posts it. */
+  viewerApprovedRun?: boolean;
   paymentSummary?: {
     prepared: boolean;
     paymentCount: number;
@@ -1746,6 +1775,7 @@ export function PayRunDetailView({
     postPayRun,
     initialState,
   );
+  const postConfirm = useConfirmSubmit();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
   const recalculateFormRef = useRef<HTMLFormElement>(null);
@@ -1946,8 +1976,36 @@ export function PayRunDetailView({
                   varianceFlagCount={unexplainedVarianceCount}
                 />
               ) : null}
-              {canPost ? (
-                <form action={postAction}>
+              {canPost && viewerApprovedRun ? (
+                <span
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground"
+                  title="You approved this pay run, so another payroll officer must post it."
+                >
+                  <Lock className="size-3.5" />
+                  Waiting for a second officer to post
+                </span>
+              ) : canPost ? (
+                <form
+                  action={postAction}
+                  onSubmit={postConfirm.handler({
+                    title: `Post the ${run.period.name} paysheet?`,
+                    description: (
+                      <span className="grid gap-1">
+                        <span>
+                          {run.employeeCount} {run.employeeCount === 1 ? "person" : "people"} ·
+                          gross {formatMoney(run.totalGross, { currency: run.currency })} · net{" "}
+                          {formatMoney(run.totalNet, { currency: run.currency })}
+                        </span>
+                        <span>
+                          Posting freezes these payslips permanently. Mistakes
+                          after this need a correction run.
+                        </span>
+                      </span>
+                    ),
+                    confirmLabel: "Post paysheet",
+                  })}
+                >
+                  {postConfirm.dialog}
                   <input type="hidden" name="payRunId" value={run.id} />
                   <Button type="submit" variant="success" disabled={postPending}>
                     <Lock />
@@ -2038,6 +2096,37 @@ export function PayRunDetailView({
       </CalmCard>
 
       <PayRunCloseStatusRail steps={closeSteps} />
+
+      {/* Maker-checker: the names behind each step, and the approval note. */}
+      <div className="mb-4 grid gap-1">
+        <WhoDidWhat
+          steps={[
+            { action: "Created", name: run.createdByName, at: run.createdAt },
+            ...(run.lastRecalc
+              ? [{ action: "Calculated", name: run.lastRecalc.byName, at: run.lastRecalc.at }]
+              : []),
+            ...(run.approvedAt
+              ? [{ action: "Approved", name: run.approvedByName, at: run.approvedAt }]
+              : []),
+            ...(run.postedAt
+              ? [{ action: "Posted", name: run.postedByName, at: run.postedAt }]
+              : []),
+          ]}
+          waiting={
+            run.status === "DRAFT"
+              ? ["Not approved yet"]
+              : run.status === "APPROVED"
+                ? ["Not posted yet"]
+                : []
+          }
+        />
+        {run.approvalNote ? (
+          <p className="text-xs text-muted-foreground">
+            Approval note:{" "}
+            <span className="text-foreground">{run.approvalNote}</span>
+          </p>
+        ) : null}
+      </div>
 
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}

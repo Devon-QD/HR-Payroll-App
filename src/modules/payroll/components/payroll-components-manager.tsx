@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { Plus, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -222,9 +224,12 @@ function DefinitionForm({
   canManage: boolean;
   onSuccess?: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(
+  // Keeps what was typed when the server refuses; a new component's form
+  // clears after it is added.
+  const [state, formAction, pending] = useKeepValuesFormAction(
     savePayrollComponentDefinition,
     initialState,
+    { resetOnSuccess: !definition },
   );
 
   useEffect(() => {
@@ -242,7 +247,7 @@ function DefinitionForm({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className="grid gap-3 rounded-md border border-border/70 p-4 md:grid-cols-3"
     >
       {definition ? <input type="hidden" name="id" value={definition.id} /> : null}

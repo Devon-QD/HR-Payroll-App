@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { Copy, Landmark, Plus, Save, Sparkles, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useRateChangeConfirm } from "@/src/modules/payroll/components/rate-change-confirm";
+import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubMetricGrid,
@@ -85,6 +88,7 @@ export function NisClassZRateForm({
   isActive,
   sourceEffectiveFrom,
   canManage,
+  openPayRuns = [],
 }: {
   rates: NisClassZRateRecord[];
   effectiveFrom: string;
@@ -93,9 +97,13 @@ export function NisClassZRateForm({
   isActive: boolean;
   sourceEffectiveFrom?: string | null;
   canManage: boolean;
+  /** Draft/approved runs: a save recalculates the ones it reaches. */
+  openPayRuns?: OpenPayRunForRateChange[];
 }) {
   const isNewVersion = sourceEffectiveFrom != null;
-  const [state, formAction, pending] = useActionState(
+  const rateConfirm = useRateChangeConfirm(openPayRuns);
+  // Keeps what was typed when the server refuses a field (React 19 reset).
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveNisClassZRateVersion,
     rateInitialState,
   );
@@ -158,7 +166,8 @@ export function NisClassZRateForm({
   }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={afterChecks(rateConfirm.check, formAction)}>
+      {rateConfirm.dialog}
       <SettingsSectionChrome
           title={
             isNewVersion
@@ -394,7 +403,7 @@ export function NisEligibilityConfigForm({
   canManage: boolean;
 }) {
   const isNewVersion = sourceEffectiveFrom != null;
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveNisEligibilityConfigVersion,
     eligibilityInitialState,
   );
@@ -406,7 +415,7 @@ export function NisEligibilityConfigForm({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <SettingsSectionChrome
           title={
             isNewVersion

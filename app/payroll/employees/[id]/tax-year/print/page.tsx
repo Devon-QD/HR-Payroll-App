@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { AnnualPayeProjectionPrintView } from "@/src/modules/payroll/components/annual-paye-projection-print-view";
 import { getEmployeeTaxYearPage } from "@/src/modules/payroll/data/get-employee-tax-year-page";
-import { requirePayrollEmployeeYearAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import {
+  requirePayrollEmployeeYearAccess,
+  requireEmployeeInSessionOrganization,
+} from "@/src/modules/payroll/data/require-payroll-access";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfKey,
@@ -39,6 +42,7 @@ export default async function AnnualPayeProjectionPrintPage({
 }: PageProps) {
   await requirePayrollEmployeeYearAccess();
   const { id } = await params;
+  await requireEmployeeInSessionOrganization(id);
   const { year: yearParam } = await searchParams;
   const currentYear = taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
   const taxYear = parseYear(yearParam, currentYear);

@@ -11,6 +11,7 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
   recalculateAfterTaxChange,
 } from "@/src/modules/payroll/services/recalculate-after-tax-change";
+import { rateChangeResultQuery } from "@/src/modules/payroll/lib/rate-change-impact";
 
 export type PayeTaxFormState = {
   status: "idle" | "error";
@@ -352,7 +353,7 @@ export async function savePayeTaxConfig(
   }
 
   revalidatePayePaths();
-  await recalculateAfterTaxChange({
+  const cascade = await recalculateAfterTaxChange({
     organizationId: organization.id,
     taxYear,
     actorUserId: actor.actor.userId,
@@ -360,5 +361,5 @@ export async function savePayeTaxConfig(
     effectiveFrom: effectiveFrom!,
     metadata,
   });
-  redirect("/payroll/settings/paye");
+  redirect(`/payroll/settings/paye?${rateChangeResultQuery(cascade)}`);
 }

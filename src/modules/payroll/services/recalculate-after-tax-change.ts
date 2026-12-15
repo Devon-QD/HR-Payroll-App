@@ -85,6 +85,8 @@ export type RecalculateAfterTaxChangeInput = {
 export type RecalculateAfterTaxChangeResult = {
   draftRunsRecalculated: number;
   draftRunsFailed: number;
+  /** Recalculated runs that had been approved: their approval was cleared. */
+  approvalsCleared: number;
   projectionsRefreshed: number;
   payRunIds: string[];
 };
@@ -221,6 +223,7 @@ export async function recalculateAfterTaxChange(
   const result: RecalculateAfterTaxChangeResult = {
     draftRunsRecalculated: 0,
     draftRunsFailed: 0,
+    approvalsCleared: 0,
     projectionsRefreshed: 0,
     payRunIds: [],
   };
@@ -299,6 +302,7 @@ export async function recalculateAfterTaxChange(
       }
 
       if (hadApproval) {
+        result.approvalsCleared += 1;
         await notifyPayRunReadyForReview({
           organizationId: input.organizationId,
           payRunId: payRun.id,

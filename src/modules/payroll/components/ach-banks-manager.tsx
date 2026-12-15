@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
+
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -83,9 +85,11 @@ export function AchBanksManager({
 }
 
 function AddAchBankForm() {
-  const [state, formAction, pending] = useActionState(
+  // Keeps what was typed when the server refuses; clears after adding.
+  const [state, formAction, pending] = useKeepValuesFormAction(
     createFinancialInstitution,
     idle,
+    { resetOnSuccess: true },
   );
 
   return (
@@ -98,7 +102,7 @@ function AddAchBankForm() {
         Use this when a new institution starts supporting domestic ACH credits.
       </p>
       <form
-        action={formAction}
+        onSubmit={formAction}
         className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"
       >
         <label className="grid gap-1 text-xs">
@@ -256,7 +260,7 @@ function AchBankRow({
   institution: FinancialInstitutionRecord;
   canManage: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     updateFinancialInstitution,
     idle,
   );
@@ -290,7 +294,7 @@ function AchBankRow({
       ) : (
         <td className="px-3 py-3" colSpan={4}>
           <form
-            action={formAction}
+            onSubmit={formAction}
             className="grid gap-2 md:grid-cols-6 md:items-end"
           >
             <input type="hidden" name="id" value={institution.id} />

@@ -121,15 +121,16 @@ export async function loadPaymentInstructionImportContext(
 }
 
 /**
- * Commit a dry-run-validated import. Never silently overwrites — UPDATE_EXPLICIT
- * soft-deactivates prior active instructions and creates new rows (history kept).
+ * Commit an import. The server parses and validates the CSV again here, so
+ * nothing the browser sends back after the preview is trusted. Never silently
+ * overwrites — UPDATE_EXPLICIT soft-deactivates prior active instructions and
+ * creates new rows (history kept).
  */
 export async function commitPaymentInstructionImport(input: {
   organizationId: string;
   actorUserId: string;
   mode: PaymentInstructionImportMode;
-  preview: PaymentInstructionImportPreview;
-  dryRun?: boolean;
+  csvText: string;
   audit?: AuditRequestMetadata;
 }): Promise<PaymentInstructionImportCommitSummary> {
   const summary: PaymentInstructionImportCommitSummary = {
@@ -140,33 +141,37 @@ export async function commitPaymentInstructionImport(input: {
     errors: [],
   };
 
-  if (!input.preview.ok && input.mode === "CREATE_ONLY") {
+  const context = await loadPaymentInstructionImportContext(input.organizationId);
+  const checked = previewPaymentInstructionsFromCsv({
+    csvText: input.csvText,
+    mode: input.mode,
+    knownEmployeeNumbers: context.knownEmployeeNumbers,
+    existingActiveKeys: context.existingActiveKeys,
+  });
+  if (!checked.ok) {
+    return { ...summary, failed: 1, errors: [checked.error] };
+  }
+  const preview = checked.preview;
+  if (!preview.ok) {
     return {
       ...summary,
-      failed: input.preview.summary.errorRows,
-      errors: ["Import has blocking errors — fix before committing."],
+      failed: preview.summary.errorRows,
+      errors: ["Import has blocking errors — fix them and preview again."],
     };
   }
 
-  if (input.dryRun) {
-    return {
-      created: input.preview.summary.validRows,
-      updated: 0,
-      skipped: input.preview.summary.errorRows,
-      failed: 0,
-      errors: [],
-    };
-  }
-
-  const context = await loadPaymentInstructionImportContext(input.organizationId);
-  const setupFlags = await getSetupBankingFlags();
-  const [fixedAmountEnabled, remainderEnabled] = await Promise.all([
+  const [setupFlags, fixedAmountEnabled, remainderEnabled, institutions] = await Promise.all([
+    getSetupBankingFlags(),
     isPayrollBankingFeatureEnabled(
       PAYROLL_BANKING_FEATURE_FLAGS.FIXED_AMOUNT_ALLOCATION_ENABLED,
     ),
     isPayrollBankingFeatureEnabled(
       PAYROLL_BANKING_FEATURE_FLAGS.REMAINDER_ALLOCATION_ENABLED,
     ),
+    prisma.financialInstitution.findMany({
+      where: { isActive: true, isSelectableForEmployees: true },
+      select: { id: true, displayName: true, shortName: true, legalName: true },
+    }),
   ]);
   const flags = {
     splitDepositEnabled: setupFlags.splitDepositEnabled,
@@ -179,9 +184,9 @@ export async function commitPaymentInstructionImport(input: {
   // Group valid rows by employee — each employee gets a replace of their import rows.
   const byEmployee = new Map<
     string,
-    NonNullable<(typeof input.preview.parsed)[number]>[]
+    NonNullable<(typeof preview.parsed)[number]>[]
   >();
-  for (const row of input.preview.parsed) {
+  for (const row of preview.parsed) {
     if (!row) {
       summary.failed += 1;
       continue;
@@ -209,11 +214,6 @@ export async function commitPaymentInstructionImport(input: {
       );
       continue;
     }
-
-    const institutions = await prisma.financialInstitution.findMany({
-      where: { isActive: true, isSelectableForEmployees: true },
-      select: { id: true, displayName: true, shortName: true, legalName: true },
-    });
 
     const resolveFi = (name: string) => {
       const normalized = name.trim().toLowerCase();
@@ -309,7 +309,7 @@ export async function commitPaymentInstructionImport(input: {
       skipped: summary.skipped,
       failed: summary.failed,
       // Never include account numbers in audit payloads.
-      sampleLastFours: input.preview.parsed
+      sampleLastFours: preview.parsed
         .filter(Boolean)
         .slice(0, 5)
         .map((row) => accountNumberLastFour(row!.accountNumber)),

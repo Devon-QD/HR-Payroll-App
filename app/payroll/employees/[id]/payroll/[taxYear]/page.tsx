@@ -10,7 +10,10 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { getEmployeeMonthPayrollHistory } from "@/src/modules/payroll/data/get-employee-month-payroll-history";
-import { requirePayrollEmployeeYearAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import {
+  requirePayrollEmployeeYearAccess,
+  requireEmployeeInSessionOrganization,
+} from "@/src/modules/payroll/data/require-payroll-access";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -28,6 +31,7 @@ export default async function EmployeePayrollYearHistoryPage({
 }: PageProps) {
   await requirePayrollEmployeeYearAccess();
   const { id, taxYear: taxYearRaw } = await params;
+  await requireEmployeeInSessionOrganization(id);
   const taxYear = Number(taxYearRaw);
 
   if (!Number.isInteger(taxYear) || taxYear < 2000 || taxYear > 2100) {

@@ -21,7 +21,10 @@ import { EmployeeEarningTreatmentOverridesPanel } from "@/src/modules/payroll/co
 import { EmployeeStatutoryOverridesPanel } from "@/src/modules/payroll/components/employee-statutory-overrides-panel";
 import { EmployeeTaxYearAdjustmentsPanel } from "@/src/modules/payroll/components/employee-tax-year-adjustments-panel";
 import { getEmployeeTaxYearPage } from "@/src/modules/payroll/data/get-employee-tax-year-page";
-import { requirePayrollEmployeeYearAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import {
+  requirePayrollEmployeeYearAccess,
+  requireEmployeeInSessionOrganization,
+} from "@/src/modules/payroll/data/require-payroll-access";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfKey,
@@ -80,6 +83,7 @@ export default async function EmployeeTaxYearPage({
 }: TaxYearPageProps) {
   const capabilities = await requirePayrollEmployeeYearAccess();
   const { id } = await params;
+  await requireEmployeeInSessionOrganization(id);
   const { year: yearParam } = await searchParams;
   const currentYear = taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
   const taxYear = parseYear(yearParam, currentYear);

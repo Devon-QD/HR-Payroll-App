@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Copy, Landmark, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -9,6 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useRateChangeConfirm } from "@/src/modules/payroll/components/rate-change-confirm";
+import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
@@ -87,6 +90,7 @@ export function NisClassForm({
   isActive,
   sourceEffectiveFrom,
   canManage,
+  openPayRuns = [],
 }: {
   classes: NisEarningsClassRecord[];
   effectiveFrom: string;
@@ -95,9 +99,13 @@ export function NisClassForm({
   isActive: boolean;
   sourceEffectiveFrom?: string | null;
   canManage: boolean;
+  /** Draft/approved runs: a save recalculates the ones it reaches. */
+  openPayRuns?: OpenPayRunForRateChange[];
 }) {
   const isNewVersion = sourceEffectiveFrom != null;
-  const [state, formAction, pending] = useActionState(
+  const rateConfirm = useRateChangeConfirm(openPayRuns);
+  // Keeps what was typed when the server refuses a field (React 19 reset).
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveNisClassVersion,
     initialState,
   );
@@ -165,7 +173,8 @@ export function NisClassForm({
   }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={afterChecks(rateConfirm.check, formAction)}>
+      {rateConfirm.dialog}
       <SettingsSectionChrome
           title={
             isNewVersion ? "New NIS Class Schedule" : "Edit NIS Class Schedule"

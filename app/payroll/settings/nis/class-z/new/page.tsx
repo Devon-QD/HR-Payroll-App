@@ -9,6 +9,7 @@ import {
   TT_NIS_CLASS_Z_2027_EFFECTIVE_FROM,
   TT_NIS_CLASS_Z_2027_RATES,
 } from "@/src/modules/payroll/lib/nis-class-z-seed-data";
+import { getOpenPayRunsForRateChange } from "@/src/modules/payroll/data/get-open-pay-runs-for-rate-change";
 
 export const metadata: Metadata = {
   title: "New Class Z Rate Schedule",
@@ -40,6 +41,8 @@ export default async function NewClassZSchedulePage({
   searchParams,
 }: NewClassZSchedulePageProps) {
   await requirePayrollManageAccess();
+  // A rate save recalculates open pay runs: the form warns first.
+  const openPayRuns = await getOpenPayRunsForRateChange();
 
   const { copyFrom } = await searchParams;
   const sourceRates = copyFrom
@@ -70,6 +73,7 @@ export default async function NewClassZSchedulePage({
       isActive
       sourceEffectiveFrom={copyFrom ?? null}
       canManage
+      openPayRuns={openPayRuns}
     />
   );
 }

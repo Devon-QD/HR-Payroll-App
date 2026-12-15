@@ -4,7 +4,8 @@ import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { humanizeEnum } from "@/src/lib/format";
 import { HelpHint } from "@/src/components/ui/help-hint";
 import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "@/src/components/app/link";
 import {
   CheckCircle2,
@@ -18,6 +19,11 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  ConfirmDialog,
+  type ConfirmOptions,
+} from "@/src/components/app/overlays/confirm-dialog";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import {
   HubEmptyState,
@@ -88,12 +94,19 @@ function statusBadgeVariant(
   }
 }
 
+/** Asked before a payment step that cannot be undone. */
+type PaymentConfirm = ConfirmOptions & {
+  /** Collects a reason into this form field before submitting. */
+  reason?: { name: string; label: string; placeholder?: string; required?: boolean };
+};
+
 function PaymentActionForm({
   action,
   children,
   hidden,
   formRef,
   className = "inline-flex",
+  confirm,
 }: {
   action: (
     prev: PayrollPaymentActionState,
@@ -103,8 +116,15 @@ function PaymentActionForm({
   hidden: Record<string, string>;
   formRef?: React.RefObject<HTMLFormElement | null>;
   className?: string;
+  confirm?: PaymentConfirm;
 }) {
   const [state, formAction, pending] = useActionState(action, idle);
+  const ownRef = useRef<HTMLFormElement | null>(null);
+  const confirmed = useRef(false);
+  const [asking, setAsking] = useState(false);
+  const [reason, setReason] = useState("");
+  const [reasonMissing, setReasonMissing] = useState(false);
+  const reasonId = useId();
 
   useEffect(() => {
     if (state.status === "error") {
@@ -114,14 +134,82 @@ function PaymentActionForm({
     }
   }, [state]);
 
+  function setFormRef(node: HTMLFormElement | null) {
+    ownRef.current = node;
+    if (formRef) formRef.current = node;
+  }
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    if (!confirm) return;
+    if (confirmed.current) {
+      confirmed.current = false;
+      return;
+    }
+    event.preventDefault();
+    setReasonMissing(false);
+    setAsking(true);
+  }
+
+  function onConfirm() {
+    if (confirm?.reason?.required && !reason.trim()) {
+      setReasonMissing(true);
+      return;
+    }
+    // Commit the reason into the hidden field before the form is read.
+    flushSync(() => setAsking(false));
+    confirmed.current = true;
+    ownRef.current?.requestSubmit();
+  }
+
+  const { reason: reasonField, ...dialogOptions } = confirm ?? { title: "" };
+  // A reason field replaces any fixed value of the same name.
+  const hiddenFields = Object.entries(hidden).filter(
+    ([key]) => !reasonField || key !== reasonField.name,
+  );
+
   return (
-    <form ref={formRef} action={formAction} className={className}>
-      {Object.entries(hidden).map(([key, value]) => (
+    <form ref={setFormRef} action={formAction} onSubmit={onSubmit} className={className}>
+      {hiddenFields.map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}
+      {reasonField ? (
+        <input
+          type="hidden"
+          name={reasonField.name}
+          value={reason.trim() || hidden[reasonField.name] || ""}
+        />
+      ) : null}
       <fieldset disabled={pending} className="contents">
         {children}
       </fieldset>
+      {confirm ? (
+        <ConfirmDialog
+          {...dialogOptions}
+          open={asking}
+          onOpenChange={setAsking}
+          onConfirm={onConfirm}
+        >
+          {reasonField ? (
+            <div className="grid gap-1.5">
+              <label htmlFor={reasonId} className="text-sm font-medium">
+                {reasonField.label}
+                {reasonField.required ? "" : " (optional)"}
+              </label>
+              <Textarea
+                id={reasonId}
+                value={reason}
+                placeholder={reasonField.placeholder}
+                aria-invalid={reasonMissing || undefined}
+                onChange={(event) => setReason(event.target.value)}
+                rows={3}
+              />
+              {reasonMissing ? (
+                <p className="text-xs text-destructive">Enter a reason first.</p>
+              ) : null}
+            </div>
+          ) : null}
+        </ConfirmDialog>
+      ) : null}
     </form>
   );
 }
@@ -664,6 +752,11 @@ export function AchPaymentBatchDetailView({
           {showApprove ? (
             <PaymentActionForm
               action={approvePayRunPaymentBatch}
+              confirm={{
+                title: "Approve this payment batch?",
+                description: `${batch.detailCount} payments · ${batch.controlTotalLabel}. Check the lines below match the paysheet before approving.`,
+                confirmLabel: "Approve batch",
+              }}
               hidden={{
                 batchId: batch.id,
                 payRunId: batch.payRun.id,
@@ -678,6 +771,11 @@ export function AchPaymentBatchDetailView({
           {showRelease ? (
             <PaymentActionForm
               action={releasePayRunPaymentBatch}
+              confirm={{
+                title: "Mark this batch sent to the bank?",
+                description: "Do this once the file or worksheet has been submitted to the bank. The batch can no longer be changed.",
+                confirmLabel: "Mark sent",
+              }}
               hidden={{
                 batchId: batch.id,
                 payRunId: batch.payRun.id,
@@ -698,6 +796,11 @@ export function AchPaymentBatchDetailView({
           {showReconcile ? (
             <PaymentActionForm
               action={reconcilePayRunPaymentBatch}
+              confirm={{
+                title: "Mark this batch reconciled?",
+                description: "Do this once the bank statement shows every payment in this batch.",
+                confirmLabel: "Mark reconciled",
+              }}
               hidden={{
                 batchId: batch.id,
                 payRunId: batch.payRun.id,
@@ -755,10 +858,17 @@ export function AchPaymentBatchDetailView({
           {showCancel ? (
             <PaymentActionForm
               action={cancelPayRunPaymentBatch}
+              confirm={{
+                title: "Cancel this payment batch?",
+                description: "The payments go back to ready, so they can be put in a new batch.",
+                confirmLabel: "Cancel batch",
+                cancelLabel: "Keep batch",
+                tone: "destructive",
+                reason: { name: "reason", label: "Why is it being cancelled?", required: true },
+              }}
               hidden={{
                 batchId: batch.id,
                 payRunId: batch.payRun.id,
-                reason: "Cancelled from payment batch detail",
               }}
               formRef={cancelFormRef}
               className="hidden"
@@ -924,6 +1034,17 @@ export function AchPaymentBatchDetailView({
                           <>
                             <PaymentActionForm
                               action={markPayRunAllocationReturned}
+                              confirm={{
+                                title: `Mark ${detail.employeeName}'s payment returned?`,
+                                description: `${detail.amountLabel} to ${detail.bankName} ${detail.accountNumberMasked}.`,
+                                confirmLabel: "Mark returned",
+                                tone: "destructive",
+                                reason: {
+                                  name: "returnReason",
+                                  label: "Bank's reason or return code",
+                                  required: true,
+                                },
+                              }}
                               hidden={{
                                 allocationId: detail.allocationId,
                                 payRunId: batch.payRun.id,
@@ -937,6 +1058,17 @@ export function AchPaymentBatchDetailView({
                             </PaymentActionForm>
                             <PaymentActionForm
                               action={markPayRunAllocationReturned}
+                              confirm={{
+                                title: `Mark ${detail.employeeName}'s payment rejected?`,
+                                description: `${detail.amountLabel} to ${detail.bankName} ${detail.accountNumberMasked}.`,
+                                confirmLabel: "Mark rejected",
+                                tone: "destructive",
+                                reason: {
+                                  name: "returnReason",
+                                  label: "Bank's reason or return code",
+                                  required: true,
+                                },
+                              }}
                               hidden={{
                                 allocationId: detail.allocationId,
                                 payRunId: batch.payRun.id,
@@ -954,6 +1086,17 @@ export function AchPaymentBatchDetailView({
                           <>
                             <PaymentActionForm
                               action={resolvePayRunAllocation}
+                              confirm={{
+                                title: `Resolve ${detail.employeeName}'s returned payment?`,
+                                description: "Use this when the person was paid another way, or the return needs no new payment.",
+                                confirmLabel: "Resolve",
+                                reason: {
+                                  name: "resolutionNote",
+                                  label: "How was it resolved?",
+                                  placeholder: "For example: paid by cheque 1043 on 16 Dec",
+                                  required: true,
+                                },
+                              }}
                               hidden={{
                                 allocationId: detail.allocationId,
                                 payRunId: batch.payRun.id,
@@ -968,6 +1111,12 @@ export function AchPaymentBatchDetailView({
                             </PaymentActionForm>
                             <PaymentActionForm
                               action={regeneratePayRunAllocation}
+                              confirm={{
+                                title: `Pay ${detail.employeeName} again?`,
+                                description: `This creates a new ${detail.amountLabel} payment, ready for the next batch. Check their bank details are fixed first.`,
+                                confirmLabel: "Create new payment",
+                                reason: { name: "note", label: "Note" },
+                              }}
                               hidden={{
                                 allocationId: detail.allocationId,
                                 payRunId: batch.payRun.id,

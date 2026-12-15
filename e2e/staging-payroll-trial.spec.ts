@@ -28,6 +28,16 @@ async function signIn(page: Page) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 
+/** Rate saves ask first when open pay runs would be recalculated. */
+async function saveRates(page: Page, buttonName: string) {
+  await page.getByRole("button", { name: buttonName }).first().click();
+  const confirm = page.getByRole("button", { name: /^Save and (recalculate|clear approvals)$/ });
+  const asked = await confirm
+    .waitFor({ state: "visible", timeout: 5_000 })
+    .then(() => true, () => false);
+  if (asked) await confirm.click();
+}
+
 test("next year's PAYE, Health Surcharge and draft profiles from the checklist", async ({ page }) => {
   await signIn(page);
   await page.goto("/payroll");
@@ -40,7 +50,7 @@ test("next year's PAYE, Health Surcharge and draft profiles from the checklist",
   await page.locator("#versionLabel").fill(String(NEXT));
   await page.locator("#taxYear").fill(String(NEXT));
   await page.locator("#sourceReference").fill(SOURCE);
-  await page.getByRole("button", { name: "Save PAYE config" }).first().click();
+  await saveRates(page, "Save PAYE config");
   await page.waitForURL((url) => !url.pathname.endsWith("/new"), { timeout: 30_000 });
 
   await page.goto("/payroll");
@@ -48,7 +58,7 @@ test("next year's PAYE, Health Surcharge and draft profiles from the checklist",
   await page.waitForURL(/\/payroll\/settings\/health\/new/);
   await page.locator("#effectiveFrom").fill(`${NEXT}-01-01`);
   await page.locator("#versionLabel").fill(String(NEXT));
-  await page.getByRole("button", { name: "Save config" }).first().click();
+  await saveRates(page, "Save config");
   await page.waitForURL((url) => !url.pathname.endsWith("/new"), { timeout: 30_000 });
 
   await page.goto("/payroll");

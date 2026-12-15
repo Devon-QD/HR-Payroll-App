@@ -59,6 +59,7 @@ import {
   canPostPayRun,
   canRecalculatePayRun,
   canReconcilePayRun,
+  isPayRunApprovalRequired,
   isPayRunEditable,
   isPayRunPosted,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
@@ -1897,11 +1898,6 @@ export async function recalculateDraftPayRun(
         : ""
     }`,
   };
-}
-
-/** When unset or not "false", posting requires a prior approval by a different user. */
-function isPayRunApprovalRequired(): boolean {
-  return process.env.PAYROLL_RUN_APPROVAL_REQUIRED !== "false";
 }
 
 export async function approveDraftPayRun(

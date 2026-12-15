@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { NisClassZRateForm } from "@/src/modules/payroll/components/nis-class-z-manager";
 import { getNisClassZRatesForVersion } from "@/src/modules/payroll/data/get-nis-class-z-rates";
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import { getOpenPayRunsForRateChange } from "@/src/modules/payroll/data/get-open-pay-runs-for-rate-change";
 
 export const metadata: Metadata = {
   title: "Edit Class Z Rate Schedule",
@@ -21,6 +22,8 @@ export default async function EditClassZSchedulePage({
   params,
 }: EditClassZSchedulePageProps) {
   await requirePayrollManageAccess();
+  // A rate save recalculates open pay runs: the form warns first.
+  const openPayRuns = await getOpenPayRunsForRateChange();
 
   const { effectiveFrom } = await params;
   const rates = await getNisClassZRatesForVersion(
@@ -41,6 +44,7 @@ export default async function EditClassZSchedulePage({
       versionLabel={first.versionLabel}
       isActive={first.isActive}
       canManage
+      openPayRuns={openPayRuns}
     />
   );
 }

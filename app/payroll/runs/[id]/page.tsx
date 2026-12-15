@@ -14,6 +14,7 @@ import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
+import { isPayRunApprovalRequired } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
@@ -80,6 +81,9 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
         "payroll.pay_runs.approve",
       )}
       recordDeletionAllowed={recordDeletionAllowed}
+      viewerApprovedRun={
+        isPayRunApprovalRequired() && run.approvedById === capabilities.userId
+      }
       paymentSummary={paymentSummary}
       remittanceComplete={remittanceComplete}
       pendingExpenseCount={pendingExpenseCount}

@@ -6,6 +6,7 @@ import { NisClassForm } from "@/src/modules/payroll/components/nis-classes-manag
 import { getNisClassesForVersion } from "@/src/modules/payroll/data/get-nis-classes";
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import { TT_NIS_2027_CLASSES } from "@/src/modules/payroll/lib/nis-seed-data";
+import { getOpenPayRunsForRateChange } from "@/src/modules/payroll/data/get-open-pay-runs-for-rate-change";
 
 export const metadata: Metadata = {
   title: "New NIS Class Schedule",
@@ -38,6 +39,8 @@ export default async function NewNisSchedulePage({
   searchParams,
 }: NewNisSchedulePageProps) {
   await requirePayrollManageAccess();
+  // A rate save recalculates open pay runs: the form warns first.
+  const openPayRuns = await getOpenPayRunsForRateChange();
 
   const { copyFrom } = await searchParams;
   const sourceClasses = copyFrom
@@ -67,6 +70,7 @@ export default async function NewNisSchedulePage({
       isActive
       sourceEffectiveFrom={copyFrom ?? null}
       canManage
+      openPayRuns={openPayRuns}
     />
   );
 }

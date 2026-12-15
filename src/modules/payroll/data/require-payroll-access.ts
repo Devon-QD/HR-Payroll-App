@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 
+import { prisma } from "@/lib/prisma";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   getUserCapabilities,
   type UserCapabilities,
@@ -105,4 +107,22 @@ export async function requirePayrollEmployeeYearAccess(): Promise<UserCapabiliti
   }
 
   return capabilities;
+}
+
+/**
+ * Payroll pages for one person: 404 unless the person belongs to the signed-in
+ * user's organisation. The payroll loaders look people up by id alone (they
+ * also run in background jobs with no session), so pages check here first.
+ */
+export async function requireEmployeeInSessionOrganization(employeeId: string): Promise<void> {
+  const organizationId = await getSessionOrganizationId();
+  const employee = organizationId
+    ? await prisma.employee.findFirst({
+        where: { id: employeeId, organizationId },
+        select: { id: true },
+      })
+    : null;
+  if (!employee) {
+    notFound();
+  }
 }

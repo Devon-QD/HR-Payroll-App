@@ -9,7 +9,10 @@ import {
   getPreviewPayslipYtd,
   payslipPreviewToYtdContribution,
 } from "@/src/modules/payroll/data/get-payslip-ytd";
-import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import {
+  requirePayrollViewAccess,
+  requireEmployeeInSessionOrganization,
+} from "@/src/modules/payroll/data/require-payroll-access";
 import { payslipPeriodToAsOfDate } from "@/src/modules/payroll/lib/payslip-preview";
 import {
   assemblePayslipYtd,
@@ -43,6 +46,7 @@ export default async function EmployeePayslipPrintPage({
   await requirePayrollViewAccess();
 
   const { id } = await params;
+  await requireEmployeeInSessionOrganization(id);
   const { period } = await searchParams;
   const result = await getEmployeePayslipPreview(id, {
     asOf: payslipPeriodToAsOfDate(period) ?? undefined,

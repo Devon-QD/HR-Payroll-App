@@ -403,8 +403,12 @@ export async function getAchPaymentBatchDetail(
   batchId: string,
   actorUserId: string | null,
 ): Promise<AchPaymentBatchDetailData | null> {
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) {
+    return null;
+  }
   const batch = await prisma.achPaymentBatch.findFirst({
-    where: { id: batchId, payRunId },
+    where: { id: batchId, payRunId, payRun: { organizationId } },
     include: {
       bankExportProfile: true,
       payRun: { select: { id: true, runNumber: true } },

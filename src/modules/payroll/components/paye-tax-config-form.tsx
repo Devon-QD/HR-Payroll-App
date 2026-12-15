@@ -1,10 +1,9 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Copy, Landmark, Plus, Save } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,13 +11,17 @@ import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { FieldError } from "@/src/components/ui/field";
 import { formatMoney } from "@/src/lib/format";
 import {
   savePayeTaxConfig,
   type PayeTaxFormState,
 } from "@/src/modules/payroll/actions/manage-paye-tax-config";
 import type { PayeTaxConfigRecord } from "@/src/modules/payroll/lib/paye-contribution";
-import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useRateChangeConfirm } from "@/src/modules/payroll/components/rate-change-confirm";
+import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
+
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: PayeTaxFormState = {
@@ -35,11 +38,15 @@ export function PayeTaxConfigForm({
   config,
   sourceId,
   canManage,
+  openPayRuns = [],
 }: {
   config?: PayeTaxConfigRecord | null;
   sourceId?: string | null;
   canManage: boolean;
+  /** Draft/approved runs: a save recalculates the ones it reaches. */
+  openPayRuns?: OpenPayRunForRateChange[];
 }) {
+  const rateConfirm = useRateChangeConfirm(openPayRuns);
   const [state, formAction, pending] = useKeepValuesFormAction(
     savePayeTaxConfig,
     initialState,
@@ -54,12 +61,6 @@ export function PayeTaxConfigForm({
     ],
   );
 
-  useEffect(() => {
-    if (state.status === "error") {
-      toast.error(state.message);
-    }
-  }, [state]);
-
   const bracketsJson = JSON.stringify(
     brackets.map((row) => ({
       upToAmount: row.upToAmount.trim() === "" ? null : row.upToAmount.trim(),
@@ -68,7 +69,8 @@ export function PayeTaxConfigForm({
   );
 
   return (
-    <form onSubmit={formAction}>
+    <form onSubmit={afterChecks(rateConfirm.check, formAction)}>
+      {rateConfirm.dialog}
       <SettingsSectionChrome
           title={
             config && !sourceId
@@ -112,6 +114,7 @@ export function PayeTaxConfigForm({
             <Input
               id="effectiveFrom"
               name="effectiveFrom"
+              aria-invalid={Boolean(state.fieldErrors?.effectiveFrom) || undefined}
               type="date"
               defaultValue={
                 sourceId
@@ -121,6 +124,9 @@ export function PayeTaxConfigForm({
               required
               disabled={!canManage}
             />
+            {state.fieldErrors?.effectiveFrom ? (
+              <FieldError className="mt-1">{state.fieldErrors.effectiveFrom}</FieldError>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -130,10 +136,14 @@ export function PayeTaxConfigForm({
             <Input
               id="effectiveTo"
               name="effectiveTo"
+              aria-invalid={Boolean(state.fieldErrors?.effectiveTo) || undefined}
               type="date"
               defaultValue={sourceId ? "" : (config?.effectiveTo ?? "")}
               disabled={!canManage}
             />
+            {state.fieldErrors?.effectiveTo ? (
+              <FieldError className="mt-1">{state.fieldErrors.effectiveTo}</FieldError>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -205,6 +215,7 @@ export function PayeTaxConfigForm({
             <Input
               id="personalAllowanceAnnual"
               name="personalAllowanceAnnual"
+              aria-invalid={Boolean(state.fieldErrors?.personalAllowanceAnnual) || undefined}
               type="number"
               min={0}
               step={0.01}
@@ -212,6 +223,9 @@ export function PayeTaxConfigForm({
               required
               disabled={!canManage}
             />
+            {state.fieldErrors?.personalAllowanceAnnual ? (
+              <FieldError className="mt-1">{state.fieldErrors.personalAllowanceAnnual}</FieldError>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -224,6 +238,7 @@ export function PayeTaxConfigForm({
             <Input
               id="nisDeductiblePortion"
               name="nisDeductiblePortion"
+              aria-invalid={Boolean(state.fieldErrors?.nisDeductiblePortion) || undefined}
               type="number"
               min={0}
               max={1}
@@ -232,6 +247,9 @@ export function PayeTaxConfigForm({
               required
               disabled={!canManage}
             />
+            {state.fieldErrors?.nisDeductiblePortion ? (
+              <FieldError className="mt-1">{state.fieldErrors.nisDeductiblePortion}</FieldError>
+            ) : null}
           </div>
 
           <div className="space-y-2 md:col-span-2">
@@ -244,6 +262,7 @@ export function PayeTaxConfigForm({
             <Input
               id="approvedDeductionCapAnnual"
               name="approvedDeductionCapAnnual"
+              aria-invalid={Boolean(state.fieldErrors?.approvedDeductionCapAnnual) || undefined}
               type="number"
               min={0}
               step={0.01}
@@ -251,6 +270,9 @@ export function PayeTaxConfigForm({
               required
               disabled={!canManage}
             />
+            {state.fieldErrors?.approvedDeductionCapAnnual ? (
+              <FieldError className="mt-1">{state.fieldErrors.approvedDeductionCapAnnual}</FieldError>
+            ) : null}
             <p className="text-xs text-muted-foreground">
               Combined limit for pension/annuity/tax-savings + allowable NIS
               portion.
@@ -282,6 +304,9 @@ export function PayeTaxConfigForm({
           </div>
 
           <div className="space-y-3">
+            {state.fieldErrors?.brackets ? (
+              <FieldError className="mt-0">{state.fieldErrors.brackets}</FieldError>
+            ) : null}
             {brackets.map((row, index) => (
               <div
                 key={index}
@@ -308,6 +333,11 @@ export function PayeTaxConfigForm({
                     disabled={!canManage}
                     placeholder="Open-ended"
                   />
+                  {state.fieldErrors?.[`brackets.${index}.upToAmount`] ? (
+                    <FieldError className="mt-1">
+                      {state.fieldErrors[`brackets.${index}.upToAmount`]}
+                    </FieldError>
+                  ) : null}
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs text-muted-foreground">Rate %</label>
@@ -329,6 +359,11 @@ export function PayeTaxConfigForm({
                     disabled={!canManage}
                     required
                   />
+                  {state.fieldErrors?.[`brackets.${index}.ratePercent`] ? (
+                    <FieldError className="mt-1">
+                      {state.fieldErrors[`brackets.${index}.ratePercent`]}
+                    </FieldError>
+                  ) : null}
                 </div>
                 {canManage && brackets.length > 1 ? (
                   <div className="flex items-end">

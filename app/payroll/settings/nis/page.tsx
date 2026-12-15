@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { NisClassesDirectory } from "@/src/modules/payroll/components/nis-classes-manager";
 import {
@@ -7,6 +8,7 @@ import {
   getNisClassesForVersion,
 } from "@/src/modules/payroll/data/get-nis-classes";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import { RateChangeResultToast } from "@/src/modules/payroll/components/rate-change-confirm";
 
 export const metadata: Metadata = {
   title: "NIS Earnings Classes",
@@ -39,11 +41,17 @@ export default async function NisSettingsPage({
     : await getCurrentNisClasses();
 
   return (
-    <NisClassesDirectory
-      versions={versions}
-      classes={classes}
-      selectedEffectiveFrom={selectedEffectiveFrom}
-      canManage={canManage}
-    />
+    <>
+      {/* After a save: says which open pay runs it recalculated. */}
+      <Suspense fallback={null}>
+        <RateChangeResultToast />
+      </Suspense>
+      <NisClassesDirectory
+        versions={versions}
+        classes={classes}
+        selectedEffectiveFrom={selectedEffectiveFrom}
+        canManage={canManage}
+      />
+    </>
   );
 }

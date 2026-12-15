@@ -1,10 +1,8 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useEffect } from "react";
 import Link from "next/link";
 import { Copy, HeartPulse, Plus, Save } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,13 +10,17 @@ import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { FieldError } from "@/src/components/ui/field";
 import { formatMoney } from "@/src/lib/format";
 import {
   saveHealthSurchargeConfig,
   type HealthSurchargeFormState,
 } from "@/src/modules/payroll/actions/manage-health-surcharge-config";
 import type { HealthSurchargeConfigRecord } from "@/src/modules/payroll/lib/health-surcharge";
-import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useRateChangeConfirm } from "@/src/modules/payroll/components/rate-change-confirm";
+import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
+
 
 const initialState: HealthSurchargeFormState = {
   status: "idle",
@@ -29,24 +31,23 @@ export function HealthSurchargeConfigForm({
   config,
   sourceId,
   canManage,
+  openPayRuns = [],
 }: {
   config?: HealthSurchargeConfigRecord | null;
   sourceId?: string | null;
   canManage: boolean;
+  /** Draft/approved runs: a save recalculates the ones it reaches. */
+  openPayRuns?: OpenPayRunForRateChange[];
 }) {
+  const rateConfirm = useRateChangeConfirm(openPayRuns);
   const [state, formAction, pending] = useKeepValuesFormAction(
     saveHealthSurchargeConfig,
     initialState,
   );
 
-  useEffect(() => {
-    if (state.status === "error") {
-      toast.error(state.message);
-    }
-  }, [state]);
-
   return (
-    <form onSubmit={formAction}>
+    <form onSubmit={afterChecks(rateConfirm.check, formAction)}>
+      {rateConfirm.dialog}
       <SettingsSectionChrome
           title={
             config && !sourceId
@@ -95,6 +96,7 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="effectiveFrom"
                 name="effectiveFrom"
+                aria-invalid={Boolean(state.fieldErrors?.effectiveFrom) || undefined}
                 type="date"
                 defaultValue={
                   sourceId
@@ -104,6 +106,9 @@ export function HealthSurchargeConfigForm({
                 required
                 disabled={!canManage}
               />
+              {state.fieldErrors?.effectiveFrom ? (
+                <FieldError className="mt-1">{state.fieldErrors.effectiveFrom}</FieldError>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -113,10 +118,14 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="effectiveTo"
                 name="effectiveTo"
+                aria-invalid={Boolean(state.fieldErrors?.effectiveTo) || undefined}
                 type="date"
                 defaultValue={sourceId ? "" : (config?.effectiveTo ?? "")}
                 disabled={!canManage}
               />
+              {state.fieldErrors?.effectiveTo ? (
+                <FieldError className="mt-1">{state.fieldErrors.effectiveTo}</FieldError>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -149,6 +158,7 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="higherWeeklyAmount"
                 name="higherWeeklyAmount"
+                aria-invalid={Boolean(state.fieldErrors?.higherWeeklyAmount) || undefined}
                 type="number"
                 min={0}
                 step={0.01}
@@ -156,6 +166,9 @@ export function HealthSurchargeConfigForm({
                 required
                 disabled={!canManage}
               />
+              {state.fieldErrors?.higherWeeklyAmount ? (
+                <FieldError className="mt-1">{state.fieldErrors.higherWeeklyAmount}</FieldError>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -165,6 +178,7 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="lowerWeeklyAmount"
                 name="lowerWeeklyAmount"
+                aria-invalid={Boolean(state.fieldErrors?.lowerWeeklyAmount) || undefined}
                 type="number"
                 min={0}
                 step={0.01}
@@ -172,6 +186,9 @@ export function HealthSurchargeConfigForm({
                 required
                 disabled={!canManage}
               />
+              {state.fieldErrors?.lowerWeeklyAmount ? (
+                <FieldError className="mt-1">{state.fieldErrors.lowerWeeklyAmount}</FieldError>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -184,6 +201,7 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="weeklyEarningsThreshold"
                 name="weeklyEarningsThreshold"
+                aria-invalid={Boolean(state.fieldErrors?.weeklyEarningsThreshold) || undefined}
                 type="number"
                 min={0}
                 step={0.01}
@@ -191,6 +209,9 @@ export function HealthSurchargeConfigForm({
                 required
                 disabled={!canManage}
               />
+              {state.fieldErrors?.weeklyEarningsThreshold ? (
+                <FieldError className="mt-1">{state.fieldErrors.weeklyEarningsThreshold}</FieldError>
+              ) : null}
               <p className="text-xs text-muted-foreground">
                 Above this weekly amount → higher rate.
               </p>
@@ -206,6 +227,7 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="monthlyEarningsThreshold"
                 name="monthlyEarningsThreshold"
+                aria-invalid={Boolean(state.fieldErrors?.monthlyEarningsThreshold) || undefined}
                 type="number"
                 min={0}
                 step={0.01}
@@ -213,6 +235,9 @@ export function HealthSurchargeConfigForm({
                 required
                 disabled={!canManage}
               />
+              {state.fieldErrors?.monthlyEarningsThreshold ? (
+                <FieldError className="mt-1">{state.fieldErrors.monthlyEarningsThreshold}</FieldError>
+              ) : null}
               <p className="text-xs text-muted-foreground">
                 Above this monthly amount → higher rate.
               </p>
@@ -225,6 +250,7 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="underAgeExempt"
                 name="underAgeExempt"
+                aria-invalid={Boolean(state.fieldErrors?.underAgeExempt) || undefined}
                 type="number"
                 min={0}
                 step={1}
@@ -232,6 +258,9 @@ export function HealthSurchargeConfigForm({
                 required
                 disabled={!canManage}
               />
+              {state.fieldErrors?.underAgeExempt ? (
+                <FieldError className="mt-1">{state.fieldErrors.underAgeExempt}</FieldError>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -241,6 +270,7 @@ export function HealthSurchargeConfigForm({
               <Input
                 id="seniorAgeExempt"
                 name="seniorAgeExempt"
+                aria-invalid={Boolean(state.fieldErrors?.seniorAgeExempt) || undefined}
                 type="number"
                 min={0}
                 step={1}
@@ -248,6 +278,9 @@ export function HealthSurchargeConfigForm({
                 required
                 disabled={!canManage}
               />
+              {state.fieldErrors?.seniorAgeExempt ? (
+                <FieldError className="mt-1">{state.fieldErrors.seniorAgeExempt}</FieldError>
+              ) : null}
             </div>
           </div>
         </section>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { NisClassZDirectory } from "@/src/modules/payroll/components/nis-class-z-manager";
 import {
@@ -10,6 +11,7 @@ import {
   getNisEligibilityConfigVersions,
 } from "@/src/modules/payroll/data/get-nis-eligibility-config";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import { RateChangeResultToast } from "@/src/modules/payroll/components/rate-change-confirm";
 
 export const metadata: Metadata = {
   title: "NIS Class Z",
@@ -53,13 +55,19 @@ export default async function ClassZSettingsPage({
     : await getCurrentNisClassZRates();
 
   return (
-    <NisClassZDirectory
-      rateVersions={rateVersions}
-      rates={rates}
-      selectedRatesVersion={selectedRatesVersion}
-      eligibilityVersions={eligibilityVersions}
-      selectedEligibilityVersion={selectedEligibilityVersion}
-      canManage={canManage}
-    />
+    <>
+      {/* After a save: says which open pay runs it recalculated. */}
+      <Suspense fallback={null}>
+        <RateChangeResultToast />
+      </Suspense>
+      <NisClassZDirectory
+        rateVersions={rateVersions}
+        rates={rates}
+        selectedRatesVersion={selectedRatesVersion}
+        eligibilityVersions={eligibilityVersions}
+        selectedEligibilityVersion={selectedEligibilityVersion}
+        canManage={canManage}
+      />
+    </>
   );
 }

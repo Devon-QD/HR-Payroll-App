@@ -25,7 +25,11 @@ import {
 export type PaymentInstructionImportActionState = {
   status: "idle" | "preview" | "success" | "error";
   message: string;
+  /** Summary and issues only — never the parsed rows (account numbers). */
   previewJson?: string;
+  /** The uploaded CSV, sent back on commit and validated again there. */
+  csvText?: string;
+  mode?: PaymentInstructionImportMode;
   summaryJson?: string;
 };
 
@@ -74,7 +78,13 @@ export async function previewPaymentInstructionImportAction(
     message: result.preview.ok
       ? `Preview OK — ${result.preview.summary.validRows} valid row(s). Confirm to commit.`
       : `Preview has ${result.preview.summary.errorRows} blocking error(s).`,
-    previewJson: JSON.stringify(result.preview),
+    previewJson: JSON.stringify({
+      ok: result.preview.ok,
+      summary: result.preview.summary,
+      issues: result.preview.issues,
+    }),
+    csvText,
+    mode,
   };
 }
 
@@ -90,41 +100,35 @@ export async function commitPaymentInstructionImportAction(
     return { status: "error", message: "Organization context required." };
   }
 
-  const previewJson = String(formData.get("previewJson") ?? "");
-  const dryRun = String(formData.get("dryRun") ?? "") === "1";
-  const confirm = String(formData.get("confirm") ?? "") === "1";
-  if (!confirm && !dryRun) {
+  const csvText = String(formData.get("csvText") ?? "");
+  const mode = (String(formData.get("mode") ?? "CREATE_ONLY") ===
+  "UPDATE_EXPLICIT"
+    ? "UPDATE_EXPLICIT"
+    : "CREATE_ONLY") as PaymentInstructionImportMode;
+  if (String(formData.get("confirm") ?? "") !== "1") {
     return {
       status: "error",
       message: "Confirmation required before saving imported instructions.",
     };
   }
-  if (!previewJson) {
+  if (!csvText.trim()) {
     return { status: "error", message: "Run preview before committing." };
   }
 
   // Step-up: importing bank destinations changes where pay goes.
-  if (!dryRun) {
-    const stepUp = await requireRecentMfa();
-    if (!stepUp.ok) {
-      return { status: "error", message: stepUp.message };
-    }
-  }
-
-  let preview: Parameters<typeof commitPaymentInstructionImport>[0]["preview"];
-  try {
-    preview = JSON.parse(previewJson);
-  } catch {
-    return { status: "error", message: "Invalid preview payload." };
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
   }
 
   const audit = await getAuditRequestMetadata();
+  // The service parses and validates the CSV again: nothing from the
+  // preview step is trusted.
   const summary = await commitPaymentInstructionImport({
     organizationId: orgId,
     actorUserId: capabilities.userId,
-    mode: preview.mode,
-    preview,
-    dryRun,
+    mode,
+    csvText,
     audit,
   });
 
@@ -141,9 +145,7 @@ export async function commitPaymentInstructionImportAction(
 
   return {
     status: "success",
-    message: dryRun
-      ? `Dry run OK — would process ${summary.created} row(s).`
-      : `Import complete — created ${summary.created}, updated ${summary.updated}, skipped ${summary.skipped}, failed ${summary.failed}.`,
+    message: `Import complete — created ${summary.created}, updated ${summary.updated}, skipped ${summary.skipped}, failed ${summary.failed}.`,
     summaryJson: JSON.stringify(summary),
   };
 }

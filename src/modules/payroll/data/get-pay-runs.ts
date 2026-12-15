@@ -149,6 +149,8 @@ export type PayRunDetail = {
   postedByName: string | null;
   approvedAt: string | null;
   approvedByName: string | null;
+  /** Maker-checker: the approver may not post the run. */
+  approvedById: string | null;
   approvalNote: string | null;
   /** Most recent recalculation of this run (from the audit trail). */
   lastRecalc: { byName: string | null; at: string } | null;
@@ -886,6 +888,7 @@ export async function getPayRunDetail(
     approvedByName: run.approvedById
       ? (userNameById.get(run.approvedById) ?? null)
       : null,
+    approvedById: run.approvedById ?? null,
     approvalNote: run.approvalNote,
     lastRecalc,
     exports,

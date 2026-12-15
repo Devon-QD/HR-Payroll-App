@@ -19,6 +19,7 @@ import {
   recalculateAfterTaxChange,
   taxYearForEffectiveFrom,
 } from "@/src/modules/payroll/services/recalculate-after-tax-change";
+import { rateChangeResultQuery } from "@/src/modules/payroll/lib/rate-change-impact";
 
 export type NisClassFormState = {
   status: "idle" | "error";
@@ -338,7 +339,7 @@ export async function saveNisClassVersion(
   }
 
   revalidateNisPaths();
-  await recalculateAfterTaxChange({
+  const cascade = await recalculateAfterTaxChange({
     organizationId,
     taxYear: taxYearForEffectiveFrom(effectiveFrom!),
     actorUserId: actor.actor.userId,
@@ -346,7 +347,7 @@ export async function saveNisClassVersion(
     effectiveFrom: effectiveFrom!,
     metadata,
   });
-  redirect(`/payroll/settings/nis?version=${effectiveFromKey}`);
+  redirect(`/payroll/settings/nis?version=${effectiveFromKey}&${rateChangeResultQuery(cascade)}`);
 }
 
 export async function seedDefaultNisClasses(): Promise<{

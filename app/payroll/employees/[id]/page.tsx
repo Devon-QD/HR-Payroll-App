@@ -27,7 +27,10 @@ import {
   parseTaxProfileYear,
   taxProfileYearChoices,
 } from "@/src/modules/payroll/lib/tax-profile-year";
-import { requirePayrollSetupAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import {
+  requirePayrollSetupAccess,
+  requireEmployeeInSessionOrganization,
+} from "@/src/modules/payroll/data/require-payroll-access";
 import { BoardMemberRecordFrame } from "@/src/modules/payroll/components/board-member-record";
 import { getBoardMemberRecord } from "@/src/modules/payroll/data/get-board-members";
 
@@ -54,6 +57,7 @@ export default async function EmployeePayrollPage({
     requirePayrollSetupAccess(),
   ]);
 
+  await requireEmployeeInSessionOrganization(id);
   const setup = await getEmployeePayrollSetup(id);
 
   if (!setup) {

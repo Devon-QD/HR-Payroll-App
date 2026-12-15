@@ -12,6 +12,7 @@ import {
   recalculateAfterTaxChange,
   taxYearForEffectiveFrom,
 } from "@/src/modules/payroll/services/recalculate-after-tax-change";
+import { rateChangeResultQuery } from "@/src/modules/payroll/lib/rate-change-impact";
 
 export type HealthSurchargeFormState = {
   status: "idle" | "error";
@@ -234,7 +235,7 @@ export async function saveHealthSurchargeConfig(
   }
 
   revalidateHealthPaths();
-  await recalculateAfterTaxChange({
+  const cascade = await recalculateAfterTaxChange({
     organizationId: organization.id,
     taxYear: taxYearForEffectiveFrom(effectiveFrom!),
     actorUserId: actor.actor.userId,
@@ -242,5 +243,5 @@ export async function saveHealthSurchargeConfig(
     effectiveFrom: effectiveFrom!,
     metadata,
   });
-  redirect("/payroll/settings/health");
+  redirect(`/payroll/settings/health?${rateChangeResultQuery(cascade)}`);
 }

@@ -11,6 +11,8 @@ import {
   type PaymentInstructionImportActionState,
 } from "@/src/modules/payroll/actions/manage-payment-instructions";
 
+const ISSUE_LIMIT = 50;
+
 const initial: PaymentInstructionImportActionState = {
   status: "idle",
   message: "",
@@ -121,7 +123,7 @@ export function PaymentInstructionImportForm() {
           </p>
           {preview.issues.length > 0 ? (
             <ul className="max-h-48 list-disc space-y-1 overflow-auto pl-5 text-xs">
-              {preview.issues.slice(0, 50).map((issue, index) => (
+              {preview.issues.slice(0, ISSUE_LIMIT).map((issue, index) => (
                 <li
                   key={`${issue.rowNumber}-${index}`}
                   className={
@@ -131,24 +133,18 @@ export function PaymentInstructionImportForm() {
                   Row {issue.rowNumber}: {issue.message}
                 </li>
               ))}
+              {preview.issues.length > ISSUE_LIMIT ? (
+                <li className="list-none text-muted-foreground">
+                  …and {preview.issues.length - ISSUE_LIMIT} more. Fix these and
+                  preview again to see the rest.
+                </li>
+              ) : null}
             </ul>
           ) : null}
 
           <form action={commitAction} className="flex flex-wrap gap-2">
-            <input
-              type="hidden"
-              name="previewJson"
-              value={previewState.previewJson ?? ""}
-            />
-            <Button
-              type="submit"
-              name="dryRun"
-              value="1"
-              variant="outline"
-              disabled={commitPending}
-            >
-              Dry-run validation
-            </Button>
+            <input type="hidden" name="csvText" value={previewState.csvText ?? ""} />
+            <input type="hidden" name="mode" value={previewState.mode ?? "CREATE_ONLY"} />
             <Button
               type="submit"
               name="confirm"
