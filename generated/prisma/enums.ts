@@ -160,6 +160,15 @@ export const AllowanceFrequency = {
 export type AllowanceFrequency = (typeof AllowanceFrequency)[keyof typeof AllowanceFrequency]
 
 
+export const PayBasis = {
+  SALARIED: 'SALARIED',
+  DAILY: 'DAILY',
+  HOURLY: 'HOURLY'
+} as const
+
+export type PayBasis = (typeof PayBasis)[keyof typeof PayBasis]
+
+
 export const EmploymentContractStatus = {
   DRAFT: 'DRAFT',
   PENDING_APPROVAL: 'PENDING_APPROVAL',

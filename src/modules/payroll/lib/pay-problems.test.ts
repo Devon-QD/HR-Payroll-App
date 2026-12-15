@@ -54,3 +54,20 @@ describe("minimum wage", () => {
     ).toEqual([{ from: "2024-01-01", hourly: 21, source: "Order" }]);
   });
 });
+
+describe("minimum wage wording by pay basis", () => {
+  it("names the rate the way the contract pays it", () => {
+    const base = { runId: "r", people: [], variance: [], leftOut: [], dutyOpen: [], bankChanges: [] };
+    const reasons = buildPayRunProblems({
+      ...base,
+      minimumWage: [
+        { employeeId: "a", name: "Avery", hourly: 19, minimum: 20.5, hoursPerWeek: 40, basis: "HOURLY" },
+        { employeeId: "b", name: "Blake", hourly: 18.75, minimum: 20.5, hoursPerWeek: 40, basis: "DAILY", hoursPerDay: 8 },
+        { employeeId: "c", name: "Casey", hourly: 17, minimum: 20.5, hoursPerWeek: 40 },
+      ],
+    }).map((problem) => problem.reason);
+    expect(reasons[0]).toMatch(/^Hourly rate of/);
+    expect(reasons[1]).toMatch(/^Daily rate works out at .* \(8 hours a day\)/);
+    expect(reasons[2]).toMatch(/^Salary works out at/);
+  });
+});

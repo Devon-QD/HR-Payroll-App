@@ -1113,6 +1113,13 @@ export type EnumEmploymentContractStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEmploymentContractStatusFilter<$PrismaModel> | $Enums.EmploymentContractStatus
 }
 
+export type EnumPayBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayBasis | Prisma.EnumPayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayBasisFilter<$PrismaModel> | $Enums.PayBasis
+}
+
 export type EnumEmploymentContractTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EmploymentContractType | Prisma.EnumEmploymentContractTypeFieldRefInput<$PrismaModel>
   in?: $Enums.EmploymentContractType[] | Prisma.ListEnumEmploymentContractTypeFieldRefInput<$PrismaModel>
@@ -1141,6 +1148,16 @@ export type EnumEmploymentContractStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEmploymentContractStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEmploymentContractStatusFilter<$PrismaModel>
+}
+
+export type EnumPayBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayBasis | Prisma.EnumPayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayBasisWithAggregatesFilter<$PrismaModel> | $Enums.PayBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPayBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPayBasisFilter<$PrismaModel>
 }
 
 export type EnumContractApprovalStatusFilter<$PrismaModel = never> = {
@@ -4220,6 +4237,13 @@ export type NestedEnumEmploymentContractStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEmploymentContractStatusFilter<$PrismaModel> | $Enums.EmploymentContractStatus
 }
 
+export type NestedEnumPayBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayBasis | Prisma.EnumPayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayBasisFilter<$PrismaModel> | $Enums.PayBasis
+}
+
 export type NestedEnumEmploymentContractTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EmploymentContractType | Prisma.EnumEmploymentContractTypeFieldRefInput<$PrismaModel>
   in?: $Enums.EmploymentContractType[] | Prisma.ListEnumEmploymentContractTypeFieldRefInput<$PrismaModel>
@@ -4248,6 +4272,16 @@ export type NestedEnumEmploymentContractStatusWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEmploymentContractStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEmploymentContractStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumPayBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayBasis | Prisma.EnumPayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PayBasis[] | Prisma.ListEnumPayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPayBasisWithAggregatesFilter<$PrismaModel> | $Enums.PayBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPayBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPayBasisFilter<$PrismaModel>
 }
 
 export type NestedEnumContractApprovalStatusFilter<$PrismaModel = never> = {

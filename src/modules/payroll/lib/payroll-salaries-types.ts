@@ -11,8 +11,10 @@ export type PayrollSalaryRow = {
   positionTitle: string | null;
   payFrequency: string | null;
   currency: string | null;
-  /** Standing monthly rate from the live current contract. Null when none. */
+  /** Standing rate from the live current contract, in its pay basis. Null when none. */
   baseSalary: number | null;
+  /** SALARIED: baseSalary is monthly. DAILY / HOURLY: it is per day or per hour. */
+  payBasis: "SALARIED" | "DAILY" | "HOURLY";
   /** Current-month contract allowances, normalised then prorated by paid days. */
   monthlyAllowances: number | null;
   /**

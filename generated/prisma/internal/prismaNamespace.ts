@@ -19070,6 +19070,8 @@ export const EmploymentContractScalarFieldEnum = {
   jobDescriptionId: 'jobDescriptionId',
   fte: 'fte',
   standardHoursPerWeek: 'standardHoursPerWeek',
+  payBasis: 'payBasis',
+  standardHoursPerDay: 'standardHoursPerDay',
   probationEndDate: 'probationEndDate',
   noticePeriodDays: 'noticePeriodDays',
   approvedAt: 'approvedAt',
@@ -23574,6 +23576,20 @@ export type EnumEmploymentContractStatusFieldRefInput<$PrismaModel> = FieldRefIn
  * Reference to a field of type 'EmploymentContractStatus[]'
  */
 export type ListEnumEmploymentContractStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmploymentContractStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PayBasis'
+ */
+export type EnumPayBasisFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayBasis'>
+    
+
+
+/**
+ * Reference to a field of type 'PayBasis[]'
+ */
+export type ListEnumPayBasisFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayBasis[]'>
     
 
 

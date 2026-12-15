@@ -1,5 +1,6 @@
 import "server-only";
 
+import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
@@ -180,7 +181,12 @@ export async function getRegisterRows(input: {
         contract.daysUntilExpiry === null ? null : contract.daysUntilExpiry < 0 ? "Expired" : `${contract.daysUntilExpiry} days`,
       next_milestone: milestone ? `${milestone.label} · ${milestone.detail}` : null,
       probation_end_date: contract.probationEndDate ? formatDisplayDate(contract.probationEndDate) : null,
-      base_salary: contract.baseSalary === "" ? "Not known yet" : formatMoney(contract.baseSalary, { currency: contract.currency }),
+      base_salary:
+        contract.baseSalary === ""
+          ? "Not known yet"
+          : contract.payBasis === "SALARIED"
+            ? formatMoney(contract.baseSalary, { currency: contract.currency })
+            : `${formatMoney(contract.baseSalary, { currency: contract.currency })} ${PAY_BASIS_PER[contract.payBasis]}`,
       net_gratuity: contract.estimatedNetGratuity ? formatMoney(contract.estimatedNetGratuity, { currency: contract.currency }) : null,
       gratuity_eligible: contract.gratuityEligible ? "Yes" : "No",
     };

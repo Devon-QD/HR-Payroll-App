@@ -396,6 +396,8 @@ const employeePayrollSetupSelect = {
         },
       },
       baseSalary: true,
+      payBasis: true,
+      standardHoursPerDay: true,
       currency: true,
       startDate: true,
       endDate: true,
@@ -622,6 +624,7 @@ async function buildEmployeePayrollSetup(
   const readiness = evaluatePayrollReadiness({
     hasCurrentContract: contract != null,
     baseSalary: contract?.baseSalary ? Number(contract.baseSalary.toString()) : null,
+    payBasis: contract?.payBasis ?? null,
     nisNumber: effectiveNis,
     birNumber: effectiveBir,
     paymentMethod: profile?.paymentMethod ?? "BANK_TRANSFER",

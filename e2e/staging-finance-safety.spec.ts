@@ -95,3 +95,22 @@ test("the minimum wage is kept by date under Statutory rates", async ({ page }) 
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/minimum-wage.png`, fullPage: true });
 });
 
+
+test("a contract says how its rate is paid: month, day or hour", async ({ page }) => {
+  const employeeId = process.env.E2E_EMPLOYEE_ID ?? "";
+  test.skip(!employeeId, "no employee on this staging copy");
+  await signIn(page);
+  await page.goto(`/people/employees/${employeeId}/contracts`);
+  const link = page.locator(`a[href^="/people/employees/${employeeId}/contracts/c"]`).first();
+  await expect(link).toBeVisible({ timeout: SETTLE });
+  const href = (await link.getAttribute("href"))!.split(/[?#]/)[0]!.split("/").slice(0, 6).join("/");
+  await page.goto(`${href}/edit`);
+  const basis = page.getByTestId("contract-pay-basis");
+  await expect(basis).toBeVisible({ timeout: SETTLE });
+  await expect(basis.locator("option")).toHaveText(["By the month (salary)", "By the day", "By the hour"]);
+  await basis.selectOption("HOURLY");
+  await expect(page.getByText("Rate per hour", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Hours in a normal day")).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/contract-pay-basis.png`, fullPage: true });
+  // Nothing is saved: the form is left without submitting.
+});

@@ -1,5 +1,110 @@
 [
   {
+    "version": "v0.135.0",
+    "title": "Pay engine, step 5a: contracts paid by the month, the day or the hour",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "How a contract is paid"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The contract form has a new **Paid** choice next to the salary: by the month (salary), by the day, or by the hour.",
+                "children": []
+              },
+              {
+                "text": "For daily and hourly contracts:",
+                "children": [
+                  {
+                    "text": "the salary box becomes **Rate per day** or **Rate per hour**;",
+                    "children": []
+                  },
+                  {
+                    "text": "there's a new box, **Hours in a normal day** (8 when left empty).",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The rate keeps its history in the same dated salary steps as before. Nothing is stored twice.",
+                "children": []
+              },
+              {
+                "text": "Contracts, the contracts register, the contract expiry report, Payroll → Salaries and the person's pay page all show the rate with its unit, such as \"20.50 an hour\".",
+                "children": [
+                  {
+                    "text": "Monthly totals leave daily and hourly rates out, because a rate is not a month's pay.",
+                    "children": []
+                  },
+                  {
+                    "text": "A contract's monthly and annual gross show \"Depends on hours worked\" (or days).",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Kept safe until hours entry arrives"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Pay runs still work from a monthly salary.",
+                "children": []
+              },
+              {
+                "text": "Someone paid by the day or by the hour is held out of pay runs, back pay and \"Add to run\", with the reason: \"Paid by the hour: hourly pay needs hours worked, and entering them isn't available yet.\"",
+                "children": []
+              },
+              {
+                "text": "Gratuity is worked out from a monthly salary, so it can't be switched on for daily-paid or hourly-paid contracts yet.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Minimum wage check for each pay basis"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Monthly:** salary × 12 ÷ 52 ÷ hours a week.",
+                "children": []
+              },
+              {
+                "text": "**Daily:** rate ÷ hours in a normal day.",
+                "children": []
+              },
+              {
+                "text": "**Hourly:** the rate itself.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "The problem list words each one to match."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.134.0",
     "title": "Pay engine, step 4: one problem list, with the Trinidad and Tobago checks",
     "sections": [

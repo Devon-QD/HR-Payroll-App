@@ -319,3 +319,26 @@ describe("bankFixedAmountTotal", () => {
     ).toBe(1500);
   });
 });
+
+describe("pay basis (Pay engine step 5)", () => {
+  const person = {
+    hasCurrentContract: true,
+    baseSalary: 25,
+    nisNumber: "NIS-1",
+    birNumber: "BIR-1",
+    paymentMethod: "BANK_TRANSFER" as const,
+    bankAccounts: [{ bankName: "RBL", accountNumber: "123", amount: null, isPrimary: true, ...achReady }],
+  };
+
+  it("holds a daily or hourly contract out of monthly pay, with the reason", () => {
+    const hourly = evaluatePayrollReadiness({ ...person, payBasis: "HOURLY" });
+    expect(hourly.isReady).toBe(false);
+    expect(hourly.blockingIssues.join(" ")).toMatch(/Paid by the hour/);
+    expect(evaluatePayrollReadiness({ ...person, payBasis: "DAILY" }).blockingIssues.join(" ")).toMatch(/Paid by the day/);
+  });
+
+  it("leaves monthly salaries as they were", () => {
+    expect(evaluatePayrollReadiness({ ...person, baseSalary: 8000, payBasis: "SALARIED" }).isReady).toBe(true);
+    expect(evaluatePayrollReadiness({ ...person, baseSalary: 8000 }).isReady).toBe(true);
+  });
+});

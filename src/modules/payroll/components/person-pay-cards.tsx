@@ -1,5 +1,6 @@
 "use client";
 
+import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
 import Link from "next/link";
 import { useState } from "react";
 import { Banknote, CalendarClock, History } from "lucide-react";
@@ -32,7 +33,7 @@ function SalaryForm({ employeeId, contract, close }: { employeeId: string; contr
   return (
     <form className="space-y-4 rounded-lg border border-border p-4" onSubmit={(event) => { event.preventDefault(); change.run(() => saveContractSalary({ employeeId, contractId: contract.id, ...form }), close); }}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Labelled label={`Monthly salary (${contract.currency})`}><Input name="salary" inputMode="decimal" type="number" min="0.01" step="0.01" required value={form.salary} onChange={set("salary")} /></Labelled>
+        <Labelled label={`${contract.payBasis === "DAILY" ? "Rate per day" : contract.payBasis === "HOURLY" ? "Rate per hour" : "Monthly salary"} (${contract.currency})`}><Input name="salary" inputMode="decimal" type="number" min="0.01" step="0.01" required value={form.salary} onChange={set("salary")} /></Labelled>
         {first ? (
           <div className="text-sm"><span className="block font-medium">From</span><p className="pt-2">{formatDisplayDate(contract.start)}, the start of the contract</p></div>
         ) : (
@@ -59,16 +60,18 @@ function ContractSalary({ view, contract, canManage }: { view: PersonPayView; co
         <div>
           <p className="text-sm text-muted-foreground">{contract.title}{contract.number ? ` · ${contract.number}` : ""} · from {formatDisplayDate(contract.start)}{contract.end ? ` to ${formatDisplayDate(contract.end)}` : ""}</p>
           {unknown ? <p className="mt-1 font-medium">Not known yet</p> : <MoneyAmount className="mt-1" value={contract.salary} currency={contract.currency} size="lg" />}
+          {!unknown && contract.payBasis !== "SALARIED" ? <p className="text-sm text-muted-foreground">{PAY_BASIS_PER[contract.payBasis]}</p> : null}
         </div>
         {canManage && !view.own && !open ? <Button type="button" size="sm" variant={unknown ? "default" : "outline"} onClick={() => setOpen(true)}>{unknown ? "Enter salary" : "Change salary"}</Button> : null}
       </div>
+      {!unknown && contract.payBasis !== "SALARIED" ? <p className="text-sm text-muted-foreground">Daily-paid and hourly-paid staff are held out of pay runs until hours entry is available.</p> : null}
       {unknown && view.standing?.paidHere !== false ? <p className="text-sm text-muted-foreground">Everything else about them works as usual. Pay runs leave them out and say so until the salary is entered.</p> : null}
       {open ? <SalaryForm employeeId={view.employeeId} contract={contract} close={() => setOpen(false)} /> : null}
       {contract.steps.length > 0 ? (
         <ol className="divide-y divide-border border-y border-border text-sm" aria-label="Salary by date">
           {contract.steps.map((step) => (
             <li key={step.id} className="space-y-1 py-2">
-              <p className="flex flex-wrap justify-between gap-x-4"><span>From {formatDisplayDate(step.from)}</span><MoneyAmount value={step.salary} currency={contract.currency} size="sm" /></p>
+              <p className="flex flex-wrap justify-between gap-x-4"><span>From {formatDisplayDate(step.from)}</span><span><MoneyAmount value={step.salary} currency={contract.currency} size="sm" />{contract.payBasis !== "SALARIED" ? <span className="text-xs text-muted-foreground"> {PAY_BASIS_PER[contract.payBasis]}</span> : null}</span></p>
               {step.carried ? <p className="text-xs text-muted-foreground">What the contract said before the first change.</p> : null}
               {step.approvedOn || step.reference ? <p className="text-xs text-muted-foreground">{[step.approvedOn ? `Approved ${formatDisplayDate(step.approvedOn)}` : null, step.reference].filter(Boolean).join(" · ")}</p> : null}
               <WhoDidWhat steps={step.did} />

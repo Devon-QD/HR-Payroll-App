@@ -20,6 +20,7 @@ import {
   isManualAccountPlaceholder,
   normalizeAchAccountType,
 } from "@/src/modules/payroll/lib/ach-employee-fields";
+import { payBasisNotPaidYet, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
 import { toCents } from "@/src/modules/payroll/lib/money";
 import {
   statutoryDefaultMismatchWarnings,
@@ -50,6 +51,8 @@ export type PayrollBankAccountInput = {
 export type PayrollReadinessInput = {
   hasCurrentContract: boolean;
   baseSalary: number | null;
+  /** How the current contract is paid; daily and hourly wait for hours entry. */
+  payBasis?: PayBasis | null;
   nisNumber: string | null;
   birNumber: string | null;
   paymentMethod: "BANK_TRANSFER" | "CHEQUE" | "CASH";
@@ -107,6 +110,8 @@ export function evaluatePayrollReadiness(
   } else if (input.baseSalary <= 0) {
     blockingIssues.push(SALARY_ZERO);
   }
+  const notPaidYet = input.hasCurrentContract && input.payBasis ? payBasisNotPaidYet(input.payBasis) : null;
+  if (notPaidYet) blockingIssues.push(notPaidYet);
 
   if (!input.exemptFromNis && !input.nisNumber?.trim()) {
     blockingIssues.push("NIS number missing.");

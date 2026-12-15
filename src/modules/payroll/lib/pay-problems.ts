@@ -53,7 +53,16 @@ export type PayRunProblemInputs = {
   variance: Array<{ employeeId: string; employeeName: string; priorNet: number; currentNet: number; deltaNet: number; reason: string }>;
   leftOut: Array<{ employeeId: string; name: string; reason: string }>;
   dutyOpen: Array<{ employeeId: string; name: string; expectedOn: string; returning: boolean }>;
-  minimumWage: Array<{ employeeId: string; name: string; hourly: number; minimum: number; hoursPerWeek: number }>;
+  minimumWage: Array<{
+    employeeId: string;
+    name: string;
+    hourly: number;
+    minimum: number;
+    hoursPerWeek: number;
+    /** How the contract is paid; absent means a monthly salary. */
+    basis?: "SALARIED" | "DAILY" | "HOURLY";
+    hoursPerDay?: number;
+  }>;
   bankChanges: Array<{ employeeId: string; name: string; changedOn: string; fileMadeOn: string; batchNumber: string }>;
 };
 
@@ -123,7 +132,12 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
       severity: "check",
       employeeId: row.employeeId,
       name: row.name,
-      reason: `Salary works out at ${money(row.hourly)} an hour (${row.hoursPerWeek} hours a week), below the minimum wage of ${money(row.minimum)}.`,
+      reason:
+        row.basis === "HOURLY"
+          ? `Hourly rate of ${money(row.hourly)} is below the minimum wage of ${money(row.minimum)}.`
+          : row.basis === "DAILY"
+            ? `Daily rate works out at ${money(row.hourly)} an hour (${row.hoursPerDay ?? 8} hours a day), below the minimum wage of ${money(row.minimum)}.`
+            : `Salary works out at ${money(row.hourly)} an hour (${row.hoursPerWeek} hours a week), below the minimum wage of ${money(row.minimum)}.`,
       fixHref: personHref(row.employeeId),
       fixLabel: "Check the contract",
     });

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isSalaried } from "@/src/modules/payroll/lib/pay-basis";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   attachedJobDescriptionTitle,
@@ -243,6 +244,7 @@ export async function getPayrollSalaries(
             endDate: true,
             terminationDate: true,
             baseSalary: true,
+            payBasis: true,
             salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
             jobTitle: true,
             currency: true,
@@ -406,6 +408,7 @@ export async function getPayrollSalaries(
     const readiness = evaluatePayrollReadiness({
       hasCurrentContract: currentContract != null,
       baseSalary,
+      payBasis: currentContract?.payBasis ?? null,
       nisNumber: employee.nisNumber?.trim() || null,
       birNumber: employee.birNumber?.trim() || null,
       paymentMethod: profile?.paymentMethod ?? "BANK_TRANSFER",
@@ -427,9 +430,11 @@ export async function getPayrollSalaries(
       payFrequency: profile?.payFrequency ?? null,
       currency,
       baseSalary,
+      payBasis: currentContract?.payBasis ?? "SALARIED",
       monthlyAllowances,
-      grossPay,
-      monthlyTaxableEarnings,
+      // A daily or hourly rate is not a month's pay: no monthly figures.
+      grossPay: isSalaried(currentContract?.payBasis) ? grossPay : null,
+      monthlyTaxableEarnings: isSalaried(currentContract?.payBasis) ? monthlyTaxableEarnings : null,
       hasCurrentContract: currentContract != null,
       paidDays: coverage.workedDays,
       unpaidGapDays: coverage.unpaidGapDays,

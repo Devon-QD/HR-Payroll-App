@@ -377,6 +377,9 @@ export type EmploymentContractProfile = EmploymentContractListRecord & {
   noticePeriodDays: number | null;
   fte: string | null;
   standardHoursPerWeek: string | null;
+  /** How the rate is paid: baseSalary is per month, per day or per hour. */
+  payBasis: "SALARIED" | "DAILY" | "HOURLY";
+  standardHoursPerDay: string | null;
   jobDescriptionId: string | null;
   positionId: string | null;
   approvedAt: string | null;
@@ -457,6 +460,8 @@ export async function getEmploymentContractProfile(
       noticePeriodDays: true,
       fte: true,
       standardHoursPerWeek: true,
+      payBasis: true,
+      standardHoursPerDay: true,
       jobDescriptionId: true,
       positionId: true,
       approvedAt: true,
@@ -646,6 +651,8 @@ export async function getEmploymentContractProfile(
     noticePeriodDays: contract.noticePeriodDays,
     fte: contract.fte?.toString() ?? null,
     standardHoursPerWeek: contract.standardHoursPerWeek?.toString() ?? null,
+    payBasis: contract.payBasis,
+    standardHoursPerDay: contract.standardHoursPerDay?.toString() ?? null,
     jobDescriptionId: contract.jobDescriptionId,
     positionId: contract.positionId ?? contract.employee.positionId,
     approvedAt: contract.approvedAt?.toISOString() ?? null,
@@ -728,6 +735,8 @@ export type ContractMonitoringRecord = {
   probationEndDate: string | null;
   probationConfirmedOn: string | null;
   baseSalary: string;
+  /** baseSalary is per month, per day or per hour. */
+  payBasis: "SALARIED" | "DAILY" | "HOURLY";
   currency: string;
   isCurrent: boolean;
   daysUntilExpiry: number | null;
@@ -880,6 +889,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
         },
       },
       baseSalary: true,
+      payBasis: true,
       currency: true,
       gratuityEligible: true,
       gratuityRate: true,
@@ -1035,6 +1045,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       probationConfirmedOn:
         contract.probationDecisions[0]?.decidedOn.toISOString().slice(0, 10) ?? null,
       baseSalary: contract.baseSalary?.toString() ?? "",
+      payBasis: contract.payBasis,
       currency: contract.currency,
       isCurrent: contract.isCurrent,
       daysUntilExpiry,

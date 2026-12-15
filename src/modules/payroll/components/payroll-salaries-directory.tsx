@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
 import { CircleAlert, CircleCheck, CircleDollarSign } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -69,7 +70,8 @@ function summarizeListedSalaries(rows: PayrollSalaryRow[]) {
       taxablePay: 0,
     };
 
-    if (row.baseSalary != null) {
+    // Daily and hourly rates are not monthly amounts, so they stay out of the total.
+    if (row.baseSalary != null && row.payBasis === "SALARIED") {
       current.baseSalary += row.baseSalary;
     }
     if (row.monthlyAllowances != null) {
@@ -451,9 +453,15 @@ export function PayrollSalariesDirectory({
                   sortKey: "base",
                   defaultOrder: "desc",
                   align: "end",
-                  cell: (row) => (
-                    <MoneyCell value={row.baseSalary} currency={row.currency ?? "TTD"} />
-                  ),
+                  cell: (row) =>
+                    row.payBasis === "SALARIED" ? (
+                      <MoneyCell value={row.baseSalary} currency={row.currency ?? "TTD"} />
+                    ) : (
+                      <span className="whitespace-nowrap">
+                        <MoneyCell value={row.baseSalary} currency={row.currency ?? "TTD"} />{" "}
+                        <span className="text-xs text-muted-foreground">{PAY_BASIS_PER[row.payBasis]}</span>
+                      </span>
+                    ),
                 },
                 {
                   id: "allowances",

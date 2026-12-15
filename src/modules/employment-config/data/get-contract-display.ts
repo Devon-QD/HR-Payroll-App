@@ -1,5 +1,6 @@
 import "server-only";
 
+import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
 import { prisma } from "@/lib/prisma";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
@@ -208,6 +209,9 @@ export async function getContractDisplay(input: {
   const money = (value: string | number | null) =>
     value === null ? null : formatMoney(value, { currency: contract.currency });
 
+  const salaried = contract.payBasis === "SALARIED";
+  const dependsOnTime = contract.payBasis === "DAILY" ? "Depends on days worked" : "Depends on hours worked";
+
   const displayValues: Record<string, string | null> = {
     internal_reference: record?.internalReference ?? null,
     official_contract_number: contract.contractNumber,
@@ -231,10 +235,16 @@ export async function getContractDisplay(input: {
     collection_status: contract.collectedAt ? formatDisplayDate(contract.collectedAt.slice(0, 10)) : null,
     document_reference: contract.documentReference,
     notes: contract.notes,
-    base_salary: contract.baseSalary === "" ? "Not known yet" : money(contract.baseSalary),
+    base_salary:
+      contract.baseSalary === ""
+        ? "Not known yet"
+        : salaried
+          ? money(contract.baseSalary)
+          : `${money(contract.baseSalary)} ${PAY_BASIS_PER[contract.payBasis]}`,
     allowances_monthly: money(compensation.monthlyRecurringAllowances),
-    total_remuneration: money(compensation.monthlyGrossCompensation),
-    annual_remuneration: money(compensation.annualGrossCompensation),
+    // A daily or hourly rate is not a month's pay: totals depend on time worked.
+    total_remuneration: salaried ? money(compensation.monthlyGrossCompensation) : dependsOnTime,
+    annual_remuneration: salaried ? money(compensation.annualGrossCompensation) : dependsOnTime,
     net_gratuity: contract.gratuityEligible ? money(compensation.estimatedNetGratuity) : null,
     gratuity_eligible: contract.gratuityEligible ? "Yes" : "No",
   };

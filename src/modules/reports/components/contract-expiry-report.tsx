@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -173,7 +174,7 @@ export function ContractExpiryReportView({
               </ReportTableCell>
               {data.salaryVisible ? (
                 <ReportTableCell className="tabular-nums text-xs">
-                  {row.baseSalary === "" ? "Not known yet" : `${row.baseSalary} ${row.currency}`}
+                  {row.baseSalary === "" ? "Not known yet" : `${row.baseSalary} ${row.currency}${row.payBasis && row.payBasis !== "SALARIED" ? ` ${PAY_BASIS_PER[row.payBasis]}` : ""}`}
                 </ReportTableCell>
               ) : null}
             </ReportTableRow>

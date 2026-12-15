@@ -14,11 +14,11 @@ import {
   DEFAULT_HOURS_PER_WEEK,
   MINIMUM_WAGE_SETTING_CODE,
   TT_MINIMUM_WAGE_DEFAULT,
-  hourlyEquivalent,
   minimumWageOn,
   normalizeMinimumWageRates,
   type MinimumWageRate,
 } from "@/src/modules/payroll/lib/minimum-wage";
+import { DEFAULT_HOURS_PER_DAY, hourlyRateOf } from "@/src/modules/payroll/lib/pay-basis";
 import { buildPayRunProblems, type PayProblem } from "@/src/modules/payroll/lib/pay-problems";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { salaryOn, toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
@@ -113,7 +113,7 @@ async function belowMinimumWage(
   organizationId: string,
   employeeIds: string[],
   periodEnd: string,
-): Promise<Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number }>> {
+): Promise<Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number; basis: "SALARIED" | "DAILY" | "HOURLY"; hoursPerDay: number }>> {
   if (employeeIds.length === 0) return [];
   const { rates } = await getMinimumWageRates(organizationId);
   const minimum = minimumWageOn(rates, periodEnd);
@@ -123,11 +123,13 @@ async function belowMinimumWage(
     select: {
       employeeId: true,
       baseSalary: true,
+      payBasis: true,
       standardHoursPerWeek: true,
+      standardHoursPerDay: true,
       salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
     },
   });
-  const rows: Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number }> = [];
+  const rows: Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number; basis: "SALARIED" | "DAILY" | "HOURLY"; hoursPerDay: number }> = [];
   for (const contract of contracts) {
     const salary = salaryOn(
       { baseSalary: contract.baseSalary == null ? null : Number(contract.baseSalary.toString()), salarySteps: toSalarySteps(contract.salarySteps) },
@@ -136,8 +138,26 @@ async function belowMinimumWage(
     // Unknown or zero salary is a readiness problem, already listed.
     if (salary == null || salary <= 0) continue;
     const hoursPerWeek = contract.standardHoursPerWeek ? Number(contract.standardHoursPerWeek.toString()) : DEFAULT_HOURS_PER_WEEK;
-    const hourly = Math.round(hourlyEquivalent(salary, hoursPerWeek) * 100) / 100;
-    if (hourly < minimum.hourly) rows.push({ employeeId: contract.employeeId, hourly, minimum: minimum.hourly, hoursPerWeek });
+    // The rate is per month, per day or per hour (Pay engine step 5).
+    const hourly =
+      Math.round(
+        hourlyRateOf({
+          basis: contract.payBasis,
+          rate: salary,
+          hoursPerWeek,
+          hoursPerDay: contract.standardHoursPerDay ? Number(contract.standardHoursPerDay.toString()) : null,
+        }) * 100,
+      ) / 100;
+    if (hourly < minimum.hourly) {
+      rows.push({
+        employeeId: contract.employeeId,
+        hourly,
+        minimum: minimum.hourly,
+        hoursPerWeek,
+        basis: contract.payBasis,
+        hoursPerDay: contract.standardHoursPerDay ? Number(contract.standardHoursPerDay.toString()) : DEFAULT_HOURS_PER_DAY,
+      });
+    }
   }
   return rows;
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { parsePayBasis } from "@/src/modules/payroll/lib/pay-basis";
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 
@@ -222,6 +223,12 @@ export async function createEmploymentContract(
   const standardHoursPerWeek = parseDecimal(
     textValue(formData, "standardHoursPerWeek"),
   );
+  // Pay engine step 5: the rate is per month, per day or per hour.
+  const payBasisRaw = textValue(formData, "payBasis");
+  const payBasis = payBasisRaw ? parsePayBasis(payBasisRaw) : "SALARIED";
+  const hoursPerDayRaw = textValue(formData, "standardHoursPerDay");
+  const standardHoursPerDay =
+    payBasis && payBasis !== "SALARIED" && hoursPerDayRaw ? parseDecimal(hoursPerDayRaw) : null;
   const probationEndDate = parseDate(textValue(formData, "probationEndDate"));
   const noticePeriodDaysRaw = textValue(formData, "noticePeriodDays");
   const noticePeriodDays =
@@ -367,6 +374,18 @@ export async function createEmploymentContract(
     fieldErrors.baseSalary = salaryUnknown
       ? "Enter the salary or say it is not known yet, not both."
       : "Enter a valid salary.";
+  }
+
+  if (!payBasis) {
+    fieldErrors.payBasis = "Choose how the rate is paid.";
+  } else if (payBasis !== "SALARIED") {
+    if (hoursPerDayRaw && (standardHoursPerDay === null || standardHoursPerDay <= 0 || standardHoursPerDay > 24)) {
+      fieldErrors.standardHoursPerDay = "Enter the hours in a normal working day, from 0.25 to 24.";
+    }
+    if (gratuityEligible) {
+      fieldErrors.gratuityEligible =
+        "Gratuity is worked out from a monthly salary. For daily-paid and hourly-paid contracts it isn't available yet; leave it off.";
+    }
   }
 
   if (!/^[A-Z]{3}$/.test(currency)) {
@@ -835,6 +854,8 @@ export async function createEmploymentContract(
               selectedPosition?.departmentId ?? employee.departmentId,
             fte,
             standardHoursPerWeek,
+            payBasis: payBasis ?? "SALARIED",
+            standardHoursPerDay,
             probationEndDate,
             noticePeriodDays:
               noticePeriodDays !== null && Number.isFinite(noticePeriodDays)
@@ -1256,6 +1277,8 @@ export async function createEmploymentContract(
             jobDescriptionId,
             fte,
             standardHoursPerWeek,
+            payBasis: payBasis ?? "SALARIED",
+            standardHoursPerDay,
             probationEndDate,
             noticePeriodDays:
               noticePeriodDays !== null && Number.isFinite(noticePeriodDays)

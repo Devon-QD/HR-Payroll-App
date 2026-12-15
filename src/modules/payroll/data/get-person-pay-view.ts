@@ -21,7 +21,7 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
         contracts: {
           orderBy: { startDate: "desc" },
           select: {
-            id: true, contractNumber: true, jobTitle: true, status: true, isCurrent: true, startDate: true, endDate: true, terminationDate: true, signedDate: true, baseSalary: true, currency: true,
+            id: true, contractNumber: true, jobTitle: true, status: true, isCurrent: true, startDate: true, endDate: true, terminationDate: true, signedDate: true, baseSalary: true, payBasis: true, currency: true,
             salarySteps: { orderBy: { effectiveFrom: "desc" } },
           },
         },
@@ -49,6 +49,8 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
     start: iso(contract.startDate)!,
     end: iso(effectiveContractEnd(contract)),
     salary: contract.baseSalary === null ? null : Number(contract.baseSalary),
+    /** The salary and every step are per month, per day or per hour. */
+    payBasis: contract.payBasis,
     currency: contract.currency,
     steps: contract.salarySteps.map((step) => ({
       id: step.id,

@@ -25,6 +25,7 @@ function contract(
     probationEndDate: null,
     probationConfirmedOn: null,
     baseSalary: "5000",
+    payBasis: "SALARIED",
     currency: "TTD",
     isCurrent: true,
     daysUntilExpiry: 120,

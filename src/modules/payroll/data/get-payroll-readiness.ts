@@ -213,6 +213,7 @@ export async function getPayrollReadiness(options?: {
           take: 1,
           select: {
             baseSalary: true,
+            payBasis: true,
           },
         },
         // Tax-year checks skipped (taxYear null) → match nothing.
@@ -314,6 +315,7 @@ export async function getPayrollReadiness(options?: {
     const readiness = evaluatePayrollReadiness({
       hasCurrentContract: contract != null,
       baseSalary: contract?.baseSalary ? Number(contract.baseSalary.toString()) : null,
+      payBasis: contract?.payBasis ?? null,
       nisNumber: employee.nisNumber?.trim() || null,
       birNumber: employee.birNumber?.trim() || null,
       paymentMethod: profile?.paymentMethod ?? "BANK_TRANSFER",

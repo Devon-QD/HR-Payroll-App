@@ -32,6 +32,7 @@ export type EmploymentContractAvgAggregateOutputType = {
   gratuityTaxRate: runtime.Decimal | null
   fte: runtime.Decimal | null
   standardHoursPerWeek: runtime.Decimal | null
+  standardHoursPerDay: runtime.Decimal | null
   noticePeriodDays: number | null
   documentSize: number | null
   vacationLeaveDaysOverride: runtime.Decimal | null
@@ -46,6 +47,7 @@ export type EmploymentContractSumAggregateOutputType = {
   gratuityTaxRate: runtime.Decimal | null
   fte: runtime.Decimal | null
   standardHoursPerWeek: runtime.Decimal | null
+  standardHoursPerDay: runtime.Decimal | null
   noticePeriodDays: number | null
   documentSize: number | null
   vacationLeaveDaysOverride: runtime.Decimal | null
@@ -75,6 +77,8 @@ export type EmploymentContractMinAggregateOutputType = {
   jobDescriptionId: string | null
   fte: runtime.Decimal | null
   standardHoursPerWeek: runtime.Decimal | null
+  payBasis: $Enums.PayBasis | null
+  standardHoursPerDay: runtime.Decimal | null
   probationEndDate: Date | null
   noticePeriodDays: number | null
   approvedAt: Date | null
@@ -123,6 +127,8 @@ export type EmploymentContractMaxAggregateOutputType = {
   jobDescriptionId: string | null
   fte: runtime.Decimal | null
   standardHoursPerWeek: runtime.Decimal | null
+  payBasis: $Enums.PayBasis | null
+  standardHoursPerDay: runtime.Decimal | null
   probationEndDate: Date | null
   noticePeriodDays: number | null
   approvedAt: Date | null
@@ -171,6 +177,8 @@ export type EmploymentContractCountAggregateOutputType = {
   jobDescriptionId: number
   fte: number
   standardHoursPerWeek: number
+  payBasis: number
+  standardHoursPerDay: number
   probationEndDate: number
   noticePeriodDays: number
   approvedAt: number
@@ -206,6 +214,7 @@ export type EmploymentContractAvgAggregateInputType = {
   gratuityTaxRate?: true
   fte?: true
   standardHoursPerWeek?: true
+  standardHoursPerDay?: true
   noticePeriodDays?: true
   documentSize?: true
   vacationLeaveDaysOverride?: true
@@ -220,6 +229,7 @@ export type EmploymentContractSumAggregateInputType = {
   gratuityTaxRate?: true
   fte?: true
   standardHoursPerWeek?: true
+  standardHoursPerDay?: true
   noticePeriodDays?: true
   documentSize?: true
   vacationLeaveDaysOverride?: true
@@ -249,6 +259,8 @@ export type EmploymentContractMinAggregateInputType = {
   jobDescriptionId?: true
   fte?: true
   standardHoursPerWeek?: true
+  payBasis?: true
+  standardHoursPerDay?: true
   probationEndDate?: true
   noticePeriodDays?: true
   approvedAt?: true
@@ -297,6 +309,8 @@ export type EmploymentContractMaxAggregateInputType = {
   jobDescriptionId?: true
   fte?: true
   standardHoursPerWeek?: true
+  payBasis?: true
+  standardHoursPerDay?: true
   probationEndDate?: true
   noticePeriodDays?: true
   approvedAt?: true
@@ -345,6 +359,8 @@ export type EmploymentContractCountAggregateInputType = {
   jobDescriptionId?: true
   fte?: true
   standardHoursPerWeek?: true
+  payBasis?: true
+  standardHoursPerDay?: true
   probationEndDate?: true
   noticePeriodDays?: true
   approvedAt?: true
@@ -480,6 +496,8 @@ export type EmploymentContractGroupByOutputType = {
   jobDescriptionId: string | null
   fte: runtime.Decimal | null
   standardHoursPerWeek: runtime.Decimal | null
+  payBasis: $Enums.PayBasis
+  standardHoursPerDay: runtime.Decimal | null
   probationEndDate: Date | null
   noticePeriodDays: number | null
   approvedAt: Date | null
@@ -551,6 +569,8 @@ export type EmploymentContractWhereInput = {
   jobDescriptionId?: Prisma.StringNullableFilter<"EmploymentContract"> | string | null
   fte?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFilter<"EmploymentContract"> | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.DateTimeNullableFilter<"EmploymentContract"> | Date | string | null
   noticePeriodDays?: Prisma.IntNullableFilter<"EmploymentContract"> | number | null
   approvedAt?: Prisma.DateTimeNullableFilter<"EmploymentContract"> | Date | string | null
@@ -621,6 +641,8 @@ export type EmploymentContractOrderByWithRelationInput = {
   jobDescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   fte?: Prisma.SortOrderInput | Prisma.SortOrder
   standardHoursPerWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  payBasis?: Prisma.SortOrder
+  standardHoursPerDay?: Prisma.SortOrderInput | Prisma.SortOrder
   probationEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   noticePeriodDays?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -694,6 +716,8 @@ export type EmploymentContractWhereUniqueInput = Prisma.AtLeast<{
   jobDescriptionId?: Prisma.StringNullableFilter<"EmploymentContract"> | string | null
   fte?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFilter<"EmploymentContract"> | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.DateTimeNullableFilter<"EmploymentContract"> | Date | string | null
   noticePeriodDays?: Prisma.IntNullableFilter<"EmploymentContract"> | number | null
   approvedAt?: Prisma.DateTimeNullableFilter<"EmploymentContract"> | Date | string | null
@@ -764,6 +788,8 @@ export type EmploymentContractOrderByWithAggregationInput = {
   jobDescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   fte?: Prisma.SortOrderInput | Prisma.SortOrder
   standardHoursPerWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  payBasis?: Prisma.SortOrder
+  standardHoursPerDay?: Prisma.SortOrderInput | Prisma.SortOrder
   probationEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   noticePeriodDays?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -820,6 +846,8 @@ export type EmploymentContractScalarWhereWithAggregatesInput = {
   jobDescriptionId?: Prisma.StringNullableWithAggregatesFilter<"EmploymentContract"> | string | null
   fte?: Prisma.DecimalNullableWithAggregatesFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.DecimalNullableWithAggregatesFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisWithAggregatesFilter<"EmploymentContract"> | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.DecimalNullableWithAggregatesFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmploymentContract"> | Date | string | null
   noticePeriodDays?: Prisma.IntNullableWithAggregatesFilter<"EmploymentContract"> | number | null
   approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmploymentContract"> | Date | string | null
@@ -863,6 +891,8 @@ export type EmploymentContractCreateInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -931,6 +961,8 @@ export type EmploymentContractUncheckedCreateInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -989,6 +1021,8 @@ export type EmploymentContractUpdateInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1057,6 +1091,8 @@ export type EmploymentContractUncheckedUpdateInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1120,6 +1156,8 @@ export type EmploymentContractCreateManyInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -1163,6 +1201,8 @@ export type EmploymentContractUpdateManyMutationInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1209,6 +1249,8 @@ export type EmploymentContractUncheckedUpdateManyInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1277,6 +1319,8 @@ export type EmploymentContractCountOrderByAggregateInput = {
   jobDescriptionId?: Prisma.SortOrder
   fte?: Prisma.SortOrder
   standardHoursPerWeek?: Prisma.SortOrder
+  payBasis?: Prisma.SortOrder
+  standardHoursPerDay?: Prisma.SortOrder
   probationEndDate?: Prisma.SortOrder
   noticePeriodDays?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
@@ -1310,6 +1354,7 @@ export type EmploymentContractAvgOrderByAggregateInput = {
   gratuityTaxRate?: Prisma.SortOrder
   fte?: Prisma.SortOrder
   standardHoursPerWeek?: Prisma.SortOrder
+  standardHoursPerDay?: Prisma.SortOrder
   noticePeriodDays?: Prisma.SortOrder
   documentSize?: Prisma.SortOrder
   vacationLeaveDaysOverride?: Prisma.SortOrder
@@ -1339,6 +1384,8 @@ export type EmploymentContractMaxOrderByAggregateInput = {
   jobDescriptionId?: Prisma.SortOrder
   fte?: Prisma.SortOrder
   standardHoursPerWeek?: Prisma.SortOrder
+  payBasis?: Prisma.SortOrder
+  standardHoursPerDay?: Prisma.SortOrder
   probationEndDate?: Prisma.SortOrder
   noticePeriodDays?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
@@ -1387,6 +1434,8 @@ export type EmploymentContractMinOrderByAggregateInput = {
   jobDescriptionId?: Prisma.SortOrder
   fte?: Prisma.SortOrder
   standardHoursPerWeek?: Prisma.SortOrder
+  payBasis?: Prisma.SortOrder
+  standardHoursPerDay?: Prisma.SortOrder
   probationEndDate?: Prisma.SortOrder
   noticePeriodDays?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
@@ -1420,6 +1469,7 @@ export type EmploymentContractSumOrderByAggregateInput = {
   gratuityTaxRate?: Prisma.SortOrder
   fte?: Prisma.SortOrder
   standardHoursPerWeek?: Prisma.SortOrder
+  standardHoursPerDay?: Prisma.SortOrder
   noticePeriodDays?: Prisma.SortOrder
   documentSize?: Prisma.SortOrder
   vacationLeaveDaysOverride?: Prisma.SortOrder
@@ -1728,6 +1778,10 @@ export type EnumEmploymentContractStatusFieldUpdateOperationsInput = {
   set?: $Enums.EmploymentContractStatus
 }
 
+export type EnumPayBasisFieldUpdateOperationsInput = {
+  set?: $Enums.PayBasis
+}
+
 export type EmploymentContractUpdateOneWithoutAmendmentsNestedInput = {
   create?: Prisma.XOR<Prisma.EmploymentContractCreateWithoutAmendmentsInput, Prisma.EmploymentContractUncheckedCreateWithoutAmendmentsInput>
   connectOrCreate?: Prisma.EmploymentContractCreateOrConnectWithoutAmendmentsInput
@@ -1966,6 +2020,8 @@ export type EmploymentContractCreateWithoutApprovedByInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2033,6 +2089,8 @@ export type EmploymentContractUncheckedCreateWithoutApprovedByInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2124,6 +2182,8 @@ export type EmploymentContractScalarWhereInput = {
   jobDescriptionId?: Prisma.StringNullableFilter<"EmploymentContract"> | string | null
   fte?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFilter<"EmploymentContract"> | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.DecimalNullableFilter<"EmploymentContract"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.DateTimeNullableFilter<"EmploymentContract"> | Date | string | null
   noticePeriodDays?: Prisma.IntNullableFilter<"EmploymentContract"> | number | null
   approvedAt?: Prisma.DateTimeNullableFilter<"EmploymentContract"> | Date | string | null
@@ -2167,6 +2227,8 @@ export type EmploymentContractCreateWithoutDepartmentInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2233,6 +2295,8 @@ export type EmploymentContractUncheckedCreateWithoutDepartmentInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2317,6 +2381,8 @@ export type EmploymentContractCreateWithoutPositionInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2383,6 +2449,8 @@ export type EmploymentContractUncheckedCreateWithoutPositionInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2467,6 +2535,8 @@ export type EmploymentContractCreateWithoutEmployeeInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2533,6 +2603,8 @@ export type EmploymentContractUncheckedCreateWithoutEmployeeInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2617,6 +2689,8 @@ export type EmploymentContractCreateWithoutJobDescriptionInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2683,6 +2757,8 @@ export type EmploymentContractUncheckedCreateWithoutJobDescriptionInput = {
   departmentId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2767,6 +2843,8 @@ export type EmploymentContractCreateWithoutLeaveBalancesInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2834,6 +2912,8 @@ export type EmploymentContractUncheckedCreateWithoutLeaveBalancesInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -2907,6 +2987,8 @@ export type EmploymentContractUpdateWithoutLeaveBalancesInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2974,6 +3056,8 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveBalancesInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3031,6 +3115,8 @@ export type EmploymentContractCreateWithoutLeaveTransactionsInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3098,6 +3184,8 @@ export type EmploymentContractUncheckedCreateWithoutLeaveTransactionsInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3171,6 +3259,8 @@ export type EmploymentContractUpdateWithoutLeaveTransactionsInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3238,6 +3328,8 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveTransactionsInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3295,6 +3387,8 @@ export type EmploymentContractCreateWithoutLeaveRequestsInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3362,6 +3456,8 @@ export type EmploymentContractUncheckedCreateWithoutLeaveRequestsInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3435,6 +3531,8 @@ export type EmploymentContractUpdateWithoutLeaveRequestsInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3502,6 +3600,8 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveRequestsInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3559,6 +3659,8 @@ export type EmploymentContractCreateWithoutDutySignOffInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3626,6 +3728,8 @@ export type EmploymentContractUncheckedCreateWithoutDutySignOffInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3699,6 +3803,8 @@ export type EmploymentContractUpdateWithoutDutySignOffInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3766,6 +3872,8 @@ export type EmploymentContractUncheckedUpdateWithoutDutySignOffInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3823,6 +3931,8 @@ export type EmploymentContractCreateWithoutAmendmentsInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3890,6 +4000,8 @@ export type EmploymentContractUncheckedCreateWithoutAmendmentsInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -3952,6 +4064,8 @@ export type EmploymentContractCreateWithoutSourceContractInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4018,6 +4132,8 @@ export type EmploymentContractUncheckedCreateWithoutSourceContractInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4097,6 +4213,8 @@ export type EmploymentContractUpdateWithoutAmendmentsInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4164,6 +4282,8 @@ export type EmploymentContractUncheckedUpdateWithoutAmendmentsInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4237,6 +4357,8 @@ export type EmploymentContractCreateWithoutSalaryStepsInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4304,6 +4426,8 @@ export type EmploymentContractUncheckedCreateWithoutSalaryStepsInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4377,6 +4501,8 @@ export type EmploymentContractUpdateWithoutSalaryStepsInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4444,6 +4570,8 @@ export type EmploymentContractUncheckedUpdateWithoutSalaryStepsInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4501,6 +4629,8 @@ export type EmploymentContractCreateWithoutProbationPlanInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4568,6 +4698,8 @@ export type EmploymentContractUncheckedCreateWithoutProbationPlanInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4641,6 +4773,8 @@ export type EmploymentContractUpdateWithoutProbationPlanInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4708,6 +4842,8 @@ export type EmploymentContractUncheckedUpdateWithoutProbationPlanInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4765,6 +4901,8 @@ export type EmploymentContractCreateWithoutProbationDecisionsInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4832,6 +4970,8 @@ export type EmploymentContractUncheckedCreateWithoutProbationDecisionsInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -4905,6 +5045,8 @@ export type EmploymentContractUpdateWithoutProbationDecisionsInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4972,6 +5114,8 @@ export type EmploymentContractUncheckedUpdateWithoutProbationDecisionsInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5029,6 +5173,8 @@ export type EmploymentContractCreateWithoutLeaveYearsInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5096,6 +5242,8 @@ export type EmploymentContractUncheckedCreateWithoutLeaveYearsInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5169,6 +5317,8 @@ export type EmploymentContractUpdateWithoutLeaveYearsInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5236,6 +5386,8 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveYearsInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5293,6 +5445,8 @@ export type EmploymentContractCreateWithoutApprovalStepsInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5360,6 +5514,8 @@ export type EmploymentContractUncheckedCreateWithoutApprovalStepsInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5433,6 +5589,8 @@ export type EmploymentContractUpdateWithoutApprovalStepsInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5500,6 +5658,8 @@ export type EmploymentContractUncheckedUpdateWithoutApprovalStepsInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5557,6 +5717,8 @@ export type EmploymentContractCreateWithoutAllowancesInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5624,6 +5786,8 @@ export type EmploymentContractUncheckedCreateWithoutAllowancesInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5697,6 +5861,8 @@ export type EmploymentContractUpdateWithoutAllowancesInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5764,6 +5930,8 @@ export type EmploymentContractUncheckedUpdateWithoutAllowancesInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5821,6 +5989,8 @@ export type EmploymentContractCreateWithoutStoredFileInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5888,6 +6058,8 @@ export type EmploymentContractUncheckedCreateWithoutStoredFileInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -5971,6 +6143,8 @@ export type EmploymentContractCreateWithoutGratuitySettlementInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6038,6 +6212,8 @@ export type EmploymentContractUncheckedCreateWithoutGratuitySettlementInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6111,6 +6287,8 @@ export type EmploymentContractUpdateWithoutGratuitySettlementInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6178,6 +6356,8 @@ export type EmploymentContractUncheckedUpdateWithoutGratuitySettlementInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6235,6 +6415,8 @@ export type EmploymentContractCreateWithoutGratuityAccrualEntriesInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6302,6 +6484,8 @@ export type EmploymentContractUncheckedCreateWithoutGratuityAccrualEntriesInput 
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6375,6 +6559,8 @@ export type EmploymentContractUpdateWithoutGratuityAccrualEntriesInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6442,6 +6628,8 @@ export type EmploymentContractUncheckedUpdateWithoutGratuityAccrualEntriesInput 
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6499,6 +6687,8 @@ export type EmploymentContractCreateWithoutSignaturesInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6566,6 +6756,8 @@ export type EmploymentContractUncheckedCreateWithoutSignaturesInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6639,6 +6831,8 @@ export type EmploymentContractUpdateWithoutSignaturesInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6706,6 +6900,8 @@ export type EmploymentContractUncheckedUpdateWithoutSignaturesInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6763,6 +6959,8 @@ export type EmploymentContractCreateWithoutEmploymentRecordInput = {
   gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6830,6 +7028,8 @@ export type EmploymentContractUncheckedCreateWithoutEmploymentRecordInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -6903,6 +7103,8 @@ export type EmploymentContractUpdateWithoutEmploymentRecordInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6970,6 +7172,8 @@ export type EmploymentContractUncheckedUpdateWithoutEmploymentRecordInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7032,6 +7236,8 @@ export type EmploymentContractCreateManyApprovedByInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -7074,6 +7280,8 @@ export type EmploymentContractUpdateWithoutApprovedByInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7141,6 +7349,8 @@ export type EmploymentContractUncheckedUpdateWithoutApprovedByInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7203,6 +7413,8 @@ export type EmploymentContractUncheckedUpdateManyWithoutApprovedByInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7249,6 +7461,8 @@ export type EmploymentContractCreateManyDepartmentInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -7292,6 +7506,8 @@ export type EmploymentContractUpdateWithoutDepartmentInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7358,6 +7574,8 @@ export type EmploymentContractUncheckedUpdateWithoutDepartmentInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7420,6 +7638,8 @@ export type EmploymentContractUncheckedUpdateManyWithoutDepartmentInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7467,6 +7687,8 @@ export type EmploymentContractCreateManyPositionInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -7510,6 +7732,8 @@ export type EmploymentContractUpdateWithoutPositionInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7576,6 +7800,8 @@ export type EmploymentContractUncheckedUpdateWithoutPositionInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7638,6 +7864,8 @@ export type EmploymentContractUncheckedUpdateManyWithoutPositionInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7685,6 +7913,8 @@ export type EmploymentContractCreateManyEmployeeInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -7728,6 +7958,8 @@ export type EmploymentContractUpdateWithoutEmployeeInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7794,6 +8026,8 @@ export type EmploymentContractUncheckedUpdateWithoutEmployeeInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7856,6 +8090,8 @@ export type EmploymentContractUncheckedUpdateManyWithoutEmployeeInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7903,6 +8139,8 @@ export type EmploymentContractCreateManyJobDescriptionInput = {
   departmentId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -7946,6 +8184,8 @@ export type EmploymentContractUpdateWithoutJobDescriptionInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8012,6 +8252,8 @@ export type EmploymentContractUncheckedUpdateWithoutJobDescriptionInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8074,6 +8316,8 @@ export type EmploymentContractUncheckedUpdateManyWithoutJobDescriptionInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8121,6 +8365,8 @@ export type EmploymentContractCreateManySourceContractInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -8164,6 +8410,8 @@ export type EmploymentContractUpdateWithoutSourceContractInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8230,6 +8478,8 @@ export type EmploymentContractUncheckedUpdateWithoutSourceContractInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8292,6 +8542,8 @@ export type EmploymentContractUncheckedUpdateManyWithoutSourceContractInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8340,6 +8592,8 @@ export type EmploymentContractCreateManyStoredFileInput = {
   jobDescriptionId?: string | null
   fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: $Enums.PayBasis
+  standardHoursPerDay?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Date | string | null
   noticePeriodDays?: number | null
   approvedAt?: Date | string | null
@@ -8382,6 +8636,8 @@ export type EmploymentContractUpdateWithoutStoredFileInput = {
   gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8449,6 +8705,8 @@ export type EmploymentContractUncheckedUpdateWithoutStoredFileInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8511,6 +8769,8 @@ export type EmploymentContractUncheckedUpdateManyWithoutStoredFileInput = {
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payBasis?: Prisma.EnumPayBasisFieldUpdateOperationsInput | $Enums.PayBasis
+  standardHoursPerDay?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8679,6 +8939,8 @@ export type EmploymentContractSelect<ExtArgs extends runtime.Types.Extensions.In
   jobDescriptionId?: boolean
   fte?: boolean
   standardHoursPerWeek?: boolean
+  payBasis?: boolean
+  standardHoursPerDay?: boolean
   probationEndDate?: boolean
   noticePeriodDays?: boolean
   approvedAt?: boolean
@@ -8750,6 +9012,8 @@ export type EmploymentContractSelectCreateManyAndReturn<ExtArgs extends runtime.
   jobDescriptionId?: boolean
   fte?: boolean
   standardHoursPerWeek?: boolean
+  payBasis?: boolean
+  standardHoursPerDay?: boolean
   probationEndDate?: boolean
   noticePeriodDays?: boolean
   approvedAt?: boolean
@@ -8805,6 +9069,8 @@ export type EmploymentContractSelectUpdateManyAndReturn<ExtArgs extends runtime.
   jobDescriptionId?: boolean
   fte?: boolean
   standardHoursPerWeek?: boolean
+  payBasis?: boolean
+  standardHoursPerDay?: boolean
   probationEndDate?: boolean
   noticePeriodDays?: boolean
   approvedAt?: boolean
@@ -8860,6 +9126,8 @@ export type EmploymentContractSelectScalar = {
   jobDescriptionId?: boolean
   fte?: boolean
   standardHoursPerWeek?: boolean
+  payBasis?: boolean
+  standardHoursPerDay?: boolean
   probationEndDate?: boolean
   noticePeriodDays?: boolean
   approvedAt?: boolean
@@ -8887,7 +9155,7 @@ export type EmploymentContractSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EmploymentContractOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "sourceContractId" | "contractNumber" | "contractType" | "changeType" | "status" | "startDate" | "endDate" | "jobTitle" | "baseSalary" | "currency" | "gratuityEligible" | "gratuityRate" | "gratuityTaxRate" | "positionId" | "departmentId" | "jobDescriptionId" | "fte" | "standardHoursPerWeek" | "probationEndDate" | "noticePeriodDays" | "approvedAt" | "approvedByUserId" | "employeeSignedAt" | "orgSignedAt" | "activatedAt" | "isCurrent" | "signedDate" | "collectedAt" | "terminationDate" | "terminationReason" | "documentReference" | "documentStorageKey" | "documentFileName" | "documentMimeType" | "documentSize" | "storedFileId" | "notes" | "vacationLeaveDaysOverride" | "sickLeaveDaysOverride" | "leaveMilestoneCompletedYears" | "leaveMilestoneAdditionalDays" | "createdAt" | "updatedAt", ExtArgs["result"]["employmentContract"]>
+export type EmploymentContractOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "sourceContractId" | "contractNumber" | "contractType" | "changeType" | "status" | "startDate" | "endDate" | "jobTitle" | "baseSalary" | "currency" | "gratuityEligible" | "gratuityRate" | "gratuityTaxRate" | "positionId" | "departmentId" | "jobDescriptionId" | "fte" | "standardHoursPerWeek" | "payBasis" | "standardHoursPerDay" | "probationEndDate" | "noticePeriodDays" | "approvedAt" | "approvedByUserId" | "employeeSignedAt" | "orgSignedAt" | "activatedAt" | "isCurrent" | "signedDate" | "collectedAt" | "terminationDate" | "terminationReason" | "documentReference" | "documentStorageKey" | "documentFileName" | "documentMimeType" | "documentSize" | "storedFileId" | "notes" | "vacationLeaveDaysOverride" | "sickLeaveDaysOverride" | "leaveMilestoneCompletedYears" | "leaveMilestoneAdditionalDays" | "createdAt" | "updatedAt", ExtArgs["result"]["employmentContract"]>
 export type EmploymentContractInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   sourceContract?: boolean | Prisma.EmploymentContract$sourceContractArgs<ExtArgs>
@@ -8989,6 +9257,16 @@ export type $EmploymentContractPayload<ExtArgs extends runtime.Types.Extensions.
     jobDescriptionId: string | null
     fte: runtime.Decimal | null
     standardHoursPerWeek: runtime.Decimal | null
+    /**
+     * SALARIED: baseSalary is a month's salary. DAILY / HOURLY: it is the
+     * rate per day or per hour, and so is every salary step.
+     */
+    payBasis: $Enums.PayBasis
+    /**
+     * Normal hours in a working day; used for daily-paid minimum wage and
+     * for filling hours. Null means 8.
+     */
+    standardHoursPerDay: runtime.Decimal | null
     probationEndDate: Date | null
     noticePeriodDays: number | null
     /**
@@ -9495,6 +9773,8 @@ export interface EmploymentContractFieldRefs {
   readonly jobDescriptionId: Prisma.FieldRef<"EmploymentContract", 'String'>
   readonly fte: Prisma.FieldRef<"EmploymentContract", 'Decimal'>
   readonly standardHoursPerWeek: Prisma.FieldRef<"EmploymentContract", 'Decimal'>
+  readonly payBasis: Prisma.FieldRef<"EmploymentContract", 'PayBasis'>
+  readonly standardHoursPerDay: Prisma.FieldRef<"EmploymentContract", 'Decimal'>
   readonly probationEndDate: Prisma.FieldRef<"EmploymentContract", 'DateTime'>
   readonly noticePeriodDays: Prisma.FieldRef<"EmploymentContract", 'Int'>
   readonly approvedAt: Prisma.FieldRef<"EmploymentContract", 'DateTime'>

@@ -148,6 +148,16 @@ enum AllowanceFrequency {
   @@schema("hr")
 }
 
+/// How a contract's rate is paid (Pay engine step 5). The contract's
+/// baseSalary and its dated salary steps hold the rate in this unit.
+enum PayBasis {
+  SALARIED
+  DAILY
+  HOURLY
+
+  @@schema("hr")
+}
+
 enum EmploymentContractStatus {
   DRAFT
   PENDING_APPROVAL
@@ -2842,6 +2852,12 @@ model EmploymentContract {
   jobDescriptionId  String?
   fte               Decimal?                 @db.Decimal(5, 2)
   standardHoursPerWeek Decimal?              @db.Decimal(6, 2)
+  /// SALARIED: baseSalary is a month's salary. DAILY / HOURLY: it is the
+  /// rate per day or per hour, and so is every salary step.
+  payBasis          PayBasis                 @default(SALARIED)
+  /// Normal hours in a working day; used for daily-paid minimum wage and
+  /// for filling hours. Null means 8.
+  standardHoursPerDay Decimal?               @db.Decimal(4, 2)
   probationEndDate  DateTime?                @db.Date
   noticePeriodDays  Int?
   /// Governance

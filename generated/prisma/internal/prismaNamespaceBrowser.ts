@@ -1516,6 +1516,8 @@ export const EmploymentContractScalarFieldEnum = {
   jobDescriptionId: 'jobDescriptionId',
   fte: 'fte',
   standardHoursPerWeek: 'standardHoursPerWeek',
+  payBasis: 'payBasis',
+  standardHoursPerDay: 'standardHoursPerDay',
   probationEndDate: 'probationEndDate',
   noticePeriodDays: 'noticePeriodDays',
   approvedAt: 'approvedAt',

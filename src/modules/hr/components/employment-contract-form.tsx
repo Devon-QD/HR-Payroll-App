@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_HOURS_PER_DAY, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileSignature, Plus, Save } from "lucide-react";
@@ -434,6 +435,8 @@ export function EmploymentContractForm({
   const [salaryUnknown, setSalaryUnknown] = useState(
     sourceContract?.baseSalary === "",
   );
+  // Pay engine step 5: the rate is per month, per day or per hour.
+  const [payBasis, setPayBasis] = useState<PayBasis>(sourceContract?.payBasis ?? "SALARIED");
   const [gratuityRate, setGratuityRate] = useState(
     sourceContract?.gratuityRate ??
       String(gratuityPolicy.defaultRatePercent ?? ""),
@@ -1834,8 +1837,59 @@ export function EmploymentContractForm({
           )}
 
           <div>
+            <label htmlFor="payBasis" className="text-sm font-medium">
+              Paid
+            </label>
+            <select
+              id="payBasis"
+              name="payBasis"
+              value={payBasis}
+              onChange={(event) => {
+                const next = event.target.value as PayBasis;
+                setPayBasis(next);
+                if (next !== "SALARIED") setGratuityEligible(false);
+              }}
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
+              data-testid="contract-pay-basis"
+            >
+              <option value="SALARIED">By the month (salary)</option>
+              <option value="DAILY">By the day</option>
+              <option value="HOURLY">By the hour</option>
+            </select>
+            {payBasis !== "SALARIED" ? (
+              <FieldHint>
+                Pay runs for daily-paid and hourly-paid staff come with hours entry. Until then this person is held out
+                of pay runs, with the reason shown.
+              </FieldHint>
+            ) : null}
+          </div>
+
+          {payBasis !== "SALARIED" ? (
+            <div>
+              <label htmlFor="standardHoursPerDay" className="text-sm font-medium">
+                Hours in a normal day
+              </label>
+              <Input
+                id="standardHoursPerDay"
+                name="standardHoursPerDay"
+                type="number"
+                min="0.25"
+                max="24"
+                step="0.25"
+                placeholder={String(DEFAULT_HOURS_PER_DAY)}
+                defaultValue={sourceContract?.standardHoursPerDay ?? ""}
+                className="mt-2"
+              />
+              <FieldHint>Used for the minimum wage check and to fill in hours. Empty means {DEFAULT_HOURS_PER_DAY}.</FieldHint>
+              {state.fieldErrors?.standardHoursPerDay ? (
+                <p className="mt-1 text-xs text-destructive">{state.fieldErrors.standardHoursPerDay}</p>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div>
             <label htmlFor="baseSalary" className="text-sm font-medium">
-              Base salary
+              {payBasis === "SALARIED" ? "Base salary" : payBasis === "DAILY" ? "Rate per day" : "Rate per hour"}
             </label>
             <Input
               id="baseSalary"
@@ -1898,13 +1952,22 @@ export function EmploymentContractForm({
               type="checkbox"
               name="gratuityEligible"
               checked={gratuityEligible}
+              disabled={payBasis !== "SALARIED"}
               onChange={(event) => setGratuityEligible(event.target.checked)}
               className="size-4"
             />
             <span className="text-sm font-medium">
               Employee is eligible for gratuity under this contract
+              {payBasis !== "SALARIED" ? (
+                <span className="block text-xs font-normal text-muted-foreground">
+                  Gratuity is worked out from a monthly salary, so it isn&apos;t available for daily or hourly pay yet.
+                </span>
+              ) : null}
             </span>
           </label>
+          {state.fieldErrors?.gratuityEligible ? (
+            <p className="text-xs text-destructive md:col-span-2">{state.fieldErrors.gratuityEligible}</p>
+          ) : null}
 
           {gratuityEligible && (
             <>
