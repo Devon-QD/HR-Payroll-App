@@ -119,6 +119,36 @@ test("saved backups: one list with download and restore; restore a saved backup,
   await expect(latest).toContainText("Cancelled before the server started", { timeout: SETTLE });
 });
 
+test("download shows the passphrase in its own window, hidden until asked for", async ({ browser }) => {
+  const admin = await signIn(browser, ADMIN);
+  await admin.goto("/settings/backups");
+  const saved = admin.getByTestId("saved-backups");
+  test.skip(!(await saved.count()), "no backup folder on this staging (or the e2e admin is not a system administrator)");
+  if (await admin.getByTestId("restore-verify").count()) return; // MFA on: actions wait for a code.
+
+  // refresh-staging.sh's dummy bundle; the download itself still starts.
+  const row = saved.getByTestId("saved-backup").filter({ hasText: "Daily" }).first();
+  const [file] = await Promise.all([admin.waitForEvent("download"), row.getByTestId("backup-download").click()]);
+  expect(file.suggestedFilename()).toMatch(/^hr-payroll-.*\.tar\.gpg$/);
+  const dialog = admin.getByTestId("backup-passphrase-dialog");
+  await expect(dialog).toBeVisible({ timeout: SETTLE });
+  await expect(dialog).toContainText("Your download has started");
+  // refresh-staging.sh's stand-in passphrase, masked until Show is pressed.
+  const value = dialog.getByTestId("backup-passphrase-value");
+  await expect(value).not.toContainText("staging-stand-in", { timeout: SETTLE });
+  await dialog.getByRole("button", { name: "Show passphrase" }).click();
+  await expect(value).toHaveText("staging-stand-in-passphrase-not-real");
+  await expect(dialog.getByTestId("backup-passphrase-copy")).toBeVisible();
+  if (SHOTS) await admin.screenshot({ path: `${SHOTS}/settings-backups-passphrase.png` });
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // On its own, for a restore.
+  await saved.getByTestId("backup-passphrase-show").click();
+  await expect(admin.getByTestId("backup-passphrase-dialog")).toContainText("open or restore a backup made by this server");
+  await expect(admin.getByTestId("backup-passphrase-value")).toBeVisible({ timeout: SETTLE });
+});
+
 test("restore: upload a backup in pieces, confirm, then cancel before the server starts", async ({ browser }) => {
   const employee = await signIn(browser, EMPLOYEE);
   const refused = await employee.request.post("/settings/backups/restore/upload?offset=0", {
