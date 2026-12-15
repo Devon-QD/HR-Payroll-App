@@ -19,6 +19,11 @@ END
 $guard$;
 
 BEGIN;
+-- Signed workflow decisions are append-only in the app (a trigger refuses
+-- any change). This copy is staging's own, so the trigger is lifted inside
+-- this transaction while names and words are taken out, and put back at the
+-- end; if anything fails, the rollback restores it too.
+ALTER TABLE core.workflow_decisions DISABLE TRIGGER workflow_decisions_no_update;
 
 CREATE SCHEMA staging_anon;
 
@@ -189,6 +194,12 @@ BEGIN
 END $$;
 
 -- 6. Free text, audit payloads, outbox, sessions -------------------------------
+-- Signed workflow decisions: names and words out (trigger lifted above).
+UPDATE core.workflow_decisions SET
+  "actorName" = 'Staging signer',
+  "onBehalfOfName" = CASE WHEN "onBehalfOfName" IS NULL THEN NULL ELSE 'Staging signer' END,
+  "statement" = 'Staging statement',
+  "authorityReference" = CASE WHEN "authorityReference" IS NULL THEN NULL ELSE 'Staging reference' END;
 DO $$
 DECLARE c record;
 BEGIN
@@ -244,4 +255,5 @@ END $$;
 
 -- The mapping holds real values: remove it before committing.
 DROP SCHEMA staging_anon CASCADE;
+ALTER TABLE core.workflow_decisions ENABLE TRIGGER workflow_decisions_no_update;
 COMMIT;
