@@ -23,6 +23,11 @@ export const permissions = [
     moduleKey: "people",
   },
   {
+    code: "people.occasions.view",
+    name: "See birthdays and work anniversaries",
+    moduleKey: "people",
+  },
+  {
     code: "people.manage",
     name: "Manage people records",
     moduleKey: "people",
@@ -560,6 +565,27 @@ export const casePermissionCodes = ["cases.manage"] as const
  */
 export const leaveViewAllPermissionCodes = ["leave.view_all"] as const
 
+/**
+ * Birthdays and work anniversaries on the calendar and the Home Coming up
+ * card. Separate from the directory so payroll, finance, audit and intake roles
+ * can look people up without seeing personal dates. Granted additively by
+ * 20270212090000_occasions_permission.
+ */
+export const occasionsPermissionCodes = ["people.occasions.view"] as const
+
+/** Templates that see birthdays and anniversaries. */
+export const occasionsRoleCodes = [
+  "HR_CLERK",
+  "HR_LEAVE_OFFICER",
+  "HR_ADMINISTRATOR",
+  "HR_PAYROLL_ADMINISTRATOR",
+  "DEPARTMENT_MANAGER",
+  "HR_OFFICER",
+  "EXECUTIVE",
+  "ADMINISTRATOR",
+  "SUPER_ADMINISTRATOR",
+] as const
+
 export const selfServicePermissionCodes = [
   "notification.view_own",
   "people.profile.view_own",
@@ -604,6 +630,7 @@ export const roleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "people.manage",
       "contracts.view",
       "contracts.remuneration.view",
@@ -623,6 +650,7 @@ export const roleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "leave.approve",
       "leave.manage",
     ],
@@ -636,6 +664,7 @@ export const roleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "people.manage",
       "leave.approve",
       "leave.manage",
@@ -750,6 +779,7 @@ export const roleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "people.manage",
       "leave.approve",
       "leave.manage",
@@ -841,6 +871,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "leave.approve",
     ],
   },
@@ -852,6 +883,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "people.manage",
       "people.intake.submit",
       "leave.approve",
@@ -949,6 +981,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "reports.view",
       ...leaveViewAllPermissionCodes,
     ],
@@ -997,6 +1030,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "administration.view",
       "administration.manage",
       "administration.manage_organization",
@@ -1027,6 +1061,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
     permissionCodes: [
       ...selfServicePermissionCodes,
       "people.directory.view",
+      ...occasionsPermissionCodes,
       "administration.view",
       "administration.manage",
       "administration.manage_organization",

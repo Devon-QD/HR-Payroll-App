@@ -11,6 +11,8 @@ import {
   messagesPermissionCodes,
   casePermissionCodes,
   leaveViewAllPermissionCodes,
+  occasionsPermissionCodes,
+  occasionsRoleCodes,
   deskPermissionCodes,
   payrollApprovalCodes,
   permissions,
@@ -63,7 +65,12 @@ describe("role catalogue §2.4 templates", () => {
     // gained the employment-configuration grants additively
     // (20261226090000_employment_configuration); everything else is unchanged.
     const later = new Set<string>(messagesPermissionCodes);
-    const employmentConfig = new Set<string>(employmentConfigPermissionCodes);
+    // Templates that keep HR personal dates gained people.occasions.view
+    // additively (20270212090000_occasions_permission).
+    const employmentConfig = new Set<string>([
+      ...employmentConfigPermissionCodes,
+      ...occasionsPermissionCodes,
+    ]);
     const digest = createHash("sha256")
       .update(
         JSON.stringify(
@@ -274,6 +281,7 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
       ...casePermissionCodes,
       ...employmentConfigPermissionCodes,
       ...leaveViewAllPermissionCodes,
+      ...occasionsPermissionCodes,
     ]);
     const fromCatalog = catalogueRoleTemplates
       .flatMap((t) =>
@@ -523,6 +531,51 @@ describe("migration 20270115090000_leave_view_all", () => {
       expect(template.permissionCodes, template.code).not.toContain("leave.view_all");
     }
     expect(statements).toContain("IN ('EXECUTIVE', 'SYSTEM_ADMINISTRATOR')");
+    expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE|ALTER)\b/m);
+    expect(statements).not.toContain("DO UPDATE");
+  });
+});
+
+describe("migration 20270212090000_occasions_permission", () => {
+  const sql = readFileSync(
+    path.join(REPO_ROOT, "prisma/migrations/20270212090000_occasions_permission/migration.sql"),
+    "utf8",
+  );
+  const statements = sql
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+
+  it("keeps birthdays and anniversaries from payroll, finance, audit and intake roles", () => {
+    for (const code of [
+      "PAYROLL_CLERK",
+      "PAYROLL_OFFICER",
+      "BANK_EXPORT_OFFICER",
+      "PAYROLL_ACCOUNTS_OFFICER",
+      "FINANCE_MANAGER",
+      "AUDITOR",
+      "INTAKE_CLERK",
+      "ASSET_OFFICER",
+      "SUPERVISOR",
+      "EMPLOYEE",
+    ]) {
+      expect(grants(code), code).not.toContain("people.occasions.view");
+    }
+  });
+
+  it("gives them to exactly the listed templates, and the migration grants the same roles", () => {
+    const holders = [...roleTemplates, ...catalogueRoleTemplates]
+      .filter((template) => template.permissionCodes.includes("people.occasions.view"))
+      .map((template) => template.code)
+      .sort();
+    expect(holders).toEqual([...occasionsRoleCodes].sort());
+    const listed = statements.match(/r\."code" IN \(([^)]*)\)/)?.[1] ?? "";
+    const migrationRoles = [...listed.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]).sort();
+    expect(migrationRoles).toEqual([...occasionsRoleCodes, "SYSTEM_ADMINISTRATOR"].sort());
+  });
+
+  it("is insert-only", () => {
+    expect(statements).toContain("ON CONFLICT (\"code\") DO NOTHING");
     expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE|ALTER)\b/m);
     expect(statements).not.toContain("DO UPDATE");
   });

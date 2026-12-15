@@ -357,7 +357,8 @@ export async function getDashboardSpotlight(
     preferredName: string | null;
   }) => `${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`.trim();
 
-  const activeForOccasions = (employees ?? []).filter(
+  // Personal dates only for those allowed to see them, not every directory viewer.
+  const activeForOccasions = (dashboard.canViewOccasions ? (employees ?? []) : []).filter(
     (employee) =>
       !employee.isArchived &&
       (employee.employmentStatus === "ACTIVE" || employee.employmentStatus === "ON_LEAVE"),

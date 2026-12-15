@@ -92,6 +92,8 @@ export type OperationalHomeDashboard = {
   canViewLeave: boolean;
   canViewContracts: boolean;
   canViewPeople: boolean;
+  /** Birthdays and work anniversaries on Coming up (people.occasions.view or people.manage). */
+  canViewOccasions: boolean;
   canViewPayroll: boolean;
   /** Assets feature on + assets.view|manage. Drives home asset attention tiles. */
   canViewAssets: boolean;
@@ -210,6 +212,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     "contracts.manage",
     "people.manage",
   );
+  const canViewOccasions = capabilities.canAny("people.occasions.view", "people.manage");
   const canDecideProbation = capabilities.canAny("contracts.manage", "people.manage");
   const canViewPeople = capabilities.canAny(
     "people.directory.view",
@@ -559,6 +562,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     canViewLeave,
     canViewContracts,
     canViewPeople,
+    canViewOccasions,
     canViewPayroll,
     canViewAssets,
     canViewLifecycle,

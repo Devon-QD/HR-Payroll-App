@@ -63,6 +63,8 @@ export async function getCalendarEvents(input: {
 }): Promise<{ events: CalendarEvent[]; kinds: CalendarEventKind[] }> {
   const { organizationId, capabilities, from, to } = input;
   const canViewPeople = capabilities.canAny("people.directory.view", "people.manage");
+  // Birthdays and anniversaries are personal dates: the directory alone is not enough.
+  const canViewOccasions = canViewPeople && capabilities.canAny("people.occasions.view", "people.manage");
   const canViewContracts = capabilities.canAny("contracts.view", "contracts.manage", "people.manage");
   const canViewPayroll = capabilities.canAny("payroll.view", "payroll.manage", "payroll.setup");
 
@@ -193,12 +195,12 @@ export async function getCalendarEvents(input: {
   const events = buildCalendarEvents({
     from,
     to,
-    birthdays: working.flatMap((person) =>
+    birthdays: (canViewOccasions ? working : []).flatMap((person) =>
       person.dateOfBirth
         ? [{ id: person.id, name: personName(person), date: isoDay(person.dateOfBirth) }]
         : [],
     ),
-    anniversaries: working.map((person) => ({
+    anniversaries: (canViewOccasions ? working : []).map((person) => ({
       id: person.id,
       name: personName(person),
       date: isoDay(person.hireDate),
@@ -232,7 +234,7 @@ export async function getCalendarEvents(input: {
   });
 
   const kinds: CalendarEventKind[] = [
-    ...(canViewPeople ? (["birthday", "anniversary"] as const) : []),
+    ...(canViewOccasions ? (["birthday", "anniversary"] as const) : []),
     ...(canViewContracts ? (["probation", "contract"] as const) : []),
     ...(canViewPeople ? (["starter", "leaver"] as const) : []),
     ...(canViewPeople || events.some((event) => event.kind === "task") ? (["task"] as const) : []),
