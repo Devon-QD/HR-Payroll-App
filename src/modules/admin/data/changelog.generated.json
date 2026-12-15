@@ -1,5 +1,124 @@
 [
   {
+    "version": "v0.129.0",
+    "title": "Safer payroll steps",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Changing a tax or NIS rate tells you what it affects"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Saving a PAYE, Health Surcharge, NIS or NIS Class Z rate recalculates the open pay runs it applies to. You now see those runs before saving.",
+                "children": []
+              },
+              {
+                "text": "Any run that is already approved is marked as well: saving clears its approval, and it must be approved again. Posted pay runs are never changed.",
+                "children": []
+              },
+              {
+                "text": "After saving, a message says how many pay runs were recalculated and how many approvals were cleared.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Steps that can't be undone ask first"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Post paysheet** shows the number of people, the gross and the net before it freezes the payslips.",
+                "children": []
+              },
+              {
+                "text": "Mark reconciled, and unlocking an approved run with Calculate all, also ask first.",
+                "children": []
+              },
+              {
+                "text": "In a payment batch, these steps ask first too: Approve batch, Mark sent, Mark reconciled and Cancel batch.",
+                "children": []
+              },
+              {
+                "text": "So do these steps on single payments: Mark returned, Mark rejected, Resolve and pay again.",
+                "children": []
+              },
+              {
+                "text": "Cancelling a batch, marking a payment returned or rejected, and resolving a payment now ask for the real reason. That reason is kept on the record.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Who did what on a pay run"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each pay run shows who created, calculated, approved and posted it, and when, plus the approval note.",
+                "children": []
+              },
+              {
+                "text": "The person who approved a run can't also post it. Instead of a Post button that fails, they now see \"Waiting for a second officer to post\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Forms keep what you typed"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "These forms no longer empty themselves when something needs fixing: NIS and NIS Class Z rates, Class Z eligibility, banks, and pay components.",
+                "children": []
+              },
+              {
+                "text": "The PAYE and Health Surcharge forms show the problem under the field it belongs to, including each tax bracket row.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Importing payment instructions"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When you confirm an import, the server now checks the file again instead of relying on the preview. Use Validate & preview, then Confirm & save. The separate \"Dry-run validation\" button is gone.",
+                "children": []
+              },
+              {
+                "text": "When there are more than 50 problems, the list says how many more there are.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.128.0",
     "title": "Corrected leave requests link to each other again",
     "sections": [
@@ -28,7 +147,7 @@
       }
     ],
     "deployedOn": "2026-12-15",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.127.0",
