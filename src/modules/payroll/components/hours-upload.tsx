@@ -27,6 +27,7 @@ export function HoursUpload({ periodKey, monthName }: { periodKey: string; month
   const [read, setRead] = useState<HoursUploadRead | null>(null);
   const [submit, setSubmit] = useState(true);
   const [confirmLong, setConfirmLong] = useState(false);
+  const [reading, setReading] = useState(false);
 
   const reset = () => {
     setRead(null);
@@ -64,6 +65,7 @@ export function HoursUpload({ periodKey, monthName }: { periodKey: string; month
               const body = new FormData();
               body.set("file", picked);
               body.set("periodKey", periodKey);
+              setReading(true);
               start(async () => {
                 try {
                   const result = await readHoursUpload(body);
@@ -71,12 +73,14 @@ export function HoursUpload({ periodKey, monthName }: { periodKey: string; month
                   else setError(result.message);
                 } catch {
                   setError("The file could not be sent. Check your connection and try again.");
+                } finally {
+                  setReading(false);
                 }
               });
             }}
           />
         </div>
-        {busy && !read ? <p className="text-sm text-muted-foreground">Reading the file…</p> : null}
+        {reading ? <p className="text-sm text-muted-foreground">Reading the file…</p> : null}
         {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
 
         {check ? (
@@ -122,7 +126,7 @@ export function HoursUpload({ periodKey, monthName }: { periodKey: string; month
                 {check.longDays > 0 ? (
                   <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" className="size-4" checked={confirmLong} onChange={(event) => setConfirmLong(event.target.checked)} data-testid="hours-upload-long" />
-                    The {check.longDays} {check.longDays === 1 ? "day" : "days"} over 16 hours are right
+                    {check.longDays === 1 ? "The day over 16 hours is right" : `The ${check.longDays} days over 16 hours are right`}
                   </label>
                 ) : null}
                 <div className="flex flex-wrap gap-2">
