@@ -78,3 +78,21 @@ describe("payRunMoves while background work runs", () => {
     expect(moves.post).toEqual({ allowed: false, reason: null });
   });
 });
+
+describe("payRunMoves when pay data changed after approval", () => {
+  it("holds posting until the run is recalculated", () => {
+    const moves = payRunMoves({
+      status: "APPROVED",
+      approvedById: "checker",
+      preparerUserIds: ["maker"],
+      twoPerson: true,
+      recordDeletionAllowed: true,
+      outOfDate: true,
+      viewer: { userId: "maker", canManage: true, onApproverRoute: false },
+    });
+    expect(moves.post.allowed).toBe(false);
+    expect(moves.post.reason).toMatch(/Pay data changed since this run was approved/);
+    expect(moves.recalculate.allowed).toBe(true);
+  });
+});
+

@@ -25,6 +25,8 @@ import {
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
 import { formatDisplayDate } from "@/src/lib/format";
+import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
+import { describeFigureChanges, payslipFigures } from "@/src/modules/payroll/lib/payslip-figures";
 import { getNisScheduleEffectiveDates } from "@/src/modules/payroll/data/get-nis-classes";
 import { findStatutoryChangesSplittingPeriod } from "@/src/modules/payroll/lib/statutory-period-boundaries";
 import { isPayRunEditable, isPayRunMutable } from "@/src/modules/payroll/lib/pay-run-lifecycle";
@@ -68,10 +70,11 @@ export type RecalculateDraftPayRunInput = {
       }>;
     }>;
   };
-  actorUserId: string;
+  /** Null only for the engine's own refresh when pay inputs changed. */
+  actorUserId: string | null;
   metadata: AuditRequestMetadata;
   /** When true, audit description notes forced pre-post refresh. */
-  reason?: "manual" | "pre_post" | "approval";
+  reason?: "manual" | "pre_post" | "approval" | "inputs_changed";
   /**
    * When false, leave approval fields untouched (used for pre-post refresh).
    * Caller must reject posting if figures changed.
@@ -87,13 +90,75 @@ export type RecalculateDraftPayRunResult =
       totalGross: number;
       totalDeductions: number;
       totalNet: number;
-      /** True when included net total changed vs pre-recalc values. */
+      /**
+       * True when any included payslip's figures changed (Pay engine step 3:
+       * every amount, not just the run totals).
+       */
       figuresChanged: boolean;
+      /** What changed, per person, in plain words. */
+      changes: string[];
     }
   | { ok: false; message: string };
 
 function decimalNumber(value: DecimalLike): number {
   return Number(value.toString());
+}
+
+type IncludedSlip = RecalculateDraftPayRunInput["payRun"]["payslips"][number];
+
+/**
+ * Today's figures for the people on a regular or off-cycle run, from
+ * current pay data and the run's own lines. Used by "Calculate all" and by
+ * the engine's check for changed inputs (which writes nothing).
+ */
+export async function buildRegularRunSnapshots(input: {
+  payRun: Pick<RecalculateDraftPayRunInput["payRun"], "payrollPeriod">;
+  included: IncludedSlip[];
+  organizationName: string;
+}): Promise<{ snapshots: Array<{ payslipId: string; row: PayRunEmployeeSnapshot }>; notReady: string[] }> {
+  const snapshots: Array<{ payslipId: string; row: PayRunEmployeeSnapshot }> = [];
+  const notReady: string[] = [];
+  for (const slip of input.included) {
+    const snapshot = await buildEmployeePayRunSnapshot(slip.employeeId, input.payRun.payrollPeriod.periodEnd, {
+      periodStart: input.payRun.payrollPeriod.periodStart,
+      periodEnd: input.payRun.payrollPeriod.periodEnd,
+      organizationName: input.organizationName,
+      lineItems: slip.lineItems,
+    });
+    if (!snapshot) {
+      notReady.push(`${slip.employeeName} (${slip.employeeNumber}): employee record not found.`);
+      continue;
+    }
+    if (!snapshot.isReady) {
+      notReady.push(`${snapshot.employeeName} (${snapshot.employeeNumber}): ${snapshot.blockingIssues.join(" ") || "Not payroll-ready."}`);
+      continue;
+    }
+    snapshots.push({ payslipId: slip.id, row: snapshot });
+  }
+  return { snapshots, notReady };
+}
+
+/** What changed between the stored payslips and new figures, per person. */
+export async function describeRunChanges(
+  snapshots: Array<{ payslipId: string; row: PayRunEmployeeSnapshot }>,
+): Promise<string[]> {
+  const stored = await prisma.payslip.findMany({
+    where: { id: { in: snapshots.map((entry) => entry.payslipId) } },
+    select: { id: true, snapshot: true },
+  });
+  const storedById = new Map(stored.map((row) => [row.id, parsePayslipSnapshot(row.snapshot)]));
+  const changes: string[] = [];
+  for (const entry of snapshots) {
+    const before = storedById.get(entry.payslipId);
+    const after = entry.row.snapshot.payslip;
+    if (!before) {
+      changes.push(`${entry.row.employeeName}: first calculation`);
+      continue;
+    }
+    const change = describeFigureChanges(entry.row.employeeName, payslipFigures(before.payslip), payslipFigures(after));
+    if (change) changes.push(change);
+  }
+  return changes;
 }
 
 /**
@@ -137,7 +202,6 @@ export async function recalculateDraftPayRunCore(
     };
   }
 
-  const asOf = input.payRun.payrollPeriod.periodEnd;
   const isCorrectionDelta =
     input.payRun.runKind === "CORRECTION" &&
     Boolean(input.payRun.sourcePayRunId);
@@ -221,32 +285,9 @@ export async function recalculateDraftPayRunCore(
       organizationId = payRunRow.organizationId;
     }
     organizationName = await loadPayrollOrganizationName(organizationId);
-    for (const slip of included) {
-      const snapshot = await buildEmployeePayRunSnapshot(slip.employeeId, asOf, {
-        periodStart: input.payRun.payrollPeriod.periodStart,
-        periodEnd: input.payRun.payrollPeriod.periodEnd,
-        organizationName,
-        lineItems: slip.lineItems,
-      });
-
-      if (!snapshot) {
-        notReadyAtCalc.push(
-          `${slip.employeeName} (${slip.employeeNumber}): employee record not found.`,
-        );
-        continue;
-      }
-
-      if (!snapshot.isReady) {
-        notReadyAtCalc.push(
-          `${snapshot.employeeName} (${snapshot.employeeNumber}): ${
-            snapshot.blockingIssues.join(" ") || "Not payroll-ready."
-          }`,
-        );
-        continue;
-      }
-
-      snapshots.push({ payslipId: slip.id, row: snapshot });
-    }
+    const built = await buildRegularRunSnapshots({ payRun: input.payRun, included, organizationName });
+    snapshots.push(...built.snapshots);
+    notReadyAtCalc.push(...built.notReady);
   }
 
   if (notReadyAtCalc.length > 0) {
@@ -270,6 +311,10 @@ export async function recalculateDraftPayRunCore(
       netPay: decimalNumber(slip.netPay),
     })),
   );
+
+  // Pay engine step 3: compare every amount, person by person, before the
+  // stored payslips are replaced.
+  const changes = isCorrectionDelta ? [] : await describeRunChanges(snapshots);
 
   try {
     const totals = await prisma.$transaction(async (transaction) => {
@@ -335,6 +380,7 @@ export async function recalculateDraftPayRunCore(
 
       const aggregated = aggregateIncludedPayRunTotals(amountRows);
       const figuresChanged =
+        changes.length > 0 ||
         moneyDiffCents(priorTotals.totalNet, aggregated.totalNet) !== 0 ||
         moneyDiffCents(priorTotals.totalGross, aggregated.totalGross) !== 0 ||
         moneyDiffCents(
@@ -379,7 +425,9 @@ export async function recalculateDraftPayRunCore(
           ? "Forced recalculation before post"
           : input.reason === "approval"
             ? "Recalculated at approval of"
-            : "Recalculated draft pay run";
+            : input.reason === "inputs_changed"
+              ? "Recalculated automatically after pay inputs changed:"
+              : "Recalculated draft pay run";
 
       const autoLineCount = [...plannedSuggestions.values()].reduce(
         (sum, lines) => sum + lines.length,
@@ -410,10 +458,11 @@ export async function recalculateDraftPayRunCore(
             reason: input.reason ?? "manual",
             // Pay engine: a manual "Calculate all" makes its author a
             // preparer (the recalculations at approval and post do not).
-            ...(input.reason === "approval" || input.reason === "pre_post"
+            ...(input.reason === "approval" || input.reason === "pre_post" || input.reason === "inputs_changed"
               ? {}
               : preparedPayRunMark(input.payRun.id)),
             figuresChanged,
+            ...(changes.length > 0 ? { changes: changes.slice(0, 50) } : {}),
             approvalCleared: clearApproval || figuresChanged,
             ...(isCorrectionDelta
               ? { autoCorrectionLineCount: autoLineCount }
@@ -436,6 +485,7 @@ export async function recalculateDraftPayRunCore(
       totalDeductions: totals.totalDeductions,
       totalNet: totals.totalNet,
       figuresChanged: totals.figuresChanged,
+      changes,
     };
   } catch (error) {
     return {

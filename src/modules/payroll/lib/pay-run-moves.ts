@@ -18,6 +18,7 @@ import {
   canRecalculatePayRun,
   canReconcilePayRun,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
+import { OUT_OF_DATE_REASON } from "@/src/modules/payroll/lib/pay-engine-job-status";
 
 export const PAY_RUN_MOVE_KEYS = ["recalculate", "approve", "post", "reconcile", "close", "delete"] as const;
 export type PayRunMoveKey = (typeof PAY_RUN_MOVE_KEYS)[number];
@@ -43,6 +44,8 @@ export type PayRunMovesInput = {
    * its figures (e.g. a rate change recalculating it), or null.
    */
   busy?: string | null;
+  /** Pay engine step 3: pay data changed since the run was approved. */
+  outOfDate?: boolean;
   viewer: {
     userId: string;
     /** payroll.manage: prepare, post, reconcile, close, delete. */
@@ -94,6 +97,7 @@ function approveMove(input: PayRunMovesInput): PayRunMove {
 
 function postMove(input: PayRunMovesInput): PayRunMove {
   if (!input.viewer.canManage || !canPostPayRun(input.status)) return NOT_APPLICABLE;
+  if (input.outOfDate) return blocked(OUT_OF_DATE_REASON);
   if (input.twoPerson && input.approvedById === input.viewer.userId) return blocked(APPROVED_IT_REASON);
   return ALLOWED;
 }

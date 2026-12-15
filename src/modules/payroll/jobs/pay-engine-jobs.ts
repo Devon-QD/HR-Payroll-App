@@ -20,6 +20,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   HOLDING_JOB_KINDS,
+  PAY_RUN_NOTICE_KINDS,
   STALE_AFTER_MS,
   retryDelayMs,
   type PayEngineJobKind,
@@ -49,13 +50,15 @@ export type PayEngineJobContext = {
 export type PayEngineJobHandler = (job: PayEngineJobRow, context: PayEngineJobContext) => Promise<Record<string, unknown>>;
 
 const POLL_MS = 20_000;
+/** How often open pay runs are checked against today's pay data (step 3). */
+const INPUTS_CHECK_MS = 5 * 60 * 1000;
 
 const globalScope = globalThis as typeof globalThis & {
-  __qnxusPayEngineJobs?: { running: boolean; again: boolean; started: boolean; startedAt: Date };
+  __qnxusPayEngineJobs?: { running: boolean; again: boolean; started: boolean; startedAt: Date; checking: boolean };
 };
 
 function state() {
-  globalScope.__qnxusPayEngineJobs ??= { running: false, again: false, started: false, startedAt: new Date() };
+  globalScope.__qnxusPayEngineJobs ??= { running: false, again: false, started: false, startedAt: new Date(), checking: false };
   return globalScope.__qnxusPayEngineJobs;
 }
 
@@ -99,6 +102,23 @@ export function startPayEngineJobRunner(): void {
   const tick = () => void runPayEngineJobs();
   setTimeout(tick, 5_000).unref?.();
   setInterval(tick, POLL_MS).unref?.();
+  setTimeout(() => void runInputsCheck(), 60_000).unref?.();
+  setInterval(() => void runInputsCheck(), INPUTS_CHECK_MS).unref?.();
+}
+
+/** Step 3: compare open pay runs with today's pay data (one pass at a time). */
+export async function runInputsCheck(): Promise<void> {
+  const current = state();
+  if (current.checking) return;
+  current.checking = true;
+  try {
+    const { checkOpenRunInputs } = await import("@/src/modules/payroll/jobs/check-pay-inputs");
+    await checkOpenRunInputs();
+  } catch (error) {
+    console.error("[pay-inputs] check failed:", error);
+  } finally {
+    current.checking = false;
+  }
 }
 
 /**
@@ -228,32 +248,42 @@ export async function getPayRunJob(input: {
   const job = await prisma.payEngineJob.findFirst({
     where: {
       organizationId: input.organizationId,
-      kind: { in: [...HOLDING_JOB_KINDS] },
+      kind: { in: [...PAY_RUN_NOTICE_KINDS] },
       payRunIds: { has: input.payRunId },
     },
     orderBy: { createdAt: "desc" },
     select: {
+      kind: true,
       status: true,
       progressDone: true,
       progressTotal: true,
       progressLabel: true,
       lastError: true,
+      payload: true,
       result: true,
+      createdAt: true,
       finishedAt: true,
     },
   });
   if (!job) return null;
-  const failedIds = isRecord(job.result) && Array.isArray(job.result.failedPayRunIds) ? job.result.failedPayRunIds : [];
-  const failedThisRun = failedIds.includes(input.payRunId);
+  const result = isRecord(job.result) ? job.result : {};
+  const payload = isRecord(job.payload) ? job.payload : {};
+  const failedIds = Array.isArray(result.failedPayRunIds) ? result.failedPayRunIds : [];
   const finished = job.status === "DONE" || job.status === "FAILED";
-  if (finished && (!job.finishedAt || job.finishedAt < input.runUpdatedAt)) return null;
+  // A finished job's news lasts until the run changes again (e.g. Calculate all).
+  const seenAt = job.kind === "INPUTS_CHANGED" ? job.createdAt : job.finishedAt;
+  if (finished && (!seenAt || seenAt < input.runUpdatedAt)) return null;
+  const changes = Array.isArray(result.changes) ? result.changes : Array.isArray(payload.changes) ? payload.changes : [];
   return {
+    kind: job.kind as PayEngineJobKind,
     status: job.status,
     progressDone: job.progressDone,
     progressTotal: job.progressTotal,
     progressLabel: job.progressLabel,
     lastError: job.lastError,
-    failedThisRun,
+    failedThisRun: failedIds.includes(input.payRunId),
+    changes: changes.map(String),
+    finishedAt: job.finishedAt?.toISOString() ?? null,
   };
 }
 

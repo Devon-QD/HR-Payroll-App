@@ -1,5 +1,88 @@
 [
   {
+    "version": "v0.133.0",
+    "title": "Pay engine, step 3: open pay runs stay current",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Draft pay runs keep themselves up to date"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every 5 minutes, the app works each open pay run out again from today's pay data, without saving, and compares it with what the run shows.",
+                "children": []
+              },
+              {
+                "text": "This covers salary, tax profile (TD1), leave, recurring items, overrides, expense claims and anything else the pay calculation reads. Where the change was made doesn't matter.",
+                "children": []
+              },
+              {
+                "text": "**A draft that no longer matches is recalculated in the background.** Its page says \"Updated automatically\", with the time and what changed for each person. For example: \"Jane Doe: gross 5,000.00 → 5,500.00, PAYE 600.00 → 700.00, net 4,000.00 → 4,500.00\".",
+                "children": []
+              },
+              {
+                "text": "**An approved run is never changed behind the approver's back.** Its page says \"Pay data changed since approval\" and lists what changed. Posting waits until someone presses Calculate all. That clears the approval, so the new figures are approved again.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Every amount counts, not just the totals"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Before, a pay run's approval was only cleared when the total gross, deductions or net changed.",
+                "children": []
+              },
+              {
+                "text": "Now any amount on any payslip counts. For example, PAYE going up while NIS goes down by the same amount still needs approving again.",
+                "children": []
+              },
+              {
+                "text": "The same check runs when a pay run is posted.",
+                "children": []
+              },
+              {
+                "text": "Renaming a pay item doesn't count as a change.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Clearer audit"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Automatic updates are recorded in the audit log as made by the app, not by a person. They don't make anyone a preparer of the run.",
+                "children": []
+              },
+              {
+                "text": "\"Calculate all\" now records, person by person, what changed.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.132.0",
     "title": "Pay engine, step 2: background work with progress",
     "sections": [

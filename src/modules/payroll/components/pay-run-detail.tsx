@@ -71,6 +71,7 @@ import type {
   PayRunPayslipRow,
 } from "@/src/modules/payroll/data/get-pay-runs";
 import { BUSY_RECALCULATING_REASON, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
+import { OUT_OF_DATE_REASON } from "@/src/modules/payroll/lib/pay-engine-job-status";
 import {
   isPayRunPosted,
   payRunStatusLabel,
@@ -1983,7 +1984,11 @@ export function PayRunDetailView({
                   title={postBlockedReason}
                 >
                   <Lock className="size-3.5" />
-                  {postBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : "Waiting for a second officer to post"}
+                  {postBlockedReason === BUSY_RECALCULATING_REASON
+                    ? "Waiting for the recalculation"
+                    : postBlockedReason === OUT_OF_DATE_REASON
+                      ? "Out of date: press Calculate all"
+                      : "Waiting for a second officer to post"}
                 </span>
               ) : canPost ? (
                 <form

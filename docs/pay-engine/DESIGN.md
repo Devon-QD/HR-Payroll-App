@@ -451,3 +451,4 @@ Each step is its own release through staging, with your OK before production.
 - Step 1 (move rules, one two-person rule): v0.130.0.
 - Step 1b (pay line codes): v0.131.0.
 - Step 2 (background jobs with progress, retries, restart safety; rate-change recalculation and posted notices): v0.132.0. Later steps add their slow work as new job kinds (PDFs, bank files, emails).
+- Step 3 (open runs stay current: dry-run comparison every 5 minutes, drafts refreshed with reasons, approved runs held; line-level change detection): v0.133.0. Intake by outbox and expenses no longer writing lines directly are left to step 12; comparing figures covers every input without them.

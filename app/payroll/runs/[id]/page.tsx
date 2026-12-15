@@ -56,12 +56,16 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     ? await isRecordDeletionAllowed(organizationId)
     : false;
   const canManage = capabilities.can("payroll.manage");
+  const backgroundJob = organizationId
+    ? await getPayRunJob({ organizationId, payRunId: run.id, runUpdatedAt: new Date(run.updatedAt) })
+    : null;
   const moves = organizationId
     ? await getPayRunMoves({
         organizationId,
         run: { id: run.id, status: run.status, createdById: run.createdById, approvedById: run.approvedById },
         viewer: { userId: capabilities.userId, employeeId: capabilities.employeeId, permissions: capabilities.permissions, canManage },
         recordDeletionAllowed,
+        outOfDate: backgroundJob?.kind === "INPUTS_CHANGED",
       })
     : // No organisation in the session: nothing may move.
       payRunMoves({
@@ -89,9 +93,6 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       ? await listDutyOpenForPay(organizationId, { employeeIds: run.payslips.filter((slip) => !slip.isExcluded).map((slip) => slip.employeeId), periodEnd: run.period.periodEnd.slice(0, 10) })
       : [];
 
-  const backgroundJob = organizationId
-    ? await getPayRunJob({ organizationId, payRunId: run.id, runUpdatedAt: new Date(run.updatedAt) })
-    : null;
 
   return (
     <PayRunDetailView

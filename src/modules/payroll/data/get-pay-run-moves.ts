@@ -16,6 +16,8 @@ export async function getPayRunMoves(input: {
   run: { id: string; status: string; createdById: string | null; approvedById: string | null };
   viewer: { userId: string; employeeId: string | null; permissions: readonly string[]; canManage: boolean };
   recordDeletionAllowed: boolean;
+  /** Step 3: pay data changed since the run was approved. */
+  outOfDate?: boolean;
 }): Promise<PayRunMoves> {
   const [busy, twoPerson, preparerUserIds, onApproverRoute] = await Promise.all([
     payRunBusyReason({ organizationId: input.organizationId, payRunId: input.run.id }),
@@ -30,6 +32,7 @@ export async function getPayRunMoves(input: {
     twoPerson,
     recordDeletionAllowed: input.recordDeletionAllowed,
     busy,
+    outOfDate: input.outOfDate ?? false,
     viewer: { userId: input.viewer.userId, canManage: input.viewer.canManage, onApproverRoute },
   });
 }

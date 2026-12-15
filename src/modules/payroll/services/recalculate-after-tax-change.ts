@@ -30,7 +30,7 @@ function dec(value: number): Prisma.Decimal {
   return new Prisma.Decimal(value.toFixed(2));
 }
 
-const payRunInclude = {
+export const payRunInclude = {
   payrollPeriod: {
     select: {
       id: true,

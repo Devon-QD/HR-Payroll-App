@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { formatDisplayDateTime } from "@/src/lib/format";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { payRunJobNotice, type PayRunJobView } from "@/src/modules/payroll/lib/pay-engine-job-status";
 
@@ -26,10 +27,20 @@ export function PayRunJobNotice({ job }: { job: PayRunJobView | null }) {
     <PageAlert
       className="mt-4"
       severity={notice.tone === "warning" ? "warning" : "information"}
-      title={notice.active ? "Recalculating in the background" : "Recalculation did not finish"}
+      title={notice.title}
       data-testid="pay-run-job"
     >
-      <p>{notice.text}</p>
+      <p>
+        {notice.text}
+        {job?.kind === "INPUTS_REFRESH" && job.finishedAt && !notice.active ? ` (${formatDisplayDateTime(job.finishedAt)})` : null}
+      </p>
+      {notice.changes.length > 0 ? (
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
+          {notice.changes.map((change) => (
+            <li key={change}>{change}</li>
+          ))}
+        </ul>
+      ) : null}
       {notice.active && percent !== null ? (
         <div className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
