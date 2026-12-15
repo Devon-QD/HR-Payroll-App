@@ -1,5 +1,147 @@
 [
   {
+    "version": "v0.134.0",
+    "title": "Pay engine, step 4: one problem list, with the Trinidad and Tobago checks",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "One list of problems for each pay run"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each pay run page now has a **Problems** list near the top. Each line shows how serious it is, who it's about, the reason in plain words, and a link to fix it where there is one.",
+                "children": []
+              },
+              {
+                "text": "There are three levels:",
+                "children": [
+                  {
+                    "text": "**Blocks:** stops someone being paid.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Check:** look at it before approving.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Note:** for information.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Items that block come first.",
+                "children": []
+              },
+              {
+                "text": "When nothing is wrong, the page says \"No problems found on this run\".",
+                "children": []
+              },
+              {
+                "text": "The list brings together checks that were spread across the page before:",
+                "children": [
+                  {
+                    "text": "missing pay details;",
+                    "children": []
+                  },
+                  {
+                    "text": "tax-year warnings;",
+                    "children": []
+                  },
+                  {
+                    "text": "net pay changing a lot from last month;",
+                    "children": []
+                  },
+                  {
+                    "text": "people left out because their contract ended;",
+                    "children": []
+                  },
+                  {
+                    "text": "assumption-of-duty forms still open. The separate box for open duty forms is gone; those forms are now in the list.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The **Pay runs** list shows a short summary beside each open run, such as \"1 to fix, 2 to check\".",
+                "children": []
+              },
+              {
+                "text": "On **Home**, \"A pay period is still open\" now says the same, such as \"PAY-000059: 2 to check\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "New Trinidad and Tobago checks"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No TD1:** the person is listed, with \"Record the TD1\". PAYE is higher until a TD1 is on file, because no personal allowance is given.",
+                "children": []
+              },
+              {
+                "text": "**Below the minimum wage:**",
+                "children": [
+                  {
+                    "text": "Each staff member's contract salary is checked against the national minimum wage, at their contract hours (40 a week when the contract doesn't say).",
+                    "children": []
+                  },
+                  {
+                    "text": "Board members and contractors aren't checked.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Bank details changed after the payment file was made:** if someone's account was edited, removed or added after a payment file was made, the run says so, with a link to its payments.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Minimum wage, kept by date"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "There's a new tab: Settings → Statutory rates → **Minimum wage**.",
+                "children": []
+              },
+              {
+                "text": "It starts with the Trinidad and Tobago rates: TT$17.50 an hour from 2015 and TT$20.50 an hour from 1 January 2024.",
+                "children": []
+              },
+              {
+                "text": "Rates can be added and deleted, each from the date it applies. Changes are recorded in the audit log.",
+                "children": []
+              },
+              {
+                "text": "The minimum wage only drives the check. It never changes anyone's pay.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.133.0",
     "title": "Pay engine, step 3: open pay runs stay current",
     "sections": [

@@ -1738,7 +1738,10 @@ export function PayRunDetailView({
   leftOut = [],
   dutyNotice = null,
   jobNotice = null,
+  problems = null,
 }: {
+  /** The run's problem list (server-rendered, Pay engine step 4). */
+  problems?: React.ReactNode;
   /** Background work on the run, with progress (server-rendered). */
   jobNotice?: React.ReactNode;
   run: PayRunDetail;
@@ -2107,6 +2110,7 @@ export function PayRunDetailView({
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
       {jobNotice}
+      {problems}
       {!isPosted ? dutyNotice : null}
 
       {isPosted ? (

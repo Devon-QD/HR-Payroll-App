@@ -87,6 +87,8 @@ export type PayRunPayslipRow = {
   emailDeliveryStatus: "PENDING" | "SENT" | "FAILED" | "SKIPPED" | null;
   /** Soft payroll warnings (missing BIR, no contract, etc.) — shown on the run sheet. */
   payrollWarnings: string[];
+  /** What stops this person being paid (payroll readiness), for the problem list. */
+  payrollBlockingIssues: string[];
   lineItems: Array<{
     id: string;
     lineType: "EARNING" | "DEDUCTION";
@@ -502,6 +504,9 @@ export async function getPayRunDetail(
   const payrollWarningsByEmployee = new Map(
     readinessData.rows.map((row) => [row.employeeId, row.softWarnings]),
   );
+  const payrollBlockingByEmployee = new Map(
+    readinessData.rows.map((row) => [row.employeeId, row.blockingIssues]),
+  );
 
   const lineItemsByPayslip = new Map<string, typeof lineItems>();
   for (const line of lineItems) {
@@ -807,6 +812,8 @@ export async function getPayRunDetail(
         comparison,
         payrollWarnings:
           payrollWarningsByEmployee.get(slip.employeeId) ?? [],
+        payrollBlockingIssues:
+          payrollBlockingByEmployee.get(slip.employeeId) ?? [],
         viewHref: `/payroll/runs/${run.id}/payslips/${slip.id}`,
         printHref: `/payroll/runs/${run.id}/payslips/${slip.id}/print`,
         pdfHref: `/payroll/runs/${run.id}/payslips/${slip.id}/pdf`,

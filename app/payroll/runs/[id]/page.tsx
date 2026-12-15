@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { countApprovedExpensesForPayRun } from "@/src/modules/expenses/data/get-expenses";
-import { DutyPayNotice } from "@/src/modules/hr/components/duty-card";
 import { listDutyOpenForPay } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { PayRunDetailView } from "@/src/modules/payroll/components/pay-run-detail";
 import { getPayRunPaymentStatusSummary } from "@/src/modules/payroll/data/get-payroll-payments";
@@ -14,6 +13,8 @@ import { RegistryReferencesCard } from "@/src/modules/registry/components/regist
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { getPayRunMoves } from "@/src/modules/payroll/data/get-pay-run-moves";
+import { getPayRunProblems } from "@/src/modules/payroll/data/get-pay-run-problems";
+import { PayRunProblems } from "@/src/modules/payroll/components/pay-run-problems";
 import { PayRunJobNotice } from "@/src/modules/payroll/components/pay-run-job-notice";
 import { getPayRunJob } from "@/src/modules/payroll/jobs/pay-engine-jobs";
 import { payRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
@@ -93,12 +94,14 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       ? await listDutyOpenForPay(organizationId, { employeeIds: run.payslips.filter((slip) => !slip.isExcluded).map((slip) => slip.employeeId), periodEnd: run.period.periodEnd.slice(0, 10) })
       : [];
 
+  // Pay engine step 4: one problem list (open duty forms are in it now).
+  const problems = organizationId ? await getPayRunProblems({ organizationId, run, leftOut, dutyForms }) : [];
 
   return (
     <PayRunDetailView
       leftOut={leftOut}
       jobNotice={<PayRunJobNotice job={backgroundJob} />}
-      dutyNotice={<DutyPayNotice forms={dutyForms} />}
+      problems={<PayRunProblems problems={problems} />}
       run={run}
       canManage={canManage}
       moves={moves}

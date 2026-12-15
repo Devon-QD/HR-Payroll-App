@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { getPayRunProblemsById } from "@/src/modules/payroll/data/get-pay-run-problems";
+import { countProblems, problemSummary } from "@/src/modules/payroll/lib/pay-problems";
 import { filingReminder, td4Reminder, type HomeReminder } from "@/src/core/dashboard/home-signals";
 import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -114,7 +116,21 @@ export async function getHomeSignals(): Promise<HomeSignals> {
       ]);
       signals.openPayRunCount = openRuns.length;
       signals.openPayRunHref = openRuns.length === 1 ? `/payroll/runs/${openRuns[0]!.id}` : "/payroll";
-      signals.openPayRunDetail = openRuns.map((run) => run.runNumber).join(", ");
+      // Pay engine step 4: say what each open run still needs, from the
+      // same problem list its page shows.
+      const details = await Promise.all(
+        openRuns.map(async (run) => {
+          try {
+            const summary = problemSummary(
+              countProblems(await getPayRunProblemsById({ organizationId, payRunId: run.id, actorUserId: capabilities.userId })),
+            );
+            return summary ? `${run.runNumber}: ${summary}` : run.runNumber;
+          } catch {
+            return run.runNumber;
+          }
+        }),
+      );
+      signals.openPayRunDetail = details.join("; ");
       signals.undeliveredPayslipCount = undelivered;
       signals.paymentExceptionCount = returnedAllocations + unreconciled;
       signals.payrollNotReadyCount = readiness.notReadyCount;

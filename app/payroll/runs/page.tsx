@@ -5,6 +5,9 @@ import {
   listPayRuns,
   parsePayRunStatusDirectoryFilter,
 } from "@/src/modules/payroll/data/get-pay-runs";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { getPayRunProblemsById } from "@/src/modules/payroll/data/get-pay-run-problems";
+import { countProblems, problemSummary } from "@/src/modules/payroll/lib/pay-problems";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import { parsePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 
@@ -46,6 +49,26 @@ export default async function PayrollRunsPage({
     payeeGroup,
   });
 
+  // Pay engine step 4: open runs say what their problem list holds.
+  const organizationId = await getSessionOrganizationId();
+  const problemSummaries: Record<string, string> = {};
+  if (organizationId) {
+    await Promise.all(
+      runs
+        .filter((run) => run.status === "DRAFT" || run.status === "APPROVED")
+        .map(async (run) => {
+          try {
+            const summary = problemSummary(
+              countProblems(await getPayRunProblemsById({ organizationId, payRunId: run.id, actorUserId: capabilities.userId })),
+            );
+            if (summary) problemSummaries[run.id] = summary;
+          } catch {
+            // The run's own page shows the list; the directory still loads.
+          }
+        }),
+    );
+  }
+
   const deletedRaw = firstParam(params.deleted);
   let deletedRunNumber: string | null = null;
   if (deletedRaw && deletedRaw.trim().length > 0) {
@@ -59,6 +82,7 @@ export default async function PayrollRunsPage({
   return (
     <PayRunsDirectory
       runs={runs}
+      problemSummaries={problemSummaries}
       canManage={capabilities.can("payroll.manage")}
       deletedRunNumber={deletedRunNumber}
       filters={{ status, payeeGroup }}

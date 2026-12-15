@@ -52,6 +52,8 @@ test("pay runs name each step, and a rate save lists the open runs it recalculat
     // Pay engine: the person who prepared the run sees why they can't
     // approve it, instead of an Approve button that would fail.
     await expect(page.getByText("Waiting for someone else to approve")).toBeVisible();
+    // Pay engine step 4: the run has one problem list (or says there is none).
+    await expect(page.getByTestId("pay-run-problems")).toBeVisible();
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/finance-safety-run.png`, fullPage: true });
 
     // A PAYE version from the start of that month reaches the draft run.
@@ -83,3 +85,13 @@ test("pay runs name each step, and a rate save lists the open runs it recalculat
     await page.waitForURL((url) => url.pathname === "/payroll/runs", { timeout: SETTLE });
   }
 });
+
+test("the minimum wage is kept by date under Statutory rates", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/settings/minimum-wage");
+  const rates = page.getByTestId("minimum-wage-rates");
+  await expect(rates).toContainText("20.50 an hour", { timeout: SETTLE });
+  await expect(rates).toContainText("In force");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/minimum-wage.png`, fullPage: true });
+});
+

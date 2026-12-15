@@ -170,8 +170,11 @@ export function PayRunsDirectory({
   canManage,
   deletedRunNumber = null,
   filters,
+  problemSummaries = {},
 }: {
   runs: PayRunListItem[];
+  /** Open runs: "1 to fix, 2 to check", from each run's problem list. */
+  problemSummaries?: Record<string, string>;
   canManage: boolean;
   deletedRunNumber?: string | null;
   filters: PayRunsDirectoryFilters;
@@ -322,6 +325,14 @@ export function PayRunsDirectory({
                         <>
                           <span aria-hidden="true"> · </span>
                           <span>{kind}</span>
+                        </>
+                      ) : null}
+                      {problemSummaries[run.id] ? (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span className="text-warning-ink" data-testid="pay-run-problem-summary">
+                            {problemSummaries[run.id]}
+                          </span>
                         </>
                       ) : null}
                     </p>

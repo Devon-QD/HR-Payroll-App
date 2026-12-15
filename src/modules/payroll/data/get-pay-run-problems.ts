@@ -1,0 +1,196 @@
+/**
+ * Pay engine step 4: gathers what the problem list needs for one pay run,
+ * from the run the page has already loaded, and asks buildPayRunProblems.
+ * Pages, Finance home and Home use this one loader.
+ */
+import { prisma } from "@/lib/prisma";
+import { formatDisplayDate } from "@/src/lib/format";
+import { listDutyOpenForPay } from "@/src/modules/hr/data/get-duty-sign-offs";
+import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
+import { getPayRunDetail, type PayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
+import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
+import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
+import {
+  DEFAULT_HOURS_PER_WEEK,
+  MINIMUM_WAGE_SETTING_CODE,
+  TT_MINIMUM_WAGE_DEFAULT,
+  hourlyEquivalent,
+  minimumWageOn,
+  normalizeMinimumWageRates,
+  type MinimumWageRate,
+} from "@/src/modules/payroll/lib/minimum-wage";
+import { buildPayRunProblems, type PayProblem } from "@/src/modules/payroll/lib/pay-problems";
+import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
+import { salaryOn, toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
+
+type DutyForm = Awaited<ReturnType<typeof listDutyOpenForPay>>[number];
+
+const OPEN = new Set(["DRAFT", "APPROVED"]);
+/** Payment files that may still be sent or are out with the bank. */
+const LIVE_FILE_STATUSES = ["GENERATED", "EXPORTED", "RELEASED"] as const;
+
+/** The organisation's dated minimum wage, or the T&T default until one is saved. */
+export async function getMinimumWageRates(organizationId: string): Promise<{ rates: MinimumWageRate[]; saved: boolean }> {
+  const setting = await prisma.domainSetting.findUnique({
+    where: { organizationId_settingCode: { organizationId, settingCode: MINIMUM_WAGE_SETTING_CODE } },
+    select: { value: true, status: true },
+  });
+  if (!setting || setting.status !== "ACTIVE") return { rates: [...TT_MINIMUM_WAGE_DEFAULT], saved: false };
+  const value = setting.value as { rates?: unknown } | null;
+  return { rates: normalizeMinimumWageRates(value?.rates), saved: true };
+}
+
+export async function getPayRunProblems(input: {
+  organizationId: string;
+  run: PayRunDetail;
+  /** Already loaded by the page; loaded here when absent. */
+  leftOut?: LeftOutPerson[];
+  dutyForms?: DutyForm[];
+}): Promise<PayProblem[]> {
+  const { run, organizationId } = input;
+  const open = OPEN.has(run.status);
+  const included = run.payslips.filter((slip) => !slip.isExcluded);
+  const ids = included.map((slip) => slip.employeeId);
+  const periodEnd = run.period.periodEnd.slice(0, 10);
+
+  const [leftOut, dutyForms, minimumWage, bankChanges] = await Promise.all([
+    input.leftOut ??
+      (open && run.runKind === "REGULAR"
+        ? findLeftOutPeople({
+            organizationId,
+            payeeGroup: effectivePayRunPayeeGroup(run.payeeGroup),
+            periodStart: new Date(run.period.periodStart),
+            periodEnd: new Date(run.period.periodEnd),
+            onRun: run.payslips.map((slip) => slip.employeeId),
+          })
+        : Promise.resolve([])),
+    input.dutyForms ?? (open ? listDutyOpenForPay(organizationId, { employeeIds: ids, periodEnd }) : Promise.resolve([])),
+    open ? belowMinimumWage(organizationId, ids, periodEnd) : Promise.resolve([]),
+    bankChangedAfterFile(organizationId, run.id),
+  ]);
+
+  const nameById = new Map(included.map((slip) => [slip.employeeId, slip.employeeName]));
+  return buildPayRunProblems({
+    runId: run.id,
+    people: open
+      ? included.map((slip) => ({
+          employeeId: slip.employeeId,
+          name: slip.employeeName,
+          blocking: slip.payrollBlockingIssues,
+          warnings: slip.payrollWarnings,
+        }))
+      : [],
+    variance: open ? run.varianceFlags : [],
+    leftOut: [
+      ...leftOut,
+      // On the run but left out because their contract ended.
+      ...run.payslips
+        .filter((slip) => open && slip.isExcluded && isEndedContractReason(slip.exclusionReason))
+        .map((slip) => ({ employeeId: slip.employeeId, name: slip.employeeName, reason: slip.exclusionReason ?? "contract ended" })),
+    ],
+    dutyOpen: dutyForms.map((form) => ({
+      employeeId: form.employeeId,
+      name: form.name,
+      expectedOn: formatDisplayDate(form.expectedOn),
+      returning: form.returning,
+    })),
+    minimumWage: minimumWage.map((row) => ({ ...row, name: nameById.get(row.employeeId) ?? "" })),
+    bankChanges,
+  });
+}
+
+/** Problem list for a run by id (Home, Finance home). */
+export async function getPayRunProblemsById(input: { organizationId: string; payRunId: string; actorUserId?: string | null }) {
+  const run = await getPayRunDetail(input.payRunId, { actorUserId: input.actorUserId ?? null, organizationId: input.organizationId });
+  return run ? getPayRunProblems({ organizationId: input.organizationId, run }) : [];
+}
+
+/**
+ * Staff (not Board members or contractors) whose contract salary is below
+ * the minimum wage on the period's last day, at their contract hours.
+ */
+async function belowMinimumWage(
+  organizationId: string,
+  employeeIds: string[],
+  periodEnd: string,
+): Promise<Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number }>> {
+  if (employeeIds.length === 0) return [];
+  const { rates } = await getMinimumWageRates(organizationId);
+  const minimum = minimumWageOn(rates, periodEnd);
+  if (!minimum) return [];
+  const contracts = await prisma.employmentContract.findMany({
+    where: { employeeId: { in: employeeIds }, isCurrent: true, employee: { organizationId, workforceCategory: "EMPLOYEE" } },
+    select: {
+      employeeId: true,
+      baseSalary: true,
+      standardHoursPerWeek: true,
+      salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
+    },
+  });
+  const rows: Array<{ employeeId: string; hourly: number; minimum: number; hoursPerWeek: number }> = [];
+  for (const contract of contracts) {
+    const salary = salaryOn(
+      { baseSalary: contract.baseSalary == null ? null : Number(contract.baseSalary.toString()), salarySteps: toSalarySteps(contract.salarySteps) },
+      periodEnd,
+    );
+    // Unknown or zero salary is a readiness problem, already listed.
+    if (salary == null || salary <= 0) continue;
+    const hoursPerWeek = contract.standardHoursPerWeek ? Number(contract.standardHoursPerWeek.toString()) : DEFAULT_HOURS_PER_WEEK;
+    const hourly = Math.round(hourlyEquivalent(salary, hoursPerWeek) * 100) / 100;
+    if (hourly < minimum.hourly) rows.push({ employeeId: contract.employeeId, hourly, minimum: minimum.hourly, hoursPerWeek });
+  }
+  return rows;
+}
+
+/**
+ * People in a live payment file for the run whose bank details changed
+ * after the file was made: the account in the file was edited, archived or
+ * switched off, or they added another account since.
+ */
+async function bankChangedAfterFile(
+  organizationId: string,
+  payRunId: string,
+): Promise<Array<{ employeeId: string; name: string; changedOn: string; fileMadeOn: string; batchNumber: string }>> {
+  const batches = await prisma.achPaymentBatch.findMany({
+    where: { organizationId, payRunId, status: { in: [...LIVE_FILE_STATUSES] }, generatedAt: { not: null } },
+    select: {
+      batchNumber: true,
+      generatedAt: true,
+      details: {
+        where: { excludedFromExport: false },
+        select: {
+          employeeName: true,
+          payrollPaymentAllocation: {
+            select: { employeeBankAccountId: true, payrollPayment: { select: { employeeId: true } } },
+          },
+        },
+      },
+    },
+  });
+  const found = new Map<string, { employeeId: string; name: string; changedOn: string; fileMadeOn: string; batchNumber: string }>();
+  for (const batch of batches) {
+    const madeAt = batch.generatedAt!;
+    const employeeIds = [...new Set(batch.details.map((detail) => detail.payrollPaymentAllocation.payrollPayment.employeeId))];
+    if (employeeIds.length === 0) continue;
+    const accounts = await prisma.employeeBankAccount.findMany({
+      where: {
+        employeeId: { in: employeeIds },
+        OR: [{ updatedAt: { gt: madeAt } }, { createdAt: { gt: madeAt } }, { archivedAt: { gt: madeAt } }],
+      },
+      select: { employeeId: true, updatedAt: true },
+      orderBy: { updatedAt: "desc" },
+    });
+    for (const account of accounts) {
+      if (found.has(account.employeeId)) continue;
+      const detail = batch.details.find((row) => row.payrollPaymentAllocation.payrollPayment.employeeId === account.employeeId);
+      found.set(account.employeeId, {
+        employeeId: account.employeeId,
+        name: detail?.employeeName ?? "",
+        changedOn: formatDisplayDate(account.updatedAt),
+        fileMadeOn: formatDisplayDate(madeAt),
+        batchNumber: batch.batchNumber,
+      });
+    }
+  }
+  return [...found.values()];
+}
