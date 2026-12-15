@@ -566,6 +566,29 @@ describe("assemblePayslipPreview", () => {
     );
   });
 
+  it("refuses the payslip when no NIS classes cover the period and NIS is due", () => {
+    const input = {
+      employee: { id: "emp-9", employeeNumber: "E-900", displayName: "Rae Noschedule", dateOfBirth: "1990-01-01" },
+      currency: "TTD",
+      payFrequency: "MONTHLY" as const,
+      paymentMethod: "CASH" as const,
+      asOf: new Date("2027-01-31T12:00:00.000Z"),
+      earnings: [{ label: "Base salary", amount: 5_000, frequency: "Monthly", isTaxable: true, source: "CONTRACT_SALARY" as const }],
+      bankAccounts: [],
+      readiness: { isReady: true, blockingIssues: [] },
+      nisClasses: [],
+      payeConfig: null,
+      healthConfig: null,
+    };
+    const refused = assemblePayslipPreview(input);
+    expect(refused.readiness.isReady).toBe(false);
+    expect(refused.readiness.blockingIssues).toEqual([
+      "No NIS classes cover 31 Jan 2027, so NIS can't be worked out. Add the NIB schedule in Settings → Statutory rates → NIS classes.",
+    ]);
+    const optedOut = assemblePayslipPreview({ ...input, exemptFromNis: true });
+    expect(optedOut.readiness.isReady).toBe(true);
+  });
+
   it("keeps non-taxable allowances in gross pay but excludes them from taxable pay", () => {
     const preview = assemblePayslipPreview({
       employee: {

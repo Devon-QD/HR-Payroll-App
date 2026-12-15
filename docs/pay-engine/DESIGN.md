@@ -458,3 +458,4 @@ Each step is its own release through staging, with your OK before production.
 - Hours entry in monthly runs (time sheets per person per month, approval by somebody else, approved hours paid with overtime from the rules; unapproved hours leave the person out of the run with the reason): v0.137.0. Next: 5b weekly and fortnightly runs once the accountant confirms weekly PAYE; CSV upload; paid leave and holidays for hourly staff.
 - Hours from a spreadsheet (month template, grid or list upload, checked person by person, approved hours never changed by a file): v0.138.0.
 - Paid leave and unworked public holidays for daily-paid and hourly-paid staff, paid as normal days at the contract rate (holiday pay a switch on the overtime rules, default on, to confirm with the accountant): v0.139.0.
+- NIS checks: a missing NIS schedule refuses the payslip; pay runs flag earnings below the lowest class and note who is capped at the top class: v0.140.0.

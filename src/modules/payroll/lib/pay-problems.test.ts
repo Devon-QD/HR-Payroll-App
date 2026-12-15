@@ -71,3 +71,27 @@ describe("minimum wage wording by pay basis", () => {
     expect(reasons[2]).toMatch(/^Salary works out at/);
   });
 });
+
+describe("NIS checks", () => {
+  const base = { runId: "r", people: [], variance: [], leftOut: [], dutyOpen: [], bankChanges: [], minimumWage: [] };
+
+  it("asks to check pay below the lowest class, and notes the top class", () => {
+    const problems = buildPayRunProblems({
+      ...base,
+      nis: {
+        belowFloor: [{ employeeId: "a", name: "Avery", earnings: 615, floor: 867, floorClass: "I" }],
+        topClass: { count: 2, classCode: "XVI", from: 13600 },
+      },
+    });
+    expect(problems.map((problem) => [problem.code, problem.severity])).toEqual([
+      ["NIS_BELOW_FLOOR", "check"],
+      ["NIS_TOP_CLASS", "info"],
+    ]);
+    expect(problems[0]!.reason).toMatch(/^Earnings for NIS of 615\.00 are below Class I \(from 867\.00 a month\)/);
+    expect(problems[1]!.reason).toMatch(/^2 people earn in the top NIS class \(Class XVI, from 13,600\.00 a month\)/);
+  });
+
+  it("says nothing when NIS is fine", () => {
+    expect(buildPayRunProblems({ ...base, nis: { belowFloor: [], topClass: null } })).toEqual([]);
+  });
+});

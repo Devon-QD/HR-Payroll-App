@@ -20,7 +20,8 @@ import {
   type MinimumWageRate,
 } from "@/src/modules/payroll/lib/minimum-wage";
 import { DEFAULT_HOURS_PER_DAY, hourlyRateOf } from "@/src/modules/payroll/lib/pay-basis";
-import { buildPayRunProblems, type PayProblem } from "@/src/modules/payroll/lib/pay-problems";
+import { getNisClassesAsOf } from "@/src/modules/payroll/data/get-nis-classes";
+import { buildPayRunProblems, type NisChecks, type PayProblem } from "@/src/modules/payroll/lib/pay-problems";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { salaryOn, toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 
@@ -54,7 +55,7 @@ export async function getPayRunProblems(input: {
   const ids = included.map((slip) => slip.employeeId);
   const periodEnd = run.period.periodEnd.slice(0, 10);
 
-  const [leftOut, dutyForms, minimumWage, bankChanges] = await Promise.all([
+  const [leftOut, dutyForms, minimumWage, bankChanges, nis] = await Promise.all([
     input.leftOut ??
       (open && run.runKind === "REGULAR"
         ? findLeftOutPeople({
@@ -68,6 +69,7 @@ export async function getPayRunProblems(input: {
     input.dutyForms ?? (open ? listDutyOpenForPay(organizationId, { employeeIds: ids, periodEnd }) : Promise.resolve([])),
     open ? belowMinimumWage(organizationId, ids, periodEnd) : Promise.resolve([]),
     bankChangedAfterFile(organizationId, run.id),
+    open ? nisChecks(run.id, ids, run.period) : Promise.resolve(undefined),
   ]);
 
   const nameById = new Map(included.map((slip) => [slip.employeeId, slip.employeeName]));
@@ -98,7 +100,44 @@ export async function getPayRunProblems(input: {
     })),
     minimumWage: minimumWage.map((row) => ({ ...row, name: nameById.get(row.employeeId) ?? "" })),
     bankChanges,
+    nis,
   });
+}
+
+type NisSnapshot = { payslip?: { nis?: { category?: string; belowMinimum?: boolean; classCode?: string | null } | null; monthlyNisAssessableEarnings?: number; employee?: { displayName?: string } } };
+
+/**
+ * NIS checks from the payslips on an open run: earnings below the lowest
+ * class (no NIS, which part-time and hourly pay can hit), and how many are
+ * capped at the top class.
+ */
+async function nisChecks(runId: string, employeeIds: readonly string[], period: PayRunDetail["period"]): Promise<NisChecks> {
+  const [slips, classes] = await Promise.all([
+    prisma.payslip.findMany({
+      where: { payRunId: runId, employeeId: { in: [...employeeIds] }, status: { not: "EXCLUDED" } },
+      select: { employeeId: true, snapshot: true },
+    }),
+    getNisClassesAsOf(new Date(period.periodEnd)),
+  ]);
+  const bands = classes.map((row) => ({ classCode: row.classCode, from: Number(row.monthlyMin), to: row.monthlyMax == null ? null : Number(row.monthlyMax) }));
+  const lowest = [...bands].sort((a, b) => a.from - b.from)[0] ?? null;
+  const top = [...bands].sort((a, b) => b.from - a.from)[0] ?? null;
+  const normal = slips
+    .map((slip) => ({ employeeId: slip.employeeId, payslip: (slip.snapshot as NisSnapshot | null)?.payslip }))
+    .filter((slip) => slip.payslip?.nis?.category === "NORMAL");
+  // No schedule at all: each payslip is refused with the reason instead.
+  if (bands.length === 0) return { belowFloor: [], topClass: null };
+  const belowFloor = normal
+    .filter((slip) => slip.payslip?.nis?.belowMinimum && (slip.payslip.monthlyNisAssessableEarnings ?? 0) > 0)
+    .map((slip) => ({
+      employeeId: slip.employeeId,
+      name: slip.payslip?.employee?.displayName ?? "",
+      earnings: slip.payslip?.monthlyNisAssessableEarnings ?? 0,
+      floor: lowest!.from,
+      floorClass: lowest!.classCode,
+    }));
+  const atTop = top ? normal.filter((slip) => slip.payslip?.nis?.classCode === top.classCode).length : 0;
+  return { belowFloor, topClass: top && atTop > 0 ? { count: atTop, classCode: top.classCode, from: top.from } : null };
 }
 
 /** Problem list for a run by id (Home, Finance home). */

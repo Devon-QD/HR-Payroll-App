@@ -71,6 +71,8 @@ import {
   bankFixedAmountTotal,
   type PayrollReadinessResult,
 } from "@/src/modules/payroll/lib/payroll-readiness";
+import { formatDisplayDate } from "@/src/lib/format";
+import { resolveNisEligibility } from "@/src/modules/payroll/lib/nis-eligibility";
 import type { PayslipLineDetailVisibility } from "@/src/modules/payroll/lib/payslip-appearance";
 import { applyPostNetBankAllocations } from "@/src/modules/payroll/lib/post-net-bank-allocations";
 import {
@@ -1356,6 +1358,8 @@ export function assemblePayslipPreview(
   const monthlyReimbursements = fromCents(monthlyReimbursementCents);
 
   let nis: NisContributionResult | null = null;
+  /** Set when normal NIS is due but no NIS classes cover the period. */
+  let nisScheduleMissing: string | null = null;
   let nisSegmentContributions: NisCoverageSegmentResult[] = [];
   let paye: PayeContributionResult | null = null;
   let health: HealthSurchargeResult | null = null;
@@ -1392,6 +1396,22 @@ export function assemblePayslipPreview(
       );
     }
 
+    if (input.nisClasses.length === 0 && monthlyNisAssessableEarnings > 0) {
+      // Unknown is never treated as zero: no schedule means NIS can't be worked out.
+      const eligibility = resolveNisEligibility({
+        dateOfBirth: input.employee.dateOfBirth,
+        asOf: periodEnd,
+        exemptFromNis,
+        receivingNisRetirementBenefit: input.receivingNisRetirementBenefit ?? false,
+        categoryOverride: input.nisCategoryOverride,
+        overrideEffectiveFrom: input.nisOverrideEffectiveFrom,
+        overrideEffectiveTo: input.nisOverrideEffectiveTo,
+        eligibilityConfig: input.nisEligibilityConfig,
+      });
+      if (eligibility.category === "NORMAL") {
+        nisScheduleMissing = `No NIS classes cover ${formatDisplayDate(periodEnd.toISOString().slice(0, 10))}, so NIS can't be worked out. Add the NIB schedule in Settings → Statutory rates → NIS classes.`;
+      }
+    }
     if (input.nisClasses.length > 0) {
       if (
         input.nisCoverageSegments != null &&
@@ -1943,7 +1963,9 @@ export function assemblePayslipPreview(
     nisSegmentContributions,
     paye,
     health,
-    readiness: input.readiness,
+    readiness: nisScheduleMissing
+      ? { ...input.readiness, isReady: false, blockingIssues: [...input.readiness.blockingIssues, nisScheduleMissing] }
+      : input.readiness,
     warnings: uniqueWarnings,
     notes,
     contractPeriods: [],

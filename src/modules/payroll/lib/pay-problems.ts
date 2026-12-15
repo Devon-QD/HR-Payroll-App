@@ -25,6 +25,8 @@ export type PayProblemCode =
   | "HOURS_NOT_APPROVED"
   | "DUTY_OPEN"
   | "MINIMUM_WAGE"
+  | "NIS_BELOW_FLOOR"
+  | "NIS_TOP_CLASS"
   | "BANK_CHANGED_AFTER_FILE";
 
 export type PayProblem = {
@@ -67,6 +69,15 @@ export type PayRunProblemInputs = {
     hoursPerDay?: number;
   }>;
   bankChanges: Array<{ employeeId: string; name: string; changedOn: string; fileMadeOn: string; batchNumber: string }>;
+  /** NIS checks from the payslips on the run (absent for runs not open). */
+  nis?: NisChecks;
+};
+
+export type NisChecks = {
+  /** Normal NIS, earnings above nothing but below the lowest class: no NIS deducted. */
+  belowFloor: Array<{ employeeId: string; name: string; earnings: number; floor: number; floorClass: string }>;
+  /** People whose earnings are above where the top class starts: NIS stops there. */
+  topClass: { count: number; classCode: string; from: number } | null;
 };
 
 const personHref = (employeeId: string) => `/payroll/employees/${employeeId}`;
@@ -167,6 +178,30 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
       reason: `Bank details changed on ${row.changedOn}, after payment file ${row.batchNumber} was made on ${row.fileMadeOn}. Check the file pays the right account, or make it again.`,
       fixHref: `/payroll/runs/${input.runId}?tab=payments`,
       fixLabel: "Open payments",
+    });
+  }
+
+  for (const row of input.nis?.belowFloor ?? []) {
+    add({
+      code: "NIS_BELOW_FLOOR",
+      severity: "check",
+      employeeId: row.employeeId,
+      name: row.name,
+      reason: `Earnings for NIS of ${money(row.earnings)} are below Class ${row.floorClass} (from ${money(row.floor)} a month), so no NIS is deducted or paid for them. Check their pay or hours are complete.`,
+      fixHref: personHref(row.employeeId),
+      fixLabel: "Open pay details",
+    });
+  }
+  if (input.nis?.topClass && input.nis.topClass.count > 0) {
+    const { count, classCode, from } = input.nis.topClass;
+    add({
+      code: "NIS_TOP_CLASS",
+      severity: "info",
+      employeeId: null,
+      name: null,
+      reason: `${count} ${count === 1 ? "person earns" : "people earn"} in the top NIS class (Class ${classCode}, from ${money(from)} a month). NIS stops there: earnings above it pay no more.`,
+      fixHref: null,
+      fixLabel: null,
     });
   }
 

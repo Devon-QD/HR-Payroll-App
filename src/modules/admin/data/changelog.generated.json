@@ -1,5 +1,80 @@
 [
   {
+    "version": "v0.140.0",
+    "title": "Pay engine: NIS checks",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "No NIS schedule for the month"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "If no NIS classes cover a pay period, a payslip that should pay normal NIS is now **refused**, with the reason \"No NIS classes cover 31 Jan 2027, so NIS can't be worked out. Add the NIB schedule in Settings → Statutory rates → NIS classes.\"",
+                "children": []
+              },
+              {
+                "text": "Before, NIS was quietly left out of the payslip.",
+                "children": []
+              },
+              {
+                "text": "People opted out of NIS, people receiving an NIS retirement pension and people on Class Z are not refused, because they don't need the classes.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Pay below the lowest class"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A pay run that is still open now lists anyone whose earnings for NIS are above zero but below Class I (TT$867.00 a month on the current schedule). No NIS is deducted or paid for them.",
+                "children": []
+              },
+              {
+                "text": "This can happen with part-time, hourly or daily pay, or with a month that is not complete. The pay run says so, so you can check their pay or hours before approving.",
+                "children": []
+              },
+              {
+                "text": "It is a \"to check\" item, not a block: earning below Class I is allowed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The top class"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "An open pay run notes how many people are in the top NIS class (Class XVI, from TT$13,600.00 a month). NIS stops there: earnings above it pay no more.",
+                "children": []
+              },
+              {
+                "text": "This is a note only.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-15",
+    "live": false
+  },
+  {
     "version": "v0.139.0",
     "title": "Pay engine: paid leave and public holidays for daily-paid and hourly-paid staff",
     "sections": [
