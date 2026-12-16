@@ -16,6 +16,9 @@ import { expect, test, type Page } from "playwright/test";
  *   7. HR's Needs attention tab groups open items by kind; choosing one
  *      lists only those people, each item linking to where it is settled.
  *   8. HR's ⋯ on a row offers the record's own screens.
+ *   9. The eye opens a quick view; next moves through the list; closing it
+ *      leaves the list where it was.
+ *  10. Cards shows people as photo cards, and People opens that way again.
  */
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -172,6 +175,39 @@ test.describe("Needs attention and row actions", () => {
     await shot(page, "people-row-actions");
     await page.getByRole("menuitem", { name: "Contracts" }).click();
     await page.waitForURL(/\/people\/employees\/[^/]+\/contracts/, { timeout: SETTLE });
+  });
+});
+
+test.describe("Quick view and cards", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+
+  test("quick view steps through people; cards are remembered", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/people");
+    const table = page.getByRole("table", { name: "People directory" });
+    await expect(table).toBeVisible({ timeout: SETTLE });
+    await table.getByTestId("quick-view-open").first().click();
+    await page.waitForURL((url) => Boolean(url.searchParams.get("person")), { timeout: SETTLE });
+    const view = page.getByTestId("person-quick-view");
+    await expect(view).toBeVisible();
+    await expect(view.getByText("Employment")).toBeVisible();
+    await expect(view.getByTestId("quick-view-still-open")).toBeVisible();
+    await shot(page, "people-quick-view");
+    const first = new URL(page.url()).searchParams.get("person");
+    await page.getByTestId("quick-view-next").click();
+    await page.waitForURL((url) => url.searchParams.get("person") !== first, { timeout: SETTLE });
+    await page.keyboard.press("Escape");
+    await page.waitForURL((url) => !url.searchParams.get("person"), { timeout: SETTLE });
+    await expect(view).toHaveCount(0);
+
+    await page.getByTestId("people-layout-cards").click();
+    await page.waitForURL((url) => url.searchParams.get("layout") === "cards", { timeout: SETTLE });
+    await expect(page.getByTestId("people-card-grid")).toBeVisible();
+    await shot(page, "people-cards");
+    await page.goto("/people");
+    await expect(page.getByTestId("people-card-grid")).toBeVisible({ timeout: SETTLE });
+    await page.getByTestId("people-layout-table").click();
+    await expect(page.getByRole("table", { name: "People directory" })).toBeVisible({ timeout: SETTLE });
   });
 });
 

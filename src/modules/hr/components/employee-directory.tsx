@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, X } from "lucide-react";
+import { Eye, Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +10,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import {
   DataTable,
+  type DataTableColumn,
   DensityToggle,
   Pagination,
 } from "@/src/components/app/collection";
@@ -41,6 +42,9 @@ import type { PeopleDirectoryPage } from "@/src/modules/hr/data/get-people-direc
 import { ATTENTION_KINDS } from "@/src/modules/hr/lib/people-attention";
 import { directoryColumns, displayNameOf } from "./employee-directory-columns";
 import { AttentionIssues, attentionColumn, personActions } from "./people-directory-attention";
+import { PeopleCardGrid } from "./people-card-grid";
+import { PeopleLayoutToggle } from "./people-layout-toggle";
+import { PersonQuickView } from "./person-quick-view";
 import { PeoplePageHeader } from "./people-page-header";
 
 type EmployeeDirectoryProps = {
@@ -361,7 +365,7 @@ function groupByDepartment(
 }
 
 export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
-  const { data, filters, attention, issue, canManage, canSeePayroll } = page;
+  const { data, filters, attention, issue, canManage, canSeePayroll, quickView, layout } = page;
   const canIncludeBoard = canManage;
   const includeBoard = Boolean(filters.includeBoard);
   const view = parseEmployeeDirectoryView(filters.view);
@@ -439,33 +443,71 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
     view: viewParam,
   });
 
-  const table = (rows: EmployeeDirectoryData["employees"], caption: string) => (
+  const recordHref = (employee: EmployeeDirectoryData["employees"][number]) =>
+    isBoardMember(employee.workforceCategory)
+      ? boardMemberRecordHref(employee.id)
+      : `/people/employees/${employee.id}`;
+  const quickViewHref = (employee: EmployeeDirectoryData["employees"][number]) =>
+    buildListFilterUrl("/people", { ...filterValues, page: undefined, person: employee.id }, {
+      page: data.page > 1 ? data.page : undefined,
+    });
+  const quickViewColumn: DataTableColumn<EmployeeDirectoryData["employees"][number]> = {
+    id: "quickView",
+    header: <span className="sr-only">Quick view</span>,
+    label: "Quick view",
+    headerClassName: "w-14",
+    card: "hidden",
+    cell: (employee) => (
+      <Link
+        href={quickViewHref(employee)}
+        scroll={false}
+        prefetch={false}
+        className="relative z-[2] inline-grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+        aria-label={`Quick view of ${displayNameOf(employee)}`}
+        title="Quick view"
+        data-testid="quick-view-open"
+      >
+        <Eye className="size-4" aria-hidden />
+      </Link>
+    ),
+  };
+  const emptyState = (
+    <HubEmptyState
+      message={
+        view === "former"
+          ? "No former staff match. People who leave or retire are listed here."
+          : view === "attention"
+            ? "Nothing needs attention. Open items from joining and leaving, probation, documents and contracts show here."
+            : "No people found. Adjust the search or filters."
+      }
+    />
+  );
+  const quickPerson = quickView
+    ? data.employees.find((employee) => employee.id === quickView.employeeId)
+    : undefined;
+
+  const table = (rows: EmployeeDirectoryData["employees"], caption: string) =>
+    layout === "cards" ? (
+      <PeopleCardGrid
+        employees={rows}
+        recordHref={recordHref}
+        quickViewHref={quickViewHref}
+        today={today}
+        empty={emptyState}
+      />
+    ) : (
     <DataTable
       caption={caption}
       rows={rows}
       getRowId={(employee) => employee.id}
-      rowHref={(employee) =>
-        isBoardMember(employee.workforceCategory)
-          ? boardMemberRecordHref(employee.id)
-          : `/people/employees/${employee.id}`
-      }
+      rowHref={recordHref}
       rowLabel={(employee) => `View ${displayNameOf(employee)}`}
       rowActions={rowActions}
       url={listUrl}
       sort={{ field: data.sort, order: data.order }}
-      columns={columns}
+      columns={[...columns, quickViewColumn]}
       fixedLayout={view === "departments"}
-      empty={
-        <HubEmptyState
-          message={
-            view === "former"
-              ? "No former staff match. People who leave or retire are listed here."
-              : view === "attention"
-                ? "Nothing needs attention. Open items from joining and leaving, probation, documents and contracts show here."
-                : "No people found. Adjust the search or filters."
-          }
-        />
-      }
+      empty={emptyState}
     />
   );
 
@@ -589,7 +631,16 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
             {view === "former" ? " who have left" : ""}
             {view === "attention" ? (issue ? ` · ${ATTENTION_KINDS[issue]}` : " with something open") : ""}
           </p>
-          <DensityToggle />
+          <div className="flex items-center gap-2">
+            <PeopleLayoutToggle
+              layout={layout}
+              hrefs={{
+                table: buildListFilterUrl("/people", { ...filterValues, layout: "table" }),
+                cards: buildListFilterUrl("/people", { ...filterValues, layout: "cards" }),
+              }}
+            />
+            {layout === "table" ? <DensityToggle /> : null}
+          </div>
         </div>
 
         {view === "departments" ? (
@@ -642,6 +693,15 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
           </>
         )}
       </section>
+      {quickView && quickPerson ? (
+        <PersonQuickView
+          employee={quickPerson}
+          quickView={quickView}
+          values={{ ...filterValues, page: data.page > 1 ? String(data.page) : undefined }}
+          canManage={canManage}
+          today={today}
+        />
+      ) : null}
     </PageShell>
   );
 }
