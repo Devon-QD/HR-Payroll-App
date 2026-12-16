@@ -21,6 +21,9 @@ import {
   DEDUCTION_LIMIT_METHODS,
   PAYE_REFUND_LABEL,
   PAYE_REFUND_METHODS,
+  BACK_PAY_LABEL,
+  BACK_PAY_METHODS,
+  type BackPayMethod,
   UNPAID_LEAVE_LABEL,
   UNPAID_LEAVE_METHODS,
   SALARIED_HOURLY_LABEL,
@@ -53,6 +56,7 @@ type Draft = {
   unpaidLeave: UnpaidLeaveMethod;
   unpaidLeaveAllowances: boolean;
   payeRefund: PayeRefundMethod;
+  backPay: BackPayMethod;
   travelLimit: string;
   deductionLimit: DeductionLimitMethod;
   deductionLimitPercent: string;
@@ -79,6 +83,7 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   unpaidLeave: version.unpaidLeave,
   unpaidLeaveAllowances: version.unpaidLeaveAllowances,
   payeRefund: version.payeRefund,
+  backPay: version.backPay,
   travelLimit: String(version.travelLimit),
   deductionLimit: version.deductionLimit,
   deductionLimitPercent: String(version.deductionLimitPercent),
@@ -205,6 +210,8 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               <dd data-testid="pay-rules-deduction-limit">{deductionLimitText(version)}</dd>
               <dt className="text-muted-foreground">Severance</dt>
               <dd data-testid="pay-rules-severance">{severanceText(version)}</dd>
+              <dt className="text-muted-foreground">Back pay</dt>
+              <dd data-testid="pay-rules-back-pay">{BACK_PAY_LABEL[version.backPay]}</dd>
             </dl>
           </li>
         ))}
@@ -359,6 +366,19 @@ function PayRulesEditor({
           <label key={method} className="flex items-center gap-2 text-sm">
             <input type="radio" name="payeRefund" value={method} checked={draft.payeRefund === method} onChange={() => setDraft({ ...draft, payeRefund: method })} />
             {PAYE_REFUND_LABEL[method]}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="space-y-2" data-testid="pay-rules-back-pay-editor">
+        <legend className={LABEL}>Back pay</legend>
+        <p className="text-xs text-muted-foreground">
+          Pay owed for months already paid, for example a raise dated back. The rules in force on the day payroll settles a month are used.
+        </p>
+        {BACK_PAY_METHODS.map((method) => (
+          <label key={method} className="flex items-center gap-2 text-sm">
+            <input type="radio" name="backPay" value={method} checked={draft.backPay === method} onChange={() => setDraft({ ...draft, backPay: method })} />
+            {BACK_PAY_LABEL[method]}
           </label>
         ))}
       </fieldset>

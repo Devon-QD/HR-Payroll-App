@@ -90,6 +90,7 @@ import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
 import { loadSteppedLeave, type SteppedLeaveGroup } from "@/src/modules/payroll/data/get-stepped-leave";
 import { leavePayInPeriod } from "@/src/modules/payroll/lib/leave-pay-steps";
 import { SEVERANCE_LABEL, severancePay } from "@/src/modules/payroll/lib/severance";
+import { backPayLines } from "@/src/modules/payroll/lib/back-pay";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfDate,
@@ -385,6 +386,13 @@ type PayslipPreviewInputs = {
       leaveType: { name: string; unit: "DAYS" | "HOURS"; category: string };
     }>;
     offboardingCases: Array<{ lastWorkingDate: Date | null; caseNumber: string | null }>;
+    backPayDecisions: Array<{
+      id: string;
+      amount: { toString(): string } | null;
+      taxableAmount: { toString(): string } | null;
+      payrollPeriod: { name: string; year: number; periodEnd: Date };
+    }>;
+    payslips: Array<{ id: string }>;
   } | null;
   contracts: Prisma.EmploymentContractGetPayload<{
     select: typeof previewContractSelect;
@@ -487,6 +495,22 @@ async function loadPayslipPreviewInputs(
             lastWorkingDate: { gte: periodStart, lte: periodEnd },
           },
           select: { lastWorkingDate: true, caseNumber: true },
+          take: 1,
+        },
+        // Back pay taxed when paid, waiting for the next regular payslip.
+        backPayDecisions: {
+          where: { outcome: "NEXT_PAYSLIP", paidPayRunId: null, withdrawnAt: null },
+          select: { id: true, amount: true, taxableAmount: true, payrollPeriod: { select: { name: true, year: true, periodEnd: true } } },
+        },
+        // A month already paid is never the "next payslip": working it out
+        // again (back pay, corrections) must not pick up back pay waiting.
+        payslips: {
+          where: {
+            status: "POSTED",
+            payRun: { runKind: "REGULAR" },
+            payrollPeriod: { periodStart: { lte: periodEnd }, periodEnd: { gte: periodStart } },
+          },
+          select: { id: true },
           take: 1,
         },
       },
@@ -877,6 +901,31 @@ function buildEmployeePayslipPreview(
         leavePayout: { balanceId: balance.balanceId, quantity, unit: balance.unit },
       });
     }
+  }
+
+  // Back pay taxed when paid: months settled on the next regular payslip.
+  const monthAlreadyPaid = (employeeExtras?.payslips.length ?? 0) > 0;
+  for (const line of backPayLines(
+    (monthAlreadyPaid ? [] : (employeeExtras?.backPayDecisions ?? [])).map((decision) => ({
+      decisionId: decision.id,
+      periodName: decision.payrollPeriod.name,
+      periodEnd: iso10(decision.payrollPeriod.periodEnd),
+      year: decision.payrollPeriod.year,
+      amount: Number(decision.amount?.toString() ?? 0),
+      taxable: Number(decision.taxableAmount?.toString() ?? decision.amount?.toString() ?? 0),
+    })),
+    { periodStart: iso10(periodStart), year: Number(iso10(periodStart).slice(0, 4)) },
+  )) {
+    earnings.push({
+      label: line.label,
+      amount: line.amount,
+      frequency: "Monthly",
+      isTaxable: line.isTaxable,
+      source: "VARIABLE_EARNING",
+      code: "OTHER_EARNING",
+      detail: line.detail,
+      backPay: { decisionId: line.decisionId },
+    });
   }
 
   // Severance on retrenchment (Pay rules), on the payslip with the last working day.

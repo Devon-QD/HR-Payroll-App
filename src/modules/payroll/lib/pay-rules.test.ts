@@ -61,6 +61,7 @@ describe("pay rules versions", () => {
         deductionLimitPercent: 50,
         deductionMinimumNet: 0,
         severance: DEFAULT_SEVERANCE,
+        backPay: "WHEN_PAID",
       },
     });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });

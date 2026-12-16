@@ -114,6 +114,8 @@ export type PayslipLineItem = {
   td4Category?: Td4EarningField;
   /** Unused leave paid out: posting takes these days off the leave balance. */
   leavePayout?: LeavePayoutMark;
+  /** Back pay taxed when paid: the decision this line settles (marked paid when posted). */
+  backPay?: { decisionId: string };
 };
 
 /** Label hints for earning lines promoted into the identity meta rows. */
@@ -208,6 +210,8 @@ export type PayslipEarningInput = {
   treatment?: Omit<AllowancePeriodInput, "amount">;
   /** Unused leave paid out at contract end. */
   leavePayout?: LeavePayoutMark;
+  /** Back pay taxed when paid: the decision this line settles (marked paid when posted). */
+  backPay?: { decisionId: string };
 };
 
 export type PayslipDeductionInput = {
@@ -1351,6 +1355,7 @@ export function assemblePayslipPreview(
       ...(exemptCents > 0 ? { approvedExempt: fromCents(exemptCents) } : {}),
       ...(split ? { td4Category: split.td4Category } : {}),
       ...(element.leavePayout ? { leavePayout: element.leavePayout } : {}),
+      ...(element.backPay ? { backPay: element.backPay } : {}),
     });
 
     const periodAmountCents = toCents(periodAmount);

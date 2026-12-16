@@ -109,27 +109,32 @@ function Standing({ view, canManage }: { view: PersonPayView; canManage: boolean
   );
 }
 
-const OUTCOME: Record<string, string> = { PAID_OUTSIDE: "Paid outside the app", NOT_OWED: "Nothing owed" };
+const OUTCOME: Record<string, string> = { PAID_OUTSIDE: "Paid outside the app", NOT_OWED: "Nothing owed", NEXT_PAYSLIP: "On the next regular payslip" };
 
 function BackPayRow({ view, month, canManage, currency }: { view: PersonPayView; month: Month; canManage: boolean; currency: string }) {
   const change = useChange();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ outcome: "PAID_OUTSIDE", amount: "", paidOn: "", note: "" });
   const { verdict, amount, decision } = month;
-  const tooMuch = amount?.ok === true && amount.net < 0;
-  const ready = amount?.ok === true && amount.net > 0;
+  const whenPaid = amount?.ok === true && amount.whenPaid === true;
+  const owedNet = amount?.ok !== true ? 0 : amount.whenPaid ? amount.gross : amount.net;
+  const tooMuch = amount?.ok === true && owedNet < 0;
+  const ready = amount?.ok === true && owedNet > 0;
+  const waitingForPayslip = decision?.outcome === "NEXT_PAYSLIP" && !decision.paidRun;
   const mayAct = canManage && !view.own && (verdict.state === "OWED" || verdict.state === "BY_HAND");
   const run = "run" in verdict ? verdict.run : null;
-  const badge = { OWED: tooMuch ? "Paid too much" : "To settle", BY_HAND: "By hand", IN_RUN: "On a draft run", PAID: "Settled", DECIDED: "Settled", HELD: "Not paid", NOTHING: "" }[verdict.state];
+  const badge = waitingForPayslip ? "On the next payslip" : { OWED: tooMuch ? "Paid too much" : "To settle", BY_HAND: "By hand", IN_RUN: "On a draft run", PAID: "Settled", DECIDED: "Settled", HELD: "Not paid", NOTHING: "" }[verdict.state];
   return (
     <li className="space-y-2 py-3 text-sm" data-testid="back-pay-month">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="font-medium">{month.name} <Badge variant={verdict.state === "OWED" || verdict.state === "BY_HAND" ? "warning" : verdict.state === "PAID" || verdict.state === "DECIDED" ? "success" : "outline"} className="ml-1">{badge}</Badge></p>
-        {amount?.ok ? <p className="tabular-nums">{formatMoney(Math.abs(amount.net), { currency })} {tooMuch ? "over" : "net"} <span className="text-muted-foreground">({formatMoney(Math.abs(amount.gross), { currency })} before deductions)</span></p> : null}
+        {amount?.ok && amount.whenPaid ? <p className="tabular-nums">{formatMoney(Math.abs(amount.gross), { currency })} {tooMuch ? "over" : "before deductions"} <span className="text-muted-foreground">(taxed when paid)</span></p>
+          : amount?.ok ? <p className="tabular-nums">{formatMoney(Math.abs(amount.net), { currency })} {tooMuch ? "over" : "net"} <span className="text-muted-foreground">({formatMoney(Math.abs(amount.gross), { currency })} before deductions)</span></p> : null}
       </div>
       <p className="text-muted-foreground">
         {verdict.state === "OWED" ? (verdict.kind === "MISSED" ? `They were not on ${verdict.source.number}.` : `The salary changed after ${verdict.source.number} was posted.`)
           : verdict.state === "HELD" ? verdict.reason
+          : decision?.outcome === "NEXT_PAYSLIP" ? `${decision.paidRun ? `Paid as back pay on ${decision.paidRun.number}` : "Goes on the next regular payslip"}${decision.amount !== null ? `, ${formatMoney(decision.amount, { currency })} before deductions` : ""}. ${decision.note}`
           : decision ? `${OUTCOME[decision.outcome] ?? decision.outcome}${decision.amount !== null ? `, ${formatMoney(decision.amount, { currency })}` : ""}${decision.paidOn ? ` on ${formatDisplayDate(decision.paidOn)}` : ""}. ${decision.note}`
           : "reason" in verdict ? verdict.reason : null}
         {run ? <> <Link href={`/payroll/runs/${run.id}`} className="font-medium text-primary underline-offset-2 hover:underline">Open {run.number}</Link></> : null}
@@ -137,10 +142,10 @@ function BackPayRow({ view, month, canManage, currency }: { view: PersonPayView;
       {amount && !amount.ok ? <p className="text-muted-foreground">The amount can&apos;t be worked out yet. {amount.reason}</p> : null}
       {tooMuch ? <p className="text-muted-foreground">Nothing is taken back automatically. Agree with them how it is put right, then record it here.</p> : null}
       {!view.worksHere && verdict.state === "OWED" ? <p className="text-muted-foreground">They no longer work here, so a run can&apos;t be prepared for them. Settle it by hand and record it here.</p> : null}
-      {decision ? <div className="flex flex-wrap items-center gap-3"><WhoDidWhat steps={decision.did} />{canManage && !view.own ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => takeBackBackPayDecision({ employeeId: view.employeeId, decisionId: decision.id }))}>Take back</Button> : null}</div> : null}
+      {decision ? <div className="flex flex-wrap items-center gap-3"><WhoDidWhat steps={decision.did} />{canManage && !view.own && !decision.paidRun ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => takeBackBackPayDecision({ employeeId: view.employeeId, decisionId: decision.id }))}>Take back</Button> : null}</div> : null}
       {mayAct && !open ? (
         <div className="flex flex-wrap gap-2">
-          {ready && view.worksHere ? <Button type="button" size="sm" disabled={change.pending} onClick={() => change.run(() => prepareBackPayRun({ employeeId: view.employeeId, periodId: month.periodId }))}>{change.pending ? "Preparing…" : "Prepare a draft run"}</Button> : null}
+          {ready && view.worksHere ? <Button type="button" size="sm" disabled={change.pending} onClick={() => change.run(() => prepareBackPayRun({ employeeId: view.employeeId, periodId: month.periodId }))}>{change.pending ? "Preparing…" : whenPaid ? "Add to the next payslip" : "Prepare a draft run"}</Button> : null}
           <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>Settled another way</Button>
         </div>
       ) : null}

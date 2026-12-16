@@ -29,10 +29,12 @@ export type AggregateBackPayDecision = {
 
 export type BackPayDecisionAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  taxableAmount: runtime.Decimal | null
 }
 
 export type BackPayDecisionSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  taxableAmount: runtime.Decimal | null
 }
 
 export type BackPayDecisionMinAggregateOutputType = {
@@ -42,6 +44,9 @@ export type BackPayDecisionMinAggregateOutputType = {
   payrollPeriodId: string | null
   outcome: string | null
   amount: runtime.Decimal | null
+  taxableAmount: runtime.Decimal | null
+  paidPayRunId: string | null
+  paidAt: Date | null
   paidOn: Date | null
   note: string | null
   decidedByUserId: string | null
@@ -57,6 +62,9 @@ export type BackPayDecisionMaxAggregateOutputType = {
   payrollPeriodId: string | null
   outcome: string | null
   amount: runtime.Decimal | null
+  taxableAmount: runtime.Decimal | null
+  paidPayRunId: string | null
+  paidAt: Date | null
   paidOn: Date | null
   note: string | null
   decidedByUserId: string | null
@@ -72,6 +80,9 @@ export type BackPayDecisionCountAggregateOutputType = {
   payrollPeriodId: number
   outcome: number
   amount: number
+  taxableAmount: number
+  paidPayRunId: number
+  paidAt: number
   paidOn: number
   note: number
   decidedByUserId: number
@@ -84,10 +95,12 @@ export type BackPayDecisionCountAggregateOutputType = {
 
 export type BackPayDecisionAvgAggregateInputType = {
   amount?: true
+  taxableAmount?: true
 }
 
 export type BackPayDecisionSumAggregateInputType = {
   amount?: true
+  taxableAmount?: true
 }
 
 export type BackPayDecisionMinAggregateInputType = {
@@ -97,6 +110,9 @@ export type BackPayDecisionMinAggregateInputType = {
   payrollPeriodId?: true
   outcome?: true
   amount?: true
+  taxableAmount?: true
+  paidPayRunId?: true
+  paidAt?: true
   paidOn?: true
   note?: true
   decidedByUserId?: true
@@ -112,6 +128,9 @@ export type BackPayDecisionMaxAggregateInputType = {
   payrollPeriodId?: true
   outcome?: true
   amount?: true
+  taxableAmount?: true
+  paidPayRunId?: true
+  paidAt?: true
   paidOn?: true
   note?: true
   decidedByUserId?: true
@@ -127,6 +146,9 @@ export type BackPayDecisionCountAggregateInputType = {
   payrollPeriodId?: true
   outcome?: true
   amount?: true
+  taxableAmount?: true
+  paidPayRunId?: true
+  paidAt?: true
   paidOn?: true
   note?: true
   decidedByUserId?: true
@@ -229,6 +251,9 @@ export type BackPayDecisionGroupByOutputType = {
   payrollPeriodId: string
   outcome: string
   amount: runtime.Decimal | null
+  taxableAmount: runtime.Decimal | null
+  paidPayRunId: string | null
+  paidAt: Date | null
   paidOn: Date | null
   note: string
   decidedByUserId: string | null
@@ -267,6 +292,9 @@ export type BackPayDecisionWhereInput = {
   payrollPeriodId?: Prisma.StringFilter<"BackPayDecision"> | string
   outcome?: Prisma.StringFilter<"BackPayDecision"> | string
   amount?: Prisma.DecimalNullableFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.DecimalNullableFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.StringNullableFilter<"BackPayDecision"> | string | null
+  paidAt?: Prisma.DateTimeNullableFilter<"BackPayDecision"> | Date | string | null
   paidOn?: Prisma.DateTimeNullableFilter<"BackPayDecision"> | Date | string | null
   note?: Prisma.StringFilter<"BackPayDecision"> | string
   decidedByUserId?: Prisma.StringNullableFilter<"BackPayDecision"> | string | null
@@ -284,6 +312,9 @@ export type BackPayDecisionOrderByWithRelationInput = {
   payrollPeriodId?: Prisma.SortOrder
   outcome?: Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  taxableAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidPayRunId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidOn?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -304,6 +335,9 @@ export type BackPayDecisionWhereUniqueInput = Prisma.AtLeast<{
   payrollPeriodId?: Prisma.StringFilter<"BackPayDecision"> | string
   outcome?: Prisma.StringFilter<"BackPayDecision"> | string
   amount?: Prisma.DecimalNullableFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.DecimalNullableFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.StringNullableFilter<"BackPayDecision"> | string | null
+  paidAt?: Prisma.DateTimeNullableFilter<"BackPayDecision"> | Date | string | null
   paidOn?: Prisma.DateTimeNullableFilter<"BackPayDecision"> | Date | string | null
   note?: Prisma.StringFilter<"BackPayDecision"> | string
   decidedByUserId?: Prisma.StringNullableFilter<"BackPayDecision"> | string | null
@@ -321,6 +355,9 @@ export type BackPayDecisionOrderByWithAggregationInput = {
   payrollPeriodId?: Prisma.SortOrder
   outcome?: Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  taxableAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidPayRunId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidOn?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -344,6 +381,9 @@ export type BackPayDecisionScalarWhereWithAggregatesInput = {
   payrollPeriodId?: Prisma.StringWithAggregatesFilter<"BackPayDecision"> | string
   outcome?: Prisma.StringWithAggregatesFilter<"BackPayDecision"> | string
   amount?: Prisma.DecimalNullableWithAggregatesFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.DecimalNullableWithAggregatesFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.StringNullableWithAggregatesFilter<"BackPayDecision"> | string | null
+  paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"BackPayDecision"> | Date | string | null
   paidOn?: Prisma.DateTimeNullableWithAggregatesFilter<"BackPayDecision"> | Date | string | null
   note?: Prisma.StringWithAggregatesFilter<"BackPayDecision"> | string
   decidedByUserId?: Prisma.StringNullableWithAggregatesFilter<"BackPayDecision"> | string | null
@@ -357,6 +397,9 @@ export type BackPayDecisionCreateInput = {
   organizationId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -374,6 +417,9 @@ export type BackPayDecisionUncheckedCreateInput = {
   payrollPeriodId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -387,6 +433,9 @@ export type BackPayDecisionUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -404,6 +453,9 @@ export type BackPayDecisionUncheckedUpdateInput = {
   payrollPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -419,6 +471,9 @@ export type BackPayDecisionCreateManyInput = {
   payrollPeriodId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -432,6 +487,9 @@ export type BackPayDecisionUpdateManyMutationInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -447,6 +505,9 @@ export type BackPayDecisionUncheckedUpdateManyInput = {
   payrollPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -472,6 +533,9 @@ export type BackPayDecisionCountOrderByAggregateInput = {
   payrollPeriodId?: Prisma.SortOrder
   outcome?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  taxableAmount?: Prisma.SortOrder
+  paidPayRunId?: Prisma.SortOrder
+  paidAt?: Prisma.SortOrder
   paidOn?: Prisma.SortOrder
   note?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrder
@@ -482,6 +546,7 @@ export type BackPayDecisionCountOrderByAggregateInput = {
 
 export type BackPayDecisionAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  taxableAmount?: Prisma.SortOrder
 }
 
 export type BackPayDecisionMaxOrderByAggregateInput = {
@@ -491,6 +556,9 @@ export type BackPayDecisionMaxOrderByAggregateInput = {
   payrollPeriodId?: Prisma.SortOrder
   outcome?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  taxableAmount?: Prisma.SortOrder
+  paidPayRunId?: Prisma.SortOrder
+  paidAt?: Prisma.SortOrder
   paidOn?: Prisma.SortOrder
   note?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrder
@@ -506,6 +574,9 @@ export type BackPayDecisionMinOrderByAggregateInput = {
   payrollPeriodId?: Prisma.SortOrder
   outcome?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  taxableAmount?: Prisma.SortOrder
+  paidPayRunId?: Prisma.SortOrder
+  paidAt?: Prisma.SortOrder
   paidOn?: Prisma.SortOrder
   note?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrder
@@ -516,6 +587,7 @@ export type BackPayDecisionMinOrderByAggregateInput = {
 
 export type BackPayDecisionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  taxableAmount?: Prisma.SortOrder
 }
 
 export type BackPayDecisionCreateNestedManyWithoutEmployeeInput = {
@@ -607,6 +679,9 @@ export type BackPayDecisionCreateWithoutEmployeeInput = {
   organizationId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -622,6 +697,9 @@ export type BackPayDecisionUncheckedCreateWithoutEmployeeInput = {
   payrollPeriodId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -666,6 +744,9 @@ export type BackPayDecisionScalarWhereInput = {
   payrollPeriodId?: Prisma.StringFilter<"BackPayDecision"> | string
   outcome?: Prisma.StringFilter<"BackPayDecision"> | string
   amount?: Prisma.DecimalNullableFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.DecimalNullableFilter<"BackPayDecision"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.StringNullableFilter<"BackPayDecision"> | string | null
+  paidAt?: Prisma.DateTimeNullableFilter<"BackPayDecision"> | Date | string | null
   paidOn?: Prisma.DateTimeNullableFilter<"BackPayDecision"> | Date | string | null
   note?: Prisma.StringFilter<"BackPayDecision"> | string
   decidedByUserId?: Prisma.StringNullableFilter<"BackPayDecision"> | string | null
@@ -679,6 +760,9 @@ export type BackPayDecisionCreateWithoutPayrollPeriodInput = {
   organizationId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -694,6 +778,9 @@ export type BackPayDecisionUncheckedCreateWithoutPayrollPeriodInput = {
   employeeId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -734,6 +821,9 @@ export type BackPayDecisionCreateManyEmployeeInput = {
   payrollPeriodId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -747,6 +837,9 @@ export type BackPayDecisionUpdateWithoutEmployeeInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -762,6 +855,9 @@ export type BackPayDecisionUncheckedUpdateWithoutEmployeeInput = {
   payrollPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -776,6 +872,9 @@ export type BackPayDecisionUncheckedUpdateManyWithoutEmployeeInput = {
   payrollPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -790,6 +889,9 @@ export type BackPayDecisionCreateManyPayrollPeriodInput = {
   employeeId: string
   outcome: string
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: string | null
+  paidAt?: Date | string | null
   paidOn?: Date | string | null
   note: string
   decidedByUserId?: string | null
@@ -803,6 +905,9 @@ export type BackPayDecisionUpdateWithoutPayrollPeriodInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -818,6 +923,9 @@ export type BackPayDecisionUncheckedUpdateWithoutPayrollPeriodInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -832,6 +940,9 @@ export type BackPayDecisionUncheckedUpdateManyWithoutPayrollPeriodInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   outcome?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidPayRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -849,6 +960,9 @@ export type BackPayDecisionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   payrollPeriodId?: boolean
   outcome?: boolean
   amount?: boolean
+  taxableAmount?: boolean
+  paidPayRunId?: boolean
+  paidAt?: boolean
   paidOn?: boolean
   note?: boolean
   decidedByUserId?: boolean
@@ -866,6 +980,9 @@ export type BackPayDecisionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   payrollPeriodId?: boolean
   outcome?: boolean
   amount?: boolean
+  taxableAmount?: boolean
+  paidPayRunId?: boolean
+  paidAt?: boolean
   paidOn?: boolean
   note?: boolean
   decidedByUserId?: boolean
@@ -883,6 +1000,9 @@ export type BackPayDecisionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   payrollPeriodId?: boolean
   outcome?: boolean
   amount?: boolean
+  taxableAmount?: boolean
+  paidPayRunId?: boolean
+  paidAt?: boolean
   paidOn?: boolean
   note?: boolean
   decidedByUserId?: boolean
@@ -900,6 +1020,9 @@ export type BackPayDecisionSelectScalar = {
   payrollPeriodId?: boolean
   outcome?: boolean
   amount?: boolean
+  taxableAmount?: boolean
+  paidPayRunId?: boolean
+  paidAt?: boolean
   paidOn?: boolean
   note?: boolean
   decidedByUserId?: boolean
@@ -908,7 +1031,7 @@ export type BackPayDecisionSelectScalar = {
   withdrawnByUserId?: boolean
 }
 
-export type BackPayDecisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "payrollPeriodId" | "outcome" | "amount" | "paidOn" | "note" | "decidedByUserId" | "decidedAt" | "withdrawnAt" | "withdrawnByUserId", ExtArgs["result"]["backPayDecision"]>
+export type BackPayDecisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "payrollPeriodId" | "outcome" | "amount" | "taxableAmount" | "paidPayRunId" | "paidAt" | "paidOn" | "note" | "decidedByUserId" | "decidedAt" | "withdrawnAt" | "withdrawnByUserId", ExtArgs["result"]["backPayDecision"]>
 export type BackPayDecisionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   payrollPeriod?: boolean | Prisma.PayrollPeriodDefaultArgs<ExtArgs>
@@ -934,13 +1057,23 @@ export type $BackPayDecisionPayload<ExtArgs extends runtime.Types.Extensions.Int
     employeeId: string
     payrollPeriodId: string
     /**
-     * PAID_OUTSIDE | NOT_OWED
+     * PAID_OUTSIDE | NOT_OWED | NEXT_PAYSLIP
      */
     outcome: string
     /**
-     * What was paid outside, when known. Never added to any payslip.
+     * PAID_OUTSIDE: what was paid outside, when known, never added to a payslip.
+     * NEXT_PAYSLIP: the back pay (before deductions) the next regular payslip pays.
      */
     amount: runtime.Decimal | null
+    /**
+     * NEXT_PAYSLIP: the part of amount that is taxed.
+     */
+    taxableAmount: runtime.Decimal | null
+    /**
+     * NEXT_PAYSLIP: the run that paid it, once posted.
+     */
+    paidPayRunId: string | null
+    paidAt: Date | null
     paidOn: Date | null
     note: string
     decidedByUserId: string | null
@@ -1378,6 +1511,9 @@ export interface BackPayDecisionFieldRefs {
   readonly payrollPeriodId: Prisma.FieldRef<"BackPayDecision", 'String'>
   readonly outcome: Prisma.FieldRef<"BackPayDecision", 'String'>
   readonly amount: Prisma.FieldRef<"BackPayDecision", 'Decimal'>
+  readonly taxableAmount: Prisma.FieldRef<"BackPayDecision", 'Decimal'>
+  readonly paidPayRunId: Prisma.FieldRef<"BackPayDecision", 'String'>
+  readonly paidAt: Prisma.FieldRef<"BackPayDecision", 'DateTime'>
   readonly paidOn: Prisma.FieldRef<"BackPayDecision", 'DateTime'>
   readonly note: Prisma.FieldRef<"BackPayDecision", 'String'>
   readonly decidedByUserId: Prisma.FieldRef<"BackPayDecision", 'String'>

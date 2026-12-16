@@ -5889,10 +5889,16 @@ model BackPayDecision {
   organizationId    String
   employeeId        String
   payrollPeriodId   String
-  /// PAID_OUTSIDE | NOT_OWED
+  /// PAID_OUTSIDE | NOT_OWED | NEXT_PAYSLIP
   outcome           String
-  /// What was paid outside, when known. Never added to any payslip.
+  /// PAID_OUTSIDE: what was paid outside, when known, never added to a payslip.
+  /// NEXT_PAYSLIP: the back pay (before deductions) the next regular payslip pays.
   amount            Decimal?  @db.Decimal(14, 2)
+  /// NEXT_PAYSLIP: the part of amount that is taxed.
+  taxableAmount     Decimal?  @db.Decimal(14, 2)
+  /// NEXT_PAYSLIP: the run that paid it, once posted.
+  paidPayRunId      String?
+  paidAt            DateTime?
   paidOn            DateTime? @db.Date
   note              String
   decidedByUserId   String?

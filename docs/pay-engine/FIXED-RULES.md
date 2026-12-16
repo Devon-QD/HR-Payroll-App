@@ -38,6 +38,9 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 **v0.160.0** (Pay rules)
 - Severance on retrenchment: service needed (12 months), up to three rates by year of service (weeks a year, or a share of a month for monthly pay; the Act's 2 weeks / ½ month for years 1–4 and 3 weeks / ¾ month from year 5), part years pro rata or whole years, an optional cap in weeks, and taxed like pay or not. Paid on the payslip with the last working day of an exit recorded for Redundancy; service counts from the hire date.
 
+**v0.162.0** (Pay rules)
+- Back pay: taxed when paid (default, owner's choice 2026-12-16), as Back pay lines on the next regular payslip with PAYE, NIS and Health Surcharge worked out in that month and year; or taxed for the month it is for, on a correction run that works that month out again (the earlier behaviour). Under taxed when paid, NIS on back pay goes with the month paid, not the weeks it is for.
+
 **Still to add with this**
 - Taking off the NIS sickness or maternity benefit from pay while on leave (needs the benefit amount per leave).
 
@@ -73,7 +76,6 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 
 ## Not built yet (build as settings from the start)
 - Weekly and fortnightly PAYE (step 5b).
-- Back pay: taxed in the month paid or spread back, and which weeks the NIS goes to (step 8).
 - Payroll record retention in years (step 10).
 - Pay date: December pay is always in the December tax year.
 

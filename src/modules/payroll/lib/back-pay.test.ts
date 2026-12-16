@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { judgeMonth, type BackPayInput, type BackPayRun, type BackPaySlip } from "./back-pay";
+import { backPayLines, backPayOwed, judgeMonth, type BackPayInput, type BackPayRun, type BackPaySlip } from "./back-pay";
 
 const run = (id: string, kind: BackPayRun["kind"], postedAt: string | null): BackPayRun => ({ id, number: id, kind, status: postedAt ? "POSTED" : "DRAFT", postedAt: postedAt ? new Date(postedAt) : null });
 const october = run("OCT", "REGULAR", "2026-10-28");
@@ -39,5 +39,31 @@ describe("months somebody is owed for", () => {
   it("ignores a slip for gratuity alone, and respects a decision", () => {
     expect(judge({ slips: [slip(run("G", "OFF_CYCLE", "2026-11-01"), { baseSalary: 0 })] }).state).toBe("OWED");
     expect(judge({ decided: true }).state).toBe("DECIDED");
+  });
+});
+
+describe("back pay taxed when paid", () => {
+  const slip = (gross: number, taxable: number, leave = 0) => ({
+    grossPay: gross,
+    monthlyTaxableEarnings: taxable,
+    deductions: [{ label: "PAYE (income tax)", amount: 900 }, ...(leave ? [{ label: "Unpaid leave", code: "UNPAID_LEAVE", amount: leave }] : [])],
+  });
+  it("a raise: the difference, and its taxed part", () => {
+    expect(backPayOwed(slip(11_500, 10_000), slip(10_500, 9_000))).toEqual({ amount: 1_000, taxable: 1_000 });
+  });
+  it("a month not paid at all: the whole month before deductions", () => {
+    expect(backPayOwed(slip(11_500, 10_000, 500), null)).toEqual({ amount: 11_000, taxable: 10_000 });
+  });
+  it("lines only for months before the payslip, earlier years marked", () => {
+    const due = [
+      { decisionId: "b", periodName: "January 2027", periodEnd: "2027-01-31", year: 2027, amount: 1_000, taxable: 1_000 },
+      { decisionId: "a", periodName: "December 2026", periodEnd: "2026-12-31", year: 2026, amount: 1_200, taxable: 1_000 },
+      { decisionId: "c", periodName: "March 2027", periodEnd: "2027-03-31", year: 2027, amount: 500, taxable: 500 },
+    ];
+    expect(backPayLines(due, { periodStart: "2027-02-01", year: 2027 }).map((line) => [line.label, line.amount, line.isTaxable])).toEqual([
+      ["Back pay for December 2026 (earlier year)", 1_000, true],
+      ["Back pay for December 2026 (earlier year), not taxed", 200, false],
+      ["Back pay for January 2027", 1_000, true],
+    ]);
   });
 });

@@ -35,6 +35,21 @@ export type PayeRefundMethod = (typeof PAYE_REFUND_METHODS)[number];
 export const DEDUCTION_LIMIT_METHODS = ["NONE", "SHARE_OF_PAY", "MINIMUM_NET"] as const;
 export type DeductionLimitMethod = (typeof DEDUCTION_LIMIT_METHODS)[number];
 
+/**
+ * Back pay (pay owed for months already paid): taxed when it is paid, as a
+ * line on the next regular payslip, or for the month it is for, on a
+ * correction run that works that month out again.
+ */
+export const BACK_PAY_METHODS = ["WHEN_PAID", "FOR_MONTH"] as const;
+export type BackPayMethod = (typeof BACK_PAY_METHODS)[number];
+
+export const BACK_PAY_LABEL: Record<BackPayMethod, string> = {
+  WHEN_PAID:
+    "Taxed when paid: it goes on the next regular payslip as Back pay for the month, with PAYE, NIS and Health Surcharge worked out in that month and year",
+  FOR_MONTH:
+    "Taxed for the month it is for: a correction run works that month out again, so last year's back pay changes last year's figures",
+};
+
 export type PayRulesVersion = {
   /** First day it applies, "YYYY-MM-DD". */
   from: string;
@@ -60,6 +75,7 @@ export type PayRulesVersion = {
   deductionMinimumNet: number;
   /** Severance pay on retrenchment (Retrenchment and Severance Benefits Act defaults). */
   severance: SeveranceRule;
+  backPay: BackPayMethod;
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -89,6 +105,7 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     deductionLimitPercent: DEFAULT_DEDUCTION_LIMIT_PERCENT,
     deductionMinimumNet: DEFAULT_DEDUCTION_MINIMUM_NET,
     severance: DEFAULT_SEVERANCE,
+    backPay: "WHEN_PAID",
   },
 ];
 
@@ -267,6 +284,7 @@ export function checkPayRulesVersion(value: unknown): Checked {
   }
   const severance = checkSeveranceRule(raw.severance);
   if (!severance.ok) return severance;
+  const backPay = (BACK_PAY_METHODS as readonly string[]).includes(raw.backPay as string) ? (raw.backPay as BackPayMethod) : "WHEN_PAID";
   return {
     ok: true,
     version: {
@@ -285,6 +303,7 @@ export function checkPayRulesVersion(value: unknown): Checked {
       deductionLimitPercent: Math.round(deductionLimitPercent * 100) / 100,
       deductionMinimumNet: Math.round(deductionMinimumNet * 100) / 100,
       severance: severance.rule,
+      backPay,
     },
   };
 }

@@ -38,3 +38,13 @@ describe("TD4 pay item mapping", () => {
     expect(unconfirmedTd4Items(["Base salary — Manager", "Phone Allowance", "Travelling", "Expense reimbursement EXP-1"], mapping)).toEqual(["Travelling"]);
   });
 });
+
+describe("back pay on the TD4", () => {
+  it("groups back pay lines into three items", () => {
+    expect(td4ItemName("Back pay for January 2027")).toBe("Back pay");
+    expect(td4ItemName("Back pay for December 2026 (earlier year)")).toBe("Back pay for an earlier year");
+    expect(td4ItemName("Back pay for January 2027, not taxed")).toBe("Back pay, not taxed");
+    expect(defaultTd4Field("Back pay for an earlier year", new Set())).toBe("previousIncome");
+    expect(defaultTd4Field("Back pay", new Set())).toBe("remuneration");
+  });
+});

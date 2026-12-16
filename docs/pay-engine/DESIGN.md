@@ -467,3 +467,4 @@ Each step is its own release through staging, with your OK before production.
 - Pay rules batch 6: limit on loans and other deductions, with loan balances lowered by what was actually taken: v0.151.0.
 - Pay rules batch 6: pay while on leave in steps per leave type, and an editor for deductions by group: v0.158.0.
 - Pay rules batch 7: severance on retrenchment (Retrenchment and Severance Benefits Act defaults): v0.160.0.
+- Pay rules batch 8 (step 8, back pay): taxed when paid by default, on the next regular payslip; correction-run way kept as an option: v0.162.0.

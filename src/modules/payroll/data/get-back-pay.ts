@@ -18,7 +18,11 @@ export type BackPayMonth = {
   periodStart: Date;
   periodEnd: Date;
   verdict: BackPayVerdict;
-  decision: { id: string; outcome: string; amount: number | null; paidOn: Date | null; note: string; by: string | null; at: Date } | null;
+  decision: {
+    id: string; outcome: string; amount: number | null; paidOn: Date | null; note: string; by: string | null; at: Date;
+    /** NEXT_PAYSLIP: the posted run that paid it. */
+    paidRun: { id: string; number: string } | null;
+  } | null;
 };
 
 const runSelect = { id: true, runNumber: true, runKind: true, status: true, postedAt: true } as const;
@@ -54,7 +58,7 @@ export async function findBackPay(
       orderBy: { createdAt: "asc" },
       select: { employeeId: true, payrollPeriodId: true, status: true, baseSalary: true, exclusionReason: true, payRun: { select: runSelect } },
     }),
-    client.backPayDecision.findMany({ where: { organizationId, employeeId: { in: employeeIds }, withdrawnAt: null, ...(periodId ? { payrollPeriodId: periodId } : {}) } }),
+    client.backPayDecision.findMany({ where: { organizationId, employeeId: { in: employeeIds }, OR: [{ withdrawnAt: null }, { paidPayRunId: { not: null } }], ...(periodId ? { payrollPeriodId: periodId } : {}) } }),
     client.payrollSuspension.findMany({ where: { organizationId, employeeId: { in: employeeIds }, endedAt: null } }),
   ]);
   const deciders = await client.user.findMany({
@@ -62,6 +66,8 @@ export async function findBackPay(
     select: { id: true, firstName: true, lastName: true },
   });
   const nameOf = new Map(deciders.map((user) => [user.id, `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()]));
+  const paidRuns = await client.payRun.findMany({ where: { id: { in: decisions.flatMap((d) => d.paidPayRunId ?? []) } }, select: { id: true, runNumber: true } });
+  const paidRunOf = new Map(paidRuns.map((run) => [run.id, { id: run.id, number: run.runNumber }]));
 
   return people.flatMap((person) =>
     periods.flatMap((period): BackPayMonth[] => {
@@ -92,7 +98,7 @@ export async function findBackPay(
       return [{
         employeeId: person.id, periodId: period.id, periodName: period.name, periodStart: period.periodStart, periodEnd: period.periodEnd, verdict,
         decision: decision
-          ? { id: decision.id, outcome: decision.outcome, amount: decision.amount === null ? null : Number(decision.amount), paidOn: decision.paidOn, note: decision.note, by: decision.decidedByUserId ? (nameOf.get(decision.decidedByUserId) ?? null) : null, at: decision.decidedAt }
+          ? { id: decision.id, outcome: decision.outcome, amount: decision.amount === null ? null : Number(decision.amount), paidOn: decision.paidOn, note: decision.note, by: decision.decidedByUserId ? (nameOf.get(decision.decidedByUserId) ?? null) : null, at: decision.decidedAt, paidRun: decision.paidPayRunId ? (paidRunOf.get(decision.paidPayRunId) ?? null) : null }
           : null,
       }];
     }),

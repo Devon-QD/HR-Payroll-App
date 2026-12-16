@@ -52,6 +52,11 @@ export function td4ItemName(label: string, code?: string | null): string {
   const name = label.trim().replace(/\s+/g, " ");
   if (BASE_SALARY.test(name)) return "Base salary";
   if (name.toLowerCase().startsWith(EXPENSE_REIMBURSEMENT_PREFIX)) return "Expense reimbursement";
+  // Back pay taxed when paid: one item each, whatever month it is for.
+  if (/^back pay for /i.test(name)) {
+    if (/, not taxed$/i.test(name)) return "Back pay, not taxed";
+    return /\(earlier year\)$/i.test(name) ? "Back pay for an earlier year" : "Back pay";
+  }
   return name;
 }
 
@@ -59,6 +64,8 @@ export function td4ItemName(label: string, code?: string | null): string {
 export function defaultTd4Field(itemName: string, allowanceCategoryNames: ReadonlySet<string>): Td4EarningField {
   const locked = LOCKED_TD4_ITEMS[itemName];
   if (locked) return locked;
+  if (itemName === "Back pay for an earlier year") return "previousIncome";
+  if (itemName === "Back pay, not taxed") return "otherAllowance";
   if (/travel/i.test(itemName)) return "travelAllowance";
   if (allowanceCategoryNames.has(itemName.toLowerCase())) return "otherAllowance";
   return "remuneration";

@@ -1,5 +1,87 @@
 [
   {
+    "version": "v0.162.0",
+    "title": "Pay engine: back pay taxed when paid",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Back pay is taxed when it's paid.** Back pay is pay owed for months already paid, for example a raise dated back or a month someone was left off."
+          },
+          {
+            "type": "paragraph",
+            "text": "**How it works now** (a person's payroll page → Back pay)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A month still owed shows the amount before deductions and an **Add to the next payslip** button.",
+                "children": []
+              },
+              {
+                "text": "The next regular payslip then has a **Back pay for <month>** line:",
+                "children": [
+                  {
+                    "text": "PAYE, NIS and Health Surcharge are worked out in that month, as part of that month's pay;",
+                    "children": []
+                  },
+                  {
+                    "text": "it counts in the year it's paid, so a TD4 already issued for an earlier year stays as it is;",
+                    "children": []
+                  },
+                  {
+                    "text": "back pay for an earlier year is labelled \"(earlier year)\" and goes in the TD4's \"Previous years' income\" box;",
+                    "children": []
+                  },
+                  {
+                    "text": "any part that comes from an untaxed allowance is a separate \"not taxed\" line.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "When the run is posted, the month shows \"Paid as back pay on PAY-…\".",
+                "children": []
+              },
+              {
+                "text": "Until then it can be taken back. A draft run that's already open shows it once you press Recalculate.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**The setting** (Settings → Statutory rates → Pay rules → Back pay)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Taxed when paid** is the default, as you chose, and matches the Pay engine design.",
+                "children": []
+              },
+              {
+                "text": "**Taxed for the month it's for** is the earlier way: a correction run works the month out again.",
+                "children": []
+              },
+              {
+                "text": "The rules in force on the day you settle a month are used.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.161.0",
     "title": "Contract endings on Home, person previews, saved leave plans, quick search",
     "sections": [

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { DidStep } from "@/src/lib/who-did-what";
 import { findBackPay } from "@/src/modules/payroll/data/get-back-pay";
 import { effectiveContractEnd, isPayEligibleContractStatus } from "@/src/modules/payroll/lib/payroll-period-adjustments";
-import { workOutBackPay, type BackPayAmount } from "@/src/modules/payroll/services/back-pay";
+import { backPayMethodToday, workOutBackPay, type BackPayAmount } from "@/src/modules/payroll/services/back-pay";
 import { isOwnRecord } from "@/src/modules/payroll/services/contract-salary";
 
 const iso = (date: Date | null | undefined) => date?.toISOString().slice(0, 10) ?? null;
@@ -66,19 +66,20 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
   // One at a time: each is a full payslip calculation.
   const backPay: {
     periodId: string; name: string; verdict: (typeof months)[number]["verdict"]; amount: BackPayAmount | null;
-    decision: { id: string; outcome: string; amount: number | null; paidOn: string | null; note: string; did: DidStep[] } | null;
+    decision: { id: string; outcome: string; amount: number | null; paidOn: string | null; note: string; did: DidStep[]; paidRun: { id: string; number: string } | null } | null;
   }[] = [];
+  const method = months.some((month) => month.verdict.state === "OWED") ? await backPayMethodToday(organizationId) : "FOR_MONTH";
   for (const month of months) {
     backPay.push({
       periodId: month.periodId,
       name: month.periodName,
       verdict: month.verdict,
-      amount: month.verdict.state === "OWED" ? await workOutBackPay(month).catch((error: unknown) => {
+      amount: month.verdict.state === "OWED" ? await workOutBackPay(month, method).catch((error: unknown) => {
         console.error("[back pay] could not work out a month:", error);
         return { ok: false as const, reason: "It could not be worked out." };
       }) : null,
       decision: month.decision
-        ? { id: month.decision.id, outcome: month.decision.outcome, amount: month.decision.amount, paidOn: iso(month.decision.paidOn), note: month.decision.note, did: [{ action: "Decided", name: month.decision.by, at: month.decision.at.toISOString() }] }
+        ? { id: month.decision.id, outcome: month.decision.outcome, amount: month.decision.amount, paidOn: iso(month.decision.paidOn), note: month.decision.note, did: [{ action: "Decided", name: month.decision.by, at: month.decision.at.toISOString() }], paidRun: month.decision.paidRun }
         : null,
     });
   }

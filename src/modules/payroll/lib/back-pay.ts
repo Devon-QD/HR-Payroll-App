@@ -59,3 +59,57 @@ export function judgeMonth(input: BackPayInput): BackPayVerdict {
   }
   return { state: "OWED", kind: "SHORT", runKind: "CORRECTION", source: paidFrom.run };
 }
+
+/* ── Taxed when paid (Pay rules: back pay WHEN_PAID) ─────────────────────── */
+
+type SlipAmounts = {
+  grossPay: number;
+  monthlyTaxableEarnings: number;
+  deductions: ReadonlyArray<{ label: string; code?: string | null; amount: number }>;
+};
+
+const cents = (value: number) => Math.round(value * 100) / 100;
+const unpaidLeave = (slip: SlipAmounts) =>
+  slip.deductions.filter((line) => (line.code ?? "") === "UNPAID_LEAVE" || /unpaid leave|at reduced pay/i.test(line.label)).reduce((sum, line) => sum + line.amount, 0);
+
+/**
+ * What a month comes to before PAYE, NIS, Health Surcharge and other
+ * deductions: what it should have paid less what it did (null: not paid at
+ * all), and the taxed part of that. Loans and the like are not back pay.
+ */
+export function backPayOwed(should: SlipAmounts, paid: SlipAmounts | null): { amount: number; taxable: number } {
+  const was = paid ? paid.grossPay - unpaidLeave(paid) : 0;
+  const amount = cents(should.grossPay - unpaidLeave(should) - was);
+  const taxable = cents(should.monthlyTaxableEarnings - (paid?.monthlyTaxableEarnings ?? 0));
+  return { amount, taxable: Math.min(Math.max(taxable, 0), Math.max(amount, 0)) };
+}
+
+/** A month settled on the next regular payslip and not paid yet. */
+export type BackPayDue = {
+  decisionId: string;
+  periodName: string;
+  /** Last day of the month it is for, "YYYY-MM-DD". */
+  periodEnd: string;
+  /** Tax year of the month it is for. */
+  year: number;
+  amount: number;
+  taxable: number;
+};
+
+export type BackPayLine = { decisionId: string; label: string; amount: number; isTaxable: boolean; detail: string };
+
+/** Lines for a payslip from `periodStart` in tax year `year`: only months before it. */
+export function backPayLines(due: readonly BackPayDue[], payslip: { periodStart: string; year: number }): BackPayLine[] {
+  return [...due]
+    .filter((month) => month.periodEnd < payslip.periodStart)
+    .sort((a, b) => a.periodEnd.localeCompare(b.periodEnd))
+    .flatMap((month) => {
+      const label = `Back pay for ${month.periodName}${month.year < payslip.year ? " (earlier year)" : ""}`;
+      const untaxed = cents(month.amount - month.taxable);
+      const detail = "Taxed when paid (Pay rules)";
+      return [
+        ...(month.taxable > 0 ? [{ decisionId: month.decisionId, label, amount: month.taxable, isTaxable: true, detail }] : []),
+        ...(untaxed > 0 ? [{ decisionId: month.decisionId, label: `${label}, not taxed`, amount: untaxed, isTaxable: false, detail: "Part not taxed, like the allowance it comes from" }] : []),
+      ];
+    });
+}
