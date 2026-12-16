@@ -1,5 +1,88 @@
 [
   {
+    "version": "v0.161.0",
+    "title": "Contract endings on Home, person previews, saved leave plans, quick search",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Contract endings open on Home.** A contract that ends within 90 days opens in Home's decision card, like probation. It shows who, their job, when it ends and how many days are left, and offers:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Renew or extend**, which opens the full contract form (a renewal has pay and terms to set).",
+                "children": []
+              },
+              {
+                "text": "**Let it end**, which starts their leaving with the reason \"End of contract\" and their last working day. The leaving tasks then go to the people who do them, and one of them closes the contract. Their login closes after their last day.",
+                "children": []
+              },
+              {
+                "text": "**Close the contract**, once the end date has passed, as completed on that date.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "When their leaving is already started, or a renewal is on its way, Home stops asking about that contract."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Person preview.** Rest on a photo in Needs you, Coming up or the decision card, or on a name under \"Away today\", to see their job, department, who they report to and whether they are in today, with a link to their profile. It shows only what you could already see: People staff see everyone, managers see their own team, and everyone sees themselves."
+          },
+          {
+            "type": "subheading",
+            "text": "Plan my leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Save for later.** A plan can be saved instead of sent. Saved plans are listed in the planner; open one to put its days back, update it, or delete it. They are yours alone and reserve nothing. Sending a saved plan makes an ordinary leave request and removes the saved plan.",
+                "children": []
+              },
+              {
+                "text": "**See who else is off.** While planning, leave that overlaps your days stays bright with a ring; the rest stays faded.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Quick search (Ctrl+K)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "People results show their photo, or initials.",
+                "children": []
+              },
+              {
+                "text": "**Plan my leave** opens Who's Out with the planner already on.",
+                "children": []
+              },
+              {
+                "text": "**Details changes to review** opens Change requests (for HR).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": true
+  },
+  {
     "version": "v0.160.0",
     "title": "Pay engine: severance on retrenchment",
     "sections": [
