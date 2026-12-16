@@ -326,6 +326,7 @@ export function ListSearchFilters({
               <Button
                 nativeButton={false}
                 variant="outline"
+                data-testid="list-clear"
                 render={<Link href={clearHref} />}
                 onClick={() => setQuery("")}
               >

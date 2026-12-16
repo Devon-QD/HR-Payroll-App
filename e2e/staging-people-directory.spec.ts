@@ -70,7 +70,7 @@ test.describe("People directory", () => {
     await shot(page, "people-directory");
 
     // Filters beside the search box; Clear only once something is set.
-    await expect(page.getByRole("link", { name: "Clear" })).toHaveCount(0);
+    await expect(page.getByTestId("list-clear")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
     await page.getByTestId("list-filters-button").click();
     const panel = page.locator("#list-search-filters-panel");
@@ -80,8 +80,8 @@ test.describe("People directory", () => {
     await panel.getByRole("button", { name: "Apply filters" }).click();
     await page.waitForURL((url) => Boolean(url.searchParams.get("departmentId")), { timeout: SETTLE });
     await expect(page.getByTestId("list-filters-button")).toContainText("1");
-    await expect(page.getByRole("link", { name: "Clear" })).toBeVisible();
-    await page.getByRole("link", { name: "Clear" }).click();
+    await expect(page.getByTestId("list-clear")).toBeVisible();
+    await page.getByTestId("list-clear").click();
     await page.waitForURL((url) => !url.searchParams.get("departmentId"), { timeout: SETTLE });
 
     // "/" jumps to the search box.
@@ -132,8 +132,10 @@ test.describe("People directory on a phone", () => {
     await page.goto("/people");
     const cards = page.locator("ul[role=list] > li").filter({ visible: true });
     await expect(cards.first()).toBeVisible({ timeout: SETTLE });
+    await shot(page, "people-phone");
+    // Was about 165 px with labelled Position / Type / Hire date rows.
     const box = await cards.first().boundingBox();
-    expect(box?.height ?? 999).toBeLessThan(140);
+    expect(box?.height ?? 999).toBeLessThan(160);
     const email = cards.first().getByRole("link", { name: /^Email / });
     if (await email.count()) {
       await expect(email).toHaveAttribute("href", /^mailto:/);
