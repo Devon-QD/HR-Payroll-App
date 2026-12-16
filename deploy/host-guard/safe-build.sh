@@ -70,6 +70,12 @@ if [ -n "${HOST_GUARD_BUILDER_MEMORY:-}" ]; then
 fi
 HOST_GUARD_BUILD=1 nice -n 10 ionice -c2 -n7 docker "${builder_args[@]}" "${heap_args[@]}" "${cpu_args[@]}" "$@"; rc=$?
 kill "$sampler" 2>/dev/null; wait "$sampler" 2>/dev/null
+# An idle BuildKit container keeps about 1.4 GB of RAM. Stop it while this
+# script still holds the build lock, so no other build can be using it. Its
+# cache stays on disk and the next build starts it again in a few seconds.
+if [ -n "${builder:-}" ] && [ "${HOST_GUARD_KEEP_BUILDER:-}" != "1" ]; then
+  docker buildx stop "$builder" >/dev/null 2>&1 && echo "host-guard: stopped idle builder $builder" >&2
+fi
 dur=$(( $(date +%s) - start )); minmem=$(sort -n "$samples" | head -1); rm -f "$samples"
 oom1=$(awk '$1=="oom_kill"{print $2}' /proc/vmstat); oomd=$(( oom1 - oom0 ))
 result=ok; [ $rc -ne 0 ] && result=failed

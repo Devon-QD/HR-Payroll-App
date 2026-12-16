@@ -74,9 +74,11 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.1",
     "typescript": "^5",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "overrides": {
-    "effect": "^3.22.6"
+    "effect": "^3.22.6",
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1"
   }
 }

@@ -15,7 +15,7 @@ import {
   DEFAULT_FIRST_CITIZENS_CONFIGURATION,
   parseFirstCitizensConfiguration,
   type FirstCitizensConfiguration,
-} from "@/src/modules/payroll/lib/first-citizens-export";
+} from "@/src/modules/payroll/lib/first-citizens-configuration";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: BankExportProfileFormState = {

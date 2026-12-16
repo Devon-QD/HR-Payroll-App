@@ -3,7 +3,10 @@
 # Do not bake Mac host node_modules / .next — deps install and build inside this image.
 # See PORTAINER_DEPLOYMENT.md.
 
-ARG NODE_VERSION=22
+# Pin the exact Node release: a floating "22" lets Docker keep reusing an old
+# cached base image, so security releases never arrive. Bump this when Node
+# publishes a 22.x security release (https://nodejs.org/en/blog/vulnerability).
+ARG NODE_VERSION=22.24.0
 
 # -----------------------------------------------------------------------------
 # Dependencies (linux/amd64 — Ubuntu deploy host 10.1.1.40 via Portainer)
@@ -115,7 +118,10 @@ COPY --from=builder --chown=nextjs:nodejs /app/generated ./generated
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:nodejs /app/package-lock.json ./package-lock.json
 
-# Install Prisma CLI (+ engines) and Playwright browsers as root, then drop perms.
+# Install Prisma CLI (+ engines) and Playwright's headless Chromium as root, then
+# drop perms. Payslip PDFs launch headless, which uses only the headless shell
+# (--only-shell skips the 414 MB full browser). Re-own only the files this step
+# made: chown -R on all of /app would copy every file above into a new layer.
 # Standalone tracing alone is not enough for `prisma migrate deploy`.
 # Keep this layer before copying entrypoint scripts so script edits stay cheap.
 RUN mkdir -p /home/nextjs \
@@ -125,9 +131,9 @@ RUN mkdir -p /home/nextjs \
       dotenv@17.4.2 \
       playwright@1.65.1 \
       playwright-core@1.65.1 \
-  && npx playwright install chromium \
+  && npx playwright install --only-shell chromium \
   && npm cache clean --force \
-  && chown -R nextjs:nodejs /app /ms-playwright /home/nextjs
+  && find /app /ms-playwright /home/nextjs ! -user nextjs -exec chown -h nextjs:nodejs {} +
 
 # Entrypoint (migrate-once + start)
 COPY --chown=nextjs:nodejs deploy/docker-entrypoint.sh deploy/wait-for-db.mjs ./deploy/

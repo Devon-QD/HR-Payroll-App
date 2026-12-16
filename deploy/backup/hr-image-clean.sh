@@ -63,6 +63,12 @@ if [ "$CLEAN_CACHE_KEEP" != "off" ]; then
     if [ -n "$DRY" ]; then log "would trim the $b build cache to $CLEAN_CACHE_KEEP"; continue; fi
     out="$(docker buildx prune --builder "$b" -a -f --max-used-space "$CLEAN_CACHE_KEEP" 2>&1)" \
       && log "$b build cache trimmed ($(tail -1 <<< "$out" | tr -s '[:space:]' ' '))" || log "couldn't trim the $b build cache"
+    # Trimming starts safe-build's builder; stop it again so it doesn't sit
+    # on about 1.4 GB of RAM. Only when no build holds the host build lock.
+    if [ "$b" != default ]; then
+      lock="${HOST_GUARD_LOCK:-$HOME/.local/state/host-guard/build.lock}"
+      ( flock -n 9 && docker buildx stop "$b" >/dev/null 2>&1 ) 9>"$lock" && log "stopped idle builder $b"
+    fi
   done
 fi
 if [ -n "$DRY" ]; then verb="would remove"; else verb="removed"; fi

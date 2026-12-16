@@ -94,6 +94,9 @@ services:
       BACKUP_FILES_DIR: /app/backups
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
+      # The scanner pauses scans while it reloads its definitions (see clamav
+      # below); wait long enough for that instead of refusing the upload.
+      CLAMAV_TIMEOUT_MS: "90000"
     volumes:
       - uploads:/app/uploads
       - restore:/app/restore-incoming
@@ -153,6 +156,11 @@ services:
   clamav:
     image: clamav/clamav:1.4.7
     restart: unless-stopped
+    # Reload the daily virus definitions in place instead of holding a second
+    # copy in memory alongside the first (about 1 GB less at each update).
+    # Scans wait the half minute or so a reload takes (the app waits up to 90 s).
+    environment:
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
     expose:
       - "3310"
     volumes:
