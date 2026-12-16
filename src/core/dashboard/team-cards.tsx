@@ -180,6 +180,8 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
   const percent = (value: number) => (team.total === 0 ? 0 : Math.round((value / team.total) * 100));
   const before = (index: number) => parts.slice(0, index).reduce((sum, part) => sum + part.value, 0);
   const more = team.away.length - MAX_AWAY;
+  // One Team availability card per page, so a fixed id is unique.
+  const glowId = "nx-team-ring-glow";
 
   return (
     <section className="nx-team-card bg-card" aria-labelledby="dashboard-team" data-testid="dashboard-team">
@@ -200,6 +202,27 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
           {/* The list beside it says the same in words. */}
           <svg viewBox="0 0 100 100" aria-hidden>
             <circle cx="50" cy="50" r={RADIUS} className="nx-team-ring-track" />
+            {/* Soft halos under the arcs: available breathes, leave glows. */}
+            <defs>
+              <filter id={glowId} x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.2" />
+              </filter>
+            </defs>
+            {parts.map((part, index) =>
+              part.value > 0 && (part.key === "available" || part.key === "leave") ? (
+                <circle
+                  key={`halo-${part.key}`}
+                  cx="50"
+                  cy="50"
+                  r={RADIUS}
+                  className="nx-team-ring-halo"
+                  data-halo={part.key}
+                  filter={`url(#${glowId})`}
+                  strokeDasharray={`${(part.value / team.total) * AROUND} ${AROUND}`}
+                  strokeDashoffset={-(before(index) / team.total) * AROUND}
+                />
+              ) : null,
+            )}
             {parts.map((part, index) =>
               part.value > 0 ? (
                 <circle

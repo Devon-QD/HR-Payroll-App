@@ -166,6 +166,68 @@ a.nx-team-row:focus-visible {
   stroke: var(--muted);
 }
 
+/*
+ * The available arc breathes: a soft halo under it swells and fades on a slow
+ * in-and-out cycle (about 4 s, like resting breath). The leave arc keeps a
+ * still glow. The halos are blurred by a small SVG filter (works in every
+ * browser) and animate only width and opacity.
+ */
+.nx-team-ring svg {
+  overflow: visible;
+}
+
+.nx-team-ring circle.nx-team-ring-halo {
+  stroke-width: 12;
+}
+
+.nx-team-ring circle[data-halo="available"] {
+  stroke: var(--success);
+  opacity: 0.2;
+  animation: nx-team-breathe 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.nx-team-ring circle[data-halo="leave"] {
+  stroke: var(--info);
+  opacity: 0.38;
+}
+
+.nx-team-ring circle[data-part="available"] {
+  animation: nx-team-breathe-arc 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes nx-team-breathe {
+  0%,
+  100% {
+    stroke-width: 10;
+    opacity: 0.12;
+  }
+  50% {
+    stroke-width: 15;
+    opacity: 0.55;
+  }
+}
+
+@keyframes nx-team-breathe-arc {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The app's Animations setting decides: still, with a gentle halo. */
+:root[data-reduce-motion] .nx-team-ring circle[data-halo="available"],
+:root[data-reduce-motion] .nx-team-ring circle[data-part="available"] {
+  animation: none;
+}
+
+:root[data-reduce-motion] .nx-team-ring circle[data-halo="available"] {
+  stroke-width: 12;
+  opacity: 0.32;
+}
+
 .nx-team-ring circle[data-part="available"] { stroke: var(--success); }
 .nx-team-ring circle[data-part="leave"] { stroke: var(--info); }
 .nx-team-ring circle[data-part="other"] { stroke: var(--warning-ink); }
