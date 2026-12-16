@@ -65,17 +65,26 @@ test("an employee plans a week on the calendar and sends it", async ({ browser }
   await expect(planner).toBeVisible();
 
   // The first day stays picked across a month change.
-  await page.locator(`[data-planning] button[data-day="${from}"]`).click();
-  await page.getByRole("link", { name: "Next month" }).click();
-  await page.waitForURL(/anchor=/);
-  await page.getByRole("link", { name: "Previous month" }).click();
+  const day = (iso: string) => page.locator(`[data-planning] button[data-day="${iso}"]`);
+  await day(from).click();
   await expect(page.getByTestId("leave-planner-hint")).toContainText("Now click the last day");
-  await page.locator(`[data-planning] button[data-day="${from}"]`).click();
-  await pick(page, from, to);
+  const month = from.slice(0, 7);
+  const next = new Date(`${month}-01T00:00:00Z`);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  await page.getByRole("link", { name: "Next month" }).click();
+  await expect(page).toHaveURL(new RegExp(`anchor=${next.toISOString().slice(0, 7)}`));
+  await page.getByRole("link", { name: "Previous month" }).click();
+  await expect(page).toHaveURL(new RegExp(`anchor=${month}`));
+  await expect(page.getByTestId("leave-planner-hint")).toContainText("Now click the last day");
+  await day(to).click();
+  await expect(day(from)).toHaveAttribute("aria-pressed", "true");
+  await expect(day(to)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("leave-planner-hint")).toContainText(" – ");
 
   await expect(planner.getByTestId("leave-planner-charged")).toHaveText(/^[1-5] days?$/, { timeout: 30_000 });
   await expect(planner.getByTestId("leave-planner-after")).toHaveText(/-?\d+(\.\d+)? days?/);
   await expect(planner.getByTestId("leave-planner-route")).toBeVisible();
+  console.log("employee cover:", await planner.getByTestId("leave-planner-cover").or(planner.getByText(/isn’t on screen/)).first().innerText());
   await expect(planner.getByTestId("leave-planner-full-form")).toHaveAttribute("href", `/me/leave/new?from=${from}&to=${to}`);
   await shot(page, "employee");
 
