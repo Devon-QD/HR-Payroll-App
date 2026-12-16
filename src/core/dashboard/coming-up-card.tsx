@@ -159,7 +159,7 @@ function ComingUpList({ items }: { items: ComingUpItem[] }) {
               <span className="text-base leading-tight font-semibold tabular-nums">{day}</span>
             </span>
             {item.personName ? (
-              <PersonAvatar name={item.personName} photoUrl={item.photoUrl} />
+              <PersonAvatar name={item.personName} photoUrl={item.photoUrl} employeeId={item.employeeId} />
             ) : null}
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-heading">{item.title}</span>

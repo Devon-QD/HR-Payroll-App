@@ -215,6 +215,13 @@ export type EmployeeLeaveBalance = Prisma.EmployeeLeaveBalanceModel
  */
 export type LeaveBalanceTransaction = Prisma.LeaveBalanceTransactionModel
 /**
+ * Model LeavePlanDraft
+ * A leave plan saved on Who's Out before it is sent. Only the person who
+ * saved it sees it; sending it makes an ordinary leave request and removes
+ * the draft. Never counted, reserved or approved: it is a note of dates.
+ */
+export type LeavePlanDraft = Prisma.LeavePlanDraftModel
+/**
  * Model LeaveRequest
  * 
  */

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   canDecideOnHome,
   homeDecisionChangeId,
+  homeDecisionContractId,
   homeDecisionLeaveId,
   homeDecisionProbationId,
   homeDecisionTaskId,
@@ -12,7 +13,7 @@ describe("home decision ids", () => {
   it("offers the panel for leave requests", () => {
     expect(homeDecisionLeaveId("leave-cmabc123")).toBe("cmabc123");
     expect(canDecideOnHome({ id: "leave-cmabc123", href: "/people/leave/cmabc123" })).toBe(true);
-    for (const id of ["absence-x1", "contract-x1", "leave-", "leave-a/b", "payroll-open"]) {
+    for (const id of ["absence-x1", "contracts", "leave-", "leave-a/b", "payroll-open"]) {
       expect(canDecideOnHome({ id, href: "/x" })).toBe(false);
     }
   });
@@ -40,5 +41,14 @@ describe("home decision ids", () => {
     expect(canDecideOnHome({ id: "lifecycle-cmt1", href: "/people/employees/e1/lifecycle" })).toBe(true);
     expect(homeDecisionTaskId("lifecycle-unassigned")).toBeNull();
     expect(canDecideOnHome({ id: "lifecycle-unassigned", href: "/people/lifecycle" })).toBe(false);
+  });
+
+  it("offers it for a contract ending, not the contracts summary", () => {
+    expect(homeDecisionContractId("contract-cmk1")).toBe("cmk1");
+    expect(canDecideOnHome({ id: "contract-cmk1", href: "/people/employees/e1/contracts/cmk1" })).toBe(true);
+    for (const id of ["contracts", "contract-", "contract-a/b"]) {
+      expect(homeDecisionContractId(id)).toBeNull();
+      expect(canDecideOnHome({ id, href: "/contracts" })).toBe(false);
+    }
   });
 });

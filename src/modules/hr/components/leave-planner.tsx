@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlertTriangle, CalendarRange, Loader2, Search, X } from "lucide-react";
+import { AlertTriangle, Bookmark, CalendarRange, Loader2, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,12 @@ import type { LeavePlanAccess } from "@/src/modules/hr/data/get-leave-plan-acces
 import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import { forecastLeave } from "@/src/modules/hr/lib/leave-forecast";
 import { planCover, type PlanRange } from "@/src/modules/hr/lib/leave-plan";
+import {
+  deleteLeavePlanDraft,
+  listLeavePlanDrafts,
+  saveLeavePlanDraft,
+} from "@/src/modules/hr/actions/leave-plan-drafts";
+import type { LeavePlanDraft } from "@/src/modules/hr/lib/leave-plan-drafts";
 
 const idle: LeaveRequestFormState = { status: "idle", message: "" };
 
@@ -44,7 +50,8 @@ type Person = { id: string | null; name: string };
  * Plan my leave: pick days on Who's Out, see what they cost and what they do
  * to the team, then send the request. The same figures as the leave form
  * (forecastLeave) and the same server action (createLeaveRequest), so a plan
- * sent from here is an ordinary leave request.
+ * sent from here is an ordinary leave request. A plan can be saved instead
+ * and opened again later; saved plans are yours alone and reserve nothing.
  */
 export function LeavePlanner({
   access,
@@ -52,6 +59,7 @@ export function LeavePlanner({
   range,
   pickingEnd,
   onClearRange,
+  onPickRange,
   onClose,
   teams,
   entries,
@@ -66,6 +74,8 @@ export function LeavePlanner({
   /** The first day is picked and the next click ends the range. */
   pickingEnd: boolean;
   onClearRange: () => void;
+  /** Put a saved plan's days back on the calendar. */
+  onPickRange: (range: PlanRange) => void;
   onClose: () => void;
   teams: LeaveCalendarTeam[];
   entries: LeaveCalendarEntry[];
@@ -86,6 +96,22 @@ export function LeavePlanner({
   const [coverEmployeeId, setCoverEmployeeId] = useState("");
   const [routeFor, setRouteFor] = useState<{ key: string; preview: LeaveRequestRoutePreview } | null>(null);
   const [state, submit, sending] = useKeepValuesFormAction(createLeaveRequest, idle);
+  const [drafts, setDrafts] = useState<LeavePlanDraft[] | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [saving, startSaving] = useTransition();
+  // The leave type a saved plan asks for, applied once the person's balances load.
+  const wantedBalance = useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    listLeavePlanDrafts().then(
+      (rows) => !cancelled && setDrafts(rows),
+      () => !cancelled && setDrafts([]),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Load the person's balances, holidays and leave years (the form's data).
   useEffect(() => {
@@ -99,7 +125,9 @@ export function LeavePlanner({
         setLoadError(null);
         const first =
           result.data.balances.find((b) => b.leaveTypeCategory === "VACATION") ?? result.data.balances[0];
-        setBalanceId(first?.id ?? "");
+        const wanted = wantedBalance.current;
+        wantedBalance.current = null;
+        setBalanceId(wanted && result.data.balances.some((b) => b.id === wanted) ? wanted : (first?.id ?? ""));
         setCoverEmployeeId("");
       } else {
         setData(null);
@@ -205,6 +233,57 @@ export function LeavePlanner({
             ? `Not enough ${balance?.leaveTypeName ?? "leave"} left for these days.`
             : null;
   const canSend = Boolean(data && balance && range && !blocker && !loading);
+  const canSave = Boolean(data && range && !pickingEnd && !loading);
+
+  function openDraft(draft: LeavePlanDraft) {
+    const next: Person = draft.forSelf ? { id: null, name: "Me" } : { id: draft.employeeId, name: draft.employeeName };
+    if (draft.forSelf && !access.own) return;
+    setDraftId(draft.id);
+    setReason(draft.reason ?? "");
+    onPickRange({ start: draft.startDate, end: draft.endDate });
+    if (next.id === person.id && data) {
+      if (draft.leaveBalanceId && data.balances.some((b) => b.id === draft.leaveBalanceId)) setBalanceId(draft.leaveBalanceId);
+    } else {
+      wantedBalance.current = draft.leaveBalanceId;
+      setPerson(next);
+      setData(null);
+      setLoadError(null);
+    }
+  }
+
+  function saveDraft() {
+    if (!data || !range) return;
+    startSaving(async () => {
+      const result = await saveLeavePlanDraft({
+        draftId,
+        employeeId: data.employee.id,
+        leaveBalanceId: balanceId || null,
+        startDate: range.start,
+        endDate: range.end,
+        reason,
+      });
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(draftId ? "Plan updated." : "Plan saved. It's here when you come back.");
+      setDraftId(result.draft.id);
+      setDrafts((rows) =>
+        [...(rows ?? []).filter((row) => row.id !== result.draft.id), result.draft].sort((a, b) =>
+          a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : 0,
+        ),
+      );
+    });
+  }
+
+  function removeDraft(id: string) {
+    startSaving(async () => {
+      const result = await deleteLeavePlanDraft(id);
+      setDrafts((rows) => (rows ?? []).filter((row) => row.id !== id));
+      if (draftId === id) setDraftId(null);
+      if (result.ok) toast.success("Saved plan deleted.");
+    });
+  }
 
   return (
     <section
@@ -239,6 +318,10 @@ export function LeavePlanner({
       </div>
 
       <div className="grid gap-4 px-4 py-4 text-sm">
+        {drafts && drafts.length > 0 ? (
+          <SavedPlans drafts={drafts} openId={draftId} busy={saving} onOpen={openDraft} onDelete={removeDraft} />
+        ) : null}
+
         {access.others ? (
           <PersonPicker
             own={access.own}
@@ -247,6 +330,7 @@ export function LeavePlanner({
               setPerson(next);
               setData(null);
               setLoadError(null);
+              setDraftId(null);
             }}
           />
         ) : null}
@@ -272,6 +356,7 @@ export function LeavePlanner({
             <input type="hidden" name="contractId" value={balance?.contractId ?? ""} />
             <input type="hidden" name="startDate" value={start} />
             <input type="hidden" name="endDate" value={end} />
+            {draftId ? <input type="hidden" name="planDraftId" value={draftId} /> : null}
 
             <label className="grid gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">Leave type</span>
@@ -394,6 +479,17 @@ export function LeavePlanner({
                 {sending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 {sending ? "Sending…" : "Send request"}
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={saveDraft}
+                disabled={!canSave || saving || sending}
+                data-testid="leave-planner-save"
+              >
+                <Bookmark aria-hidden />
+                {draftId ? "Update saved plan" : "Save for later"}
+              </Button>
               {range ? (
                 <Button type="button" variant="ghost" size="sm" onClick={onClearRange}>
                   Clear dates
@@ -411,6 +507,62 @@ export function LeavePlanner({
         )}
       </div>
     </section>
+  );
+}
+
+/** Plans saved earlier: open one to put its days back on the calendar. */
+function SavedPlans({
+  drafts,
+  openId,
+  busy,
+  onOpen,
+  onDelete,
+}: {
+  drafts: LeavePlanDraft[];
+  openId: string | null;
+  busy: boolean;
+  onOpen: (draft: LeavePlanDraft) => void;
+  onDelete: (id: string) => void;
+}) {
+  return (
+    <div className="grid gap-1.5" data-testid="leave-planner-saved">
+      <span className="text-xs font-medium text-muted-foreground">Saved plans</span>
+      <ul className="grid gap-1">
+        {drafts.map((draft) => (
+          <li
+            key={draft.id}
+            className={cn(
+              "flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5",
+              openId === draft.id && "border-primary/60 bg-primary/5",
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => onOpen(draft)}
+              className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
+              data-testid="leave-planner-saved-open"
+            >
+              <span className="block truncate text-xs font-medium text-heading">
+                {draft.startDate === draft.endDate ? fmt(draft.startDate) : `${fmt(draft.startDate)} – ${fmt(draft.endDate)}`}
+              </span>
+              <span className="block truncate text-[11px] text-muted-foreground">
+                {draft.forSelf ? "For me" : `For ${draft.employeeName}`}
+                {openId === draft.id ? " · open now" : ""}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(draft.id)}
+              disabled={busy}
+              aria-label={`Delete the saved plan for ${fmt(draft.startDate)}`}
+              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <Trash2 className="size-3.5" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

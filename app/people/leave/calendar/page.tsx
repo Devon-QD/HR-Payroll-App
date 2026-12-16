@@ -27,6 +27,8 @@ type SearchParams = Promise<{
   to?: string;
   departmentId?: string;
   scope?: string;
+  /** "1": open with Plan my leave on (the quick search links here). */
+  plan?: string;
 }>;
 
 export default async function LeaveCalendarPage({
@@ -78,6 +80,7 @@ export default async function LeaveCalendarPage({
         today={board.today}
         holidays={board.holidays}
         teams={board.teams}
+        startPlanning={params.plan === "1"}
         events={board.events}
         eventKinds={board.eventKinds}
         hiddenKinds={hiddenKinds}

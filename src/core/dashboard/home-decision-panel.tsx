@@ -19,10 +19,12 @@ import { ChangeLines } from "@/src/modules/hr/components/my-details-changes";
 import { OwnTaskActions } from "@/src/modules/hr/components/own-task-actions";
 import { lifecycleTaskText } from "@/src/modules/hr/lib/lifecycle-task-text";
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
+import { ContractEndChoices } from "@/src/core/dashboard/contract-end-choices";
 
 /**
- * Home's side panel: read one leave request, probation ending, personal
- * details change or joining/leaving task and act on it without leaving Home. The item stays on Home until the decision is saved; then the
+ * Home's side panel: read one leave request, probation ending, contract
+ * ending, personal details change or joining/leaving task and act on it
+ * without leaving Home. The item stays on Home until the decision is saved; then the
  * page refreshes and it goes because the record no longer needs anyone.
  * When the panel cannot decide it (an older engine, a step that is not
  * yours any more), it says so and links to the full page.
@@ -69,7 +71,7 @@ export function HomeDecisionPanel({
       description={action ? <span data-testid="home-decision-reason">{action.reason}</span> : undefined}
       leading={
         action?.personName ? (
-          <PersonAvatar name={action.personName} photoUrl={action.photoUrl} />
+          <PersonAvatar name={action.personName} photoUrl={action.photoUrl} employeeId={action.employeeId} />
         ) : undefined
       }
       footer={
@@ -158,6 +160,21 @@ export function HomeDecisionPanel({
               onDone={decided}
             />
           </>
+        ) : result.kind === "contract" ? (
+          <>
+            <dl className="nx-decision-facts">
+              <Fact label="Who">
+                {result.contract.employeeName} <span className="text-muted-foreground">#{result.contract.employeeNumber}</span>
+                <span className="block text-xs text-muted-foreground">{result.contract.jobTitle}</span>
+              </Fact>
+              <Fact label={result.contract.endDate < result.today ? "Ended" : "Ends"}>
+                {formatDisplayDate(result.contract.endDate)}
+                <span className="block text-xs text-muted-foreground">{daysAway(result.contract.endDate, result.today)}</span>
+              </Fact>
+              <Fact label="Started">{formatDisplayDate(result.contract.startDate)}</Fact>
+            </dl>
+            <ContractEndChoices result={result} onDone={decided} />
+          </>
         ) : result.kind === "probation" ? (
           <>
             <dl className="nx-decision-facts">
@@ -231,6 +248,13 @@ export function HomeDecisionPanel({
       </div>
     </Drawer>
   );
+}
+
+function daysAway(date: string, today: string): string {
+  const days = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  if (days === 0) return "Today";
+  if (days > 0) return days === 1 ? "Tomorrow" : `In ${days} days`;
+  return days === -1 ? "Yesterday" : `${-days} days ago`;
 }
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {

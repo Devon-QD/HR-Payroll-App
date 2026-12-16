@@ -28,6 +28,12 @@ export function homeDecisionTaskId(itemId: string): string | null {
   return match ? match[1] : null;
 }
 
+/** A current contract ending: "contract-<contractId>". */
+export function homeDecisionContractId(itemId: string): string | null {
+  const match = /^contract-([A-Za-z0-9_-]+)$/.exec(itemId);
+  return match ? match[1] : null;
+}
+
 /**
  * Whether to offer the side panel for this item (the panel still checks).
  * Probation only when the item already leads to the decision page, which is
@@ -36,5 +42,6 @@ export function homeDecisionTaskId(itemId: string): string | null {
 export function canDecideOnHome(item: { id: string; href: string }): boolean {
   if (homeDecisionLeaveId(item.id) !== null) return true;
   if (homeDecisionChangeId(item.id) !== null || homeDecisionTaskId(item.id) !== null) return true;
+  if (homeDecisionContractId(item.id) !== null) return true;
   return homeDecisionProbationId(item.id) !== null && /\/probation$/.test(item.href);
 }

@@ -166,6 +166,7 @@ export function WhosOutLive({
   notice,
   planAccess,
   viewerEmployeeId = null,
+  startPlanning = false,
 }: {
   view: CalendarViewMode;
   /** YYYY-MM of the month on screen (month view). */
@@ -196,6 +197,8 @@ export function WhosOutLive({
   /** Plan my leave: for the viewer, for people they may request leave for. */
   planAccess?: LeavePlanAccess;
   viewerEmployeeId?: string | null;
+  /** Open with Plan my leave on (?plan=1). */
+  startPlanning?: boolean;
 }) {
   const isWeek = view === "week";
   const holidaySet = useMemo(() => new Set(Object.keys(holidays)), [holidays]);
@@ -334,9 +337,10 @@ export function WhosOutLive({
 
   // ---- Plan my leave ----
   // Click the first day then the last, or drag across. Bars step back while
-  // planning so every day can be picked.
+  // planning so every day can be picked; leave that overlaps the plan stays
+  // bright, so you see who else is off on those days.
   const canPlan = Boolean(planAccess && (planAccess.own || planAccess.others));
-  const [planning, setPlanning] = useState(false);
+  const [planning, setPlanning] = useState(startPlanning && canPlan);
   const [planRange, setPlanRange] = useState<PlanRange | null>(null);
   const [pickingEnd, setPickingEnd] = useState(false);
   const dragFrom = useRef<string | null>(null);
@@ -584,6 +588,13 @@ export function WhosOutLive({
                               week={isWeek}
                               detailed={isWeek || segment.endCol - segment.startCol >= 2}
                               live={isOnLeaveNow(entry, today)}
+                              clash={Boolean(
+                                planning &&
+                                  planRange &&
+                                  !pickingEnd &&
+                                  entry.startDate <= planRange.end &&
+                                  entry.endDate >= planRange.start,
+                              )}
                               selected={selectedId === entry.id}
                               dimmed={selectedId !== null && selectedId !== entry.id}
                               onOpen={(el) => openEntry(entry.id, el)}
@@ -690,6 +701,10 @@ export function WhosOutLive({
                 pickingEnd={pickingEnd}
                 onClearRange={() => {
                   setPlanRange(null);
+                  setPickingEnd(false);
+                }}
+                onPickRange={(next) => {
+                  setPlanRange(next);
                   setPickingEnd(false);
                 }}
                 onClose={() => setPlanning(false)}
@@ -1049,6 +1064,7 @@ function LeaveBar({
   week,
   detailed,
   live,
+  clash = false,
   selected,
   dimmed,
   onOpen,
@@ -1057,6 +1073,8 @@ function LeaveBar({
   week: boolean;
   detailed: boolean;
   live: boolean;
+  /** Planning: this leave overlaps the days being planned, so it stays bright. */
+  clash?: boolean;
   selected: boolean;
   dimmed: boolean;
   onOpen: (el: HTMLElement) => void;
@@ -1072,6 +1090,7 @@ function LeaveBar({
       data-testid="whos-out-bar"
       data-entry-id={entry.id}
       data-live={live ? "true" : undefined}
+      data-plan-clash={clash ? "true" : undefined}
       data-selected={selected ? "true" : undefined}
       data-dimmed={dimmed ? "true" : undefined}
       aria-label={label}

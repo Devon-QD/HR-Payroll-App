@@ -1727,6 +1727,7 @@ model Employee {
   leaveTransactions LeaveBalanceTransaction[]
 
   leaveRequests LeaveRequest[] @relation("LeaveRequestEmployee")
+  leavePlanDrafts LeavePlanDraft[]
   absenceNotices AbsenceNotice[]
   /// Leave requests where this person covers the absent colleague.
   leaveCovers   LeaveRequest[] @relation("LeaveRequestCover")
@@ -2045,6 +2046,30 @@ model LeaveBalanceTransaction {
   @@index([referenceType, referenceId])
   @@index([createdByUserId])
   @@map("leave_balance_transactions")
+  @@schema("hr")
+}
+
+/// A leave plan saved on Who's Out before it is sent. Only the person who
+/// saved it sees it; sending it makes an ordinary leave request and removes
+/// the draft. Never counted, reserved or approved: it is a note of dates.
+model LeavePlanDraft {
+  id              String   @id @default(cuid())
+  organizationId  String
+  /// Whose leave it is (the viewer, or someone they enter leave for).
+  employeeId      String
+  createdByUserId String
+  leaveBalanceId  String?
+  startDate       DateTime @db.Date
+  endDate         DateTime @db.Date
+  reason          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([createdByUserId, startDate])
+  @@index([employeeId])
+  @@map("leave_plan_drafts")
   @@schema("hr")
 }
 

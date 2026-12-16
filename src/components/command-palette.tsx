@@ -7,7 +7,9 @@ import {
   BookMarked,
   Briefcase,
   CalendarDays,
+  CalendarRange,
   ClipboardList,
+  FilePen,
   Clock,
   FileSignature,
   LayoutDashboard,
@@ -41,6 +43,8 @@ import {
   PEOPLE_SEARCH_MIN_LENGTH,
 } from "@/src/lib/command-palette-search";
 import { PAYROLL_VIEW_CAPABILITIES } from "@/src/modules/auth/lib/capability-check";
+import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
+import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
 
 type PaletteCommand = {
   id: string;
@@ -54,6 +58,8 @@ type PaletteCommand = {
   detail?: string;
   /** Registry app the destination opens in (shared pages pick this app). */
   appId?: AppModuleId;
+  /** People results: their photo, or initials, in place of the icon. */
+  person?: { photoSrc: string | null; initials: string };
 };
 
 type PeopleHit = {
@@ -64,6 +70,8 @@ type PeopleHit = {
   preferredName: string | null;
   department: { name: string } | null;
   position: { title: string } | null;
+  /** Only for viewers who may see photos. */
+  photoSrc?: string | null;
 };
 
 type AssetHit = {
@@ -125,6 +133,16 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     icon: CalendarDays,
   },
   {
+    id: "plan-leave",
+    label: "Plan my leave",
+    href: "/people/leave/calendar?plan=1",
+    group: "Actions",
+    keywords: "plan holiday vacation time off draft save later who's out",
+    detail: "Pick days on Who’s Out, see the cost and cover, send or save for later",
+    anyOf: ["leave.request", "leave.manage", "leave.approve"],
+    icon: CalendarRange,
+  },
+  {
     id: "request-leave",
     label: "Request leave",
     href: "/me/leave/new",
@@ -132,6 +150,15 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     keywords: "time off vacation",
     anyOf: ["leave.request"],
     icon: CalendarDays,
+  },
+  {
+    id: "change-requests",
+    label: "Details changes to review",
+    href: "/people/change-requests",
+    group: "Actions",
+    keywords: "change requests personal details address phone approve",
+    anyOf: ["people.manage"],
+    icon: FilePen,
   },
   {
     id: "leave-approvals",
@@ -651,6 +678,10 @@ export function CommandPalette() {
         anyOf: [...PEOPLE_SEARCH_PERMS],
         icon: Users,
         detail,
+        person: {
+          photoSrc: person.photoSrc ?? null,
+          initials: `${(person.preferredName ?? person.firstName)[0] ?? ""}${person.lastName[0] ?? ""}`.toUpperCase(),
+        },
       };
     });
   }, [people]);
@@ -834,13 +865,32 @@ export function CommandPalette() {
                       onSelect={() => run(command)}
                       className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm aria-selected:bg-tint aria-selected:text-heading"
                     >
-                      <span
-                        className="nx-icon-badge size-6 shrink-0"
-                        data-tone="neutral"
-                        aria-hidden
-                      >
-                        <Icon className="size-3.5" />
-                      </span>
+                      {command.person && group !== "Recents" ? (
+                        <span
+                          className="inline-grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-[0.625rem] font-semibold text-primary [&_img]:size-full [&_img]:object-cover"
+                          aria-hidden
+                          data-testid="palette-person-photo"
+                        >
+                          {command.person.photoSrc ? (
+                            <PhotoOrInitials
+                              key={command.person.photoSrc}
+                              src={profilePhotoSizedSrc(command.person.photoSrc, 64)}
+                              initials={command.person.initials}
+                              size={24}
+                            />
+                          ) : (
+                            command.person.initials
+                          )}
+                        </span>
+                      ) : (
+                        <span
+                          className="nx-icon-badge size-6 shrink-0"
+                          data-tone="neutral"
+                          aria-hidden
+                        >
+                          <Icon className="size-3.5" />
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1 truncate">
                         <span className="block truncate">{command.label}</span>
                         {command.detail ? (

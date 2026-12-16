@@ -6,6 +6,7 @@ import type { TeamCardsData } from "@/src/core/dashboard/get-team-cards";
 import type { AwayPerson } from "@/src/core/dashboard/team-cards-model";
 
 import "./team-cards.css";
+import { PersonPreview } from "@/src/core/dashboard/person-preview";
 
 /** Rows shown before the rest are left to the linked page. */
 const MAX_ROWS = 3;
@@ -262,7 +263,9 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
             <ul>
               {team.away.slice(0, MAX_AWAY).map((person) => (
                 <li key={person.employeeId}>
-                  <span className="min-w-0 truncate font-medium text-heading">{person.name}</span>
+                  <PersonPreview employeeId={person.employeeId} className="min-w-0">
+                    <span className="min-w-0 truncate font-medium text-heading">{person.name}</span>
+                  </PersonPreview>
                   <span className="shrink-0 text-muted-foreground">
                     {person.until === null
                       ? "Other absence"

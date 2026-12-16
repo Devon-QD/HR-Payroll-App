@@ -921,6 +921,14 @@ export async function createLeaveRequest(
       });
     }
 
+    // Sent from a saved plan (Plan my leave): the plan is now this request.
+    const planDraftId = formData.get("planDraftId");
+    if (typeof planDraftId === "string" && planDraftId) {
+      await prisma.leavePlanDraft.deleteMany({
+        where: { id: planDraftId, createdByUserId: actorUser.id, employeeId: targetEmployee.id },
+      });
+    }
+
     revalidatePath("/people/leave");
     revalidatePath("/me/leave");
     revalidatePath("/me/leave/new");

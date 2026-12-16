@@ -87,6 +87,7 @@ export const ModelName = {
   LeaveEntitlementRule: 'LeaveEntitlementRule',
   EmployeeLeaveBalance: 'EmployeeLeaveBalance',
   LeaveBalanceTransaction: 'LeaveBalanceTransaction',
+  LeavePlanDraft: 'LeavePlanDraft',
   LeaveRequest: 'LeaveRequest',
   LeaveChangeRequest: 'LeaveChangeRequest',
   DutySignOff: 'DutySignOff',
@@ -1000,6 +1001,22 @@ export const LeaveBalanceTransactionScalarFieldEnum = {
 } as const
 
 export type LeaveBalanceTransactionScalarFieldEnum = (typeof LeaveBalanceTransactionScalarFieldEnum)[keyof typeof LeaveBalanceTransactionScalarFieldEnum]
+
+
+export const LeavePlanDraftScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  createdByUserId: 'createdByUserId',
+  leaveBalanceId: 'leaveBalanceId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeavePlanDraftScalarFieldEnum = (typeof LeavePlanDraftScalarFieldEnum)[keyof typeof LeavePlanDraftScalarFieldEnum]
 
 
 export const LeaveRequestScalarFieldEnum = {

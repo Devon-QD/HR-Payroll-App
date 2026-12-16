@@ -112,7 +112,9 @@ export async function getNeedsYouActions(
     });
   }
 
-  for (const contract of dashboard.contractsExpiring.slice(0, 8)) {
+  // A contract whose end is already decided (leaving started, renewal under
+  // way) needs no one: the leaving tasks or the renewal carry it from there.
+  for (const contract of dashboard.contractsExpiring.filter((row) => !row.settled).slice(0, 8)) {
     actions.push({
       id: `contract-${contract.id}`,
       title: `${contract.employeeName}'s contract ends ${inDays(contract.daysUntilExpiry)}`,
@@ -120,7 +122,7 @@ export async function getNeedsYouActions(
       reason:
         contract.daysUntilExpiry < 0
           ? `Ended ${formatDisplayDate(contract.endDate)} — review renewal or close (does not auto-terminate employment)`
-          : `${contract.positionTitle} · ends ${formatDisplayDate(contract.endDate)} — renew, amend or close`,
+          : `${contract.positionTitle} · ends ${formatDisplayDate(contract.endDate)} — renew it or let it end`,
       href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
       urgency: contract.daysUntilExpiry <= 30 ? "high" : "medium",
       category: "contracts",

@@ -421,6 +421,7 @@ function ItemMark({ action, large = false }: { action: NeedsYouAction; large?: b
         name={action.personName}
         photoUrl={action.photoUrl}
         size={large ? "large" : "small"}
+        employeeId={action.employeeId}
       />
     );
   }

@@ -34,6 +34,28 @@ export type TeamCardsData = {
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 
 /**
+ * Everyone below this person at every level, by the same line as leave
+ * approval: a person's own "reports to" first, else their position's.
+ */
+export const getPeopleBelow = cache(async function getPeopleBelow(employeeId: string) {
+  const [rows, positions] = await Promise.all([
+    getReportingRows(),
+    prisma.position.findMany({ select: { id: true, reportsToPositionId: true } }),
+  ]);
+  const belowIds = flattenPeople(peopleBelow(
+    employeeId,
+    rows.map((row) => ({
+      id: row.candidate.id,
+      managerId: row.managerEmployeeId,
+      positionId: row.positionId,
+      managerPositionId: row.managerPositionId,
+    })),
+    new Map(positions.map((position) => [position.id, position.reportsToPositionId])),
+  ));
+  return { rows, belowIds };
+});
+
+/**
  * The manager cards on Home. Null unless someone is below the viewer, whatever
  * the viewer's role. Approvals & authority looks one step down; Team
  * availability covers every level below (owner decisions, 13 Dec 2026).
@@ -46,24 +68,11 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
   const viewerEmployeeId = user.employeeId;
   const organizationId = user.organizationId;
 
-  const [rows, positions] = await Promise.all([
-    getReportingRows(),
-    prisma.position.findMany({ select: { id: true, reportsToPositionId: true } }),
-  ]);
+  const { rows, belowIds } = await getPeopleBelow(viewerEmployeeId);
   const reportsOf = (employeeId: string) =>
     rows
       .filter((row) => row.managerEmployeeId === employeeId && row.candidate.id !== employeeId)
       .map((row) => row.candidate.id);
-  const belowIds = flattenPeople(peopleBelow(
-    viewerEmployeeId,
-    rows.map((row) => ({
-      id: row.candidate.id,
-      managerId: row.managerEmployeeId,
-      positionId: row.positionId,
-      managerPositionId: row.managerPositionId,
-    })),
-    new Map(positions.map((position) => [position.id, position.reportsToPositionId])),
-  ));
   if (belowIds.length === 0) return null;
 
   const today = todayIsoDate();

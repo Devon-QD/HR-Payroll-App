@@ -1,4 +1,5 @@
 import { countUnreachableLifecycleTasks, getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
+import { OPEN_LEAVING_STATUSES, RENEWAL_IN_PROGRESS_STATUSES } from "@/src/core/dashboard/contract-end-rules";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { cache } from "react";
 
@@ -64,6 +65,8 @@ export type OperationalHomeDashboard = {
     endDate: string;
     daysUntilExpiry: number;
     positionTitle: string;
+    /** Already decided: their leaving is started, or a renewal is on its way. */
+    settled?: "leaving" | "renewing" | null;
   }[];
   contractsExpiringCount: number;
   /** Current contracts ending within 30 days (subset of 90-day window). */
@@ -154,7 +157,8 @@ type ContractExpiringRow = {
   endDate: Date | null;
   jobTitle: string;
   employeeId: string;
-  employee: ContractEmployeeRow;
+  employee: ContractEmployeeRow & { _count: { offboardingCases: number } };
+  _count: { amendments: number };
 };
 
 type ProbationEndingRow = {
@@ -385,7 +389,22 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
             endDate: true,
             jobTitle: true,
             employeeId: true,
-            employee: { select: contractEmployeeSelect },
+            employee: {
+              select: {
+                ...contractEmployeeSelect,
+                _count: { select: { offboardingCases: { where: { status: { in: [...OPEN_LEAVING_STATUSES] } } } } },
+              },
+            },
+            _count: {
+              select: {
+                amendments: {
+                  where: {
+                    changeType: { in: ["RENEWAL", "EXTENSION"] },
+                    status: { in: [...RENEWAL_IN_PROGRESS_STATUSES] },
+                  },
+                },
+              },
+            },
           },
         }),
         prisma.employmentContract.count({ where: contractsExpiringWhere }),
@@ -625,6 +644,12 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
           endDate: endDate.toISOString().slice(0, 10),
           daysUntilExpiry: daysBetween(today, endDate),
           positionTitle: contractPositionTitle(contract),
+          settled:
+            contract.employee._count.offboardingCases > 0
+              ? ("leaving" as const)
+              : contract._count.amendments > 0
+                ? ("renewing" as const)
+                : null,
         };
       }),
     probationLeavers,

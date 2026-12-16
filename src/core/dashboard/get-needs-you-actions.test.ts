@@ -153,3 +153,29 @@ describe("Needs you: personal details changes", () => {
     expect(listFields(["A", "B", "C", "D", "E"])).toBe("A, B and 3 more");
   });
 });
+
+describe("Needs you: contracts ending", () => {
+  const row = (id: string, settled: "leaving" | "renewing" | null) => ({
+    id,
+    employeeId: `e-${id}`,
+    employeeName: `Person ${id}`,
+    endDate: "2027-01-20",
+    daysUntilExpiry: 20,
+    positionTitle: "Officer",
+    settled,
+  });
+
+  it("asks only about contracts whose end is not decided yet", async () => {
+    const result = await getNeedsYouActions(
+      dashboard({
+        canViewContracts: true,
+        contractsExpiringCount: 3,
+        contractsExpiring: [row("k1", null), row("k2", "leaving"), row("k3", "renewing")],
+      }),
+    );
+    const contracts = result.actions.filter((action) => action.category === "contracts");
+    expect(contracts.map((action) => action.id)).toEqual(["contract-k1"]);
+    expect(contracts[0]).toMatchObject({ urgency: "high", employeeId: "e-k1", href: "/people/employees/e-k1/contracts/k1" });
+    expect(contracts[0]!.reason).toMatch(/renew it or let it end/);
+  });
+});

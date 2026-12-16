@@ -247,6 +247,12 @@
   opacity: 0.4;
 }
 
+/* Someone else off on the days being planned: full strength, with a ring. */
+.wo-plan-dim > [data-plan-clash="true"] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px color-mix(in srgb, var(--wo-c) 70%, var(--primary));
+}
+
 .wo-plan-hit {
   cursor: pointer;
   touch-action: manipulation;

@@ -15,7 +15,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { alertBoardAssetReturnsAfterChange } from "@/src/modules/assets/services/notify-board-asset-returns";
 
 export type CloseContractFormState = {
-  status: "idle" | "error" | "conflict";
+  status: "idle" | "success" | "error" | "conflict";
   message: string;
   fieldErrors?: Record<string, string>;
 };
@@ -62,6 +62,8 @@ export async function closeEmploymentContract(
   const updateEmployeeStatus = formData.get("updateEmployeeStatus") === "on";
   const employeeStatusValue = textValue(formData, "employeeStatus");
   const confirmed = formData.get("confirmed") === "on";
+  // Home's decision card closes the contract without leaving Home.
+  const stayOnPage = formData.get("stayOnPage") === "1";
 
   const permittedStatuses = new Set<EmploymentContractStatus>([
     EmploymentContractStatus.EXPIRED,
@@ -240,6 +242,11 @@ export async function closeEmploymentContract(
     revalidatePath(`/people/employees/${employeeId}`);
     revalidatePath(`/people/employees/${employeeId}/contracts`);
     revalidatePath(`/people/employees/${employeeId}/contracts/${contractId}`);
+    revalidatePath("/");
+
+    if (stayOnPage) {
+      return { status: "success", message: "Contract closed." };
+    }
 
     redirect(`/people/employees/${employeeId}/contracts/${contractId}`);
   } catch (error: unknown) {

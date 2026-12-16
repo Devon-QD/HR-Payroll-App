@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { searchEmployeeDirectoryLive } from "@/src/modules/hr/data/get-employees";
+import { canViewProfilePhoto, getProfilePhotoSrcMap } from "@/src/modules/hr/data/profile-photo";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,12 @@ export async function GET(request: Request) {
   }
 
   try {
-    const employees = await searchEmployeeDirectoryLive(query);
+    const found = await searchEmployeeDirectoryLive(query);
+    // Photos only for those who may see them (People records, or themselves).
+    const photos = await getProfilePhotoSrcMap(
+      found.filter((employee) => canViewProfilePhoto(capabilities, employee.id)).map((employee) => employee.id),
+    );
+    const employees = found.map((employee) => ({ ...employee, photoSrc: photos.get(employee.id) ?? null }));
     return NextResponse.json({ employees });
   } catch (error) {
     console.error("GET /api/people/search failed:", error);

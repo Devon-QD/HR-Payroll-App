@@ -94,6 +94,7 @@ export function LeaveCalendarBoard({
   holidayRecords,
   planAccess,
   viewerEmployeeId = null,
+  startPlanning = false,
 }: {
   view: CalendarViewMode;
   anchor: string;
@@ -119,6 +120,7 @@ export function LeaveCalendarBoard({
   holidayRecords: OrganizationHolidayRecord[];
   planAccess?: LeavePlanAccess;
   viewerEmployeeId?: string | null;
+  startPlanning?: boolean;
 }) {
   const focusMonth = anchor.slice(0, 7);
   const todayIso = today;
@@ -264,6 +266,7 @@ export function LeaveCalendarBoard({
         hiddenKinds={hiddenKinds}
         viewerUserId={viewerUserId}
         planAccess={planAccess}
+        startPlanning={startPlanning}
         viewerEmployeeId={viewerEmployeeId}
         teamEmpty={teamEmpty}
         essDepartmentOnly={essDepartmentOnly}

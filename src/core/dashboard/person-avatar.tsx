@@ -1,8 +1,27 @@
 import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
 import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
+import { PersonPreview } from "@/src/core/dashboard/person-preview";
 
-/** A small portrait, or initials when the person has no photo. */
+/**
+ * A small portrait, or initials when the person has no photo. With an
+ * employee id, resting on it shows who they are (PersonPreview).
+ */
 export function PersonAvatar({
+  name,
+  photoUrl,
+  size,
+  employeeId,
+}: {
+  name: string;
+  photoUrl?: string | null;
+  size?: "small" | "large";
+  employeeId?: string;
+}) {
+  const avatar = <Avatar name={name} photoUrl={photoUrl} size={size} />;
+  return employeeId ? <PersonPreview employeeId={employeeId}>{avatar}</PersonPreview> : avatar;
+}
+
+function Avatar({
   name,
   photoUrl,
   size,
