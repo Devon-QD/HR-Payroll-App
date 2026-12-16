@@ -345,9 +345,12 @@ esac
 # Board out); saved leave plans start empty. The spec opens the contract card
 # without pressing anything.
 case "${E2E_SPECS:-staging-home-four}" in *staging-home-four*)
+  # The probation end comes forward with the end date: the contract form
+  # refuses a probation end after the contract end, so a later save would fail.
   staging_sql "
     delete from hr.leave_plan_drafts where \"createdByUserId\" in (select id from core.users where email in ('$admin', '$employee'));
-    update hr.employment_contracts set \"endDate\" = (now() at time zone 'America/Port_of_Spain')::date + 20
+    update hr.employment_contracts set \"endDate\" = (now() at time zone 'America/Port_of_Spain')::date + 20,
+      \"probationEndDate\" = least(\"probationEndDate\", (now() at time zone 'America/Port_of_Spain')::date + 20)
     where id = (
       select c.id from hr.employment_contracts c
       join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
