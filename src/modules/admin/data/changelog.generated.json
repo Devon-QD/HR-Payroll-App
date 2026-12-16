@@ -1,5 +1,69 @@
 [
   {
+    "version": "v0.146.0",
+    "title": "Plan my leave on Who's Out",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Plan my leave** is a new button on **People → Who's Out**. It lets you pick leave straight on the calendar and see what it means before you ask for it."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Press **Plan my leave**, then click the first day and the last day on the calendar, or drag across them. You can move to another month between the two clicks. Leave already on the calendar fades back while you plan, so every day can be picked.",
+                "children": []
+              },
+              {
+                "text": "The panel beside the calendar shows:",
+                "children": [
+                  {
+                    "text": "the leave type;",
+                    "children": []
+                  },
+                  {
+                    "text": "how many days are charged;",
+                    "children": []
+                  },
+                  {
+                    "text": "which weekends and public holidays are left out;",
+                    "children": []
+                  },
+                  {
+                    "text": "how much leave would be left afterwards. If the dates fall in a later leave year, it uses that year's own allowance.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "It checks your team's cover: whether the team would fall below its \"Minimum at work\" on any day, and who else is already off then. Leave still awaiting approval is listed but not counted, the same as the calendar.",
+                "children": []
+              },
+              {
+                "text": "It shows who will approve the request, and warns when a leave type's notice period is short.",
+                "children": []
+              },
+              {
+                "text": "**Send request** sends an ordinary leave request, with the same checks and the same approvals as the leave form. Past dates, leave that needs a supporting document, and leave there isn't enough balance for go to **Open the full form**, which opens with the dates filled in.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Planning for someone else.** HR can plan leave for anyone. A supervisor can plan it for the people who report to them directly. Use **Change** in the panel to choose the person. These are the same people as on **Request leave for an employee**."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.145.0",
     "title": "Pay engine: PAYE refunds and the travelling allowance limit",
     "sections": [
