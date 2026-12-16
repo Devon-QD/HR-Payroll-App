@@ -7,6 +7,9 @@
 #      (anonymous servers get 100 a hour), then backs up the install
 #      (hr-backup.sh) and stops if either fails.
 #   3. Waits for a free build slot and enough memory on this server.
+#      When the server can't start yet (Docker Hub's limit, short of memory,
+#      another build, GitHub out of reach), the request goes back in line and
+#      hr-backup-poll.sh tries again every 5 minutes, for UPDATE_RETRY_MINUTES.
 #   4. Starts the update one of two ways (backup.env):
 #        UPDATE_WEBHOOK_FILE  a file (mode 600) holding the Portainer stack's
 #                             webhook address; Portainer pulls and rebuilds.
@@ -41,6 +44,8 @@ UPDATE_MIN_MEM_MIB="${UPDATE_MIN_MEM_MIB:-4096}"
 UPDATE_WAIT_SECONDS="${UPDATE_WAIT_SECONDS:-1500}"
 # Downloads from Docker Hub an update may need (base images); fewer left = wait.
 UPDATE_MIN_HUB_PULLS="${UPDATE_MIN_HUB_PULLS:-10}"
+# How long after Install a request that can't start yet keeps being retried.
+UPDATE_RETRY_MINUTES="${UPDATE_RETRY_MINUTES:-180}"
 GUARD="$HOME/.local/lib/host-guard/safe-build.sh"
 BUILD_LOCK="${HOST_GUARD_LOCK:-$HOME/.local/state/host-guard/build.lock}"
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -104,18 +109,36 @@ docker_refused_since() {
 TARGET="$(echo "SELECT \"uploadName\" FROM core.backup_runs WHERE id = '$RUN_ID' AND kind = 'UPDATE' AND status = 'REQUESTED';" | db_sql)"
 [[ "$TARGET" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The request didn't name a version."
 [ -n "$WAY" ] || fail "Updating from the app isn't set up on this server."
+
+# The server can't start the update yet (REASON). Soon after Install, put the
+# request back in line for hr-backup-poll.sh to try again in 5 minutes;
+# after UPDATE_RETRY_MINUTES, give up.
+wait_and_retry() { # wait_and_retry REASON
+  local age hours=$(( (UPDATE_RETRY_MINUTES + 59) / 60 ))
+  age="$(echo "SELECT floor(extract(epoch FROM now() - \"requestedAt\") / 60)::int FROM core.backup_runs WHERE id = '$RUN_ID';" | db_sql 2>/dev/null || true)"
+  if [[ "$age" =~ ^[0-9]+$ ]] && [ "$age" -lt "$UPDATE_RETRY_MINUTES" ]; then
+    record_run "$RUN_ID" REQUESTED "detail=$1 The update is waiting and nothing was changed: the server tries again by itself every 5 minutes, for up to $hours hours after Install was pressed."
+    FINISHED=1
+    log "Waiting to try again: $1"
+    exit 0
+  fi
+  fail "$1 Nothing was changed. The server kept trying for $hours hours; press Install again later."
+}
+enough_memory() { [ "$(awk '$1=="MemAvailable:"{print int($2/1024)}' /proc/meminfo)" -ge "$UPDATE_MIN_MEM_MIB" ]; }
 WAS="$(running_version)"
 
 progress "Checking the release on GitHub."
 LATEST="$(curl -fsS --max-time 20 "$UPDATE_RELEASE_URL" 2>/dev/null | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["tag"])' 2>/dev/null || true)"
-[ -n "$LATEST" ] || fail "The server couldn't reach GitHub. Nothing was changed."
+[ -n "$LATEST" ] || wait_and_retry "The server couldn't reach GitHub."
 [ "$LATEST" = "$TARGET" ] || fail "GitHub now has $LATEST, not $TARGET. Nothing was changed. Check for updates again."
 if [ "$WAS" = "$TARGET" ]; then finish OK "$TARGET was already installed."; exit 0; fi
 
 LEFT="$(docker_hub_left || true)"
 if [ -n "$LEFT" ] && [ "$LEFT" -lt "$UPDATE_MIN_HUB_PULLS" ]; then
-  fail "Docker Hub is limiting downloads from this server right now ($LEFT left this hour), so the update wasn't started. Nothing was changed. Try again in an hour."
+  wait_and_retry "Docker Hub is limiting downloads from this server right now ($LEFT left this hour)."
 fi
+# Checked before the backup too, so waiting doesn't make a backup each time.
+enough_memory || wait_and_retry "The server is short of memory."
 
 progress "Backing up before the update."
 BEFORE="$(date +%s)"
@@ -131,15 +154,14 @@ PY
 
 progress "Waiting until the server has room to build."
 at_least() { [ -n "$1" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$2" ]; } # at_least VERSION WANTED
-enough_memory() { [ "$(awk '$1=="MemAvailable:"{print int($2/1024)}' /proc/meminfo)" -ge "$UPDATE_MIN_MEM_MIB" ]; }
 for _ in $(seq 30); do enough_memory && break; sleep 20; done
-enough_memory || fail "The server is short of memory, so the update wasn't started. Nothing was changed. Try again later."
+enough_memory || wait_and_retry "The server is short of memory."
 
 if [ "$WAY" = "webhook" ]; then
   # Held while Portainer builds, so nothing else on this server builds too.
   if [ -d "$(dirname "$BUILD_LOCK")" ]; then
     exec 9>"$BUILD_LOCK"
-    flock -w 900 9 || fail "Another build is running on the server. Nothing was changed. Try again later."
+    flock -w 900 9 || wait_and_retry "Another build is running on the server."
     export HR_BUILD_LOCK_HELD=1
   fi
   progress "Installing $TARGET. The app restarts when it is ready."
@@ -168,7 +190,7 @@ else
     build=(docker build -q -t "hr-app-$INSTANCE:local" .)
   fi
   if ! (cd "$UPDATE_REPO" && "${build[@]}"); then
-    [ "$(docker_hub_left || true)" = 0 ] && fail "$HUB_REFUSED The app is still on ${WAS:-the previous version}. Try again in an hour."
+    [ "$(docker_hub_left || true)" = 0 ] && wait_and_retry "$HUB_REFUSED The app is still on ${WAS:-the previous version}."
     fail "The new version couldn't be built. The app is still on ${WAS:-the previous version}."
   fi
   progress "Installing $TARGET. The app restarts now."
@@ -191,7 +213,7 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   # Portainer gives up at once when Docker Hub refuses a download, and says
   # nothing back: don't wait the whole time for a version that isn't coming.
   if docker_refused_since "$STARTED"; then
-    [ -n "$NOW" ] && fail "$HUB_REFUSED The app is still on $NOW. Try again in an hour."
+    [ -n "$NOW" ] && wait_and_retry "$HUB_REFUSED The app is still on $NOW."
     fail "$HUB_REFUSED The app isn't answering: check its containers on the server. Its data was backed up first."
   fi
   sleep 10

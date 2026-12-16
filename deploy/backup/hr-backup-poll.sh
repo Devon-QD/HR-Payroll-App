@@ -79,8 +79,12 @@ fi
 if handles UPDATE; then
   if "$HERE/hr-update.sh" --ready 2>/dev/null; then mark_helper UPDATE_HELPER; fi
   # An update still marked as running here was cut off the same way, e.g. by a
-  # server restart. Close it.
-  db_sql >/dev/null 2>&1 <<'SQL' || true
+  # server restart (hr-update.sh holds the poll lock while it runs). Soon after
+  # Install, put it back in line: it starts again below, and finishes at once
+  # if the new version came up anyway. Later than that, close it.
+  db_sql -v retry="${UPDATE_RETRY_MINUTES:-180}" >/dev/null 2>&1 <<'SQL' || true
+UPDATE core.backup_runs SET status = 'REQUESTED', detail = 'The update was interrupted (the server may have restarted). It starts again by itself.', "updatedAt" = now()
+WHERE kind = 'UPDATE' AND status = 'RUNNING' AND "requestedAt" > now() - make_interval(mins => :'retry'::int);
 UPDATE core.backup_runs SET status = 'FAILED', "finishedAt" = now(), detail = 'The update was interrupted. Check which version is running, then try again.', "updatedAt" = now()
 WHERE kind = 'UPDATE' AND status = 'RUNNING';
 SQL
