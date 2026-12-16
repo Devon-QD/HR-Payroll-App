@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 
-import { EmployeeDirectory } from "@/src/modules/hr/components/employee-directory";
-import {
-  getEmployees,
-  type EmployeeDirectoryFilters,
-} from "@/src/modules/hr/data/get-employees";
-import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
-import { parsePeopleDirectorySearchParams } from "@/src/modules/hr/lib/people-directory-params";
 import { todayIsoDate } from "@/src/lib/today";
+import { EmployeeDirectory } from "@/src/modules/hr/components/employee-directory";
+import { getPeopleDirectoryPage } from "@/src/modules/hr/data/get-people-directory-page";
+import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
   title: "People",
@@ -26,21 +22,7 @@ export default async function PeoplePage({
     requirePeopleDirectoryAccess(),
     searchParams,
   ]);
+  const page = await getPeopleDirectoryPage(capabilities, params);
 
-  const canIncludeBoard = capabilities.can("people.manage");
-  const filters: EmployeeDirectoryFilters = parsePeopleDirectorySearchParams(
-    params,
-    { canIncludeBoard },
-  );
-
-  const data = await getEmployees(filters);
-
-  return (
-    <EmployeeDirectory
-      data={data}
-      filters={filters}
-      canIncludeBoard={canIncludeBoard}
-      today={todayIsoDate()}
-    />
-  );
+  return <EmployeeDirectory page={page} today={todayIsoDate()} />;
 }

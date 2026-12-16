@@ -178,14 +178,18 @@ export type EmployeeDirectoryFilters = {
    * staff. An explicit `status` filter wins over the tab's statuses.
    */
   view?: EmployeeDirectoryView;
+  /** Only these people (the Needs attention tab). Not from the URL. */
+  employeeIds?: string[];
 };
 
-export type EmployeeDirectoryView = "people" | "departments" | "former";
+export type EmployeeDirectoryView = "people" | "departments" | "former" | "attention";
 
 export function parseEmployeeDirectoryView(
   value: string | undefined,
 ): EmployeeDirectoryView {
-  return value === "departments" || value === "former" ? value : "people";
+  return value === "departments" || value === "former" || value === "attention"
+    ? value
+    : "people";
 }
 
 /** Still working here: listed by default. */
@@ -331,7 +335,8 @@ export async function getEmployees(
 
   const includeBoard = filters.includeBoard === true;
   const view = parseEmployeeDirectoryView(filters.view);
-  const unpaged = view === "departments" || options.unpaged === true;
+  const unpaged =
+    view === "departments" || view === "attention" || options.unpaged === true;
   // Without the chip a Board category (picked or typed as "board") is ignored:
   // Board members only appear when HR asks for them.
   const keepCategory = (category: string | null) =>
@@ -346,6 +351,7 @@ export async function getEmployees(
 
   const where: Prisma.EmployeeWhereInput = {
     organizationId: organization.id,
+    ...(filters.employeeIds ? { id: { in: filters.employeeIds } } : {}),
     isArchived: false,
     ...staffScope,
     // An explicit status filter wins; otherwise the tab decides.

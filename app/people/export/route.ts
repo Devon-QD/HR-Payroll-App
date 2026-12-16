@@ -1,8 +1,7 @@
 import { todayIsoDate } from "@/src/lib/today";
-import { getEmployees } from "@/src/modules/hr/data/get-employees";
+import { getPeopleDirectoryPage } from "@/src/modules/hr/data/get-people-directory-page";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
 import { buildPeopleDirectoryExportTable } from "@/src/modules/hr/lib/people-directory-export";
-import { parsePeopleDirectorySearchParams } from "@/src/modules/hr/lib/people-directory-params";
 import { reportXlsxResponse } from "@/src/modules/reports/lib/export-response";
 
 export const dynamic = "force-dynamic";
@@ -11,14 +10,11 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const capabilities = await requirePeopleDirectoryAccess();
   const params = Object.fromEntries(new URL(request.url).searchParams);
-  const filters = parsePeopleDirectorySearchParams(params, {
-    canIncludeBoard: capabilities.can("people.manage"),
-  });
-  const data = await getEmployees(filters, { unpaged: true });
+  const { data, filters, attention } = await getPeopleDirectoryPage(capabilities, params, { unpaged: true });
   const today = todayIsoDate();
 
   return reportXlsxResponse({
-    tables: [buildPeopleDirectoryExportTable(data.employees, filters, today)],
+    tables: [buildPeopleDirectoryExportTable(data.employees, filters, today, attention)],
     fileNameBase: `people-${today}`,
   });
 }

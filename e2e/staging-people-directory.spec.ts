@@ -13,6 +13,9 @@ import { expect, test, type Page } from "playwright/test";
  *   4. Former staff lists only people who have left.
  *   5. ⋯ → Download Excel saves the list.
  *   6. On a phone each person is a short card with a one-tap Email.
+ *   7. HR's Needs attention tab groups open items by kind; choosing one
+ *      lists only those people, each item linking to where it is settled.
+ *   8. HR's ⋯ on a row offers the record's own screens.
  */
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -124,6 +127,42 @@ test.describe("People directory", () => {
     const download = page.waitForEvent("download", { timeout: SETTLE });
     await page.getByRole("menuitem", { name: "Download Excel" }).click();
     expect((await download).suggestedFilename()).toMatch(/^people-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  });
+});
+
+test.describe("Needs attention and row actions", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+
+  test("issues filter the list; ⋯ opens the record's screens", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/people?view=attention");
+    const tab = page.getByTestId("people-view-attention");
+    await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: SETTLE });
+    const withSomething = countOf(await tab.innerText());
+    const issues = page.getByTestId("people-attention-issue");
+    if (withSomething > 0) {
+      await expect(issues.first()).toBeVisible();
+      const first = issues.first();
+      const kind = await first.getAttribute("data-kind");
+      const people = countOf(await first.innerText());
+      await first.click();
+      await page.waitForURL((url) => url.searchParams.get("issue") === kind, { timeout: SETTLE });
+      await expect(page.getByTestId("people-count")).toContainText(`${people} `);
+      const items = page.getByRole("table", { name: "People directory" }).getByTestId("people-attention-items");
+      await expect(items.first().getByRole("link").first()).toBeVisible();
+    } else {
+      await expect(page.getByText("Nothing needs attention.").first()).toBeVisible();
+    }
+    await shot(page, "people-attention");
+
+    await page.goto("/people");
+    const row = page.getByRole("table", { name: "People directory" }).locator("tbody tr").first();
+    await row.getByRole("button", { name: /^Actions for / }).click();
+    await expect(page.getByRole("menuitem", { name: "Edit details" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Joining and leaving" })).toBeVisible();
+    await shot(page, "people-row-actions");
+    await page.getByRole("menuitem", { name: "Contracts" }).click();
+    await page.waitForURL(/\/people\/employees\/[^/]+\/contracts/, { timeout: SETTLE });
   });
 });
 

@@ -19,11 +19,16 @@ export type OverviewPage = {
 
 const entries = (map: Record<string, string>): Option[] => Object.entries(map).map(([value, label]) => ({ value, label }));
 
+/** Everyone's open items, as this viewer may see payroll ones. */
+export async function getLifecycleOverviewFor(viewer: UserCapabilities, organizationId: string): Promise<OverviewPerson[]> {
+  const payroll = await isFeatureEnabled("payroll");
+  return getLifecycleOverview(organizationId, payroll ? (viewer.canAny(...PAYROLL_SETUP_CAPABILITIES) ? "open" : "named") : "off");
+}
+
 /** For the page, its report and the download: one set of filters, one answer. */
 export async function getLifecycleOverviewPage(viewer: UserCapabilities, params: Record<string, string | string[] | undefined>): Promise<OverviewPage> {
   const organizationId = await requireSessionOrganizationId();
-  const payroll = await isFeatureEnabled("payroll");
-  const all = await getLifecycleOverview(organizationId, payroll ? (viewer.canAny(...PAYROLL_SETUP_CAPABILITIES) ? "open" : "named") : "off");
+  const all = await getLifecycleOverviewFor(viewer, organizationId);
   const filters = readFilters(params);
   const today = todayIsoDate();
   const used = <T,>(pick: (p: OverviewPerson) => T | null) => [...new Set(all.flatMap((p) => pick(p) ?? []))] as T[];

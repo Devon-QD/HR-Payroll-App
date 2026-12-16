@@ -37,14 +37,14 @@ import {
   boardMemberRecordHref,
   isBoardMember,
 } from "@/src/modules/hr/lib/staff-only";
+import type { PeopleDirectoryPage } from "@/src/modules/hr/data/get-people-directory-page";
+import { ATTENTION_KINDS } from "@/src/modules/hr/lib/people-attention";
 import { directoryColumns, displayNameOf } from "./employee-directory-columns";
+import { AttentionIssues, attentionColumn, personActions } from "./people-directory-attention";
 import { PeoplePageHeader } from "./people-page-header";
 
 type EmployeeDirectoryProps = {
-  data: EmployeeDirectoryData;
-  filters: EmployeeDirectoryFilters;
-  /** HR (`people.manage`): may show Board members with the chip. */
-  canIncludeBoard?: boolean;
+  page: PeopleDirectoryPage;
   /** Today in the business time zone (YYYY-MM-DD). */
   today: string;
 };
@@ -257,15 +257,11 @@ function buildFilterChips(
   return chips;
 }
 
-const VIEW_TABS: Array<{
+type ViewTab = {
   view: EmployeeDirectoryView;
   label: string;
-  count?: (summary: EmployeeDirectoryData["summary"]) => number;
-}> = [
-  { view: "people", label: "People", count: (summary) => summary.current },
-  { view: "departments", label: "Departments" },
-  { view: "former", label: "Former staff", count: (summary) => summary.former },
-];
+  count?: number;
+};
 
 /**
  * People / Departments / Former staff. Switching tab keeps the search and
@@ -273,11 +269,11 @@ const VIEW_TABS: Array<{
  */
 function PeopleViewTabs({
   view,
-  summary,
+  tabs,
   values,
 }: {
   view: EmployeeDirectoryView;
-  summary: EmployeeDirectoryData["summary"];
+  tabs: ViewTab[];
   values: Record<string, string | undefined>;
 }) {
   return (
@@ -286,11 +282,12 @@ function PeopleViewTabs({
       aria-label="People views"
       className="flex min-w-0 gap-1 overflow-x-auto border-b border-border"
     >
-      {VIEW_TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = tab.view === view;
         const href = buildListFilterUrl("/people", {
           ...values,
           status: undefined,
+          issue: undefined,
           page: undefined,
           view: tab.view === "people" ? undefined : tab.view,
         });
@@ -309,9 +306,9 @@ function PeopleViewTabs({
             )}
           >
             {tab.label}
-            {tab.count ? (
+            {tab.count !== undefined ? (
               <span className="tabular-nums text-xs text-muted-foreground">
-                {tab.count(summary)}
+                {tab.count}
               </span>
             ) : null}
           </Link>
@@ -347,12 +344,9 @@ function groupByDepartment(
   );
 }
 
-export function EmployeeDirectory({
-  data,
-  filters,
-  canIncludeBoard = false,
-  today,
-}: EmployeeDirectoryProps) {
+export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
+  const { data, filters, attention, issue, canManage, canSeePayroll } = page;
+  const canIncludeBoard = canManage;
   const includeBoard = Boolean(filters.includeBoard);
   const view = parseEmployeeDirectoryView(filters.view);
   const hasExplicitSort = Boolean(filters.sort || filters.order);
@@ -367,7 +361,22 @@ export function EmployeeDirectory({
     order: hasExplicitSort ? data.order : undefined,
     includeBoard: includeBoard ? "1" : undefined,
     view: viewParam,
+    issue: view === "attention" ? issue : undefined,
   };
+  const tabs: ViewTab[] = [
+    { view: "people", label: "People", count: data.summary.current },
+    { view: "departments", label: "Departments" },
+    ...(canManage
+      ? [
+          {
+            view: "attention" as const,
+            label: "Needs attention",
+            count: attention ? Object.keys(attention.items).length : undefined,
+          },
+        ]
+      : []),
+    { view: "former", label: "Former staff", count: data.summary.former },
+  ];
 
   const listUrl: ListUrlState = {
     basePath: "/people",
@@ -376,9 +385,21 @@ export function EmployeeDirectory({
 
   const highlightTokens = directoryHighlightTokens(filters.query ?? "");
   // Under a department heading the Department column says the same thing.
-  const columns = directoryColumns(highlightTokens, { today }).filter(
+  const baseColumns = directoryColumns(highlightTokens, { today }).filter(
     (column) => view !== "departments" || column.id !== "department",
   );
+  const columns = attention
+    ? [
+        ...baseColumns.filter(
+          (column) => column.id !== "contractEnd" && column.id !== "hireDate",
+        ),
+        attentionColumn(attention, issue),
+      ]
+    : baseColumns;
+  const rowActions = canManage
+    ? (employee: EmployeeDirectoryData["employees"][number]) =>
+        personActions(employee, { canSeePayroll })
+    : undefined;
   const statusOptions = STATUS_OPTIONS.filter((option) =>
     (view === "former"
       ? (FORMER_EMPLOYMENT_STATUSES as readonly string[])
@@ -402,6 +423,7 @@ export function EmployeeDirectory({
           : `/people/employees/${employee.id}`
       }
       rowLabel={(employee) => `View ${displayNameOf(employee)}`}
+      rowActions={rowActions}
       url={listUrl}
       sort={{ field: data.sort, order: data.order }}
       columns={columns}
@@ -410,7 +432,9 @@ export function EmployeeDirectory({
           message={
             view === "former"
               ? "No former staff match. People who leave or retire are listed here."
-              : "No people found. Adjust the search or filters."
+              : view === "attention"
+                ? "Nothing needs attention. Open items from joining and leaving, probation, documents and contracts show here."
+                : "No people found. Adjust the search or filters."
           }
         />
       }
@@ -436,11 +460,7 @@ export function EmployeeDirectory({
       />
 
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <PeopleViewTabs
-          view={view}
-          summary={data.summary}
-          values={filterValues}
-        />
+        <PeopleViewTabs view={view} tabs={tabs} values={filterValues} />
         {canIncludeBoard ? (
           <IncludeBoardChip includeBoard={includeBoard} values={filterValues} />
         ) : null}
@@ -526,11 +546,20 @@ export function EmployeeDirectory({
         ]}
       />
 
+      {attention ? (
+        <AttentionIssues
+          attention={attention}
+          issue={issue}
+          values={filterValues}
+        />
+      ) : null}
+
       <section className="space-y-3" aria-label="Directory">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground" data-testid="people-count">
             {data.total} {data.total === 1 ? "person" : "people"}
             {view === "former" ? " who have left" : ""}
+            {view === "attention" ? (issue ? ` · ${ATTENTION_KINDS[issue]}` : " with something open") : ""}
           </p>
           <DensityToggle />
         </div>

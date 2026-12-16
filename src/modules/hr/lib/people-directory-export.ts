@@ -2,6 +2,7 @@ import type {
   EmployeeDirectoryFilters,
   EmployeeDirectoryItem,
 } from "@/src/modules/hr/data/get-employees";
+import type { PeopleAttention } from "@/src/modules/hr/lib/people-attention";
 import type { ReportExportTable } from "@/src/modules/reports/lib/report-export-table";
 
 function enumLabel(value: string): string {
@@ -15,6 +16,7 @@ const VIEW_TITLES = {
   people: "People directory",
   departments: "People by department",
   former: "Former staff",
+  attention: "People needing attention",
 } as const;
 
 /** The People directory download: what the page lists, every row. */
@@ -22,6 +24,7 @@ export function buildPeopleDirectoryExportTable(
   employees: EmployeeDirectoryItem[],
   filters: EmployeeDirectoryFilters,
   today: string,
+  attention: PeopleAttention | null = null,
 ): ReportExportTable {
   const view = filters.view ?? "people";
   const title = VIEW_TITLES[view] ?? VIEW_TITLES.people;
@@ -46,6 +49,7 @@ export function buildPeopleDirectoryExportTable(
       { header: "Hire date", key: "hireDate", kind: "date", width: 12 },
       { header: "Contract ends", key: "contractEndDate", kind: "date", width: 13 },
       { header: "Work email", key: "workEmail", width: 30 },
+      ...(attention ? [{ header: "Needs attention", key: "attention", width: 48 }] : []),
     ],
     rows: employees.map((employee) => ({
       employeeNumber:
@@ -61,6 +65,9 @@ export function buildPeopleDirectoryExportTable(
       hireDate: employee.hireDate.slice(0, 10),
       contractEndDate: employee.contractEndDate?.slice(0, 10) ?? "",
       workEmail: employee.workEmail ?? "",
+      ...(attention
+        ? { attention: (attention.items[employee.id] ?? []).map((item) => item.label).join("; ") }
+        : {}),
     })),
   };
 }
