@@ -113,6 +113,12 @@
   --chart-3: #16a34a;
   --chart-4: #ffc21a;
   --chart-5: #7c3aed;
+  /* People → Departments: one colour per department heading (owner palette). */
+  --dept-1: #247985;
+  --dept-2: #b58a3c;
+  --dept-3: #165963;
+  --dept-4: #378670;
+  --dept-5: #202b36;
   /*
    * Shape (Fluent: crisp, not bubbly). --radius drives Tailwind's
    * rounded-sm … rounded-4xl scale (sm 4px · md 6px · lg 7px · xl 10px ·
@@ -497,6 +503,11 @@ html:has([data-print-document]) body {
     --chart-3: #4ade80;
     --chart-4: #ffc21a;
     --chart-5: #a78bfa;
+    --dept-1: color-mix(in srgb, #247985 55%, #ffffff);
+    --dept-2: color-mix(in srgb, #b58a3c 70%, #ffffff);
+    --dept-3: color-mix(in srgb, #165963 45%, #ffffff);
+    --dept-4: color-mix(in srgb, #378670 60%, #ffffff);
+    --dept-5: #c3cad3;
 
     --sidebar: var(--background);
     --sidebar-foreground: #e1e3e7;
@@ -605,6 +616,11 @@ html:has([data-print-document]) body {
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
+  --color-dept-1: var(--dept-1);
+  --color-dept-2: var(--dept-2);
+  --color-dept-3: var(--dept-3);
+  --color-dept-4: var(--dept-4);
+  --color-dept-5: var(--dept-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);

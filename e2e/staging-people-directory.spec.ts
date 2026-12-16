@@ -105,6 +105,15 @@ test.describe("People directory", () => {
       grouped += Number(heading.match(/(\d+)\s*$/)?.[1] ?? 0);
     }
     expect(grouped).toBe(current);
+    // Every department's table has the same column edges, so they line up.
+    const edges = await groups.evaluateAll((sections) =>
+      sections.map((section) =>
+        Array.from(section.querySelectorAll("thead th"))
+          .map((th) => Math.round(th.getBoundingClientRect().left))
+          .join(","),
+      ),
+    );
+    expect(new Set(edges).size).toBe(1);
     await shot(page, "people-departments");
 
     // Former staff: only people who have left.

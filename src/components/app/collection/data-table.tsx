@@ -110,6 +110,11 @@ export type DataTableProps<T> = {
   footer?: ReactNode;
   /** Minimum table width class when columns must not squeeze. */
   minWidthClassName?: string;
+  /**
+   * Fixed column widths (`table-layout: fixed`): set widths with
+   * `headerClassName`. Lets tables stacked on one page line up.
+   */
+  fixedLayout?: boolean;
   className?: string;
 };
 
@@ -323,6 +328,7 @@ export function DataTable<T>({
   stickyHeader = true,
   footer,
   minWidthClassName,
+  fixedLayout = false,
   className,
 }: DataTableProps<T>) {
   if (loading) {
@@ -388,7 +394,11 @@ export function DataTable<T>({
         )}
       >
         <table
-          className={cn("w-full text-left text-sm", minWidthClassName)}
+          className={cn(
+            "w-full text-left text-sm",
+            fixedLayout && "table-fixed",
+            minWidthClassName,
+          )}
         >
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead className="text-[0.8125rem] text-muted-foreground">

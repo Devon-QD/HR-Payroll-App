@@ -324,6 +324,22 @@ type DirectoryGroup = {
   employees: EmployeeDirectoryData["employees"];
 };
 
+/** Column widths shared by every department table (the name takes the rest). */
+const GROUPED_COLUMN_WIDTHS: Record<string, string> = {
+  number: "w-24",
+  contractEnd: "w-44",
+  hireDate: "w-36",
+};
+
+/** Department heading colours, in order down the page (theme tokens). */
+const DEPARTMENT_COLOURS = [
+  { bar: "bg-dept-1", count: "bg-dept-1/15 text-foreground" },
+  { bar: "bg-dept-2", count: "bg-dept-2/15 text-foreground" },
+  { bar: "bg-dept-3", count: "bg-dept-3/15 text-foreground" },
+  { bar: "bg-dept-4", count: "bg-dept-4/15 text-foreground" },
+  { bar: "bg-dept-5", count: "bg-dept-5/15 text-foreground" },
+] as const;
+
 function groupByDepartment(
   employees: EmployeeDirectoryData["employees"],
 ): DirectoryGroup[] {
@@ -384,10 +400,21 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
   };
 
   const highlightTokens = directoryHighlightTokens(filters.query ?? "");
-  // Under a department heading the Department column says the same thing.
-  const baseColumns = directoryColumns(highlightTokens, { today }).filter(
-    (column) => view !== "departments" || column.id !== "department",
-  );
+  // Under a department heading the Department column says the same thing,
+  // and every department's table gets the same column widths so they line up.
+  const baseColumns = directoryColumns(highlightTokens, { today })
+    .filter((column) => view !== "departments" || column.id !== "department")
+    .map((column) =>
+      view === "departments" && GROUPED_COLUMN_WIDTHS[column.id]
+        ? {
+            ...column,
+            headerClassName: cn(
+              column.headerClassName,
+              GROUPED_COLUMN_WIDTHS[column.id],
+            ),
+          }
+        : column,
+    );
   const columns = attention
     ? [
         ...baseColumns.filter(
@@ -427,6 +454,7 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
       url={listUrl}
       sort={{ field: data.sort, order: data.order }}
       columns={columns}
+      fixedLayout={view === "departments"}
       empty={
         <HubEmptyState
           message={
@@ -569,16 +597,28 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
             table([], "People directory")
           ) : (
             <div className="space-y-6">
-              {groupByDepartment(data.employees).map((group) => (
+              {groupByDepartment(data.employees).map((group, index) => (
                 <section
                   key={group.key}
                   className="space-y-2"
                   data-testid="people-department-group"
                   aria-label={group.name}
                 >
-                  <h2 className="flex items-baseline gap-2 text-sm font-semibold">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "h-4 w-1 rounded-full",
+                        DEPARTMENT_COLOURS[index % DEPARTMENT_COLOURS.length].bar,
+                      )}
+                    />
                     {group.name}
-                    <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                        DEPARTMENT_COLOURS[index % DEPARTMENT_COLOURS.length].count,
+                      )}
+                    >
                       {group.employees.length}
                     </span>
                   </h2>
