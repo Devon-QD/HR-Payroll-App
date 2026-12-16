@@ -56,6 +56,9 @@ describe("pay rules versions", () => {
         unpaidLeaveAllowances: false,
         payeRefund: "NONE",
         travelLimit: 1_500,
+        deductionLimit: "NONE",
+        deductionLimitPercent: 50,
+        deductionMinimumNet: 0,
       },
     });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });

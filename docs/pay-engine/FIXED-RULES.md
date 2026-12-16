@@ -28,6 +28,9 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 **v0.149.0** (on each leave type)
 - Pay out unused leave when the contract ends: paid on the last payslip for leave that would otherwise be lost, at the Pay rules' hourly rate × the contract's hours in a day.
 
+**v0.151.0** (Pay rules)
+- Limit on deductions: none (as before), a share of pay after PAYE, NIS and Health Surcharge, or a take-home amount always left. Loans, recurring and one-off deductions are taken in order within it; loan balances go down by what was taken.
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
@@ -65,7 +68,6 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - Maternity and sick pay per leave type: full, half or none, how many days, and the NIS benefit offset (step 11).
 - NIS on Board fees: a switch.
 - Payroll record retention in years (step 10).
-- A cap on deductions as a share of net pay. Today deductions are taken in full, and a negative net is only checked at bank export.
 - Pay date: December pay is always in the December tax year.
 
 ## Fixed, with no pay effect (lower priority)

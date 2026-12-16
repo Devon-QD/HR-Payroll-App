@@ -26,6 +26,13 @@ export type UnpaidLeaveMethod = (typeof UNPAID_LEAVE_METHODS)[number];
 export const PAYE_REFUND_METHODS = ["NONE", "IN_PAYROLL"] as const;
 export type PayeRefundMethod = (typeof PAYE_REFUND_METHODS)[number];
 
+/**
+ * A limit on loans and other deductions (not PAYE, NIS or Health Surcharge):
+ * none, a share of pay after those, or a take-home amount always left.
+ */
+export const DEDUCTION_LIMIT_METHODS = ["NONE", "SHARE_OF_PAY", "MINIMUM_NET"] as const;
+export type DeductionLimitMethod = (typeof DEDUCTION_LIMIT_METHODS)[number];
+
 export type PayRulesVersion = {
   /** First day it applies, "YYYY-MM-DD". */
   from: string;
@@ -44,6 +51,11 @@ export type PayRulesVersion = {
   payeRefund: PayeRefundMethod;
   /** Tax-free limit a month for a travelling allowance with a dispensation. */
   travelLimit: number;
+  deductionLimit: DeductionLimitMethod;
+  /** Most of pay after PAYE, NIS and Health Surcharge other deductions may take, in %, for SHARE_OF_PAY. */
+  deductionLimitPercent: number;
+  /** Take-home always left, in TT$, for MINIMUM_NET. */
+  deductionMinimumNet: number;
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -53,6 +65,8 @@ export const DEFAULT_MONTHLY_HOURS = 173.33;
 export const DEFAULT_AVERAGE_WEEKS = 13;
 /** Inland Revenue: a travelling dispensation is not granted above $1,500 a month. */
 export const DEFAULT_TRAVEL_LIMIT = 1_500;
+export const DEFAULT_DEDUCTION_LIMIT_PERCENT = 50;
+export const DEFAULT_DEDUCTION_MINIMUM_NET = 0;
 
 export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
   {
@@ -67,8 +81,17 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     unpaidLeaveAllowances: false,
     payeRefund: "NONE",
     travelLimit: DEFAULT_TRAVEL_LIMIT,
+    deductionLimit: "NONE",
+    deductionLimitPercent: DEFAULT_DEDUCTION_LIMIT_PERCENT,
+    deductionMinimumNet: DEFAULT_DEDUCTION_MINIMUM_NET,
   },
 ];
+
+export const DEDUCTION_LIMIT_LABEL: Record<DeductionLimitMethod, string> = {
+  NONE: "No limit: take every deduction in full",
+  SHARE_OF_PAY: "A share of pay: loans and other deductions take at most a share of pay after PAYE, NIS and Health Surcharge",
+  MINIMUM_NET: "A take-home amount: always leave at least this much to be paid",
+};
 
 export const PAYE_REFUND_LABEL: Record<PayeRefundMethod, string> = {
   NONE: "Don't refund in payroll: stop taking PAYE and flag it (the employee claims it back from the Board)",
@@ -224,6 +247,19 @@ export function checkPayRulesVersion(value: unknown): Checked {
   if (!Number.isFinite(travelLimit) || travelLimit < 0 || travelLimit > 100_000) {
     return { ok: false, message: "The travelling allowance limit must be between 0 and 100,000." };
   }
+  const deductionLimit = (DEDUCTION_LIMIT_METHODS as readonly string[]).includes(raw.deductionLimit as string)
+    ? (raw.deductionLimit as DeductionLimitMethod)
+    : "NONE";
+  const deductionLimitPercent =
+    raw.deductionLimitPercent == null || raw.deductionLimitPercent === "" ? DEFAULT_DEDUCTION_LIMIT_PERCENT : Number(raw.deductionLimitPercent);
+  if (!Number.isFinite(deductionLimitPercent) || deductionLimitPercent < 0 || deductionLimitPercent > 100) {
+    return { ok: false, message: "The share of pay deductions may take must be between 0 and 100%." };
+  }
+  const deductionMinimumNet =
+    raw.deductionMinimumNet == null || raw.deductionMinimumNet === "" ? DEFAULT_DEDUCTION_MINIMUM_NET : Number(raw.deductionMinimumNet);
+  if (!Number.isFinite(deductionMinimumNet) || deductionMinimumNet < 0 || deductionMinimumNet > 1_000_000) {
+    return { ok: false, message: "The take-home amount must be between 0 and 1,000,000." };
+  }
   return {
     ok: true,
     version: {
@@ -238,6 +274,9 @@ export function checkPayRulesVersion(value: unknown): Checked {
       unpaidLeaveAllowances,
       payeRefund,
       travelLimit: Math.round(travelLimit * 100) / 100,
+      deductionLimit,
+      deductionLimitPercent: Math.round(deductionLimitPercent * 100) / 100,
+      deductionMinimumNet: Math.round(deductionMinimumNet * 100) / 100,
     },
   };
 }

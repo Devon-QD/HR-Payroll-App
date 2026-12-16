@@ -55,6 +55,12 @@ import type {
 import type { PayeContributionResult } from "@/src/modules/payroll/lib/paye-contribution";
 import { payeRefundThisPeriod } from "@/src/modules/payroll/lib/paye-refund";
 import type { LeavePayoutMark } from "@/src/modules/payroll/lib/leave-payout";
+import {
+  LIMITED_DEDUCTION_CODES,
+  deductionRoom,
+  takeWithinRoom,
+  type DeductionLimitRule,
+} from "@/src/modules/payroll/lib/deduction-limit";
 import type { PayeRefundMethod } from "@/src/modules/payroll/lib/pay-rules";
 import {
   computePayeContribution,
@@ -211,6 +217,8 @@ export type PayslipDeductionInput = {
   code?: DeductionCode;
   isTaxable?: boolean;
   detail?: string;
+  /** The recurring item (loan, savings) behind the line, for its balance. */
+  recurringItemId?: string;
 };
 
 export type PayslipBankAccountInput = {
@@ -276,6 +284,8 @@ export type AssemblePayslipPreviewInput = {
   payeRefund?: PayeRefundMethod;
   /** Pay rules: tax-free limit a month for a travelling dispensation. */
   travelLimit?: number;
+  /** Pay rules: limit on loans and other deductions. */
+  deductionLimit?: DeductionLimitRule;
   /**
    * Employee TD1 for this income year. When omitted, PAYE keeps the legacy
    * allowance path and the payslip does not invent a TD1 line.
@@ -360,6 +370,11 @@ export type PayslipPreview = {
   deductions: PayslipLineItem[];
   totalDeductions: number;
   netPay: number;
+  /**
+   * When Pay rules limit deductions: what each recurring item actually took
+   * this period (0 when not taken), so posting lowers its balance by that.
+   */
+  recurringTaken?: Record<string, number>;
   employerContributions: PayslipLineItem[];
   bankDistribution: PayslipBankLine[] | null;
   nis: NisContributionResult | null;
@@ -1862,15 +1877,45 @@ export function assemblePayslipPreview(
     notes.push(...input.taxTreatmentNotes);
   }
 
-  for (const deduction of input.deductions ?? []) {
-    if (deduction.amount === 0 || !Number.isFinite(deduction.amount)) {
-      continue;
+  // Pay rules may limit loans and other deductions: they take what is left
+  // within the limit, in order, after everything that is always taken.
+  const inputDeductions = (input.deductions ?? [])
+    .filter((deduction) => deduction.amount !== 0 && Number.isFinite(deduction.amount))
+    .map((deduction) => ({ ...deduction, code: deduction.code ?? deductionCode(deduction) }));
+  const limitOn = input.deductionLimit != null && input.deductionLimit.deductionLimit !== "NONE";
+  const isLimited = (code: string) => limitOn && LIMITED_DEDUCTION_CODES.has(code);
+  const alwaysTaken = sumMoney(
+    ...deductions.map((line) => line.amount),
+    ...inputDeductions.filter((deduction) => !isLimited(deduction.code)).map((deduction) => roundToCents(deduction.amount)),
+  );
+  const room = limitOn ? deductionRoom(input.deductionLimit!, fromCents(subCents(toCents(grossPay), toCents(alwaysTaken)))) : null;
+  const limitedLines = inputDeductions.filter((deduction) => isLimited(deduction.code));
+  const taken = takeWithinRoom(
+    limitedLines.map((deduction) => roundToCents(deduction.amount)),
+    room,
+  );
+  const takenByLine = new Map(limitedLines.map((deduction, index) => [deduction, taken[index]!]));
+  const recurringTaken: Record<string, number> = {};
+  for (const deduction of inputDeductions) {
+    const wanted = roundToCents(deduction.amount);
+    const amount = takenByLine.get(deduction) ?? wanted;
+    if (deduction.recurringItemId && limitOn) {
+      recurringTaken[deduction.recurringItemId] = roundToCents((recurringTaken[deduction.recurringItemId] ?? 0) + amount);
     }
+    if (amount < wanted) {
+      warnings.push(
+        `${deduction.label}: ${(wanted - amount).toFixed(2)} not taken this period (Pay rules limit on deductions).`,
+      );
+    }
+    if (amount === 0) continue;
     deductions.push({
       label: deduction.label,
-      amount: roundToCents(deduction.amount),
-      code: deduction.code ?? deductionCode(deduction),
-      detail: deduction.detail,
+      amount,
+      code: deduction.code,
+      detail:
+        amount < wanted
+          ? [deduction.detail, `${amount.toFixed(2)} of ${wanted.toFixed(2)} taken: limit on deductions`].filter(Boolean).join(" · ")
+          : deduction.detail,
     });
   }
 
@@ -2002,6 +2047,7 @@ export function assemblePayslipPreview(
     deductions,
     totalDeductions,
     netPay,
+    ...(limitOn ? { recurringTaken } : {}),
     employerContributions,
     bankDistribution,
     nis,

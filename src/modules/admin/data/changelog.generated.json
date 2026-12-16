@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.151.0",
+    "title": "Pay engine: a limit on deductions",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Settings → Statutory rates → Pay rules** has a new choice, **Limit on deductions**:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No limit** (as before): every deduction is taken in full.",
+                "children": []
+              },
+              {
+                "text": "**A share of pay:** loans and other deductions take at most a share (for example 50%) of pay after PAYE, NIS and Health Surcharge.",
+                "children": []
+              },
+              {
+                "text": "**A take-home amount:** always leave at least this much to be paid.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "It covers loans, recurring deductions and one-off deductions. PAYE, NIS, Health Surcharge, unpaid leave, gratuity tax and corrections are always taken in full."
+          },
+          {
+            "type": "paragraph",
+            "text": "When pay is short:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Deductions are taken in the payslip's order until the limit is reached.",
+                "children": []
+              },
+              {
+                "text": "A deduction that was cut shows \"X of Y taken: limit on deductions\" under it, and one not taken at all is left off the payslip.",
+                "children": []
+              },
+              {
+                "text": "The pay run lists what was not taken, so payroll can see it.",
+                "children": []
+              },
+              {
+                "text": "A loan's balance goes down only by what was actually taken when the run is posted, so the rest is still owed and comes off later.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Like every pay rule, it has a start date and can be changed or deleted."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.150.0",
     "title": "Team availability ring breathes",
     "sections": [

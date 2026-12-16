@@ -690,6 +690,7 @@ function buildEmployeePayslipPreview(
       amount: line.amount,
       detail: line.detail,
       code: "RECURRING_DEDUCTION" as const,
+      recurringItemId: line.recurringItemId,
     }));
 
   const coverage = resolveContractPaySegments({
@@ -1135,6 +1136,7 @@ function buildEmployeePayslipPreview(
     td1OtherApprovedAnnual: resolvedTax.td1OtherApprovedAnnual,
     payeRefund: shared.payRules.payeRefund,
     travelLimit: shared.payRules.travelLimit,
+    deductionLimit: shared.payRules,
     td1Claim: td1ClaimFromProfile({
       ...setup.taxProfile.td1Source,
       payeExempt: setup.profile?.exemptFromPaye ?? false,

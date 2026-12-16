@@ -10,6 +10,7 @@ import {
 } from "@/src/modules/payroll/lib/pay-run-membership";
 import { decrementRecurringBalancesForPayRun } from "@/src/modules/payroll/services/recurring-payroll-balances";
 import { recordLeavePayoutsForPayRun } from "@/src/modules/payroll/services/record-leave-payouts";
+import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 
 type DecimalLike = { toString(): string };
 
@@ -63,6 +64,28 @@ async function firstFullPayslips(
   const here = new Set(full.filter((slip) => slip.payRunId === payRun.id).map((slip) => slip.employeeId));
   const before = new Set(full.filter((slip) => slip.payRunId !== payRun.id).map((slip) => slip.employeeId));
   return employeeIds.filter((id) => here.has(id) && !before.has(id));
+}
+
+/**
+ * What recurring deductions actually took on this run's payslips, for people
+ * whose deductions Pay rules limited (from the frozen snapshot).
+ */
+async function recurringTakenOnPayslips(
+  transaction: Prisma.TransactionClient,
+  payRunId: string,
+  employeeIds: string[],
+): Promise<Map<string, Record<string, number>>> {
+  const result = new Map<string, Record<string, number>>();
+  if (employeeIds.length === 0 || !transaction.payslip.findMany) return result;
+  const slips = await transaction.payslip.findMany({
+    where: { payRunId, employeeId: { in: employeeIds } },
+    select: { employeeId: true, snapshot: true },
+  });
+  for (const slip of slips) {
+    const taken = parsePayslipSnapshot(slip.snapshot)?.payslip.recurringTaken;
+    if (taken && typeof taken === "object") result.set(slip.employeeId, taken);
+  }
+  return result;
 }
 
 /**
@@ -150,6 +173,7 @@ export async function postPayRunInTransaction(
       employeeIds,
       periodStart,
       periodEnd,
+      takenByEmployee: await recurringTakenOnPayslips(transaction, input.payRun.id, employeeIds),
     });
   }
 

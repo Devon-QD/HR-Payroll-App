@@ -100,6 +100,12 @@ export async function decrementRecurringBalancesForPayRun(
     employeeIds: string[];
     periodStart: Date;
     periodEnd: Date;
+    /**
+     * What each recurring item actually took, by person, when Pay rules
+     * limited deductions on their payslip. Items absent here take the
+     * planned amount.
+     */
+    takenByEmployee?: Map<string, Record<string, number>>;
   },
 ): Promise<{ updatedCount: number }> {
   if (input.employeeIds.length === 0) {
@@ -116,16 +122,21 @@ export async function decrementRecurringBalancesForPayRun(
       input.periodEnd,
     );
 
+    const taken = input.takenByEmployee?.get(employeeId);
     for (const line of applied) {
       const source = items.find((item) => item.id === line.recurringItemId);
       if (!source || source.remainingBalance == null) {
         continue;
       }
 
-      const next = computeBalanceAfterPost(
-        source.remainingBalance,
-        line.amount,
-      );
+      const amount =
+        line.kind === "DEDUCTION" && taken != null && Object.hasOwn(taken, line.recurringItemId)
+          ? taken[line.recurringItemId]!
+          : line.amount;
+      if (amount <= 0) {
+        continue;
+      }
+      const next = computeBalanceAfterPost(source.remainingBalance, amount);
       if (!next) {
         continue;
       }

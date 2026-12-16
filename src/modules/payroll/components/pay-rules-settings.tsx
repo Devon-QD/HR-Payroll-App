@@ -17,6 +17,8 @@ import {
   LEAVE_PAY_METHODS,
   PART_MONTH_LABEL,
   PART_MONTH_METHODS,
+  DEDUCTION_LIMIT_LABEL,
+  DEDUCTION_LIMIT_METHODS,
   PAYE_REFUND_LABEL,
   PAYE_REFUND_METHODS,
   UNPAID_LEAVE_LABEL,
@@ -30,6 +32,7 @@ import {
   weekdaysInMonth,
   type LeavePayMethod,
   type PartMonthMethod,
+  type DeductionLimitMethod,
   type PayeRefundMethod,
   type PayRulesVersion,
   type UnpaidLeaveMethod,
@@ -51,6 +54,9 @@ type Draft = {
   unpaidLeaveAllowances: boolean;
   payeRefund: PayeRefundMethod;
   travelLimit: string;
+  deductionLimit: DeductionLimitMethod;
+  deductionLimitPercent: string;
+  deductionMinimumNet: string;
 };
 
 const toDraft = (version: PayRulesVersion, from: string): Draft => ({
@@ -65,7 +71,20 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   unpaidLeaveAllowances: version.unpaidLeaveAllowances,
   payeRefund: version.payeRefund,
   travelLimit: String(version.travelLimit),
+  deductionLimit: version.deductionLimit,
+  deductionLimitPercent: String(version.deductionLimitPercent),
+  deductionMinimumNet: String(version.deductionMinimumNet),
 });
+
+function deductionLimitText(version: PayRulesVersion): string {
+  if (version.deductionLimit === "SHARE_OF_PAY") {
+    return `Loans and other deductions take at most ${version.deductionLimitPercent}% of pay after PAYE, NIS and Health Surcharge`;
+  }
+  if (version.deductionLimit === "MINIMUM_NET") {
+    return `Loans and other deductions always leave at least ${money(version.deductionMinimumNet)} to be paid`;
+  }
+  return DEDUCTION_LIMIT_LABEL.NONE;
+}
 
 /** Settings → Statutory rates → Pay rules. */
 export function PayRulesSettings({ versions, saved, canManage }: { versions: PayRulesVersion[]; saved: boolean; canManage: boolean }) {
@@ -147,6 +166,8 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               <dd data-testid="pay-rules-travel-limit">
                 Up to {money(version.travelLimit)} a month tax-free, for an allowance with a travelling dispensation
               </dd>
+              <dt className="text-muted-foreground">Limit on deductions</dt>
+              <dd data-testid="pay-rules-deduction-limit">{deductionLimitText(version)}</dd>
             </dl>
           </li>
         ))}
@@ -320,6 +341,53 @@ function PayRulesEditor({
           onChange={(event) => setDraft({ ...draft, travelLimit: event.target.value })}
         />
       </div>
+
+      <fieldset className="space-y-2">
+        <legend className={LABEL}>Limit on deductions</legend>
+        <p className="text-xs text-muted-foreground">
+          Covers loans, recurring deductions and one-off deductions; PAYE, NIS and Health Surcharge are always taken. When
+          pay is short, deductions are taken in the payslip&apos;s order until the limit is reached, and the payslip says what
+          was not taken. A loan balance only goes down by what was actually taken.
+        </p>
+        {DEDUCTION_LIMIT_METHODS.map((method) => (
+          <label key={method} className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="deductionLimit"
+              value={method}
+              checked={draft.deductionLimit === method}
+              onChange={() => setDraft({ ...draft, deductionLimit: method })}
+            />
+            {DEDUCTION_LIMIT_LABEL[method]}
+          </label>
+        ))}
+        {draft.deductionLimit === "SHARE_OF_PAY" ? (
+          <div className="space-y-1 pl-6">
+            <label htmlFor="pr-deduction-percent" className={LABEL}>Most they may take (% of pay after PAYE, NIS and Health Surcharge)</label>
+            <Input
+              id="pr-deduction-percent"
+              className="w-28"
+              inputMode="decimal"
+              data-testid="pay-rules-deduction-percent-input"
+              value={draft.deductionLimitPercent}
+              onChange={(event) => setDraft({ ...draft, deductionLimitPercent: event.target.value })}
+            />
+          </div>
+        ) : null}
+        {draft.deductionLimit === "MINIMUM_NET" ? (
+          <div className="space-y-1 pl-6">
+            <label htmlFor="pr-deduction-net" className={LABEL}>Take-home always left (TT$)</label>
+            <Input
+              id="pr-deduction-net"
+              className="w-40"
+              inputMode="decimal"
+              data-testid="pay-rules-deduction-net-input"
+              value={draft.deductionMinimumNet}
+              onChange={(event) => setDraft({ ...draft, deductionMinimumNet: event.target.value })}
+            />
+          </div>
+        ) : null}
+      </fieldset>
 
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <div className="flex gap-2">
