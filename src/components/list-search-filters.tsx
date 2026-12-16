@@ -11,7 +11,7 @@ import {
   type FormEvent,
 } from "react";
 import type * as React from "react";
-import { MoreHorizontal, Search, X } from "lucide-react";
+import { MoreHorizontal, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,8 @@ import {
   SavedViews,
   useSavedViewCount,
 } from "@/src/components/app/collection/saved-views";
-import { OverflowMenu } from "@/src/components/overflow-menu";
+import { OverflowMenu, type OverflowMenuItem } from "@/src/components/overflow-menu";
+import { downloadExcelFile } from "@/src/modules/reports/components/report-download-button";
 import {
   buildListFilterUrl,
   countActiveFilters,
@@ -68,6 +69,15 @@ type ListSearchFiltersProps = {
   trailing?: React.ReactNode;
   /** Offer "Saved views" in the ⋯ menu for this list. */
   savedViews?: { listId: string; currentHref: string };
+  /**
+   * Show a "Filters" button beside the search box instead of hiding the
+   * filters in the ⋯ menu, and show Clear only when there is something to
+   * clear. "/" then jumps to the search box.
+   */
+  openControls?: boolean;
+  /** Extra ⋯ menu items: an Excel export (fetched, never prefetched) and links. */
+  excelHref?: string;
+  menuLinks?: Array<{ key: string; label: string; href: string }>;
 };
 
 function FilterCheckbox({
@@ -108,6 +118,9 @@ export function ListSearchFilters({
   chips = [],
   trailing,
   savedViews,
+  openControls = false,
+  excelHref,
+  menuLinks = [],
 }: ListSearchFiltersProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -129,6 +142,39 @@ export function ListSearchFilters({
   // A list's default mode (People's show=all) is not something to clear.
   const hasClearableState = hasActiveSearch || activeFilterCount > 0;
 
+  const menuItems: OverflowMenuItem[] = [
+    ...(fields.length > 0 && !openControls
+      ? [
+          {
+            key: "filters",
+            label: `${filtersOpen ? "Hide filters" : "Filters"}${activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}`,
+            onSelect: () => setFiltersOpen((open) => !open),
+          },
+        ]
+      : []),
+    ...(savedViews
+      ? [
+          {
+            key: "views",
+            label: `Saved views${savedViewCount > 0 ? ` (${savedViewCount})` : ""}`,
+            onSelect: () => setViewsOpen(true),
+          },
+        ]
+      : []),
+    ...(excelHref
+      ? [
+          {
+            key: "excel",
+            label: "Download Excel",
+            onSelect: () => {
+              void downloadExcelFile(excelHref);
+            },
+          },
+        ]
+      : []),
+    ...menuLinks,
+  ];
+
   function navigateToSearch(nextQuery: string) {
     const href = buildListFilterUrl(basePath, {
       ...valuesRef.current,
@@ -140,6 +186,28 @@ export function ListSearchFilters({
       router.refresh();
     });
   }
+
+  // "/" jumps to the search box, unless someone is already typing.
+  useEffect(() => {
+    if (!openControls) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+      event.preventDefault();
+      inputRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openControls]);
 
   // Keep the input in sync with URL-driven props (Clear, back/forward),
   // but do not clobber text while the user is actively typing.
@@ -192,6 +260,21 @@ export function ListSearchFilters({
         {typeof values.order === "string" && values.order ? (
           <input type="hidden" name="order" value={values.order} />
         ) : null}
+        {/* Open-controls lists keep their other URL state (a tab, say) when
+            the filters are applied. */}
+        {openControls
+          ? Object.entries(values)
+              .filter(
+                ([key, value]) =>
+                  typeof value === "string" &&
+                  value &&
+                  ![searchParam, "page", "show", "sort", "order"].includes(key) &&
+                  !fields.some((field) => field.name === key),
+              )
+              .map(([key, value]) => (
+                <input key={key} type="hidden" name={key} value={value as string} />
+              ))
+          : null}
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[min(100%,20rem)] flex-1 basis-[20rem]">
@@ -204,13 +287,39 @@ export function ListSearchFilters({
               value={query}
               onValueChange={setQuery}
               placeholder={searchPlaceholder}
-              className="pl-8"
+              className={openControls ? "pl-8 sm:pr-8" : "pl-8"}
               aria-label="Search"
               autoComplete="off"
             />
+            {openControls ? (
+              <kbd
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-border px-1.5 text-[10px] leading-4 text-muted-foreground sm:inline"
+              >
+                /
+              </kbd>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {openControls && fields.length > 0 ? (
+              <Button
+                type="button"
+                variant={filtersOpen || activeFilterCount > 0 ? "secondary" : "outline"}
+                aria-expanded={filtersOpen}
+                aria-controls="list-search-filters-panel"
+                data-testid="list-filters-button"
+                onClick={() => setFiltersOpen((open) => !open)}
+              >
+                <SlidersHorizontal />
+                Filters
+                {activeFilterCount > 0 ? (
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs leading-5 font-semibold text-primary-foreground">
+                    {activeFilterCount}
+                  </span>
+                ) : null}
+              </Button>
+            ) : null}
             {/* Search runs as you type; Clear wakes up once there is
                 something to clear. */}
             {hasClearableState ? (
@@ -223,14 +332,14 @@ export function ListSearchFilters({
                 <X />
                 Clear
               </Button>
-            ) : (
+            ) : openControls ? null : (
               <Button type="button" variant="outline" disabled>
                 <X />
                 Clear
               </Button>
             )}
             {trailing}
-            {fields.length > 0 || savedViews ? (
+            {menuItems.length > 0 ? (
               <OverflowMenu
                 label={
                   activeFilterCount > 0
@@ -251,26 +360,7 @@ export function ListSearchFilters({
                     ) : null}
                   </span>
                 }
-                items={[
-                  ...(fields.length > 0
-                    ? [
-                        {
-                          key: "filters",
-                          label: `${filtersOpen ? "Hide filters" : "Filters"}${activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}`,
-                          onSelect: () => setFiltersOpen((open) => !open),
-                        },
-                      ]
-                    : []),
-                  ...(savedViews
-                    ? [
-                        {
-                          key: "views",
-                          label: `Saved views${savedViewCount > 0 ? ` (${savedViewCount})` : ""}`,
-                          onSelect: () => setViewsOpen(true),
-                        },
-                      ]
-                    : []),
-                ]}
+                items={menuItems}
               />
             ) : null}
           </div>

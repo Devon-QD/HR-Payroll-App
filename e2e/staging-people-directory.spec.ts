@@ -1,0 +1,143 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * The People page (/people) after the directory clean-up. Read-only against
+ * STAGING (anonymised data); the only request with a side effect is the Excel
+ * download, which writes nothing.
+ *
+ *   1. Tabs: People (current staff, counted), Departments, Former staff. No
+ *      "All / Employees" switch while Board members are hidden.
+ *   2. Filters sit beside the search box; Clear shows only once something
+ *      is set; "/" jumps to the search box.
+ *   3. Departments groups everyone the People tab lists.
+ *   4. Former staff lists only people who have left.
+ *   5. ⋯ → Download Excel saves the list.
+ *   6. On a phone each person is a short card with a one-tap Email.
+ */
+const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+const ALLOW_LOCAL = process.env.E2E_ALLOW_LOCAL === "1";
+const SETTLE = 45_000;
+
+test.skip(
+  (!/:3443\b/.test(BASE) && !ALLOW_LOCAL) || !ADMIN || !PASSWORD,
+  "staging only (needs PLAYWRIGHT_BASE_URL, E2E_ADMIN_EMAIL, E2E_PASSWORD)",
+);
+test.use({ ignoreHTTPSErrors: true });
+test.setTimeout(120_000);
+
+async function signIn(page: Page) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+}
+
+async function shot(page: Page, name: string) {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+}
+
+function countOf(text: string): number {
+  return Number(text.match(/\d+/)?.[0] ?? Number.NaN);
+}
+
+test.describe("People directory", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+
+  test("tabs, open filters, departments, former staff and Excel", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/people");
+    const tabs = page.getByRole("tablist", { name: "People views" });
+    await expect(tabs).toBeVisible({ timeout: SETTLE });
+    const peopleTab = page.getByTestId("people-view-people");
+    await expect(peopleTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("people-view-departments")).toBeVisible();
+    await expect(page.getByTestId("people-view-former")).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^All\b/ })).toHaveCount(0);
+    await expect(page.getByText("Staff directory ·").first()).toBeVisible();
+
+    const current = countOf(await peopleTab.innerText());
+    expect(current).toBeGreaterThan(0);
+    await expect(page.getByTestId("people-count")).toContainText(`${current} `);
+    const table = page.getByRole("table", { name: "People directory" });
+    await expect(table).toBeVisible();
+    // Everyone listed is current staff: no "Left" or "Retired" badges.
+    await expect(table.getByTestId("directory-status").filter({ hasText: /Left|Retired|Inactive/ })).toHaveCount(0);
+    await expect(table.getByRole("columnheader", { name: /Contract ends/ })).toBeVisible();
+    await shot(page, "people-directory");
+
+    // Filters beside the search box; Clear only once something is set.
+    await expect(page.getByRole("link", { name: "Clear" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
+    await page.getByTestId("list-filters-button").click();
+    const panel = page.locator("#list-search-filters-panel");
+    await expect(panel).toBeVisible();
+    await shot(page, "people-filters-open");
+    await panel.locator('input[name="departmentId"]').first().check();
+    await panel.getByRole("button", { name: "Apply filters" }).click();
+    await page.waitForURL((url) => Boolean(url.searchParams.get("departmentId")), { timeout: SETTLE });
+    await expect(page.getByTestId("list-filters-button")).toContainText("1");
+    await expect(page.getByRole("link", { name: "Clear" })).toBeVisible();
+    await page.getByRole("link", { name: "Clear" }).click();
+    await page.waitForURL((url) => !url.searchParams.get("departmentId"), { timeout: SETTLE });
+
+    // "/" jumps to the search box.
+    await page.locator("body").click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press("/");
+    await expect(page.getByRole("searchbox", { name: "Search" })).toBeFocused();
+
+    // Departments: every current person, grouped.
+    await page.getByTestId("people-view-departments").click();
+    await page.waitForURL((url) => url.searchParams.get("view") === "departments", { timeout: SETTLE });
+    const groups = page.getByTestId("people-department-group");
+    await expect(groups.first()).toBeVisible({ timeout: SETTLE });
+    let grouped = 0;
+    for (const heading of await groups.locator("h2").allInnerTexts()) {
+      grouped += Number(heading.match(/(\d+)\s*$/)?.[1] ?? 0);
+    }
+    expect(grouped).toBe(current);
+    await shot(page, "people-departments");
+
+    // Former staff: only people who have left.
+    await page.getByTestId("people-view-former").click();
+    await page.waitForURL((url) => url.searchParams.get("view") === "former", { timeout: SETTLE });
+    await expect(page.getByTestId("people-view-former")).toHaveAttribute("aria-selected", "true");
+    const formerRows = page.getByRole("table", { name: "People directory" }).locator("tbody tr");
+    const former = countOf(await page.getByTestId("people-view-former").innerText());
+    if (former > 0) {
+      await expect(page.getByRole("table", { name: "People directory" }).getByTestId("directory-status").first()).toBeVisible();
+    } else {
+      await expect(page.getByText("No former staff match.").first()).toBeVisible();
+      expect(await formerRows.filter({ has: page.getByTestId("directory-status") }).count()).toBe(0);
+    }
+
+    // ⋯ → Download Excel.
+    await page.getByTestId("people-view-people").click();
+    await page.waitForURL((url) => !url.searchParams.get("view"), { timeout: SETTLE });
+    await page.getByTestId("list-options").click();
+    const download = page.waitForEvent("download", { timeout: SETTLE });
+    await page.getByRole("menuitem", { name: "Download Excel" }).click();
+    expect((await download).suggestedFilename()).toMatch(/^people-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  });
+});
+
+test.describe("People directory on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("short cards with a one-tap email", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/people");
+    const cards = page.locator("ul[role=list] > li").filter({ visible: true });
+    await expect(cards.first()).toBeVisible({ timeout: SETTLE });
+    const box = await cards.first().boundingBox();
+    expect(box?.height ?? 999).toBeLessThan(140);
+    const email = cards.first().getByRole("link", { name: /^Email / });
+    if (await email.count()) {
+      await expect(email).toHaveAttribute("href", /^mailto:/);
+    }
+    await shot(page, "people-phone");
+  });
+});

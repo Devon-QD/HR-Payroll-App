@@ -78,6 +78,7 @@ const directoryEmployeeSelect = {
     take: 1,
     select: {
       jobTitle: true,
+      endDate: true,
       jobDescription: { select: { title: true } },
     },
   },
@@ -109,6 +110,7 @@ function toDirectoryItem(employee: {
   }>;
   contracts: Array<{
     jobTitle: string;
+    endDate: Date | null;
     jobDescription: { title: string } | null;
   }>;
 }): EmployeeDirectoryItem {
@@ -136,6 +138,7 @@ function toDirectoryItem(employee: {
     employmentStatus: employee.employmentStatus,
     employmentType: employee.employmentType,
     hireDate: employee.hireDate.toISOString(),
+    contractEndDate: employee.contracts[0]?.endDate?.toISOString() ?? null,
     noSignIn:
       employee.user === undefined
         ? undefined
@@ -170,7 +173,37 @@ export type EmployeeDirectoryFilters = {
    * this for `people.manage`.
    */
   includeBoard?: boolean;
+  /**
+   * Which tab: current staff (default), grouped by department, or former
+   * staff. An explicit `status` filter wins over the tab's statuses.
+   */
+  view?: EmployeeDirectoryView;
 };
+
+export type EmployeeDirectoryView = "people" | "departments" | "former";
+
+export function parseEmployeeDirectoryView(
+  value: string | undefined,
+): EmployeeDirectoryView {
+  return value === "departments" || value === "former" ? value : "people";
+}
+
+/** Still working here: listed by default. */
+export const CURRENT_EMPLOYMENT_STATUSES = [
+  EmploymentStatus.ACTIVE,
+  EmploymentStatus.ON_LEAVE,
+  EmploymentStatus.SUSPENDED,
+] as const;
+
+/** Gone, or not working here now: the Former staff tab. */
+export const FORMER_EMPLOYMENT_STATUSES = [
+  EmploymentStatus.TERMINATED,
+  EmploymentStatus.RETIRED,
+  EmploymentStatus.INACTIVE,
+] as const;
+
+/** The departments tab and the Excel download list everyone, unpaged. */
+const UNPAGED_LIMIT = 2000;
 
 export type EmployeeDirectoryItem = {
   id: string;
@@ -185,6 +218,8 @@ export type EmployeeDirectoryItem = {
   employmentStatus: string;
   employmentType: string;
   hireDate: string;
+  /** End date of the live contract; null when open-ended or none. */
+  contractEndDate?: string | null;
   department: {
     id: string;
     name: string;
@@ -217,6 +252,10 @@ export type EmployeeDirectoryData = {
     total: number;
     employees: number;
     boardMembers: number;
+    /** Current staff (active, on leave, suspended). */
+    current: number;
+    /** Former staff (left, retired, inactive). */
+    former: number;
   };
 };
 
@@ -236,6 +275,7 @@ export function isEmployeeDirectoryListing(
 
 export async function getEmployees(
   filters: EmployeeDirectoryFilters,
+  options: { unpaged?: boolean } = {},
 ): Promise<EmployeeDirectoryData> {
   const sessionOrganizationId = await getSessionOrganizationId();
   const organization = sessionOrganizationId
@@ -260,6 +300,8 @@ export async function getEmployees(
         total: 0,
         employees: 0,
         boardMembers: 0,
+        current: 0,
+        former: 0,
       },
     };
   }
@@ -288,6 +330,8 @@ export async function getEmployees(
     : undefined;
 
   const includeBoard = filters.includeBoard === true;
+  const view = parseEmployeeDirectoryView(filters.view);
+  const unpaged = view === "departments" || options.unpaged === true;
   // Without the chip a Board category (picked or typed as "board") is ignored:
   // Board members only appear when HR asks for them.
   const keepCategory = (category: string | null) =>
@@ -304,11 +348,16 @@ export async function getEmployees(
     organizationId: organization.id,
     isArchived: false,
     ...staffScope,
-    ...(validStatus
-      ? {
-          employmentStatus: validStatus,
-        }
-      : {}),
+    // An explicit status filter wins; otherwise the tab decides.
+    employmentStatus: validStatus
+      ? validStatus
+      : {
+          in: [
+            ...(view === "former"
+              ? FORMER_EMPLOYMENT_STATUSES
+              : CURRENT_EMPLOYMENT_STATUSES),
+          ],
+        },
     ...(validEmploymentType
       ? {
           employmentType: validEmploymentType,
@@ -331,7 +380,7 @@ export async function getEmployees(
     ...(queryText ? directoryTextSearchWhere(queryText, { includePersonalEmail: await viewerCanSearchPersonalEmail() }) : {}),
   };
 
-  const [employees, total, departments, active, categoryCounts] =
+  const [employees, total, departments, active, categoryCounts, statusCounts] =
     await Promise.all([
     listing
       ? prisma.employee.findMany({
@@ -339,9 +388,15 @@ export async function getEmployees(
           // staffOnlyEmployeeWhere({ includeBoard }).
           // board-allowed: HR "Include Board members" chip (people.manage only)
           where,
-          orderBy: employeeDirectoryOrderBy(sort, order),
-          skip: (page - 1) * PAGE_SIZE,
-          take: PAGE_SIZE,
+          orderBy:
+            view === "departments"
+              ? [
+                  { department: { name: "asc" } },
+                  ...employeeDirectoryOrderBy(sort, order),
+                ]
+              : employeeDirectoryOrderBy(sort, order),
+          skip: unpaged ? 0 : (page - 1) * PAGE_SIZE,
+          take: unpaged ? UNPAGED_LIMIT : PAGE_SIZE,
           select: directoryEmployeeSelect,
         })
       : Promise.resolve([]),
@@ -385,7 +440,22 @@ export async function getEmployees(
       },
       _count: { _all: true },
     }),
+
+    prisma.employee.groupBy({
+      by: ["employmentStatus"],
+      where: {
+        organizationId: organization.id,
+        isArchived: false,
+        ...staffOnlyEmployeeWhere({ includeBoard }),
+      },
+      _count: { _all: true },
+    }),
   ]);
+
+  const countStatuses = (statuses: readonly string[]) =>
+    statusCounts
+      .filter((row) => statuses.includes(row.employmentStatus))
+      .reduce((sum, row) => sum + row._count._all, 0);
 
   const employeesCount =
     categoryCounts.find((row) => row.workforceCategory === "EMPLOYEE")?._count
@@ -413,9 +483,9 @@ export async function getEmployees(
       };
     }),
     total,
-    page,
-    pageSize: PAGE_SIZE,
-    totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    page: unpaged ? 1 : page,
+    pageSize: unpaged ? Math.max(total, 1) : PAGE_SIZE,
+    totalPages: unpaged ? 1 : Math.max(1, Math.ceil(total / PAGE_SIZE)),
     listing,
     sort,
     order,
@@ -425,6 +495,8 @@ export async function getEmployees(
       total: totalPeople,
       employees: employeesCount,
       boardMembers: boardMembersCount,
+      current: countStatuses(CURRENT_EMPLOYMENT_STATUSES),
+      former: countStatuses(FORMER_EMPLOYMENT_STATUSES),
     },
   };
 }

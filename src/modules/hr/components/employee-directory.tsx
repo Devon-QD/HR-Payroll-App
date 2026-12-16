@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Plus, Users, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   ListSearchFilters,
   type ActiveFilterChip,
 } from "@/src/components/list-search-filters";
-import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import {
@@ -15,12 +14,15 @@ import {
   Pagination,
 } from "@/src/components/app/collection";
 import { listHref, type ListUrlState } from "@/src/lib/collection-url";
-import { SectionHeading } from "@/src/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
-import type {
-  EmployeeDirectoryData,
-  EmployeeDirectoryFilters,
+import {
+  CURRENT_EMPLOYMENT_STATUSES,
+  FORMER_EMPLOYMENT_STATUSES,
+  parseEmployeeDirectoryView,
+  type EmployeeDirectoryData,
+  type EmployeeDirectoryFilters,
+  type EmployeeDirectoryView,
 } from "@/src/modules/hr/data/get-employees";
 import { directoryHighlightTokens } from "@/src/modules/hr/lib/directory-search-highlight";
 import {
@@ -36,7 +38,6 @@ import {
   isBoardMember,
 } from "@/src/modules/hr/lib/staff-only";
 import { directoryColumns, displayNameOf } from "./employee-directory-columns";
-import { EmployeeDirectoryLiveSearch } from "./employee-directory-live-search";
 import { PeoplePageHeader } from "./people-page-header";
 
 type EmployeeDirectoryProps = {
@@ -44,6 +45,8 @@ type EmployeeDirectoryProps = {
   filters: EmployeeDirectoryFilters;
   /** HR (`people.manage`): may show Board members with the chip. */
   canIncludeBoard?: boolean;
+  /** Today in the business time zone (YYYY-MM-DD). */
+  today: string;
 };
 
 function label(value: string): string {
@@ -73,36 +76,13 @@ const EMPLOYMENT_TYPE_OPTIONS = [
 
 function peopleCategoryHref(
   category: string | undefined,
-  values: {
-    query?: string;
-    status?: string;
-    employmentType?: string;
-    departmentId?: string;
-    show?: string;
-    sort?: string;
-    order?: string;
-    includeBoard?: string;
-  },
+  values: Record<string, string | undefined>,
 ): string {
-  const next = {
+  return buildListFilterUrl("/people", {
     ...values,
     workforceCategory: category,
-    show: category ? "all" : values.show === "all" ? "all" : undefined,
-  };
-  const hasOtherFilters = Boolean(
-    next.status ||
-      next.employmentType ||
-      next.departmentId ||
-      next.show === "all" ||
-      next.includeBoard ||
-      next.query,
-  );
-
-  if (!category && !hasOtherFilters) {
-    return "/people";
-  }
-
-  return buildListFilterUrl("/people", next);
+    page: undefined,
+  });
 }
 
 function PeopleCategorySwitcher({
@@ -113,16 +93,7 @@ function PeopleCategorySwitcher({
 }: {
   selected?: string;
   summary: EmployeeDirectoryData["summary"];
-  values: {
-    query?: string;
-    status?: string;
-    employmentType?: string;
-    departmentId?: string;
-    show?: string;
-    sort?: string;
-    order?: string;
-    includeBoard?: string;
-  };
+  values: Record<string, string | undefined>;
   includeBoard: boolean;
 }) {
   // Board members are payroll-only: their segment shows only while HR has
@@ -206,7 +177,6 @@ function IncludeBoardChip({
         ...rest,
         workforceCategory,
         includeBoard: "1",
-        show: "all",
       });
 
   return (
@@ -215,6 +185,7 @@ function IncludeBoardChip({
       role="switch"
       aria-checked={includeBoard}
       data-testid="include-board-chip"
+      title="Board members are paid through payroll only and are listed under Payroll → Board members."
       className={cn(
         "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
         includeBoard
@@ -286,59 +257,168 @@ function buildFilterChips(
   return chips;
 }
 
+const VIEW_TABS: Array<{
+  view: EmployeeDirectoryView;
+  label: string;
+  count?: (summary: EmployeeDirectoryData["summary"]) => number;
+}> = [
+  { view: "people", label: "People", count: (summary) => summary.current },
+  { view: "departments", label: "Departments" },
+  { view: "former", label: "Former staff", count: (summary) => summary.former },
+];
+
+/**
+ * People / Departments / Former staff. Switching tab keeps the search and
+ * the other filters but drops a status filter (each tab has its own).
+ */
+function PeopleViewTabs({
+  view,
+  summary,
+  values,
+}: {
+  view: EmployeeDirectoryView;
+  summary: EmployeeDirectoryData["summary"];
+  values: Record<string, string | undefined>;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="People views"
+      className="flex min-w-0 gap-1 overflow-x-auto border-b border-border"
+    >
+      {VIEW_TABS.map((tab) => {
+        const active = tab.view === view;
+        const href = buildListFilterUrl("/people", {
+          ...values,
+          status: undefined,
+          page: undefined,
+          view: tab.view === "people" ? undefined : tab.view,
+        });
+        return (
+          <Link
+            key={tab.view}
+            href={href}
+            role="tab"
+            aria-selected={active}
+            data-testid={`people-view-${tab.view}`}
+            className={cn(
+              "-mb-px inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm transition-colors",
+              active
+                ? "border-primary font-medium text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {tab.label}
+            {tab.count ? (
+              <span className="tabular-nums text-xs text-muted-foreground">
+                {tab.count(summary)}
+              </span>
+            ) : null}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+type DirectoryGroup = {
+  key: string;
+  name: string;
+  employees: EmployeeDirectoryData["employees"];
+};
+
+function groupByDepartment(
+  employees: EmployeeDirectoryData["employees"],
+): DirectoryGroup[] {
+  const groups = new Map<string, DirectoryGroup>();
+  for (const employee of employees) {
+    const key = employee.department?.id ?? "none";
+    const group = groups.get(key) ?? {
+      key,
+      name: employee.department?.name ?? "No department",
+      employees: [],
+    };
+    group.employees.push(employee);
+    groups.set(key, group);
+  }
+  // "No department" last; the rest come sorted from the database.
+  return [...groups.values()].sort(
+    (a, b) => Number(a.key === "none") - Number(b.key === "none"),
+  );
+}
+
 export function EmployeeDirectory({
   data,
   filters,
   canIncludeBoard = false,
+  today,
 }: EmployeeDirectoryProps) {
   const includeBoard = Boolean(filters.includeBoard);
+  const view = parseEmployeeDirectoryView(filters.view);
   const hasExplicitSort = Boolean(filters.sort || filters.order);
-  const hasBrowseFilters = Boolean(
-    filters.status ||
-      filters.employmentType ||
-      filters.workforceCategory ||
-      filters.departmentId ||
-      includeBoard ||
-      filters.show === "all",
-  );
+  const viewParam = view === "people" ? undefined : view;
   const filterValues = {
     query: filters.query,
     status: filters.status,
     employmentType: filters.employmentType,
     workforceCategory: filters.workforceCategory,
     departmentId: filters.departmentId,
-    show: filters.show === "all" ? "all" : undefined,
     sort: hasExplicitSort ? data.sort : undefined,
     order: hasExplicitSort ? data.order : undefined,
     includeBoard: includeBoard ? "1" : undefined,
+    view: viewParam,
   };
-
-  const showAllHref = buildListFilterUrl("/people", {
-    status: filters.status,
-    employmentType: filters.employmentType,
-    workforceCategory: filters.workforceCategory,
-    departmentId: filters.departmentId,
-    show: "all",
-    sort: filterValues.sort,
-    order: filterValues.order,
-    includeBoard: filterValues.includeBoard,
-  });
 
   const listUrl: ListUrlState = {
     basePath: "/people",
     params: { ...filterValues, page: String(data.page) },
   };
 
-  // Name search uses a client typeahead (partial match as you type).
-  // Structured filters / Show all keep the server-rendered directory table.
-  const useLiveNameSearch = !hasBrowseFilters;
   const highlightTokens = directoryHighlightTokens(filters.query ?? "");
+  const columns = directoryColumns(highlightTokens, { today });
+  const statusOptions = STATUS_OPTIONS.filter((option) =>
+    (view === "former"
+      ? (FORMER_EMPLOYMENT_STATUSES as readonly string[])
+      : (CURRENT_EMPLOYMENT_STATUSES as readonly string[])
+    ).includes(option.value),
+  );
+  const exportHref = buildListFilterUrl("/people/export", filterValues);
+  const clearHref = buildListFilterUrl("/people", {
+    includeBoard: filterValues.includeBoard,
+    view: viewParam,
+  });
+
+  const table = (rows: EmployeeDirectoryData["employees"], caption: string) => (
+    <DataTable
+      caption={caption}
+      rows={rows}
+      getRowId={(employee) => employee.id}
+      rowHref={(employee) =>
+        isBoardMember(employee.workforceCategory)
+          ? boardMemberRecordHref(employee.id)
+          : `/people/employees/${employee.id}`
+      }
+      rowLabel={(employee) => `View ${displayNameOf(employee)}`}
+      url={listUrl}
+      sort={{ field: data.sort, order: data.order }}
+      columns={columns}
+      empty={
+        <HubEmptyState
+          message={
+            view === "former"
+              ? "No former staff match. People who leave or retire are listed here."
+              : "No people found. Adjust the search or filters."
+          }
+        />
+      }
+    />
+  );
 
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
       <PeoplePageHeader
         title="People"
-        description="Search the staff directory. Board members are paid through payroll only and are listed under Payroll → Board members."
+        description={`Staff directory · ${data.summary.current} current staff`}
         actions={
           <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
             <Button
@@ -348,92 +428,86 @@ export function EmployeeDirectory({
               <Plus />
               New person
             </Button>
-            <OverflowMenu
-              label="People actions"
-              items={[
-                {
-                  key: "leave",
-                  label: "Leave",
-                  href: "/people/leave",
-                },
-              ]}
-            />
           </div>
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <PeopleCategorySwitcher
-          selected={filters.workforceCategory}
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+        <PeopleViewTabs
+          view={view}
           summary={data.summary}
-          includeBoard={includeBoard}
-          values={{
-            query: filters.query,
-            status: filters.status,
-            employmentType: filters.employmentType,
-            departmentId: filters.departmentId,
-            show: filters.show === "all" ? "all" : undefined,
-            sort: filterValues.sort,
-            order: filterValues.order,
-            includeBoard: filterValues.includeBoard,
-          }}
+          values={filterValues}
         />
         {canIncludeBoard ? (
           <IncludeBoardChip includeBoard={includeBoard} values={filterValues} />
         ) : null}
       </div>
 
-      {useLiveNameSearch ? (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">
-              Type at least 3 letters — name, number, position, or department.
-            </p>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={<Link href={showAllHref} />}
-            >
-              <Users />
-              Show all / filters
-            </Button>
-          </div>
+      {includeBoard ? (
+        <PeopleCategorySwitcher
+          selected={filters.workforceCategory}
+          summary={data.summary}
+          includeBoard={includeBoard}
+          values={filterValues}
+        />
+      ) : null}
 
-          <EmployeeDirectoryLiveSearch
-            initialQuery={filters.query ?? ""}
-            showAllHref={showAllHref}
-          />
-        </div>
-      ) : (
-        <>
-          <div className="space-y-4">
-            <ListSearchFilters
-              basePath="/people"
-              clearHref="/people"
-              searchPlaceholder="Name, number, position, or department"
-              searchValue={filters.query ?? ""}
-              values={filterValues}
-              chips={buildFilterChips(filters, data.departments)}
-              savedViews={{
-                listId: "people",
-                currentHref: listHref(listUrl),
-              }}
-              fields={[
+      <ListSearchFilters
+        basePath="/people"
+        clearHref={clearHref}
+        openControls
+        excelHref={exportHref}
+        menuLinks={
+          canIncludeBoard
+            ? [
                 {
-                  type: "checkbox",
-                  name: "status",
-                  label: "Status",
-                  options: [...STATUS_OPTIONS],
-                  multi: false,
+                  key: "import",
+                  label: "Import people",
+                  href: "/people/employees/import",
                 },
+              ]
+            : []
+        }
+        searchPlaceholder="Search name, number, position, department or email"
+        searchValue={filters.query ?? ""}
+        values={filterValues}
+        chips={buildFilterChips(filters, data.departments)}
+        savedViews={{
+          listId: "people",
+          currentHref: listHref(listUrl),
+        }}
+        fields={[
+          {
+            type: "checkbox",
+            name: "departmentId",
+            label: "Department",
+            options: data.departments.map((department) => ({
+              value: department.id,
+              label: department.name,
+            })),
+            multi: false,
+          },
+          {
+            type: "checkbox",
+            name: "status",
+            label: "Status",
+            options: statusOptions,
+            multi: false,
+          },
+          {
+            type: "checkbox",
+            name: "employmentType",
+            label: "Employment type",
+            options: [...EMPLOYMENT_TYPE_OPTIONS],
+            multi: false,
+          },
+          ...(includeBoard
+            ? [
                 {
-                  type: "checkbox",
+                  type: "checkbox" as const,
                   name: "workforceCategory",
                   label: "Category",
-                  options: WORKFORCE_CATEGORY_OPTIONS.filter(
-                    (option) => includeBoard || option.value !== "BOARD",
-                  ).map((option) => ({
+                  options: WORKFORCE_CATEGORY_OPTIONS.map((option) => ({
                     value: option.value,
                     label:
                       option.value === "BOARD"
@@ -444,74 +518,46 @@ export function EmployeeDirectory({
                   })),
                   multi: false,
                 },
-                ...(canIncludeBoard
-                  ? [
-                      {
-                        type: "checkbox" as const,
-                        name: "includeBoard",
-                        label: "Board members",
-                        options: [
-                          { value: "1", label: "Include Board members" },
-                        ],
-                        multi: false,
-                      },
-                    ]
-                  : []),
-                {
-                  type: "checkbox",
-                  name: "employmentType",
-                  label: "Employment type",
-                  options: [...EMPLOYMENT_TYPE_OPTIONS],
-                  multi: false,
-                },
-                {
-                  type: "checkbox",
-                  name: "departmentId",
-                  label: "Department",
-                  options: data.departments.map((department) => ({
-                    value: department.id,
-                    label: department.name,
-                  })),
-                  multi: false,
-                },
-              ]}
-            />
-          </div>
+              ]
+            : []),
+        ]}
+      />
 
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Users className="size-4 text-muted-foreground" />
-                <SectionHeading>Directory</SectionHeading>
-              </div>
+      <section className="space-y-3" aria-label="Directory">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground" data-testid="people-count">
+            {data.total} {data.total === 1 ? "person" : "people"}
+            {view === "former" ? " who have left" : ""}
+          </p>
+          <DensityToggle />
+        </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted-foreground">
-                  {data.total} matching record
-                  {data.total === 1 ? "" : "s"}
-                </span>
-                <DensityToggle />
-              </div>
+        {view === "departments" ? (
+          data.employees.length === 0 ? (
+            table([], "People directory")
+          ) : (
+            <div className="space-y-6">
+              {groupByDepartment(data.employees).map((group) => (
+                <section
+                  key={group.key}
+                  className="space-y-2"
+                  data-testid="people-department-group"
+                  aria-label={group.name}
+                >
+                  <h2 className="flex items-baseline gap-2 text-sm font-semibold">
+                    {group.name}
+                    <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                      {group.employees.length}
+                    </span>
+                  </h2>
+                  {table(group.employees, `${group.name} people`)}
+                </section>
+              ))}
             </div>
-
-            <DataTable
-              caption="People directory"
-              rows={data.employees}
-              getRowId={(employee) => employee.id}
-              rowHref={(employee) =>
-                isBoardMember(employee.workforceCategory)
-                  ? boardMemberRecordHref(employee.id)
-                  : `/people/employees/${employee.id}`
-              }
-              rowLabel={(employee) => `View ${displayNameOf(employee)}`}
-              url={listUrl}
-              sort={{ field: data.sort, order: data.order }}
-              columns={directoryColumns(highlightTokens)}
-              empty={
-                <HubEmptyState message="No people found. Adjust the search or filters, or go back to live search." />
-              }
-            />
-
+          )
+        ) : (
+          <>
+            {table(data.employees, "People directory")}
             <Pagination
               url={listUrl}
               page={data.page}
@@ -521,9 +567,9 @@ export function EmployeeDirectory({
               itemLabel="person"
               itemLabelPlural="people"
             />
-          </section>
-        </>
-      )}
+          </>
+        )}
+      </section>
     </PageShell>
   );
 }
