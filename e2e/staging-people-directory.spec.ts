@@ -190,7 +190,7 @@ test.describe("Quick view and cards", () => {
     await page.waitForURL((url) => Boolean(url.searchParams.get("person")), { timeout: SETTLE });
     const view = page.getByTestId("person-quick-view");
     await expect(view).toBeVisible();
-    await expect(view.getByText("Employment")).toBeVisible();
+    await expect(view.getByRole("heading", { name: "Employment" })).toBeVisible();
     await expect(view.getByTestId("quick-view-still-open")).toBeVisible();
     await shot(page, "people-quick-view");
     const first = new URL(page.url()).searchParams.get("person");
