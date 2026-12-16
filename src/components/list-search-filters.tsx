@@ -135,7 +135,14 @@ export function ListSearchFilters({
     valuesRef.current = values;
   }, [values]);
 
-  const activeFilterCount = countActiveFilters(values, searchParam);
+  // Open-controls lists keep other URL state (a tab) beside the filters, so
+  // only the filter fields count there.
+  const activeFilterCount = openControls
+    ? fields.reduce(
+        (count, field) => count + normalizeFilterValues(values[field.name]).filter(Boolean).length,
+        0,
+      )
+    : countActiveFilters(values, searchParam);
   const visibleChips = useMemo(() => chips.filter(Boolean), [chips]);
   const hasActiveSearch = Boolean(searchValue || query.trim());
   const showMode = typeof values.show === "string" ? values.show : undefined;
@@ -351,7 +358,7 @@ export function ListSearchFilters({
                 trigger={
                   <span className="relative inline-flex">
                     <MoreHorizontal className="size-4" aria-hidden />
-                    {activeFilterCount > 0 ? (
+                    {activeFilterCount > 0 && !openControls ? (
                       <span
                         aria-hidden
                         className="absolute -top-1.5 -right-2 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-4 font-semibold text-primary-foreground"

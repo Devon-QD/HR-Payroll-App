@@ -92,6 +92,9 @@ test.describe("People directory", () => {
     // Departments: every current person, grouped.
     await page.getByTestId("people-view-departments").click();
     await page.waitForURL((url) => url.searchParams.get("view") === "departments", { timeout: SETTLE });
+    // The tab is not a filter.
+    await expect(page.getByTestId("list-clear")).toHaveCount(0);
+    await expect(page.getByTestId("list-filters-button")).toHaveText(/^\s*Filters\s*$/);
     const groups = page.getByTestId("people-department-group");
     await expect(groups.first()).toBeVisible({ timeout: SETTLE });
     let grouped = 0;

@@ -375,7 +375,10 @@ export function EmployeeDirectory({
   };
 
   const highlightTokens = directoryHighlightTokens(filters.query ?? "");
-  const columns = directoryColumns(highlightTokens, { today });
+  // Under a department heading the Department column says the same thing.
+  const columns = directoryColumns(highlightTokens, { today }).filter(
+    (column) => view !== "departments" || column.id !== "department",
+  );
   const statusOptions = STATUS_OPTIONS.filter((option) =>
     (view === "former"
       ? (FORMER_EMPLOYMENT_STATUSES as readonly string[])
