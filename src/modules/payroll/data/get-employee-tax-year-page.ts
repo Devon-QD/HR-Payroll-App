@@ -147,7 +147,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Employee NIS still to come this tax year: the weekly rate for the run-rate
- * pay (same NIS schedule the payslip uses) × Mondays left after `asOfDate`
+ * pay (NIS schedule in force on the first Monday left) × Mondays left after `asOfDate`
  * up to the employment end. Null when no NIS schedule covers that date, so
  * the caller can fall back to the posted-payslip average.
  */
@@ -204,7 +204,15 @@ async function projectRemainingEmployeeNis(input: {
   if (input.profile?.exemptFromNis) return 0;
   if (input.monthlyNisEarnings <= 0) return 0;
 
-  const bundle = await resolveStatutoryConfigBundle(from);
+  // NIS is charged per Monday, and new rates start on a Monday (e.g. 2027
+  // rates from 4 Jan 2027), so read the schedule on the first Monday left.
+  const firstMonday = new Date(from.getTime());
+  while (firstMonday.getUTCDay() !== 1) {
+    firstMonday.setUTCDate(firstMonday.getUTCDate() + 1);
+  }
+  if (firstMonday > to) return 0;
+
+  const bundle = await resolveStatutoryConfigBundle(firstMonday);
   if (bundle.nisClasses.length === 0) return null;
 
   const nis = computeEmployeeNisStatutory({
@@ -212,7 +220,7 @@ async function projectRemainingEmployeeNis(input: {
     classes: toNisClassInputs(bundle.nisClasses),
     classZRates: toNisClassZRateInputs(bundle.classZRates),
     dateOfBirth: input.dateOfBirth,
-    asOf: from,
+    asOf: firstMonday,
     exemptFromNis: false,
     receivingNisRetirementBenefit:
       input.profile?.receivingNisRetirementBenefit ?? false,
