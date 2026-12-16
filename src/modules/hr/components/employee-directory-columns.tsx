@@ -54,12 +54,15 @@ function PositionAndEmail({
   return (
     <p className="mt-0.5 text-xs font-normal text-muted-foreground">
       {title ? <HighlightedQueryText text={title} tokens={tokens} /> : "No position"}
-      <span aria-hidden> · </span>
-      {employee.workEmail ? (
-        <HighlightedQueryText text={employee.workEmail} tokens={tokens} />
-      ) : (
-        "No work email"
-      )}
+      {/* Phone cards have an Email button instead of the address. */}
+      <span className={employee.workEmail ? "hidden md:inline" : undefined}>
+        <span aria-hidden> · </span>
+        {employee.workEmail ? (
+          <HighlightedQueryText text={employee.workEmail} tokens={tokens} />
+        ) : (
+          "No work email"
+        )}
+      </span>
     </p>
   );
 }
