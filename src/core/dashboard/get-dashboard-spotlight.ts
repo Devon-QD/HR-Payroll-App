@@ -412,6 +412,7 @@ export async function getDashboardSpotlight(
         employeeId: leave.employeeId,
         name: personName(leave.employee),
         date: start < today ? today : start,
+        endDate: end,
         detail: leave.leaveType.name,
         href: `/people/leave/${leave.id}`,
       },

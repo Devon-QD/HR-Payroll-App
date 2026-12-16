@@ -2,7 +2,8 @@
  * Who's Out live states (owner request, 10 Dec 2026).
  * People on leave right now breathe slowly; hovering or focusing quickens the
  * pulse. Every colour comes from theme tokens or the leave type's --wo-c, so
- * light and dark themes follow automatically. Motion stops for reduced motion.
+ * light and dark themes follow automatically. Motion stops when the app's
+ * Animations setting says so ([data-reduce-motion]), like the rest of the app.
  */
 
 .wo-bar {
@@ -100,21 +101,19 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wo-bar[data-live="true"],
-  .wo-bar[data-live="true"] .wo-avatar::after,
-  .wo-live-dot,
-  .wo-seat-out {
-    animation: none;
-  }
+:root[data-reduce-motion] .wo-bar[data-live="true"],
+:root[data-reduce-motion] .wo-bar[data-live="true"] .wo-avatar::after,
+:root[data-reduce-motion] .wo-live-dot,
+:root[data-reduce-motion] .wo-seat-out {
+  animation: none;
+}
 
-  .wo-bar[data-live="true"] {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wo-c) 40%, transparent);
-  }
+:root[data-reduce-motion] .wo-bar[data-live="true"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--wo-c) 40%, transparent);
+}
 
-  .wo-bar[data-live="true"] .wo-avatar::after {
-    display: none;
-  }
+:root[data-reduce-motion] .wo-bar[data-live="true"] .wo-avatar::after {
+  display: none;
 }
 
 /* Weekends and holidays on the team cover strip. */
@@ -209,10 +208,8 @@
   background: color-mix(in srgb, var(--wo-band-ink) 22%, var(--wo-band));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wo-band-face::after {
-    animation: none;
-  }
+:root[data-reduce-motion] .wo-band-face::after {
+  animation: none;
 }
 
 /*
@@ -278,8 +275,6 @@
   border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wo-plan-hit {
-    transition: none;
-  }
+:root[data-reduce-motion] .wo-plan-hit {
+  transition: none;
 }

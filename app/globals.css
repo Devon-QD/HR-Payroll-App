@@ -256,6 +256,13 @@
   --palette-canvas: #f4f9fa;
   --palette-heading: #193a43;
 }
+[data-theme="harbour"] {
+  --palette-primary: #247985;
+  --palette-primary-hover: #165963;
+  --palette-tint: #ecf5f6;
+  --palette-canvas: #f4f6f8;
+  --palette-heading: #24333e;
+}
 [data-theme="pine"] {
   --palette-primary: #1d7356;
   --palette-primary-hover: #165b44;

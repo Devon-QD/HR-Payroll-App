@@ -24,12 +24,13 @@ function cssBlock(selector: string): string {
 }
 
 describe("organisation palettes", () => {
-  it("has the nine themes, Iris Violet (the default) first", () => {
+  it("has the ten themes, Iris Violet (the default) first", () => {
     expect(THEME_PALETTES.map((palette) => palette.id)).toEqual([
       "iris",
       "cobalt",
       "navy",
       "teal",
+      "harbour",
       "pine",
       "plum",
       "rosewood",

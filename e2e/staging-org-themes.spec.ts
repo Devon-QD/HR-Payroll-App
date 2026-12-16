@@ -1,7 +1,7 @@
 import { expect, test } from "playwright/test";
 
 /**
- * Organisation themes on STAGING (read-only): the nine themes are offered
+ * Organisation themes on STAGING (read-only): the ten themes are offered
  * and the organisation's saved theme (copied from production, whichever it
  * is now) is the one selected and applied.
  */
@@ -15,7 +15,7 @@ test.skip(
 );
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
 
-test("nine organisation themes; the saved one stays applied", async ({ page }) => {
+test("ten organisation themes; the saved one stays applied", async ({ page }) => {
   await page.goto("/login");
   await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
   await page.locator('input[type="password"]').first().fill(PASSWORD);
@@ -29,6 +29,7 @@ test("nine organisation themes; the saved one stays applied", async ({ page }) =
     "Cobalt Blue",
     "Midnight Navy",
     "Ocean Teal",
+    "Harbour Teal",
     "Pine Green",
     "Plum",
     "Rosewood",
@@ -40,7 +41,7 @@ test("nine organisation themes; the saved one stays applied", async ({ page }) =
   for (const retired of ["EdgeConnect Violet", "Trust Blue", "Modern Emerald", "Soft Indigo", "Executive Slate"]) {
     await expect(page.getByText(retired, { exact: true })).toHaveCount(0);
   }
-  expect(await radios.count()).toBeGreaterThanOrEqual(9);
+  expect(await radios.count()).toBeGreaterThanOrEqual(10);
   const saved = page.locator('input[type="radio"][name="palette"]:checked');
   await expect(saved).toHaveCount(1);
   await expect(page.locator("html")).toHaveAttribute("data-theme", (await saved.getAttribute("value"))!);

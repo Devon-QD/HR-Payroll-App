@@ -5,7 +5,13 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { getGovernedRequest, type GovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { getLeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
-import { homeDecisionLeaveId } from "@/src/core/dashboard/home-decision-model";
+import { prisma } from "@/lib/prisma";
+import { todayIsoDate } from "@/src/lib/today";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { canUseRegistryForAuthority } from "@/src/modules/hr/data/can-use-registry-for-authority";
+import { getEmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
+import { getProbationDecisions } from "@/src/modules/hr/data/get-probation-decisions";
+import { homeDecisionLeaveId, homeDecisionProbationId } from "@/src/core/dashboard/home-decision-model";
 
 export type HomeLeaveDecision = {
   kind: "leave";
@@ -26,8 +32,27 @@ export type HomeLeaveDecision = {
   act: NonNullable<GovernedRequest["act"]>;
 };
 
+export type HomeProbationDecision = {
+  kind: "probation";
+  href: string;
+  positionTitle: string;
+  probationEndDate: string;
+  today: string;
+  canUseRegistry: boolean;
+  contract: {
+    id: string;
+    employeeId: string;
+    employeeName: string;
+    employeeNumber: string;
+    startDate: string;
+    endDate: string | null;
+    probationEndDate: string;
+    updatedAt: string;
+  };
+};
+
 /** Nothing to decide here: the item opens its own page instead. */
-export type HomeDecisionResult = HomeLeaveDecision | { kind: "page" };
+export type HomeDecisionResult = HomeLeaveDecision | HomeProbationDecision | { kind: "page" };
 
 /**
  * What Home's side panel needs to sign one leave step without leaving Home.
@@ -35,7 +60,9 @@ export type HomeDecisionResult = HomeLeaveDecision | { kind: "page" };
  * page would not, and the engine checks the right to act again on signing.
  * Anything else (older engine, someone else's step) opens the full page.
  */
-export async function loadHomeDecision(itemId: string): Promise<HomeDecisionResult> {
+export async function loadHomeDecision(itemId: string, employeeId?: string): Promise<HomeDecisionResult> {
+  const contractId = homeDecisionProbationId(itemId);
+  if (contractId && employeeId) return loadProbationDecision(employeeId, contractId);
   const leaveRequestId = homeDecisionLeaveId(itemId);
   if (!leaveRequestId) return { kind: "page" };
   try {
@@ -80,6 +107,47 @@ export async function loadHomeDecision(itemId: string): Promise<HomeDecisionResu
     };
   } catch {
     // Not allowed, or gone: the full page explains which.
+    return { kind: "page" };
+  }
+}
+
+/**
+ * A probation ending, with the same checks as the decision page: contracts or
+ * people managers only, a current active contract in this organisation with a
+ * probation end, and no final decision yet. The save action checks again.
+ */
+async function loadProbationDecision(employeeId: string, contractId: string): Promise<HomeDecisionResult> {
+  try {
+    const capabilities = await getUserCapabilities();
+    if (!capabilities?.canAny("people.manage", "contracts.manage")) return { kind: "page" };
+    const organizationId = await requireSessionOrganizationId();
+    const inOrganization = await prisma.employee.count({ where: { id: employeeId, organizationId, ...staffOnlyEmployeeWhere() } });
+    if (!inOrganization) return { kind: "page" };
+    const contract = await getEmploymentContractProfile(employeeId, contractId);
+    if (!contract || !contract.isCurrent || contract.status !== "ACTIVE" || !contract.probationEndDate) {
+      return { kind: "page" };
+    }
+    const decisions = await getProbationDecisions(contractId);
+    if (decisions.some((row) => !row.withdrawn && row.outcome !== "EXTEND")) return { kind: "page" };
+    return {
+      kind: "probation",
+      href: `/people/employees/${employeeId}/contracts/${contractId}/probation`,
+      positionTitle: contract.jobTitle,
+      probationEndDate: contract.probationEndDate,
+      today: todayIsoDate(),
+      canUseRegistry: await canUseRegistryForAuthority(),
+      contract: {
+        id: contract.id,
+        employeeId,
+        employeeName: `${contract.employee.firstName} ${contract.employee.lastName}`,
+        employeeNumber: contract.employee.employeeNumber,
+        startDate: contract.startDate,
+        endDate: contract.endDate,
+        probationEndDate: contract.probationEndDate,
+        updatedAt: contract.updatedAt,
+      },
+    };
+  } catch {
     return { kind: "page" };
   }
 }

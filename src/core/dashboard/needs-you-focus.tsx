@@ -233,7 +233,7 @@ export function NeedsYouFocus({
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {canDecideOnHome(current.id) ? (
+                {canDecideOnHome(current) ? (
                   <Button
                     type="button"
                     size="lg"
@@ -400,7 +400,7 @@ function FocusItem({
   state: "current" | "leaving" | "waiting";
 }) {
   return (
-    <div className="nx-focus-item" data-state={state} aria-hidden={state !== "current" || undefined}>
+    <div className="nx-focus-item" data-state={state} data-focus-id={action.id} aria-hidden={state !== "current" || undefined}>
       <ItemMark action={action} large />
       <div className="nx-focus-words">
         <DuePill action={action} withKind />

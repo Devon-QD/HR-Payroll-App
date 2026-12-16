@@ -17,6 +17,7 @@ import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary"
 import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
 import { getHiddenHomeCards } from "@/src/core/dashboard/get-hidden-home-cards";
 import { HomeBoard } from "@/src/core/dashboard/home-board";
+import { HomeLiveRefresh } from "@/src/core/dashboard/home-live-refresh";
 import { getTeamCards } from "@/src/core/dashboard/get-team-cards";
 import { ApprovalsAuthorityCard, TeamAvailabilityCard } from "@/src/core/dashboard/team-cards";
 import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
@@ -245,6 +246,7 @@ export async function DashboardPage() {
       template="dashboard"
       className="max-w-none gap-0 p-0 sm:gap-0 md:p-0 lg:px-0 lg:pt-0 lg:pb-0 min-[1920px]:max-w-none"
     >
+      <HomeLiveRefresh />
       <HomeBoard
         intro={intro}
         backdrop={backdrop}

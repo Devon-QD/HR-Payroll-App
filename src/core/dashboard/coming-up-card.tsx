@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
 import {
   comingUpLastWeekOffset,
+  comingUpOn,
   comingUpWeek,
   type ComingUpItem,
 } from "@/src/core/dashboard/spotlight-model";
@@ -45,7 +46,7 @@ export function ComingUpCard({
 
   const lastWeek = comingUpLastWeekOffset(today, items);
   const week = comingUpWeek(today, weekOffset, items);
-  const shown = selected ? items.filter((item) => item.date === selected) : items;
+  const shown = selected ? items.filter((item) => comingUpOn(item, selected)) : items;
   const moveWeek = (by: number) => {
     setWeekOffset((offset) => Math.min(lastWeek, Math.max(0, offset + by)));
     setSelected(null);
@@ -142,6 +143,8 @@ export function ComingUpCard({
   );
 }
 
+const UNTIL = new Intl.DateTimeFormat("en-TT", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
 function ComingUpList({ items }: { items: ComingUpItem[] }) {
   return (
     <ul className="nx-coming-list">
@@ -160,7 +163,10 @@ function ComingUpList({ items }: { items: ComingUpItem[] }) {
             ) : null}
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-heading">{item.title}</span>
-              <span className="block truncate text-xs text-muted-foreground">{item.detail}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {item.detail}
+                {item.endDate ? ` · until ${UNTIL.format(new Date(`${item.endDate}T12:00:00Z`))}` : ""}
+              </span>
             </span>
           </>
         );

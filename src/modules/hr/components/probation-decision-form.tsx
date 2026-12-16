@@ -35,7 +35,13 @@ export function ProbationDecisionForm({
   canUseRegistry,
   today,
   reviews,
+  variant = "page",
+  onDone,
 }: {
+  /** "panel": Home's side panel — no page frame, one column, the button at the end. */
+  variant?: "page" | "panel";
+  /** Called after a successful save instead of opening the contract. */
+  onDone?: () => void;
   /** What the probation plan found, when there is one. */
   reviews?: React.ReactNode;
   contract: {
@@ -62,29 +68,22 @@ export function ProbationDecisionForm({
     recordProbationDecisionAction,
     { status: "idle", message: "" },
     (result) => {
-      if (result.status === "success") router.push(contractHref);
+      if (result.status !== "success") return;
+      if (onDone) onDone();
+      else router.push(contractHref);
     },
   );
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   const presets = extensionPresets(contract.probationEndDate, contract.endDate).filter((row) => row.date >= today);
 
-  return (
-    <form onSubmit={submitKeepingValues(dispatch)} data-testid="probation-decision-form">
-      <PageShell>
-        <input type="hidden" name="contractId" value={contract.id} />
-        <input type="hidden" name="updatedAt" value={contract.updatedAt} />
-        <PeoplePageHeader
-          title="Probation decision"
-          description={`${contract.employeeName} · ${contract.employeeNumber} · ${probationText}`}
-          actions={
-            <FormPageActions cancelHref={contractHref}>
-              <Button type="submit" variant={outcome === "END" ? "destructive" : "default"} disabled={pending || !outcome}>
-                {pending ? "Saving…" : outcome ? SUBMIT[outcome] : "Save decision"}
-              </Button>
-            </FormPageActions>
-          }
-        />
-
+  const panel = variant === "panel";
+  const submit = (
+    <Button type="submit" variant={outcome === "END" ? "destructive" : "default"} disabled={pending || !outcome}>
+      {pending ? "Saving…" : outcome ? SUBMIT[outcome] : "Save decision"}
+    </Button>
+  );
+  const fields = (
+    <>
         {state.status === "error" ? (
           <p role="alert" className="border-y border-destructive/40 bg-destructive/5 py-3 text-sm text-destructive">
             {state.message}
@@ -95,7 +94,7 @@ export function ProbationDecisionForm({
 
         <fieldset>
           <legend className="mb-3 text-[0.9375rem] font-semibold text-heading">What was decided?</legend>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className={cn("grid gap-3", !panel && "md:grid-cols-3")}>
             {CHOICES.map((choice) => (
               <label
                 key={choice.value}
@@ -124,7 +123,7 @@ export function ProbationDecisionForm({
         </fieldset>
 
         {outcome ? (
-          <section className="grid gap-5 md:grid-cols-2">
+          <section className={cn("grid gap-5", !panel && "md:grid-cols-2")}>
             {outcome === "EXTEND" ? (
               <div>
                 <label className={LABEL}>
@@ -188,7 +187,7 @@ export function ProbationDecisionForm({
               </div>
             ) : null}
 
-            <label className={cn(LABEL, "md:col-span-2")}>
+            <label className={cn(LABEL, !panel && "md:col-span-2")}>
               {outcome === "CONFIRM" ? (
                 <>
                   Comment <span className="font-normal text-muted-foreground">(optional)</span>
@@ -211,6 +210,31 @@ export function ProbationDecisionForm({
             <ProbationAuthorityFields fieldErrors={errors} canUseRegistry={canUseRegistry} today={today} />
           </section>
         ) : null}
+    </>
+  );
+
+  if (panel) {
+    return (
+      <form onSubmit={submitKeepingValues(dispatch)} data-testid="probation-decision-form" className="grid gap-5">
+        <input type="hidden" name="contractId" value={contract.id} />
+        <input type="hidden" name="updatedAt" value={contract.updatedAt} />
+        {fields}
+        <div className="flex justify-end">{submit}</div>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={submitKeepingValues(dispatch)} data-testid="probation-decision-form">
+      <PageShell>
+        <input type="hidden" name="contractId" value={contract.id} />
+        <input type="hidden" name="updatedAt" value={contract.updatedAt} />
+        <PeoplePageHeader
+          title="Probation decision"
+          description={`${contract.employeeName} · ${contract.employeeNumber} · ${probationText}`}
+          actions={<FormPageActions cancelHref={contractHref}>{submit}</FormPageActions>}
+        />
+        {fields}
       </PageShell>
     </form>
   );

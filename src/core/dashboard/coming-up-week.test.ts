@@ -41,3 +41,18 @@ describe("comingUpLastWeekOffset", () => {
     expect(comingUpLastWeekOffset("2026-12-16", [])).toBe(0);
   });
 });
+
+describe("multi-day items on the week strip", () => {
+  it("counts leave on every day it covers and nowhere else", async () => {
+    const { comingUpWeek, comingUpOn } = await import("@/src/core/dashboard/spotlight-model");
+    // Wed 16 Dec 2026; the week is Mon 14 – Sun 20.
+    const days = comingUpWeek("2026-12-16", 0, [
+      { date: "2026-12-16", endDate: "2026-12-22" },
+      { date: "2026-12-18" },
+    ]);
+    expect(days.map((d) => d.count)).toEqual([0, 0, 1, 1, 2, 1, 1]);
+    expect(comingUpOn({ date: "2026-12-16", endDate: "2026-12-22" }, "2026-12-22")).toBe(true);
+    expect(comingUpOn({ date: "2026-12-16", endDate: "2026-12-22" }, "2026-12-23")).toBe(false);
+    expect(comingUpOn({ date: "2026-12-18" }, "2026-12-19")).toBe(false);
+  });
+});

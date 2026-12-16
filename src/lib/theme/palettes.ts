@@ -13,6 +13,7 @@ export const THEME_PALETTE_IDS = [
   "cobalt",
   "navy",
   "teal",
+  "harbour",
   "pine",
   "plum",
   "rosewood",
@@ -37,7 +38,7 @@ export type ThemePalette = {
 };
 
 /*
- * The nine themes (owner decision, 10 Dec 2026): Warm Terracotta and Ocean
+ * The themes (owner decision, 10 Dec 2026; Harbour Teal added 16 Dec 2026): Warm Terracotta and Ocean
  * Teal kept; seven new ones replace EdgeConnect Violet, Trust Blue, Modern
  * Emerald, Soft Indigo and Executive Slate. Every primary takes white text at
  * AA, and none sits near the warning amber or the error red.
@@ -82,6 +83,17 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
     tint: "#edf7f8",
     canvas: "#f4f9fa",
     heading: "#193a43",
+  },
+  {
+    // The Home mock-ups' palette (16 Dec 2026): a softer teal on cool grey.
+    id: "harbour",
+    label: "Harbour Teal",
+    description: "Calm, cool grey",
+    primary: "#247985",
+    primaryHover: "#165963",
+    tint: "#ecf5f6",
+    canvas: "#f4f6f8",
+    heading: "#24333e",
   },
   {
     id: "pine",

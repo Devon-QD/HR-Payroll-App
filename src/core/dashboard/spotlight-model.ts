@@ -42,6 +42,8 @@ export type ComingUpItem = {
   id: string;
   /** yyyy-mm-dd */
   date: string;
+  /** Last day, when the item spans several days (leave). Same as `date` otherwise. */
+  endDate?: string;
   kind: ComingUpKind;
   title: string;
   detail: string;
@@ -193,7 +195,7 @@ export function buildComingUp(input: {
   starters: { id: string; name: string; date: string }[];
   leavers?: { id: string; name: string; date: string }[];
   /** Approved leave overlapping the window. `date` is the start, or today if they are already away. */
-  away?: { id: string; employeeId: string; name: string; date: string; detail: string; href: string }[];
+  away?: { id: string; employeeId: string; name: string; date: string; endDate?: string; detail: string; href: string }[];
   birthdays?: { id: string; name: string; date: string }[];
   anniversaries?: { id: string; name: string; date: string; years: number }[];
   tasks: { id: string; label: string; employeeId: string; employeeName: string | null; dueAt: string | null; href: string; kind: "onboarding" | "offboarding" }[];
@@ -255,6 +257,7 @@ export function buildComingUp(input: {
     items.push({
       id: `away-${person.id}`,
       date: person.date,
+      ...(person.endDate && person.endDate > person.date ? { endDate: person.endDate } : {}),
       kind: "away",
       title: `${person.name} is away`,
       detail: person.detail,
@@ -359,11 +362,17 @@ const WEEKDAY_INITIALS = ["M", "T", "W", "T", "F", "S", "S"];
 export function comingUpWeek(
   today: string,
   weekOffset: number,
-  items: readonly Pick<ComingUpItem, "date">[],
+  items: readonly Pick<ComingUpItem, "date" | "endDate">[],
 ): ComingUpDay[] {
-  const counts = new Map<string, number>();
-  for (const item of items) counts.set(item.date, (counts.get(item.date) ?? 0) + 1);
   const monday = addDaysIso(mondayOf(today), weekOffset * 7);
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    // Leave counts on every day it covers, not just the first.
+    for (let index = 0; index < 7; index += 1) {
+      const date = addDaysIso(monday, index);
+      if (comingUpOn(item, date)) counts.set(date, (counts.get(date) ?? 0) + 1);
+    }
+  }
   return WEEKDAY_INITIALS.map((initial, index) => {
     const date = addDaysIso(monday, index);
     return {
@@ -375,6 +384,11 @@ export function comingUpWeek(
       count: counts.get(date) ?? 0,
     };
   });
+}
+
+/** True when the item falls on `date` (any day of a multi-day item). */
+export function comingUpOn(item: Pick<ComingUpItem, "date" | "endDate">, date: string): boolean {
+  return item.date === date || (item.endDate != null && item.date <= date && item.endDate >= date);
 }
 
 /** How many weeks forward the strip may go: up to the week of the last item. */
