@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { roundMoney } from "@/src/modules/payroll/lib/calculate-gratuity";
+import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 
 export type ActualEligibleEarningsResult = {
   amount: number;
@@ -9,16 +10,19 @@ export type ActualEligibleEarningsResult = {
 };
 
 /**
- * Sum eligible gross earnings actually paid during the contract term.
- * Gratuity uses base salary only — allowances are never included.
+ * Sum eligible gross earnings actually paid during the contract term: base
+ * salary, plus the allowances marked "included in gratuity" when the
+ * gratuity policy counts them (read from each posted payslip's lines).
  */
 export async function sumActualEligibleContractEarnings(input: {
   employeeId: string;
   contractStart: Date;
   contractEnd: Date;
-  /** @deprecated Ignored — gratuity is base salary only. */
+  /** Gratuity policy: count the included allowances too. */
+  includeAllowances?: boolean;
+  /** Names of the contract's allowances marked "included in gratuity". */
   gratuityIncludedAllowanceNames?: string[];
-  /** @deprecated Ignored — gratuity is base salary only. */
+  /** @deprecated Ignored. */
   totalAllowanceNames?: string[];
 }): Promise<ActualEligibleEarningsResult> {
   const slips = await prisma.payslip.findMany({
@@ -36,6 +40,7 @@ export async function sumActualEligibleContractEarnings(input: {
     select: {
       id: true,
       baseSalary: true,
+      snapshot: input.includeAllowances === true,
       lineItems: {
         select: { code: true },
       },
@@ -45,6 +50,7 @@ export async function sumActualEligibleContractEarnings(input: {
 
   let total = 0;
   let used = 0;
+  const included = new Set(input.gratuityIncludedAllowanceNames ?? []);
 
   for (const slip of slips) {
     const hasGratuityLine = slip.lineItems.some(
@@ -58,6 +64,12 @@ export async function sumActualEligibleContractEarnings(input: {
 
     total += base;
     used += 1;
+    if (input.includeAllowances && included.size > 0) {
+      const earnings = parsePayslipSnapshot(slip.snapshot)?.payslip.earnings ?? [];
+      for (const line of earnings) {
+        if (included.has(line.label)) total += line.amount;
+      }
+    }
   }
 
   return {

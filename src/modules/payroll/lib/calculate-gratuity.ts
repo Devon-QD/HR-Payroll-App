@@ -4,7 +4,9 @@ import { roundToCents } from "@/src/modules/payroll/lib/money";
  * Contract gratuity calculation — policy-driven (TT MoF/IRD defaults via GratuityPolicy).
  *
  * Primary formula (PCT_OF_TERM_EARNINGS):
- *   Eligible = base salary × contract months (allowances excluded)
+ *   Eligible = monthly base × contract months. The monthly base is base
+ *   salary, plus allowances marked "included in gratuity" when the policy
+ *   says so. A part month counts whole, or by its days, per the policy.
  *   Gross = Eligible × rate%
  * Tax (TIERED, IRD):
  *   25% on first band, 30% on remainder (no personal allowance)
@@ -31,7 +33,23 @@ export type GratuityTaxBandInput = {
   ratePercent: number | string;
 };
 
+/** How a part month counts towards gratuity. */
+export const GRATUITY_PART_MONTH_BASES = ["WHOLE_MONTH", "BY_DAYS"] as const;
+export type GratuityPartMonthBasis = (typeof GRATUITY_PART_MONTH_BASES)[number];
+
+export const GRATUITY_PART_MONTH_LABEL: Record<GratuityPartMonthBasis, string> = {
+  WHOLE_MONTH: "A part month counts as a whole month",
+  BY_DAYS: "A part month counts by its days (for example 15 days of a 30-day month is half a month)",
+};
+
+export function parseGratuityPartMonthBasis(value: unknown): GratuityPartMonthBasis {
+  return value === "BY_DAYS" ? "BY_DAYS" : "WHOLE_MONTH";
+}
+
 export type GratuityPolicyInput = {
+  /** Count allowances marked "included in gratuity", not only base salary. */
+  includeAllowances?: boolean;
+  partMonthBasis?: GratuityPartMonthBasis;
   formulaKind: GratuityFormulaKind;
   defaultRatePercent: number | string;
   taxMode: GratuityTaxMode;
@@ -88,16 +106,57 @@ export function roundMoney(value: number): number {
   return roundToCents(value);
 }
 
+function addMonths(date: Date, months: number): Date {
+  const target = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1));
+  const days = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(date.getUTCDate(), days));
+  return target;
+}
+
+/** Whole months worked plus the days of the last part month, both days included. */
+export function monthsWorked(start: Date, lastDay: Date): number {
+  const after = new Date(startOfUtcDay(lastDay).getTime() + 86_400_000);
+  const from0 = startOfUtcDay(start);
+  if (after <= from0) return 0;
+  let whole = inclusiveContractMonths(from0, startOfUtcDay(lastDay));
+  while (whole > 0 && addMonths(from0, whole) > after) whole -= 1;
+  const from = addMonths(from0, whole);
+  const to = addMonths(from0, whole + 1);
+  return whole + (after.getTime() - from.getTime()) / (to.getTime() - from.getTime());
+}
+
+/** An allowance as a monthly amount (one-time allowances count nothing). */
+function monthlyAllowance(allowance: GratuityAllowanceInput): number {
+  const amount = Number(allowance.amount);
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  switch (allowance.frequency) {
+    case "WEEKLY":
+      return (amount * 52) / 12;
+    case "BIWEEKLY":
+    case "FORTNIGHTLY":
+      return (amount * 26) / 12;
+    case "ANNUAL":
+      return amount / 12;
+    case "ONE_TIME":
+      return 0;
+    default:
+      return amount;
+  }
+}
+
 /**
- * Monthly earnings base for gratuity.
- * Policy: base salary only — allowances are never included.
- * `allowances` is kept for call-site compatibility and ignored.
+ * Monthly earnings base for gratuity: base salary, plus the allowances
+ * marked "included in gratuity" when the policy counts them.
  */
 export function monthlyEligibleEarnings(
   baseSalary: number,
-  _allowances: GratuityAllowanceInput[] = [],
+  allowances: GratuityAllowanceInput[] = [],
+  includeAllowances = false,
 ): number {
-  return baseSalary;
+  if (!includeAllowances) return baseSalary;
+  return allowances
+    .filter((allowance) => allowance.includedInGratuity)
+    .reduce((sum, allowance) => sum + monthlyAllowance(allowance), baseSalary);
 }
 
 /** IRD-style progressive tax on contract gratuity (no personal allowance). */
@@ -217,9 +276,11 @@ export function calculateContractGratuity({
   }
 
   const contractMonths = inclusiveContractMonths(startDate, endDate);
-  const countedMonths = serviceMonths ?? contractMonths;
+  const countedMonths =
+    serviceMonths ??
+    (policy.partMonthBasis === "BY_DAYS" ? monthsWorked(startDate, endDate) : contractMonths);
   const serviceYears = roundMoney(countedMonths / 12);
-  const monthly = monthlyEligibleEarnings(salary, allowances);
+  const monthly = monthlyEligibleEarnings(salary, allowances, policy.includeAllowances === true);
   const overrideGross =
     eligibleGrossEarningsOverride != null &&
     eligibleGrossEarningsOverride !== ""

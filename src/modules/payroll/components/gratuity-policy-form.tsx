@@ -18,6 +18,7 @@ import {
   type GratuityPolicyFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-policy";
 import type { GratuityPolicyRecord } from "@/src/modules/payroll/data/get-gratuity-policy";
+import { GRATUITY_PART_MONTH_BASES, GRATUITY_PART_MONTH_LABEL } from "@/src/modules/payroll/lib/calculate-gratuity";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: GratuityPolicyFormState = {
@@ -331,6 +332,43 @@ export function GratuityPolicyForm({
               />
               Prorate on early exit
             </label>
+
+            <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
+              <input
+                type="checkbox"
+                name="includeAllowances"
+                className="mt-1"
+                data-testid="gratuity-include-allowances"
+                defaultChecked={policy?.includeAllowances ?? false}
+                disabled={!canManage}
+              />
+              <span>
+                Count allowances marked &ldquo;included in gratuity&rdquo;
+                <span className="block text-xs font-normal text-muted-foreground">
+                  Off: gratuity is on base salary only. On: the contract&apos;s allowances marked included in gratuity are
+                  added to the monthly amount.
+                </span>
+              </span>
+            </label>
+
+            <fieldset className="space-y-2 md:col-span-2">
+              <legend className="text-sm font-medium">Part of a month</legend>
+              {GRATUITY_PART_MONTH_BASES.map((basis) => (
+                <label key={basis} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="partMonthBasis"
+                    value={basis}
+                    defaultChecked={(policy?.partMonthBasis ?? "WHOLE_MONTH") === basis}
+                    disabled={!canManage}
+                  />
+                  {GRATUITY_PART_MONTH_LABEL[basis]}
+                </label>
+              ))}
+              <p className="text-xs text-muted-foreground">
+                For a contract that ends early, time worked is always counted by its days.
+              </p>
+            </fieldset>
           </div>
         </section>
 

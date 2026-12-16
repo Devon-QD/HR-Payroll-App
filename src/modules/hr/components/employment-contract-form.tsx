@@ -2007,8 +2007,9 @@ export function EmploymentContractForm({
                 <p className="mt-1 text-xs text-muted-foreground">
                   Percentage of base salary over the contract term. Defaults from
                   org policy ({Number(gratuityPolicy.defaultRatePercent)}%) —
-                  change under Settings → Gratuity policy. Allowances are not
-                  included.
+                  change under Settings → Gratuity policy. Allowances count only
+                  when the policy says so and the allowance is marked
+                  &ldquo;Counts towards gratuity&rdquo;.
                 </p>
               </div>
 
@@ -2083,7 +2084,8 @@ export function EmploymentContractForm({
                 ) : (
                   <p className="mt-2 text-xs text-muted-foreground">
                     Enter start date, end date, salary, and rate to preview the
-                    estimate. Gratuity uses base salary only (not allowances).
+                    estimate. Gratuity is on base salary, plus allowances marked to count
+                    when the gratuity policy says so.
                   </p>
                 )}
               </div>

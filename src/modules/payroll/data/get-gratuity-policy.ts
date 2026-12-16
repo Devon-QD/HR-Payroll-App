@@ -1,10 +1,12 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
-import type {
-  GratuityFormulaKind,
-  GratuityPolicyInput,
-  GratuityTaxMode,
+import {
+  parseGratuityPartMonthBasis,
+  type GratuityFormulaKind,
+  type GratuityPartMonthBasis,
+  type GratuityPolicyInput,
+  type GratuityTaxMode,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
 import {
   GRATUITY_FALLBACK_POLICY_SETTING_CODE,
@@ -40,6 +42,8 @@ export type GratuityPolicyRecord = {
   daysInYearBasis: number | null;
   eligibilityOnFullTermOnly: boolean;
   prorateOnEarlyExit: boolean;
+  includeAllowances: boolean;
+  partMonthBasis: GratuityPartMonthBasis;
   payTiming: "LAST_CONTRACT_PAY" | "OFF_CYCLE_AFTER_END";
   effectiveFrom: string;
   effectiveTo: string | null;
@@ -69,6 +73,8 @@ function mapPolicy(
     daysInYearBasis: number | null;
     eligibilityOnFullTermOnly: boolean;
     prorateOnEarlyExit: boolean;
+    includeAllowances: boolean;
+    partMonthBasis: string;
     payTiming: string;
     effectiveFrom: Date;
     effectiveTo: Date | null;
@@ -98,6 +104,8 @@ function mapPolicy(
     daysInYearBasis: config.daysInYearBasis,
     eligibilityOnFullTermOnly: config.eligibilityOnFullTermOnly,
     prorateOnEarlyExit: config.prorateOnEarlyExit,
+    includeAllowances: config.includeAllowances,
+    partMonthBasis: parseGratuityPartMonthBasis(config.partMonthBasis),
     payTiming: config.payTiming as GratuityPolicyRecord["payTiming"],
     effectiveFrom: toDateString(config.effectiveFrom),
     effectiveTo: config.effectiveTo ? toDateString(config.effectiveTo) : null,
@@ -133,6 +141,8 @@ export function toGratuityPolicyInput(
     minServiceMonths: policy.minServiceMonths,
     daysPerYearOfService: policy.daysPerYearOfService,
     daysInYearBasis: policy.daysInYearBasis,
+    includeAllowances: policy.includeAllowances,
+    partMonthBasis: policy.partMonthBasis,
     taxBands: policy.taxBands.map((band) => ({
       upToAmount: band.upToAmount,
       ratePercent: band.ratePercent,

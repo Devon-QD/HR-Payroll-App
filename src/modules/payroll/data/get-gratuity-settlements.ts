@@ -142,6 +142,7 @@ const contractListSelect = {
       amount: true,
       frequency: true,
       includedInGratuity: true,
+      category: { select: { name: true } },
     },
   },
   gratuitySettlement: {
@@ -575,6 +576,10 @@ export async function getGratuitySettlementForContract(
           employeeId: contract.employee.id,
           contractStart: contract.startDate,
           contractEnd: end,
+          includeAllowances: policyInput.includeAllowances,
+          gratuityIncludedAllowanceNames: contract.allowances
+            .filter((row) => row.includedInGratuity)
+            .map((row) => row.category.name),
         })
       : null;
 

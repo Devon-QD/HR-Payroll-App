@@ -201,6 +201,7 @@ export async function recalculateGratuitySettlement(
       employeeId: contract.employeeId,
       contractStart: contract.startDate,
       contractEnd: endForActual,
+      includeAllowances: policyInput.includeAllowances,
       gratuityIncludedAllowanceNames: contract.allowances
         .filter((row) => row.includedInGratuity)
         .map((row) => row.category.name),

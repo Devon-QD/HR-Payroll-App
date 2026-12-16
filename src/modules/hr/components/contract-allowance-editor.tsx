@@ -144,8 +144,6 @@ export function ContractAllowanceEditor({
                           : "",
                       isTaxable:
                         category?.isTaxableDefault ?? allowance.isTaxable,
-                      // Gratuity is base salary only.
-                      includedInGratuity: false,
                     });
                   }}
                   className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
@@ -257,7 +255,30 @@ export function ContractAllowanceEditor({
                   <span className="mt-1 block text-xs text-muted-foreground">
                     New lines start taxable. The allowance category can apply
                     an approved exemption, including a partial limit. PAYE and
-                    NIS are not assumed to be the same. Gratuity uses base
+                    NIS are not assumed to be the same.
+                  </span>
+                </span>
+              </label>
+
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={allowance.includedInGratuity}
+                  data-testid="allowance-included-in-gratuity"
+                  onChange={(event) =>
+                    updateAllowance(allowance.rowId, {
+                      includedInGratuity: event.target.checked,
+                    })
+                  }
+                  className="mt-0.5 size-4"
+                />
+                <span>
+                  <span className="block text-sm font-medium">
+                    Counts towards gratuity
+                  </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    Used only when the gratuity policy counts allowances
+                    (Settings → Gratuity policy). Otherwise gratuity is on base
                     salary only.
                   </span>
                 </span>

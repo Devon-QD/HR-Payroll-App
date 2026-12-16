@@ -21,6 +21,10 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - PAYE taken too much this year: don't refund in payroll (as before), or refund in payroll as a minus PAYE line.
 - The travelling allowance dispensation limit a month (default TT$1,500).
 
+**v0.147.0** (on the dated Gratuity policy, where the other gratuity rules live)
+- Count allowances marked "Counts towards gratuity" (each contract allowance now has the tick box), or base salary only (as before).
+- A part month counts as a whole month (as before), or by its days.
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
@@ -39,8 +43,8 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - The NIS class comes from the period's actual earnings, including pro-rated months.
 
 **Gratuity** (the policy is in the database; these parts are not)
-- Gratuity is on base salary only. Allowances flagged `includedInGratuity` are ignored, and unpaid leave doesn't reduce the base.
-- A part month counts as a whole month. Years are rounded to 2 decimals.
+- Unpaid leave doesn't reduce the gratuity base.
+- Years are rounded to 2 decimals.
 - When the policy's days-per-year formula is blank, it is 15 days a year on a 26-day month.
 - When the fallback policy is missing, it is 20% of term, taxed in bands.
 - An early exit counts whole months plus a fraction of the last month.

@@ -8,9 +8,10 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
-import type {
-  GratuityFormulaKind,
-  GratuityTaxMode,
+import {
+  parseGratuityPartMonthBasis,
+  type GratuityFormulaKind,
+  type GratuityTaxMode,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
 
 export type GratuityPolicyFormState = {
@@ -206,6 +207,8 @@ export async function saveGratuityPolicy(
   const eligibilityOnFullTermOnly =
     formData.get("eligibilityOnFullTermOnly") === "on";
   const prorateOnEarlyExit = formData.get("prorateOnEarlyExit") === "on";
+  const includeAllowances = formData.get("includeAllowances") === "on";
+  const partMonthBasis = parseGratuityPartMonthBasis(textValue(formData, "partMonthBasis").toUpperCase());
 
   const formulaKindRaw = textValue(formData, "formulaKind").toUpperCase();
   const taxModeRaw = textValue(formData, "taxMode").toUpperCase();
@@ -342,6 +345,8 @@ export async function saveGratuityPolicy(
         daysInYearBasis,
         eligibilityOnFullTermOnly,
         prorateOnEarlyExit,
+        includeAllowances,
+        partMonthBasis,
         payTiming: payTiming!,
         effectiveFrom: effectiveFrom!,
         effectiveTo,

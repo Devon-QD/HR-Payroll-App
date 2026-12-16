@@ -5268,6 +5268,10 @@ model GratuityPolicy {
   daysInYearBasis          Int?                @default(26)
   eligibilityOnFullTermOnly Boolean            @default(false)
   prorateOnEarlyExit       Boolean             @default(true)
+  /// Count allowances marked "included in gratuity", not only base salary.
+  includeAllowances        Boolean             @default(false)
+  /// WHOLE_MONTH: a part month counts as a whole month. BY_DAYS: by its days.
+  partMonthBasis           String              @default("WHOLE_MONTH")
   payTiming                GratuityPayTiming   @default(OFF_CYCLE_AFTER_END)
   effectiveFrom            DateTime            @db.Date
   effectiveTo              DateTime?           @db.Date

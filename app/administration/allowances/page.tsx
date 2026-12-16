@@ -81,8 +81,9 @@ export default async function AllowanceCategoriesPage({
       </form>
 
       <p className="text-xs text-muted-foreground">
-        Contract gratuity is based on base salary only. Allowances never enter
-        the gratuity calculation.
+        Contract gratuity is on base salary only, unless the gratuity policy
+        counts allowances; then each contract allowance marked &ldquo;Counts
+        towards gratuity&rdquo; is added.
       </p>
 
       <section>

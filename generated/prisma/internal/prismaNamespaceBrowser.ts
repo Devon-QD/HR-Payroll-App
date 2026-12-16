@@ -2806,6 +2806,8 @@ export const GratuityPolicyScalarFieldEnum = {
   daysInYearBasis: 'daysInYearBasis',
   eligibilityOnFullTermOnly: 'eligibilityOnFullTermOnly',
   prorateOnEarlyExit: 'prorateOnEarlyExit',
+  includeAllowances: 'includeAllowances',
+  partMonthBasis: 'partMonthBasis',
   payTiming: 'payTiming',
   effectiveFrom: 'effectiveFrom',
   effectiveTo: 'effectiveTo',

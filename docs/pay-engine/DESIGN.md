@@ -462,3 +462,4 @@ Each step is its own release through staging, with your OK before production.
 - Pay rules as settings, first batch (Pay rules page, daily-overtime-counts-weekly switch, per-contract no overtime, per-person minimum wage exemption); the remaining fixed rules are listed in FIXED-RULES.md: v0.141.0.
 - Pay rules batch 2: part months and unpaid leave deductions as choices: v0.143.0.
 - Pay rules batch 3: PAYE refund in payroll and the travelling allowance limit as choices: v0.145.0.
+- Pay rules batch 4: gratuity counts included allowances and part months by days, as Gratuity policy choices: v0.147.0.

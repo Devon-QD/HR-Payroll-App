@@ -272,8 +272,9 @@ export function AllowanceCategoryForm({
                 Gratuity
               </span>
               <span className="mt-1 block text-xs text-muted-foreground">
-                Contract gratuity uses base salary only. Allowances are never
-                included in eligible earnings.
+                Gratuity is on base salary only, unless the gratuity policy
+                counts allowances. Then each contract allowance marked
+                &ldquo;Counts towards gratuity&rdquo; is added.
               </span>
             </span>
           </label>

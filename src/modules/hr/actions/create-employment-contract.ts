@@ -995,7 +995,7 @@ export async function createEmploymentContract(
                 amount: Number(allowance.amount),
                 frequency: allowance.frequency as AllowanceFrequency,
                 isTaxable: allowance.isTaxable,
-                includedInGratuity: false,
+                includedInGratuity: allowance.includedInGratuity,
                 notes: allowance.notes.trim() || null,
               },
             });
@@ -1360,7 +1360,7 @@ export async function createEmploymentContract(
               amount: Number(allowance.amount),
               frequency: allowance.frequency as AllowanceFrequency,
               isTaxable: allowance.isTaxable,
-              includedInGratuity: false,
+              includedInGratuity: allowance.includedInGratuity,
               notes: allowance.notes.trim() || null,
             },
           });
