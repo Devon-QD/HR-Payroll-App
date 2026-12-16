@@ -17,6 +17,8 @@ import {
   LEAVE_PAY_METHODS,
   PART_MONTH_LABEL,
   PART_MONTH_METHODS,
+  PAYE_REFUND_LABEL,
+  PAYE_REFUND_METHODS,
   UNPAID_LEAVE_LABEL,
   UNPAID_LEAVE_METHODS,
   SALARIED_HOURLY_LABEL,
@@ -28,6 +30,7 @@ import {
   weekdaysInMonth,
   type LeavePayMethod,
   type PartMonthMethod,
+  type PayeRefundMethod,
   type PayRulesVersion,
   type UnpaidLeaveMethod,
   type SalariedHourlyMethod,
@@ -46,6 +49,8 @@ type Draft = {
   partMonth: PartMonthMethod;
   unpaidLeave: UnpaidLeaveMethod;
   unpaidLeaveAllowances: boolean;
+  payeRefund: PayeRefundMethod;
+  travelLimit: string;
 };
 
 const toDraft = (version: PayRulesVersion, from: string): Draft => ({
@@ -58,6 +63,8 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   partMonth: version.partMonth,
   unpaidLeave: version.unpaidLeave,
   unpaidLeaveAllowances: version.unpaidLeaveAllowances,
+  payeRefund: version.payeRefund,
+  travelLimit: String(version.travelLimit),
 });
 
 /** Settings → Statutory rates → Pay rules. */
@@ -133,6 +140,12 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               <dd data-testid="pay-rules-unpaid-leave">
                 {UNPAID_LEAVE_LABEL[version.unpaidLeave]}
                 {version.unpaidLeaveAllowances ? ". Allowances are reduced too." : ". Allowances are not reduced."}
+              </dd>
+              <dt className="text-muted-foreground">PAYE taken too much</dt>
+              <dd data-testid="pay-rules-paye-refund">{PAYE_REFUND_LABEL[version.payeRefund]}</dd>
+              <dt className="text-muted-foreground">Travelling allowance limit</dt>
+              <dd data-testid="pay-rules-travel-limit">
+                Up to {money(version.travelLimit)} a month tax-free, for an allowance with a travelling dispensation
               </dd>
             </dl>
           </li>
@@ -278,6 +291,35 @@ function PayRulesEditor({
           Reduce allowances too, not only base salary
         </label>
       </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className={LABEL}>PAYE taken too much this year</legend>
+        <p className="text-xs text-muted-foreground">
+          For cumulative PAYE it is given back in one pay; for the tax-year estimate, spread over the months left.
+        </p>
+        {PAYE_REFUND_METHODS.map((method) => (
+          <label key={method} className="flex items-center gap-2 text-sm">
+            <input type="radio" name="payeRefund" value={method} checked={draft.payeRefund === method} onChange={() => setDraft({ ...draft, payeRefund: method })} />
+            {PAYE_REFUND_LABEL[method]}
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="space-y-1">
+        <label htmlFor="pr-travel" className={LABEL}>Travelling allowance limit a month (TT$)</label>
+        <p className="text-xs text-muted-foreground">
+          Tax-free up to this amount, for allowances marked as subject to the travelling dispensation limit. Inland
+          Revenue does not grant a dispensation above $1,500 a month.
+        </p>
+        <Input
+          id="pr-travel"
+          className="w-40"
+          inputMode="decimal"
+          data-testid="pay-rules-travel-limit-input"
+          value={draft.travelLimit}
+          onChange={(event) => setDraft({ ...draft, travelLimit: event.target.value })}
+        />
+      </div>
 
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <div className="flex gap-2">

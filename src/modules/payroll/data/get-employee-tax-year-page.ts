@@ -1,6 +1,8 @@
 import { userNames } from "@/src/lib/user-names";
 import { decidedAction, didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { listSavedAnnualProjections } from "@/src/modules/payroll/data/get-annual-paye-projections";
 import { listEarningTreatmentOverrides } from "@/src/modules/payroll/data/get-earning-treatment-overrides";
 import { getEmployeePriorEmploymentYtds } from "@/src/modules/payroll/data/get-employee-prior-employment";
@@ -349,6 +351,7 @@ export async function getEmployeeTaxYearPage(
       ? Number(currentContract.baseSalary.toString())
       : null;
   const allowanceAsOf = asOfDate.toISOString().slice(0, 10);
+  const travelLimit = payRulesOn((await getPayRules(employee.organizationId)).versions, allowanceAsOf).travelLimit;
   let monthlyTaxableAllowances = 0;
   let monthlyNonTaxableAllowances = 0;
   for (const row of currentContract?.allowances ?? []) {
@@ -360,6 +363,7 @@ export async function getEmployeeTaxYearPage(
         category: storedTreatmentFromFields(row.category),
       }),
       amount: Number(row.amount.toString()),
+      travellingDispensationCeiling: travelLimit,
     });
     monthlyTaxableAllowances = roundToCents(
       monthlyTaxableAllowances + split.payeTaxable,

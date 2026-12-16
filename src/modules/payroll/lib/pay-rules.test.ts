@@ -54,6 +54,8 @@ describe("pay rules versions", () => {
         partMonth: "CALENDAR_DAYS",
         unpaidLeave: "CALENDAR_DAYS",
         unpaidLeaveAllowances: false,
+        payeRefund: "NONE",
+        travelLimit: 1_500,
       },
     });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });

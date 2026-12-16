@@ -17,6 +17,10 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - Part months: by calendar days, working days or a 30-day month.
 - Unpaid leave from a salary: by calendar days, working days, or hours at the hourly rate. Also whether allowances are reduced too.
 
+**v0.145.0**
+- PAYE taken too much this year: don't refund in payroll (as before), or refund in payroll as a minus PAYE line.
+- The travelling allowance dispensation limit a month (default TT$1,500).
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
@@ -26,11 +30,9 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - Hours are counted in quarter hours, and the overtime week runs Monday to Sunday (`time-sheet-rules.ts`, `overtime-engine.ts`). Offer the time unit and the week start day.
 
 **PAYE**
-- Overpaid PAYE is not refunded through payroll, so a period's PAYE floors at 0. Offer a switch.
 - Projection constants (×12, months elapsed from the period end month). These are part of the PAYE method; offer them with the weekly PAYE method (step 5b).
 - A mid-year hire is forced onto the tax-year projection method (`tax-year-period-paye.ts`).
 - NIS is estimated as weekly ×52 when none has been paid yet.
-- The travelling allowance dispensation ceiling is fixed at TT$1,500 a month (`allowance-classification.ts`). An override exists, but nothing passes it.
 
 **NIS**
 - Contribution weeks are the Mondays covered (`contribution-weeks.ts`).

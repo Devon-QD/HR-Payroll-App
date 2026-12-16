@@ -461,3 +461,4 @@ Each step is its own release through staging, with your OK before production.
 - NIS checks: a missing NIS schedule refuses the payslip; pay runs flag earnings below the lowest class and note who is capped at the top class: v0.140.0.
 - Pay rules as settings, first batch (Pay rules page, daily-overtime-counts-weekly switch, per-contract no overtime, per-person minimum wage exemption); the remaining fixed rules are listed in FIXED-RULES.md: v0.141.0.
 - Pay rules batch 2: part months and unpaid leave deductions as choices: v0.143.0.
+- Pay rules batch 3: PAYE refund in payroll and the travelling allowance limit as choices: v0.145.0.

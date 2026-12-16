@@ -1069,6 +1069,8 @@ function buildEmployeePayslipPreview(
     postNetSplitEnabled: setup.bankingFlags.postNetSplitEnabled,
     readiness: readinessWithHours,
     td1OtherApprovedAnnual: resolvedTax.td1OtherApprovedAnnual,
+    payeRefund: shared.payRules.payeRefund,
+    travelLimit: shared.payRules.travelLimit,
     td1Claim: td1ClaimFromProfile({
       ...setup.taxProfile.td1Source,
       payeExempt: setup.profile?.exemptFromPaye ?? false,

@@ -53,6 +53,8 @@ import type {
   NisEligibilityConfigInput,
 } from "@/src/modules/payroll/lib/nis-eligibility";
 import type { PayeContributionResult } from "@/src/modules/payroll/lib/paye-contribution";
+import { payeRefundThisPeriod } from "@/src/modules/payroll/lib/paye-refund";
+import type { PayeRefundMethod } from "@/src/modules/payroll/lib/pay-rules";
 import {
   computePayeContribution,
   type PayeTaxConfigInput,
@@ -265,6 +267,10 @@ export type AssemblePayslipPreviewInput = {
   postNetSplitEnabled?: boolean;
   readiness: PayrollReadinessResult;
   td1OtherApprovedAnnual?: number;
+  /** Pay rules: refund PAYE taken too much this year in payroll. */
+  payeRefund?: PayeRefundMethod;
+  /** Pay rules: tax-free limit a month for a travelling dispensation. */
+  travelLimit?: number;
   /**
    * Employee TD1 for this income year. When omitted, PAYE keeps the legacy
    * allowance path and the payslip does not invent a TD1 line.
@@ -1266,6 +1272,7 @@ export function assemblePayslipPreview(
       ? classifyAllowancePeriod({
           ...element.treatment,
           amount: periodAmount,
+          ...(input.travelLimit != null ? { travellingDispensationCeiling: input.travelLimit } : {}),
         })
       : null;
     if (split) {
@@ -1362,6 +1369,7 @@ export function assemblePayslipPreview(
   let nisScheduleMissing: string | null = null;
   let nisSegmentContributions: NisCoverageSegmentResult[] = [];
   let paye: PayeContributionResult | null = null;
+  let payeRefunded = 0;
   let health: HealthSurchargeResult | null = null;
   let td1Resolution: Td1Resolution | undefined;
 
@@ -1581,6 +1589,17 @@ export function assemblePayslipPreview(
         if (taxYearPaye.payePositionStatus !== "NORMAL") {
           notes.push(`PAYE position: ${taxYearPaye.payePositionStatus}.`);
         }
+        if (input.payeRefund === "IN_PAYROLL") {
+          const refund = payeRefundThisPeriod(taxYearPaye);
+          if (refund > 0) {
+            const refunded: typeof taxYearPaye = { ...taxYearPaye, monthlyPaye: -refund, periodPaye: -refund };
+            paye = refunded;
+            payeRefunded = refund;
+            notes.push(
+              `PAYE refund ${refund.toFixed(2)}: ${(-taxYearPaye.remainingTaxLiability).toFixed(2)} taken too much this year, given back over ${taxYearPaye.remainingPeriodsIncludingThis} period${taxYearPaye.remainingPeriodsIncludingThis === 1 ? "" : "s"} (Pay rules).`,
+            );
+          }
+        }
       } else if (cumulative?.enabled) {
         const cumulativePaye = computeCumulativePayeContribution({
           periodTaxableEarnings: monthlyTaxableEarnings,
@@ -1603,6 +1622,15 @@ export function assemblePayslipPreview(
         notes.push(
           `Cumulative PAYE · ${cumulative.monthsElapsed} month${cumulative.monthsElapsed === 1 ? "" : "s"} elapsed · tax to date ${cumulativePaye.taxToDate.toFixed(2)} − paid ${cumulativePaye.payePaidYtdBefore.toFixed(2)}.`,
         );
+        if (input.payeRefund === "IN_PAYROLL") {
+          const refund = payeRefundThisPeriod(cumulativePaye);
+          if (refund > 0) {
+            const refunded: typeof cumulativePaye = { ...cumulativePaye, monthlyPaye: -refund, periodPaye: -refund };
+            paye = refunded;
+            payeRefunded = refund;
+            notes.push(`PAYE refund ${refund.toFixed(2)}: taken too much this year, given back in this pay (Pay rules).`);
+          }
+        }
       } else {
         paye = computePayeContribution({
           monthlyTaxableEarnings,
@@ -1681,7 +1709,9 @@ export function assemblePayslipPreview(
       label: "PAYE (income tax)",
       code: "PAYE",
       amount: paye.monthlyPaye,
-      detail: taxYearMethod
+      detail: payeRefunded > 0
+        ? `Refund of PAYE taken too much this year (${payeRefunded.toFixed(2)})`
+        : taxYearMethod
         ? `Tax-year estimate ${paye.monthlyPaye.toFixed(2)}`
         : cumulativeEnabled
           ? `Cumulative period tax ${paye.monthlyPaye.toFixed(2)}`

@@ -22,6 +22,10 @@ export type PartMonthMethod = (typeof PART_MONTH_METHODS)[number];
 export const UNPAID_LEAVE_METHODS = ["CALENDAR_DAYS", "WORKING_DAYS", "HOURS"] as const;
 export type UnpaidLeaveMethod = (typeof UNPAID_LEAVE_METHODS)[number];
 
+/** What happens when more PAYE was taken this year than is due. */
+export const PAYE_REFUND_METHODS = ["NONE", "IN_PAYROLL"] as const;
+export type PayeRefundMethod = (typeof PAYE_REFUND_METHODS)[number];
+
 export type PayRulesVersion = {
   /** First day it applies, "YYYY-MM-DD". */
   from: string;
@@ -37,6 +41,9 @@ export type PayRulesVersion = {
   unpaidLeave: UnpaidLeaveMethod;
   /** Unpaid leave also takes the allowances' share, not only base salary. */
   unpaidLeaveAllowances: boolean;
+  payeRefund: PayeRefundMethod;
+  /** Tax-free limit a month for a travelling allowance with a dispensation. */
+  travelLimit: number;
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -44,6 +51,8 @@ export const PAY_RULES_SETTING_CODE = "payroll.payRules";
 /** 40 hours × 52 weeks ÷ 12 months. */
 export const DEFAULT_MONTHLY_HOURS = 173.33;
 export const DEFAULT_AVERAGE_WEEKS = 13;
+/** Inland Revenue: a travelling dispensation is not granted above $1,500 a month. */
+export const DEFAULT_TRAVEL_LIMIT = 1_500;
 
 export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
   {
@@ -56,8 +65,15 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     partMonth: "CALENDAR_DAYS",
     unpaidLeave: "CALENDAR_DAYS",
     unpaidLeaveAllowances: false,
+    payeRefund: "NONE",
+    travelLimit: DEFAULT_TRAVEL_LIMIT,
   },
 ];
+
+export const PAYE_REFUND_LABEL: Record<PayeRefundMethod, string> = {
+  NONE: "Don't refund in payroll: stop taking PAYE and flag it (the employee claims it back from the Board)",
+  IN_PAYROLL: "Refund in payroll: give back what was taken too much, as a minus PAYE line on the payslip",
+};
 
 export const PART_MONTH_LABEL: Record<PartMonthMethod, string> = {
   CALENDAR_DAYS: "By calendar days: days employed ÷ days in the month",
@@ -201,6 +217,13 @@ export function checkPayRulesVersion(value: unknown): Checked {
     ? (raw.unpaidLeave as UnpaidLeaveMethod)
     : "CALENDAR_DAYS";
   const unpaidLeaveAllowances = raw.unpaidLeaveAllowances === true;
+  const payeRefund = (PAYE_REFUND_METHODS as readonly string[]).includes(raw.payeRefund as string)
+    ? (raw.payeRefund as PayeRefundMethod)
+    : "NONE";
+  const travelLimit = raw.travelLimit == null || raw.travelLimit === "" ? DEFAULT_TRAVEL_LIMIT : Number(raw.travelLimit);
+  if (!Number.isFinite(travelLimit) || travelLimit < 0 || travelLimit > 100_000) {
+    return { ok: false, message: "The travelling allowance limit must be between 0 and 100,000." };
+  }
   return {
     ok: true,
     version: {
@@ -213,6 +236,8 @@ export function checkPayRulesVersion(value: unknown): Checked {
       partMonth,
       unpaidLeave,
       unpaidLeaveAllowances,
+      payeRefund,
+      travelLimit: Math.round(travelLimit * 100) / 100,
     },
   };
 }

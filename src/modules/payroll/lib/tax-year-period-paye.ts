@@ -303,7 +303,7 @@ export function computeTaxYearPeriodPaye(
   } else if (projectedOverDeduction > 0) {
     payePositionStatus = "POSSIBLE_OVERDEDUCTION";
     warnings.push(
-      `Estimated annual tax ${annualTax.toFixed(2)} is below PAYE already recognized ${payePaidYtdBefore.toFixed(2)} (projected over-deduction ${projectedOverDeduction.toFixed(2)}). No automatic refund — review / BIR direction if needed.`,
+      `Estimated annual tax ${annualTax.toFixed(2)} is below PAYE already recognized ${payePaidYtdBefore.toFixed(2)} (projected over-deduction ${projectedOverDeduction.toFixed(2)}). Pay rules (Settings → Statutory rates) decide whether it is refunded in payroll.`,
     );
   } else if (
     remainingTaxLiability > 0 &&
