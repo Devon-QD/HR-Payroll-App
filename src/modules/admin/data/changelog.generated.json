@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.150.0",
+    "title": "Team availability ring breathes",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Team availability on Home** has a calmer, livelier ring:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The **Available** part breathes. A soft green glow swells and fades around it on a slow, even cycle of about four seconds, and the arc brightens slightly at the top of each breath.",
+                "children": []
+              },
+              {
+                "text": "The **On leave** part keeps a still, soft blue glow.",
+                "children": []
+              },
+              {
+                "text": "When animations are turned off, either for the whole site or by a person for themselves, the breathing stops and a gentle green glow stays.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.149.0",
     "title": "Pay engine: unused leave paid out at contract end",
     "sections": [
