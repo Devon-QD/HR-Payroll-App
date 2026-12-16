@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.147.0",
+    "title": "Pay engine: gratuity on allowances and part months",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Two more gratuity rules are now choices. They sit on **Settings → Gratuity policy**, beside the rate, formula and tax, and are dated with the policy. Both start on what the app did before, so gratuity doesn't change until you change them."
+          },
+          {
+            "type": "subheading",
+            "text": "Allowances"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Off** (as before): gratuity is on base salary only.",
+                "children": []
+              },
+              {
+                "text": "**On:** the contract's allowances marked **Counts towards gratuity** are added to the monthly amount. Weekly, fortnightly and yearly allowances are turned into a monthly amount, and one-time allowances never count.",
+                "children": []
+              },
+              {
+                "text": "Each allowance on a contract now has a **Counts towards gratuity** tick box. They all start unticked.",
+                "children": []
+              },
+              {
+                "text": "When gratuity is worked out from posted pay, the marked allowances actually paid are added too.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Part of a month"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A part month counts as a whole month** (as before).",
+                "children": []
+              },
+              {
+                "text": "**By its days:** for example, 15 days of a 31-day month counts as 15/31 of a month. A full term comes out the same either way.",
+                "children": []
+              },
+              {
+                "text": "A contract that ends early is still counted by days worked, as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "The contract form's gratuity estimate, the Gratuity pages, the monthly accruals and the settlement all use the same choices."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.146.0",
     "title": "Plan my leave on Who's Out",
     "sections": [
