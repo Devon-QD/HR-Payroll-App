@@ -29,11 +29,82 @@ import {
 } from "@/src/modules/hr/lib/leave-year";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
+import {
+  LEAVE_PAY_STEP_COUNT_LABEL,
+  LEAVE_PAY_STEP_COUNTS,
+  type LeavePaySteps,
+} from "@/src/modules/payroll/lib/leave-pay-steps";
 
 const initialState: LeaveTypeFormState = {
   status: "idle",
   message: "",
 };
+
+/** Pay while on this leave: full pay, or in steps (Pay engine). */
+function PayStepsFields({ steps, error }: { steps: LeavePaySteps | null; error?: string }) {
+  const [mode, setMode] = useState<"FULL" | "STEPS">(steps ? "STEPS" : "FULL");
+  return (
+    <fieldset className="space-y-3 py-6" data-testid="leave-pay-steps">
+      <legend className="text-sm font-medium">Pay while on this leave</legend>
+      <p className="text-xs text-muted-foreground">
+        For paid leave. Full pay is as before. Steps pay a share of a normal day for a number of days, for
+        example maternity at 100% for 30 days, 50% for 60 days, then 0%. The part not paid comes off the
+        payslip like unpaid leave, using the Pay rules for unpaid leave.
+      </p>
+      <div className="flex flex-wrap gap-4 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="radio" name="payStepsMode" value="FULL" checked={mode === "FULL"} onChange={() => setMode("FULL")} />
+          Full pay
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="payStepsMode" value="STEPS" checked={mode === "STEPS"} onChange={() => setMode("STEPS")} />
+          Pay in steps
+        </label>
+      </div>
+      {mode === "STEPS" ? (
+        <div className="space-y-3 pl-6">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="w-14 text-muted-foreground">{index === 0 ? "First" : "Then"}</span>
+              <Input
+                name={`payStepDays${index + 1}`}
+                aria-label={`Step ${index + 1} days`}
+                className="w-24"
+                inputMode="decimal"
+                defaultValue={steps?.steps[index]?.days ?? ""}
+              />
+              <span>days at</span>
+              <Input
+                name={`payStepPercent${index + 1}`}
+                aria-label={`Step ${index + 1} pay %`}
+                className="w-20"
+                inputMode="decimal"
+                defaultValue={steps?.steps[index]?.percent ?? ""}
+              />
+              <span>% pay</span>
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="w-14 text-muted-foreground">After</span>
+            <Input name="payStepsAfter" aria-label="Pay after the steps %" className="w-20" inputMode="decimal" defaultValue={steps?.after ?? 0} />
+            <span>% pay</span>
+          </div>
+          <div className="space-y-1 text-sm">
+            <span className="text-muted-foreground">Count the days</span>
+            {LEAVE_PAY_STEP_COUNTS.map((count) => (
+              <label key={count} className="flex items-center gap-2">
+                <input type="radio" name="payStepsCount" value={count} defaultChecked={(steps?.count ?? "EACH_LEAVE") === count} />
+                {LEAVE_PAY_STEP_COUNT_LABEL[count]}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">Leave a step blank to use fewer steps.</p>
+        </div>
+      ) : null}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </fieldset>
+  );
+}
 
 function CheckboxField({
   name,
@@ -428,6 +499,8 @@ export function LeaveTypeForm({
             defaultChecked={leaveType?.isActive ?? true}
           />
         </div>
+
+        <PayStepsFields steps={leaveType?.paySteps ?? null} error={state.fieldErrors?.paySteps} />
       </SettingsSectionChrome>
     </form>
   );

@@ -87,6 +87,8 @@ import {
   leavePayoutQuantity,
 } from "@/src/modules/payroll/lib/leave-payout";
 import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
+import { loadSteppedLeave, type SteppedLeaveGroup } from "@/src/modules/payroll/data/get-stepped-leave";
+import { leavePayInPeriod } from "@/src/modules/payroll/lib/leave-pay-steps";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfDate,
@@ -394,6 +396,8 @@ type PayslipPreviewInputs = {
   hours: PeriodHours | null;
   /** Leave that may be paid out on the last payslip of contracts ending in the period. */
   leavePayout: Map<string, ContractLeavePayout>;
+  /** Paid leave in the period of leave types that pay in steps. */
+  steppedLeave: SteppedLeaveGroup[];
 };
 
 type SharedPayslipPreviewInputs = {
@@ -512,14 +516,23 @@ async function loadPayslipPreviewInputs(
   const payRules = organizationId != null ? payRulesOn((await getPayRules(organizationId)).versions, iso10(periodEnd)) : PAY_RULES_DEFAULT[0]!;
   // Leave counted in working days needs the holidays it skips, over the whole of each leave.
   const unpaidLeave = employeeExtrasRows.flatMap((row) => row.leaveRequests);
+  // Paid leave that pays in steps: its days are counted from the leave's (or leave year's) start.
+  const steppedLeave = await loadSteppedLeave({ employeeIds: ids, periodStart, periodEnd });
+  const steppedRequests = [...steppedLeave.values()].flat().flatMap((group) => group.requests);
+  const holidayRanges = [
+    ...(payRules.unpaidLeave !== "CALENDAR_DAYS"
+      ? unpaidLeave.map((request) => ({ from: iso10(request.startDate), to: iso10(request.endDate) }))
+      : []),
+    ...steppedRequests.map((request) => ({ from: request.startDate, to: request.endDate })),
+  ];
   const leaveHolidays =
-    organizationId != null && unpaidLeave.length > 0 && payRules.unpaidLeave !== "CALENDAR_DAYS"
+    organizationId != null && holidayRanges.length > 0
       ? [
           ...(
             await holidayNames(
               organizationId,
-              unpaidLeave.reduce((min, request) => (iso10(request.startDate) < min ? iso10(request.startDate) : min), iso10(periodStart)),
-              unpaidLeave.reduce((max, request) => (iso10(request.endDate) > max ? iso10(request.endDate) : max), iso10(periodEnd)),
+              holidayRanges.reduce((min, range) => (range.from < min ? range.from : min), iso10(periodStart)),
+              holidayRanges.reduce((max, range) => (range.to > max ? range.to : max), iso10(periodEnd)),
             )
           ).keys(),
         ]
@@ -550,6 +563,7 @@ async function loadPayslipPreviewInputs(
         treatmentOverridesByEmployee.get(employeeId) ?? new Map(),
       hours: periodHours.byEmployee.get(employeeId) ?? null,
       leavePayout,
+      steppedLeave: steppedLeave.get(employeeId) ?? [],
     });
   }
 
@@ -592,6 +606,7 @@ function buildEmployeePayslipPreview(
     treatmentOverrides,
     hours,
     leavePayout,
+    steppedLeave,
   } = inputs;
   const {
     statutoryBundle,
@@ -989,6 +1004,43 @@ function buildEmployeePayslipPreview(
       };
     }) ?? [];
 
+  // Paid leave that pays in steps: the part of each day not paid comes off,
+  // valued the way unpaid leave is (Pay rules).
+  const steppedLeaveDeductions = allByTime
+    ? []
+    : steppedLeave.flatMap((group) => {
+        const firstRequest = group.requests.find((row) => row.endDate >= periodFrom) ?? group.requests[0]!;
+        const leaveStart = new Date(`${(firstRequest.startDate > periodFrom ? firstRequest.startDate : periodFrom)}T12:00:00.000Z`);
+        const hoursPerDay = hoursPerWeekOn(leaveStart) / 5;
+        const counted = paidLeaveDays(group.requests, shared.leaveHolidays, group.countFrom, periodTo).map((day) => ({
+          date: day.date,
+          weight: day.days ?? (day.hours ?? 0) / hoursPerDay,
+        }));
+        const pay = leavePayInPeriod({ steps: group.steps, days: counted, from: periodFrom });
+        if (pay.unpaidDays <= 0) return [];
+        const monthly = monthlyForLeave(leaveStart);
+        let amount = 0;
+        if (rules.unpaidLeave === "CALENDAR_DAYS") {
+          amount = coverage.periodDays > 0 ? (monthly / coverage.periodDays) * pay.unpaidDays : 0;
+        } else if (rules.unpaidLeave === "WORKING_DAYS") {
+          const workingDays = weekdaysBetween(periodFrom, periodTo);
+          amount = workingDays > 0 ? (monthly * pay.unpaidDays) / workingDays : 0;
+        } else {
+          const hourly = salariedHourlyRate({ monthly, hoursPerWeek: hoursPerWeekOn(leaveStart), rules, month: periodTo });
+          amount = hourly * hoursPerDay * pay.unpaidDays;
+        }
+        const parts = pay.parts.map((part) => `${part.days} day${part.days === 1 ? "" : "s"} at ${part.percent}%`).join(", ");
+        const span = group.steps.count === "LEAVE_YEAR" ? "this leave year" : "this leave";
+        return [
+          {
+            label: `${group.leaveTypeName} at reduced pay`,
+            code: "UNPAID_LEAVE" as const,
+            amount: roundToCents(amount),
+            detail: `Days ${pay.firstDay}–${Math.ceil(pay.lastDay)} of ${span}: ${parts} (${pay.unpaidDays} day${pay.unpaidDays === 1 ? "" : "s"} not paid)${withAllowances}`,
+          },
+        ];
+      });
+
   const primarySegment =
     coverage.segments.find((segment) =>
       contracts.some(
@@ -1112,6 +1164,7 @@ function buildEmployeePayslipPreview(
     ),
     deductions: [
       ...unpaidLeaveDeductions,
+      ...steppedLeaveDeductions,
       ...recurringDeductions,
       ...(options?.variableDeductions ?? []),
     ],

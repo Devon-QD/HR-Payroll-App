@@ -1,3 +1,4 @@
+import { parseLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
@@ -21,6 +22,8 @@ export type LeaveTypeListRecord = {
   carryForwardExpiryDays: number | null;
   /** Unused leave is paid on the last payslip instead of being lost. */
   payOutAtContractEnd: boolean;
+  /** Pay while on this leave in steps; null pays in full. */
+  paySteps: LeavePaySteps | null;
   /** Null = follows the organisation's leave year. */
   leaveYearBasis: string | null;
   isSystem: boolean;
@@ -70,6 +73,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       carryForwardLimit: true,
       carryForwardExpiryDays: true,
       payOutAtContractEnd: true,
+      paySteps: true,
       leaveYearBasis: true,
       isSystem: true,
       isActive: true,
@@ -102,6 +106,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
     carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
+    paySteps: parseLeavePaySteps(leaveType.paySteps),
     leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
     isActive: leaveType.isActive,
@@ -174,6 +179,7 @@ export async function getLeaveTypeDetail(
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
     carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
+    paySteps: parseLeavePaySteps(leaveType.paySteps),
     leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
     isActive: leaveType.isActive,

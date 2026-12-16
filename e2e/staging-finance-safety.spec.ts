@@ -213,3 +213,18 @@ test("pay rules: the page lists the rules in force and Try it works out an hourl
   await page.goto("/payroll/settings/overtime");
   await expect(page.getByTestId("overtime-daily-counts-week").first()).toContainText("don't count towards the weekly limit", { timeout: SETTLE });
 });
+
+test("deductions by group: the Settings page lists each group, Board members not taking NIS by default", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/settings/deductions-by-group");
+  const table = page.getByTestId("deductions-by-group");
+  await expect(table).toContainText("Board members", { timeout: SETTLE });
+  await expect(table).toContainText("Takes NIS");
+  await expect(page.getByTestId("group-BOARD-exemptFromPaye")).toBeChecked();
+});
+
+test("leave types say how each pays while on leave", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/leave/types");
+  await expect(page.getByRole("columnheader", { name: "Pay while on leave" })).toBeVisible({ timeout: SETTLE });
+});

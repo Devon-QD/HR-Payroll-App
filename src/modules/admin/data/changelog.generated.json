@@ -1,5 +1,84 @@
 [
   {
+    "version": "v0.158.0",
+    "title": "Pay engine: pay while on leave, and deductions by group",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Pay while on leave, per leave type** (People → Leave → Leave types → edit):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Full pay**, as before, or **Pay in steps**: up to three steps of days at a % of pay, then a % after.",
+                "children": [
+                  {
+                    "text": "For example, maternity leave at 100% for 30 days, 50% for the next 60 days, then 0%.",
+                    "children": []
+                  },
+                  {
+                    "text": "Or sick leave at 100% for 14 days in a leave year, then 0%.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**How days are counted:** for each leave on its own, or over the leave year, so earlier sick leave this year counts.",
+                "children": [
+                  {
+                    "text": "The leave year is the person's leave year for that leave, or the calendar year when they have none.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**On the payslip:** the part not paid comes off, valued the same way as unpaid leave (Pay rules), with a line such as \"Maternity Leave at reduced pay: days 32–59 of this leave: 28 days at 50%\".",
+                "children": []
+              },
+              {
+                "text": "**Who it applies to:** monthly salaries. Daily- and hourly-paid staff are paid for their hours, as before.",
+                "children": []
+              },
+              {
+                "text": "**Leave types list:** a new \"Pay while on leave\" column.",
+                "children": []
+              },
+              {
+                "text": "Nothing changes until a leave type is set to pay in steps.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Deductions by group** (Settings → Statutory rates → Deductions by group):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose which of NIS, Health Surcharge and PAYE a new payroll profile takes, for staff, Board members, agents and contractors. Board members take PAYE only, as before.",
+                "children": []
+              },
+              {
+                "text": "Each person keeps their own switches on their payroll profile. Saving here changes no one's profile; the page shows how many people are set differently.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.157.0",
     "title": "Tidy-up: tests, lint and a messages fix",
     "sections": [

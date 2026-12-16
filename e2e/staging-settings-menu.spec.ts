@@ -36,6 +36,7 @@ const TAB_SETS: Record<string, string[]> = {
     "/payroll/settings/minimum-wage",
     "/payroll/settings/overtime",
     "/payroll/settings/pay-rules",
+    "/payroll/settings/deductions-by-group",
     "/payroll/settings/what-if",
   ],
   "Employer & TD4 filing pages": ["/payroll/settings/filing", "/payroll/settings/td4"],

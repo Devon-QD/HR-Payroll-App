@@ -20,7 +20,7 @@ export type StatutoryDefaults = {
 
 export type WorkforceStatutoryDefaults = Record<string, StatutoryDefaults>;
 
-const KNOWN_CATEGORIES = ["EMPLOYEE", "AGENT", "BOARD", "CONTRACTOR"] as const;
+export const KNOWN_CATEGORIES = ["EMPLOYEE", "AGENT", "BOARD", "CONTRACTOR"] as const;
 
 export const DEFAULT_WORKFORCE_STATUTORY_DEFAULTS: WorkforceStatutoryDefaults = {
   BOARD: {

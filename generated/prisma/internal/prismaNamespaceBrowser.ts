@@ -916,6 +916,7 @@ export const LeaveTypeScalarFieldEnum = {
   carryForwardLimit: 'carryForwardLimit',
   carryForwardExpiryDays: 'carryForwardExpiryDays',
   payOutAtContractEnd: 'payOutAtContractEnd',
+  paySteps: 'paySteps',
   leaveYearBasis: 'leaveYearBasis',
   colour: 'colour',
   sortOrder: 'sortOrder',

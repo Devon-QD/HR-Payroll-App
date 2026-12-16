@@ -347,6 +347,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
           { label: "Minimum wage", href: "/payroll/settings/minimum-wage" },
           { label: "Overtime", href: "/payroll/settings/overtime" },
           { label: "Pay rules", href: "/payroll/settings/pay-rules" },
+          { label: "Deductions by group", href: "/payroll/settings/deductions-by-group" },
           { label: "What-if", href: "/payroll/settings/what-if" },
         ],
       },

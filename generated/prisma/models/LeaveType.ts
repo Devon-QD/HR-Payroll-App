@@ -122,6 +122,7 @@ export type LeaveTypeCountAggregateOutputType = {
   carryForwardLimit: number
   carryForwardExpiryDays: number
   payOutAtContractEnd: number
+  paySteps: number
   leaveYearBasis: number
   colour: number
   sortOrder: number
@@ -229,6 +230,7 @@ export type LeaveTypeCountAggregateInputType = {
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
   payOutAtContractEnd?: true
+  paySteps?: true
   leaveYearBasis?: true
   colour?: true
   sortOrder?: true
@@ -345,6 +347,7 @@ export type LeaveTypeGroupByOutputType = {
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
   payOutAtContractEnd: boolean
+  paySteps: runtime.JsonValue | null
   leaveYearBasis: $Enums.LeaveYearBasis | null
   colour: string | null
   sortOrder: number
@@ -397,6 +400,7 @@ export type LeaveTypeWhereInput = {
   carryForwardLimit?: Prisma.DecimalNullableFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
+  paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -431,6 +435,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   carryForwardLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrderInput | Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   colour?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -470,6 +475,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   carryForwardLimit?: Prisma.DecimalNullableFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
+  paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -504,6 +510,7 @@ export type LeaveTypeOrderByWithAggregationInput = {
   carryForwardLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrderInput | Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   colour?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -541,6 +548,7 @@ export type LeaveTypeScalarWhereWithAggregatesInput = {
   carryForwardLimit?: Prisma.DecimalNullableWithAggregatesFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableWithAggregatesFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
+  paySteps?: Prisma.JsonNullableWithAggregatesFilter<"LeaveType">
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableWithAggregatesFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableWithAggregatesFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"LeaveType"> | number
@@ -569,6 +577,7 @@ export type LeaveTypeCreateInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -603,6 +612,7 @@ export type LeaveTypeUncheckedCreateInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -635,6 +645,7 @@ export type LeaveTypeUpdateInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -669,6 +680,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -702,6 +714,7 @@ export type LeaveTypeCreateManyInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -730,6 +743,7 @@ export type LeaveTypeUpdateManyMutationInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -759,6 +773,7 @@ export type LeaveTypeUncheckedUpdateManyInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -808,6 +823,7 @@ export type LeaveTypeCountOrderByAggregateInput = {
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  paySteps?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrder
   colour?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -1035,6 +1051,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1067,6 +1084,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1129,6 +1147,7 @@ export type LeaveTypeScalarWhereInput = {
   carryForwardLimit?: Prisma.DecimalNullableFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
+  paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -1157,6 +1176,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1190,6 +1210,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1237,6 +1258,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1270,6 +1292,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1301,6 +1324,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1334,6 +1358,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1381,6 +1406,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1414,6 +1440,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1445,6 +1472,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1478,6 +1506,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1525,6 +1554,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1558,6 +1588,7 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1589,6 +1620,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1622,6 +1654,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1669,6 +1702,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1702,6 +1736,7 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1733,6 +1768,7 @@ export type LeaveTypeCreateManyOrganizationInput = {
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
   payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1761,6 +1797,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1793,6 +1830,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1825,6 +1863,7 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationInput = {
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1912,6 +1951,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
   payOutAtContractEnd?: boolean
+  paySteps?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -1947,6 +1987,7 @@ export type LeaveTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
   payOutAtContractEnd?: boolean
+  paySteps?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -1977,6 +2018,7 @@ export type LeaveTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
   payOutAtContractEnd?: boolean
+  paySteps?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2007,6 +2049,7 @@ export type LeaveTypeSelectScalar = {
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
   payOutAtContractEnd?: boolean
+  paySteps?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2016,7 +2059,7 @@ export type LeaveTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "payOutAtContractEnd" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
+export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "payOutAtContractEnd" | "paySteps" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
 export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
@@ -2065,6 +2108,10 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * at contract end (the person leaves, or leave years follow the contract).
      */
     payOutAtContractEnd: boolean
+    /**
+     * Pay while on this leave in steps (Pay engine); null pays in full.
+     */
+    paySteps: runtime.JsonValue | null
     /**
      * Null = follow the organisation's leave year setting.
      */
@@ -2522,6 +2569,7 @@ export interface LeaveTypeFieldRefs {
   readonly carryForwardLimit: Prisma.FieldRef<"LeaveType", 'Decimal'>
   readonly carryForwardExpiryDays: Prisma.FieldRef<"LeaveType", 'Int'>
   readonly payOutAtContractEnd: Prisma.FieldRef<"LeaveType", 'Boolean'>
+  readonly paySteps: Prisma.FieldRef<"LeaveType", 'Json'>
   readonly leaveYearBasis: Prisma.FieldRef<"LeaveType", 'LeaveYearBasis'>
   readonly colour: Prisma.FieldRef<"LeaveType", 'String'>
   readonly sortOrder: Prisma.FieldRef<"LeaveType", 'Int'>

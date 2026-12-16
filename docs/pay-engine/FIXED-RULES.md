@@ -31,6 +31,13 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 **v0.151.0** (Pay rules)
 - Limit on deductions: none (as before), a share of pay after PAYE, NIS and Health Surcharge, or a take-home amount always left. Loans, recurring and one-off deductions are taken in order within it; loan balances go down by what was taken.
 
+**v0.158.0**
+- Pay while on leave, per leave type: full pay (as before), or up to three steps (days at a %, then a % after), counted for each leave or over the leave year. The part not paid comes off like unpaid leave.
+- Deductions by group (Settings → Statutory rates): which of NIS, Health Surcharge and PAYE a new payroll profile takes, per group; Board members take PAYE only by default. Each person's own switches stay on their payroll profile.
+
+**Still to add with this**
+- Taking off the NIS sickness or maternity benefit from pay while on leave (needs the benefit amount per leave).
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
@@ -65,8 +72,6 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - Weekly and fortnightly PAYE (step 5b).
 - Back pay: taxed in the month paid or spread back, and which weeks the NIS goes to (step 8).
 - Severance under the Retrenchment and Severance Benefits Act: weeks per year of service, bands, minimum service, cap and tax treatment (step 11).
-- Maternity and sick pay per leave type: full, half or none, how many days, and the NIS benefit offset (step 11).
-- NIS on Board fees: a switch.
 - Payroll record retention in years (step 10).
 - Pay date: December pay is always in the December tax year.
 

@@ -10,6 +10,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { isLeaveTypeCategory } from "@/src/modules/hr/lib/infer-leave-type-category";
 import { isLeaveYearBasis } from "@/src/modules/hr/lib/leave-year";
+import { checkLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
 
 export type LeaveTypeFormState = {
   status: "idle" | "error";
@@ -135,6 +136,21 @@ function validateLeaveType(formData: FormData) {
     ? leaveYearBasisRaw
     : null;
 
+  // Pay while on this leave: full pay (as before), or in steps.
+  let paySteps: LeavePaySteps | null = null;
+  if (formData.get("payStepsMode") === "STEPS") {
+    const checked = checkLeavePaySteps({
+      steps: [1, 2, 3].map((index) => ({
+        days: formData.get(`payStepDays${index}`),
+        percent: formData.get(`payStepPercent${index}`),
+      })),
+      after: formData.get("payStepsAfter"),
+      count: formData.get("payStepsCount"),
+    });
+    if (checked.ok) paySteps = checked.value;
+    else fieldErrors.paySteps = checked.message;
+  }
+
   const category = isLeaveTypeCategory(categoryRaw)
     ? categoryRaw
     : LeaveTypeCategory.OTHER;
@@ -164,6 +180,7 @@ function validateLeaveType(formData: FormData) {
           ? carryForwardExpiryDays
           : null,
       payOutAtContractEnd: formData.get("payOutAtContractEnd") === "on",
+      paySteps,
       leaveYearBasis,
       colour: nullableText(formData, "colour"),
       sortOrder: Number.isInteger(sortOrder) ? sortOrder : 0,
@@ -240,6 +257,7 @@ export async function createLeaveType(
       data: {
         organizationId,
         ...validation.values,
+        paySteps: validation.values.paySteps ?? Prisma.DbNull,
       },
     });
 
@@ -353,7 +371,7 @@ export async function updateLeaveType(
   try {
     await prisma.leaveType.update({
       where: { id },
-      data: validation.values,
+      data: { ...validation.values, paySteps: validation.values.paySteps ?? Prisma.DbNull },
     });
 
     await prisma.auditEvent.create({

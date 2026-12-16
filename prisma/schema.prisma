@@ -1912,6 +1912,8 @@ model LeaveType {
   /// Pay unused leave on the last payslip when it would otherwise be lost
   /// at contract end (the person leaves, or leave years follow the contract).
   payOutAtContractEnd    Boolean           @default(false)
+  /// Pay while on this leave in steps (Pay engine); null pays in full.
+  paySteps               Json?
   /// Null = follow the organisation's leave year setting.
   leaveYearBasis         LeaveYearBasis?
   colour                 String?

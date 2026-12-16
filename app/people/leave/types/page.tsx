@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { leavePayStepsText } from "@/src/modules/payroll/lib/leave-pay-steps";
 import Link from "next/link";
 import { CalendarDays, FileCheck2, Plus, ShieldCheck } from "lucide-react";
 
@@ -186,6 +187,11 @@ export default async function LeaveTypesPage({
               id: "payout",
               header: "At contract end",
               cell: (leaveType) => (leaveType.payOutAtContractEnd ? "Unused leave paid out" : "Unused leave lost"),
+            },
+            {
+              id: "pay",
+              header: "Pay while on leave",
+              cell: (leaveType) => (leaveType.isPaid ? leavePayStepsText(leaveType.paySteps) : "Unpaid"),
             },
             {
               id: "balances",
