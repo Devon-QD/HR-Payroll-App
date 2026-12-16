@@ -54,6 +54,7 @@ import type {
 } from "@/src/modules/payroll/lib/nis-eligibility";
 import type { PayeContributionResult } from "@/src/modules/payroll/lib/paye-contribution";
 import { payeRefundThisPeriod } from "@/src/modules/payroll/lib/paye-refund";
+import type { LeavePayoutMark } from "@/src/modules/payroll/lib/leave-payout";
 import type { PayeRefundMethod } from "@/src/modules/payroll/lib/pay-rules";
 import {
   computePayeContribution,
@@ -105,6 +106,8 @@ export type PayslipLineItem = {
   /** Approved exempt portion of this line. Used for the TD4 travel dispensation when the line is travel. */
   approvedExempt?: number;
   td4Category?: Td4EarningField;
+  /** Unused leave paid out: posting takes these days off the leave balance. */
+  leavePayout?: LeavePayoutMark;
 };
 
 /** Label hints for earning lines promoted into the identity meta rows. */
@@ -197,6 +200,8 @@ export type PayslipEarningInput = {
    * `amount` on the treatment is ignored; the period amount is used.
    */
   treatment?: Omit<AllowancePeriodInput, "amount">;
+  /** Unused leave paid out at contract end. */
+  leavePayout?: LeavePayoutMark;
 };
 
 export type PayslipDeductionInput = {
@@ -1330,6 +1335,7 @@ export function assemblePayslipPreview(
           : classificationDetail,
       ...(exemptCents > 0 ? { approvedExempt: fromCents(exemptCents) } : {}),
       ...(split ? { td4Category: split.td4Category } : {}),
+      ...(element.leavePayout ? { leavePayout: element.leavePayout } : {}),
     });
 
     const periodAmountCents = toCents(periodAmount);

@@ -19,6 +19,8 @@ export type LeaveTypeListRecord = {
   carryForwardAllowed: boolean;
   carryForwardLimit: string | null;
   carryForwardExpiryDays: number | null;
+  /** Unused leave is paid on the last payslip instead of being lost. */
+  payOutAtContractEnd: boolean;
   /** Null = follows the organisation's leave year. */
   leaveYearBasis: string | null;
   isSystem: boolean;
@@ -67,6 +69,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       carryForwardAllowed: true,
       carryForwardLimit: true,
       carryForwardExpiryDays: true,
+      payOutAtContractEnd: true,
       leaveYearBasis: true,
       isSystem: true,
       isActive: true,
@@ -98,6 +101,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     carryForwardAllowed: leaveType.carryForwardAllowed,
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
     carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
+    payOutAtContractEnd: leaveType.payOutAtContractEnd,
     leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
     isActive: leaveType.isActive,
@@ -169,6 +173,7 @@ export async function getLeaveTypeDetail(
     carryForwardAllowed: leaveType.carryForwardAllowed,
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
     carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
+    payOutAtContractEnd: leaveType.payOutAtContractEnd,
     leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
     isActive: leaveType.isActive,

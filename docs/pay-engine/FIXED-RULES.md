@@ -25,6 +25,9 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - Count allowances marked "Counts towards gratuity" (each contract allowance now has the tick box), or base salary only (as before).
 - A part month counts as a whole month (as before), or by its days.
 
+**v0.149.0** (on each leave type)
+- Pay out unused leave when the contract ends: paid on the last payslip for leave that would otherwise be lost, at the Pay rules' hourly rate × the contract's hours in a day.
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
@@ -54,7 +57,6 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - A part leave year counts part months as whole months.
 - Working days are Monday to Friday. Sick leave charges a weekend between two leave days.
 - Service months count only completed months.
-- Unused leave is lost when a contract ends, with no payout. Offer the choice to pay it out.
 
 ## Not built yet (build as settings from the start)
 - Weekly and fortnightly PAYE (step 5b).

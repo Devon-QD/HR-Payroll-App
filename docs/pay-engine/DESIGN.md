@@ -463,3 +463,4 @@ Each step is its own release through staging, with your OK before production.
 - Pay rules batch 2: part months and unpaid leave deductions as choices: v0.143.0.
 - Pay rules batch 3: PAYE refund in payroll and the travelling allowance limit as choices: v0.145.0.
 - Pay rules batch 4: gratuity counts included allowances and part months by days, as Gratuity policy choices: v0.147.0.
+- Pay rules batch 5: unused leave paid out at contract end, a choice on each leave type: v0.149.0.

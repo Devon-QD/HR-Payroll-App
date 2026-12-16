@@ -78,6 +78,15 @@ import {
   type RecurringItemInput,
 } from "@/src/modules/payroll/lib/recurring-payroll-items";
 import { loadEmployeesRecurringItems } from "@/src/modules/payroll/services/recurring-payroll-balances";
+import { loadLeavePayoutBalances, type ContractLeavePayout } from "@/src/modules/payroll/data/get-leave-payout-balances";
+import {
+  LEAVE_PAYOUT_LABEL,
+  contractDayHours,
+  leavePayoutAmount,
+  leavePayoutHourlyRate,
+  leavePayoutQuantity,
+} from "@/src/modules/payroll/lib/leave-payout";
+import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfDate,
@@ -383,6 +392,8 @@ type PayslipPreviewInputs = {
   treatmentOverrides: Map<string, ApprovedEarningTreatmentOverride>;
   /** Approved hours for daily-paid and hourly-paid contracts (Pay engine). */
   hours: PeriodHours | null;
+  /** Leave that may be paid out on the last payslip of contracts ending in the period. */
+  leavePayout: Map<string, ContractLeavePayout>;
 };
 
 type SharedPayslipPreviewInputs = {
@@ -513,6 +524,7 @@ async function loadPayslipPreviewInputs(
           ).keys(),
         ]
       : [];
+  const leavePayout = await loadLeavePayoutBalances({ contracts: contractRows, periodStart, periodEnd });
   const contractsByEmployee = new Map<string, typeof contractRows>();
   for (const row of contractRows) {
     const list = contractsByEmployee.get(row.employeeId) ?? [];
@@ -537,6 +549,7 @@ async function loadPayslipPreviewInputs(
       treatmentOverrides:
         treatmentOverridesByEmployee.get(employeeId) ?? new Map(),
       hours: periodHours.byEmployee.get(employeeId) ?? null,
+      leavePayout,
     });
   }
 
@@ -578,6 +591,7 @@ function buildEmployeePayslipPreview(
     statutoryOverride,
     treatmentOverrides,
     hours,
+    leavePayout,
   } = inputs;
   const {
     statutoryBundle,
@@ -783,6 +797,56 @@ function buildEmployeePayslipPreview(
           countedOf: segment.countedOf,
           countUnit: segment.countUnit,
         }),
+      });
+    }
+  }
+
+  // Unused leave paid out on the last payslip of a contract, when it would
+  // otherwise be lost (leave types marked to pay it out).
+  for (const contract of contracts) {
+    const payout = leavePayout.get(contract.id);
+    if (!payout) continue;
+    const terminationDate = options?.hidePlannedLastDay && contract.status === "ACTIVE" ? null : contract.terminationDate;
+    const last = terminationDate ?? contract.endDate;
+    if (!last || last < periodStart || last > periodEnd) continue;
+    const lastDay = iso10(last);
+    const segment = [...coverage.segments].reverse().find((row) => row.contractId === contract.id);
+    if (!segment || segment.salaryUnknown) continue;
+    const hoursPerWeek = contract.standardHoursPerWeek == null ? null : Number(contract.standardHoursPerWeek.toString());
+    const hoursPerDay = contractDayHours({
+      hoursPerDay: contract.standardHoursPerDay == null ? null : Number(contract.standardHoursPerDay.toString()),
+      hoursPerWeek,
+    });
+    const hourlyRate = leavePayoutHourlyRate({
+      payBasis: contract.payBasis as "SALARIED" | "DAILY" | "HOURLY",
+      rate: segment.baseSalary,
+      hoursPerDay,
+      hoursPerWeek,
+      rules: shared.payRules,
+      month: lastDay,
+    });
+    for (const balance of payout.candidates) {
+      if (balance.cycleStart > lastDay || balance.cycleEnd < lastDay) continue;
+      if (payout.followedByAnother && !leaveIsLostAtContractEnd(balance.leaveYearBasis)) continue;
+      const { quantity } = leavePayoutQuantity(balance, lastDay);
+      if (quantity <= 0) continue;
+      const { amount, detail } = leavePayoutAmount({
+        leaveTypeName: balance.leaveTypeName,
+        quantity,
+        unit: balance.unit,
+        hourlyRate,
+        hoursPerDay,
+      });
+      if (amount <= 0) continue;
+      earnings.push({
+        label: LEAVE_PAYOUT_LABEL,
+        amount,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "VARIABLE_EARNING",
+        code: "OTHER_EARNING",
+        detail,
+        leavePayout: { balanceId: balance.balanceId, quantity, unit: balance.unit },
       });
     }
   }

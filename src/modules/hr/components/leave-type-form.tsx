@@ -383,6 +383,17 @@ export function LeaveTypeForm({
             label="Unused leave carries over to the next year"
             defaultChecked={leaveType?.carryForwardAllowed ?? false}
           />
+          <CheckboxField
+            name="payOutAtContractEnd"
+            label="Pay out unused leave when the contract ends"
+            defaultChecked={leaveType?.payOutAtContractEnd ?? false}
+          />
+          <p className="text-xs text-muted-foreground">
+            Paid on the last payslip of a contract, for leave that would
+            otherwise be lost: when the person leaves, or when leave years
+            follow the contract. A day is paid at the hourly rate (Pay rules)
+            × the contract&apos;s hours in a day.
+          </p>
         </fieldset>
 
         <div className="grid gap-3 border-b border-border py-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -163,6 +163,7 @@ function validateLeaveType(formData: FormData) {
         carryForwardExpiryDays >= 1
           ? carryForwardExpiryDays
           : null,
+      payOutAtContractEnd: formData.get("payOutAtContractEnd") === "on",
       leaveYearBasis,
       colour: nullableText(formData, "colour"),
       sortOrder: Number.isInteger(sortOrder) ? sortOrder : 0,

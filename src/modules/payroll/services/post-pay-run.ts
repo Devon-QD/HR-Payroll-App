@@ -9,6 +9,7 @@ import {
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
 import { decrementRecurringBalancesForPayRun } from "@/src/modules/payroll/services/recurring-payroll-balances";
+import { recordLeavePayoutsForPayRun } from "@/src/modules/payroll/services/record-leave-payouts";
 
 type DecimalLike = { toString(): string };
 
@@ -149,6 +150,15 @@ export async function postPayRunInTransaction(
       employeeIds,
       periodStart,
       periodEnd,
+    });
+  }
+
+  // Unused leave paid out on these payslips comes off the leave balances.
+  if (transaction.leaveBalanceTransaction) {
+    await recordLeavePayoutsForPayRun(transaction, {
+      payRunId: input.payRun.id,
+      runNumber: input.payRun.runNumber,
+      postedAt: input.postedAt,
     });
   }
 

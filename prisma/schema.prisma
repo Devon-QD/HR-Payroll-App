@@ -1909,6 +1909,9 @@ model LeaveType {
   carryForwardAllowed    Boolean           @default(false)
   carryForwardLimit      Decimal?          @db.Decimal(9, 2)
   carryForwardExpiryDays Int?
+  /// Pay unused leave on the last payslip when it would otherwise be lost
+  /// at contract end (the person leaves, or leave years follow the contract).
+  payOutAtContractEnd    Boolean           @default(false)
   /// Null = follow the organisation's leave year setting.
   leaveYearBasis         LeaveYearBasis?
   colour                 String?

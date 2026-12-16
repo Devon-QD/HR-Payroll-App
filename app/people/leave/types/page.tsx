@@ -183,6 +183,11 @@ export default async function LeaveTypesPage({
                   : "None (lost at year end)",
             },
             {
+              id: "payout",
+              header: "At contract end",
+              cell: (leaveType) => (leaveType.payOutAtContractEnd ? "Unused leave paid out" : "Unused leave lost"),
+            },
+            {
               id: "balances",
               header: "Employee balances",
               sortKey: "balances",

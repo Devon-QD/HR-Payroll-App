@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.149.0",
+    "title": "Pay engine: unused leave paid out at contract end",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Each leave type (**People → Leave → Leave types**) has a new tick box: **Pay out unused leave when the contract ends**. It is off for every leave type, so nothing changes until you tick it."
+          },
+          {
+            "type": "paragraph",
+            "text": "When it is ticked:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**When:** the last payslip of a contract gets an **Unused leave paid out** line, for leave that would otherwise be lost. That is when the person leaves (no later contract), or when leave years follow the contract, so nothing carries into the next one.",
+                "children": [
+                  {
+                    "text": "If the person is renewed and their leave carries over, it is not paid out.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**How much:** the days left in the leave year that holds the last day.",
+                "children": [
+                  {
+                    "text": "When the contract ends early, the part of the year's leave for the days after the last day isn't paid. For example, 20 days for a year that ends half way pays about 10 days, less what was taken.",
+                    "children": []
+                  },
+                  {
+                    "text": "Leave waiting for approval stays out of it.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Rate:** a day is the hourly rate from **Pay rules** × the contract's hours in a day. A daily-paid contract gets its day rate; leave counted in hours is paid by the hour.",
+                "children": []
+              },
+              {
+                "text": "**Tax:** the line is taxable pay, like salary, and shows on the TD4 as pay.",
+                "children": []
+              },
+              {
+                "text": "**Leave balance:** when the pay run is posted, the paid days come off the leave balance, with a note in its history, so they are not also carried over or lost. This happens once only. Working the payslip out again, or a correction, shows the same payout and doesn't take it back.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.148.0",
     "title": "Home: probation decisions in the side panel, live updates, a week strip that shows whole absences",
     "sections": [
