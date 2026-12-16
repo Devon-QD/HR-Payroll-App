@@ -88,6 +88,9 @@ export function attentionColumn(
                   by {formatDisplayDate(item.due)}
                 </span>
               ) : null}
+              {item.detail ? (
+                <span className="block text-xs text-muted-foreground">{item.detail}</span>
+              ) : null}
             </li>
           ))}
           {rest > 0 ? (
