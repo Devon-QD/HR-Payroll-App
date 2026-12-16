@@ -1,3 +1,4 @@
+import { DEFAULT_SEVERANCE } from "@/src/modules/payroll/lib/severance";
 import { describe, expect, it } from "vitest";
 
 import { hourlyRateOf } from "@/src/modules/payroll/lib/pay-basis";
@@ -59,6 +60,7 @@ describe("pay rules versions", () => {
         deductionLimit: "NONE",
         deductionLimitPercent: 50,
         deductionMinimumNet: 0,
+        severance: DEFAULT_SEVERANCE,
       },
     });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });

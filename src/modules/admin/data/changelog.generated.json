@@ -1,5 +1,126 @@
 [
   {
+    "version": "v0.160.0",
+    "title": "Pay engine: severance on retrenchment",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Severance pay** is worked out on the payslip when someone is retrenched."
+          },
+          {
+            "type": "subheading",
+            "text": "When it's paid"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "An exit is recorded for the person (People → Joining and leaving) with the reason **Redundancy**.",
+                "children": []
+              },
+              {
+                "text": "The severance goes on the payslip for the month that holds the exit's last working day.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**How much** (Settings → Statutory rates → Pay rules → Severance on retrenchment)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The defaults follow the Retrenchment and Severance Benefits Act, Chap. 88:13, s.18:",
+                "children": [
+                  {
+                    "text": "more than a year's unbroken service is needed;",
+                    "children": []
+                  },
+                  {
+                    "text": "years 1 to 4: two weeks' basic pay a year, or half a month for monthly pay;",
+                    "children": []
+                  },
+                  {
+                    "text": "from the 5th year: three weeks a year, or three-quarters of a month;",
+                    "children": []
+                  },
+                  {
+                    "text": "part years count pro rata.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "For example, nine years on weekly pay is 4 × 2 + 5 × 3 = 23 weeks.",
+                "children": []
+              },
+              {
+                "text": "Basic pay is base salary, without allowances. A week is 5 days for daily pay, and the contract's weekly hours for hourly pay.",
+                "children": []
+              },
+              {
+                "text": "Service counts from the person's hire date.",
+                "children": []
+              },
+              {
+                "text": "Like every pay rule, these are dated and can be changed. You can change:",
+                "children": [
+                  {
+                    "text": "the service needed;",
+                    "children": []
+                  },
+                  {
+                    "text": "up to three rates;",
+                    "children": []
+                  },
+                  {
+                    "text": "whole years only, instead of pro rata;",
+                    "children": []
+                  },
+                  {
+                    "text": "a cap in weeks;",
+                    "children": []
+                  },
+                  {
+                    "text": "whether severance is taxed like pay (PAYE, NIS, Health Surcharge) or not.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A proposed 2026 amendment to the Act would raise the rates. If it becomes law, add new rules from the date it applies.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "When there's none"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "If the person has under the service needed, the payslip says why there is no severance.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.159.0",
     "title": "PAYE projection counts NIS at the start of a year",
     "sections": [

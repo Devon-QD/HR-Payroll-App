@@ -35,6 +35,9 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - Pay while on leave, per leave type: full pay (as before), or up to three steps (days at a %, then a % after), counted for each leave or over the leave year. The part not paid comes off like unpaid leave.
 - Deductions by group (Settings → Statutory rates): which of NIS, Health Surcharge and PAYE a new payroll profile takes, per group; Board members take PAYE only by default. Each person's own switches stay on their payroll profile.
 
+**v0.160.0** (Pay rules)
+- Severance on retrenchment: service needed (12 months), up to three rates by year of service (weeks a year, or a share of a month for monthly pay; the Act's 2 weeks / ½ month for years 1–4 and 3 weeks / ¾ month from year 5), part years pro rata or whole years, an optional cap in weeks, and taxed like pay or not. Paid on the payslip with the last working day of an exit recorded for Redundancy; service counts from the hire date.
+
 **Still to add with this**
 - Taking off the NIS sickness or maternity benefit from pay while on leave (needs the benefit amount per leave).
 
@@ -71,7 +74,6 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 ## Not built yet (build as settings from the start)
 - Weekly and fortnightly PAYE (step 5b).
 - Back pay: taxed in the month paid or spread back, and which weeks the NIS goes to (step 8).
-- Severance under the Retrenchment and Severance Benefits Act: weeks per year of service, bands, minimum service, cap and tax treatment (step 11).
 - Payroll record retention in years (step 10).
 - Pay date: December pay is always in the December tax year.
 

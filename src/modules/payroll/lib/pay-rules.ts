@@ -6,6 +6,8 @@
  * Client-safe: pure.
  */
 
+import { DEFAULT_SEVERANCE, checkSeveranceRule, type SeveranceRule } from "@/src/modules/payroll/lib/severance";
+
 /** How a monthly salary becomes an hourly rate. */
 export const SALARIED_HOURLY_METHODS = ["WEEKLY_HOURS", "MONTHLY_HOURS", "WORKING_DAYS"] as const;
 export type SalariedHourlyMethod = (typeof SALARIED_HOURLY_METHODS)[number];
@@ -56,6 +58,8 @@ export type PayRulesVersion = {
   deductionLimitPercent: number;
   /** Take-home always left, in TT$, for MINIMUM_NET. */
   deductionMinimumNet: number;
+  /** Severance pay on retrenchment (Retrenchment and Severance Benefits Act defaults). */
+  severance: SeveranceRule;
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -84,6 +88,7 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     deductionLimit: "NONE",
     deductionLimitPercent: DEFAULT_DEDUCTION_LIMIT_PERCENT,
     deductionMinimumNet: DEFAULT_DEDUCTION_MINIMUM_NET,
+    severance: DEFAULT_SEVERANCE,
   },
 ];
 
@@ -260,6 +265,8 @@ export function checkPayRulesVersion(value: unknown): Checked {
   if (!Number.isFinite(deductionMinimumNet) || deductionMinimumNet < 0 || deductionMinimumNet > 1_000_000) {
     return { ok: false, message: "The take-home amount must be between 0 and 1,000,000." };
   }
+  const severance = checkSeveranceRule(raw.severance);
+  if (!severance.ok) return severance;
   return {
     ok: true,
     version: {
@@ -277,6 +284,7 @@ export function checkPayRulesVersion(value: unknown): Checked {
       deductionLimit,
       deductionLimitPercent: Math.round(deductionLimitPercent * 100) / 100,
       deductionMinimumNet: Math.round(deductionMinimumNet * 100) / 100,
+      severance: severance.rule,
     },
   };
 }

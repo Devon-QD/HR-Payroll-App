@@ -207,6 +207,7 @@ test("pay rules: the page lists the rules in force and Try it works out an hourl
   await expect(page.getByTestId("pay-rules-paye-refund").first()).toContainText("Don't refund in payroll");
   await expect(page.getByTestId("pay-rules-travel-limit").first()).toContainText("1,500");
   await expect(page.getByTestId("pay-rules-deduction-limit").first()).toContainText(/No limit|at most|at least/);
+  await expect(page.getByTestId("pay-rules-severance").first()).toContainText("On retrenchment");
   await page.locator("#try-salary").fill("5200");
   await page.locator("#try-hours").fill("40");
   await expect(page.getByTestId("pay-rules-try-result")).toContainText("30.00 an hour");

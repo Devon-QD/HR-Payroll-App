@@ -89,6 +89,7 @@ import {
 import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
 import { loadSteppedLeave, type SteppedLeaveGroup } from "@/src/modules/payroll/data/get-stepped-leave";
 import { leavePayInPeriod } from "@/src/modules/payroll/lib/leave-pay-steps";
+import { SEVERANCE_LABEL, severancePay } from "@/src/modules/payroll/lib/severance";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfDate,
@@ -383,6 +384,7 @@ type PayslipPreviewInputs = {
       requestedQuantity: { toString(): string };
       leaveType: { name: string; unit: "DAYS" | "HOURS"; category: string };
     }>;
+    offboardingCases: Array<{ lastWorkingDate: Date | null; caseNumber: string | null }>;
   } | null;
   contracts: Prisma.EmploymentContractGetPayload<{
     select: typeof previewContractSelect;
@@ -476,6 +478,16 @@ async function loadPayslipPreviewInputs(
             requestedQuantity: true,
             leaveType: { select: { name: true, unit: true, category: true } },
           },
+        },
+        // Retrenchment: an exit for redundancy whose last day is in the period.
+        offboardingCases: {
+          where: {
+            reasonCode: "REDUNDANCY",
+            status: { not: "CANCELLED" },
+            lastWorkingDate: { gte: periodStart, lte: periodEnd },
+          },
+          select: { lastWorkingDate: true, caseNumber: true },
+          take: 1,
         },
       },
     }),
@@ -867,6 +879,41 @@ function buildEmployeePayslipPreview(
     }
   }
 
+  // Severance on retrenchment (Pay rules), on the payslip with the last working day.
+  let severanceNote: string | null = null;
+  const retrenchment = employeeExtras?.offboardingCases[0];
+  if (retrenchment?.lastWorkingDate) {
+    const lastDay = iso10(retrenchment.lastWorkingDate);
+    const segment = coverage.segments.find((row) => row.startDate <= lastDay && row.endDate >= lastDay) ?? coverage.segments.at(-1);
+    const contract = contracts.find((row) => row.id === segment?.contractId);
+    if (segment && contract && !segment.salaryUnknown) {
+      const firstContract = contracts.reduce((min, row) => (row.startDate < min ? row.startDate : min), contract.startDate);
+      const serviceStart = setup.employee.hireDate ?? iso10(firstContract);
+      const hoursPerWeek = contract.standardHoursPerWeek == null ? null : Number(contract.standardHoursPerWeek.toString());
+      const hoursPerDay = contract.standardHoursPerDay == null ? null : Number(contract.standardHoursPerDay.toString());
+      const pay =
+        contract.payBasis === "SALARIED"
+          ? ({ kind: "MONTHLY", monthly: segment.baseSalary } as const)
+          : contract.payBasis === "DAILY"
+            ? ({ kind: "WEEKLY", weekly: segment.baseSalary * (hoursPerWeek && hoursPerDay ? hoursPerWeek / hoursPerDay : 5) } as const)
+            : ({ kind: "WEEKLY", weekly: segment.baseSalary * (hoursPerWeek && hoursPerWeek > 0 ? hoursPerWeek : 40) } as const);
+      const result = severancePay({ rule: shared.payRules.severance, serviceStart, lastDay, pay });
+      if (result.amount > 0) {
+        earnings.push({
+          label: SEVERANCE_LABEL,
+          amount: result.amount,
+          frequency: "Monthly",
+          isTaxable: shared.payRules.severance.taxed,
+          source: "VARIABLE_EARNING",
+          code: "OTHER_EARNING",
+          detail: `${result.years} years' service: ${result.detail}${shared.payRules.severance.taxed ? "" : " · not taxed"}`,
+        });
+      } else if (result.reason) {
+        severanceNote = `No severance for the redundancy exit${retrenchment.caseNumber ? ` ${retrenchment.caseNumber}` : ""}: ${result.reason}`;
+      }
+    }
+  }
+
   let hoursProblem: string | null = null;
   const hoursWarnings: string[] = [];
   if (hoursSegments.length > 0) {
@@ -1052,6 +1099,7 @@ function buildEmployeePayslipPreview(
     ) ?? coverage.segments[coverage.segments.length - 1];
 
   const coverageSoftWarnings = [
+    ...(severanceNote ? [severanceNote] : []),
     ...(coverage.unpaidGapDays > 0
       ? [
           `${coverage.unpaidGapDays} unpaid calendar day${coverage.unpaidGapDays === 1 ? "" : "s"} with no contract coverage in this period.`,

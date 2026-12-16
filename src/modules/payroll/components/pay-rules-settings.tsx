@@ -57,7 +57,16 @@ type Draft = {
   deductionLimit: DeductionLimitMethod;
   deductionLimitPercent: string;
   deductionMinimumNet: string;
+  severance: {
+    minimumMonths: string;
+    bands: Array<{ fromYear: string; weeks: string; monthShare: string }>;
+    partYears: "PRO_RATA" | "WHOLE_YEARS";
+    capWeeks: string;
+    taxed: boolean;
+  };
 };
+
+const SEVERANCE_ROWS = 3;
 
 const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   from,
@@ -74,7 +83,33 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   deductionLimit: version.deductionLimit,
   deductionLimitPercent: String(version.deductionLimitPercent),
   deductionMinimumNet: String(version.deductionMinimumNet),
+  severance: {
+    minimumMonths: String(version.severance.minimumMonths),
+    bands: Array.from({ length: SEVERANCE_ROWS }, (_, index) => {
+      const band = version.severance.bands[index];
+      return band
+        ? { fromYear: String(band.fromYear), weeks: String(band.weeks), monthShare: String(band.monthShare) }
+        : { fromYear: "", weeks: "", monthShare: "" };
+    }),
+    partYears: version.severance.partYears,
+    capWeeks: version.severance.capWeeks == null ? "" : String(version.severance.capWeeks),
+    taxed: version.severance.taxed,
+  },
 });
+
+function severanceText(version: PayRulesVersion): string {
+  const rule = version.severance;
+  const bands = rule.bands
+    .map((band, index) => {
+      const next = rule.bands[index + 1];
+      const years = next ? `years ${band.fromYear}–${next.fromYear - 1}` : `year ${band.fromYear} on`;
+      return `${years}: ${band.weeks} weeks a year (${band.monthShare} of a month for monthly pay)`;
+    })
+    .join("; ");
+  return `On retrenchment after ${rule.minimumMonths} months' service: ${bands}. ${
+    rule.partYears === "PRO_RATA" ? "Part years pro rata" : "Whole years only"
+  }${rule.capWeeks != null ? `, at most ${rule.capWeeks} weeks` : ""}. ${rule.taxed ? "Taxed like pay." : "Not taxed, no NIS."}`;
+}
 
 function deductionLimitText(version: PayRulesVersion): string {
   if (version.deductionLimit === "SHARE_OF_PAY") {
@@ -168,6 +203,8 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               </dd>
               <dt className="text-muted-foreground">Limit on deductions</dt>
               <dd data-testid="pay-rules-deduction-limit">{deductionLimitText(version)}</dd>
+              <dt className="text-muted-foreground">Severance</dt>
+              <dd data-testid="pay-rules-severance">{severanceText(version)}</dd>
             </dl>
           </li>
         ))}
@@ -389,7 +426,82 @@ function PayRulesEditor({
         ) : null}
       </fieldset>
 
+      <fieldset className="space-y-2" data-testid="pay-rules-severance-editor">
+        <legend className={LABEL}>Severance on retrenchment</legend>
+        <p className="text-xs text-muted-foreground">
+          Paid on the last payslip when an exit is recorded with the reason Redundancy. The defaults follow the
+          Retrenchment and Severance Benefits Act (s.18): two weeks&apos; basic pay a year for years 1 to 4, three weeks from
+          the 5th year, half or three-quarters of a month for monthly pay, part years pro rata. Basic pay is base salary,
+          without allowances. Change them here if the law or your agreement differs.
+        </p>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="pr-sev-min">Service needed (months)</label>
+          <Input
+            id="pr-sev-min"
+            className="w-24"
+            inputMode="numeric"
+            value={draft.severance.minimumMonths}
+            onChange={(event) => setDraft({ ...draft, severance: { ...draft.severance, minimumMonths: event.target.value } })}
+          />
+        </div>
+        {draft.severance.bands.map((band, index) => {
+          const setBand = (patch: Partial<typeof band>) =>
+            setDraft({
+              ...draft,
+              severance: { ...draft.severance, bands: draft.severance.bands.map((row, at) => (at === index ? { ...row, ...patch } : row)) },
+            });
+          return (
+            <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
+              <span>From year</span>
+              <Input aria-label={`Rate ${index + 1}: from year`} className="w-16" inputMode="numeric" value={band.fromYear} onChange={(event) => setBand({ fromYear: event.target.value })} />
+              <Input aria-label={`Rate ${index + 1}: weeks a year`} className="w-16" inputMode="decimal" value={band.weeks} onChange={(event) => setBand({ weeks: event.target.value })} />
+              <span>weeks a year, or</span>
+              <Input aria-label={`Rate ${index + 1}: months a year for monthly pay`} className="w-20" inputMode="decimal" value={band.monthShare} onChange={(event) => setBand({ monthShare: event.target.value })} />
+              <span>of a month for monthly pay</span>
+            </div>
+          );
+        })}
+        <p className="text-xs text-muted-foreground">Leave a row blank to use fewer rates.</p>
+        <div className="flex flex-wrap gap-4 text-sm">
+          {(["PRO_RATA", "WHOLE_YEARS"] as const).map((value) => (
+            <label key={value} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="severancePartYears"
+                checked={draft.severance.partYears === value}
+                onChange={() => setDraft({ ...draft, severance: { ...draft.severance, partYears: value } })}
+              />
+              {value === "PRO_RATA" ? "Part years pro rata" : "Whole years only"}
+            </label>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="pr-sev-cap">At most (weeks of basic pay, blank for no cap)</label>
+          <Input
+            id="pr-sev-cap"
+            className="w-24"
+            inputMode="decimal"
+            value={draft.severance.capWeeks}
+            onChange={(event) => setDraft({ ...draft, severance: { ...draft.severance, capWeeks: event.target.value } })}
+          />
+        </div>
+        <div className="flex flex-wrap gap-4 text-sm">
+          {[true, false].map((value) => (
+            <label key={String(value)} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="severanceTaxed"
+                checked={draft.severance.taxed === value}
+                onChange={() => setDraft({ ...draft, severance: { ...draft.severance, taxed: value } })}
+              />
+              {value ? "Taxed like pay (PAYE, NIS, Health Surcharge)" : "Not taxed, no NIS"}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+
       <div className="flex gap-2">
         <Button type="submit" disabled={pending}>Save rules</Button>
         <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>Cancel</Button>

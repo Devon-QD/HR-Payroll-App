@@ -466,3 +466,4 @@ Each step is its own release through staging, with your OK before production.
 - Pay rules batch 5: unused leave paid out at contract end, a choice on each leave type: v0.149.0.
 - Pay rules batch 6: limit on loans and other deductions, with loan balances lowered by what was actually taken: v0.151.0.
 - Pay rules batch 6: pay while on leave in steps per leave type, and an editor for deductions by group: v0.158.0.
+- Pay rules batch 7: severance on retrenchment (Retrenchment and Severance Benefits Act defaults): v0.160.0.
