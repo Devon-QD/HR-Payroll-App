@@ -1,5 +1,32 @@
 [
   {
+    "version": "v0.156.0",
+    "title": "Phone in quick view; assign equipment from a button",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**People → quick view** has a **Contact** section with the person's **phone number** (tap or click to call) and work email.",
+                "children": []
+              },
+              {
+                "text": "**A person's Equipment tab** no longer opens with empty assignment fields. Their assigned assets come first; below them, an **Assign equipment** button opens the form when you want it, with **Cancel** to close it again. The form closes by itself once the equipment is assigned. The asset holder page works the same way.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": true
+  },
+  {
     "version": "v0.155.0",
     "title": "People: quick view and photo cards",
     "sections": [
