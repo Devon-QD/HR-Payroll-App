@@ -72,6 +72,11 @@ export type AnnualPayeProjectionInput = {
   projectedTaxablePerRemainingPeriod: number;
   /** Expected employee NIS per remaining period. */
   projectedNisPerRemainingPeriod?: number;
+  /**
+   * Expected employee NIS for the whole rest of the year (weekly rate ×
+   * Mondays left). When set, it replaces `projectedNisPerRemainingPeriod`.
+   */
+  projectedNisRemainingTotal?: number | null;
   /** Expected pension per remaining period. */
   projectedPensionPerRemainingPeriod?: number;
   /** TD1 / other approved annual (current employer entitlement). */
@@ -275,6 +280,15 @@ export function computeAnnualPayeProjection(
     },
     periods.remainingPeriods,
   );
+  if (
+    input.projectedNisRemainingTotal != null &&
+    Number.isFinite(input.projectedNisRemainingTotal)
+  ) {
+    projectedRemaining.employeeNis =
+      periods.remainingPeriods > 0
+        ? roundToCents(Math.max(0, input.projectedNisRemainingTotal))
+        : 0;
+  }
 
   const currentEmployerActual = { ...input.currentEmployerActual };
   const projectedAnnual = sumBuckets(

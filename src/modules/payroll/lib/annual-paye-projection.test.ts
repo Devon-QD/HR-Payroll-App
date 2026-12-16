@@ -189,6 +189,71 @@ describe("annual PAYE projection", () => {
     expect(result.recommendedPayePerPeriod).not.toBeNull();
   });
 
+  it("uses the rate-based NIS total before any payslip is posted", () => {
+    const empty = {
+      taxableEarnings: 0,
+      paye: 0,
+      employeeNis: 0,
+      pensionContribution: 0,
+      otherQualifyingContribution: 0,
+    };
+    const base = {
+      taxYear: 2027,
+      asOfDate: new Date("2026-12-16T00:00:00.000Z"),
+      payFrequency: "MONTHLY" as const,
+      config: TT_2026_CONFIG,
+      previousEmployerVerified: true,
+      previousEmployer: empty,
+      currentEmployerActual: empty,
+      projectedTaxablePerRemainingPeriod: 18_000,
+      projectedNisPerRemainingPeriod: 0,
+    };
+
+    // No NIS at all: (216,000 − 90,000) × 25% ÷ 12.
+    expect(computeAnnualPayeProjection(base).recommendedPayePerPeriod).toBe(
+      2_625,
+    );
+
+    // 52 Mondays × 200.80 weekly employee NIS, 70% deductible.
+    const result = computeAnnualPayeProjection({
+      ...base,
+      projectedNisRemainingTotal: 10_441.6,
+    });
+    expect(result.periods.remainingPeriods).toBe(12);
+    expect(result.projectedAnnual.employeeNis).toBe(10_441.6);
+    expect(result.qualifying.allowableQualifyingDeduction).toBe(7_309.12);
+    expect(result.recommendedPayePerPeriod).toBe(2_472.73);
+  });
+
+  it("counts no future NIS when no pay periods remain", () => {
+    const result = computeAnnualPayeProjection({
+      taxYear: 2026,
+      asOfDate: new Date("2026-12-31T00:00:00.000Z"),
+      payFrequency: "MONTHLY",
+      config: TT_2026_CONFIG,
+      previousEmployerVerified: true,
+      previousEmployer: {
+        taxableEarnings: 0,
+        paye: 0,
+        employeeNis: 0,
+        pensionContribution: 0,
+        otherQualifyingContribution: 0,
+      },
+      currentEmployerActual: {
+        taxableEarnings: 180_000,
+        paye: 20_000,
+        employeeNis: 8_000,
+        pensionContribution: 0,
+        otherQualifyingContribution: 0,
+      },
+      projectedTaxablePerRemainingPeriod: 15_000,
+      projectedNisRemainingTotal: 500,
+    });
+
+    expect(result.periods.remainingPeriods).toBe(0);
+    expect(result.projectedAnnual.employeeNis).toBe(8_000);
+  });
+
   it("applies manual tax adjustment to remaining liability", () => {
     const base = computeAnnualPayeProjection({
       taxYear: 2026,

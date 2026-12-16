@@ -38,6 +38,13 @@ import {
   toStatutoryAsOfKey,
 } from "@/src/modules/payroll/lib/statutory-as-of";
 import { loadEmployeeRecurringItems } from "@/src/modules/payroll/services/recurring-payroll-balances";
+import { resolveStatutoryConfigBundle } from "@/src/modules/payroll/data/get-statutory-bundle";
+import { toNisClassZRateInputs } from "@/src/modules/payroll/data/get-nis-class-z-rates";
+import {
+  computeEmployeeNisStatutory,
+  toNisClassInputs,
+} from "@/src/modules/payroll/lib/nis-contribution";
+import { countMondaysInRange } from "@/src/modules/payroll/lib/contribution-weeks";
 
 export type TaxYearPostedPayslipRow = {
   id: string;
@@ -136,6 +143,93 @@ function latestApprovedAbsolute(
   return Number.isFinite(value) ? value : null;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Employee NIS still to come this tax year: the weekly rate for the run-rate
+ * pay (same NIS schedule the payslip uses) × Mondays left after `asOfDate`
+ * up to the employment end. Null when no NIS schedule covers that date, so
+ * the caller can fall back to the posted-payslip average.
+ */
+async function projectRemainingEmployeeNis(input: {
+  year: number;
+  asOfDate: Date;
+  employmentStart: Date | null;
+  employmentEnd: Date | null;
+  monthlyNisEarnings: number;
+  dateOfBirth: Date | null;
+  profile: {
+    exemptFromNis: boolean;
+    receivingNisRetirementBenefit: boolean;
+    nisCategoryOverride: string | null;
+    nisOverrideEffectiveFrom: Date | null;
+    nisOverrideEffectiveTo: Date | null;
+  } | null;
+}): Promise<number | null> {
+  const yearStart = new Date(Date.UTC(input.year, 0, 1, 12));
+  const yearEnd = new Date(Date.UTC(input.year, 11, 31, 12));
+  const dayAfterAsOf = new Date(
+    Date.UTC(
+      input.asOfDate.getUTCFullYear(),
+      input.asOfDate.getUTCMonth(),
+      input.asOfDate.getUTCDate(),
+      12,
+    ) + DAY_MS,
+  );
+  let from = dayAfterAsOf > yearStart ? dayAfterAsOf : yearStart;
+  if (input.employmentStart) {
+    const hired = new Date(
+      Date.UTC(
+        input.employmentStart.getUTCFullYear(),
+        input.employmentStart.getUTCMonth(),
+        input.employmentStart.getUTCDate(),
+        12,
+      ),
+    );
+    if (hired > from) from = hired;
+  }
+  let to = yearEnd;
+  if (input.employmentEnd) {
+    const ended = new Date(
+      Date.UTC(
+        input.employmentEnd.getUTCFullYear(),
+        input.employmentEnd.getUTCMonth(),
+        input.employmentEnd.getUTCDate(),
+        12,
+      ),
+    );
+    if (ended < to) to = ended;
+  }
+  if (to < from) return 0;
+  if (input.profile?.exemptFromNis) return 0;
+  if (input.monthlyNisEarnings <= 0) return 0;
+
+  const bundle = await resolveStatutoryConfigBundle(from);
+  if (bundle.nisClasses.length === 0) return null;
+
+  const nis = computeEmployeeNisStatutory({
+    monthlySalary: input.monthlyNisEarnings,
+    classes: toNisClassInputs(bundle.nisClasses),
+    classZRates: toNisClassZRateInputs(bundle.classZRates),
+    dateOfBirth: input.dateOfBirth,
+    asOf: from,
+    exemptFromNis: false,
+    receivingNisRetirementBenefit:
+      input.profile?.receivingNisRetirementBenefit ?? false,
+    categoryOverride: (input.profile?.nisCategoryOverride ??
+      null) as Parameters<
+      typeof computeEmployeeNisStatutory
+    >[0]["categoryOverride"],
+    overrideEffectiveFrom: input.profile?.nisOverrideEffectiveFrom,
+    overrideEffectiveTo: input.profile?.nisOverrideEffectiveTo,
+    eligibilityConfig: bundle.nisEligibility,
+  });
+  // Only normal employee NIS is a TD1 qualifying deduction (as on the payslip).
+  if (nis.category !== "NORMAL" || nis.belowMinimum) return 0;
+
+  return roundToCents(nis.employeeWeekly * countMondaysInRange(from, to));
+}
+
 export async function getEmployeeTaxYearPage(
   employeeId: string,
   taxYear?: number,
@@ -154,10 +248,18 @@ export async function getEmployeeTaxYearPage(
       employeeNumber: true,
       hireDate: true,
       terminationDate: true,
+      dateOfBirth: true,
       department: { select: { name: true } },
       position: { select: { title: true } },
       payrollProfile: {
-        select: { payFrequency: true },
+        select: {
+          payFrequency: true,
+          exemptFromNis: true,
+          receivingNisRetirementBenefit: true,
+          nisCategoryOverride: true,
+          nisOverrideEffectiveFrom: true,
+          nisOverrideEffectiveTo: true,
+        },
       },
       contracts: {
         where: { status: { in: ["ACTIVE", "SUPERSEDED", "APPROVED"] } },
@@ -354,6 +456,7 @@ export async function getEmployeeTaxYearPage(
   const travelLimit = payRulesOn((await getPayRules(employee.organizationId)).versions, allowanceAsOf).travelLimit;
   let monthlyTaxableAllowances = 0;
   let monthlyNonTaxableAllowances = 0;
+  let monthlyNisAssessableAllowances = 0;
   for (const row of currentContract?.allowances ?? []) {
     if (row.frequency !== "MONTHLY") continue;
     const split = classifyAllowancePeriod({
@@ -370,6 +473,9 @@ export async function getEmployeeTaxYearPage(
     );
     monthlyNonTaxableAllowances = roundToCents(
       monthlyNonTaxableAllowances + split.nonTaxable,
+    );
+    monthlyNisAssessableAllowances = roundToCents(
+      monthlyNisAssessableAllowances + split.nisAssessable,
     );
   }
   const monthlyBasic = monthlyBasicSalary ?? 0;
@@ -446,6 +552,20 @@ export async function getEmployeeTaxYearPage(
     recurringTaxablePerPeriod +
     projectedEarningsAdj;
 
+  const projectedNisRemainingTotal = await projectRemainingEmployeeNis({
+    year,
+    asOfDate,
+    employmentStart: employee.hireDate,
+    employmentEnd: employmentEndDate,
+    monthlyNisEarnings:
+      (monthlyBasicSalary ?? 0) +
+      monthlyNisAssessableAllowances +
+      recurringTaxablePerPeriod +
+      projectedEarningsAdj,
+    dateOfBirth: employee.dateOfBirth,
+    profile: employee.payrollProfile,
+  });
+
   const personalAllowanceAdj = sumApprovedAdjustments(
     adjustmentRows,
     "PERSONAL_ALLOWANCE",
@@ -521,6 +641,7 @@ export async function getEmployeeTaxYearPage(
         postedPayslips.length > 0
           ? currentEmployerActual.employeeNis / postedPayslips.length
           : 0,
+      projectedNisRemainingTotal,
       td1OtherApprovedAnnual: taxProfileSummary.td1OtherApprovedAnnual,
       td1Claim: td1ClaimFromProfile(
         taxProfile
