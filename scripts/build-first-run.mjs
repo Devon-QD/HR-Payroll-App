@@ -24,8 +24,10 @@ await build({
   banner: { js: 'import { createRequire as __firstRunRequire } from "node:module"; const require = __firstRunRequire(import.meta.url);' },
   tsconfig: "tsconfig.json",
   // Self-contained: the image's node_modules is Next's trimmed standalone set,
-  // which can miss files these scripts need. Only optional native bits stay out.
-  external: ["pg-native"],
+  // which can miss files these scripts need. Only optional bits stay out:
+  // pg-native, and the S3 client unzipper (under exceljs) loads only for
+  // Open.s3_v3, which nothing here calls.
+  external: ["pg-native", "@aws-sdk/client-s3"],
   logLevel: "warning",
 });
 
