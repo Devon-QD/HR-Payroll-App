@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.157.0",
+    "title": "Tidy-up: tests, lint and a messages fix",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Messages:** if you delete a one-to-one conversation and later write to the same person again, the old messages you deleted no longer reappear. Before, they could come back when two messages landed in the same instant.",
+                "children": []
+              },
+              {
+                "text": "**Payslip:** the greys on the payslip now come from fixed \"paper\" colours that never follow the theme or dark mode. They are the same greys as before, so the payslip looks and prints the same.",
+                "children": []
+              },
+              {
+                "text": "**Tax profile form:** the \"next year\" notice uses the app's warning colour, so it also reads well in dark mode.",
+                "children": []
+              },
+              {
+                "text": "Behind the scenes: the hours template download is recognised as a file, and the automatic checks are clean again.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": true
+  },
+  {
     "version": "v0.156.0",
     "title": "Phone in quick view; assign equipment from a button",
     "sections": [
