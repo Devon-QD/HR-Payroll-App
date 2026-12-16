@@ -1,5 +1,56 @@
 [
   {
+    "version": "v0.153.0",
+    "title": "A tidier People page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**People** is easier to scan and search:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Tabs** across the top: **People** (current staff, with the count), **Departments** (everyone grouped under their department heading) and **Former staff** (people who have left, retired or are inactive). Former staff no longer mix into the main list.",
+                "children": []
+              },
+              {
+                "text": "**Filters** sits beside the search box instead of inside the ⋯ menu, with a count when any are on. **Clear** appears only when there is something to clear. Press **/** to jump to the search box.",
+                "children": []
+              },
+              {
+                "text": "Each person shows their **position and work email under their name** (on a phone, an Email button instead of the address). The Status column is gone: a badge appears only when someone is not Active (On leave, Suspended, Left). People who started in the last 30 days get a **New** badge.",
+                "children": []
+              },
+              {
+                "text": "A **Contract ends** column shows each live contract's end date, and how many days are left when it is within 90 days.",
+                "children": []
+              },
+              {
+                "text": "**⋯ → Download Excel** saves the list as shown, in the usual report style. HR also finds **Import people** there.",
+                "children": []
+              },
+              {
+                "text": "The header is one short line. The note about Board members moved into the \"Include Board members\" chip.",
+                "children": []
+              },
+              {
+                "text": "**On a phone** each person is a shorter card, with the contract end date and a one-tap **Email** button.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": true
+  },
+  {
     "version": "v0.152.0",
     "title": "Details changes and joining or leaving tasks open on Home",
     "sections": [
