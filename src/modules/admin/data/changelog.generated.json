@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.154.0",
+    "title": "People: Needs attention and row actions",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**People** has a **Needs attention** tab for HR:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "It lists everyone with something still open, grouped into cards such as **Missing documents**, **Probation**, **Payroll setup**, **Leave approval** and **Contracts ending within 90 days**, each with how many people it affects.",
+                "children": []
+              },
+              {
+                "text": "Choose a card to list only those people. The **Open items** column names each item, says what is missing, shows when it is due or overdue, and links to the screen where it gets done.",
+                "children": []
+              },
+              {
+                "text": "The items come from the same list as **Joining and leaving** and from the live contracts, so the two always agree. Nothing new is stored.",
+                "children": []
+              },
+              {
+                "text": "**⋯ → Download Excel** on this tab adds a \"Needs attention\" column.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Each row also has a **⋯ menu** for HR: View record, Edit details, Request leave for them, Contracts, Equipment, Documents, Appraisals, Payroll (for payroll staff) and Joining and leaving. Former staff get View record, History, Documents and Joining and leaving."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": true
+  },
+  {
     "version": "v0.153.0",
     "title": "A tidier People page",
     "sections": [
