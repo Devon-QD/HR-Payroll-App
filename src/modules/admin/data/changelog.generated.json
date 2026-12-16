@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.144.0",
+    "title": "Approve leave from Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Decide leave without leaving Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When a leave request is waiting on you in **Needs you**, **Review** now opens a panel on the right instead of a new page.",
+                "children": []
+              },
+              {
+                "text": "The panel shows who it is, their job, the leave type, the dates, the days asked for, the days they would have left if approved, any documents attached, and their note.",
+                "children": []
+              },
+              {
+                "text": "You decide in the panel with the same buttons as the leave page: **Approve**, **Reject** or **Return for correction**. Reject and Return need a comment, which the employee sees.",
+                "children": []
+              },
+              {
+                "text": "Once your decision is saved, the panel closes, a message confirms it, and the request leaves Home. Until then it stays where it was.",
+                "children": []
+              },
+              {
+                "text": "**Open the full page** at the bottom of the panel goes to the whole request, with its approval route and history.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.143.0",
     "title": "Pay engine: part months and unpaid leave, your way",
     "sections": [
