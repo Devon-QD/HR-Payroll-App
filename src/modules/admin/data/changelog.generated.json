@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.152.0",
+    "title": "Details changes and joining or leaving tasks open on Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Needs you on Home** opens two more kinds of item in the decision card, like probation does:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Personal details changes.** Each request someone sends is now its own item, such as \"Jane Doe asks to change their details\", with the fields named (\"Address, Phone and 1 more\"). Opening it shows who asked and when, each old value crossed out next to the new one, their note, and **Approve** or **Reject**. You never see a card for your own request. When more than 12 are waiting, one extra item says how many more there are.",
+                "children": []
+              },
+              {
+                "text": "**Joining and leaving tasks** given to you. Opening one shows the task, who is joining or leaving and their first or last day, when it's due, and what to do. Buttons let you open the case, **Mark done**, or say **I can't do this** with a short note, the same as on To do.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "After you decide, the card closes, Home refreshes, and the item is gone. \"Open the full page\" still goes to Change requests or the case."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": true
+  },
+  {
     "version": "v0.151.0",
     "title": "Pay engine: a limit on deductions",
     "sections": [
