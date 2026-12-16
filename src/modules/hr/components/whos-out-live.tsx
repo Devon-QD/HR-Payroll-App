@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Popover } from "@base-ui/react/popover";
 import {
   Award,
   Cake,
+  CalendarRange,
   ClipboardList,
   DoorOpen,
   FileClock,
@@ -21,6 +22,9 @@ import type {
   LeaveCalendarEntry,
   LeaveCalendarTeam,
 } from "@/src/modules/hr/data/get-leave-calendar";
+import type { LeavePlanAccess } from "@/src/modules/hr/data/get-leave-plan-access";
+import { LeavePlanner } from "@/src/modules/hr/components/leave-planner";
+import { dragPlanRange, extendPlanRange, inPlanRange, type PlanRange } from "@/src/modules/hr/lib/leave-plan";
 import {
   CALENDAR_KINDS,
   CALENDAR_KIND_COLOURS,
@@ -160,6 +164,8 @@ export function WhosOutLive({
   toolbar,
   actions,
   notice,
+  planAccess,
+  viewerEmployeeId = null,
 }: {
   view: CalendarViewMode;
   /** YYYY-MM of the month on screen (month view). */
@@ -187,6 +193,9 @@ export function WhosOutLive({
   actions?: ReactNode;
   /** Optional notice under the band (e.g. no holidays set up yet). */
   notice?: ReactNode;
+  /** Plan my leave: for the viewer, for people they may request leave for. */
+  planAccess?: LeavePlanAccess;
+  viewerEmployeeId?: string | null;
 }) {
   const isWeek = view === "week";
   const holidaySet = useMemo(() => new Set(Object.keys(holidays)), [holidays]);
@@ -323,6 +332,56 @@ export function WhosOutLive({
     setSelection({ kind: "day", day });
   }
 
+  // ---- Plan my leave ----
+  // Click the first day then the last, or drag across. Bars step back while
+  // planning so every day can be picked.
+  const canPlan = Boolean(planAccess && (planAccess.own || planAccess.others));
+  const [planning, setPlanning] = useState(false);
+  const [planRange, setPlanRange] = useState<PlanRange | null>(null);
+  const [pickingEnd, setPickingEnd] = useState(false);
+  const dragFrom = useRef<string | null>(null);
+  const dragged = useRef(false);
+  useEffect(() => {
+    if (!planning) return;
+    const stop = () => {
+      dragFrom.current = null;
+    };
+    const escape = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape" && !ev.defaultPrevented) setPlanning(false);
+    };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [planning]);
+  function togglePlanning() {
+    setSelection(null);
+    setPlanning((on) => !on);
+  }
+  const planDay = {
+    down(day: string) {
+      dragFrom.current = day;
+      dragged.current = false;
+    },
+    enter(day: string) {
+      const from = dragFrom.current;
+      if (from === null || (day === from && !dragged.current)) return;
+      dragged.current = true;
+      setPlanRange(dragPlanRange(from, day));
+      setPickingEnd(false);
+    },
+    click(day: string) {
+      if (dragged.current) {
+        dragged.current = false;
+        return;
+      }
+      setPlanRange((range) => extendPlanRange(range, day, pickingEnd));
+      setPickingEnd((end) => !end);
+    },
+  };
+
   const legend = [...new Map(shownEntries.map((e) => [e.leaveTypeName, e.leaveTypeColour])).entries()];
   const anyPending = shownEntries.some((e) => isPendingLeave(e.status));
   const coverDays = isWeek ? days : days.filter((d) => d.startsWith(focusMonth));
@@ -368,7 +427,26 @@ export function WhosOutLive({
                 </span>
               </button>
             ) : null}
-            {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+            {actions || canPlan ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {canPlan ? (
+                  <button
+                    type="button"
+                    onClick={togglePlanning}
+                    aria-pressed={planning}
+                    data-testid="plan-leave-toggle"
+                    className={cn(
+                      "wo-band-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold",
+                      planning && "wo-band-chip-on",
+                    )}
+                  >
+                    <CalendarRange className="size-3.5" aria-hidden />
+                    {planAccess?.own ? "Plan my leave" : "Plan leave"}
+                  </button>
+                ) : null}
+                {actions}
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -409,7 +487,11 @@ export function WhosOutLive({
           />
 
           {/* Calendar. */}
-          <section aria-label="Leave calendar" className="overflow-hidden rounded-xl border border-border bg-card">
+          <section
+            aria-label="Leave calendar"
+            className={cn("overflow-hidden rounded-xl border border-border bg-card", planning && "wo-planning")}
+            data-planning={planning ? "true" : undefined}
+          >
             <div className="overflow-x-auto">
               <div ref={calendarRef} className="min-w-[44rem]">
                 <div className="grid grid-cols-7 border-b border-border">
@@ -456,12 +538,29 @@ export function WhosOutLive({
                             working={isWorkingDay(day, holidaySet)}
                             out={leaveShown ? peopleOutOn(windowEntries, day).length : 0}
                             worst={worstCover(teams, (t) => teamCover(t, day).level)}
-                            hidden={hiddenPerDay[col]}
+                            hidden={planning ? 0 : hiddenPerDay[col]}
                             onMore={(el) => openDay(day, el)}
+                            plan={
+                              planning
+                                ? {
+                                    inRange: inPlanRange(planRange, day),
+                                    edge:
+                                      planRange && day === planRange.start
+                                        ? "start"
+                                        : planRange && day === planRange.end
+                                          ? "end"
+                                          : null,
+                                    ...planDay,
+                                  }
+                                : undefined
+                            }
                           />
                         ))}
                       </div>
-                      <div className="pointer-events-none relative grid grid-cols-7 gap-y-1 pt-10" style={{ gridAutoRows: "1.5rem" }}>
+                      <div
+                        className={cn("pointer-events-none relative grid grid-cols-7 gap-y-1 pt-10", planning && "wo-plan-dim")}
+                        style={{ gridAutoRows: "1.5rem" }}
+                      >
                         {shown.map((segment) => {
                           const { entry, event } = segment.item;
                           if (event) {
@@ -582,6 +681,27 @@ export function WhosOutLive({
 
         {/* Side panels. */}
         <aside className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
+          {planning && planAccess ? (
+            <div className="md:col-span-2 xl:col-span-1">
+              <LeavePlanner
+                access={planAccess}
+                viewerEmployeeId={viewerEmployeeId}
+                range={planRange}
+                pickingEnd={pickingEnd}
+                onClearRange={() => {
+                  setPlanRange(null);
+                  setPickingEnd(false);
+                }}
+                onClose={() => setPlanning(false)}
+                teams={teams}
+                entries={entries}
+                holidays={holidays}
+                windowFrom={from}
+                windowTo={to}
+                today={today}
+              />
+            </div>
+          ) : null}
           <section aria-label="On leave now" className="rounded-xl border border-border bg-card">
             <PanelHeader title="On leave now" meta={`${plural(liveNow.length, "person")} · ${fmtDay(today)}`} />
             {liveNow.length === 0 ? (
@@ -820,7 +940,15 @@ function DayCell({
   worst,
   hidden,
   onMore,
+  plan,
 }: {
+  plan?: {
+    inRange: boolean;
+    edge: "start" | "end" | null;
+    down: (day: string) => void;
+    enter: (day: string) => void;
+    click: (day: string) => void;
+  };
   day: string;
   col: number;
   inMonth: boolean;
@@ -835,13 +963,30 @@ function DayCell({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col border-r border-border/60 px-2 pt-2 last:border-r-0",
+        "relative flex min-w-0 flex-col border-r border-border/60 px-2 pt-2 last:border-r-0",
         col >= 5 && !holiday && "wo-dayoff",
         isToday && !holiday && "bg-tint/60",
         holiday && "wo-holiday",
+        plan?.inRange && "wo-plan-day",
+        plan?.edge && "wo-plan-edge",
       )}
       data-holiday={holiday ? "true" : undefined}
+      data-plan-day={plan?.inRange ? "true" : undefined}
     >
+      {plan ? (
+        <button
+          type="button"
+          className="wo-plan-hit absolute inset-0 z-10"
+          aria-label={`${fmtDay(day)}${holiday ? `, ${holiday}` : ""}${working ? "" : ", not a working day"}`}
+          aria-pressed={plan.inRange}
+          data-day={day}
+          onPointerDown={(ev) => {
+            if (ev.button === 0) plan.down(day);
+          }}
+          onPointerEnter={() => plan.enter(day)}
+          onClick={() => plan.click(day)}
+        />
+      ) : null}
       <div className="flex items-center justify-between gap-1">
         <span className="flex min-w-0 items-center gap-1">
           <span

@@ -24,6 +24,7 @@ import {
 
 import { LeaveCalendarDepartmentSelect } from "./leave-calendar-department-select";
 import { WhosOutHolidays, WhosOutHolidaysPrompt } from "./whos-out-holidays";
+import type { LeavePlanAccess } from "@/src/modules/hr/data/get-leave-plan-access";
 import { WhosOutLive } from "./whos-out-live";
 
 function buildCalendarHref(params: {
@@ -91,6 +92,8 @@ export function LeaveCalendarBoard({
   viewerUserId,
   canManageHolidays,
   holidayRecords,
+  planAccess,
+  viewerEmployeeId = null,
 }: {
   view: CalendarViewMode;
   anchor: string;
@@ -114,6 +117,8 @@ export function LeaveCalendarBoard({
   viewerUserId: string;
   canManageHolidays: boolean;
   holidayRecords: OrganizationHolidayRecord[];
+  planAccess?: LeavePlanAccess;
+  viewerEmployeeId?: string | null;
 }) {
   const focusMonth = anchor.slice(0, 7);
   const todayIso = today;
@@ -258,6 +263,8 @@ export function LeaveCalendarBoard({
         eventKinds={eventKinds}
         hiddenKinds={hiddenKinds}
         viewerUserId={viewerUserId}
+        planAccess={planAccess}
+        viewerEmployeeId={viewerEmployeeId}
         teamEmpty={teamEmpty}
         essDepartmentOnly={essDepartmentOnly}
         restricted={restricted}

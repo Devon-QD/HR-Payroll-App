@@ -233,3 +233,53 @@
   background-color: color-mix(in srgb, var(--warning) 16%, var(--card));
   box-shadow: inset 0 3px 0 0 var(--warning);
 }
+
+/* ---- Plan my leave ---- */
+.wo-band-chip-on {
+  background: var(--wo-band-ink);
+  color: var(--wo-band);
+}
+
+.wo-band-chip-on:hover {
+  background: color-mix(in srgb, var(--wo-band-ink) 88%, transparent);
+}
+
+/* Bars step back so every day can be picked. */
+.wo-plan-dim > * {
+  pointer-events: none !important;
+  opacity: 0.4;
+}
+
+.wo-plan-hit {
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 0;
+  transition: background-color 0.15s ease;
+}
+
+.wo-plan-hit:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.wo-plan-hit:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.wo-plan-day {
+  background: color-mix(in srgb, var(--primary) 16%, var(--card));
+}
+
+.wo-plan-edge {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.wo-planning {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wo-plan-hit {
+    transition: none;
+  }
+}

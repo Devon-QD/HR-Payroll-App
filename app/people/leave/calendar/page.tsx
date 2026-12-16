@@ -7,6 +7,7 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { ReturnsNotConfirmed } from "@/src/modules/hr/components/duty-card";
 import { listReturnsNotConfirmed } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { getLeaveCalendarBoard } from "@/src/modules/hr/data/get-leave-calendar";
+import { getLeavePlanAccess } from "@/src/modules/hr/data/get-leave-plan-access";
 import {
   CALENDAR_HIDDEN_COOKIE,
   parseHiddenCalendarKinds,
@@ -48,7 +49,10 @@ export default async function LeaveCalendarPage({
   });
 
   const viewerUserId = board.access.capabilities.userId;
-  const notConfirmed = await listReturnsNotConfirmed(await requireSessionOrganizationId(), board.access.capabilities);
+  const [notConfirmed, planAccess] = await Promise.all([
+    listReturnsNotConfirmed(await requireSessionOrganizationId(), board.access.capabilities),
+    getLeavePlanAccess(board.access.capabilities),
+  ]);
   const hiddenKinds = parseHiddenCalendarKinds(
     (await cookies()).get(CALENDAR_HIDDEN_COOKIE)?.value,
     viewerUserId,
@@ -80,6 +84,8 @@ export default async function LeaveCalendarPage({
         viewerUserId={viewerUserId}
         canManageHolidays={board.canManageHolidays}
         holidayRecords={board.holidayRecords}
+        planAccess={planAccess}
+        viewerEmployeeId={board.access.capabilities.employeeId}
       />
     </PageShell>
   );

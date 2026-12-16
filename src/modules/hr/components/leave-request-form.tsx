@@ -34,16 +34,9 @@ import {
 import type { NewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import {
-  buildChargeableLeaveDays,
-  countWorkingDaysInclusive,
-} from "@/src/modules/hr/lib/leave-day-math";
+import { forecastLeave, type LeaveYearWindowRow } from "@/src/modules/hr/lib/leave-forecast";
+import { availablePersonalLeave } from "@/src/modules/hr/lib/personal-leave-from-vacation";
 import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
-import {
-  applyPersonalLeaveSliceToRemainings,
-  availablePersonalLeave,
-  planPersonalLeaveFromVacation,
-} from "@/src/modules/hr/lib/personal-leave-from-vacation";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveRequestFormState = {
@@ -193,164 +186,24 @@ export function LeaveRequestForm({
     useState<LeaveRequestRoutePreview | null>(null);
   const [routePending, startRoutePreview] = useTransition();
 
-  const selectedBalance = data.balances.find(
-    (balance) => balance.id === leaveBalanceId,
-  );
-  const category = selectedBalance?.leaveTypeCategory ?? null;
-  const isPersonal = category === "PERSONAL";
-
-  // The leave year (or contract year) the first day of leave falls in. A later
-  // year has its own allowance; it opens when leave is booked in it.
-  const requestYear = useMemo(
-    () =>
-      selectedBalance && startDate
-        ? leaveYearWindowFor(
-            data.leaveYearWindows,
-            selectedBalance.leaveTypeId,
-            startDate,
-          )
-        : null,
-    [data.leaveYearWindows, selectedBalance, startDate],
-  );
-  const requestYearIsLater =
-    requestYear != null &&
-    selectedBalance != null &&
-    requestYear.start !== selectedBalance.cycleStart.slice(0, 10);
-  const availableForDates =
-    requestYearIsLater && requestYear
-      ? requestYear.available
-      : (selectedBalance?.availableBalance ?? "0");
-  const isSick = category === "SICK";
-
-  const chargeableDays = useMemo(
-    () =>
-      buildChargeableLeaveDays(
-        startDate,
-        endDate,
-        data.holidayDates,
-        category,
-      ),
-    [startDate, endDate, data.holidayDates, category],
-  );
-
-  const workingDays = useMemo(
-    () =>
-      countWorkingDaysInclusive(
-        startDate,
-        endDate,
-        data.holidayDates,
-        category,
-      ),
-    [startDate, endDate, data.holidayDates, category],
-  );
-
-  const personalPreview = useMemo(() => {
-    if (!isPersonal || !selectedBalance || !startDate || !endDate) {
-      return null;
-    }
-
-    const leaveYears = data.leaveYears.map((year) => ({
-      periodStart: new Date(year.periodStart),
-      periodEnd: year.periodEnd ? new Date(year.periodEnd) : null,
-      personalDays: year.personalDays,
-    }));
-
-    const plan = planPersonalLeaveFromVacation({
-      leaveTypeCategory: "PERSONAL",
-      requestedQuantity: String(workingDays),
-      chargeableDays: chargeableDays.map((day) => ({
-        leaveDate: new Date(`${day.date}T00:00:00.000Z`),
-        quantity: String(day.quantity),
-      })),
-      leaveYears,
-    });
-
-    const vacationLaterYear =
-      requestYearIsLater && data.vacationBalance
-        ? leaveYearWindowFor(
-            data.leaveYearWindows,
-            data.vacationBalance.leaveTypeId,
-            startDate,
-          )
-        : null;
-    const vacationAvailable =
-      vacationLaterYear?.available ??
-      data.vacationBalance?.availableBalance ??
-      data.balances.find((b) => b.leaveTypeCategory === "VACATION")
-        ?.availableBalance ??
-      "0";
-
-    const sliceApplies = plan.vacationSliceQuantity != null;
-    const effectiveAvailable = availablePersonalLeave({
-      personalRemaining: availableForDates,
-      vacationRemaining: vacationAvailable,
-      sliceApplies,
-    });
-
-    const remainings = applyPersonalLeaveSliceToRemainings({
-      personalRemaining: availableForDates,
-      vacationRemaining: vacationAvailable,
-      personalDeduction: plan.personalDeduction,
-      vacationSliceQuantity: plan.vacationSliceQuantity,
-    });
-
-    return {
-      plan,
-      sliceApplies,
-      effectiveAvailable,
-      vacationAvailable,
-      personalAfter: remainings.personalRemaining,
-      vacationAfter: remainings.vacationRemaining,
-      shortfall:
-        Number(plan.personalDeduction) > Number(effectiveAvailable) ||
-        (plan.vacationSliceQuantity != null &&
-          Number(plan.vacationSliceQuantity) > Number(vacationAvailable)),
-    };
-  }, [
-    isPersonal,
+  // Days, the year the dates fall in and the balance after: the one shared
+  // calculation (Who's Out's Plan my leave uses it too).
+  const {
     selectedBalance,
-    startDate,
-    endDate,
-    workingDays,
-    chargeableDays,
-    data.leaveYears,
-    data.vacationBalance,
-    data.balances,
-    data.leaveYearWindows,
-    availableForDates,
+    category,
+    isPersonal,
+    requestYear,
     requestYearIsLater,
-  ]);
-
-  const balanceForecast = useMemo(() => {
-    if (!selectedBalance || !startDate || !endDate || endDate < startDate) {
-      return null;
-    }
-    if (isPersonal && personalPreview) {
-      return {
-        available: Number(personalPreview.effectiveAvailable),
-        after: Number(personalPreview.personalAfter),
-        shortfall: personalPreview.shortfall,
-      };
-    }
-    const available = Number(availableForDates);
-    if (!Number.isFinite(available)) {
-      return null;
-    }
-    const after = available - workingDays;
-    return {
-      available,
-      after,
-      shortfall: after < 0 && !selectedBalance.allowsNegativeBalance,
-    };
-  }, [
-    selectedBalance,
-    startDate,
-    endDate,
-    workingDays,
-    isPersonal,
-    personalPreview,
     availableForDates,
-  ]);
+    chargeableDays,
+    workingDays,
+    personalPreview,
+    balanceForecast,
+  } = useMemo(
+    () => forecastLeave(data, leaveBalanceId, startDate, endDate),
+    [data, leaveBalanceId, startDate, endDate],
+  );
+  const isSick = category === "SICK";
 
   const documentRequired = Boolean(
     !historicalRecord &&
@@ -1486,23 +1339,6 @@ export function LeaveRequestForm({
         )}
       </PageShell>
     </form>
-  );
-}
-
-type LeaveYearWindowRow = NewLeaveRequestData["leaveYearWindows"][number];
-
-function leaveYearWindowFor(
-  windows: LeaveYearWindowRow[],
-  leaveTypeId: string,
-  isoDate: string,
-): LeaveYearWindowRow | null {
-  return (
-    windows.find(
-      (window) =>
-        window.leaveTypeId === leaveTypeId &&
-        window.start <= isoDate &&
-        window.end >= isoDate,
-    ) ?? null
   );
 }
 
