@@ -11,7 +11,14 @@ import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { canUseRegistryForAuthority } from "@/src/modules/hr/data/can-use-registry-for-authority";
 import { getEmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
 import { getProbationDecisions } from "@/src/modules/hr/data/get-probation-decisions";
-import { homeDecisionLeaveId, homeDecisionProbationId } from "@/src/core/dashboard/home-decision-model";
+import {
+  homeDecisionChangeId,
+  homeDecisionLeaveId,
+  homeDecisionProbationId,
+  homeDecisionTaskId,
+} from "@/src/core/dashboard/home-decision-model";
+import { getPendingPersonalChange, type ChangeRequestRow } from "@/src/modules/hr/data/get-employee-change-requests";
+import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 
 export type HomeLeaveDecision = {
   kind: "leave";
@@ -51,8 +58,23 @@ export type HomeProbationDecision = {
   };
 };
 
+export type HomeChangeDecision = {
+  kind: "change";
+  href: string;
+  row: ChangeRequestRow;
+  viewerUserId: string;
+  viewerEmployeeId: string | null;
+};
+
+export type HomeTaskDecision = { kind: "task"; href: string; task: MyLifecycleTask };
+
 /** Nothing to decide here: the item opens its own page instead. */
-export type HomeDecisionResult = HomeLeaveDecision | HomeProbationDecision | { kind: "page" };
+export type HomeDecisionResult =
+  | HomeLeaveDecision
+  | HomeProbationDecision
+  | HomeChangeDecision
+  | HomeTaskDecision
+  | { kind: "page" };
 
 /**
  * What Home's side panel needs to sign one leave step without leaving Home.
@@ -63,6 +85,10 @@ export type HomeDecisionResult = HomeLeaveDecision | HomeProbationDecision | { k
 export async function loadHomeDecision(itemId: string, employeeId?: string): Promise<HomeDecisionResult> {
   const contractId = homeDecisionProbationId(itemId);
   if (contractId && employeeId) return loadProbationDecision(employeeId, contractId);
+  const changeId = homeDecisionChangeId(itemId);
+  if (changeId) return loadChangeDecision(changeId);
+  const taskId = homeDecisionTaskId(itemId);
+  if (taskId) return loadTaskDecision(taskId);
   const leaveRequestId = homeDecisionLeaveId(itemId);
   if (!leaveRequestId) return { kind: "page" };
   try {
@@ -147,6 +173,43 @@ async function loadProbationDecision(employeeId: string, contractId: string): Pr
         updatedAt: contract.updatedAt,
       },
     };
+  } catch {
+    return { kind: "page" };
+  }
+}
+
+/**
+ * A personal details change, read as Change requests shows it: people
+ * managers only, this organisation, still waiting. Never your own record.
+ * The decide action checks all of this again.
+ */
+async function loadChangeDecision(requestId: string): Promise<HomeDecisionResult> {
+  try {
+    const capabilities = await getUserCapabilities();
+    if (!capabilities?.can("people.manage")) return { kind: "page" };
+    const organizationId = await requireSessionOrganizationId();
+    const row = await getPendingPersonalChange(organizationId, requestId);
+    if (!row) return { kind: "page" };
+    const own = row.requestedByUserId === capabilities.userId || row.employee.id === capabilities.employeeId;
+    if (own) return { kind: "page" };
+    return {
+      kind: "change",
+      href: "/people/change-requests",
+      row,
+      viewerUserId: capabilities.userId,
+      viewerEmployeeId: capabilities.employeeId ?? null,
+    };
+  } catch {
+    return { kind: "page" };
+  }
+}
+
+/** A joining or leaving task, from the same list as To do: only ever your own. */
+async function loadTaskDecision(taskId: string): Promise<HomeDecisionResult> {
+  try {
+    const task = (await getMyLifecycleTasks()).find((row) => row.id === taskId);
+    if (!task || task.state === "DONE") return { kind: "page" };
+    return { kind: "task", href: task.href, task };
   } catch {
     return { kind: "page" };
   }

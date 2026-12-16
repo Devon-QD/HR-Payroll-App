@@ -16,13 +16,15 @@ import type { ChangeRequestRow } from "@/src/modules/hr/data/get-employee-change
 
 const idle: ChangeRequestFormState = { status: "idle", message: "" };
 
-function DecideForm({ row, viewerUserId, viewerEmployeeId, now }: {
+export function DecideForm({ row, viewerUserId, viewerEmployeeId, now, onDone }: {
   row: ChangeRequestRow;
   viewerUserId: string;
   viewerEmployeeId: string | null;
   now: string;
+  /** After a decision is saved, e.g. to close Home's side panel. */
+  onDone?: () => void;
 }) {
-  const [action, pending] = useToastAction(decideChangeRequest, idle);
+  const [action, pending] = useToastAction(decideChangeRequest, idle, onDone ? () => onDone() : undefined);
   const [rejecting, setRejecting] = useState(false);
 
   const own = row.requestedByUserId === viewerUserId || row.employee.id === viewerEmployeeId;

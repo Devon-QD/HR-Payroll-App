@@ -24,6 +24,7 @@ import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modul
 import { todayIsoDate } from "@/src/lib/today";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { FIELD_LABELS } from "@/src/modules/hr/lib/employee-change-request";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -36,6 +37,9 @@ function addUtcDays(value: Date, days: number): Date {
   next.setUTCDate(next.getUTCDate() + days);
   return next;
 }
+
+/** Personal details changes listed one by one on Home; the rest stay on Change requests. */
+const PERSONAL_CHANGES_ON_HOME = 12;
 
 export type OperationalHomeDashboard = {
   userId: string;
@@ -103,6 +107,11 @@ export type OperationalHomeDashboard = {
   vacationForfeitureWarning: VacationForfeitureWarning | null;
   /** Employees' change requests waiting for this viewer (HR: personal; payroll: bank). */
   changeRequestsWaiting: { personal: number; bank: number };
+  /**
+   * The oldest personal details changes waiting for this viewer, one each, so
+   * Home can open them in its side panel. Field names only, never values.
+   */
+  personalChangeRequests?: Array<{ id: string; employeeId: string; employeeName: string; fields: string[]; createdAt: string }>;
   /** Role managers: the quarterly access review is due (never done, or 90+ days ago). */
   accessReviewDue: boolean;
   /** New people / assets entered by someone else, waiting for this approver. */
@@ -311,6 +320,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   let probationsEndingSoonCount = 0;
   let currentlyOnLeaveCount = 0;
   const changeRequestsWaiting = { personal: 0, bank: 0 };
+  let personalChangeRequests: NonNullable<OperationalHomeDashboard["personalChangeRequests"]> = [];
   let accessReviewDue = false;
   const draftsWaiting = { employee: 0, asset: 0 };
   let myLifecycleTasks: OperationalHomeDashboard["myLifecycleTasks"] = [];
@@ -541,6 +551,28 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       ]);
       changeRequestsWaiting.personal = personal;
       changeRequestsWaiting.bank = bank;
+      if (personal === 0) return;
+      const oldest = await prisma.employeeChangeRequest.findMany({
+        where: { organizationId, kind: "PERSONAL", status: "PENDING", ...notMine },
+        orderBy: { createdAt: "asc" },
+        take: PERSONAL_CHANGES_ON_HOME,
+        select: { id: true, employeeId: true, changes: true, createdAt: true },
+      });
+      // board-allowed: names for the requests listed, as on Change requests
+      const people = await prisma.employee.findMany({
+        where: { id: { in: [...new Set(oldest.map((row) => row.employeeId))] }, organizationId },
+        select: { id: true, firstName: true, lastName: true, preferredName: true },
+      });
+      const nameOf = new Map(people.map((row) => [row.id, `${row.preferredName?.trim() || row.firstName} ${row.lastName}`]));
+      personalChangeRequests = oldest.map((row) => ({
+        id: row.id,
+        employeeId: row.employeeId,
+        employeeName: nameOf.get(row.employeeId) ?? "An employee",
+        fields: Object.keys((row.changes ?? {}) as Record<string, unknown>).map(
+          (field) => FIELD_LABELS[field as keyof typeof FIELD_LABELS] ?? field,
+        ),
+        createdAt: row.createdAt.toISOString(),
+      }));
     })(),
     (async () => {
       if (!user.employeeId) {
@@ -615,6 +647,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       }),
     vacationForfeitureWarning,
     changeRequestsWaiting,
+    personalChangeRequests,
     accessReviewDue,
     draftsWaiting,
     myLifecycleTasks,

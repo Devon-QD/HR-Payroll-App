@@ -13,6 +13,21 @@ export function homeDecisionProbationId(itemId: string): string | null {
   return match ? match[1] : null;
 }
 
+/** One employee's personal details change: "change-<requestId>". */
+export function homeDecisionChangeId(itemId: string): string | null {
+  const match = /^change-(?!requests-)([A-Za-z0-9_-]+)$/.exec(itemId);
+  return match ? match[1] : null;
+}
+
+/**
+ * A joining or leaving task of yours: "lifecycle-<taskId>". The count of
+ * tasks with no one assigned ("lifecycle-unassigned") is a list, not a task.
+ */
+export function homeDecisionTaskId(itemId: string): string | null {
+  const match = /^lifecycle-(?!unassigned$)([A-Za-z0-9_-]+)$/.exec(itemId);
+  return match ? match[1] : null;
+}
+
 /**
  * Whether to offer the side panel for this item (the panel still checks).
  * Probation only when the item already leads to the decision page, which is
@@ -20,5 +35,6 @@ export function homeDecisionProbationId(itemId: string): string | null {
  */
 export function canDecideOnHome(item: { id: string; href: string }): boolean {
   if (homeDecisionLeaveId(item.id) !== null) return true;
+  if (homeDecisionChangeId(item.id) !== null || homeDecisionTaskId(item.id) !== null) return true;
   return homeDecisionProbationId(item.id) !== null && /\/probation$/.test(item.href);
 }

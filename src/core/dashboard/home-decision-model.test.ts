@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   canDecideOnHome,
+  homeDecisionChangeId,
   homeDecisionLeaveId,
   homeDecisionProbationId,
+  homeDecisionTaskId,
 } from "@/src/core/dashboard/home-decision-model";
 
 describe("home decision ids", () => {
@@ -22,5 +24,21 @@ describe("home decision ids", () => {
     // Someone who may not decide gets the contract page instead.
     expect(canDecideOnHome({ id: "probation-cmc1", href: "/people/employees/e1/contracts/cmc1" })).toBe(false);
     expect(canDecideOnHome({ id: "probation-leaver-cmc1", href: "/people/employees/e1/contracts/cmc1/probation" })).toBe(false);
+  });
+
+  it("offers it for one personal details change, not the list of the rest", () => {
+    expect(homeDecisionChangeId("change-cmr1")).toBe("cmr1");
+    expect(canDecideOnHome({ id: "change-cmr1", href: "/people/change-requests" })).toBe(true);
+    for (const id of ["change-requests-personal", "change-requests-bank", "change-"]) {
+      expect(homeDecisionChangeId(id)).toBeNull();
+      expect(canDecideOnHome({ id, href: "/people/change-requests" })).toBe(false);
+    }
+  });
+
+  it("offers it for one joining or leaving task, not the unassigned count", () => {
+    expect(homeDecisionTaskId("lifecycle-cmt1")).toBe("cmt1");
+    expect(canDecideOnHome({ id: "lifecycle-cmt1", href: "/people/employees/e1/lifecycle" })).toBe(true);
+    expect(homeDecisionTaskId("lifecycle-unassigned")).toBeNull();
+    expect(canDecideOnHome({ id: "lifecycle-unassigned", href: "/people/lifecycle" })).toBe(false);
   });
 });

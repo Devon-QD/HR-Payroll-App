@@ -4,7 +4,7 @@ vi.mock("@/src/core/dashboard/get-operational-home", () => ({}));
 
 import type { HomeSignals } from "@/src/core/dashboard/get-home-signals";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
-import { getNeedsYouActions } from "@/src/core/dashboard/get-needs-you-actions";
+import { getNeedsYouActions, listFields } from "@/src/core/dashboard/get-needs-you-actions";
 
 function dashboard(overrides: Partial<OperationalHomeDashboard & HomeSignals>): OperationalHomeDashboard {
   return {
@@ -117,5 +117,39 @@ describe("Needs you: hire / exit tasks", () => {
   it("tells HR about tasks nobody owns", async () => {
     const result = await getNeedsYouActions(dashboard({ unassignedLifecycleTaskCount: 3 }));
     expect(result.actions.find((action) => action.id === "lifecycle-unassigned")?.reason).toBe("3 open tasks have nobody who can do them");
+  });
+});
+
+describe("Needs you: personal details changes", () => {
+  const change = (id: string, name: string, fields: string[]) => ({
+    id, employeeId: `e-${id}`, employeeName: name, fields, createdAt: "2026-12-14T10:00:00.000Z",
+  });
+
+  it("lists each change on its own, and keeps the rest as one item", async () => {
+    const result = await getNeedsYouActions(
+      dashboard({
+        changeRequestsWaiting: { personal: 3, bank: 0 },
+        personalChangeRequests: [change("r1", "Ana R", ["Address"]), change("r2", "Ben S", ["Phone", "Address"])],
+      }),
+    );
+    const changes = result.actions.filter((action) => action.category === "changes");
+    expect(changes.map((action) => action.id)).toEqual(["change-r1", "change-r2", "change-requests-personal"]);
+    expect(changes[0]).toMatchObject({ title: "Ana R asks to change their details", personName: "Ana R", employeeId: "e-r1" });
+    expect(changes[1]!.reason).toMatch(/^Phone and Address · asked /);
+    expect(changes[2]).toMatchObject({ title: "More personal details changes to review", reason: "1 more employee request waiting for HR" });
+    expect(result.categories.find((category) => category.id === "changes")?.count).toBe(3);
+  });
+
+  it("keeps the single list item when none are listed one by one", async () => {
+    const result = await getNeedsYouActions(dashboard({ changeRequestsWaiting: { personal: 2, bank: 0 } }));
+    const item = result.actions.find((action) => action.id === "change-requests-personal");
+    expect(item).toMatchObject({ title: "Personal details changes to review", reason: "2 employee requests waiting for HR" });
+  });
+
+  it("names the fields briefly", () => {
+    expect(listFields([])).toBe("Details");
+    expect(listFields(["Address"])).toBe("Address");
+    expect(listFields(["Address", "Phone", "Email"])).toBe("Address, Phone and Email");
+    expect(listFields(["A", "B", "C", "D", "E"])).toBe("A, B and 3 more");
   });
 });

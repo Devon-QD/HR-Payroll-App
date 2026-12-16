@@ -209,6 +209,14 @@ export async function getChangeRequestQueue(organizationId: string, kind: "PERSO
   return { pending: await toRows(pending, true), decided: await toRows(decided, true) };
 }
 
+/** One waiting personal details change, as Change requests shows it (HR only: the caller checks). */
+export async function getPendingPersonalChange(organizationId: string, id: string): Promise<ChangeRequestRow | null> {
+  const request = await prisma.employeeChangeRequest.findFirst({
+    where: { id, organizationId, kind: "PERSONAL", status: "PENDING" },
+  });
+  return request ? ((await toRows([request], true))[0] ?? null) : null;
+}
+
 export async function countPendingChangeRequests(organizationId: string, kind: "PERSONAL" | "BANK"): Promise<number> {
   return prisma.employeeChangeRequest.count({ where: { organizationId, kind, status: "PENDING" } });
 }

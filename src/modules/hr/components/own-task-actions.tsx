@@ -11,11 +11,11 @@ import { useChange } from "@/src/modules/governance/components/use-change";
 import { answerOwnLifecycleTask, changeLifecycleTask } from "@/src/modules/hr/actions/manage-lifecycle-tasks";
 
 /** How a task went, said by whoever has it, or by HR when checking it. */
-export function OwnTaskActions({ kind, taskId, canFinish, canReport, canCheck }: { kind: LifecycleKind; taskId: string; canFinish: boolean; canReport: boolean; canCheck: boolean }) {
+export function OwnTaskActions({ kind, taskId, canFinish, canReport, canCheck, onDone }: { kind: LifecycleKind; taskId: string; canFinish: boolean; canReport: boolean; canCheck: boolean; /** After a save, e.g. to close Home's side panel. */ onDone?: () => void }) {
   const change = useChange();
   const [note, setNote] = useState("");
   if (!canFinish && !canReport && !canCheck) return null;
-  const saved = () => { setNote(""); notifyInboxChanged(); };
+  const saved = () => { setNote(""); notifyInboxChanged(); onDone?.(); };
   const short = note.trim().length < 5;
   return (
     <div className="space-y-3">

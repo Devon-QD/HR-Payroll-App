@@ -14,10 +14,15 @@ import { loadHomeDecision, type HomeDecisionResult } from "@/src/core/dashboard/
 import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
 import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
 import { ProbationDecisionForm } from "@/src/modules/hr/components/probation-decision-form";
+import { DecideForm } from "@/src/modules/hr/components/change-request-queue";
+import { ChangeLines } from "@/src/modules/hr/components/my-details-changes";
+import { OwnTaskActions } from "@/src/modules/hr/components/own-task-actions";
+import { lifecycleTaskText } from "@/src/modules/hr/lib/lifecycle-task-text";
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 
 /**
- * Home's side panel: read one leave request and sign your step without
- * leaving Home. The item stays on Home until the decision is saved; then the
+ * Home's side panel: read one leave request, probation ending, personal
+ * details change or joining/leaving task and act on it without leaving Home. The item stays on Home until the decision is saved; then the
  * page refreshes and it goes because the record no longer needs anyone.
  * When the panel cannot decide it (an older engine, a step that is not
  * yours any more), it says so and links to the full page.
@@ -69,7 +74,10 @@ export function HomeDecisionPanel({
       }
       footer={
         action ? (
-          <Link href={action.href} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <Link
+            href={result && result.kind !== "page" ? result.href : action.href}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
             Open the full page
             <ArrowUpRight aria-hidden />
           </Link>
@@ -83,6 +91,73 @@ export function HomeDecisionPanel({
           <p className="text-sm text-muted-foreground">
             This one can&apos;t be decided here. Open the full page to see why and what to do.
           </p>
+        ) : result.kind === "change" ? (
+          <>
+            <dl className="nx-decision-facts">
+              <Fact label="Who">
+                {result.row.employee.name}
+                {result.row.employee.number ? (
+                  <span className="block text-xs text-muted-foreground">#{result.row.employee.number}</span>
+                ) : null}
+              </Fact>
+              <Fact label="Asked">{formatDisplayDate(result.row.createdAt.slice(0, 10))}</Fact>
+            </dl>
+            <div className="rounded-lg border border-border p-3" data-testid="home-change-lines">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">What changes if you approve</p>
+              <ChangeLines row={result.row} />
+            </div>
+            {result.row.note ? (
+              <div className="rounded-lg border border-border bg-muted/50 p-3 text-sm">
+                <p className="text-xs font-medium text-muted-foreground">From {result.row.employee.name}</p>
+                <p className="mt-1 whitespace-pre-line">{result.row.note}</p>
+              </div>
+            ) : null}
+            <WhoDidWhat steps={result.row.people} />
+            <DecideForm
+              row={result.row}
+              viewerUserId={result.viewerUserId}
+              viewerEmployeeId={result.viewerEmployeeId}
+              now={new Date().toISOString()}
+              onDone={decided}
+            />
+          </>
+        ) : result.kind === "task" ? (
+          <>
+            <dl className="nx-decision-facts">
+              <Fact label="Task">{result.task.label}</Fact>
+              <Fact label={result.task.kind === "onboarding" ? "Joining" : "Leaving"}>
+                {result.task.employeeName ?? "You"}
+                {result.task.date ? (
+                  <span className="block text-xs text-muted-foreground">
+                    {result.task.kind === "onboarding" ? "Starts" : "Last day"} {formatDisplayDate(result.task.date)}
+                  </span>
+                ) : null}
+              </Fact>
+              {result.task.dueAt ? <Fact label="Due">{formatDisplayDate(result.task.dueAt.slice(0, 10))}</Fact> : null}
+            </dl>
+            <div className="rounded-lg border border-border bg-muted/50 p-3 text-sm" data-testid="home-task-text">
+              {result.task.instructions ? <p className="mb-2 whitespace-pre-line">{result.task.instructions}</p> : null}
+              <p>{lifecycleTaskText(result.task)}</p>
+              {result.task.note ? <p className="mt-2 text-muted-foreground">Reason: {result.task.note}</p> : null}
+            </div>
+            {result.task.link ? (
+              <Link
+                href={result.task.link.href}
+                className={buttonVariants({ variant: result.task.canFinish ? "outline" : "default", size: "sm" })}
+              >
+                {result.task.link.label}
+                <ArrowUpRight aria-hidden />
+              </Link>
+            ) : null}
+            <OwnTaskActions
+              kind={result.task.kind}
+              taskId={result.task.id}
+              canFinish={result.task.canFinish}
+              canReport={result.task.canReport}
+              canCheck={result.task.state === "CHECK"}
+              onDone={decided}
+            />
+          </>
         ) : result.kind === "probation" ? (
           <>
             <dl className="nx-decision-facts">

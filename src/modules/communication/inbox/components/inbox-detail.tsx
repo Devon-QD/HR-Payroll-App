@@ -17,7 +17,8 @@ import { InboxDoneToggle, InboxMarkRead } from "@/src/modules/communication/inbo
 import { INBOX_TYPE_ICON } from "@/src/modules/communication/inbox/components/inbox-list";
 import type { InboxItem } from "@/src/modules/communication/inbox/lib/inbox-types";
 import { OwnTaskActions } from "@/src/modules/hr/components/own-task-actions";
-import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
+import { lifecycleTaskText } from "@/src/modules/hr/lib/lifecycle-task-text";
+import { getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { LeaveAcknowledgeForm } from "@/src/modules/hr/components/leave-acknowledge-form";
 import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-form";
 import { getLeaveApproverBalanceContext, getLeaveOverlapHints } from "@/src/modules/hr/data/get-leave-calendar";
@@ -388,7 +389,7 @@ async function LifecycleInboxDetail({ item }: { item: InboxItem }) {
       />
       <Fact label="What to do">
         {task.instructions ? <p className="mb-2 whitespace-pre-line">{task.instructions}</p> : null}
-        <p>{LIFECYCLE_TEXT[task.state](task)}</p>
+        <p>{lifecycleTaskText(task)}</p>
         {task.note ? <p className="mt-2 text-muted-foreground">Reason: {task.note}</p> : null}
       </Fact>
       <OwnTaskActions kind={task.kind} taskId={task.id} canFinish={task.canFinish} canReport={task.canReport} canCheck={task.state === "CHECK"} />
@@ -396,25 +397,6 @@ async function LifecycleInboxDetail({ item }: { item: InboxItem }) {
   );
 }
 
-const LIFECYCLE_TEXT: Record<MyLifecycleTask["state"], (task: MyLifecycleTask) => string> = {
-  TODO: (t) =>
-    t.canFinish
-      ? t.why === "shared"
-        ? "Do this, then mark it done. It is shared with others in your department or role; it leaves everyone's list once one of you has done it."
-        : "Do this, then mark it done."
-      : t.closesWhen.length
-        ? `This closes by itself when: ${t.closesWhen.join("; ")}. It can take up to 15 minutes.`
-        : t.link?.href.endsWith("/lifecycle")
-          ? "Open the case to do this step and mark it done."
-          : "Do this, then let HR know. HR marks this step done.",
-  CHECK: () => "Someone says this is done. Check it, then confirm or send it back.",
-  HR_BLOCKED: () => "Something is in the way. Sort it out, then open the case and unblock the task.",
-  WAITING: () => "You have done your part. Someone in HR now has to check it.",
-  BLOCKED: () => "HR has been told that something is in the way.",
-  PUT_OFF: (t) => `Put off until ${t.deferredUntil ? formatDisplayDate(t.deferredUntil) : "later"}. It comes back to your To do then.`,
-  EARLIER_STEP: () => "An earlier step has to be done first. It moves to your To do after that.",
-  DONE: () => "This is done.",
-};
 
 async function NoticeDetail({ item }: { item: InboxItem }) {
   const capabilities = await getUserCapabilities();

@@ -34,6 +34,14 @@ export type NeedsYouAction = {
 };
 
 /** Whole UTC days from today to an ISO date (yyyy-mm-dd…). */
+/** "Address", "Address and phone", "Address, phone and 2 more". */
+export function listFields(fields: string[]): string {
+  if (fields.length === 0) return "Details";
+  if (fields.length === 1) return fields[0]!;
+  if (fields.length <= 3) return `${fields.slice(0, -1).join(", ")} and ${fields[fields.length - 1]}`;
+  return `${fields.slice(0, 2).join(", ")} and ${fields.length - 2} more`;
+}
+
 function daysFromToday(isoDate: string, today: string): number {
   return Math.round(
     (Date.parse(isoDate.slice(0, 10)) - Date.parse(today)) / 86_400_000,
@@ -206,11 +214,29 @@ export async function getNeedsYouActions(
   }
 
   const { personal: personalChanges, bank: bankChanges } = dashboard.changeRequestsWaiting ?? { personal: 0, bank: 0 };
-  if (personalChanges > 0) {
+  // Each personal details change on its own, so Home can open it in the side
+  // panel. Any past the ones listed stay together as one item.
+  const listedChanges = dashboard.personalChangeRequests ?? [];
+  for (const change of listedChanges) {
+    actions.push({
+      id: `change-${change.id}`,
+      title: `${change.employeeName} asks to change their details`,
+      shortTitle: `${change.employeeName}'s details change`,
+      reason: `${listFields(change.fields)} · asked ${formatDisplayDate(change.createdAt.slice(0, 10))}`,
+      href: "/people/change-requests",
+      urgency: "medium",
+      category: "changes",
+      actionLabel: "Review",
+      employeeId: change.employeeId,
+      personName: change.employeeName,
+    });
+  }
+  const unlistedChanges = personalChanges - listedChanges.length;
+  if (unlistedChanges > 0) {
     actions.push({
       id: "change-requests-personal",
-      title: "Personal details changes to review",
-      reason: `${personalChanges} employee request${personalChanges === 1 ? "" : "s"} waiting for HR`,
+      title: listedChanges.length ? "More personal details changes to review" : "Personal details changes to review",
+      reason: `${unlistedChanges} ${listedChanges.length ? "more " : ""}employee request${unlistedChanges === 1 ? "" : "s"} waiting for HR`,
       href: "/people/change-requests",
       urgency: "medium",
       category: "changes",
