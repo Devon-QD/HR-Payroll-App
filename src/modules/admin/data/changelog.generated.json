@@ -1,5 +1,71 @@
 [
   {
+    "version": "v0.145.0",
+    "title": "Pay engine: PAYE refunds and the travelling allowance limit",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Two more pay rules are now choices on **Settings → Statutory rates → Pay rules**. Each starts on what the app did before, so pay doesn't change until you pick something else."
+          },
+          {
+            "type": "subheading",
+            "text": "PAYE taken too much this year"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Don't refund in payroll** (as before): PAYE stops at zero for the period and the payslip notes the over-deduction. The employee claims it back from the Board of Inland Revenue.",
+                "children": []
+              },
+              {
+                "text": "**Refund in payroll:** the payslip gives it back as a minus PAYE line, \"Refund of PAYE taken too much this year\", and net pay goes up by the same amount.",
+                "children": [
+                  {
+                    "text": "With cumulative PAYE, everything taken beyond the tax due to date is given back in that pay.",
+                    "children": []
+                  },
+                  {
+                    "text": "With the tax-year estimate, the amount is spread evenly over the months left in the year, because the estimate can still change.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Year-to-date PAYE, the TD4 and the PAYE totals all count the refund, because it is part of the PAYE line.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Travelling allowance limit"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Allowances marked as subject to the travelling dispensation limit are tax-free up to this amount a month, and anything over is taxed. Inland Revenue does not grant a dispensation above TT$1,500 a month, and that stays the default.",
+                "children": []
+              },
+              {
+                "text": "The payslip and the employee's tax-year page use the limit in force at the end of the period.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.144.0",
     "title": "Approve leave from Home",
     "sections": [
