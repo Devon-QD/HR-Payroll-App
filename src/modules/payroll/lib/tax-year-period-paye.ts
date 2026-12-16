@@ -218,14 +218,14 @@ export function computeTaxYearPeriodPaye(
     nisDeductibleSource = "weekly_annualized";
   }
 
-  let nisDeductibleGross = roundToCents(
+  const nisDeductibleGross = roundToCents(
     employeeNisAnnual * input.config.nisDeductiblePortion,
   );
   let otherApprovedDeductions = roundToCents(
     Math.max(0, input.otherApprovedDeductionsAnnual ?? 0) +
       (recognizePrior ? Math.max(0, input.priorOtherApprovedYtd ?? 0) : 0),
   );
-  let combinedBeforeCap = roundToCents(
+  const combinedBeforeCap = roundToCents(
     nisDeductibleGross + otherApprovedDeductions,
   );
   let approvedDeductionsApplied = roundToCents(

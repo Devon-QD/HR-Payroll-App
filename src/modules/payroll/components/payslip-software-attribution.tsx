@@ -18,10 +18,10 @@ export function PayslipSoftwareAttribution() {
   return (
     <div
       data-payslip-attribution=""
-      className="mt-[5mm] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-transparent text-[7.5pt] leading-snug text-neutral-500 print:break-inside-avoid"
+      className="mt-[5mm] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-transparent text-[7.5pt] leading-snug text-paper-ink-muted print:break-inside-avoid"
     >
       <EdgeConnectLockup size="xs" />
-      <p className="min-w-0 text-neutral-500">
+      <p className="min-w-0 text-paper-ink-muted">
         Generated with {productBrand.name} {version} · {productAttribution} ·{" "}
         <span suppressHydrationWarning>{productCopyrightYear()}</span>
       </p>

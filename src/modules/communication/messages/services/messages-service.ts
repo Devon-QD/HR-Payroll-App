@@ -673,12 +673,14 @@ export async function startConversation(
   // One DIRECT conversation per pair: reuse it when it exists.
   if (check.kind === "DIRECT") {
     const directKey = directKeyFor(viewer.userId, check.others[0]!);
-    const existing = await prisma.messageConversation.findUnique({ where: { directKey }, select: { id: true } });
+    const existing = await prisma.messageConversation.findUnique({ where: { directKey }, select: { id: true, lastMessageAt: true } });
     if (existing) {
       // You deleted it on your side earlier: it starts again from now for you.
+      // Message times can run ahead of the clock (nextMessageTime), so "now"
+      // is after the newest message, or the deleted history would show again.
       await prisma.messageParticipant.updateMany({
         where: { conversationId: existing.id, userId: viewer.userId, leftAt: { not: null } },
-        data: { leftAt: null, joinedAt: new Date(), lastReadAt: null, mutedAt: null },
+        data: { leftAt: null, joinedAt: nextMessageTime(existing), lastReadAt: null, mutedAt: null },
       });
       try {
         await sendMessage(viewer, existing.id, body.body);

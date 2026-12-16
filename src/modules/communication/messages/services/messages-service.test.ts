@@ -793,6 +793,18 @@ describe("several writers at once", () => {
     expect((await getConversation(viewer("a"), conversationId))?.messages.map((m) => m.body)).toEqual(["wait"]);
   });
 
+  it("coming back after deleting never shows the deleted messages, even when message times run ahead of the clock", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    // As if "one" had been stamped ahead of this server's clock (nextMessageTime).
+    const ahead = new Date(Date.now() + 5_000);
+    db.messages[0]!.createdAt = ahead;
+    db.conversations[0]!.lastMessageAt = ahead;
+    await deleteConversation(viewer("a"), conversationId);
+    await startConversation(viewer("a"), { participantUserIds: ["b"], body: "back" });
+    expect((await getConversation(viewer("a"), conversationId))?.messages.map((m) => m.body)).toEqual(["back"]);
+    expect((await getConversation(viewer("b"), conversationId))?.messages.map((m) => m.body)).toEqual(["one", "back"]);
+  });
+
   it("writing to someone who erases the conversation at that moment starts a new one", async () => {
     const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
     await deleteConversation(viewer("a"), conversationId);

@@ -225,6 +225,19 @@
    * the card and the canvas in every palette and area colour (WCAG 2.4.11).
    */
   --focus-ring: color-mix(in srgb, var(--palette-primary) 85%, transparent);
+
+  /*
+   * Paper inks for the payslip: a white sheet on screen, in print and in
+   * dark mode, so these never follow the theme or dark mode. The values are
+   * the neutral greys the slip has always printed with.
+   */
+  --paper-ink-strong: oklch(14.5% 0 0);
+  --paper-ink: oklch(20.5% 0 0);
+  --paper-ink-secondary: oklch(37.1% 0 0);
+  --paper-ink-note: oklch(43.9% 0 0);
+  --paper-ink-muted: oklch(55.6% 0 0);
+  --paper-rule-strong: oklch(87% 0 0);
+  --paper-rule: oklch(92.2% 0 0);
 }
 
 /* Reduced motion follows [data-reduce-motion] (src/lib/theme/motion.ts): the
@@ -640,6 +653,13 @@ html:has([data-print-document]) body {
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-ink: var(--warning-ink);
+  --color-paper-ink-strong: var(--paper-ink-strong);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-ink-secondary: var(--paper-ink-secondary);
+  --color-paper-ink-note: var(--paper-ink-note);
+  --color-paper-ink-muted: var(--paper-ink-muted);
+  --color-paper-rule-strong: var(--paper-rule-strong);
+  --color-paper-rule: var(--paper-rule);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-accent-foreground: var(--accent-foreground);

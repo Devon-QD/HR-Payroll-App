@@ -61,7 +61,7 @@ function Amount({
 
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h2 className="text-[8.5pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+    <h2 className="text-[8.5pt] font-medium uppercase tracking-[0.12em] text-paper-ink-muted">
       {children}
     </h2>
   );
@@ -103,11 +103,11 @@ function LineRows({
             data-payslip-line-amount={line.amount}
           >
             <div className="min-w-0">
-              <p className="break-words text-[10.5pt] leading-snug text-neutral-900">
+              <p className="break-words text-[10.5pt] leading-snug text-paper-ink">
                 {line.label}
               </p>
               {detail ? (
-                <p className="mt-px break-words text-[8pt] leading-snug text-neutral-500">
+                <p className="mt-px break-words text-[8pt] leading-snug text-paper-ink-muted">
                   {detail}
                 </p>
               ) : null}
@@ -115,7 +115,7 @@ function LineRows({
             <Amount
               amount={line.amount}
               currency={currency}
-              className="text-[10.5pt] font-medium text-neutral-900"
+              className="text-[10.5pt] font-medium text-paper-ink"
             />
           </div>
         );
@@ -145,24 +145,24 @@ function EarningsSummary({
     displayLines.length > 0 && displayLines.length <= HORIZONTAL_EARNINGS_LIMIT;
   const gross = (
     <div className={horizontal ? "payslip-earnings-gross min-w-0" : "pt-1 text-right"}>
-      <p className="text-[8pt] text-neutral-500">Gross earnings</p>
+      <p className="text-[8pt] text-paper-ink-muted">Gross earnings</p>
       <p data-payslip-gross={grossPay}>
         <Amount
           amount={grossPay}
           currency={currency}
-          className="text-[13pt] font-semibold text-neutral-950"
+          className="text-[13pt] font-semibold text-paper-ink-strong"
         />
       </p>
       {showTaxable ? (
         <p
-          className="mt-0.5 text-[8pt] text-neutral-500"
+          className="mt-0.5 text-[8pt] text-paper-ink-muted"
           data-payslip-taxable={taxableEarnings}
         >
           Taxable earnings:{" "}
           <Amount
             amount={taxableEarnings}
             currency={currency}
-            className="inline text-[8pt] font-medium text-neutral-700"
+            className="inline text-[8pt] font-medium text-paper-ink-secondary"
           />
         </p>
       ) : null}
@@ -183,14 +183,14 @@ function EarningsSummary({
         >
           {displayLines.map((line, index) => (
             <div key={`${line.label}-${index}`} className="min-w-0">
-              <p className="break-words text-[7.5pt] leading-snug text-neutral-500">
+              <p className="break-words text-[7.5pt] leading-snug text-paper-ink-muted">
                 {line.label}
               </p>
               <Amount
                 amount={line.amount}
                 currency={currency}
                 align="start"
-                className="text-[10.5pt] font-medium text-neutral-900"
+                className="text-[10.5pt] font-medium text-paper-ink"
               />
             </div>
           ))}
@@ -217,7 +217,7 @@ function ContractNote({
     return null;
   }
   return (
-    <div className="mt-1.5 space-y-0.5 text-[8pt] leading-snug text-neutral-600">
+    <div className="mt-1.5 space-y-0.5 text-[8pt] leading-snug text-paper-ink-note">
       {unpaidGapDays > 0 ? (
         <p>
           {unpaidGapDays} unpaid calendar day{unpaidGapDays === 1 ? "" : "s"}{" "}
@@ -256,7 +256,7 @@ function YtdStrip({
 
   return (
     <section
-      className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-1.5"
+      className="relative z-10 border-b-[0.5pt] border-paper-rule px-4 py-1.5"
       data-payslip-ytd=""
     >
       <div data-payslip-ytd-row="" className="payslip-ytd-row">
@@ -401,11 +401,11 @@ export function PayslipDocument({
       <div data-payslip-density={printFormat}>
       <article
         data-payslip-document=""
-        className="relative min-w-0 bg-white text-neutral-950 print:overflow-visible"
+        className="relative min-w-0 bg-white text-paper-ink-strong print:overflow-visible"
       >
         <div
           data-payslip-band="header"
-          className="border-b-[0.5pt] border-neutral-200 px-4 py-2.5"
+          className="border-b-[0.5pt] border-paper-rule px-4 py-2.5"
         >
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
@@ -423,14 +423,14 @@ export function PayslipDocument({
               </p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="text-[8.5pt] font-medium uppercase tracking-[0.14em] text-neutral-500">
+              <p className="text-[8.5pt] font-medium uppercase tracking-[0.14em] text-paper-ink-muted">
                 Payslip
               </p>
               <p className="text-[12pt] font-semibold leading-snug">
                 {payslip.period.label}
               </p>
               {frequencyLine ? (
-                <p className="text-[8pt] text-neutral-500">{frequencyLine}</p>
+                <p className="text-[8pt] text-paper-ink-muted">{frequencyLine}</p>
               ) : null}
             </div>
           </div>
@@ -438,7 +438,7 @@ export function PayslipDocument({
 
         <section
           data-payslip-band="employee"
-          className="border-b-[0.5pt] border-neutral-200 px-4 py-2"
+          className="border-b-[0.5pt] border-paper-rule px-4 py-2"
         >
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
@@ -448,14 +448,14 @@ export function PayslipDocument({
               {roleLine ? (
                 <p
                   data-payslip-role=""
-                  className="mt-0.5 break-words text-[8.5pt] leading-snug text-neutral-500"
+                  className="mt-0.5 break-words text-[8.5pt] leading-snug text-paper-ink-muted"
                 >
                   {roleLine}
                 </p>
               ) : null}
             </div>
             <div className="min-w-0 max-w-[48%] text-right">
-              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-paper-ink-muted">
                 Pay period
               </p>
               {paidDays ? (
@@ -464,12 +464,12 @@ export function PayslipDocument({
                 </p>
               ) : null}
               {identityLine ? (
-                <p className="mt-0.5 break-words text-[8pt] leading-snug text-neutral-500">
+                <p className="mt-0.5 break-words text-[8pt] leading-snug text-paper-ink-muted">
                   {identityLine}
                 </p>
               ) : null}
               {paymentDate ? (
-                <p className="mt-0.5 text-[8pt] text-neutral-500">
+                <p className="mt-0.5 text-[8pt] text-paper-ink-muted">
                   Payment date {paymentDate}
                 </p>
               ) : null}
@@ -502,7 +502,7 @@ export function PayslipDocument({
         />
         {(payslip.contractPeriods ?? []).length > 1 ||
         (payslip.unpaidGapDays ?? 0) > 0 ? (
-          <div className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-1.5">
+          <div className="relative z-10 border-b-[0.5pt] border-paper-rule px-4 py-1.5">
             <ContractNote
               periods={payslip.contractPeriods ?? []}
               unpaidGapDays={payslip.unpaidGapDays ?? 0}
@@ -511,7 +511,7 @@ export function PayslipDocument({
         ) : null}
 
         <section
-          className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-2"
+          className="relative z-10 border-b-[0.5pt] border-paper-rule px-4 py-2"
           data-payslip-deductions={employeeDeductionTotal}
           data-payslip-paye={payeLine?.amount ?? ""}
           data-payslip-nis={nisLine?.amount ?? ""}
@@ -527,7 +527,7 @@ export function PayslipDocument({
                 />
               </div>
             ) : (
-              <p className="mt-1 text-[8pt] text-neutral-500">None</p>
+              <p className="mt-1 text-[8pt] text-paper-ink-muted">None</p>
             )}
             <div className="mt-2">
               <SectionHeading>Authorised and other deductions</SectionHeading>
@@ -540,12 +540,12 @@ export function PayslipDocument({
                   />
                 </div>
               ) : (
-                <p className="mt-1 text-[8pt] text-neutral-500">None</p>
+                <p className="mt-1 text-[8pt] text-paper-ink-muted">None</p>
               )}
             </div>
             <div
               data-payslip-total=""
-              className="payslip-total-row mt-2 border-t-[0.5pt] border-neutral-300 pt-1"
+              className="payslip-total-row mt-2 border-t-[0.5pt] border-paper-rule-strong pt-1"
             >
               <p className="payslip-total-label">Total deductions</p>
               <Amount
@@ -559,10 +559,10 @@ export function PayslipDocument({
           </div>
         </section>
 
-        <section className="payslip-net-block relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-2">
+        <section className="payslip-net-block relative z-10 border-b-[0.5pt] border-paper-rule px-4 py-2">
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
-              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-paper-ink-muted">
                 Payment destination
               </p>
               <p className="mt-0.5 break-words text-[10.5pt] font-medium leading-snug">
@@ -570,20 +570,20 @@ export function PayslipDocument({
                   paymentMethodLabel(payslip.period.paymentMethod)}
               </p>
               {remainderMask ? (
-                <p className="text-[8pt] text-neutral-500" data-payslip-account-mask="">
+                <p className="text-[8pt] text-paper-ink-muted" data-payslip-account-mask="">
                   {remainderMask}
                 </p>
               ) : null}
             </div>
             <div className="shrink-0 text-right" data-payslip-net={displayedNetPay}>
-              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-paper-ink-muted">
                 Net pay
               </p>
               <Amount
                 amount={displayedNetPay}
                 currency={currency}
                 showCurrency
-                className="text-[16pt] font-semibold leading-none text-neutral-950"
+                className="text-[16pt] font-semibold leading-none text-paper-ink-strong"
               />
             </div>
           </div>
@@ -592,7 +592,7 @@ export function PayslipDocument({
         {reference ? (
           <div
             data-payslip-band="reference"
-            className="relative z-10 px-4 py-2 text-[7.5pt] leading-snug text-neutral-500"
+            className="relative z-10 px-4 py-2 text-[7.5pt] leading-snug text-paper-ink-muted"
           >
             <p className="break-words">Reference {reference}</p>
           </div>

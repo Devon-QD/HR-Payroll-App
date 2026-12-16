@@ -13,6 +13,7 @@ const DOWNLOAD_PATHS: readonly RegExp[] = [
   /^\/payroll\/runs\/[^/]+\/payslips\/(zip|[^/]+\/pdf)$/,
   /^\/payroll\/runs\/[^/]+\/payments\/[^/]+\/download$/,
   /^\/payroll\/payment-instructions\/import\/template$/,
+  /^\/payroll\/hours\/template$/,
   /^\/people\/employees\/import\/template$/,
   /^\/payroll\/employees\/[^/]+\/prior-employment\/[^/]+\/documents\/[^/]+$/,
   /^\/payroll\/settings\/payslip-appearance\/watermark$/,

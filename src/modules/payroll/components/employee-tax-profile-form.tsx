@@ -694,7 +694,7 @@ function Td1Summary({
         {nisClass ? ` · NIS class ${nisClass}` : ""}
       </p>
       {needsReview ? (
-        <p className="text-xs text-amber-700 dark:text-amber-400">
+        <p className="text-xs text-warning-ink">
           This declaration needs review before relief is relied on.
         </p>
       ) : null}
