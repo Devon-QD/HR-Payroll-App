@@ -304,6 +304,42 @@ staging_sql "
   update core.user_home_layouts set \"hiddenCards\" = '{}'
   where \"userId\" in (select id from core.users where email = '$admin')" >/dev/null
 echo "home: every card shown for the admin"
+# Home's decision card: one personal details change and one joining task for
+# the admin to act on. Ours only (fixed ids), removed and made again each run,
+# for a staff member with a login of their own and no joining case. The change
+# asks for the address already on file, so approving it changes nothing.
+case "${E2E_SPECS:-staging-home-cards-more}" in *staging-home-cards-more*)
+  staging_sql "
+    delete from hr.employee_onboarding_tasks where id = 'e2e-home-task';
+    delete from hr.employee_onboarding_cases where id = 'e2e-home-task-case';
+    delete from hr.employee_change_requests where id = 'e2e-home-change';
+    with me as (select id, \"employeeId\" from core.users where email = '$admin'),
+    org as (select e.\"organizationId\" as id from hr.employees e join me on e.id = me.\"employeeId\"),
+    person as (
+      select e.id, e.\"organizationId\", e.address, u.id as \"userId\"
+      from hr.employees e join core.users u on u.\"employeeId\" = e.id and u.\"isActive\"
+      where e.\"organizationId\" = (select id from org) and e.\"employmentStatus\" = 'ACTIVE'
+        and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
+        and e.id <> (select \"employeeId\" from me) and u.email not in ('$admin', '$employee')
+        and not exists (select 1 from hr.employee_onboarding_cases c where c.\"employeeId\" = e.id)
+        and not exists (select 1 from hr.employee_change_requests r where r.\"employeeId\" = e.id and r.status = 'PENDING')
+      order by e.\"employeeNumber\" desc limit 1
+    ),
+    change as (
+      insert into hr.employee_change_requests (id, \"organizationId\", \"employeeId\", kind, status, changes, \"requestedByUserId\", \"updatedAt\")
+      select 'e2e-home-change', \"organizationId\", id, 'PERSONAL', 'PENDING',
+        jsonb_build_object('address', jsonb_build_object('from', address, 'to', coalesce(address, ''))), \"userId\", now()
+      from person returning id
+    ),
+    joining as (
+      insert into hr.employee_onboarding_cases (id, \"organizationId\", \"employeeId\", \"updatedAt\")
+      select 'e2e-home-task-case', \"organizationId\", id, now() from person returning id
+    )
+    insert into hr.employee_onboarding_tasks (id, \"caseId\", label, \"assigneeUserId\", \"dueAt\", \"updatedAt\")
+    select 'e2e-home-task', joining.id, 'Staging test: hand over the welcome pack', me.id, now() + interval '1 day', now()
+    from joining, me" >/dev/null
+  echo "home-cards-more: one details change and one joining task for the admin" ;;
+esac
 # Gratuity for early leavers: plan one last day in 10 days on a contract with
 # gratuity that has longer to run, for someone no other spec signs in as. The
 # pay run specs then also cover leaving that person out of later months.
