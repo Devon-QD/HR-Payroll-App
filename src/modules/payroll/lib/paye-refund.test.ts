@@ -37,7 +37,7 @@ describe("pay rules: PAYE refund and travel limit", () => {
   });
 });
 
-import { assemblePayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
+import { assemblePayslipPreview, payslipLineSecondaryForDisplay } from "@/src/modules/payroll/lib/payslip-preview";
 import { TT_HEALTH_SURCHARGE_2026 } from "@/src/modules/payroll/lib/health-surcharge";
 import { TT_NIS_2026_CLASSES } from "@/src/modules/payroll/lib/nis-seed-data";
 import { TT_PAYE_2026_CONFIG } from "@/src/modules/payroll/lib/statutory-test-values.fixture";
@@ -83,5 +83,6 @@ describe("payslip: PAYE refund in payroll", () => {
     expect(line.amount).toBeLessThan(0);
     expect(line.detail).toMatch(/^Refund of PAYE taken too much this year/);
     expect(on.netPay).toBeCloseTo(off.netPay - line.amount, 2);
+    expect(payslipLineSecondaryForDisplay(line, { showAnnualTd1: false })).toBe("Refund of PAYE taken too much this year");
   });
 });

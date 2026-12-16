@@ -453,15 +453,18 @@ function isPayslipPayeLabel(label: string): boolean {
  * was already stored. The org toggle hides that text without changing PAYE.
  * Historical slips with no disclosure omit the line.
  */
+/** Small print on a minus PAYE line (Pay rules: refund in payroll). */
+export const PAYE_REFUND_LINE_TEXT = "Refund of PAYE taken too much this year";
+
 export function payslipLineSecondaryForDisplay(
   line: PayslipLineItem,
   options?: { showAnnualTd1?: boolean },
 ): string | null {
   if (isPayslipPayeLabel(line.label)) {
-    if (options?.showAnnualTd1 === false) {
-      return null;
+    const disclosure = options?.showAnnualTd1 === false ? "" : (line.disclosure?.trim() ?? "");
+    if (line.amount < 0) {
+      return [PAYE_REFUND_LINE_TEXT, disclosure].filter(Boolean).join(" · ");
     }
-    const disclosure = line.disclosure?.trim();
     return disclosure ? disclosure : null;
   }
   return payslipLineDetailForDisplay(line.detail);
@@ -1595,6 +1598,12 @@ export function assemblePayslipPreview(
             const refunded: typeof taxYearPaye = { ...taxYearPaye, monthlyPaye: -refund, periodPaye: -refund };
             paye = refunded;
             payeRefunded = refund;
+            for (let index = 0; index < warnings.length; index += 1) {
+              warnings[index] = warnings[index]!.replace(
+                "Pay rules (Settings → Statutory rates) decide whether it is refunded in payroll.",
+                `Pay rules refund it in payroll: ${refund.toFixed(2)} this period.`,
+              );
+            }
             notes.push(
               `PAYE refund ${refund.toFixed(2)}: ${(-taxYearPaye.remainingTaxLiability).toFixed(2)} taken too much this year, given back over ${taxYearPaye.remainingPeriodsIncludingThis} period${taxYearPaye.remainingPeriodsIncludingThis === 1 ? "" : "s"} (Pay rules).`,
             );
@@ -1710,7 +1719,7 @@ export function assemblePayslipPreview(
       code: "PAYE",
       amount: paye.monthlyPaye,
       detail: payeRefunded > 0
-        ? `Refund of PAYE taken too much this year (${payeRefunded.toFixed(2)})`
+        ? `${PAYE_REFUND_LINE_TEXT} (${payeRefunded.toFixed(2)})`
         : taxYearMethod
         ? `Tax-year estimate ${paye.monthlyPaye.toFixed(2)}`
         : cumulativeEnabled
