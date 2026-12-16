@@ -168,6 +168,7 @@ export function NeedsYouFocus({
       id="needs-you"
       aria-labelledby="needs-you-heading"
       data-testid="needs-you-focus"
+      data-item-ids={actions.map((action) => action.id).join(" ")}
       className="nx-focus rounded-xl border bg-card shadow-card"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
@@ -240,6 +241,7 @@ export function NeedsYouFocus({
                     aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
                     aria-haspopup="dialog"
                     data-item-id={current.id}
+                    data-href={current.href}
                     onClick={() => {
                       setPaused(true);
                       setPanelId(current.id);
@@ -400,7 +402,7 @@ function FocusItem({
   state: "current" | "leaving" | "waiting";
 }) {
   return (
-    <div className="nx-focus-item" data-state={state} data-focus-id={action.id} aria-hidden={state !== "current" || undefined}>
+    <div className="nx-focus-item" data-state={state} aria-hidden={state !== "current" || undefined}>
       <ItemMark action={action} large />
       <div className="nx-focus-words">
         <DuePill action={action} withKind />

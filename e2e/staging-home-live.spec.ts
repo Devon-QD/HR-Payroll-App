@@ -42,7 +42,11 @@ test("a new request reaches an open Home without a reload", async ({ browser }) 
   await employee.context().close();
 
   // The shared count check runs every 30 s while the tab shows.
-  await expect(approver.locator(`[data-focus-id="leave-${requestId}"]`)).toBeAttached({ timeout: 90_000 });
+  await expect(approver.getByTestId("needs-you-focus")).toHaveAttribute(
+    "data-item-ids",
+    new RegExp(`(^| )leave-${requestId}( |$)`),
+    { timeout: 90_000 },
+  );
   expect(await approver.evaluate(() => (window as Window & { __sameLoad?: boolean }).__sameLoad)).toBe(true);
   await approver.context().close();
 });

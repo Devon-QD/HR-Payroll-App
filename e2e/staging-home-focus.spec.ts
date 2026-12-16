@@ -73,9 +73,19 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   // Open the item in focus, come back: it is still waiting.
   await page.reload();
   await expect(title(page)).toHaveText(first);
-  await card(page).locator(".nx-focus-stage a").click();
-  await page.waitForURL((url) => url.pathname !== "/");
-  await page.goto("/");
+  // Leave and probation items open Home's side panel; the rest open their page.
+  const primary = card(page).locator(".nx-focus-stage a, .nx-focus-stage [data-item-id]").first();
+  if (await primary.getAttribute("data-item-id")) {
+    await primary.click();
+    await expect(page.getByTestId("home-decision-panel")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("home-decision-panel")).toHaveCount(0);
+    await page.reload();
+  } else {
+    await primary.click();
+    await page.waitForURL((url) => url.pathname !== "/");
+    await page.goto("/");
+  }
   await expect(title(page)).toHaveText(first);
   await expect(card(page).getByRole("link", { name: /See all/ })).toHaveText(seeAll);
 
@@ -139,15 +149,17 @@ test("similar items take turns in focus without moving the page", async ({ page 
         return box ? [box.top, box.left, box.width, box.height].map(Math.round) : null;
       }),
     );
-  const open = () => card(page).locator(".nx-focus-stage a");
+  // A link, or the button that opens Home's side panel (it carries the link as data-href).
+  const open = () => card(page).locator(".nx-focus-stage a, .nx-focus-stage [data-item-id]").first();
+  const openHref = async () => (await open().getAttribute("href")) ?? (await open().getAttribute("data-href"));
 
   const before = await layout();
   const upNext = await card(page).locator(".nx-focus-queue").allInnerTexts();
   const firstName = await title(page).innerText();
-  const firstHref = await open().getAttribute("href");
+  const firstHref = await openHref();
   await expect(title(page)).not.toHaveText(firstName, { timeout: TURN + 5_000 });
   await expect(title(page)).toContainText("probation");
-  expect(await open().getAttribute("href"), "each item has its own link").not.toBe(firstHref);
+  expect(await openHref(), "each item has its own link").not.toBe(firstHref);
   await expect(open()).toHaveAttribute("aria-label", new RegExp((await title(page).innerText()).split("'s ")[0]));
   expect(await layout()).toEqual(before);
   expect(await card(page).locator(".nx-focus-queue").allInnerTexts()).toEqual(upNext);

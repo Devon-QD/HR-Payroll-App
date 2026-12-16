@@ -37,9 +37,10 @@ test("a probation is decided once, with its authority, and can be withdrawn", as
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 
   await page.goto("/");
-  const link = page.locator('a[href$="/probation"]').first();
+  // A link, or the button that opens Home's side panel (the link is its data-href).
+  const link = page.locator('a[href$="/probation"], [data-href$="/probation"]').first();
   await expect(link, "run-e2e.sh sets up probations ending soon").toBeAttached();
-  const decisionUrl = (await link.getAttribute("href"))!;
+  const decisionUrl = ((await link.getAttribute("href")) ?? (await link.getAttribute("data-href")))!;
   const contractUrl = decisionUrl.replace(/\/probation$/, "");
   const form = page.getByTestId("probation-decision-form");
   // Newest decision first; earlier runs may have left withdrawn ones below it.
@@ -57,7 +58,7 @@ test("a probation is decided once, with its authority, and can be withdrawn", as
   await expect(page.getByRole("button", { name: "Record decision" })).toHaveCount(0);
   await shot(page, "confirmed");
   await page.goto("/");
-  await expect(page.locator(`a[href="${decisionUrl}"]`)).toHaveCount(0);
+  await expect(page.locator(`a[href="${decisionUrl}"], [data-href="${decisionUrl}"]`)).toHaveCount(0);
 
   await page.goto(contractUrl);
   await withdraw(page);
