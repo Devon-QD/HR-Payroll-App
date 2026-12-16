@@ -77,7 +77,7 @@ export function buildPeopleAttention(
     );
   }
 
-  const issues = (Object.keys(ATTENTION_KINDS) as AttentionKind[]).flatMap((kind) => {
+  const issues = (Object.keys(ATTENTION_KINDS) as AttentionKind[]).flatMap<AttentionIssue>((kind) => {
     const people = Object.values(items).filter((list) => list.some((item) => item.kind === kind)).length;
     return people ? [{ kind, label: ATTENTION_KINDS[kind], people }] : [];
   });
