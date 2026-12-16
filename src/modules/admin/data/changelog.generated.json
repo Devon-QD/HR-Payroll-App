@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.155.0",
+    "title": "People: quick view and photo cards",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**People** gets two new ways to look at staff:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Quick view.** The eye at the end of a row opens a panel on the right with the person's job and contract facts, Email, Leave and Profile buttons, and (for HR) what is still open for them across documents, probation, payroll, leave approval and more. **Previous** and **Next** step through the list without leaving it. Close it, or press Escape, to return to the list where you were.",
+                "children": []
+              },
+              {
+                "text": "**Cards.** The **Table / Cards** switch above the list shows everyone as photo cards with their position and department, Email and Quick view. People remembers your choice on this computer.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": true
+  },
+  {
     "version": "v0.154.0",
     "title": "People: Needs attention and row actions",
     "sections": [
