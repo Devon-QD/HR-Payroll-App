@@ -56,19 +56,24 @@ export function HolderAssetsSections({
         <div className="space-y-8">
           <section className="space-y-3">
             <RecordSectionHead icon={Laptop} title="Assigned assets" />
-            {canManage ? (
-              <AssignFromPoolForm employeeId={holderId} poolAssets={poolAssets} redirectTo={redirectTo} />
-            ) : null}
             <AssetRegisterDirectory data={data} filters={{}} showFilters={false} />
             {data.rows.length === 0 ? (
               <p className="text-center text-xs text-muted-foreground">
                 No assets held.{" "}
-                {canManage ? "Assign from the pool above, or pick an asset on the " : "See the "}
+                {canManage ? "Use Assign equipment below, or pick an asset on the " : "See the "}
                 <Link href="/assets" className="underline underline-offset-2">
                   asset register
                 </Link>
                 .
               </p>
+            ) : null}
+            {canManage ? (
+              <AssignFromPoolForm
+                key={data.rows.map((row) => row.id).join(",")}
+                employeeId={holderId}
+                poolAssets={poolAssets}
+                redirectTo={redirectTo}
+              />
             ) : null}
           </section>
 

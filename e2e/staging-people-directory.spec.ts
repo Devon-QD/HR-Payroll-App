@@ -191,6 +191,7 @@ test.describe("Quick view and cards", () => {
     const view = page.getByTestId("person-quick-view");
     await expect(view).toBeVisible();
     await expect(view.getByRole("heading", { name: "Employment" })).toBeVisible();
+    await expect(view.getByTestId("quick-view-contact")).toContainText("Phone");
     await expect(view.getByTestId("quick-view-still-open")).toBeVisible();
     await shot(page, "people-quick-view");
     const first = new URL(page.url()).searchParams.get("person");
@@ -208,6 +209,34 @@ test.describe("Quick view and cards", () => {
     await expect(page.getByTestId("people-card-grid")).toBeVisible({ timeout: SETTLE });
     await page.getByTestId("people-layout-table").click();
     await expect(page.getByRole("table", { name: "People directory" })).toBeVisible({ timeout: SETTLE });
+  });
+});
+
+test.describe("Equipment tab", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+
+  test("assigning starts from one button under the assigned assets", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/people");
+    const firstRow = page.getByRole("table", { name: "People directory" }).locator("tbody tr").first();
+    await expect(firstRow).toBeVisible({ timeout: SETTLE });
+    const href = await firstRow.getByRole("link").first().getAttribute("href");
+    const id = href?.match(/\/people\/employees\/([^/?]+)/)?.[1];
+    expect(id).toBeTruthy();
+    await page.goto(`/people/employees/${id}/assets`);
+    const open = page.getByRole("button", { name: "Assign equipment" });
+    await expect(open).toBeVisible({ timeout: SETTLE });
+    // No open fields until asked for.
+    await expect(page.getByTestId("assign-equipment-form")).toHaveCount(0);
+    await expect(page.getByLabel("Available asset")).toHaveCount(0);
+    if (await open.isEnabled()) {
+      await open.click();
+      await expect(page.getByTestId("assign-equipment-form")).toBeVisible();
+      await shot(page, "employee-assign-equipment-open");
+      await page.getByRole("button", { name: "Cancel" }).click();
+      await expect(page.getByTestId("assign-equipment-form")).toHaveCount(0);
+    }
+    await shot(page, "employee-assets");
   });
 });
 

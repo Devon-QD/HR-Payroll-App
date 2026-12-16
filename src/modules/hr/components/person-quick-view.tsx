@@ -139,6 +139,37 @@ export function PersonQuickView({
           </Button>
         </div>
 
+        <section className="space-y-2" data-testid="quick-view-contact">
+          <h3 className="text-sm font-semibold">Contact</h3>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <Fact name="Phone">
+              {employee.phone ? (
+                <a
+                  href={`tel:${employee.phone.replace(/[^+\d]/g, "")}`}
+                  className="underline-offset-2 hover:underline"
+                  data-testid="quick-view-phone"
+                >
+                  {employee.phone}
+                </a>
+              ) : (
+                "None"
+              )}
+            </Fact>
+            <Fact name="Work email">
+              {employee.workEmail ? (
+                <a
+                  href={`mailto:${employee.workEmail}`}
+                  className="underline-offset-2 hover:underline"
+                >
+                  {employee.workEmail}
+                </a>
+              ) : (
+                "None"
+              )}
+            </Fact>
+          </dl>
+        </section>
+
         <section className="space-y-2">
           <h3 className="text-sm font-semibold">Employment</h3>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
@@ -152,7 +183,6 @@ export function PersonQuickView({
                 ? "No end date"
                 : `${formatDisplayDate(end.date)}${end.kind === "soon" ? ` (${inDays(end.days)})` : end.kind === "ended" ? " (ended)" : ""}`}
             </Fact>
-            <Fact name="Work email">{employee.workEmail ?? "None"}</Fact>
           </dl>
         </section>
 

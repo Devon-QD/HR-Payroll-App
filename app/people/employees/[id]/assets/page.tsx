@@ -77,15 +77,6 @@ export default async function EmployeeAssetsPage({
         ) : null
       }
     >
-      {canManage ? (
-        <div className="mb-6">
-          <AssignFromPoolForm
-            employeeId={id}
-            poolAssets={poolAssets}
-            redirectTo={redirectTo}
-          />
-        </div>
-      ) : null}
       <AssetRegisterDirectory
         data={data}
         filters={{}}
@@ -94,13 +85,24 @@ export default async function EmployeeAssetsPage({
       {data.rows.length === 0 ? (
         <p className="mt-2 text-center text-xs text-muted-foreground">
           {canManage
-            ? "Use Assign from available pool above, or pick an asset on the "
+            ? "Use Assign equipment below, or pick an asset on the "
             : "No hardware assigned. Managers can issue from the "}
           <Link href="/assets" className="underline underline-offset-2">
             asset register
           </Link>
           .
         </p>
+      ) : null}
+      {canManage ? (
+        <div className="mt-6">
+          {/* The key closes the form again once an assignment lands. */}
+          <AssignFromPoolForm
+            key={data.rows.map((row) => row.id).join(",")}
+            employeeId={id}
+            poolAssets={poolAssets}
+            redirectTo={redirectTo}
+          />
+        </div>
       ) : null}
     </EmployeeSectionChrome>
   );

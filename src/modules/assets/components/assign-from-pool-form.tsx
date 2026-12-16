@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,9 @@ const initialState: AssetFormState = {
 
 /**
  * Onboarding ASSIGN_EQUIPMENT — issue an AVAILABLE pool asset to this employee
- * without only relying on a deep-link into the register.
+ * without only relying on a deep-link into the register. Starts as one
+ * "Assign equipment" button; the form opens only when asked for. Give it a
+ * `key` that changes after an assignment so it closes again.
  */
 export function AssignFromPoolForm({
   employeeId,
@@ -34,6 +37,7 @@ export function AssignFromPoolForm({
   poolAssets: AvailablePoolAssetOption[];
   redirectTo: string;
 }) {
+  const [open, setOpen] = useState(false);
   const [assignmentType, setAssignmentType] = useState("ISSUE");
   const [state, formAction, pending] = useActionState(assignAsset, initialState);
   const today = todayIsoDate();
@@ -46,15 +50,39 @@ export function AssignFromPoolForm({
 
   if (poolAssets.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No available pool assets right now. Receive stock on the asset register,
-        then return here to assign.
-      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="outline" disabled>
+          <Plus />
+          Assign equipment
+        </Button>
+        <p className="text-sm text-muted-foreground">
+          No available pool assets right now. Receive stock on the asset
+          register, then return here to assign.
+        </p>
+      </div>
+    );
+  }
+
+  if (!open) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => setOpen(true)}
+        data-testid="assign-equipment-open"
+      >
+        <Plus />
+        Assign equipment
+      </Button>
     );
   }
 
   return (
-    <form action={formAction} className="grid gap-3 rounded-lg border border-border/70 p-4">
+    <form
+      action={formAction}
+      className="grid gap-3 rounded-lg border border-border/70 p-4"
+      data-testid="assign-equipment-form"
+    >
       <div>
         <h3 className="text-[0.9375rem] font-semibold text-heading">
           Assign from available pool
@@ -149,9 +177,19 @@ export function AssignFromPoolForm({
         <p className="text-sm text-destructive">{state.message}</p>
       ) : null}
 
-      <Button type="submit" disabled={pending}>
-        {pending ? "Assigning…" : "Assign to employee"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Assigning…" : "Assign to employee"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={pending}
+          onClick={() => setOpen(false)}
+        >
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }
