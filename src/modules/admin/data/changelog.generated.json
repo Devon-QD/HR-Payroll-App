@@ -1,5 +1,32 @@
 [
   {
+    "version": "v0.159.0",
+    "title": "PAYE projection counts NIS at the start of a year",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Payroll → Employees → Tax year → Annual PAYE projection** now counts the person's **NIS** before any payslip has been posted for the year. Before, a projection for a new year (for example 2027) left NIS out, so 70% of NIS was not taken off and the recommended PAYE came out too high.",
+                "children": []
+              },
+              {
+                "text": "The NIS figure uses the same weekly NIS rate as the payslip, for the weeks left until the year or the contract ends. People who don't pay NIS still get no NIS deduction.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.158.0",
     "title": "Pay engine: pay while on leave, and deductions by group",
     "sections": [
