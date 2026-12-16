@@ -340,6 +340,31 @@ case "${E2E_SPECS:-staging-home-cards-more}" in *staging-home-cards-more*)
     from joining, me" >/dev/null
   echo "home-cards-more: one details change and one joining task for the admin" ;;
 esac
+# Home additions (v0.153.0): one staff contract ends in 20 days so Needs you
+# offers it (staging has only Board contracts ending soon, and Home leaves
+# Board out); saved leave plans start empty. The spec opens the contract card
+# without pressing anything.
+case "${E2E_SPECS:-staging-home-four}" in *staging-home-four*)
+  staging_sql "
+    delete from hr.leave_plan_drafts where \"createdByUserId\" in (select id from core.users where email in ('$admin', '$employee'));
+    update hr.employment_contracts set \"endDate\" = (now() at time zone 'America/Port_of_Spain')::date + 20
+    where id = (
+      select c.id from hr.employment_contracts c
+      join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
+        and e.\"employmentStatus\" = 'ACTIVE'
+      where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"endDate\" is not null and c.\"terminationDate\" is null
+        and c.\"endDate\" > now() + interval '20 days'
+        and not exists (select 1 from hr.employee_offboarding_cases o where o.\"employeeId\" = e.id and o.status in ('OPEN', 'CLEARED'))
+        and not exists (select 1 from hr.employment_contracts r where r.\"sourceContractId\" = c.id
+                          and r.status in ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'AWAITING_SIGNATURE'))
+        and not exists (
+          select 1 from core.users u where u.\"employeeId\" = e.id and
+            u.email in ('$admin', '$employee', '$approver', '$hr', '$registry_approver', '$desk_hr', '$cases_hr',
+                        '$asset_approver', '$people_approver', '$payroll_approver', '$gm_email',
+                        '$appraisal_outsider', '$mfa_user', '$board_email'))
+      order by c.\"gratuityEligible\", e.\"employeeNumber\" limit 1)" >/dev/null
+  echo "home-four: one staff contract ends in 20 days; saved leave plans cleared" ;;
+esac
 # Gratuity for early leavers: plan one last day in 10 days on a contract with
 # gratuity that has longer to run, for someone no other spec signs in as. The
 # pay run specs then also cover leaving that person out of later months.
@@ -368,7 +393,7 @@ case "${E2E_SPECS:-staging-gratuity-early-exit}" in *staging-gratuity-early-exit
 esac
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-duty.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-lifecycle.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-people-directory.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-settings-menu.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-finance-safety.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-duty.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-lifecycle.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-people-directory.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-settings-menu.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-finance-safety.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-home-cards-more.spec.ts e2e/staging-home-four.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-baseline.spec.ts}
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database
