@@ -17,6 +17,9 @@ import {
   OVERTIME_WHEN,
   OVERTIME_WHEN_LABEL,
   WEEKDAY_NAMES,
+  HOURS_UNITS,
+  HOURS_UNIT_LABEL,
+  type HoursUnit,
   bandsText,
   overtimeVersionOn,
   ruleWhenText,
@@ -30,7 +33,7 @@ const LABEL = "text-sm font-medium";
 /** What the editor holds: numbers as typed text. */
 type DraftBand = { hours: string; kind: "MULTIPLIER" | "AMOUNT"; value: string };
 type DraftRule = { id: string; when: OvertimeWhen; afterHours: string; label: string; bands: DraftBand[] };
-type Draft = { from: string; source: string; restDays: number[]; holidayPay: boolean; dailyCountsTowardWeek: boolean; rules: DraftRule[] };
+type Draft = { from: string; source: string; restDays: number[]; holidayPay: boolean; dailyCountsTowardWeek: boolean; weekStartsOn: number; unitsPerHour: HoursUnit; rules: DraftRule[] };
 
 const DEFAULT_AFTER: Partial<Record<OvertimeWhen, string>> = { DAY_OVER: "8", WEEK_OVER: "40" };
 
@@ -41,6 +44,8 @@ function toDraft(version: OvertimeVersion, from: string): Draft {
     restDays: [...version.restDays],
     holidayPay: version.holidayPay,
     dailyCountsTowardWeek: version.dailyCountsTowardWeek,
+    weekStartsOn: version.weekStartsOn,
+    unitsPerHour: version.unitsPerHour,
     rules: version.rules.map((rule) => ({
       id: rule.id,
       when: rule.when,
@@ -58,6 +63,8 @@ function fromDraft(draft: Draft) {
     restDays: draft.restDays,
     holidayPay: draft.holidayPay,
     dailyCountsTowardWeek: draft.dailyCountsTowardWeek,
+    weekStartsOn: draft.weekStartsOn,
+    unitsPerHour: draft.unitsPerHour,
     rules: draft.rules.map((rule) => ({
       id: rule.id,
       when: rule.when,
@@ -96,7 +103,7 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
             type="button"
             onClick={() => {
               const base = overtimeVersionOn(versions, today) ?? versions.at(-1);
-              setEditing({ originalFrom: null, draft: base ? toDraft(base, "") : { from: "", source: "", restDays: [0], holidayPay: true, dailyCountsTowardWeek: false, rules: [] } });
+              setEditing({ originalFrom: null, draft: base ? toDraft(base, "") : { from: "", source: "", restDays: [0], holidayPay: true, dailyCountsTowardWeek: false, weekStartsOn: 1, unitsPerHour: 4, rules: [] } });
             }}
           >
             <Plus />
@@ -156,6 +163,10 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
               {version.dailyCountsTowardWeek
                 ? "Daily overtime hours also count towards the weekly limit."
                 : "Daily overtime hours don't count towards the weekly limit."}
+            </p>
+            <p className="mt-1 text-sm" data-testid="overtime-week-and-unit">
+              The week runs {WEEKDAY_NAMES[version.weekStartsOn]} to {WEEKDAY_NAMES[(version.weekStartsOn + 6) % 7]}. Hours are counted in{" "}
+              {HOURS_UNIT_LABEL[version.unitsPerHour].split(" (")[0]!.toLowerCase()}.
             </p>
             {version.rules.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No overtime: every hour is paid at the normal rate.</p>
@@ -293,6 +304,30 @@ function OvertimeEditor({
           No hour is paid as overtime twice.
         </span>
       </label>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <label htmlFor="ot-week-start">The week for weekly overtime starts on</label>
+        <select
+          id="ot-week-start"
+          data-testid="overtime-week-start"
+          className="h-9 rounded-md border border-input bg-background px-2"
+          value={draft.weekStartsOn}
+          onChange={(event) => setDraft({ ...draft, weekStartsOn: Number(event.target.value) })}
+        >
+          {WEEKDAY_NAMES.map((name, day) => (
+            <option key={name} value={day}>{name}</option>
+          ))}
+        </select>
+      </div>
+      <fieldset className="space-y-1 text-sm">
+        <legend className="mb-1">Hours are counted in</legend>
+        {HOURS_UNITS.map((unit) => (
+          <label key={unit} className="flex items-center gap-2">
+            <input type="radio" name="unitsPerHour" checked={draft.unitsPerHour === unit} onChange={() => setDraft({ ...draft, unitsPerHour: unit })} />
+            {HOURS_UNIT_LABEL[unit]}
+          </label>
+        ))}
+        <p className="text-xs text-muted-foreground">Hours typed or uploaded must fit this step, and overtime limits are kept to it.</p>
+      </fieldset>
 
       {draft.rules.map((rule, ruleIndex) => (
         <fieldset key={rule.id} className="space-y-3 rounded-lg border p-3" data-testid="overtime-rule-editor">
@@ -432,18 +467,20 @@ function OvertimeEditor({
 function TryOvertime({ versions }: { versions: OvertimeVersion[] }) {
   const today = todayIsoDate();
   const [rate, setRate] = useState("20.50");
-  const [monday, setMonday] = useState(weekStart(today));
+  const startsOn = (date: string) => overtimeVersionOn(versions, date)?.weekStartsOn ?? 1;
+  const [monday, setMonday] = useState(weekStart(today, startsOn(today)));
   const [hours, setHours] = useState<string[]>(["8", "8", "8", "8", "8", "", ""]);
   const [holidays, setHolidays] = useState<boolean[]>([false, false, false, false, false, false, false]);
 
   const days = useMemo(
     () =>
       hours.map((_, index) => {
-        const day = new Date(`${weekStart(monday || today)}T12:00:00Z`);
+        const first = monday || today;
+        const day = new Date(`${weekStart(first, overtimeVersionOn(versions, first)?.weekStartsOn ?? 1)}T12:00:00Z`);
         day.setUTCDate(day.getUTCDate() + index);
         return day.toISOString().slice(0, 10);
       }),
-    [hours, monday, today],
+    [hours, monday, today, versions],
   );
 
   const result = useMemo(() => {

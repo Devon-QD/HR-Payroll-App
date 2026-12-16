@@ -40,7 +40,13 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
   const locked = !canManage || detail.postedRun != null;
   const dirty = typed.some((value, index) => parseHours(value) !== parseHours(saved[index]!));
   const days = detail.days.map((day, index) => ({ date: day.date, hours: parseHours(typed[index]!) }));
-  const problem = checkSheetDays({ periodKey: detail.periodKey, days, contracts: detail.contracts, confirmLong: true });
+  const problem = checkSheetDays({
+    periodKey: detail.periodKey,
+    days,
+    contracts: detail.contracts,
+    confirmLong: true,
+    unitsPerHour: overtimeVersionOn(detail.overtime, `${detail.periodKey}-01`)?.unitsPerHour,
+  });
   const longDays = days.filter((day) => day.hours > LONG_DAY_HOURS).length;
 
   const pay = useMemo(() => {
@@ -115,7 +121,7 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-label="Hours by day" className="rounded-lg border">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
-            <p className="text-sm text-muted-foreground">Hours worked each day, in quarter hours (7.5 is seven and a half).</p>
+            <p className="text-sm text-muted-foreground">Hours worked each day, as a decimal (7.5 is seven and a half), in the steps the overtime rules set.</p>
             {!locked ? (
               <Button type="button" variant="outline" size="sm" onClick={fillNormal} data-testid="time-sheet-fill">
                 Fill normal days

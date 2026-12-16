@@ -105,6 +105,7 @@ export function hoursPay(input: {
 
   const paidDays = input.days.filter((day) => day.hours > 0 && segmentOf(day.date) >= 0);
   const earnings: HoursEarning[] = [];
+  // Summed in hundredths of an hour, which every hours unit fits.
   let normalQuarters = 0;
   let overtimeQuarters = 0;
   const ordered = [...groups.values()].sort((a, b) => a.segment - b.segment || (a.version?.from ?? "").localeCompare(b.version?.from ?? ""));
@@ -120,8 +121,8 @@ export function hoursPay(input: {
       // A contract with no paid overtime: the same days and rest days, no overtime rules.
       version: segment.overtimePaid === false && group.version ? { ...group.version, rules: [] } : group.version,
     });
-    normalQuarters += Math.round(result.normalHours * 4);
-    overtimeQuarters += Math.round(result.overtimeHours * 4);
+    normalQuarters += Math.round(result.normalHours * 100);
+    overtimeQuarters += Math.round(result.overtimeHours * 100);
     const days = [...group.dates].sort();
     const span =
       ordered.length > 1 ? ` (${formatDisplayDate(days[0]!)} to ${formatDisplayDate(days.at(-1)!)})` : "";
@@ -158,8 +159,8 @@ export function hoursPay(input: {
   const timeOff = timeOffPay(input, ordered.length > 1 || input.segments.length > 1);
   return {
     earnings: [...earnings, ...timeOff.earnings],
-    normalHours: normalQuarters / 4,
-    overtimeHours: overtimeQuarters / 4,
+    normalHours: normalQuarters / 100,
+    overtimeHours: overtimeQuarters / 100,
     leaveDays: timeOff.leaveDays,
     holidayDays: timeOff.holidayDays,
     warnings: timeOff.warnings,

@@ -41,6 +41,10 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 **v0.162.0** (Pay rules)
 - Back pay: taxed when paid (default, owner's choice 2026-12-16), as Back pay lines on the next regular payslip with PAYE, NIS and Health Surcharge worked out in that month and year; or taxed for the month it is for, on a correction run that works that month out again (the earlier behaviour). Under taxed when paid, NIS on back pay goes with the month paid, not the weeks it is for.
 
+**v0.164.0** (Overtime rules, per dated version)
+- The day the overtime week starts (Monday, as before, or any day).
+- The steps hours are counted in: quarter hours (as before), half hours, tenths or hundredths of an hour. Time sheets and hours uploads are checked against it.
+
 **Still to add with this**
 - Taking off the NIS sickness or maternity benefit from pay while on leave (needs the benefit amount per leave).
 
@@ -50,7 +54,6 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - Unpaid leave is never deducted from daily or hourly pay. That is fine, because they're paid only for hours; record it as a statement, not a setting.
 - Frequency to monthly conversions: weekly ×52÷12, fortnightly ×26÷12 (`payslip-preview.ts`, `payslip-contract-periods.ts`). These go with weekly and fortnightly runs (step 5b).
 - Rounding is half away from zero, to the cent (`money.ts`). It could be a setting, but that is low value.
-- Hours are counted in quarter hours, and the overtime week runs Monday to Sunday (`time-sheet-rules.ts`, `overtime-engine.ts`). Offer the time unit and the week start day.
 
 **PAYE**
 - Projection constants (×12, months elapsed from the period end month). These are part of the PAYE method; offer them with the weekly PAYE method (step 5b).

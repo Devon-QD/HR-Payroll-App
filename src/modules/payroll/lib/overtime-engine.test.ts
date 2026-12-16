@@ -206,3 +206,24 @@ describe("overtime rules", () => {
     expect(normalizeOvertimeVersions([...TT_OVERTIME_DEFAULT, TT_OVERTIME_DEFAULT[0]])).toEqual([TT]);
   });
 });
+
+describe("week start and hours unit (overtime rules)", () => {
+  const weekly = (extra: Partial<import("./overtime-rules").OvertimeVersion>) => ({
+    from: "2015-01-01", source: null, restDays: [], holidayPay: true, dailyCountsTowardWeek: false, weekStartsOn: 1, unitsPerHour: 4 as const,
+    rules: [{ id: "w", when: "WEEK_OVER" as const, afterHours: 40, label: null, bands: [{ hours: null, pay: { kind: "MULTIPLIER" as const, value: 1.5 } }] }],
+    ...extra,
+  });
+  // Sun 6 Dec to Sat 12 Dec 2026: 7 days of 6 hours = 42 hours.
+  const days = ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"].map((date) => ({ date, hours: 6 }));
+  it("a Sunday week holds all seven days; a Monday week splits them", () => {
+    expect(weekStart("2026-12-06", 0)).toBe("2026-12-06");
+    expect(weekStart("2026-12-06")).toBe("2026-11-30");
+    expect(calculateOvertime({ days, hourlyRate: 10, version: weekly({ weekStartsOn: 0 }) }).overtimeHours).toBe(2);
+    expect(calculateOvertime({ days, hourlyRate: 10, version: weekly({}) }).overtimeHours).toBe(0);
+  });
+  it("tenths of an hour are counted exactly", () => {
+    const result = calculateOvertime({ days: [{ date: "2026-12-07", hours: 8.3 }], hourlyRate: 10, version: weekly({ unitsPerHour: 10, rules: [{ id: "d", when: "DAY_OVER", afterHours: 8, label: null, bands: [{ hours: null, pay: { kind: "MULTIPLIER", value: 1.5 } }] }] }) });
+    expect(result.overtimeHours).toBe(0.3);
+    expect(result.overtimeAmount).toBe(4.5);
+  });
+});

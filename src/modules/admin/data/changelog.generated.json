@@ -1,5 +1,75 @@
 [
   {
+    "version": "v0.164.0",
+    "title": "Pay engine: the overtime week and the hours unit",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Two more pay rules you can change, on **Settings → Overtime rules** (each dated version of the rules has its own):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The day the week starts** for weekly overtime. Monday is the default, as before.",
+                "children": [
+                  {
+                    "text": "Example: with a Sunday start, Sunday to Saturday is one week, so 7 days of 6 hours is 42 hours: 2 hours of weekly overtime over 40.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**The steps hours are counted in**:",
+                "children": [
+                  {
+                    "text": "quarter hours (the default, as before);",
+                    "children": []
+                  },
+                  {
+                    "text": "half hours;",
+                    "children": []
+                  },
+                  {
+                    "text": "tenths of an hour;",
+                    "children": []
+                  },
+                  {
+                    "text": "hundredths of an hour.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "What the steps affect:",
+                "children": [
+                  {
+                    "text": "time sheets and hours uploads must use the chosen step;",
+                    "children": []
+                  },
+                  {
+                    "text": "overtime limits are kept to it.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "The list of rules on the page now says which day the week runs from and the step used. \"Try it\" follows the week start too."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-16",
+    "live": false
+  },
+  {
     "version": "v0.163.0",
     "title": "Faster, lighter and patched",
     "sections": [

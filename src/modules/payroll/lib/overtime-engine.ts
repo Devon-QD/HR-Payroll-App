@@ -68,31 +68,31 @@ function dayLabel(date: string): string {
   return `${DAY_SHORT[day.getUTCDay()]} ${day.getUTCDate()} ${MONTH_SHORT[day.getUTCMonth()]}`;
 }
 
-/** The Monday that starts the date's week, "YYYY-MM-DD". */
-export function weekStart(date: string): string {
+/** The day that starts the date's week, "YYYY-MM-DD": Monday unless `startsOn` (0 = Sunday … 6) says otherwise. */
+export function weekStart(date: string, startsOn = 1): string {
   const day = new Date(`${date}T12:00:00Z`);
-  const back = (day.getUTCDay() + 6) % 7;
+  const back = (day.getUTCDay() - startsOn + 7) % 7;
   day.setUTCDate(day.getUTCDate() - back);
   return day.toISOString().slice(0, 10);
 }
 
-/** Hours in quarter-hour units, so sums stay exact. */
-const q = (hours: number) => Math.round(hours * 4);
-const h = (quarters: number) => quarters / 4;
+/** Hours in whole units (quarter hours unless the rules say otherwise), so sums stay exact. */
+const q = (hours: number, unit = 4) => Math.round(hours * unit);
+const h = (units: number, unit = 4) => Math.round((units / unit) * 10000) / 10000;
 
-function hoursShort(quarters: number): string {
-  return `${h(quarters)} h`;
+function hoursShort(units: number, unit = 4): string {
+  return `${Math.round(h(units, unit) * 100) / 100} h`;
 }
 
 /** Splits `quarters` hours, already `startAt` hours into the bands, over the bands. */
-function splitBands(bands: readonly OvertimeBand[], startAt: number, quarters: number): Array<{ bandIndex: number; quarters: number }> {
+function splitBands(bands: readonly OvertimeBand[], startAt: number, quarters: number, unit = 4): Array<{ bandIndex: number; quarters: number }> {
   const out: Array<{ bandIndex: number; quarters: number }> = [];
   let position = startAt;
   let left = quarters;
   let bandStart = 0;
   for (const [bandIndex, band] of bands.entries()) {
     if (left <= 0) break;
-    const size = band.hours === null ? Number.POSITIVE_INFINITY : q(band.hours);
+    const size = band.hours === null ? Number.POSITIVE_INFINITY : q(band.hours, unit);
     const bandEnd = bandStart + size;
     if (position < bandEnd) {
       const take = Math.min(left, bandEnd - position);
@@ -117,9 +117,11 @@ export function calculateOvertime(input: {
       throw new Error(`Hours on ${day.date} must be between 0 and 24.`);
     }
   }
+  const U = input.version?.unitsPerHour ?? 4;
+  const W = input.version?.weekStartsOn ?? 1;
   const days = [...input.days].sort((a, b) => a.date.localeCompare(b.date));
   const inPeriod = (day: HoursDay) => day.inPeriod !== false;
-  const totalQuarters = days.filter(inPeriod).reduce((sum, day) => sum + q(day.hours), 0);
+  const totalQuarters = days.filter(inPeriod).reduce((sum, day) => sum + q(day.hours, U), 0);
   const rules = input.version?.rules ?? [];
   const rule = (when: OvertimeWhen) => rules.find((candidate) => candidate.when === when) ?? null;
   const holidayRule = rule("PUBLIC_HOLIDAY");
@@ -143,31 +145,31 @@ export function calculateOvertime(input: {
   const normal = new Map<string, number>();
   const dailyOver = new Map<string, number>();
   for (const day of days) {
-    const quarters = q(day.hours);
+    const quarters = q(day.hours, U);
     const premium = day.publicHoliday && holidayRule ? holidayRule : restDays.has(weekday(day.date)) && restRule ? restRule : null;
     if (premium) {
       normal.set(day.date, 0);
       if (!inPeriod(day)) continue;
       const why = premium.when === "PUBLIC_HOLIDAY" ? `${day.publicHoliday}, ${dayLabel(day.date)}` : `Rest day, ${dayLabel(day.date)}`;
-      for (const part of splitBands(premium.bands, 0, quarters)) addTo(premium.when, part.bandIndex, part.quarters, `${why}: ${hoursShort(part.quarters)}`);
+      for (const part of splitBands(premium.bands, 0, quarters, U)) addTo(premium.when, part.bandIndex, part.quarters, `${why}: ${hoursShort(part.quarters, U)}`);
       continue;
     }
-    const limit = dayRule?.afterHours != null ? q(dayRule.afterHours) : Number.POSITIVE_INFINITY;
+    const limit = dayRule?.afterHours != null ? q(dayRule.afterHours, U) : Number.POSITIVE_INFINITY;
     const over = Math.max(0, quarters - limit);
     normal.set(day.date, quarters - over);
     if (dayRule) dailyOver.set(day.date, over);
     if (over > 0 && dayRule && inPeriod(day)) {
-      for (const part of splitBands(dayRule.bands, 0, over)) {
-        addTo("DAY_OVER", part.bandIndex, part.quarters, `${dayLabel(day.date)}: ${hoursShort(part.quarters)} over ${dayRule.afterHours} h`);
+      for (const part of splitBands(dayRule.bands, 0, over, U)) {
+        addTo("DAY_OVER", part.bandIndex, part.quarters, `${dayLabel(day.date)}: ${hoursShort(part.quarters, U)} over ${dayRule.afterHours} h`);
       }
     }
   }
 
   // Weekly: normal hours past the limit, taken from the end of each week.
   if (weekRule?.afterHours != null) {
-    const limit = q(weekRule.afterHours);
+    const limit = q(weekRule.afterHours, U);
     const weeks = new Map<string, HoursDay[]>();
-    for (const day of days) weeks.set(weekStart(day.date), [...(weeks.get(weekStart(day.date)) ?? []), day]);
+    for (const day of days) weeks.set(weekStart(day.date, W), [...(weeks.get(weekStart(day.date, W)) ?? []), day]);
     for (const [start, weekDays] of weeks) {
       const weekNormal = weekDays.reduce((sum, day) => sum + (normal.get(day.date) ?? 0), 0);
       const counted = input.version?.dailyCountsTowardWeek
@@ -190,11 +192,11 @@ export function calculateOvertime(input: {
       }
       let position = 0;
       for (const { day, quarters } of taken) {
-        const parts = splitBands(weekRule.bands, position, quarters);
+        const parts = splitBands(weekRule.bands, position, quarters, U);
         position += quarters;
         if (!inPeriod(day)) continue;
         for (const part of parts) {
-          addTo("WEEK_OVER", part.bandIndex, part.quarters, `Week of ${dayLabel(start)}, ${dayLabel(day.date)}: ${hoursShort(part.quarters)} over ${weekRule.afterHours} h`);
+          addTo("WEEK_OVER", part.bandIndex, part.quarters, `Week of ${dayLabel(start)}, ${dayLabel(day.date)}: ${hoursShort(part.quarters, U)} over ${weekRule.afterHours} h`);
         }
       }
     }
@@ -209,24 +211,24 @@ export function calculateOvertime(input: {
       // One rounding, per line: hours × rate × multiple, or hours × amount.
       // The rate is not rounded first: a daily rate of 155.00 over 8 hours is 19.375 an hour.
       const perHourExact = pay.kind === "MULTIPLIER" ? input.hourlyRate * pay.value : pay.value;
-      const amount = fromCents(Math.round((bucket.quarters * Math.round(perHourExact * 10000)) / 4 / 100));
+      const amount = fromCents(Math.round((bucket.quarters * Math.round(perHourExact * 10000)) / U / 100));
       return {
         ruleId: owner.id,
         when: bucket.when,
         label: owner.label,
         bandIndex: bucket.bandIndex,
         pay,
-        hours: h(bucket.quarters),
+        hours: h(bucket.quarters, U),
         perHour: Math.round(perHourExact * 10000) / 10000,
         amount,
         reasons: bucket.reasons,
       };
     });
-  const overtimeQuarters = lines.reduce((sum, line) => sum + q(line.hours), 0);
+  const overtimeQuarters = lines.reduce((sum, line) => sum + q(line.hours, U), 0);
   return {
-    totalHours: h(totalQuarters),
-    normalHours: h(totalQuarters - overtimeQuarters),
-    overtimeHours: h(overtimeQuarters),
+    totalHours: h(totalQuarters, U),
+    normalHours: h(totalQuarters - overtimeQuarters, U),
+    overtimeHours: h(overtimeQuarters, U),
     overtimeAmount: fromCents(lines.reduce((sum, line) => sum + toCents(line.amount), 0)),
     lines,
   };

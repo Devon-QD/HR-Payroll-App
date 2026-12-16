@@ -4,6 +4,7 @@
  * what was typed. Client-safe: pure, so the hours screen and the server use
  * the same rules.
  */
+import { HOURS_UNIT_EXAMPLE, HOURS_UNIT_LABEL, fitsHoursUnit, type HoursUnit } from "@/src/modules/payroll/lib/overtime-rules";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { HoursSegment } from "@/src/modules/payroll/lib/hours-pay";
 import { DEFAULT_HOURS_PER_DAY, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
@@ -110,7 +111,10 @@ export function checkSheetDays(input: {
   days: readonly SheetDay[];
   contracts: readonly SheetContract[];
   confirmLong?: boolean;
+  /** Steps hours are counted in (overtime rules): 4 = quarter hours. */
+  unitsPerHour?: number;
 }): string | null {
+  const unit = input.unitsPerHour ?? 4;
   const inMonth = new Set(monthDays(input.periodKey));
   const seen = new Set<string>();
   for (const day of input.days) {
@@ -120,8 +124,9 @@ export function checkSheetDays(input: {
     if (!Number.isFinite(day.hours) || day.hours < 0 || day.hours > 24) {
       return `${formatDisplayDate(day.date)}: hours must be between 0 and 24.`;
     }
-    if (Math.round(day.hours * 4) !== day.hours * 4) {
-      return `${formatDisplayDate(day.date)}: use quarter hours (for example 7.25 or 7.5).`;
+    if (!fitsHoursUnit(day.hours, unit)) {
+      const name = HOURS_UNIT_LABEL[unit as HoursUnit]?.split(" (")[0]?.toLowerCase() ?? "quarter hours";
+      return `${formatDisplayDate(day.date)}: use ${name} (for example ${HOURS_UNIT_EXAMPLE[unit as HoursUnit] ?? "7.25 or 7.5"}).`;
     }
     if (day.hours > 0 && !contractOn(input.contracts, day.date)) {
       return `${formatDisplayDate(day.date)}: no daily or hourly contract covers this day, so hours can't be paid.`;

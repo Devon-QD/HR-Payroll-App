@@ -214,6 +214,7 @@ test("pay rules: the page lists the rules in force and Try it works out an hourl
   await expect(page.getByTestId("pay-rules-try-result")).toContainText("30.00 an hour");
   await page.goto("/payroll/settings/overtime");
   await expect(page.getByTestId("overtime-daily-counts-week").first()).toContainText("don't count towards the weekly limit", { timeout: SETTLE });
+  await expect(page.getByTestId("overtime-week-and-unit").first()).toContainText("The week runs Monday to Sunday");
 });
 
 test("deductions by group: the Settings page lists each group, Board members not taking NIS by default", async ({ page }) => {

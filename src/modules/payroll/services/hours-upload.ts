@@ -11,6 +11,8 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { getHoursMonth, loadSheetContracts, monthBounds } from "@/src/modules/payroll/data/get-time-sheets";
 import { readHoursTable } from "@/src/modules/payroll/lib/hours-file";
 import { LONG_DAY_HOURS, checkSheetDays, monthDays } from "@/src/modules/payroll/lib/time-sheet-rules";
+import { getOvertimeRules } from "@/src/modules/payroll/data/get-overtime-rules";
+import { overtimeVersionOn } from "@/src/modules/payroll/lib/overtime-rules";
 import { parseCsv } from "@/src/modules/registry/lib/import-register";
 
 export type UploadRowStatus = "ready" | "unchanged" | "skipped" | "problem";
@@ -48,6 +50,7 @@ async function plan(organizationId: string, periodKey: string, csv: string): Pro
   const table = parseCsv(csv);
   if (table.length < 2) return { problem: "The file needs a heading row and at least one person." };
   const read = readHoursTable(table, periodKey);
+  const unitsPerHour = overtimeVersionOn((await getOvertimeRules(organizationId)).versions, `${periodKey}-01`)?.unitsPerHour;
   if (read.people.length === 0) return { problem: read.errors[0]?.message ?? "No hours were found in the file." };
   // A person with any unreadable line is reported, never half-saved.
   const errorFor = (number: string) => read.errors.find((error) => error.number?.toLowerCase() === number.toLowerCase());
@@ -97,7 +100,7 @@ async function plan(organizationId: string, periodKey: string, csv: string): Pro
     if (!own.some((contract) => contract.payBasis !== "SALARIED")) return fail("problem", `Not paid by the day or the hour in ${bounds.name}.`);
     const postedRun = postedBy.get(employee.id);
     if (postedRun) return fail("skipped", `${bounds.name} was paid in ${postedRun}, which is posted.`);
-    const problem = checkSheetDays({ periodKey, days, contracts: own, confirmLong: true });
+    const problem = checkSheetDays({ periodKey, days, contracts: own, confirmLong: true, unitsPerHour });
     if (problem) return fail("problem", problem);
     const sheet = sheetBy.get(employee.id);
     const stored = new Map((sheet?.entries ?? []).map((entry) => [entry.date.toISOString().slice(0, 10), Number(entry.hours.toString())]));

@@ -71,8 +71,28 @@ export type OvertimeVersion = {
    * ever paid as overtime twice. Absent in older saved rules, which means no.
    */
   dailyCountsTowardWeek: boolean;
+  /** The day the overtime week starts, 0 = Sunday … 6 = Saturday. Absent in older saved rules, which means Monday. */
+  weekStartsOn: number;
+  /** Hours are counted in steps of 1 ÷ this: 4 = quarter hours (absent in older saved rules), 2, 10 or 100. */
+  unitsPerHour: HoursUnit;
   rules: OvertimeRule[];
 };
+
+export const HOURS_UNITS = [4, 2, 10, 100] as const;
+export type HoursUnit = (typeof HOURS_UNITS)[number];
+export const HOURS_UNIT_LABEL: Record<HoursUnit, string> = {
+  4: "Quarter hours (7.25, 7.5, 7.75)",
+  2: "Half hours (7.5)",
+  10: "Tenths of an hour (7.1, 7.2, every 6 minutes)",
+  100: "Hundredths of an hour (7.33, any two decimals)",
+};
+/** Example hours for a unit, for messages. */
+export const HOURS_UNIT_EXAMPLE: Record<HoursUnit, string> = { 4: "7.25 or 7.5", 2: "7 or 7.5", 10: "7.1 or 7.5", 100: "7.33 or 7.5" };
+
+/** Whether hours fit the unit. */
+export function fitsHoursUnit(hours: number, unitsPerHour: number): boolean {
+  return Math.abs(Math.round(hours * unitsPerHour) - hours * unitsPerHour) < 1e-6;
+}
 
 export const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 
@@ -84,6 +104,8 @@ export const TT_OVERTIME_DEFAULT: readonly OvertimeVersion[] = [
     restDays: [0],
     holidayPay: true,
     dailyCountsTowardWeek: false,
+    weekStartsOn: 1,
+    unitsPerHour: 4,
     rules: [
       {
         id: "tt-day",
@@ -132,7 +154,6 @@ export const TT_OVERTIME_DEFAULT: readonly OvertimeVersion[] = [
 ];
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-const quarter = (value: number) => Math.round(value * 4) / 4;
 
 /** The version in force on a day, or null before the first one. */
 export function overtimeVersionOn(versions: readonly OvertimeVersion[], day: string): OvertimeVersion | null {
@@ -154,6 +175,10 @@ export function checkOvertimeVersion(input: unknown): OvertimeCheck {
   const restDays = [...new Set((Array.isArray(raw.restDays) ? raw.restDays : []).map(Number))]
     .filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
     .sort((a, b) => a - b);
+  const unitsPerHour = (HOURS_UNITS as readonly number[]).includes(Number(raw.unitsPerHour)) ? (Number(raw.unitsPerHour) as HoursUnit) : 4;
+  const weekStartsOn = raw.weekStartsOn == null || raw.weekStartsOn === "" ? 1 : Number(raw.weekStartsOn);
+  if (!Number.isInteger(weekStartsOn) || weekStartsOn < 0 || weekStartsOn > 6) return { ok: false, message: "Choose the day the week starts." };
+  const toUnit = (value: number) => Math.round(value * unitsPerHour) / unitsPerHour;
   const rawRules = Array.isArray(raw.rules) ? raw.rules : [];
   const rules: OvertimeRule[] = [];
   const seen = new Set<OvertimeWhen>();
@@ -172,7 +197,7 @@ export function checkOvertimeVersion(input: unknown): OvertimeCheck {
       if (!Number.isFinite(value) || value <= 0 || value > max) {
         return { ok: false, message: `${name}: enter after how many hours overtime starts (more than 0, up to ${max}).` };
       }
-      afterHours = quarter(value);
+      afterHours = toUnit(value);
     }
     if (when === "REST_DAY" && restDays.length === 0) return { ok: false, message: "Choose at least one rest day, or delete the rest-day rule." };
     const rawBands = Array.isArray(rule.bands) ? rule.bands : [];
@@ -186,7 +211,7 @@ export function checkOvertimeVersion(input: unknown): OvertimeCheck {
       if (hoursRaw !== null && hoursRaw !== undefined && hoursRaw !== "") {
         const value = Number(hoursRaw);
         if (!Number.isFinite(value) || value <= 0 || value > 168) return { ok: false, message: `${name}, band ${bandIndex + 1}: hours must be more than 0.` };
-        hours = quarter(value);
+        hours = toUnit(value);
       }
       if (hours === null && !last) return { ok: false, message: `${name}, band ${bandIndex + 1}: only the last band can cover "every hour after".` };
       const pay = (band.pay ?? {}) as Record<string, unknown>;
@@ -208,7 +233,7 @@ export function checkOvertimeVersion(input: unknown): OvertimeCheck {
   rules.sort((a, b) => OVERTIME_WHEN.indexOf(a.when) - OVERTIME_WHEN.indexOf(b.when));
   const holidayPay = raw.holidayPay !== false;
   const dailyCountsTowardWeek = raw.dailyCountsTowardWeek === true;
-  return { ok: true, version: { from, source, restDays, holidayPay, dailyCountsTowardWeek, rules } };
+  return { ok: true, version: { from, source, restDays, holidayPay, dailyCountsTowardWeek, weekStartsOn, unitsPerHour, rules } };
 }
 
 /** Cleans a saved list: readable versions only, one per day, oldest first. */

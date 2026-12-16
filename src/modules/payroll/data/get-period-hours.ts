@@ -10,7 +10,7 @@ import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { monthPeriodKey } from "@/src/modules/payroll/lib/hours-pay";
 import { weekStart } from "@/src/modules/payroll/lib/overtime-engine";
-import type { OvertimeVersion } from "@/src/modules/payroll/lib/overtime-rules";
+import { overtimeVersionOn, type OvertimeVersion } from "@/src/modules/payroll/lib/overtime-rules";
 import { paidLeaveDays, type LeaveDay } from "@/src/modules/payroll/lib/time-off-pay";
 
 export type PeriodHours = {
@@ -55,8 +55,10 @@ export async function loadPeriodHours(input: {
   const periodKey = monthPeriodKey(input.periodStart);
   const start = iso(input.periodStart);
   const end = iso(input.periodEnd);
-  // Days before the period that share a week with its first days.
-  const contextFrom = weekStart(start);
+  // Days before the period that may share a week with its first days. The
+  // overtime rules say which day a week starts, so take the six days before;
+  // the calculation groups them into weeks.
+  const contextFrom = new Date(Date.parse(`${start}T00:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
   const previousKey = monthPeriodKey(new Date(Date.parse(`${start}T00:00:00Z`) - 86_400_000));
   const ids = [...new Set(input.employeeIds)];
   const [sheets, previous, holidays, { versions }, leaveRequests] = await Promise.all([
@@ -99,7 +101,11 @@ export async function loadPeriodHours(input: {
     entries
       .map((entry) => ({ date: iso(entry.date), hours: Number(entry.hours.toString()), publicHoliday: holidays.get(iso(entry.date)) ?? null }))
       .sort((a, b) => a.date.localeCompare(b.date));
-  const contextBy = new Map(previous.map((sheet) => [sheet.employeeId, toDays(sheet.entries).filter((day) => day.date < start)]));
+  const startsOn = overtimeVersionOn(versions, start)?.weekStartsOn ?? 1;
+  const firstWeek = weekStart(start, startsOn);
+  const contextBy = new Map(
+    previous.map((sheet) => [sheet.employeeId, toDays(sheet.entries).filter((day) => day.date < start && day.date >= firstWeek)]),
+  );
   const byEmployee = new Map<string, PeriodHours>();
   for (const id of ids) {
     const sheet = sheets.find((row) => row.employeeId === id) ?? null;
@@ -165,7 +171,7 @@ async function averageDayHours(
     totals.set(id, total);
   }
   for (const [id, total] of totals) {
-    // Kept to the quarter hour, like hours entered.
+    // Kept to the quarter hour, as before.
     result.set(id, { hours: Math.round((total.hours / total.days) * 4) / 4, weeks: rules.averageWeeks });
   }
   return result;

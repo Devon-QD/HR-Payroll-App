@@ -17,6 +17,8 @@ import { loadSheetContracts, monthBounds, postedRunFor } from "@/src/modules/pay
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { HOURS_NOT_APPROVED, hoursNotApprovedReason } from "@/src/modules/payroll/lib/hours-pay";
 import { checkSheetDays, type SheetDay } from "@/src/modules/payroll/lib/time-sheet-rules";
+import { getOvertimeRules } from "@/src/modules/payroll/data/get-overtime-rules";
+import { overtimeVersionOn } from "@/src/modules/payroll/lib/overtime-rules";
 import { refreshRunTotals } from "@/src/modules/payroll/services/payroll-suspensions";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 import { recalculateAfterTaxChange } from "@/src/modules/payroll/services/recalculate-after-tax-change";
@@ -147,7 +149,14 @@ export async function saveTimeSheet(input: { employeeId: string; periodKey: stri
   const days = parseDays(input?.days);
   if (!days) return { ok: false, message: "The hours could not be read. Reload the page." };
   const contracts = (await loadSheetContracts(actor.organizationId, [actor.employeeId], actor.periodKey)).get(actor.employeeId) ?? [];
-  const problem = checkSheetDays({ periodKey: actor.periodKey, days, contracts, confirmLong: input?.confirmLong === true });
+  const { versions: overtime } = await getOvertimeRules(actor.organizationId);
+  const problem = checkSheetDays({
+    periodKey: actor.periodKey,
+    days,
+    contracts,
+    confirmLong: input?.confirmLong === true,
+    unitsPerHour: overtimeVersionOn(overtime, `${actor.periodKey}-01`)?.unitsPerHour,
+  });
   if (problem) return { ok: false, message: problem };
   const paying = await approvedRunPaying(actor);
   if (paying) return { ok: false, message: `${paying} is approved and pays these hours. Send it back to draft before changing them.` };
