@@ -46,7 +46,53 @@ export function parseGratuityPartMonthBasis(value: unknown): GratuityPartMonthBa
   return value === "BY_DAYS" ? "BY_DAYS" : "WHOLE_MONTH";
 }
 
+/** How years of service are counted (formulas that use years). */
+export const GRATUITY_YEARS_ROUNDINGS = ["TWO_DECIMALS", "EXACT", "WHOLE_YEARS"] as const;
+export type GratuityYearsRounding = (typeof GRATUITY_YEARS_ROUNDINGS)[number];
+
+export const GRATUITY_YEARS_ROUNDING_LABEL: Record<GratuityYearsRounding, string> = {
+  TWO_DECIMALS: "Rounded to 2 decimals (for example 2.42 years)",
+  EXACT: "Exactly (months ÷ 12, not rounded)",
+  WHOLE_YEARS: "Whole years completed only (2 years 5 months is 2 years)",
+};
+
+export function parseGratuityYearsRounding(value: unknown): GratuityYearsRounding {
+  return (GRATUITY_YEARS_ROUNDINGS as readonly string[]).includes(value as string) ? (value as GratuityYearsRounding) : "TWO_DECIMALS";
+}
+
+/** How the months of a contract that ends early are counted. */
+export const GRATUITY_EARLY_EXIT_MONTHS = ["WITH_PART_MONTH", "COMPLETED_MONTHS", "PART_AS_WHOLE"] as const;
+export type GratuityEarlyExitMonths = (typeof GRATUITY_EARLY_EXIT_MONTHS)[number];
+
+export const GRATUITY_EARLY_EXIT_MONTHS_LABEL: Record<GratuityEarlyExitMonths, string> = {
+  WITH_PART_MONTH: "Whole months worked plus the part of the last month, by its days",
+  COMPLETED_MONTHS: "Whole months worked only; the part of the last month doesn't count",
+  PART_AS_WHOLE: "Whole months worked, and the part of the last month counts as a whole month",
+};
+
+export function parseGratuityEarlyExitMonths(value: unknown): GratuityEarlyExitMonths {
+  return (GRATUITY_EARLY_EXIT_MONTHS as readonly string[]).includes(value as string) ? (value as GratuityEarlyExitMonths) : "WITH_PART_MONTH";
+}
+
+/** Months worked (with the part of the last month), counted the policy's way. */
+export function earlyExitMonths(worked: number, method: GratuityEarlyExitMonths = "WITH_PART_MONTH"): number {
+  if (method === "COMPLETED_MONTHS") return Math.floor(worked + 1e-9);
+  if (method === "PART_AS_WHOLE") return Math.ceil(worked - 1e-9);
+  return worked;
+}
+
+/** Years of service from months, counted the policy's way. */
+export function serviceYearsFrom(months: number, rounding: GratuityYearsRounding = "TWO_DECIMALS"): number {
+  if (rounding === "EXACT") return months / 12;
+  if (rounding === "WHOLE_YEARS") return Math.floor(months / 12 + 1e-9);
+  return roundMoney(months / 12);
+}
+
 export type GratuityPolicyInput = {
+  /** Gratuity from posted payroll: unpaid leave lowers the earnings counted. */
+  unpaidLeaveReducesBase?: boolean;
+  serviceYearsRounding?: GratuityYearsRounding;
+  earlyExitMonths?: GratuityEarlyExitMonths;
   /** Count allowances marked "included in gratuity", not only base salary. */
   includeAllowances?: boolean;
   partMonthBasis?: GratuityPartMonthBasis;
@@ -277,9 +323,12 @@ export function calculateContractGratuity({
 
   const contractMonths = inclusiveContractMonths(startDate, endDate);
   const countedMonths =
-    serviceMonths ??
-    (policy.partMonthBasis === "BY_DAYS" ? monthsWorked(startDate, endDate) : contractMonths);
-  const serviceYears = roundMoney(countedMonths / 12);
+    serviceMonths != null
+      ? earlyExitMonths(serviceMonths, policy.earlyExitMonths)
+      : policy.partMonthBasis === "BY_DAYS"
+        ? monthsWorked(startDate, endDate)
+        : contractMonths;
+  const serviceYears = serviceYearsFrom(countedMonths, policy.serviceYearsRounding);
   const monthly = monthlyEligibleEarnings(salary, allowances, policy.includeAllowances === true);
   const overrideGross =
     eligibleGrossEarningsOverride != null &&

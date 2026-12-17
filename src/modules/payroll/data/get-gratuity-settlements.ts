@@ -580,6 +580,7 @@ export async function getGratuitySettlementForContract(
           gratuityIncludedAllowanceNames: contract.allowances
             .filter((row) => row.includedInGratuity)
             .map((row) => row.category.name),
+          unpaidLeaveReducesBase: policyInput.unpaidLeaveReducesBase,
         })
       : null;
 

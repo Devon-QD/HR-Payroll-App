@@ -1,7 +1,8 @@
 /**
  * Client-safe leave day counting. No Prisma / generated client imports.
  * Working days are Monday–Friday excluding public holidays.
- * Sandwich weekends apply only when category is SICK.
+ * A weekend between two leave days is charged when the leave type says so;
+ * a leave type with no choice charges it only for sick leave (as before).
  */
 
 export type ChargeableLeaveDay = {
@@ -49,13 +50,15 @@ export function buildChargeableLeaveDays(
   endIso: string,
   holidayDates: string[] = [],
   category?: string | null,
+  /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
+  chargesWeekendBetween?: boolean | null,
 ): ChargeableLeaveDay[] {
   if (!startIso || !endIso || endIso < startIso) {
     return [];
   }
 
   const holidays = new Set(holidayDates);
-  const applySandwich = isSickCategory(category);
+  const applySandwich = chargesWeekendBetween ?? isSickCategory(category);
   const days: ChargeableLeaveDay[] = [];
   const cursor = new Date(`${startIso}T00:00:00.000Z`);
   const end = new Date(`${endIso}T00:00:00.000Z`);
@@ -98,12 +101,14 @@ export function countChargeableLeaveDays(
   endIso: string,
   holidayDates: string[] = [],
   category?: string | null,
+  chargesWeekendBetween?: boolean | null,
 ): number {
   return buildChargeableLeaveDays(
     startIso,
     endIso,
     holidayDates,
     category,
+    chargesWeekendBetween,
   ).reduce((total, day) => total + day.quantity, 0);
 }
 
@@ -116,6 +121,7 @@ export function countWorkingDaysInclusive(
   endIso: string,
   holidayDates: string[] = [],
   category?: string | null,
+  chargesWeekendBetween?: boolean | null,
 ): number {
-  return countChargeableLeaveDays(startIso, endIso, holidayDates, category);
+  return countChargeableLeaveDays(startIso, endIso, holidayDates, category, chargesWeekendBetween);
 }

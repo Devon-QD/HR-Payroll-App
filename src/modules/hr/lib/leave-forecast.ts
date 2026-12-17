@@ -83,8 +83,9 @@ export function forecastLeave(
   const availableForDates =
     requestYearIsLater && requestYear ? requestYear.available : (selectedBalance?.availableBalance ?? "0");
 
-  const chargeableDays = buildChargeableLeaveDays(startDate, endDate, data.holidayDates, category);
-  const workingDays = countWorkingDaysInclusive(startDate, endDate, data.holidayDates, category);
+  const weekends = selectedBalance?.leaveTypeChargesWeekendBetween ?? null;
+  const chargeableDays = buildChargeableLeaveDays(startDate, endDate, data.holidayDates, category, weekends);
+  const workingDays = countWorkingDaysInclusive(startDate, endDate, data.holidayDates, category, weekends);
 
   let personalPreview: PersonalPreview | null = null;
   if (isPersonal && selectedBalance && startDate && endDate) {

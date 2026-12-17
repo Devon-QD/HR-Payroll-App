@@ -65,6 +65,7 @@ export type LeaveTypeMinAggregateOutputType = {
   carryForwardExpiryDays: number | null
   payOutAtContractEnd: boolean | null
   offsetsNisBenefit: boolean | null
+  chargesWeekendBetween: boolean | null
   leaveYearBasis: $Enums.LeaveYearBasis | null
   colour: string | null
   sortOrder: number | null
@@ -95,6 +96,7 @@ export type LeaveTypeMaxAggregateOutputType = {
   carryForwardExpiryDays: number | null
   payOutAtContractEnd: boolean | null
   offsetsNisBenefit: boolean | null
+  chargesWeekendBetween: boolean | null
   leaveYearBasis: $Enums.LeaveYearBasis | null
   colour: string | null
   sortOrder: number | null
@@ -126,6 +128,7 @@ export type LeaveTypeCountAggregateOutputType = {
   payOutAtContractEnd: number
   paySteps: number
   offsetsNisBenefit: number
+  chargesWeekendBetween: number
   leaveYearBasis: number
   colour: number
   sortOrder: number
@@ -176,6 +179,7 @@ export type LeaveTypeMinAggregateInputType = {
   carryForwardExpiryDays?: true
   payOutAtContractEnd?: true
   offsetsNisBenefit?: true
+  chargesWeekendBetween?: true
   leaveYearBasis?: true
   colour?: true
   sortOrder?: true
@@ -206,6 +210,7 @@ export type LeaveTypeMaxAggregateInputType = {
   carryForwardExpiryDays?: true
   payOutAtContractEnd?: true
   offsetsNisBenefit?: true
+  chargesWeekendBetween?: true
   leaveYearBasis?: true
   colour?: true
   sortOrder?: true
@@ -237,6 +242,7 @@ export type LeaveTypeCountAggregateInputType = {
   payOutAtContractEnd?: true
   paySteps?: true
   offsetsNisBenefit?: true
+  chargesWeekendBetween?: true
   leaveYearBasis?: true
   colour?: true
   sortOrder?: true
@@ -355,6 +361,7 @@ export type LeaveTypeGroupByOutputType = {
   payOutAtContractEnd: boolean
   paySteps: runtime.JsonValue | null
   offsetsNisBenefit: boolean
+  chargesWeekendBetween: boolean | null
   leaveYearBasis: $Enums.LeaveYearBasis | null
   colour: string | null
   sortOrder: number
@@ -409,6 +416,7 @@ export type LeaveTypeWhereInput = {
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
+  chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -445,6 +453,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   payOutAtContractEnd?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   colour?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -486,6 +495,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
+  chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -522,6 +532,7 @@ export type LeaveTypeOrderByWithAggregationInput = {
   payOutAtContractEnd?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   colour?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -561,6 +572,7 @@ export type LeaveTypeScalarWhereWithAggregatesInput = {
   payOutAtContractEnd?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableWithAggregatesFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
+  chargesWeekendBetween?: Prisma.BoolNullableWithAggregatesFilter<"LeaveType"> | boolean | null
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableWithAggregatesFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableWithAggregatesFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"LeaveType"> | number
@@ -591,6 +603,7 @@ export type LeaveTypeCreateInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -627,6 +640,7 @@ export type LeaveTypeUncheckedCreateInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -661,6 +675,7 @@ export type LeaveTypeUpdateInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -697,6 +712,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -732,6 +748,7 @@ export type LeaveTypeCreateManyInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -762,6 +779,7 @@ export type LeaveTypeUpdateManyMutationInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -793,6 +811,7 @@ export type LeaveTypeUncheckedUpdateManyInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -844,6 +863,7 @@ export type LeaveTypeCountOrderByAggregateInput = {
   payOutAtContractEnd?: Prisma.SortOrder
   paySteps?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  chargesWeekendBetween?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrder
   colour?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -883,6 +903,7 @@ export type LeaveTypeMaxOrderByAggregateInput = {
   carryForwardExpiryDays?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  chargesWeekendBetween?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrder
   colour?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -913,6 +934,7 @@ export type LeaveTypeMinOrderByAggregateInput = {
   carryForwardExpiryDays?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  chargesWeekendBetween?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrder
   colour?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -992,6 +1014,10 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
 }
 
 export type NullableEnumLeaveYearBasisFieldUpdateOperationsInput = {
@@ -1075,6 +1101,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1109,6 +1136,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1173,6 +1201,7 @@ export type LeaveTypeScalarWhereInput = {
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
+  chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -1203,6 +1232,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1238,6 +1268,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1287,6 +1318,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1322,6 +1354,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1355,6 +1388,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1390,6 +1424,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1439,6 +1474,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1474,6 +1510,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1507,6 +1544,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1542,6 +1580,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1591,6 +1630,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1626,6 +1666,7 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1659,6 +1700,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1694,6 +1736,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1743,6 +1786,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1778,6 +1822,7 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1811,6 +1856,7 @@ export type LeaveTypeCreateManyOrganizationInput = {
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1841,6 +1887,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1875,6 +1922,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1909,6 +1957,7 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationInput = {
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1998,6 +2047,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2035,6 +2085,7 @@ export type LeaveTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2067,6 +2118,7 @@ export type LeaveTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2099,6 +2151,7 @@ export type LeaveTypeSelectScalar = {
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2108,7 +2161,7 @@ export type LeaveTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "payOutAtContractEnd" | "paySteps" | "offsetsNisBenefit" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
+export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "payOutAtContractEnd" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
 export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
@@ -2165,6 +2218,10 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * Take the NIS benefit (sickness, maternity) paid for this leave off pay.
      */
     offsetsNisBenefit: boolean
+    /**
+     * Charge a weekend that falls between two days of this leave. Null: only for sick leave (as before).
+     */
+    chargesWeekendBetween: boolean | null
     /**
      * Null = follow the organisation's leave year setting.
      */
@@ -2624,6 +2681,7 @@ export interface LeaveTypeFieldRefs {
   readonly payOutAtContractEnd: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly paySteps: Prisma.FieldRef<"LeaveType", 'Json'>
   readonly offsetsNisBenefit: Prisma.FieldRef<"LeaveType", 'Boolean'>
+  readonly chargesWeekendBetween: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly leaveYearBasis: Prisma.FieldRef<"LeaveType", 'LeaveYearBasis'>
   readonly colour: Prisma.FieldRef<"LeaveType", 'String'>
   readonly sortOrder: Prisma.FieldRef<"LeaveType", 'Int'>

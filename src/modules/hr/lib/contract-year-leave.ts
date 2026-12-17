@@ -101,6 +101,8 @@ export function contractYearGrant(input: {
       }
     | null
     | undefined;
+  /** How a part month counts (Leave year settings). */
+  partMonths?: "WHOLE_MONTH" | "BY_DAYS";
 }): { days: number; source: GrantSource } | null {
   const row = input.yearRow;
   let yearDays: number | null = null;
@@ -121,6 +123,7 @@ export function contractYearGrant(input: {
   const prorate = {
     prorateFirstYear: input.rule?.prorateFirstYear ?? true,
     prorateFinalYear: input.rule?.prorateFinalYear ?? true,
+    partMonths: input.partMonths,
   };
 
   if (yearDays != null) {

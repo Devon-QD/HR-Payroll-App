@@ -478,6 +478,32 @@ export function LeaveTypeForm({
           </p>
         </fieldset>
 
+        <fieldset className="space-y-2 border-b border-border py-6" data-testid="leave-weekend-between">
+          <legend className="text-sm font-medium">A weekend between two days of this leave</legend>
+          {(
+            [
+              ["DEFAULT", "Charged only if this is sick leave (default)"],
+              ["YES", "Charged: Friday to Monday counts 4 days"],
+              ["NO", "Not charged: Friday to Monday counts 2 days"],
+            ] as const
+          ).map(([value, label]) => (
+            <label key={value} className="flex items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="chargesWeekendBetween"
+                value={value}
+                defaultChecked={
+                  (leaveType?.chargesWeekendBetween == null ? "DEFAULT" : leaveType.chargesWeekendBetween ? "YES" : "NO") === value
+                }
+              />
+              {label}
+            </label>
+          ))}
+          <p className="text-xs text-muted-foreground">
+            Applies to leave booked from now on and to pay for this leave. Public holidays are never charged.
+          </p>
+        </fieldset>
+
         <div className="grid gap-3 border-b border-border py-6 sm:grid-cols-2 lg:grid-cols-3">
           <CheckboxField
             name="isPaid"

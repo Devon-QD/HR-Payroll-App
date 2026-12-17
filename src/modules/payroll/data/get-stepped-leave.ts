@@ -60,7 +60,7 @@ export async function loadSteppedLeave(input: {
         startDate: true,
         endDate: true,
         requestedQuantity: true,
-        leaveType: { select: { name: true, unit: true, category: true, paySteps: true } },
+        leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true, paySteps: true } },
       },
     }),
     prisma.employeeLeaveBalance.findMany({
@@ -93,6 +93,7 @@ export async function loadSteppedLeave(input: {
         unit: request.leaveType.unit,
         name: request.leaveType.name,
         category: request.leaveType.category,
+        chargesWeekendBetween: request.leaveType.chargesWeekendBetween,
       };
       if (steps.count === "EACH_LEAVE") {
         if (start > periodTo || end < periodFrom) continue;

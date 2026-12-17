@@ -53,6 +53,14 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - What pay picks the NIS class: the period's pay (as before), or pay per NIS week (× 52 ÷ 12) against the same bands.
 - The NIS benefit (sickness, maternity) taken off pay: a switch on each leave type; payroll records what NIS paid for each leave on the person's Pay page (edit and delete until taken off); it comes off the next regular payslip after the leave ends, once, before or after tax as unpaid leave is.
 
+**v0.166.0** (release B, gratuity and leave: the dated Gratuity policy, each leave type, and Leave year)
+- Gratuity from posted payslips: unpaid leave and leave at reduced pay lower the earnings counted, or don't (as before). The NIS benefit taken off is not counted as unpaid leave.
+- Gratuity years of service: rounded to 2 decimals (as before), exact, or whole years completed.
+- Gratuity for a contract that ends early: whole months plus the part of the last month by its days (as before), whole months only, or the part month counted as whole.
+- A weekend between two days of leave, per leave type: charged only for sick leave (as before), always charged, or never charged. Leave requests, the request preview and pay all use it.
+- A part leave year, when pro-rated: a part month counts as whole (as before), or by its days. Also used for a fixed-term contract's leave and the contract form's preview.
+- Months of service for entitlement rules that step up with service: completed months (as before), or a month that has started counts.
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
@@ -69,18 +77,18 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - ~~Contribution weeks are the Mondays covered~~ (v0.165.0).
 - ~~The NIS class comes from the period's actual earnings, including pro-rated months~~ (v0.165.0).
 
-**Gratuity** (the policy is in the database; these parts are not)
-- Unpaid leave doesn't reduce the gratuity base.
-- Years are rounded to 2 decimals.
-- When the policy's days-per-year formula is blank, it is 15 days a year on a 26-day month.
-- When the fallback policy is missing, it is 20% of term, taxed in bands.
-- An early exit counts whole months plus a fraction of the last month.
+**Gratuity**
+- ~~Unpaid leave doesn't reduce the gratuity base~~ (v0.166.0).
+- ~~Years are rounded to 2 decimals~~ (v0.166.0).
+- When the policy's days-per-year fields are blank, it is 15 days a year on a 26-day month. Both are editable on the policy; the form now shows these values when blank (v0.166.0).
+- The backup policy, used only for contracts that end before the earliest dated policy, is 20% of term, taxed in bands. Not a setting: add a dated policy from an earlier date instead. Its warning now says so (v0.166.0).
+- ~~An early exit counts whole months plus a fraction of the last month~~ (v0.166.0).
 
 **Leave** (it affects pay indirectly)
-- Accrual per period is annual ÷ 24 or ÷ 12 when no amount is set.
-- A part leave year counts part months as whole months.
-- Working days are Monday to Friday. Sick leave charges a weekend between two leave days.
-- Service months count only completed months.
+- Accrual per period is annual ÷ 24 or ÷ 12 when no amount is set. Not a setting: accrual posts twice a month (÷ 24) or monthly (÷ 12), and the entitlement rule already takes an amount per period.
+- ~~A part leave year counts part months as whole months~~ (v0.166.0).
+- Working days are Monday to Friday; public holidays are never charged. ~~Sick leave charges a weekend between two leave days~~ (v0.166.0, per leave type).
+- ~~Service months count only completed months~~ (v0.166.0).
 
 ## Not built yet (build as settings from the start)
 - Weekly and fortnightly PAYE (step 5b).

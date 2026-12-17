@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NotFoundState } from "@/src/components/app/states/states";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { LeaveCountingSettingsForm } from "@/src/modules/hr/components/leave-counting-settings-form";
 import { LeaveYearSettingsForm } from "@/src/modules/hr/components/leave-year-settings-form";
 import { getLeaveYearSettings } from "@/src/modules/hr/data/get-leave-year-settings";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
@@ -77,6 +78,15 @@ export default async function LeaveYearPage() {
             </p>
           )}
         </div>
+      </section>
+      <section className="mt-6 space-y-4 rounded-xl border border-border bg-card p-5" data-testid="leave-counting">
+        <div>
+          <h2 className="text-base font-semibold text-heading">Counting months</h2>
+          <p className="text-sm text-muted-foreground">
+            Applies to leave balances created from now on. Balances already created stay as they are.
+          </p>
+        </div>
+        <LeaveCountingSettingsForm counting={settings.counting} />
       </section>
     </SettingsSectionChrome>
   );

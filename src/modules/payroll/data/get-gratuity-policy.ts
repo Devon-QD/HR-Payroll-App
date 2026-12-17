@@ -2,8 +2,12 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import {
+  parseGratuityEarlyExitMonths,
   parseGratuityPartMonthBasis,
+  parseGratuityYearsRounding,
+  type GratuityEarlyExitMonths,
   type GratuityFormulaKind,
+  type GratuityYearsRounding,
   type GratuityPartMonthBasis,
   type GratuityPolicyInput,
   type GratuityTaxMode,
@@ -44,6 +48,9 @@ export type GratuityPolicyRecord = {
   prorateOnEarlyExit: boolean;
   includeAllowances: boolean;
   partMonthBasis: GratuityPartMonthBasis;
+  unpaidLeaveReducesBase: boolean;
+  serviceYearsRounding: GratuityYearsRounding;
+  earlyExitMonths: GratuityEarlyExitMonths;
   payTiming: "LAST_CONTRACT_PAY" | "OFF_CYCLE_AFTER_END";
   effectiveFrom: string;
   effectiveTo: string | null;
@@ -75,6 +82,9 @@ function mapPolicy(
     prorateOnEarlyExit: boolean;
     includeAllowances: boolean;
     partMonthBasis: string;
+    unpaidLeaveReducesBase: boolean;
+    serviceYearsRounding: string;
+    earlyExitMonths: string;
     payTiming: string;
     effectiveFrom: Date;
     effectiveTo: Date | null;
@@ -106,6 +116,9 @@ function mapPolicy(
     prorateOnEarlyExit: config.prorateOnEarlyExit,
     includeAllowances: config.includeAllowances,
     partMonthBasis: parseGratuityPartMonthBasis(config.partMonthBasis),
+    unpaidLeaveReducesBase: config.unpaidLeaveReducesBase,
+    serviceYearsRounding: parseGratuityYearsRounding(config.serviceYearsRounding),
+    earlyExitMonths: parseGratuityEarlyExitMonths(config.earlyExitMonths),
     payTiming: config.payTiming as GratuityPolicyRecord["payTiming"],
     effectiveFrom: toDateString(config.effectiveFrom),
     effectiveTo: config.effectiveTo ? toDateString(config.effectiveTo) : null,
@@ -143,6 +156,9 @@ export function toGratuityPolicyInput(
     daysInYearBasis: policy.daysInYearBasis,
     includeAllowances: policy.includeAllowances,
     partMonthBasis: policy.partMonthBasis,
+    unpaidLeaveReducesBase: policy.unpaidLeaveReducesBase,
+    serviceYearsRounding: policy.serviceYearsRounding,
+    earlyExitMonths: policy.earlyExitMonths,
     taxBands: policy.taxBands.map((band) => ({
       upToAmount: band.upToAmount,
       ratePercent: band.ratePercent,

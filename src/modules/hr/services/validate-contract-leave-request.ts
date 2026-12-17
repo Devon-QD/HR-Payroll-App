@@ -251,6 +251,7 @@ export async function validateContractLeaveRequest({
       category: true,
       requiresBalance: true,
       allowsNegativeBalance: true,
+      chargesWeekendBetween: true,
       maximumConsecutiveDays: true,
       requiresDocument: true,
       documentRequiredAfter: true,
@@ -290,6 +291,7 @@ export async function validateContractLeaveRequest({
     endDate,
     holidayDates,
     category: leaveType.category,
+    chargesWeekendBetween: leaveType.chargesWeekendBetween,
   });
 
   if (calculation.requestedQuantity.lte(0)) {

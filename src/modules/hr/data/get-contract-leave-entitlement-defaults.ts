@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 /** Leave type codes shown on the employment contract form. */
 export const CONTRACT_LEAVE_ENTITLEMENT_CODES = ["VAC", "SICK"] as const;
@@ -11,6 +12,8 @@ export type ContractLeaveEntitlementDefault = {
   leaveTypeName: string;
   annualEntitlement: string;
   prorateFirstYear: boolean;
+  /** How a part month counts (Leave year settings), so the preview matches the balance. */
+  partMonths?: "WHOLE_MONTH" | "BY_DAYS";
 };
 
 /**
@@ -58,6 +61,7 @@ export async function getContractLeaveEntitlementDefaults(
   }
 
   const now = new Date();
+  const { partMonths } = await loadOrganizationLeaveCounting(prisma, employee.organizationId);
   const defaults: ContractLeaveEntitlementDefault[] = [];
 
   for (const leaveType of leaveTypes) {
@@ -121,6 +125,7 @@ export async function getContractLeaveEntitlementDefaults(
       leaveTypeName: leaveType.name,
       annualEntitlement: rule.annualEntitlement.toString(),
       prorateFirstYear: rule.prorateFirstYear,
+      partMonths,
     });
   }
 

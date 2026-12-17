@@ -88,7 +88,7 @@ export async function loadPeriodHours(input: {
         startDate: true,
         endDate: true,
         requestedQuantity: true,
-        leaveType: { select: { name: true, unit: true, category: true } },
+        leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true } },
       },
     }),
   ]);
@@ -124,6 +124,7 @@ export async function loadPeriodHours(input: {
             unit: request.leaveType.unit,
             name: request.leaveType.name,
             category: request.leaveType.category,
+            chargesWeekendBetween: request.leaveType.chargesWeekendBetween,
           })),
         [...leaveHolidays.keys()],
         start,

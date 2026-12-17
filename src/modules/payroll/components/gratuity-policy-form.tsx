@@ -18,7 +18,14 @@ import {
   type GratuityPolicyFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-policy";
 import type { GratuityPolicyRecord } from "@/src/modules/payroll/data/get-gratuity-policy";
-import { GRATUITY_PART_MONTH_BASES, GRATUITY_PART_MONTH_LABEL } from "@/src/modules/payroll/lib/calculate-gratuity";
+import {
+  GRATUITY_EARLY_EXIT_MONTHS,
+  GRATUITY_EARLY_EXIT_MONTHS_LABEL,
+  GRATUITY_PART_MONTH_BASES,
+  GRATUITY_PART_MONTH_LABEL,
+  GRATUITY_YEARS_ROUNDINGS,
+  GRATUITY_YEARS_ROUNDING_LABEL,
+} from "@/src/modules/payroll/lib/calculate-gratuity";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: GratuityPolicyFormState = {
@@ -294,8 +301,10 @@ export function GratuityPolicyForm({
                 min={0}
                 step={0.01}
                 defaultValue={policy?.daysPerYearOfService ?? ""}
+                placeholder="15"
                 disabled={!canManage}
               />
+              <p className="text-xs text-muted-foreground">For the days-per-year formula. Left blank, it is 15.</p>
             </div>
 
             <div className="space-y-2">
@@ -309,8 +318,10 @@ export function GratuityPolicyForm({
                 min={0}
                 step={1}
                 defaultValue={policy?.daysInYearBasis ?? ""}
+                placeholder="26"
                 disabled={!canManage}
               />
+              <p className="text-xs text-muted-foreground">A day&apos;s pay is a month&apos;s pay ÷ this. Left blank, it is 26.</p>
             </div>
 
             <label className="flex items-end gap-2 pb-2 text-sm font-medium">
@@ -365,10 +376,57 @@ export function GratuityPolicyForm({
                   {GRATUITY_PART_MONTH_LABEL[basis]}
                 </label>
               ))}
-              <p className="text-xs text-muted-foreground">
-                For a contract that ends early, time worked is always counted by its days.
-              </p>
             </fieldset>
+
+            <fieldset className="space-y-2 md:col-span-2" data-testid="gratuity-early-exit-months">
+              <legend className="text-sm font-medium">A contract that ends early</legend>
+              {GRATUITY_EARLY_EXIT_MONTHS.map((method) => (
+                <label key={method} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="earlyExitMonths"
+                    value={method}
+                    defaultChecked={(policy?.earlyExitMonths ?? "WITH_PART_MONTH") === method}
+                    disabled={!canManage}
+                  />
+                  {GRATUITY_EARLY_EXIT_MONTHS_LABEL[method]}
+                </label>
+              ))}
+            </fieldset>
+
+            <fieldset className="space-y-2 md:col-span-2" data-testid="gratuity-years-rounding">
+              <legend className="text-sm font-medium">Years of service</legend>
+              {GRATUITY_YEARS_ROUNDINGS.map((rounding) => (
+                <label key={rounding} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="serviceYearsRounding"
+                    value={rounding}
+                    defaultChecked={(policy?.serviceYearsRounding ?? "TWO_DECIMALS") === rounding}
+                    disabled={!canManage}
+                  />
+                  {GRATUITY_YEARS_ROUNDING_LABEL[rounding]}
+                </label>
+              ))}
+              <p className="text-xs text-muted-foreground">For the formulas that use years: % of final monthly pay × years, and days per year.</p>
+            </fieldset>
+
+            <label className="flex items-start gap-2 text-sm font-medium md:col-span-2">
+              <input
+                type="checkbox"
+                name="unpaidLeaveReducesBase"
+                className="mt-1"
+                data-testid="gratuity-unpaid-leave-reduces"
+                defaultChecked={policy?.unpaidLeaveReducesBase ?? false}
+                disabled={!canManage}
+              />
+              <span>
+                Unpaid leave lowers the earnings gratuity is worked out on
+                <span className="block text-xs font-normal text-muted-foreground">
+                  For gratuity worked out from posted payslips. Off: unpaid leave doesn&apos;t change it, as before.
+                </span>
+              </span>
+            </label>
           </div>
         </section>
 

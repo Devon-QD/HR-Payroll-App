@@ -9,7 +9,9 @@ import { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
+  parseGratuityEarlyExitMonths,
   parseGratuityPartMonthBasis,
+  parseGratuityYearsRounding,
   type GratuityFormulaKind,
   type GratuityTaxMode,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
@@ -209,6 +211,9 @@ export async function saveGratuityPolicy(
   const prorateOnEarlyExit = formData.get("prorateOnEarlyExit") === "on";
   const includeAllowances = formData.get("includeAllowances") === "on";
   const partMonthBasis = parseGratuityPartMonthBasis(textValue(formData, "partMonthBasis").toUpperCase());
+  const unpaidLeaveReducesBase = formData.get("unpaidLeaveReducesBase") === "on";
+  const serviceYearsRounding = parseGratuityYearsRounding(textValue(formData, "serviceYearsRounding").toUpperCase());
+  const earlyExitMonths = parseGratuityEarlyExitMonths(textValue(formData, "earlyExitMonths").toUpperCase());
 
   const formulaKindRaw = textValue(formData, "formulaKind").toUpperCase();
   const taxModeRaw = textValue(formData, "taxMode").toUpperCase();
@@ -347,6 +352,9 @@ export async function saveGratuityPolicy(
         prorateOnEarlyExit,
         includeAllowances,
         partMonthBasis,
+        unpaidLeaveReducesBase,
+        serviceYearsRounding,
+        earlyExitMonths,
         payTiming: payTiming!,
         effectiveFrom: effectiveFrom!,
         effectiveTo,

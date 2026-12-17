@@ -16,7 +16,7 @@
  * starts or ends after it ends).
  */
 
-import { inclusiveContractMonths } from "@/src/modules/payroll/lib/calculate-gratuity";
+import { inclusiveContractMonths, monthsWorked } from "@/src/modules/payroll/lib/calculate-gratuity";
 
 export const LEAVE_YEAR_SETTING_CODE = "leave.year";
 
@@ -56,17 +56,67 @@ export function isLeaveYearBasis(value: unknown): value is LeaveYearBasis {
   );
 }
 
-export type LeaveYearSettings = { basis: LeaveYearBasis };
+/** How the months of a part leave year are counted when it is pro-rated. */
+export const LEAVE_PART_MONTHS = ["WHOLE_MONTH", "BY_DAYS"] as const;
+export type LeavePartMonths = (typeof LEAVE_PART_MONTHS)[number];
+
+export const LEAVE_PART_MONTHS_LABELS: Record<LeavePartMonths, string> = {
+  WHOLE_MONTH: "A part month counts as a whole month",
+  BY_DAYS: "A part month counts by its days",
+};
+
+export const LEAVE_PART_MONTHS_HINTS: Record<LeavePartMonths, string> = {
+  WHOLE_MONTH: "Joining on 20 March with 15 days a year: March to December is 10 months, 12.5 days.",
+  BY_DAYS: "Joining on 20 March with 15 days a year: about 9.4 months, 11.73 days.",
+};
+
+/** How months of service are counted for leave rules that step up with service. */
+export const LEAVE_SERVICE_MONTHS = ["COMPLETED", "STARTED"] as const;
+export type LeaveServiceMonths = (typeof LEAVE_SERVICE_MONTHS)[number];
+
+export const LEAVE_SERVICE_MONTHS_LABELS: Record<LeaveServiceMonths, string> = {
+  COMPLETED: "Completed months only",
+  STARTED: "A month that has started counts",
+};
+
+export const LEAVE_SERVICE_MONTHS_HINTS: Record<LeaveServiceMonths, string> = {
+  COMPLETED: "Hired 10 January, the leave year starts 1 January a year later: 11 months.",
+  STARTED: "Hired 10 January, the leave year starts 1 January a year later: 12 months.",
+};
+
+/** The leave counting choices kept with the leave year. */
+export type LeaveCounting = {
+  partMonths: LeavePartMonths;
+  serviceMonths: LeaveServiceMonths;
+};
+
+export const DEFAULT_LEAVE_COUNTING: LeaveCounting = {
+  partMonths: "WHOLE_MONTH",
+  serviceMonths: "COMPLETED",
+};
+
+export type LeaveYearSettings = { basis: LeaveYearBasis } & LeaveCounting;
 
 /** A missing or unreadable setting means today's behaviour (contract period). */
 export function parseLeaveYearSettings(value: unknown): LeaveYearSettings {
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    const basis = (value as { basis?: unknown }).basis;
-    if (isLeaveYearBasis(basis)) {
-      return { basis };
-    }
-  }
-  return { basis: DEFAULT_LEAVE_YEAR_BASIS };
+  const raw =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as { basis?: unknown; partMonths?: unknown; serviceMonths?: unknown })
+      : {};
+  return {
+    basis: isLeaveYearBasis(raw.basis) ? raw.basis : DEFAULT_LEAVE_YEAR_BASIS,
+    partMonths: (LEAVE_PART_MONTHS as readonly unknown[]).includes(raw.partMonths)
+      ? (raw.partMonths as LeavePartMonths)
+      : DEFAULT_LEAVE_COUNTING.partMonths,
+    serviceMonths: (LEAVE_SERVICE_MONTHS as readonly unknown[]).includes(raw.serviceMonths)
+      ? (raw.serviceMonths as LeaveServiceMonths)
+      : DEFAULT_LEAVE_COUNTING.serviceMonths,
+  };
+}
+
+/** Months in a part leave year, counted the organisation's way. */
+export function partYearMonths(start: Date, end: Date, partMonths: LeavePartMonths = "WHOLE_MONTH"): number {
+  return partMonths === "BY_DAYS" ? monthsWorked(start, end) : inclusiveContractMonths(start, end);
 }
 
 /** Per-leave-type override wins; null/undefined uses the organisation setting. */
@@ -273,6 +323,7 @@ export function cycleEntitlementDays(input: {
   cycle: Pick<LeaveCycleWindow, "start" | "end" | "partialStart" | "partialEnd">;
   prorateFirstYear: boolean;
   prorateFinalYear: boolean;
+  partMonths?: LeavePartMonths;
 }): number {
   const annual = Number(input.annualEntitlement);
   if (!Number.isFinite(annual) || annual < 0) {
@@ -291,7 +342,7 @@ export function cycleEntitlementDays(input: {
 
   const months = Math.min(
     12,
-    inclusiveContractMonths(input.cycle.start, input.cycle.end),
+    partYearMonths(input.cycle.start, input.cycle.end, input.partMonths),
   );
   return roundLeaveDays((annual * months) / 12);
 }

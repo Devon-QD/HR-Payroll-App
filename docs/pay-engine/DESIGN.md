@@ -470,3 +470,4 @@ Each step is its own release through staging, with your OK before production.
 - Pay rules batch 8 (step 8, back pay): taxed when paid by default, on the next regular payslip; correction-run way kept as an option: v0.162.0.
 - Pay rules batch 9: overtime week start day and hours unit on the Overtime rules: v0.164.0.
 - Release A (tax and NIS): unpaid leave before tax (owner's choice), mid-year PAYE, NIS estimate weeks, NIS weeks, NIS class basis on Pay rules; NIS benefit taken off pay per leave type: v0.165.0.
+- Release B (gratuity and leave): unpaid leave in the gratuity base, years rounding and early-exit months on the dated Gratuity policy; weekend between leave days per leave type; part months and service months on Leave year: v0.166.0.

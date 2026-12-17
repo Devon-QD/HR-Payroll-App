@@ -206,6 +206,7 @@ export async function recalculateGratuitySettlement(
         .filter((row) => row.includedInGratuity)
         .map((row) => row.category.name),
       totalAllowanceNames: contract.allowances.map((row) => row.category.name),
+      unpaidLeaveReducesBase: policyInput.unpaidLeaveReducesBase,
     });
   }
 

@@ -168,6 +168,7 @@ function previewLeaveDays(
         contractStart: new Date(`${startDate}T00:00:00.000Z`),
         contractEnd: new Date(`${endDate}T00:00:00.000Z`),
         prorate: rule.prorateFirstYear,
+        partMonths: rule.partMonths,
       }),
     );
   } catch {

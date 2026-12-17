@@ -7,7 +7,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { dbOrDefault } from "@/src/lib/db-or-default";
 import {
-  completedServiceMonths,
+  serviceMonthsFor,
   selectGrantRules,
 } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { entitlementOverridesFromContractFields } from "@/src/modules/hr/lib/contract-leave-overrides";
@@ -28,6 +28,7 @@ import {
   resolveLeaveYearBasis,
   usesRollingLeaveCycles,
   utcDay,
+  type LeaveCounting,
   type LeaveCycleWindow,
   type LeaveYearBasis,
 } from "@/src/modules/hr/lib/leave-year";
@@ -60,6 +61,24 @@ export type ExistingCycleRow = {
 };
 
 /** Organisation leave year (DomainSetting `leave.year`); default contract period. */
+/** The leave counting choices kept with the leave year (part months, service months). */
+export async function loadOrganizationLeaveCounting(
+  db: DbClient,
+  organizationId: string,
+): Promise<LeaveCounting> {
+  const row = await db.domainSetting.findUnique({
+    where: {
+      organizationId_settingCode: {
+        organizationId,
+        settingCode: LEAVE_YEAR_SETTING_CODE,
+      },
+    },
+    select: { value: true, status: true },
+  });
+  const settings = parseLeaveYearSettings(row && row.status === "ACTIVE" ? row.value : null);
+  return { partMonths: settings.partMonths, serviceMonths: settings.serviceMonths };
+}
+
 export async function loadOrganizationLeaveYearBasis(
   db: DbClient,
   organizationId: string,
@@ -178,6 +197,7 @@ export async function planRollingLeaveCycleGrants(
   }
 
   const { contract } = input;
+  const counting = await loadOrganizationLeaveCounting(db, contract.employee.organizationId);
   const rules = await db.leaveEntitlementRule.findMany({
     where: {
       organizationId: contract.employee.organizationId,
@@ -241,7 +261,7 @@ export async function planRollingLeaveCycleGrants(
       );
       // Tenure at the start of this leave year (rules can step up with service).
       const serviceMonths = contract.employee.hireDate
-        ? completedServiceMonths(contract.employee.hireDate, cycle.start)
+        ? serviceMonthsFor(contract.employee.hireDate, cycle.start, counting.serviceMonths)
         : null;
       const rule = selectGrantRules(effective, serviceMonths)[0];
 
@@ -263,6 +283,7 @@ export async function planRollingLeaveCycleGrants(
                   upfront: usesUpfrontEntitlementGrant(rule.accrualMethod),
                 }
               : null,
+            partMonths: counting.partMonths,
           })
         : null;
 
@@ -280,6 +301,7 @@ export async function planRollingLeaveCycleGrants(
                 cycle,
                 prorateFirstYear: rule.prorateFirstYear,
                 prorateFinalYear: rule.prorateFinalYear,
+                partMonths: counting.partMonths,
               })
             : 0;
 

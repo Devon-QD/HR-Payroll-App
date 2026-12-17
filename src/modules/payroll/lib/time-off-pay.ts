@@ -15,6 +15,8 @@ export type PaidLeaveRequest = {
   unit: "DAYS" | "HOURS";
   name: string;
   category: string | null;
+  /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
+  chargesWeekendBetween?: boolean | null;
 };
 
 /** One day of paid leave: part of a day (`days`), or hours for leave counted in hours. */
@@ -23,7 +25,7 @@ export type LeaveDay = { date: string; name: string; days?: number; hours?: numb
 export function paidLeaveDays(requests: readonly PaidLeaveRequest[], holidayDates: readonly string[], from: string, to: string): LeaveDay[] {
   const out: LeaveDay[] = [];
   for (const request of requests) {
-    const charged = buildChargeableLeaveDays(request.startDate, request.endDate, [...holidayDates], request.category).filter((day) => day.quantity > 0);
+    const charged = buildChargeableLeaveDays(request.startDate, request.endDate, [...holidayDates], request.category, request.chargesWeekendBetween).filter((day) => day.quantity > 0);
     if (charged.length === 0 || !(request.quantity > 0)) continue;
     if (request.unit === "HOURS") {
       const each = Math.round((request.quantity / charged.length) * 100) / 100;

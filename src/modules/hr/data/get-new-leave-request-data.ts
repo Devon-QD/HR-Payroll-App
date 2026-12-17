@@ -128,6 +128,7 @@ export async function getNewLeaveRequestData(
             maximumConsecutiveDays: true,
             requiresBalance: true,
             allowsNegativeBalance: true,
+            chargesWeekendBetween: true,
           },
         },
       },
@@ -522,6 +523,8 @@ export async function getNewLeaveRequestData(
         leaveTypeCode: balance.leaveType.code,
         leaveTypeName: balance.leaveType.name,
         leaveTypeCategory: balance.leaveType.category,
+        /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
+        leaveTypeChargesWeekendBetween: balance.leaveType.chargesWeekendBetween,
         requiresDocument: balance.leaveType.requiresDocument,
         documentRequiredAfter:
           balance.leaveType.documentRequiredAfter?.toString() ?? null,

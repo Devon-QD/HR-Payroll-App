@@ -59,6 +59,9 @@ export type GratuityPolicyMinAggregateOutputType = {
   prorateOnEarlyExit: boolean | null
   includeAllowances: boolean | null
   partMonthBasis: string | null
+  unpaidLeaveReducesBase: boolean | null
+  serviceYearsRounding: string | null
+  earlyExitMonths: string | null
   payTiming: $Enums.GratuityPayTiming | null
   effectiveFrom: Date | null
   effectiveTo: Date | null
@@ -86,6 +89,9 @@ export type GratuityPolicyMaxAggregateOutputType = {
   prorateOnEarlyExit: boolean | null
   includeAllowances: boolean | null
   partMonthBasis: string | null
+  unpaidLeaveReducesBase: boolean | null
+  serviceYearsRounding: string | null
+  earlyExitMonths: string | null
   payTiming: $Enums.GratuityPayTiming | null
   effectiveFrom: Date | null
   effectiveTo: Date | null
@@ -113,6 +119,9 @@ export type GratuityPolicyCountAggregateOutputType = {
   prorateOnEarlyExit: number
   includeAllowances: number
   partMonthBasis: number
+  unpaidLeaveReducesBase: number
+  serviceYearsRounding: number
+  earlyExitMonths: number
   payTiming: number
   effectiveFrom: number
   effectiveTo: number
@@ -158,6 +167,9 @@ export type GratuityPolicyMinAggregateInputType = {
   prorateOnEarlyExit?: true
   includeAllowances?: true
   partMonthBasis?: true
+  unpaidLeaveReducesBase?: true
+  serviceYearsRounding?: true
+  earlyExitMonths?: true
   payTiming?: true
   effectiveFrom?: true
   effectiveTo?: true
@@ -185,6 +197,9 @@ export type GratuityPolicyMaxAggregateInputType = {
   prorateOnEarlyExit?: true
   includeAllowances?: true
   partMonthBasis?: true
+  unpaidLeaveReducesBase?: true
+  serviceYearsRounding?: true
+  earlyExitMonths?: true
   payTiming?: true
   effectiveFrom?: true
   effectiveTo?: true
@@ -212,6 +227,9 @@ export type GratuityPolicyCountAggregateInputType = {
   prorateOnEarlyExit?: true
   includeAllowances?: true
   partMonthBasis?: true
+  unpaidLeaveReducesBase?: true
+  serviceYearsRounding?: true
+  earlyExitMonths?: true
   payTiming?: true
   effectiveFrom?: true
   effectiveTo?: true
@@ -326,6 +344,9 @@ export type GratuityPolicyGroupByOutputType = {
   prorateOnEarlyExit: boolean
   includeAllowances: boolean
   partMonthBasis: string
+  unpaidLeaveReducesBase: boolean
+  serviceYearsRounding: string
+  earlyExitMonths: string
   payTiming: $Enums.GratuityPayTiming
   effectiveFrom: Date
   effectiveTo: Date | null
@@ -376,6 +397,9 @@ export type GratuityPolicyWhereInput = {
   prorateOnEarlyExit?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
   includeAllowances?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
   partMonthBasis?: Prisma.StringFilter<"GratuityPolicy"> | string
+  unpaidLeaveReducesBase?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
+  serviceYearsRounding?: Prisma.StringFilter<"GratuityPolicy"> | string
+  earlyExitMonths?: Prisma.StringFilter<"GratuityPolicy"> | string
   payTiming?: Prisma.EnumGratuityPayTimingFilter<"GratuityPolicy"> | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFilter<"GratuityPolicy"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableFilter<"GratuityPolicy"> | Date | string | null
@@ -406,6 +430,9 @@ export type GratuityPolicyOrderByWithRelationInput = {
   prorateOnEarlyExit?: Prisma.SortOrder
   includeAllowances?: Prisma.SortOrder
   partMonthBasis?: Prisma.SortOrder
+  unpaidLeaveReducesBase?: Prisma.SortOrder
+  serviceYearsRounding?: Prisma.SortOrder
+  earlyExitMonths?: Prisma.SortOrder
   payTiming?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -440,6 +467,9 @@ export type GratuityPolicyWhereUniqueInput = Prisma.AtLeast<{
   prorateOnEarlyExit?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
   includeAllowances?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
   partMonthBasis?: Prisma.StringFilter<"GratuityPolicy"> | string
+  unpaidLeaveReducesBase?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
+  serviceYearsRounding?: Prisma.StringFilter<"GratuityPolicy"> | string
+  earlyExitMonths?: Prisma.StringFilter<"GratuityPolicy"> | string
   payTiming?: Prisma.EnumGratuityPayTimingFilter<"GratuityPolicy"> | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFilter<"GratuityPolicy"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableFilter<"GratuityPolicy"> | Date | string | null
@@ -470,6 +500,9 @@ export type GratuityPolicyOrderByWithAggregationInput = {
   prorateOnEarlyExit?: Prisma.SortOrder
   includeAllowances?: Prisma.SortOrder
   partMonthBasis?: Prisma.SortOrder
+  unpaidLeaveReducesBase?: Prisma.SortOrder
+  serviceYearsRounding?: Prisma.SortOrder
+  earlyExitMonths?: Prisma.SortOrder
   payTiming?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -505,6 +538,9 @@ export type GratuityPolicyScalarWhereWithAggregatesInput = {
   prorateOnEarlyExit?: Prisma.BoolWithAggregatesFilter<"GratuityPolicy"> | boolean
   includeAllowances?: Prisma.BoolWithAggregatesFilter<"GratuityPolicy"> | boolean
   partMonthBasis?: Prisma.StringWithAggregatesFilter<"GratuityPolicy"> | string
+  unpaidLeaveReducesBase?: Prisma.BoolWithAggregatesFilter<"GratuityPolicy"> | boolean
+  serviceYearsRounding?: Prisma.StringWithAggregatesFilter<"GratuityPolicy"> | string
+  earlyExitMonths?: Prisma.StringWithAggregatesFilter<"GratuityPolicy"> | string
   payTiming?: Prisma.EnumGratuityPayTimingWithAggregatesFilter<"GratuityPolicy"> | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeWithAggregatesFilter<"GratuityPolicy"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableWithAggregatesFilter<"GratuityPolicy"> | Date | string | null
@@ -531,6 +567,9 @@ export type GratuityPolicyCreateInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -561,6 +600,9 @@ export type GratuityPolicyUncheckedCreateInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -589,6 +631,9 @@ export type GratuityPolicyUpdateInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -619,6 +664,9 @@ export type GratuityPolicyUncheckedUpdateInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -648,6 +696,9 @@ export type GratuityPolicyCreateManyInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -674,6 +725,9 @@ export type GratuityPolicyUpdateManyMutationInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -701,6 +755,9 @@ export type GratuityPolicyUncheckedUpdateManyInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -743,6 +800,9 @@ export type GratuityPolicyCountOrderByAggregateInput = {
   prorateOnEarlyExit?: Prisma.SortOrder
   includeAllowances?: Prisma.SortOrder
   partMonthBasis?: Prisma.SortOrder
+  unpaidLeaveReducesBase?: Prisma.SortOrder
+  serviceYearsRounding?: Prisma.SortOrder
+  earlyExitMonths?: Prisma.SortOrder
   payTiming?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrder
@@ -778,6 +838,9 @@ export type GratuityPolicyMaxOrderByAggregateInput = {
   prorateOnEarlyExit?: Prisma.SortOrder
   includeAllowances?: Prisma.SortOrder
   partMonthBasis?: Prisma.SortOrder
+  unpaidLeaveReducesBase?: Prisma.SortOrder
+  serviceYearsRounding?: Prisma.SortOrder
+  earlyExitMonths?: Prisma.SortOrder
   payTiming?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrder
@@ -805,6 +868,9 @@ export type GratuityPolicyMinOrderByAggregateInput = {
   prorateOnEarlyExit?: Prisma.SortOrder
   includeAllowances?: Prisma.SortOrder
   partMonthBasis?: Prisma.SortOrder
+  unpaidLeaveReducesBase?: Prisma.SortOrder
+  serviceYearsRounding?: Prisma.SortOrder
+  earlyExitMonths?: Prisma.SortOrder
   payTiming?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrder
@@ -933,6 +999,9 @@ export type GratuityPolicyCreateWithoutOrganizationInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -961,6 +1030,9 @@ export type GratuityPolicyUncheckedCreateWithoutOrganizationInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -1019,6 +1091,9 @@ export type GratuityPolicyScalarWhereInput = {
   prorateOnEarlyExit?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
   includeAllowances?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
   partMonthBasis?: Prisma.StringFilter<"GratuityPolicy"> | string
+  unpaidLeaveReducesBase?: Prisma.BoolFilter<"GratuityPolicy"> | boolean
+  serviceYearsRounding?: Prisma.StringFilter<"GratuityPolicy"> | string
+  earlyExitMonths?: Prisma.StringFilter<"GratuityPolicy"> | string
   payTiming?: Prisma.EnumGratuityPayTimingFilter<"GratuityPolicy"> | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFilter<"GratuityPolicy"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableFilter<"GratuityPolicy"> | Date | string | null
@@ -1045,6 +1120,9 @@ export type GratuityPolicyCreateWithoutTaxBandsInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -1074,6 +1152,9 @@ export type GratuityPolicyUncheckedCreateWithoutTaxBandsInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -1117,6 +1198,9 @@ export type GratuityPolicyUpdateWithoutTaxBandsInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1146,6 +1230,9 @@ export type GratuityPolicyUncheckedUpdateWithoutTaxBandsInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1173,6 +1260,9 @@ export type GratuityPolicyCreateWithoutSettlementsInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -1202,6 +1292,9 @@ export type GratuityPolicyUncheckedCreateWithoutSettlementsInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -1245,6 +1338,9 @@ export type GratuityPolicyUpdateWithoutSettlementsInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1274,6 +1370,9 @@ export type GratuityPolicyUncheckedUpdateWithoutSettlementsInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1301,6 +1400,9 @@ export type GratuityPolicyCreateManyOrganizationInput = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: string
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: string
+  earlyExitMonths?: string
   payTiming?: $Enums.GratuityPayTiming
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
@@ -1327,6 +1429,9 @@ export type GratuityPolicyUpdateWithoutOrganizationInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1355,6 +1460,9 @@ export type GratuityPolicyUncheckedUpdateWithoutOrganizationInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1383,6 +1491,9 @@ export type GratuityPolicyUncheckedUpdateManyWithoutOrganizationInput = {
   prorateOnEarlyExit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includeAllowances?: Prisma.BoolFieldUpdateOperationsInput | boolean
   partMonthBasis?: Prisma.StringFieldUpdateOperationsInput | string
+  unpaidLeaveReducesBase?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceYearsRounding?: Prisma.StringFieldUpdateOperationsInput | string
+  earlyExitMonths?: Prisma.StringFieldUpdateOperationsInput | string
   payTiming?: Prisma.EnumGratuityPayTimingFieldUpdateOperationsInput | $Enums.GratuityPayTiming
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1450,6 +1561,9 @@ export type GratuityPolicySelect<ExtArgs extends runtime.Types.Extensions.Intern
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: boolean
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: boolean
+  earlyExitMonths?: boolean
   payTiming?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
@@ -1481,6 +1595,9 @@ export type GratuityPolicySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: boolean
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: boolean
+  earlyExitMonths?: boolean
   payTiming?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
@@ -1509,6 +1626,9 @@ export type GratuityPolicySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: boolean
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: boolean
+  earlyExitMonths?: boolean
   payTiming?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
@@ -1537,6 +1657,9 @@ export type GratuityPolicySelectScalar = {
   prorateOnEarlyExit?: boolean
   includeAllowances?: boolean
   partMonthBasis?: boolean
+  unpaidLeaveReducesBase?: boolean
+  serviceYearsRounding?: boolean
+  earlyExitMonths?: boolean
   payTiming?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
@@ -1547,7 +1670,7 @@ export type GratuityPolicySelectScalar = {
   updatedAt?: boolean
 }
 
-export type GratuityPolicyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "countryCode" | "currencyCode" | "formulaKind" | "defaultRatePercent" | "taxMode" | "flatTaxRatePercent" | "applyPersonalAllowance" | "minServiceMonths" | "daysPerYearOfService" | "daysInYearBasis" | "eligibilityOnFullTermOnly" | "prorateOnEarlyExit" | "includeAllowances" | "partMonthBasis" | "payTiming" | "effectiveFrom" | "effectiveTo" | "versionLabel" | "sourceReference" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["gratuityPolicy"]>
+export type GratuityPolicyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "countryCode" | "currencyCode" | "formulaKind" | "defaultRatePercent" | "taxMode" | "flatTaxRatePercent" | "applyPersonalAllowance" | "minServiceMonths" | "daysPerYearOfService" | "daysInYearBasis" | "eligibilityOnFullTermOnly" | "prorateOnEarlyExit" | "includeAllowances" | "partMonthBasis" | "unpaidLeaveReducesBase" | "serviceYearsRounding" | "earlyExitMonths" | "payTiming" | "effectiveFrom" | "effectiveTo" | "versionLabel" | "sourceReference" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["gratuityPolicy"]>
 export type GratuityPolicyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   taxBands?: boolean | Prisma.GratuityPolicy$taxBandsArgs<ExtArgs>
@@ -1603,6 +1726,18 @@ export type $GratuityPolicyPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * WHOLE_MONTH: a part month counts as a whole month. BY_DAYS: by its days.
      */
     partMonthBasis: string
+    /**
+     * Gratuity from posted payroll: unpaid leave lowers the earnings counted.
+     */
+    unpaidLeaveReducesBase: boolean
+    /**
+     * Years of service: TWO_DECIMALS (as before), EXACT, or WHOLE_YEARS completed.
+     */
+    serviceYearsRounding: string
+    /**
+     * A contract ending early: WITH_PART_MONTH (whole months plus the part of the last, as before), COMPLETED_MONTHS, or PART_AS_WHOLE.
+     */
+    earlyExitMonths: string
     payTiming: $Enums.GratuityPayTiming
     effectiveFrom: Date
     effectiveTo: Date | null
@@ -2053,6 +2188,9 @@ export interface GratuityPolicyFieldRefs {
   readonly prorateOnEarlyExit: Prisma.FieldRef<"GratuityPolicy", 'Boolean'>
   readonly includeAllowances: Prisma.FieldRef<"GratuityPolicy", 'Boolean'>
   readonly partMonthBasis: Prisma.FieldRef<"GratuityPolicy", 'String'>
+  readonly unpaidLeaveReducesBase: Prisma.FieldRef<"GratuityPolicy", 'Boolean'>
+  readonly serviceYearsRounding: Prisma.FieldRef<"GratuityPolicy", 'String'>
+  readonly earlyExitMonths: Prisma.FieldRef<"GratuityPolicy", 'String'>
   readonly payTiming: Prisma.FieldRef<"GratuityPolicy", 'GratuityPayTiming'>
   readonly effectiveFrom: Prisma.FieldRef<"GratuityPolicy", 'DateTime'>
   readonly effectiveTo: Prisma.FieldRef<"GratuityPolicy", 'DateTime'>

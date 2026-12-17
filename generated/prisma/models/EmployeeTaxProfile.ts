@@ -1661,10 +1661,6 @@ export type EnumTd1DeclarationStatusFieldUpdateOperationsInput = {
   set?: $Enums.Td1DeclarationStatus
 }
 
-export type NullableBoolFieldUpdateOperationsInput = {
-  set?: boolean | null
-}
-
 export type EnumPreviousEmploymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PreviousEmploymentStatus
 }

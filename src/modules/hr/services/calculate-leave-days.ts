@@ -30,6 +30,7 @@ export function calculateLeaveDays({
   endDate,
   holidayDates = [],
   category,
+  chargesWeekendBetween,
 }: {
   startDate: Date;
   endDate: Date;
@@ -37,6 +38,8 @@ export function calculateLeaveDays({
   holidayDates?: string[];
   /** Leave type category; only `"SICK"` enables sandwich weekends. */
   category?: string | null;
+  /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
+  chargesWeekendBetween?: boolean | null;
 }): {
   days: CalculatedLeaveDay[];
   requestedQuantity: Prisma.Decimal;
@@ -53,6 +56,7 @@ export function calculateLeaveDays({
     toIsoDate(end),
     holidayDates,
     category,
+    chargesWeekendBetween,
   );
 
   const days: CalculatedLeaveDay[] = built.map((day) => ({

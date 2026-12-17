@@ -384,7 +384,7 @@ type PayslipPreviewInputs = {
       startDate: Date;
       endDate: Date;
       requestedQuantity: { toString(): string };
-      leaveType: { name: string; unit: "DAYS" | "HOURS"; category: string };
+      leaveType: { name: string; unit: "DAYS" | "HOURS"; category: string; chargesWeekendBetween: boolean | null };
     }>;
     offboardingCases: Array<{ lastWorkingDate: Date | null; caseNumber: string | null }>;
     backPayDecisions: Array<{
@@ -490,7 +490,7 @@ async function loadPayslipPreviewInputs(
             startDate: true,
             endDate: true,
             requestedQuantity: true,
-            leaveType: { select: { name: true, unit: true, category: true } },
+            leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true } },
           },
         },
         // Retrenchment: an exit for redundancy whose last day is in the period.
@@ -1097,6 +1097,7 @@ function buildEmployeePayslipPreview(
             unit: request.leaveType.unit,
             name: request.leaveType.name,
             category: request.leaveType.category,
+            chargesWeekendBetween: request.leaveType.chargesWeekendBetween,
           },
         ],
         shared.leaveHolidays,

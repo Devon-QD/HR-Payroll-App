@@ -4,7 +4,7 @@ import {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
-  completedServiceMonths,
+  serviceMonthsFor,
   selectGrantRules,
 } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import {
@@ -33,6 +33,7 @@ import { LEAVE_CONTRACT_YEAR_CONVERSION_REFERENCE_TYPE } from "@/src/modules/hr/
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import {
   contractYearRowDays,
+  loadOrganizationLeaveCounting,
   loadOrganizationLeaveYearBasis,
 } from "@/src/modules/hr/services/rolling-leave-cycles";
 
@@ -301,6 +302,7 @@ export async function planContractYearConversion(
 
   const leaveTypes: LeaveTypeConversion[] = [];
   const seenTypes = new Set<string>();
+  const counting = await loadOrganizationLeaveCounting(prisma, contract.employee.organizationId);
 
   for (const row of rows) {
     const lt = row.leaveType;
@@ -342,7 +344,7 @@ export async function planContractYearConversion(
             utcDay(rule.effectiveTo).getTime() >= cycle.start.getTime()),
       );
       const serviceMonths = contract.employee.hireDate
-        ? completedServiceMonths(contract.employee.hireDate, cycle.start)
+        ? serviceMonthsFor(contract.employee.hireDate, cycle.start, counting.serviceMonths)
         : null;
       const rule = selectGrantRules(effective, serviceMonths)[0];
       return contractYearGrant({
@@ -358,6 +360,7 @@ export async function planContractYearConversion(
               upfront: usesUpfrontEntitlementGrant(rule.accrualMethod),
             }
           : null,
+        partMonths: counting.partMonths,
       });
     });
 

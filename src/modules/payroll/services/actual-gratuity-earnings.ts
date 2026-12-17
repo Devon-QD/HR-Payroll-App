@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { roundMoney } from "@/src/modules/payroll/lib/calculate-gratuity";
+import { unpaidLeaveOn } from "@/src/modules/payroll/lib/gratuity-unpaid-leave";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 
 export type ActualEligibleEarningsResult = {
@@ -24,6 +25,8 @@ export async function sumActualEligibleContractEarnings(input: {
   gratuityIncludedAllowanceNames?: string[];
   /** @deprecated Ignored. */
   totalAllowanceNames?: string[];
+  /** Gratuity policy: unpaid leave (and leave at reduced pay) lowers the earnings counted. */
+  unpaidLeaveReducesBase?: boolean;
 }): Promise<ActualEligibleEarningsResult> {
   const slips = await prisma.payslip.findMany({
     where: {
@@ -40,7 +43,7 @@ export async function sumActualEligibleContractEarnings(input: {
     select: {
       id: true,
       baseSalary: true,
-      snapshot: input.includeAllowances === true,
+      snapshot: input.includeAllowances === true || input.unpaidLeaveReducesBase === true,
       lineItems: {
         select: { code: true },
       },
@@ -64,6 +67,7 @@ export async function sumActualEligibleContractEarnings(input: {
 
     total += base;
     used += 1;
+    if (input.unpaidLeaveReducesBase) total -= unpaidLeaveOn(slip.snapshot);
     if (input.includeAllowances && included.size > 0) {
       const earnings = parsePayslipSnapshot(slip.snapshot)?.payslip.earnings ?? [];
       for (const line of earnings) {

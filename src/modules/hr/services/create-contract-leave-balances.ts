@@ -5,7 +5,7 @@ import {
   type LeaveEntitlementOverride,
 } from "@/src/modules/hr/lib/contract-leave-overrides";
 import {
-  completedServiceMonths,
+  serviceMonthsFor,
   entitlementQuantityDelta,
   selectGrantRules,
 } from "@/src/modules/hr/lib/contract-leave-entitlement";
@@ -17,6 +17,7 @@ import { ensurePersonalLeaveType } from "@/src/modules/hr/services/ensure-person
 import {
   contractYearRowDays,
   createRollingLeaveCycles,
+  loadOrganizationLeaveCounting,
   resolveRollingLeaveTypes,
 } from "@/src/modules/hr/services/rolling-leave-cycles";
 
@@ -213,8 +214,9 @@ export async function createContractLeaveBalances(
   // Tenure is Employee.hireDate (required) measured to this contract's start.
   // The contract row has no separate service-start field. If hireDate is
   // missing, skip the service-month filter rather than guessing tenure.
+  const counting = await loadOrganizationLeaveCounting(db, contract.employee.organizationId);
   const serviceMonths = contract.employee.hireDate
-    ? completedServiceMonths(contract.employee.hireDate, contract.startDate)
+    ? serviceMonthsFor(contract.employee.hireDate, contract.startDate, counting.serviceMonths)
     : null;
 
   const selectedRules = selectGrantRules(rules, serviceMonths);
@@ -246,6 +248,7 @@ export async function createContractLeaveBalances(
               contractEnd: contractEndDate,
               prorate: rule.prorateFirstYear,
               prorateFinalYear: rule.prorateFinalYear,
+              partMonths: counting.partMonths,
             })
           : new Prisma.Decimal(0);
 

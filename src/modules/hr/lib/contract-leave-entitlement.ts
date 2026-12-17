@@ -1,4 +1,4 @@
-import { inclusiveContractMonths } from "@/src/modules/payroll/lib/calculate-gratuity";
+import { inclusiveContractMonths, monthsWorked } from "@/src/modules/payroll/lib/calculate-gratuity";
 
 const MONTHS_PER_YEAR = 12;
 
@@ -33,6 +33,25 @@ export function completedServiceMonths(serviceStart: Date, asOf: Date): number {
   }
 
   return Math.max(0, months);
+}
+
+/**
+ * Months of service for leave rules: completed months (as before), or a month
+ * that has started counts too.
+ */
+export function serviceMonthsFor(
+  serviceStart: Date,
+  asOf: Date,
+  method: "COMPLETED" | "STARTED" = "COMPLETED",
+): number {
+  const completed = completedServiceMonths(serviceStart, asOf);
+  if (method === "COMPLETED") return completed;
+  const start = startOfUtcDay(serviceStart);
+  const end = startOfUtcDay(asOf);
+  if (end.getTime() <= start.getTime()) return 0;
+  const boundary = new Date(start);
+  boundary.setUTCMonth(boundary.getUTCMonth() + completed);
+  return end.getTime() > boundary.getTime() ? completed + 1 : completed;
 }
 
 export type ServiceBoundedEntitlementRule = {
@@ -122,6 +141,7 @@ export function calculateContractLeaveEntitlementDays({
   contractEnd,
   prorate,
   prorateFinalYear = false,
+  partMonths = "WHOLE_MONTH",
 }: {
   annualEntitlement: number | string;
   contractStart: Date;
@@ -134,6 +154,8 @@ export function calculateContractLeaveEntitlementDays({
    * When false, the historical single-year cap is unchanged.
    */
   prorateFinalYear?: boolean;
+  /** How a part month counts (Leave year settings). */
+  partMonths?: "WHOLE_MONTH" | "BY_DAYS";
 }): number {
   const annual = Number(annualEntitlement);
 
@@ -147,7 +169,10 @@ export function calculateContractLeaveEntitlementDays({
     return roundLeaveQuantity(annual);
   }
 
-  const contractMonths = inclusiveContractMonths(contractStart, contractEnd);
+  const contractMonths =
+    partMonths === "BY_DAYS"
+      ? monthsWorked(contractStart, contractEnd)
+      : inclusiveContractMonths(contractStart, contractEnd);
 
   if (!prorateFinalYear) {
     const entitlement =

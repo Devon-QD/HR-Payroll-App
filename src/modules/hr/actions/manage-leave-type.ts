@@ -12,6 +12,13 @@ import { isLeaveTypeCategory } from "@/src/modules/hr/lib/infer-leave-type-categ
 import { isLeaveYearBasis } from "@/src/modules/hr/lib/leave-year";
 import { checkLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
 
+/** "YES" / "NO" from the form; anything else follows the default (sick leave only). */
+function weekendChoice(value: FormDataEntryValue | null): boolean | null {
+  if (value === "YES") return true;
+  if (value === "NO") return false;
+  return null;
+}
+
 export type LeaveTypeFormState = {
   status: "idle" | "error";
   message: string;
@@ -182,6 +189,7 @@ function validateLeaveType(formData: FormData) {
       payOutAtContractEnd: formData.get("payOutAtContractEnd") === "on",
       paySteps,
       offsetsNisBenefit: formData.get("offsetsNisBenefit") === "on",
+      chargesWeekendBetween: weekendChoice(formData.get("chargesWeekendBetween")),
       leaveYearBasis,
       colour: nullableText(formData, "colour"),
       sortOrder: Number.isInteger(sortOrder) ? sortOrder : 0,

@@ -9,12 +9,14 @@ export function calculateContractLeaveEntitlement({
   contractEnd,
   prorate,
   prorateFinalYear = false,
+  partMonths,
 }: {
   annualEntitlement: Prisma.Decimal | number | string;
   contractStart: Date;
   contractEnd: Date;
   prorate: boolean;
   prorateFinalYear?: boolean;
+  partMonths?: "WHOLE_MONTH" | "BY_DAYS";
 }): Prisma.Decimal {
   return new Prisma.Decimal(
     calculateContractLeaveEntitlementDays({
@@ -23,6 +25,7 @@ export function calculateContractLeaveEntitlement({
       contractEnd,
       prorate,
       prorateFinalYear,
+      partMonths,
     }),
   );
 }

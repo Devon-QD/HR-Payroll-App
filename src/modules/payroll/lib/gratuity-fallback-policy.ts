@@ -124,13 +124,13 @@ export function gratuityConfigWarnings(input: {
     warnings.push({
       code: "GRATUITY_FALLBACK_MISSING",
       message:
-        "No gratuity fallback policy is configured (payroll.gratuity_fallback_policy). Contracts not covered by a dated gratuity policy will show no gratuity tax.",
+        "Some contracts may end before your earliest gratuity policy starts, and there is no backup policy for them, so their gratuity would show no tax. To fix it, add a gratuity policy dated from before those contracts end.",
     });
   } else if (gratuityPolicyMissingTaxBands(input.fallback.input)) {
     warnings.push({
       code: "GRATUITY_FALLBACK_NO_BANDS",
       message:
-        "The gratuity fallback policy is tiered but has no tax bands — gratuity tax will calculate as zero for contracts it covers.",
+        "The backup gratuity policy (for contracts before your earliest dated policy) is taxed in bands but has none, so its gratuity tax would be zero. To fix it, add a gratuity policy dated from before those contracts end.",
     });
   }
   for (const policy of input.policies) {

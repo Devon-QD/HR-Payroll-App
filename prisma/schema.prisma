@@ -1918,6 +1918,8 @@ model LeaveType {
   paySteps               Json?
   /// Take the NIS benefit (sickness, maternity) paid for this leave off pay.
   offsetsNisBenefit      Boolean           @default(false)
+  /// Charge a weekend that falls between two days of this leave. Null: only for sick leave (as before).
+  chargesWeekendBetween  Boolean?
   /// Null = follow the organisation's leave year setting.
   leaveYearBasis         LeaveYearBasis?
   colour                 String?
@@ -5306,6 +5308,12 @@ model GratuityPolicy {
   includeAllowances        Boolean             @default(false)
   /// WHOLE_MONTH: a part month counts as a whole month. BY_DAYS: by its days.
   partMonthBasis           String              @default("WHOLE_MONTH")
+  /// Gratuity from posted payroll: unpaid leave lowers the earnings counted.
+  unpaidLeaveReducesBase   Boolean             @default(false)
+  /// Years of service: TWO_DECIMALS (as before), EXACT, or WHOLE_YEARS completed.
+  serviceYearsRounding     String              @default("TWO_DECIMALS")
+  /// A contract ending early: WITH_PART_MONTH (whole months plus the part of the last, as before), COMPLETED_MONTHS, or PART_AS_WHOLE.
+  earlyExitMonths          String              @default("WITH_PART_MONTH")
   payTiming                GratuityPayTiming   @default(OFF_CYCLE_AFTER_END)
   effectiveFrom            DateTime            @db.Date
   effectiveTo              DateTime?           @db.Date
