@@ -6,6 +6,8 @@ import { createSystemNotification } from "@/src/modules/notifications/services/c
 import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
+import { MAX_PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/probation-warning";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -27,11 +29,13 @@ export type ProbationEndingReminderResult = {
 
 /**
  * Remind HR/contract managers and the linked employee when probation ends
- * within 30 days (or is overdue) and no decision is recorded. Deduplicates per contract + title within 14 days.
+ * within the organisation's probation warning window (Settings → Employment
+ * setup, 30 days unless changed) or is overdue, and no decision is recorded. Deduplicates per contract + title within 14 days.
  */
 export async function notifyProbationEndingReminders(): Promise<ProbationEndingReminderResult> {
   const today = startOfUtcDay();
-  const windowEnd = addUtcDays(today, 30);
+  // Widest window any organisation may set; each contract is checked against its own below.
+  const windowEnd = addUtcDays(today, MAX_PROBATION_WARNING_DAYS);
 
   const contracts = await prisma.employmentContract.findMany({
     where: {
@@ -95,8 +99,18 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
     return recipients;
   }
 
+  const warningDaysByOrg = new Map<string, number>();
+  async function warningDaysForOrg(organizationId: string) {
+    const cached = warningDaysByOrg.get(organizationId);
+    if (cached !== undefined) return cached;
+    const days = await getProbationWarningDays(organizationId);
+    warningDaysByOrg.set(organizationId, days);
+    return days;
+  }
+
   let notified = 0;
   let skipped = 0;
+  let outsideWindow = 0;
   const dedupeSince = addUtcDays(today, -14);
 
   for (const contract of contracts) {
@@ -105,12 +119,19 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
       continue;
     }
 
-    const managers = await managersForOrg(contract.employee.organizationId);
+    const warningDays = await warningDaysForOrg(contract.employee.organizationId);
     const endIso = contract.probationEndDate.toISOString().slice(0, 10);
     const daysUntil = Math.ceil(
       (contract.probationEndDate.getTime() - today.getTime()) /
         (1000 * 60 * 60 * 24),
     );
+
+    if (daysUntil > warningDays) {
+      // Not yet inside this organisation's window: not considered today.
+      outsideWindow += 1;
+      continue;
+    }
+    const managers = await managersForOrg(contract.employee.organizationId);
 
     let windowLabel: string;
     if (daysUntil < 0) {
@@ -119,11 +140,8 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
       windowLabel = "within 7 days";
     } else if (daysUntil <= 14) {
       windowLabel = "within 14 days";
-    } else if (daysUntil <= 30) {
-      windowLabel = "within 30 days";
     } else {
-      skipped += 1;
-      continue;
+      windowLabel = `within ${warningDays} days`;
     }
 
     const positionLabel =
@@ -218,5 +236,5 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
     }
   }
 
-  return { considered: contracts.length, notified, skipped };
+  return { considered: contracts.length - outsideWindow, notified, skipped };
 }

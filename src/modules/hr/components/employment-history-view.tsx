@@ -232,6 +232,7 @@ export function EmploymentHistoryView({
     today,
     viewer,
     contractHref: timeline.links.contracts,
+    probationWarningDays: timeline.probationWarningDays,
   });
   const firstContract = liveContracts(timeline.contracts)[0]?.startDate ?? null;
   const startDate =

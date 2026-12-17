@@ -29,8 +29,11 @@ const initialState: CloseContractFormState = {
 
 export function CloseEmploymentContractForm({
   contract,
+  probationWarningDays,
 }: {
   contract: EmploymentContractProfile;
+  /** The organisation's probation warning window (Settings → Employment setup). */
+  probationWarningDays: number;
 }) {
   const nonEmployeePayee = isNonEmployeePayee(
     contract.employee.workforceCategory,
@@ -39,6 +42,7 @@ export function CloseEmploymentContractForm({
     contract.probationEndDate,
     undefined,
     contract.probationConfirmedOn !== null,
+    probationWarningDays,
   );
   const closingAfterProbation =
     probationStatus.phase === "ended" || probationStatus.phase === "upcoming";

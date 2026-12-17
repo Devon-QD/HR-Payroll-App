@@ -201,9 +201,9 @@ function nearingEndBubbleVariant(contract: {
 }
 
 function isProbationNearing(
-  category: "ENDED" | "WITHIN_30_DAYS" | "LATER" | "CONFIRMED" | "NO_PROBATION",
+  category: "ENDED" | "ENDING_SOON" | "LATER" | "CONFIRMED" | "NO_PROBATION",
 ): boolean {
-  return category === "ENDED" || category === "WITHIN_30_DAYS";
+  return category === "ENDED" || category === "ENDING_SOON";
 }
 
 function isContractNearing(

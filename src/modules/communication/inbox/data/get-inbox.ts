@@ -395,7 +395,7 @@ async function reminderItems(): Promise<InboxItem[]> {
     });
   }
   for (const p of home.probationsEnding) {
-    if (p.daysUntilEnd > 30) continue;
+    if (p.daysUntilEnd > home.probationWarningDays) continue;
     items.push({
       key: `probation:${p.id}:${p.probationEndDate}`,
       type: "probation",

@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import type { DashboardSummary } from "@/src/core/dashboard/get-dashboard-summary";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { todayIsoDate } from "@/src/lib/today";
 import {
@@ -275,7 +274,7 @@ export async function getDashboardSpotlight(
   }
 
   if (dashboard.canViewContracts) {
-    const soon = dashboard.probationsEnding.filter((row) => row.daysUntilEnd <= PROBATION_WARNING_DAYS);
+    const soon = dashboard.probationsEnding.filter((row) => row.daysUntilEnd <= dashboard.probationWarningDays);
     const overdue = soon.filter((row) => row.daysUntilEnd < 0);
     const urgent = soon.filter((row) => row.daysUntilEnd <= 7);
     const first = soon[0] ?? dashboard.probationsEnding[0] ?? null;
@@ -301,7 +300,7 @@ export async function getDashboardSpotlight(
       key: "probation",
       title: "Probation ending",
       value: String(dashboard.probationsEndingSoonCount),
-      hint: overdue.length > 0 ? `${overdue.length} past the end date` : urgent.length > 0 ? `${urgent.length} within 7 days` : `Next ${PROBATION_WARNING_DAYS} days`,
+      hint: overdue.length > 0 ? `${overdue.length} past the end date` : urgent.length > 0 ? `${urgent.length} within 7 days` : `Next ${dashboard.probationWarningDays} days`,
       tone: urgent.length > 0 ? "danger" : dashboard.probationsEndingSoonCount > 0 ? "warning" : "default",
       href: "/contracts",
       eyebrow: "Probation",

@@ -27,6 +27,7 @@ import {
 import { reconcileEmploymentContractsForEmployee } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { collapseSamePeriodContractHistory } from "@/src/modules/hr/lib/collapse-same-period-contract-history";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 
 export type EmploymentContractListAllowance = {
   categoryName: string;
@@ -754,7 +755,8 @@ export type ContractMonitoringRecord = {
     | "NO_END_DATE";
   probationCategory:
     | "ENDED"
-    | "WITHIN_30_DAYS"
+    /** Ends within the probation warning window (Settings → Employment setup). */
+    | "ENDING_SOON"
     | "LATER"
     | "CONFIRMED"
     | "NO_PROBATION";
@@ -775,7 +777,8 @@ export type ContractMonitoringDashboard = {
     expiringWithin30Days: number;
     expiringWithin60Days: number;
     expiringWithin90Days: number;
-    probationEndingWithin30Days: number;
+    /** Ended undecided, or ending within the probation warning window. */
+    probationEndingSoon: number;
     expired: number;
     missingEndDate: number;
     estimatedNetGratuityExposure: string;
@@ -811,6 +814,7 @@ function contractExpiryCategory(
 function probationMonitorCategory(
   daysUntilProbationEnd: number | null,
   confirmed: boolean,
+  warningDays: number,
 ): ContractMonitoringRecord["probationCategory"] {
   if (daysUntilProbationEnd === null) {
     return "NO_PROBATION";
@@ -824,8 +828,8 @@ function probationMonitorCategory(
     return "ENDED";
   }
 
-  if (daysUntilProbationEnd <= 30) {
-    return "WITHIN_30_DAYS";
+  if (daysUntilProbationEnd <= warningDays) {
+    return "ENDING_SOON";
   }
 
   return "LATER";
@@ -848,7 +852,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
         expiringWithin30Days: 0,
         expiringWithin60Days: 0,
         expiringWithin90Days: 0,
-        probationEndingWithin30Days: 0,
+        probationEndingSoon: 0,
         expired: 0,
         missingEndDate: 0,
         estimatedNetGratuityExposure: "0.00",
@@ -944,6 +948,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
 
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
+  const probationWarningDays = await getProbationWarningDays(organization.id);
 
   const policyCache = new Map<
     string,
@@ -1055,7 +1060,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       daysUntilExpiry,
       daysUntilProbationEnd,
       expiryCategory: contractExpiryCategory(daysUntilExpiry),
-      probationCategory: probationMonitorCategory(daysUntilProbationEnd, contract.probationDecisions.length > 0),
+      probationCategory: probationMonitorCategory(daysUntilProbationEnd, contract.probationDecisions.length > 0, probationWarningDays),
       gratuityEligible: contract.gratuityEligible,
       estimatedGrossEarnings: estimatedGrossEarnings?.toFixed(2) ?? null,
       estimatedGrossGratuity: estimatedGrossGratuity?.toFixed(2) ?? null,
@@ -1095,10 +1100,10 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       expiringWithin90Days: currentRecords.filter(
         (contract) => contract.expiryCategory === "WITHIN_90_DAYS",
       ).length,
-      probationEndingWithin30Days: currentRecords.filter(
+      probationEndingSoon: currentRecords.filter(
         (contract) =>
           contract.isCurrent &&
-          (contract.probationCategory === "WITHIN_30_DAYS" ||
+          (contract.probationCategory === "ENDING_SOON" ||
             contract.probationCategory === "ENDED"),
       ).length,
       expired: records.filter(

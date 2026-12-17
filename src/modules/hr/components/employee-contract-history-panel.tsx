@@ -29,8 +29,10 @@ function money(value: string, currency: string): string {
 
 function ContractStatusBadges({
   contract,
+  probationWarningDays,
 }: {
   contract: EmploymentContractListRecord;
+  probationWarningDays?: number;
 }) {
   const isLiveCurrent = isLiveCurrentEmploymentContract({
     status: contract.status,
@@ -41,7 +43,7 @@ function ContractStatusBadges({
     isCurrent: contract.isCurrent,
     startDate: contract.startDate,
   });
-  const probation = resolveProbationStatus(contract.probationEndDate, undefined, contract.probationConfirmedOn !== null);
+  const probation = resolveProbationStatus(contract.probationEndDate, undefined, contract.probationConfirmedOn !== null, probationWarningDays);
 
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -97,12 +99,15 @@ export function EmployeeContractHistoryPanel({
   contracts,
   emptyMessage = "No employment contracts yet. Create a contract to start this person’s history.",
   showPay = true,
+  probationWarningDays,
 }: {
   employeeId: string;
   contracts: EmploymentContractListRecord[];
   /** False when the viewer may not see remuneration: pay columns are left out. */
   showPay?: boolean;
   emptyMessage?: string;
+  /** The organisation's probation warning window (Settings → Employment setup). */
+  probationWarningDays?: number;
 }) {
   if (contracts.length === 0) {
     return <HubEmptyState message={emptyMessage} />;
@@ -144,7 +149,7 @@ export function EmployeeContractHistoryPanel({
                     ].join(" · ")
                   : undefined
               }
-              badges={<ContractStatusBadges contract={contract} />}
+              badges={<ContractStatusBadges contract={contract} probationWarningDays={probationWarningDays} />}
             />
           );
         })}
@@ -186,7 +191,7 @@ export function EmployeeContractHistoryPanel({
                         {contract.jobTitle}
                       </span>
                       <div className="mt-1">
-                        <ContractStatusBadges contract={contract} />
+                        <ContractStatusBadges contract={contract} probationWarningDays={probationWarningDays} />
                       </div>
                     </td>
                     <td className="px-3 py-4">

@@ -3,6 +3,7 @@ import { getEmployeeReadiness } from "@/src/core/lifecycle/get-employee-readines
 import { todayIsoDate } from "@/src/lib/today";
 import { PAYROLL_SETUP_CAPABILITIES } from "@/src/modules/auth/lib/capability-check";
 import { missingEmployeeDetails, type MissingDetailsInput } from "@/src/modules/hr/lib/employee-overview-facts";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { personToDos } from "@/src/modules/hr/lib/person-to-do";
 import { hasLeft } from "@/src/modules/hr/lib/registration";
 
@@ -20,10 +21,11 @@ export async function getPersonToDos(
   viewer: Viewer,
 ) {
   const open = { organizationId, employeeId: employee.id };
-  const [readiness, onboarding, offboarding] = await Promise.all([
+  const [readiness, onboarding, offboarding, warningDays] = await Promise.all([
     getEmployeeReadiness(organizationId, employee.id),
     prisma.employeeOnboardingCase.findMany({ ...CASE, where: { ...open, status: { in: ["OPEN", "READY"] } } }),
     prisma.employeeOffboardingCase.findMany({ ...CASE, where: { ...open, status: { in: ["OPEN", "CLEARED"] } } }),
+    getProbationWarningDays(organizationId),
   ]);
   if (!readiness || (!readiness.leaving && hasLeft(employee.employmentStatus))) return null;
   return personToDos({
@@ -32,6 +34,7 @@ export async function getPersonToDos(
     leaving: readiness.leaving,
     facts: readiness.facts,
     missingDetails: missingEmployeeDetails(employee),
+    warningDays,
     openCases: [
       ...onboarding.map((row) => ({ kind: "onboarding" as const, tasks: row.tasks })),
       ...offboarding.map((row) => ({ kind: "offboarding" as const, tasks: row.tasks })),

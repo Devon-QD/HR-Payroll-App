@@ -135,7 +135,7 @@ export async function getNeedsYouActions(
 
   let probationSoonCount = 0;
   for (const probation of dashboard.probationsEnding.slice(0, 6)) {
-    if (probation.daysUntilEnd > 30) continue;
+    if (probation.daysUntilEnd > dashboard.probationWarningDays) continue;
     probationSoonCount += 1;
     actions.push({
       id: `probation-${probation.id}`,

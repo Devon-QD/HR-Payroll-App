@@ -15,6 +15,8 @@ import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-sect
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeContractHistory } from "@/src/modules/hr/data/get-employment-contracts";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 import { viewerAccessFor } from "@/src/modules/employment-config/data/load-employment-config";
@@ -86,6 +88,7 @@ export default async function EmployeeContractsPage({
             : history.contracts.map((contract) => ({ ...contract, baseSalary: "", allowanceItems: [] }))
         }
         showPay={showPay}
+        probationWarningDays={await getProbationWarningDays(await getSessionOrganizationId())}
       />
       <ConcurrentAppointmentsPanel
         employeeId={history.employee.id}

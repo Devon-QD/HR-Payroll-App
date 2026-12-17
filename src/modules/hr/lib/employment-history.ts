@@ -6,6 +6,7 @@
 import { addCalendarMonths } from "@/src/lib/contract-dates";
 import { formatDisplayDate } from "@/src/lib/format";
 import { CONTRACT_END_SOON_MONTHS } from "@/src/modules/hr/lib/employee-employment-span";
+import { DEFAULT_PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/probation-warning";
 
 const MS_DAY = 86_400_000;
 
@@ -385,6 +386,8 @@ export function buildComingUp(input: {
   today: string;
   viewer: HistoryViewer;
   contractHref: string | null;
+  /** Days before the end that probation shows as a warning (the probation warning setting). */
+  probationWarningDays?: number;
 }): ComingUpItem[] {
   if (input.terminationDate && input.terminationDate <= input.today) return [];
   const items: ComingUpItem[] = [];
@@ -398,7 +401,7 @@ export function buildComingUp(input: {
       icon: "probation",
       title: viewer.isSelf ? "Probation ends" : "Probation confirmation due",
       detail: `${formatDisplayDate(current.probationEndDate)} · ${relativeDays(days)}`,
-      warn: days <= 30,
+      warn: days <= (input.probationWarningDays ?? DEFAULT_PROBATION_WARNING_DAYS),
       href: input.contractHref,
       at: current.probationEndDate,
     });

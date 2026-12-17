@@ -21,6 +21,8 @@ import {
   type HistoryLeave,
 } from "@/src/modules/hr/lib/employment-history";
 import { VACATION_LEAVE_TYPE_CODE } from "@/src/modules/hr/lib/vacation-forfeiture";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
+import { DEFAULT_PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/probation-warning";
 
 export type EmployeeTimelineEvent = HistoryEvent;
 
@@ -35,6 +37,8 @@ export type EmployeeTimelinePayload = {
   /** Null unless the viewer may see leave balances. */
   vacationAvailable: number | null;
   vacationAtRisk: { availableDays: number; contractEndDateIso: string } | null;
+  /** The organisation's probation warning window (Settings → Employment setup). */
+  probationWarningDays: number;
   links: { contracts: string };
 };
 
@@ -57,6 +61,7 @@ const emptyTimeline = (): EmployeeTimelinePayload => ({
   events: [],
   vacationAvailable: null,
   vacationAtRisk: null,
+  probationWarningDays: DEFAULT_PROBATION_WARNING_DAYS,
   links: { contracts: "/me/contracts" },
 });
 
@@ -94,6 +99,7 @@ async function loadEmployeeTimeline(
     where: { id: employeeId },
     select: {
       id: true,
+      organizationId: true,
       hireDate: true,
       terminationDate: true,
       previousPeriods: { orderBy: { startDate: "asc" }, select: { id: true, startDate: true, endDate: true, jobTitle: true, departmentName: true } },
@@ -414,6 +420,7 @@ async function loadEmployeeTimeline(
     events,
     vacationAvailable,
     vacationAtRisk,
+    probationWarningDays: await getProbationWarningDays(employee.organizationId),
     links: { contracts: links.contracts },
   };
 }

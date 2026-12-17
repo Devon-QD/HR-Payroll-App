@@ -28,6 +28,7 @@ import {
 } from "@/src/modules/employment-config/data/load-employment-config";
 import { loadRecordValues } from "@/src/modules/employment-config/services/employment-record-service";
 import type { ContractCompensationSummary, EmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
 import { daysUntilExpiry } from "@/src/modules/hr/lib/correspondence-visibility";
 
@@ -143,7 +144,7 @@ export async function getContractDisplay(input: {
     select: { organizationId: true, departmentId: true },
   });
   const organizationId = employee?.organizationId ?? "";
-  const [configuration, record, position] = await Promise.all([
+  const [configuration, record, position, probationWarningDays] = await Promise.all([
     getEmploymentConfiguration(organizationId),
     prisma.employmentRecord.findUnique({
       where: { contractId: contract.id },
@@ -155,6 +156,7 @@ export async function getContractDisplay(input: {
           select: { title: true, department: { select: { name: true } } },
         })
       : null,
+    getProbationWarningDays(organizationId),
   ]);
   const department =
     position?.department ??
@@ -287,7 +289,7 @@ export async function getContractDisplay(input: {
   }
 
   // Header chips, in configured order.
-  const probation = resolveProbationStatus(contract.probationEndDate, undefined, contract.probationConfirmedOn !== null);
+  const probation = resolveProbationStatus(contract.probationEndDate, undefined, contract.probationConfirmedOn !== null, probationWarningDays);
   const chips: HeaderChip[] = [];
   for (const key of layout.header.chips) {
     switch (key) {

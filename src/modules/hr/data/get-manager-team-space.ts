@@ -8,8 +8,8 @@ import { EMERGENCY_CONTACTS_SELECT } from "@/src/modules/hr/services/emergency-c
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import {
-  PROBATION_WARNING_DAYS,
   resolveProbationStatus,
   type ProbationPhase,
 } from "@/src/modules/hr/lib/contract-probation";
@@ -67,6 +67,8 @@ export type ManagerTeamSpaceData = {
   attention: ManagerTeamAttention;
   canApproveLeave: boolean;
   canViewDirectory: boolean;
+  /** The organisation's probation warning window (Settings → Employment setup). */
+  probationWarningDays: number;
 };
 
 function formatDate(value: Date): string {
@@ -96,6 +98,8 @@ export const getManagerTeamSpace = cache(
       "people.manage",
     );
 
+    const probationWarningDays = await getProbationWarningDays(user.organizationId);
+
     const governedLeave = canApproveLeave
       ? await governedLeaveIds(
           { userId: user.id, organizationId: user.organizationId, permissions: capabilities.permissions },
@@ -115,6 +119,7 @@ export const getManagerTeamSpace = cache(
         },
         canApproveLeave,
         canViewDirectory,
+        probationWarningDays,
       };
     }
 
@@ -216,7 +221,7 @@ export const getManagerTeamSpace = cache(
     const enrichedReports: ManagerTeamReport[] = reports.map((report) => {
       const current = probationByEmployee.get(report.employeeId);
       const probationEnd = current?.endDate ?? null;
-      const probation = resolveProbationStatus(probationEnd, undefined, current?.confirmed);
+      const probation = resolveProbationStatus(probationEnd, undefined, current?.confirmed, probationWarningDays);
       return {
         ...report,
         employmentStatus: statusById.get(report.employeeId) ?? "ACTIVE",
@@ -263,7 +268,7 @@ export const getManagerTeamSpace = cache(
       if (report.daysUntilProbationEnd == null) {
         return false;
       }
-      return report.daysUntilProbationEnd <= PROBATION_WARNING_DAYS;
+      return report.daysUntilProbationEnd <= probationWarningDays;
     }).length;
 
     const sharedLetterCount = enrichedReports.reduce(
@@ -281,6 +286,7 @@ export const getManagerTeamSpace = cache(
       },
       canApproveLeave,
       canViewDirectory,
+      probationWarningDays,
     };
   },
 );

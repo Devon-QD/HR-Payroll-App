@@ -39,6 +39,7 @@ import {
 } from "@/src/modules/hr/data/get-employment-contracts";
 import { getStoredFileVersionChain } from "@/src/modules/hr/lib/stored-file-version-chain";
 import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import {
   resolveProbationStatus,
 } from "@/src/modules/hr/lib/contract-probation";
@@ -114,10 +115,12 @@ export default async function EmploymentContractPage({
   const canManageGratuity = access.capabilities.can("payroll.manage");
   const isCollected = Boolean(contract.collectedAt);
   const isEmployeeSelf = currentUser?.employeeId === id;
+  const probationWarningDays = await getProbationWarningDays(await requireSessionOrganizationId());
   const probationStatus = resolveProbationStatus(
     contract.probationEndDate,
     undefined,
     contract.probationConfirmedOn !== null,
+    probationWarningDays,
   );
   // Reasons and planned last days are for HR, never the employee's own view.
   const probationDecisions = access.canManage ? await getProbationDecisions(contract.id) : [];

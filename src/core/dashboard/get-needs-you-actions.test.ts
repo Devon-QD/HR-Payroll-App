@@ -19,6 +19,7 @@ function dashboard(overrides: Partial<OperationalHomeDashboard & HomeSignals>): 
     canViewContracts: false,
     contractsExpiringCount: 0,
     probationsEndingSoonCount: 0,
+    probationWarningDays: 30,
     changeRequestsWaiting: { personal: 0, bank: 0 },
     accessReviewDue: false,
     draftsWaiting: { employee: 0, asset: 0 },
@@ -67,6 +68,20 @@ describe("Needs you: hire / exit tasks", () => {
     expect(result.actions.map((action) => action.id)).toEqual(["probation-p1", "access-review-due"]);
     expect(result.attentionTotal).toBe(2);
     expect(result.categories.find((category) => category.id === "probation")?.count).toBe(1);
+  });
+
+  it("lists probations only inside the organisation's warning window", async () => {
+    const row = { employeeId: "e1", employeeName: "Ana R", positionTitle: "Officer", probationEndDate: "2027-01-20" };
+    const probationsEnding = [
+      { ...row, id: "p-near", daysUntilEnd: 10 },
+      { ...row, id: "p-far", daysUntilEnd: 40 },
+    ];
+    const standard = await getNeedsYouActions(dashboard({ canViewContracts: true, probationsEnding }));
+    expect(standard.actions.map((action) => action.id)).toEqual(["probation-p-near"]);
+    const wider = await getNeedsYouActions(dashboard({ canViewContracts: true, probationsEnding, probationWarningDays: 45 }));
+    expect(wider.actions.map((action) => action.id)).toEqual(["probation-p-near", "probation-p-far"]);
+    const narrower = await getNeedsYouActions(dashboard({ canViewContracts: true, probationsEnding, probationWarningDays: 7 }));
+    expect(narrower.actions.map((action) => action.id)).toEqual([]);
   });
 
   it("opens the decision, keeps overdue probations, and follows leavers to the exit", async () => {

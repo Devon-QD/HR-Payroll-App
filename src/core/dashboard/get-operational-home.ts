@@ -20,7 +20,7 @@ import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
-import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { todayIsoDate } from "@/src/lib/today";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
@@ -92,8 +92,10 @@ export type OperationalHomeDashboard = {
   canDecideProbation: boolean;
   /** Active current contracts whose probation still needs a decision, now or later. */
   probationsEndingCount: number;
-  /** Subset already ended or ending within PROBATION_WARNING_DAYS. */
+  /** Subset already ended or ending within probationWarningDays. */
   probationsEndingSoonCount: number;
+  /** The organisation's probation warning window (Settings → Employment setup). */
+  probationWarningDays: number;
   currentlyOnLeaveCount: number;
   canApproveLeave: boolean;
   canViewLeave: boolean;
@@ -300,7 +302,8 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     },
   };
 
-  const probationWarningEnd = addUtcDays(today, PROBATION_WARNING_DAYS);
+  const probationWarningDays = await getProbationWarningDays(organizationId);
+  const probationWarningEnd = addUtcDays(today, probationWarningDays);
   const probationEndingWhere: Prisma.EmploymentContractWhereInput = {
     isCurrent: true,
     status: "ACTIVE",
@@ -656,6 +659,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     canDecideProbation,
     probationsEndingCount,
     probationsEndingSoonCount,
+    probationWarningDays,
     probationsEnding: probationsEnding
       .filter((contract) => contract.probationEndDate)
       .map((contract) => {

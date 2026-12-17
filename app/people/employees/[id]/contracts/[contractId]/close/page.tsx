@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { CloseEmploymentContractForm } from "@/src/modules/hr/components/close-employment-contract-form";
 import { getEmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireContractManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
@@ -33,5 +35,10 @@ export default async function CloseEmploymentContractPage({
     redirect(`/people/employees/${id}/contracts/${contractId}`);
   }
 
-  return <CloseEmploymentContractForm contract={contract} />;
+  return (
+    <CloseEmploymentContractForm
+      contract={contract}
+      probationWarningDays={await getProbationWarningDays(await getSessionOrganizationId())}
+    />
+  );
 }

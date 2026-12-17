@@ -2,11 +2,10 @@ import {
   addCalendarDays,
   addCalendarMonths,
 } from "@/src/lib/contract-dates";
+import { DEFAULT_PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/probation-warning";
 
 /** Preset probation lengths offered on the contract form. */
 export type ProbationDurationPreset = "none" | "1M" | "3M" | "6M" | "custom";
-
-export const PROBATION_WARNING_DAYS = 30;
 
 export type ProbationPhase = "none" | "upcoming" | "active" | "ended" | "confirmed";
 
@@ -122,6 +121,8 @@ export function resolveProbationStatus(
   today: Date = new Date(),
   /** The appointment was confirmed: nothing is waiting, whatever the date. */
   confirmed = false,
+  /** Days before the end that count as "upcoming" (the organisation's probation warning setting). */
+  warningDays: number = DEFAULT_PROBATION_WARNING_DAYS,
 ): ProbationStatus {
   if (!probationEndDate) {
     return { phase: "none", daysUntilEnd: null, label: null };
@@ -152,7 +153,7 @@ export function resolveProbationStatus(
     };
   }
 
-  if (daysUntilEnd <= PROBATION_WARNING_DAYS) {
+  if (daysUntilEnd <= warningDays) {
     return {
       phase: "upcoming",
       daysUntilEnd,

@@ -9,6 +9,8 @@ import { EmployeeContractHistoryPanel } from "@/src/modules/hr/components/employ
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { getEmployeeContractHistory } from "@/src/modules/hr/data/get-employment-contracts";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { contractStatusLabel } from "@/src/modules/hr/lib/contract-lifecycle";
 import { expectedSignature } from "@/src/modules/signoff/lib/sign-off";
@@ -127,6 +129,7 @@ export default async function MyContractsPage() {
         employeeId={employeeId}
         contracts={history?.contracts ?? []}
         emptyMessage="No employment contracts are on your file yet."
+        probationWarningDays={await getProbationWarningDays(await getSessionOrganizationId())}
       />
     </>
   );

@@ -36,7 +36,7 @@ export function ManagerTeamSpace({
   data,
   overflowItems = [],
 }: ManagerTeamSpaceProps) {
-  const { reports, pendingLeave, attention, canApproveLeave } = data;
+  const { reports, pendingLeave, attention, canApproveLeave, probationWarningDays } = data;
 
   const probationAttention = reports.filter((report) => {
     if (
@@ -47,7 +47,7 @@ export function ManagerTeamSpace({
     }
     return (
       report.daysUntilProbationEnd != null &&
-      report.daysUntilProbationEnd <= 30
+      report.daysUntilProbationEnd <= probationWarningDays
     );
   });
 
@@ -83,7 +83,7 @@ export function ManagerTeamSpace({
                 {attention.probationAttentionCount} probation
                 {attention.probationAttentionCount === 1 ? "" : "s"}
               </Link>{" "}
-              ending within 30 days
+              ending within {probationWarningDays} days
             </span>
           ) : null}
         </HubAttentionStrip>

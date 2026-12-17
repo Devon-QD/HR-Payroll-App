@@ -68,4 +68,14 @@ describe("contract probation helpers", () => {
     expect(formatProbationCountdown(0)).toBe("Ends today");
     expect(formatProbationCountdown(-2)).toBe("Ended 2 days ago");
   });
+
+  it("uses the given warning window for upcoming, 30 days by default", () => {
+    const today = new Date("2026-12-01T00:00:00.000Z");
+    expect(resolveProbationStatus("2026-12-31", today).phase).toBe("upcoming");
+    expect(resolveProbationStatus("2027-01-01", today).phase).toBe("active");
+    expect(resolveProbationStatus("2027-01-01", today, false, 45)).toMatchObject({ phase: "upcoming", label: "Probation ends in 31 days" });
+    expect(resolveProbationStatus("2026-12-31", today, false, 14)).toMatchObject({ phase: "active", label: "In probation" });
+    expect(resolveProbationStatus("2026-11-30", today, false, 14).phase).toBe("ended");
+    expect(resolveProbationStatus("2026-12-10", today, true, 14).phase).toBe("confirmed");
+  });
 });

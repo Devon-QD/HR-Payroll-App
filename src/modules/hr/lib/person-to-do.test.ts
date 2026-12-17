@@ -32,6 +32,14 @@ describe("personToDos", () => {
     expect(keys(list([fact("reviews", { area: "PROBATION", gates: [] })]).left)).toEqual(["reviews"]);
   });
 
+  it("counts a day as close using the probation warning window", () => {
+    const probation = (warningDays?: number) =>
+      list([fact("probation", { area: "PROBATION", state: "AWAITING_CHECK", gates: [], dueOn: "2027-01-28" })], { warningDays });
+    expect(keys(probation().left)).toEqual([]); // 45 days away, default 30
+    expect(keys(probation(45).left)).toEqual(["probation"]);
+    expect(keys(probation(14).notes)).toEqual(["probation"]);
+  });
+
   it("adds missing personal details, but not an optional preferred name or for a leaver", () => {
     expect(list([], { missingDetails: ["preferred name", "emergency contact"] }).left).toMatchObject([{ key: "details:personal", detail: "Missing: emergency contact." }]);
     expect(list([], { missingDetails: ["preferred name"] }).left).toEqual([]);

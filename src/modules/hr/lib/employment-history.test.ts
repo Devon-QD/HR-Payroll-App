@@ -170,6 +170,13 @@ describe("buildComingUp", () => {
     expect(buildComingUp({ ...input, viewer: HR })[0]!.title).toBe("Probation confirmation due");
   });
 
+  it("warns about probation inside the warning window only", () => {
+    const input = { ...base, contracts: [contract({})], vacationAtRisk: null, leaves: [], viewer: HR };
+    expect(buildComingUp(input)[0]!.warn).toBe(true); // 29 days, default 30
+    expect(buildComingUp({ ...input, probationWarningDays: 14 })[0]!.warn).toBe(false);
+    expect(buildComingUp({ ...input, probationWarningDays: 29 })[0]!.warn).toBe(true);
+  });
+
   it("is empty after the employee has left", () => {
     expect(buildComingUp({ ...base, terminationDate: "2026-11-30", viewer: HR })).toEqual([]);
   });

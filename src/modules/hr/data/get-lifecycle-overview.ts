@@ -18,11 +18,10 @@ import { isMilestone, waitingFor } from "@/src/modules/hr/lib/lifecycle-task-rul
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { addDays } from "@/src/modules/hr/lib/probation-plan";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { loadPolicyStandings } from "@/src/modules/signoff/services/policy-standing";
 
-/** Probation coming up this soon is worth seeing. */
-const PROBATION_DAYS = 30;
 const AT_WORK = ["ACTIVE", "ON_LEAVE"];
 const iso = (value: Date | null | undefined) => value?.toISOString().slice(0, 10) ?? null;
 const nameOf = (p: { firstName: string; lastName: string; preferredName?: string | null }) => `${p.preferredName?.trim() || p.firstName} ${p.lastName}`.trim();
@@ -50,6 +49,8 @@ async function load(organizationId: string, payrollView: "open" | "named" | "off
   const today = todayIsoDate();
   const day = (value: string) => new Date(`${value}T00:00:00.000Z`);
   const employee = { organizationId, isArchived: false, deletedAt: null, ...staffOnlyEmployeeWhere() };
+  // Probation coming up this soon is worth seeing (Settings → Employment setup).
+  const probationSoon = day(addDays(today, await getProbationWarningDays(organizationId)));
   const [people, joining, leaving, completeness, payroll, policies, reviews, undecided, changes, equipment] = await Promise.all([
     // board-allowed: `employee` keeps staff only
     prisma.employee.findMany({
@@ -62,11 +63,11 @@ async function load(organizationId: string, payrollView: "open" | "named" | "off
     payrollView === "off" ? null : getPayrollReadiness({ includeFileCompleteness: false, taxYearAsOf: false }),
     loadPolicyStandings(organizationId, { where: { mode: { not: "INFO" } } }),
     prisma.probationReview.findMany({
-      where: { completedAt: null, dueOn: { lte: day(addDays(today, PROBATION_DAYS)) }, plan: { organizationId, contract: { isCurrent: true, status: "ACTIVE", ...probationUndecidedWhere } } },
+      where: { completedAt: null, dueOn: { lte: probationSoon }, plan: { organizationId, contract: { isCurrent: true, status: "ACTIVE", ...probationUndecidedWhere } } },
       orderBy: { dueOn: "asc" }, select: { id: true, label: true, dueOn: true, plan: { select: { employeeId: true, contractId: true, reviewerUserId: true } } },
     }),
     prisma.employmentContract.findMany({
-      where: { isCurrent: true, status: "ACTIVE", employee, probationEndDate: { gte: probationDecisionsFromDate, lte: day(addDays(today, PROBATION_DAYS)) }, ...probationUndecidedWhere },
+      where: { isCurrent: true, status: "ACTIVE", employee, probationEndDate: { gte: probationDecisionsFromDate, lte: probationSoon }, ...probationUndecidedWhere },
       select: { id: true, employeeId: true, probationEndDate: true },
     }),
     listOpenJobChanges(organizationId),

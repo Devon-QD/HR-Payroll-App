@@ -6,7 +6,7 @@
 import { AREAS, isSettled, type RequirementFact } from "@/src/core/lifecycle/requirements";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isLifecycleTaskOpen } from "@/src/modules/hr/lib/lifecycle-progress";
-import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
+import { DEFAULT_PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/probation-warning";
 import { addDays } from "@/src/modules/hr/lib/probation-plan";
 import { hasLeft } from "@/src/modules/hr/lib/registration";
 
@@ -44,8 +44,10 @@ export function personToDos(input: {
   missingDetails: readonly string[];
   openCases: readonly OpenCase[];
   canOpen: (href: string) => boolean;
+  /** How close a due day counts as "to do": the probation warning setting. */
+  warningDays?: number;
 }): PersonToDos {
-  const soon = addDays(input.today, PROBATION_WARNING_DAYS);
+  const soon = addDays(input.today, input.warningDays ?? DEFAULT_PROBATION_WARNING_DAYS);
   const line = (fact: RequirementFact): ToDo => ({
     key: fact.key,
     label: fact.label,
