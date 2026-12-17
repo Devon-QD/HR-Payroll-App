@@ -25,16 +25,16 @@ test("ten organisation themes; the saved one stays applied", async ({ page }) =>
   await page.goto("/administration/appearance");
   const radios = page.locator('input[type="radio"][name="palette"]');
   for (const label of [
-    "Iris Violet",
-    "Cobalt Blue",
-    "Midnight Navy",
-    "Ocean Teal",
+    "Dusty Iris",
+    "Denim Blue",
+    "Naval Navy",
+    "Peacock Teal",
     "Harbour Teal",
-    "Pine Green",
-    "Plum",
+    "Sage Green",
+    "Mulberry",
     "Rosewood",
     "Warm Terracotta",
-    "Graphite",
+    "Iron Ore",
   ]) {
     await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
   }

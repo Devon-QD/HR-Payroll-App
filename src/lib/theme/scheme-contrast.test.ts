@@ -188,3 +188,27 @@ describe.each(["light", "dark"] as const)("%s theme meets WCAG AA", (scheme) => 
     check(scheme, scope(scheme, paletteVars(THEME_PALETTES[0]), area), `area ${raw}`, skip);
   });
 });
+
+describe("dark coloured bands (Home greeting, records, Who's Out)", () => {
+  const band = vars(block("html.dark .nx-record-band,"));
+  const wo = vars(block("html.dark .wo-band {"));
+  const accents = [
+    ...THEME_PALETTES.map((p) => p.primary),
+    ...CUSTOM_ACCENTS,
+    ...Object.values(DEFAULT_AREA_COLOURS).map((raw) => ensureAreaContrast(raw).hex),
+    ...CUSTOM_AREAS.map((raw) => ensureAreaContrast(raw).hex),
+  ];
+
+  it.each(accents)("accent %s: tinted ink on a deep band, darker than any light fill", (accent) => {
+    const s = { ...rootTokens, ...darkTokens, ...band, "area-accent": accent };
+    const deep = solid("band-deep", s);
+    const ink = solid("band-ink", s);
+    // Text and soft (84%) text on the band, and band-coloured text on an ink pill.
+    expect(contrastRatio(ink, deep)).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(solid("band-ink", s, deep), deep)).toBeGreaterThanOrEqual(4.5);
+    // The band stays dark: never brighter than the old pastel variant.
+    expect(contrastRatio(deep, "#000000")).toBeLessThan(2.6);
+    const w = { ...s, ...wo };
+    expect(contrastRatio(solid("wo-band-ink", w), solid("wo-band", w))).toBeGreaterThanOrEqual(7);
+  });
+});

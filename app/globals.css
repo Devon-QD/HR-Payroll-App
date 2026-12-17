@@ -32,11 +32,11 @@
     "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
   /* Palette — EdgeConnect Violet (default; Inverted Edge brand colour) */
-  --palette-primary: #5b4bdb;
-  --palette-primary-hover: #4a3bc0;
-  --palette-tint: #eeecfc;
-  --palette-canvas: #f8f7fe;
-  --palette-heading: #221c4d;
+  --palette-primary: #5a4f96;
+  --palette-primary-hover: #463d7a;
+  --palette-tint: #eeecf5;
+  --palette-canvas: #f7f6f9;
+  --palette-heading: #27233a;
 
   /*
    * EdgeConnect product brand (src/config/brand.ts). Fixed in every
@@ -255,25 +255,25 @@
 
 /* Organisation palettes (light only). Iris Violet is the :root default. */
 [data-theme="cobalt"] {
-  --palette-primary: #2458d3;
-  --palette-primary-hover: #1c46ad;
-  --palette-tint: #e9effd;
-  --palette-canvas: #f6f8fd;
-  --palette-heading: #14264f;
+  --palette-primary: #3b5b8f;
+  --palette-primary-hover: #2d4771;
+  --palette-tint: #e8eef5;
+  --palette-canvas: #f5f7f9;
+  --palette-heading: #1c2a3e;
 }
 [data-theme="navy"] {
-  --palette-primary: #1f3c75;
-  --palette-primary-hover: #172e5a;
-  --palette-tint: #e7ecf5;
-  --palette-canvas: #f6f7fa;
-  --palette-heading: #121d33;
+  --palette-primary: #2c3e5c;
+  --palette-primary-hover: #212f46;
+  --palette-tint: #e6e9ef;
+  --palette-canvas: #f6f6f4;
+  --palette-heading: #19222f;
 }
 [data-theme="teal"] {
-  --palette-primary: #087c89;
-  --palette-primary-hover: #06636e;
-  --palette-tint: #edf7f8;
-  --palette-canvas: #f4f9fa;
-  --palette-heading: #193a43;
+  --palette-primary: #1e6461;
+  --palette-primary-hover: #174d4b;
+  --palette-tint: #e6f1ef;
+  --palette-canvas: #f4f7f6;
+  --palette-heading: #16302e;
 }
 [data-theme="harbour"] {
   --palette-primary: #247985;
@@ -283,25 +283,25 @@
   --palette-heading: #24333e;
 }
 [data-theme="pine"] {
-  --palette-primary: #1d7356;
-  --palette-primary-hover: #165b44;
-  --palette-tint: #e6f3ee;
-  --palette-canvas: #f5f9f7;
-  --palette-heading: #12352a;
+  --palette-primary: #4f6b50;
+  --palette-primary-hover: #3d543e;
+  --palette-tint: #ebf0ea;
+  --palette-canvas: #f6f7f4;
+  --palette-heading: #1f2b20;
 }
 [data-theme="plum"] {
-  --palette-primary: #7a3f86;
-  --palette-primary-hover: #62326c;
-  --palette-tint: #f4ecf6;
-  --palette-canvas: #faf7fb;
-  --palette-heading: #321a38;
+  --palette-primary: #6b4560;
+  --palette-primary-hover: #55364c;
+  --palette-tint: #f2ecf0;
+  --palette-canvas: #f9f7f8;
+  --palette-heading: #2c1d28;
 }
 [data-theme="rosewood"] {
-  --palette-primary: #ad2e55;
-  --palette-primary-hover: #8d2445;
-  --palette-tint: #fbebf0;
-  --palette-canvas: #fcf7f9;
-  --palette-heading: #44172a;
+  --palette-primary: #8c4256;
+  --palette-primary-hover: #713444;
+  --palette-tint: #f5eaed;
+  --palette-canvas: #fbf8f8;
+  --palette-heading: #3a1c25;
 }
 [data-theme="terracotta"] {
   --palette-primary: #a6533a;
@@ -311,11 +311,11 @@
   --palette-heading: #432c25;
 }
 [data-theme="graphite"] {
-  --palette-primary: #3f4654;
-  --palette-primary-hover: #2f343d;
-  --palette-tint: #eceef1;
-  --palette-canvas: #f6f7f8;
-  --palette-heading: #1b1f26;
+  --palette-primary: #4a4846;
+  --palette-primary-hover: #373634;
+  --palette-tint: #ecebe9;
+  --palette-canvas: #f7f6f4;
+  --palette-heading: #201f1e;
 }
 
 /*
@@ -566,14 +566,24 @@ html:has([data-print-document]) body {
   }
 
   /*
-   * Record band (record.css) in dark: a deep tint of the area colour with
-   * light ink instead of a large pastel block. Its solid pills keep dark
-   * ink on the light fill.
+   * Coloured bands in dark (Home greeting band, record bands, Who's Out band):
+   * never the light theme's colour or its pastel dark variant. The band is a
+   * deep shade of the theme colour (38% into near-black), its text a pale
+   * wash of the same colour, and a thin line in the bright variant keeps the
+   * theme recognisable. Same rule for every palette, custom accents and area
+   * colours; checked in src/lib/theme/scheme-contrast.test.ts.
    */
-  html.dark .nx-record-band {
-    --band-deep: color-mix(in srgb, var(--area-accent) 45%, #1c1d21);
-    --primary-foreground: #f2f4f7;
+  html.dark .nx-record-band,
+  html.dark .nx-spot-band {
+    --band-deep: color-mix(in srgb, var(--area-accent) 38%, #141518);
+    --band-ink: color-mix(in srgb, var(--area-accent) 14%, #f4f5f7);
+    --band-edge: color-mix(in srgb, var(--area-accent) 55%, #ffffff);
+    --primary-foreground: var(--band-ink);
     background: var(--band-deep);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--band-edge) 45%, transparent);
+  }
+  html.dark .nx-spot-band[data-photo]::before {
+    background: color-mix(in srgb, var(--band-deep) 82%, transparent);
   }
   html.dark
     .nx-record-band-actions
@@ -583,10 +593,11 @@ html:has([data-print-document]) body {
     color: var(--band-deep);
   }
 
-  /* Who's Out teal band: deepened like the record band. */
+  /* Who's Out band: the same deep shade and tinted ink. */
   html.dark .wo-band {
-    --wo-band: color-mix(in srgb, var(--area-accent) 45%, #1c1d21);
-    --wo-band-ink: #f2f4f7;
+    --wo-band: color-mix(in srgb, var(--area-accent) 38%, #141518);
+    --wo-band-ink: color-mix(in srgb, var(--area-accent) 14%, #f4f5f7);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--area-accent) 30%, transparent);
   }
 
   /* Area accents in dark: the same mix-toward-white rule. */

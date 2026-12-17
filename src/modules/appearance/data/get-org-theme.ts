@@ -40,7 +40,7 @@ export async function loadOrgTheme(organizationId: string): Promise<OrgTheme> {
   });
 }
 
-/** Session-scoped theme for the root layout (no session → Iris Violet). */
+/** Session-scoped theme for the root layout (no session → Dusty Iris). */
 export const getOrgTheme = cache(async (): Promise<OrgTheme> => {
   try {
     const organizationId = await getSessionOrganizationId();

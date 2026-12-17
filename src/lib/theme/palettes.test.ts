@@ -24,7 +24,7 @@ function cssBlock(selector: string): string {
 }
 
 describe("organisation palettes", () => {
-  it("has the ten themes, Iris Violet (the default) first", () => {
+  it("has the ten themes, Dusty Iris (the default) first", () => {
     expect(THEME_PALETTES.map((palette) => palette.id)).toEqual([
       "iris",
       "cobalt",
@@ -96,7 +96,7 @@ describe("organisation palettes", () => {
 });
 
 describe("resolveOrgTheme", () => {
-  it("defaults to Iris Violet with no settings", () => {
+  it("defaults to Dusty Iris with no settings", () => {
     expect(resolveOrgTheme({})).toEqual(DEFAULT_ORG_THEME);
     expect(DEFAULT_ORG_THEME.palette).toBe("iris");
   });
@@ -124,15 +124,15 @@ describe("resolveOrgTheme", () => {
   });
 
   it("maps an existing accent to the nearest palette without writing", () => {
-    // An Ocean Teal-like accent lands on Ocean Teal; a green one on Pine Green.
+    // A bright teal accent lands on Harbour Teal; a deep green one on Peacock Teal.
     expect(resolveOrgTheme({ brandAccentSetting: { hex: "#0a7f8c" } })).toEqual({
-      palette: "teal",
+      palette: "harbour",
       customHex: "#0a7f8c",
       source: "brand-accent",
     });
     expect(
       resolveOrgTheme({ brandAccentSetting: { hex: "#047857" } }).palette,
-    ).toBe("pine");
+    ).toBe("teal");
   });
 
   it("keeps a far-away accent as a custom theme", () => {
@@ -143,7 +143,7 @@ describe("resolveOrgTheme", () => {
     });
   });
 
-  it("falls back to Iris Violet when custom is stored without an accent", () => {
+  it("falls back to Dusty Iris when custom is stored without an accent", () => {
     expect(resolveOrgTheme({ themeSetting: { palette: "custom" } }).palette).toBe(
       "iris",
     );

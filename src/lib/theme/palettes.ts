@@ -38,51 +38,55 @@ export type ThemePalette = {
 };
 
 /*
- * The themes (owner decision, 10 Dec 2026; Harbour Teal added 16 Dec 2026): Warm Terracotta and Ocean
- * Teal kept; seven new ones replace EdgeConnect Violet, Trust Blue, Modern
- * Emerald, Soft Indigo and Executive Slate. Every primary takes white text at
- * AA, and none sits near the warning amber or the error red.
+ * The themes (owner decision, 10 Dec 2026; Harbour Teal added 16 Dec 2026;
+ * redrawn 17 Dec 2026). Warm Terracotta and Harbour Teal are kept as they
+ * are. The other eight were redrawn the way paint makers build room schemes:
+ * one muted, slightly greyed hero colour, a near-white neutral of the same
+ * undertone for the page (canvas), a pale wash of the hero (tint) and a deep
+ * shade of it for headings, so nothing on the page looks saturated or loud.
+ * Ids are unchanged, so saved settings keep working. Every primary takes
+ * white text at AA, and none sits near the warning amber or the error red.
  */
 export const THEME_PALETTES: readonly ThemePalette[] = [
   {
     id: "iris",
-    label: "Iris Violet",
-    description: "Default · modern, product-like",
-    primary: "#5b4bdb",
-    primaryHover: "#4a3bc0",
-    tint: "#eeecfc",
-    canvas: "#f8f7fe",
-    heading: "#221c4d",
+    label: "Dusty Iris",
+    description: "Default · muted violet on a soft lilac grey",
+    primary: "#5a4f96",
+    primaryHover: "#463d7a",
+    tint: "#eeecf5",
+    canvas: "#f7f6f9",
+    heading: "#27233a",
   },
   {
     id: "cobalt",
-    label: "Cobalt Blue",
-    description: "Crisp, trustworthy",
-    primary: "#2458d3",
-    primaryHover: "#1c46ad",
-    tint: "#e9effd",
-    canvas: "#f6f8fd",
-    heading: "#14264f",
+    label: "Denim Blue",
+    description: "Calm, trustworthy · on a cool linen grey",
+    primary: "#3b5b8f",
+    primaryHover: "#2d4771",
+    tint: "#e8eef5",
+    canvas: "#f5f7f9",
+    heading: "#1c2a3e",
   },
   {
     id: "navy",
-    label: "Midnight Navy",
-    description: "Formal, executive",
-    primary: "#1f3c75",
-    primaryHover: "#172e5a",
-    tint: "#e7ecf5",
-    canvas: "#f6f7fa",
-    heading: "#121d33",
+    label: "Naval Navy",
+    description: "Formal, executive · on a warm white",
+    primary: "#2c3e5c",
+    primaryHover: "#212f46",
+    tint: "#e6e9ef",
+    canvas: "#f6f6f4",
+    heading: "#19222f",
   },
   {
     id: "teal",
-    label: "Ocean Teal",
-    description: "Clear, steady",
-    primary: "#087c89",
-    primaryHover: "#06636e",
-    tint: "#edf7f8",
-    canvas: "#f4f9fa",
-    heading: "#193a43",
+    label: "Peacock Teal",
+    description: "Deep, steady · on a sea-salt grey",
+    primary: "#1e6461",
+    primaryHover: "#174d4b",
+    tint: "#e6f1ef",
+    canvas: "#f4f7f6",
+    heading: "#16302e",
   },
   {
     // The Home mock-ups' palette (16 Dec 2026): a softer teal on cool grey.
@@ -97,33 +101,33 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
   },
   {
     id: "pine",
-    label: "Pine Green",
-    description: "Fresh, grounded",
-    primary: "#1d7356",
-    primaryHover: "#165b44",
-    tint: "#e6f3ee",
-    canvas: "#f5f9f7",
-    heading: "#12352a",
+    label: "Sage Green",
+    description: "Grounded, natural · on a soft putty",
+    primary: "#4f6b50",
+    primaryHover: "#3d543e",
+    tint: "#ebf0ea",
+    canvas: "#f6f7f4",
+    heading: "#1f2b20",
   },
   {
     id: "plum",
-    label: "Plum",
-    description: "Refined, distinctive",
-    primary: "#7a3f86",
-    primaryHover: "#62326c",
-    tint: "#f4ecf6",
-    canvas: "#faf7fb",
-    heading: "#321a38",
+    label: "Mulberry",
+    description: "Refined, distinctive · on a pale heather",
+    primary: "#6b4560",
+    primaryHover: "#55364c",
+    tint: "#f2ecf0",
+    canvas: "#f9f7f8",
+    heading: "#2c1d28",
   },
   {
     id: "rosewood",
     label: "Rosewood",
-    description: "Bold, warm",
-    primary: "#ad2e55",
-    primaryHover: "#8d2445",
-    tint: "#fbebf0",
-    canvas: "#fcf7f9",
-    heading: "#44172a",
+    description: "Warm, confident · on a blush white",
+    primary: "#8c4256",
+    primaryHover: "#713444",
+    tint: "#f5eaed",
+    canvas: "#fbf8f8",
+    heading: "#3a1c25",
   },
   {
     id: "terracotta",
@@ -137,13 +141,13 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
   },
   {
     id: "graphite",
-    label: "Graphite",
-    description: "Neutral, sleek",
-    primary: "#3f4654",
-    primaryHover: "#2f343d",
-    tint: "#eceef1",
-    canvas: "#f6f7f8",
-    heading: "#1b1f26",
+    label: "Iron Ore",
+    description: "Neutral, sleek · warm charcoal on greige",
+    primary: "#4a4846",
+    primaryHover: "#373634",
+    tint: "#ecebe9",
+    canvas: "#f7f6f4",
+    heading: "#201f1e",
   },
 ];
 
@@ -245,7 +249,7 @@ export function parseThemePaletteSetting(
 /**
  * Resolves the organisation theme from the two settings, read-only:
  * the stored theme wins; otherwise an existing brand accent is mapped to
- * the nearest palette (or kept as "custom"); otherwise Iris Violet.
+ * the nearest palette (or kept as "custom"); otherwise Dusty Iris.
  * Nothing is written — the brand accent row is never changed.
  */
 export function resolveOrgTheme(input: {
