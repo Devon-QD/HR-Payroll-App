@@ -1,5 +1,6 @@
 "use server";
 
+import { payDateOutsideYearWarning } from "@/src/modules/payroll/lib/payment-readiness";
 import { revalidatePath } from "next/cache";
 
 import { Prisma } from "@/generated/prisma/client";
@@ -373,7 +374,12 @@ export async function generateFcbLegacyAchFromPayRun(
 
     return {
       status: "success",
-      message: `ACH file ${exported.fileName} generated.`,
+      message: [
+        `ACH file ${exported.fileName} generated.`,
+        payDateOutsideYearWarning(paymentDate, run.payrollPeriod.periodEnd.toISOString().slice(0, 10)),
+      ]
+        .filter(Boolean)
+        .join(" "),
       downloadHref: `/payroll/runs/${payRunId}/payments/${batch.id}/download`,
     };
   } catch (error) {

@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { getEmployerFiling } from "@/src/modules/payroll/data/employer-filing";
 import type { EmployerFilingDetails } from "@/src/modules/payroll/lib/employer-filing";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
@@ -298,7 +300,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
   const sum = (pick: (record: Td4Record) => number) => Math.round(records.reduce((total, record) => total + pick(record) * 100, 0)) / 100;
   return {
     year,
-    dueDate: td4DueDate(year),
+    dueDate: td4DueDate(year, payRulesOn((await getPayRules(organization.id)).versions, `${year}-12-31`).td4Due),
     employer,
     records,
     issues,

@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { getPayRunProblemsById } from "@/src/modules/payroll/data/get-pay-run-problems";
 import { countProblems, problemSummary } from "@/src/modules/payroll/lib/pay-problems";
 import { filingReminder, td4Reminder, type HomeReminder } from "@/src/core/dashboard/home-signals";
@@ -134,8 +136,9 @@ export async function getHomeSignals(): Promise<HomeSignals> {
       signals.undeliveredPayslipCount = undelivered;
       signals.paymentExceptionCount = returnedAllocations + unreconciled;
       signals.payrollNotReadyCount = readiness.notReadyCount;
-      signals.filing = filingReminder(today);
-      signals.td4 = td4Reminder(today);
+      const rules = payRulesOn((await getPayRules(organizationId)).versions, today);
+      signals.filing = filingReminder(today, rules.filingDueDay);
+      signals.td4 = td4Reminder(today, rules.td4Due);
     })(),
     (async () => {
       if (!canManagePeople) return;

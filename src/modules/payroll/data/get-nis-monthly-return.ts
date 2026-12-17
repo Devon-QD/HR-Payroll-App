@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { getEmployerFiling } from "@/src/modules/payroll/data/employer-filing";
 import type { EmployerFilingDetails } from "@/src/modules/payroll/lib/employer-filing";
 import {
@@ -80,10 +82,11 @@ export async function getNisMonthlyReturn(periodKey?: string | null): Promise<Ni
   const { year, month } = parsePeriodKey(selected)!;
   const previous = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
 
-  const [employer, slips, previousSlips] = await Promise.all([
+  const [employer, slips, previousSlips, payRules] = await Promise.all([
     getEmployerFiling(organization.id),
     loadSlips(organization.id, year, month),
     loadSlips(organization.id, previous.year, previous.month),
+    getPayRules(organization.id),
   ]);
 
   const toInputs = (rows: Awaited<ReturnType<typeof loadSlips>>) =>
@@ -149,7 +152,7 @@ export async function getNisMonthlyReturn(periodKey?: string | null): Promise<Ni
   return {
     periodKey: selected,
     monthLabel: `${MONTHS[month - 1]} ${year}`,
-    dueDate: monthlyFilingDueDate(selected),
+    dueDate: monthlyFilingDueDate(selected, payRulesOn(payRules.versions, `${selected}-01`).filingDueDay),
     employer,
     groups,
     availablePeriodKeys,

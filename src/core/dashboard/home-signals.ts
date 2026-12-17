@@ -4,6 +4,8 @@
  * before 28 February. Older dates stay in Reports.
  */
 
+import { monthlyDueDate, td4DueOn } from "@/src/modules/payroll/lib/pay-rules";
+
 const DAY_MS = 86_400_000;
 const FILING_AHEAD_DAYS = 10;
 const OVERDUE_DAYS = 7;
@@ -51,14 +53,14 @@ function shortDue(isoDate: string): string {
   }).format(new Date(`${isoDate}T12:00:00Z`));
 }
 
-/** NIS, PAYE and Health Surcharge: the 15th of the month after the pay month. */
-export function filingReminder(today: string): HomeReminder | null {
+/** NIS, PAYE and Health Surcharge: the Pay rules' day (15th by default) of the month after the pay month. */
+export function filingReminder(today: string, dueDay?: number): HomeReminder | null {
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(5, 7));
   const candidates = [0, 1].map((delta) => {
     const dueMonth = addMonths(year, month, delta);
     const period = addMonths(dueMonth.year, dueMonth.month, -1);
-    const due = `${dueMonth.year}-${pad(dueMonth.month)}-15`;
+    const due = monthlyDueDate(`${period.year}-${pad(period.month)}`, dueDay)!;
     return { due, period, dueInDays: daysFrom(today, due) };
   });
   const chosen = candidates
@@ -72,14 +74,16 @@ export function filingReminder(today: string): HomeReminder | null {
   };
 }
 
-/** TD4 certificates and the summary: 28 February of the following year. */
-export function td4Reminder(today: string): HomeReminder | null {
+/** TD4 certificates and the summary: the Pay rules' day (28 February by default) of the following year. */
+export function td4Reminder(today: string, td4Due?: string): HomeReminder | null {
   const year = Number(today.slice(0, 4));
-  const month = Number(today.slice(5, 7));
-  const incomeYear = month < 3 ? year - 1 : year;
-  const due = `${incomeYear + 1}-02-28`;
-  const dueInDays = daysFrom(today, due);
-  if (!inWindow(dueInDays, TD4_AHEAD_DAYS)) return null;
+  // The due day is in the year after the income year: last year's, or this year's late in the year.
+  const chosen = [year - 1, year]
+    .map((incomeYear) => ({ incomeYear, due: td4DueOn(incomeYear, td4Due) }))
+    .map((item) => ({ ...item, dueInDays: daysFrom(today, item.due) }))
+    .find((item) => inWindow(item.dueInDays, TD4_AHEAD_DAYS));
+  if (!chosen) return null;
+  const { incomeYear, due, dueInDays } = chosen;
   return {
     due,
     dueInDays,

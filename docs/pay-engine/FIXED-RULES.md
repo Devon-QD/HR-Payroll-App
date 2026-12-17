@@ -61,6 +61,13 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - A part leave year, when pro-rated: a part month counts as whole (as before), or by its days. Also used for a fixed-term contract's leave and the contract form's preview.
 - Months of service for entitlement rules that step up with service: completed months (as before), or a month that has started counts.
 
+**v0.167.0** (release C, dates and housekeeping: Pay rules, and Settings → Security switches)
+- Filing due dates, on Pay rules: NIS, PAYE and Health Surcharge by a day of the next month (15th, as before), and TD4s by a day of the next year (28 February, as before). The NIS return, the TD4 return and Home's reminders all use them.
+- A long day, on Pay rules: a time sheet day over this many hours asks to be confirmed (16, as before). Time sheets and hours uploads use it.
+- Gratuity reminders, on Pay rules: the days before a contract ends that payroll and HR are reminded (30, 60 and 90, as before), up to six.
+- Keep posted payroll, on Security switches: a number of years after the month a run pays, during which a posted pay run can't be deleted, even while deleting is on. Blank: no limit (as before).
+- December pay date (owner's choice 2026-12-17: warn only): pay counts in the tax year of the month it is for. Bank files are dated the period's last day, so December pay is dated 31 December. If a bank file's date falls in another year, payment checks and the bank file warn.
+
 ## Still fixed: pay amounts
 
 **Base pay and part months**
@@ -92,11 +99,11 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 
 ## Not built yet (build as settings from the start)
 - Weekly and fortnightly PAYE (step 5b).
-- Payroll record retention in years (step 10).
-- Pay date: December pay is always in the December tax year.
+- ~~Payroll record retention in years (step 10)~~ (v0.167.0).
+- Pay date: December pay counts in the December tax year. Kept as a rule (owner's choice 2026-12-17); v0.167.0 warns if a bank file is dated in another year. A choice where the tax year follows the date paid would touch TD4, year-to-date PAYE and reports; not planned.
 
 ## Fixed, with no pay effect (lower priority)
-- Probation presets of 1, 3 or 6 months, with a warning 30 days before.
-- Filing due dates: the 15th of the next month, and TD4 by 28 February.
-- A day over 16 hours is a long day.
-- Gratuity reminders at 30, 60 and 90 days.
+- Probation presets of 1, 3 or 6 months, with a warning 30 days before. Not done in v0.167.0: the 30 days is written separately in about 22 files (Home, People, contracts, reports, where the same status also serves contract expiry), so it needs to become one shared value first.
+- ~~Filing due dates: the 15th of the next month, and TD4 by 28 February~~ (v0.167.0).
+- ~~A day over 16 hours is a long day~~ (v0.167.0).
+- ~~Gratuity reminders at 30, 60 and 90 days~~ (v0.167.0).

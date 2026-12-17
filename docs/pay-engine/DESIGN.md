@@ -471,3 +471,4 @@ Each step is its own release through staging, with your OK before production.
 - Pay rules batch 9: overtime week start day and hours unit on the Overtime rules: v0.164.0.
 - Release A (tax and NIS): unpaid leave before tax (owner's choice), mid-year PAYE, NIS estimate weeks, NIS weeks, NIS class basis on Pay rules; NIS benefit taken off pay per leave type: v0.165.0.
 - Release B (gratuity and leave): unpaid leave in the gratuity base, years rounding and early-exit months on the dated Gratuity policy; weekend between leave days per leave type; part months and service months on Leave year: v0.166.0.
+- Release C (dates and housekeeping): filing due dates, long day and gratuity reminder days on Pay rules; keep posted payroll N years (Security switches); December pay date warning: v0.167.0. Probation warning days left for a cleanup first.

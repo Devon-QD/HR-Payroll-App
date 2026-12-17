@@ -6,6 +6,7 @@
  */
 import { HOURS_UNIT_EXAMPLE, HOURS_UNIT_LABEL, fitsHoursUnit, type HoursUnit } from "@/src/modules/payroll/lib/overtime-rules";
 import { formatDisplayDate } from "@/src/lib/format";
+import { DEFAULT_LONG_DAY_HOURS } from "@/src/modules/payroll/lib/pay-rules";
 import type { HoursSegment } from "@/src/modules/payroll/lib/hours-pay";
 import { DEFAULT_HOURS_PER_DAY, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
 
@@ -28,7 +29,7 @@ export type SheetContract = {
 export type SheetDay = { date: string; hours: number };
 
 /** Most hours a day before the screen asks "are you sure?". */
-export const LONG_DAY_HOURS = 16;
+export const LONG_DAY_HOURS = DEFAULT_LONG_DAY_HOURS;
 
 const PAYING = new Set(["ACTIVE", "SUPERSEDED", "EXPIRED", "TERMINATED"]);
 
@@ -113,7 +114,10 @@ export function checkSheetDays(input: {
   confirmLong?: boolean;
   /** Steps hours are counted in (overtime rules): 4 = quarter hours. */
   unitsPerHour?: number;
+  /** A day over this many hours asks to be confirmed (Pay rules; 16 by default). */
+  longDayHours?: number;
 }): string | null {
+  const longDay = input.longDayHours ?? LONG_DAY_HOURS;
   const unit = input.unitsPerHour ?? 4;
   const inMonth = new Set(monthDays(input.periodKey));
   const seen = new Set<string>();
@@ -131,7 +135,7 @@ export function checkSheetDays(input: {
     if (day.hours > 0 && !contractOn(input.contracts, day.date)) {
       return `${formatDisplayDate(day.date)}: no daily or hourly contract covers this day, so hours can't be paid.`;
     }
-    if (day.hours > LONG_DAY_HOURS && !input.confirmLong) {
+    if (day.hours > longDay && !input.confirmLong) {
       return `${formatDisplayDate(day.date)} has ${day.hours} hours. Check it and confirm long days to save.`;
     }
   }

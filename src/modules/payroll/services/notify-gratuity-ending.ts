@@ -1,4 +1,6 @@
 import { NotificationSeverity } from "@/generated/prisma/client";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { gratuityReminderWindow, payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { prisma } from "@/lib/prisma";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
@@ -25,12 +27,22 @@ export type GratuityEndingReminderResult = {
 };
 
 /**
- * Remind payroll/HR when gratuity-eligible contracts enter 30/60/90-day
- * end windows (or are already past end without a PAID settlement).
+ * Remind payroll/HR when gratuity-eligible contracts enter the Pay rules'
+ * reminder windows (30, 60 and 90 days by default), or are already past end
+ * without a PAID settlement.
  */
 export async function notifyGratuityEndingReminders(): Promise<GratuityEndingReminderResult> {
   const today = startOfUtcDay();
-  const windowEnd = addUtcDays(today, 90);
+  // The widest a Pay rules reminder can be; each organisation's own days apply below.
+  const windowEnd = addUtcDays(today, 365);
+  const reminderDaysByOrg = new Map<string, number[]>();
+  async function reminderDays(organizationId: string): Promise<number[]> {
+    const cached = reminderDaysByOrg.get(organizationId);
+    if (cached) return cached;
+    const days = payRulesOn((await getPayRules(organizationId)).versions, today.toISOString().slice(0, 10)).gratuityReminderDays;
+    reminderDaysByOrg.set(organizationId, days);
+    return days;
+  }
 
   const contracts = await prisma.employmentContract.findMany({
     where: {
@@ -121,16 +133,12 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
       (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
     );
 
-    let windowLabel: string;
-    if (daysUntil < 0) {
-      windowLabel = "overdue";
-    } else if (daysUntil <= 30) {
-      windowLabel = "30-day";
-    } else if (daysUntil <= 60) {
-      windowLabel = "60-day";
-    } else {
-      windowLabel = "90-day";
+    const window = gratuityReminderWindow(daysUntil, await reminderDays(contract.employee.organizationId));
+    if (!window) {
+      skipped += 1;
+      continue;
     }
+    const windowLabel = window.label;
 
     const relatedType = "EmploymentContractGratuity";
     const relatedId = `${contract.id}:${windowLabel}`;
@@ -187,7 +195,7 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
       severity:
         daysUntil < 0
           ? NotificationSeverity.CRITICAL
-          : daysUntil <= 30
+          : window.nearest
             ? NotificationSeverity.WARNING
             : NotificationSeverity.INFORMATION,
       moduleKey: "payroll",

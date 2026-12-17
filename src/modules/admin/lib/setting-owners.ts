@@ -45,6 +45,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "payroll.employer_filing": { label: "Employer details", href: "/payroll/settings/filing" },
   "payroll.payslip.appearance": { label: "Payslip appearance", href: "/payroll/settings/payslip-appearance" },
   "payroll.td4_mapping": { label: "TD4 pay items", href: "/payroll/settings/td4" },
+  "payroll.recordRetention": SECURITY,
   "registry.settings": { label: "Registry set-up", href: "/settings/registry" },
 };
 

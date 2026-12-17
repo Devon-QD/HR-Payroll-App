@@ -4,13 +4,15 @@
  * person's hours (optionally sent for approval). Approved or waiting hours
  * are never changed by a file; a posted month is never changed.
  */
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getHoursMonth, loadSheetContracts, monthBounds } from "@/src/modules/payroll/data/get-time-sheets";
 import { readHoursTable } from "@/src/modules/payroll/lib/hours-file";
-import { LONG_DAY_HOURS, checkSheetDays, monthDays } from "@/src/modules/payroll/lib/time-sheet-rules";
+import { checkSheetDays, monthDays } from "@/src/modules/payroll/lib/time-sheet-rules";
 import { getOvertimeRules } from "@/src/modules/payroll/data/get-overtime-rules";
 import { overtimeVersionOn } from "@/src/modules/payroll/lib/overtime-rules";
 import { parseCsv } from "@/src/modules/registry/lib/import-register";
@@ -40,6 +42,8 @@ export type UploadCheck = {
   notInFile: Array<{ employeeId: string; name: string; number: string }>;
   ready: number;
   longDays: number;
+  /** A day over this many hours is a long day (Pay rules). */
+  longDayHours: number;
 };
 
 type Planned = UploadRow & { days: Array<{ date: string; hours: number }> };
@@ -51,6 +55,7 @@ async function plan(organizationId: string, periodKey: string, csv: string): Pro
   if (table.length < 2) return { problem: "The file needs a heading row and at least one person." };
   const read = readHoursTable(table, periodKey);
   const unitsPerHour = overtimeVersionOn((await getOvertimeRules(organizationId)).versions, `${periodKey}-01`)?.unitsPerHour;
+  const longDayHours = payRulesOn((await getPayRules(organizationId)).versions, `${periodKey}-01`).longDayHours;
   if (read.people.length === 0) return { problem: read.errors[0]?.message ?? "No hours were found in the file." };
   // A person with any unreadable line is reported, never half-saved.
   const errorFor = (number: string) => read.errors.find((error) => error.number?.toLowerCase() === number.toLowerCase());
@@ -89,7 +94,7 @@ async function plan(organizationId: string, periodKey: string, csv: string): Pro
       name: employee ? `${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`.trim() : null,
       totalHours: worked.reduce((sum, day) => sum + day.hours, 0),
       daysWorked: worked.length,
-      longDays: worked.filter((day) => day.hours > LONG_DAY_HOURS).length,
+      longDays: worked.filter((day) => day.hours > longDayHours).length,
       days,
     };
     const fail = (status: UploadRowStatus, reason: string): Planned => ({ ...base, status, reason });
@@ -127,6 +132,7 @@ async function plan(organizationId: string, periodKey: string, csv: string): Pro
       notInFile: month.filter((row) => !inFile.has(row.employeeId)).map((row) => ({ employeeId: row.employeeId, name: row.name, number: row.number })),
       ready: ready.length,
       longDays: ready.reduce((sum, row) => sum + row.longDays, 0),
+      longDayHours,
     },
   };
 }

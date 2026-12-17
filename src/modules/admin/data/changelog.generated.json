@@ -1,5 +1,84 @@
 [
   {
+    "version": "v0.167.0",
+    "title": "Pay engine: dates and housekeeping",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Release C of the combined pay rules batches: dates and housekeeping. Every choice keeps today's behaviour until you change it."
+          },
+          {
+            "type": "paragraph",
+            "text": "**On Pay rules** (Settings → Statutory rates → Pay rules), a new \"Filing and checks\" group:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Monthly filing day: NIS, PAYE and Health Surcharge are due on this day of the next month (15th, as before). The NIS return and Home's reminder use it.",
+                "children": []
+              },
+              {
+                "text": "TD4 due date: TD4s are due on this day of the next year (28 February, as before). The TD4 return and Home's reminder use it.",
+                "children": []
+              },
+              {
+                "text": "Long day: a time sheet day over this many hours asks to be confirmed (16, as before). Time sheets and hours uploads use it.",
+                "children": []
+              },
+              {
+                "text": "Gratuity reminders: how many days before a contract with gratuity ends payroll and HR are reminded (30, 60 and 90, as before). Up to six.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Keep posted payroll** (Settings → Security switches, under Deleting records):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose a number of years. A posted pay run can't be deleted until that many years after the month it pays, even while deleting is on, and it shows no Delete. Fix it with a correction run instead.",
+                "children": []
+              },
+              {
+                "text": "Blank means no limit, as before. Payroll records are generally kept 6 years; check with your accountant.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**December pay date** (your choice: warn only):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Pay counts in the tax year of the month it is for. Bank files are dated the period's last day, so December pay is dated 31 December.",
+                "children": []
+              },
+              {
+                "text": "If a bank file's payment date falls in another year, the payment checks and the bank file now warn.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-17",
+    "live": true
+  },
+  {
     "version": "v0.166.0",
     "title": "Pay engine: gratuity and leave rules",
     "sections": [

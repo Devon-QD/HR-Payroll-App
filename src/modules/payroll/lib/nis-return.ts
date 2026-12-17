@@ -15,6 +15,7 @@
  *   the following month (penalty 25% after the 15th).
  */
 
+import { monthlyDueDate, td4DueOn } from "@/src/modules/payroll/lib/pay-rules";
 import { addCents, fromCents, toCents } from "@/src/modules/payroll/lib/money";
 import { isValidNisNumber, normaliseNisNumber } from "@/src/modules/payroll/lib/td4";
 
@@ -160,18 +161,12 @@ export function buildNi187Summary(input: {
   };
 }
 
-/** Due dates for a payroll month: NIS, PAYE and Health Surcharge by the 15th of the next month. */
-export function monthlyFilingDueDate(periodKey: string): string | null {
-  const match = /^(\d{4})-(\d{2})$/.exec(periodKey);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const nextYear = month === 12 ? year + 1 : year;
-  const nextMonth = month === 12 ? 1 : month + 1;
-  return `${nextYear}-${String(nextMonth).padStart(2, "0")}-15`;
+/** Due dates for a payroll month: NIS, PAYE and Health Surcharge, by the Pay rules' day of the next month (15th by default). */
+export function monthlyFilingDueDate(periodKey: string, dueDay?: number): string | null {
+  return monthlyDueDate(periodKey, dueDay);
 }
 
-/** TD4 certificates and the TD4 Summary: 28 February of the following year. */
-export function td4DueDate(incomeYear: number): string {
-  return `${incomeYear + 1}-02-28`;
+/** TD4 certificates and the TD4 Summary: the Pay rules' day of the following year (28 February by default). */
+export function td4DueDate(incomeYear: number, due?: string): string {
+  return td4DueOn(incomeYear, due);
 }

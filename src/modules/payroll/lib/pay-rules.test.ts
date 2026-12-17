@@ -67,6 +67,10 @@ describe("pay rules versions", () => {
         nisEstimate: "WEEKLY_52",
         nisWeeks: "MONDAYS",
         nisClass: "PERIOD_PAY",
+        filingDueDay: 15,
+        td4Due: "02-28",
+        longDayHours: 16,
+        gratuityReminderDays: [30, 60, 90],
       },
     });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });

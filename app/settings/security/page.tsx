@@ -6,7 +6,9 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { MfaSwitchForm } from "@/src/modules/admin/components/mfa-switch-form";
+import { PayrollRetentionForm } from "@/src/modules/admin/components/payroll-retention-form";
 import { RecordDeletionForm } from "@/src/modules/admin/components/record-deletion-form";
+import { getPayrollRetention } from "@/src/modules/payroll/data/payroll-retention";
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { DELETABLE_RECORDS } from "@/src/modules/admin/lib/record-deletion";
 import { isMfaEnforced } from "@/src/modules/auth/data/mfa-switch";
@@ -23,9 +25,10 @@ export default async function SecuritySwitchesPage() {
   if (!capabilities.can("administration.view")) return <NotFoundState />;
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return <NotFoundState />;
-  const [mfaOn, deletionOn] = await Promise.all([
+  const [mfaOn, deletionOn, retention] = await Promise.all([
     isMfaEnforced(organizationId),
     isRecordDeletionAllowed(organizationId),
+    getPayrollRetention(organizationId),
   ]);
   return (
     <PageShell size="md">
@@ -83,6 +86,16 @@ export default async function SecuritySwitchesPage() {
           <p className="pt-1 text-xs text-muted-foreground">
             Deleted entries are hidden, never erased: the record, its files and an audit entry with the reason are kept. Switching this on or off is itself recorded in the audit trail.
           </p>
+        </div>
+        <div id="payroll-records" className="scroll-mt-28 space-y-3 border-t border-border pt-4" data-testid="payroll-retention">
+          <p className="text-sm text-muted-foreground">
+            Posted pay runs can also be kept for a set time, even while deleting is on. A run still inside it has no
+            Delete; fix it with a correction run.
+          </p>
+          <PayrollRetentionForm
+            years={retention.years}
+            canChange={capabilities.canAny("administration.manage", "administration.manage_domain_setting")}
+          />
         </div>
       </section>
     </PageShell>

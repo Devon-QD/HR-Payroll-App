@@ -6,6 +6,8 @@
  * what the pay run pays; changing them afterwards takes the approval away,
  * and the person's open pay run is worked out again either way.
  */
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { revalidatePath } from "next/cache";
 
 import { Prisma } from "@/generated/prisma/client";
@@ -149,13 +151,14 @@ export async function saveTimeSheet(input: { employeeId: string; periodKey: stri
   const days = parseDays(input?.days);
   if (!days) return { ok: false, message: "The hours could not be read. Reload the page." };
   const contracts = (await loadSheetContracts(actor.organizationId, [actor.employeeId], actor.periodKey)).get(actor.employeeId) ?? [];
-  const { versions: overtime } = await getOvertimeRules(actor.organizationId);
+  const [{ versions: overtime }, payRules] = await Promise.all([getOvertimeRules(actor.organizationId), getPayRules(actor.organizationId)]);
   const problem = checkSheetDays({
     periodKey: actor.periodKey,
     days,
     contracts,
     confirmLong: input?.confirmLong === true,
     unitsPerHour: overtimeVersionOn(overtime, `${actor.periodKey}-01`)?.unitsPerHour,
+    longDayHours: payRulesOn(payRules.versions, `${actor.periodKey}-01`).longDayHours,
   });
   if (problem) return { ok: false, message: problem };
   const paying = await approvedRunPaying(actor);

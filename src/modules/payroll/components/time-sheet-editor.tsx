@@ -23,7 +23,7 @@ import type { TimeSheetDetail } from "@/src/modules/payroll/data/get-time-sheets
 import { hoursPay } from "@/src/modules/payroll/lib/hours-pay";
 import { WEEKDAY_NAMES, overtimeVersionOn } from "@/src/modules/payroll/lib/overtime-rules";
 import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
-import { LONG_DAY_HOURS, TIME_SHEET_STATUS_LABEL, checkSheetDays } from "@/src/modules/payroll/lib/time-sheet-rules";
+import { TIME_SHEET_STATUS_LABEL, checkSheetDays } from "@/src/modules/payroll/lib/time-sheet-rules";
 
 const money = (value: number) => formatMoney(value, { currency: "TTD" });
 
@@ -46,8 +46,9 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
     contracts: detail.contracts,
     confirmLong: true,
     unitsPerHour: overtimeVersionOn(detail.overtime, `${detail.periodKey}-01`)?.unitsPerHour,
+    longDayHours: detail.longDayHours,
   });
-  const longDays = days.filter((day) => day.hours > LONG_DAY_HOURS).length;
+  const longDays = days.filter((day) => day.hours > detail.longDayHours).length;
 
   const pay = useMemo(() => {
     if (problem) return null;
@@ -265,7 +266,7 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
         open={asking === "long"}
         onOpenChange={(open) => (open ? null : setAsking(null))}
         title="Save long days?"
-        description={`${longDays} ${longDays === 1 ? "day has" : "days have"} more than ${LONG_DAY_HOURS} hours. Save only if that is right.`}
+        description={`${longDays} ${longDays === 1 ? "day has" : "days have"} more than ${detail.longDayHours} hours. Save only if that is right.`}
         confirmLabel="Save"
         pending={change.pending}
         onConfirm={() => save(true)}

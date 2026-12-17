@@ -492,6 +492,7 @@ export async function createAchPaymentBatch(input: {
     effectivePaymentDate: run.payrollPeriod.periodEnd
       .toISOString()
       .slice(0, 10),
+    periodEnd: run.payrollPeriod.periodEnd.toISOString().slice(0, 10),
     employeeCount: new Set(available.map(({ payment }) => payment.employeeId))
       .size,
     paymentEntryCount: available.length,

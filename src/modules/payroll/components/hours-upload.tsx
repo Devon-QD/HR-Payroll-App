@@ -126,7 +126,7 @@ export function HoursUpload({ periodKey, monthName }: { periodKey: string; month
                 {check.longDays > 0 ? (
                   <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" className="size-4" checked={confirmLong} onChange={(event) => setConfirmLong(event.target.checked)} data-testid="hours-upload-long" />
-                    {check.longDays === 1 ? "The day over 16 hours is right" : `The ${check.longDays} days over 16 hours are right`}
+                    {check.longDays === 1 ? `The day over ${check.longDayHours} hours is right` : `The ${check.longDays} days over ${check.longDayHours} hours are right`}
                   </label>
                 ) : null}
                 <div className="flex flex-wrap gap-2">

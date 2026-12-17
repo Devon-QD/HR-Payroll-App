@@ -8,6 +8,9 @@ import { getPayRunPaymentStatusSummary } from "@/src/modules/payroll/data/get-pa
 import { getPayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
 import { isPeriodRemittanceLedgerComplete } from "@/src/modules/payroll/data/get-statutory-remittance-ledger";
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
+import { getPayrollRetention } from "@/src/modules/payroll/data/payroll-retention";
+import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
+import { retentionBlocksDelete } from "@/src/modules/payroll/lib/payroll-retention";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
@@ -53,8 +56,13 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     }),
     getSessionOrganizationId(),
   ]);
+  // A posted run still inside "Keep posted payroll" can't be deleted.
+  const retained =
+    organizationId && isPayRunPosted(run.status)
+      ? retentionBlocksDelete(run.period.periodEnd, (await getPayrollRetention(organizationId)).years, new Date().toISOString()) != null
+      : false;
   const recordDeletionAllowed = organizationId
-    ? await isRecordDeletionAllowed(organizationId)
+    ? (await isRecordDeletionAllowed(organizationId)) && !retained
     : false;
   const canManage = capabilities.can("payroll.manage");
   const backgroundJob = organizationId

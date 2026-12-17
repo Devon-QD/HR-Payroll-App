@@ -130,6 +130,14 @@ export type PayRulesVersion = {
   nisEstimate: NisEstimateMethod;
   nisWeeks: NisWeekMethod;
   nisClass: NisClassMethod;
+  /** NIS, PAYE and Health Surcharge for a month are due on this day of the next month. */
+  filingDueDay: number;
+  /** TD4s for a year are due on this day of the next year, "MM-DD". */
+  td4Due: string;
+  /** A time sheet day over this many hours asks to be confirmed. */
+  longDayHours: number;
+  /** Payroll and HR are reminded when a gratuity contract ends within these days. */
+  gratuityReminderDays: number[];
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -141,6 +149,56 @@ export const DEFAULT_AVERAGE_WEEKS = 13;
 export const DEFAULT_TRAVEL_LIMIT = 1_500;
 export const DEFAULT_DEDUCTION_LIMIT_PERCENT = 50;
 export const DEFAULT_DEDUCTION_MINIMUM_NET = 0;
+/** BIR and NIS Board: the 15th of the next month. */
+export const DEFAULT_FILING_DUE_DAY = 15;
+/** BIR: TD4s by 28 February of the next year. */
+export const DEFAULT_TD4_DUE = "02-28";
+export const DEFAULT_LONG_DAY_HOURS = 16;
+export const DEFAULT_GRATUITY_REMINDER_DAYS: readonly number[] = [30, 60, 90];
+
+/** The day a month's NIS, PAYE and Health Surcharge are due ("YYYY-MM" → "YYYY-MM-DD"). */
+export function monthlyDueDate(periodKey: string, dueDay: number = DEFAULT_FILING_DUE_DAY): string | null {
+  const match = /^(\d{4})-(\d{2})$/.exec(periodKey);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const last = new Date(Date.UTC(nextYear, nextMonth, 0)).getUTCDate();
+  const day = Math.min(Math.max(1, Math.trunc(dueDay)), last);
+  return `${nextYear}-${String(nextMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** The day a year's TD4s are due (the next year), a 29 February kept to 28 in a common year. */
+export function td4DueOn(incomeYear: number, due: string = DEFAULT_TD4_DUE): string {
+  const [month, day] = due.split("-").map(Number) as [number, number];
+  const year = incomeYear + 1;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+}
+
+/**
+ * Which gratuity reminder a contract ending in `daysUntil` days is in: the
+ * smallest window it fits ("30-day"), "overdue" once ended, or null when it
+ * is further off than the widest window. `nearest` marks the closest window.
+ */
+export function gratuityReminderWindow(daysUntil: number, days: readonly number[]): { label: string; nearest: boolean } | null {
+  if (daysUntil < 0) return { label: "overdue", nearest: true };
+  const sorted = [...days].sort((a, b) => a - b);
+  const fit = sorted.find((day) => daysUntil <= day);
+  if (fit == null) return null;
+  return { label: `${fit}-day`, nearest: fit === sorted[0] };
+}
+
+function checkGratuityReminderDays(value: unknown): { ok: true; days: number[] } | { ok: false; message: string } {
+  if (value == null || value === "") return { ok: true, days: [...DEFAULT_GRATUITY_REMINDER_DAYS] };
+  const list = Array.isArray(value) ? value : String(value).split(/[\s,]+/).filter(Boolean);
+  const days = list.map(Number);
+  if (days.length === 0 || days.length > 6 || days.some((day) => !Number.isInteger(day) || day < 1 || day > 365)) {
+    return { ok: false, message: "Gratuity reminders: up to 6 whole numbers of days, each from 1 to 365." };
+  }
+  return { ok: true, days: [...new Set(days)].sort((a, b) => a - b) };
+}
 
 export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
   {
@@ -166,6 +224,10 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     nisEstimate: "WEEKLY_52",
     nisWeeks: "MONDAYS",
     nisClass: "PERIOD_PAY",
+    filingDueDay: DEFAULT_FILING_DUE_DAY,
+    td4Due: DEFAULT_TD4_DUE,
+    longDayHours: DEFAULT_LONG_DAY_HOURS,
+    gratuityReminderDays: [...DEFAULT_GRATUITY_REMINDER_DAYS],
   },
 ];
 
@@ -347,6 +409,21 @@ export function checkPayRulesVersion(value: unknown): Checked {
   const backPay = (BACK_PAY_METHODS as readonly string[]).includes(raw.backPay as string) ? (raw.backPay as BackPayMethod) : "WHEN_PAID";
   const pick = <T extends string>(list: readonly T[], value: unknown, fallback: T): T =>
     (list as readonly string[]).includes(value as string) ? (value as T) : fallback;
+  const filingDueDay = raw.filingDueDay == null || raw.filingDueDay === "" ? DEFAULT_FILING_DUE_DAY : Number(raw.filingDueDay);
+  if (!Number.isInteger(filingDueDay) || filingDueDay < 1 || filingDueDay > 31) {
+    return { ok: false, message: "The monthly filing day must be a day of the month, 1 to 31." };
+  }
+  const td4Due = raw.td4Due == null || raw.td4Due === "" ? DEFAULT_TD4_DUE : String(raw.td4Due).trim();
+  const td4Match = /^(\d{2})-(\d{2})$/.exec(td4Due);
+  if (!td4Match || Number(td4Match[1]) < 1 || Number(td4Match[1]) > 12 || Number(td4Match[2]) < 1 || Number(td4Match[2]) > new Date(Date.UTC(2028, Number(td4Match[1]), 0)).getUTCDate()) {
+    return { ok: false, message: "The TD4 due date must be a day of the year, such as 02-28." };
+  }
+  const longDayHours = raw.longDayHours == null || raw.longDayHours === "" ? DEFAULT_LONG_DAY_HOURS : Number(raw.longDayHours);
+  if (!Number.isFinite(longDayHours) || longDayHours < 1 || longDayHours > 24) {
+    return { ok: false, message: "A long day must be between 1 and 24 hours." };
+  }
+  const reminders = checkGratuityReminderDays(raw.gratuityReminderDays);
+  if (!reminders.ok) return reminders;
   return {
     ok: true,
     version: {
@@ -371,6 +448,10 @@ export function checkPayRulesVersion(value: unknown): Checked {
       nisEstimate: pick(NIS_ESTIMATE_METHODS, raw.nisEstimate, "WEEKLY_52"),
       nisWeeks: pick(NIS_WEEK_METHODS, raw.nisWeeks, "MONDAYS"),
       nisClass: pick(NIS_CLASS_METHODS, raw.nisClass, "PERIOD_PAY"),
+      filingDueDay,
+      td4Due,
+      longDayHours: Math.round(longDayHours * 100) / 100,
+      gratuityReminderDays: reminders.days,
     },
   };
 }

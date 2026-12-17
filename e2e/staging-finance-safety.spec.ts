@@ -251,3 +251,13 @@ test("gratuity and leave rules: the gratuity policy, a leave type and Leave year
   await expect(page.getByTestId("leave-part-months-WHOLE_MONTH")).toBeChecked();
   await expect(page.getByTestId("leave-service-months-COMPLETED")).toBeChecked();
 });
+
+test("dates and housekeeping: Pay rules show filing days, long day and gratuity reminders; Security keeps posted payroll", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/settings/pay-rules");
+  await expect(page.getByTestId("pay-rules-filing-due").first()).toContainText("day 15 of the next month", { timeout: SETTLE });
+  await expect(page.getByTestId("pay-rules-long-day").first()).toContainText("16 hours");
+  await expect(page.getByTestId("pay-rules-gratuity-reminders").first()).toContainText("30, 60, 90 days");
+  await page.goto("/settings/security");
+  await expect(page.getByTestId("payroll-retention-form")).toBeVisible({ timeout: SETTLE });
+});

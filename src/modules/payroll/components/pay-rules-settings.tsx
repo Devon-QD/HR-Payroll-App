@@ -72,6 +72,10 @@ type Draft = {
   nisEstimate: PayRulesVersion["nisEstimate"];
   nisWeeks: PayRulesVersion["nisWeeks"];
   nisClass: PayRulesVersion["nisClass"];
+  filingDueDay: string;
+  td4Due: string;
+  longDayHours: string;
+  gratuityReminderDays: string;
   travelLimit: string;
   deductionLimit: DeductionLimitMethod;
   deductionLimitPercent: string;
@@ -128,6 +132,10 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   nisEstimate: version.nisEstimate,
   nisWeeks: version.nisWeeks,
   nisClass: version.nisClass,
+  filingDueDay: String(version.filingDueDay),
+  td4Due: version.td4Due,
+  longDayHours: String(version.longDayHours),
+  gratuityReminderDays: version.gratuityReminderDays.join(", "),
   travelLimit: String(version.travelLimit),
   deductionLimit: version.deductionLimit,
   deductionLimitPercent: String(version.deductionLimitPercent),
@@ -158,6 +166,11 @@ function severanceText(version: PayRulesVersion): string {
   return `On retrenchment after ${rule.minimumMonths} months' service: ${bands}. ${
     rule.partYears === "PRO_RATA" ? "Part years pro rata" : "Whole years only"
   }${rule.capWeeks != null ? `, at most ${rule.capWeeks} weeks` : ""}. ${rule.taxed ? "Taxed like pay." : "Not taxed, no NIS."}`;
+}
+
+function td4DueText(due: string): string {
+  const [month, day] = due.split("-").map(Number) as [number, number];
+  return new Intl.DateTimeFormat("en-TT", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2028, month - 1, day)));
 }
 
 function deductionLimitText(version: PayRulesVersion): string {
@@ -266,6 +279,16 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               <dd data-testid="pay-rules-nis-weeks">{NIS_WEEK_LABEL[version.nisWeeks]}</dd>
               <dt className="text-muted-foreground">NIS class</dt>
               <dd data-testid="pay-rules-nis-class">{NIS_CLASS_LABEL[version.nisClass]}</dd>
+              <dt className="text-muted-foreground">Filing due dates</dt>
+              <dd data-testid="pay-rules-filing-due">
+                NIS, PAYE and Health Surcharge by day {version.filingDueDay} of the next month; TD4s by {td4DueText(version.td4Due)} of the next year
+              </dd>
+              <dt className="text-muted-foreground">Long day</dt>
+              <dd data-testid="pay-rules-long-day">Over {version.longDayHours} hours in a day asks to be confirmed</dd>
+              <dt className="text-muted-foreground">Gratuity reminders</dt>
+              <dd data-testid="pay-rules-gratuity-reminders">
+                {version.gratuityReminderDays.join(", ")} days before a contract with gratuity ends
+              </dd>
             </dl>
           </li>
         ))}
@@ -618,6 +641,59 @@ function PayRulesEditor({
               {value ? "Taxed like pay (PAYE, NIS, Health Surcharge)" : "Not taxed, no NIS"}
             </label>
           ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-3" data-testid="pay-rules-filing-editor">
+        <legend className={LABEL}>Filing and checks</legend>
+        <p className="text-xs text-muted-foreground">These don&apos;t change pay. They set reminders, due dates and checks.</p>
+        <div className="flex flex-wrap gap-4">
+          <div className="space-y-1">
+            <label htmlFor="pr-filing-day" className="text-sm">Monthly filing day (NIS, PAYE, Health Surcharge)</label>
+            <Input
+              id="pr-filing-day"
+              className="w-28"
+              inputMode="numeric"
+              data-testid="pay-rules-filing-day-input"
+              value={draft.filingDueDay}
+              onChange={(event) => setDraft({ ...draft, filingDueDay: event.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">Day of the next month; 15 by default.</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="pr-td4-due" className="text-sm">TD4 due (month-day)</label>
+            <Input
+              id="pr-td4-due"
+              className="w-28"
+              data-testid="pay-rules-td4-due-input"
+              value={draft.td4Due}
+              onChange={(event) => setDraft({ ...draft, td4Due: event.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">Of the next year; 02-28 by default.</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="pr-long-day" className="text-sm">Long day (hours)</label>
+            <Input
+              id="pr-long-day"
+              className="w-28"
+              inputMode="decimal"
+              data-testid="pay-rules-long-day-input"
+              value={draft.longDayHours}
+              onChange={(event) => setDraft({ ...draft, longDayHours: event.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">A time sheet day over this asks to be confirmed; 16 by default.</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="pr-gratuity-days" className="text-sm">Gratuity reminders (days before the end)</label>
+            <Input
+              id="pr-gratuity-days"
+              className="w-40"
+              data-testid="pay-rules-gratuity-days-input"
+              value={draft.gratuityReminderDays}
+              onChange={(event) => setDraft({ ...draft, gratuityReminderDays: event.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">Up to 6, separated by commas; 30, 60, 90 by default.</p>
+          </div>
         </div>
       </fieldset>
 

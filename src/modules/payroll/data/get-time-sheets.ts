@@ -2,6 +2,8 @@
  * Pay engine: the hours screen. Who is paid by the day or the hour in a
  * month, how far their hours have got, and one person's month in full.
  */
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { prisma } from "@/lib/prisma";
 import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { userNames } from "@/src/lib/user-names";
@@ -194,6 +196,8 @@ export type TimeSheetDetail = {
   holidays: Array<{ date: string; name: string }>;
   leaveDayHours: { hours: number; weeks: number } | null;
   overtime: OvertimeVersion[];
+  /** A day over this many hours asks to be confirmed (Pay rules). */
+  longDayHours: number;
   postedRun: string | null;
 };
 
@@ -235,6 +239,7 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
     loadPeriodHours({ organizationId, employeeIds: [employeeId], periodStart: bounds.periodStart, periodEnd: bounds.periodEnd }),
     postedRunFor(organizationId, employeeId, periodKey),
   ]);
+  const longDayHours = payRulesOn((await getPayRules(organizationId)).versions, `${periodKey}-01`).longDayHours;
   const contracts = contractsBy.get(employeeId) ?? [];
   const segments = sheetSegments(contracts, periodKey);
   const hoursBy = new Map((sheet?.entries ?? []).map((entry) => [iso(entry.date), Number(entry.hours.toString())]));
@@ -278,6 +283,7 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
     holidays: context.byEmployee.get(employeeId)?.holidays ?? [],
     leaveDayHours: context.byEmployee.get(employeeId)?.leaveDayHours ?? null,
     overtime: versions,
+    longDayHours,
     postedRun,
   };
 }

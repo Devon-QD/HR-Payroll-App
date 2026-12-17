@@ -1,4 +1,6 @@
 "use server";
+import { getPayrollRetention } from "@/src/modules/payroll/data/payroll-retention";
+import { retentionBlockedMessage, retentionBlocksDelete } from "@/src/modules/payroll/lib/payroll-retention";
 import { enqueuePayEngineJob, payRunBusyReason } from "@/src/modules/payroll/jobs/pay-engine-jobs";
 import { describeRegistryApprovalGaps, findRegistryApprovalGaps } from "@/src/modules/registry/services/registry-payroll-check";
 
@@ -2758,6 +2760,7 @@ export async function deleteDraftPayRun(
           id: true,
           name: true,
           periodKey: true,
+          periodEnd: true,
           status: true,
         },
       },
@@ -2772,6 +2775,14 @@ export async function deleteDraftPayRun(
   }
 
   const recordDeletionAllowed = await isRecordDeletionAllowed(organization.id);
+
+  if (isPayRunPosted(payRun.status) && recordDeletionAllowed) {
+    const { years } = await getPayrollRetention(organization.id);
+    const until = retentionBlocksDelete(payRun.payrollPeriod.periodEnd.toISOString(), years, new Date().toISOString());
+    if (years != null && until) {
+      return { status: "error", message: retentionBlockedMessage(years, until) };
+    }
+  }
 
   if (!canDeletePayRun(payRun.status, recordDeletionAllowed)) {
     return {
