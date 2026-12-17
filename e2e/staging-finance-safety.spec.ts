@@ -235,3 +235,19 @@ test("leave types say how each pays while on leave", async ({ page }) => {
   await page.goto("/people/leave/types");
   await expect(page.getByRole("columnheader", { name: "Pay while on leave" })).toBeVisible({ timeout: SETTLE });
 });
+
+test("gratuity and leave rules: the gratuity policy, a leave type and Leave year show their choices", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/settings/gratuity/new");
+  await expect(page.getByTestId("gratuity-early-exit-months")).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("gratuity-years-rounding").getByLabel(/Rounded to 2 decimals/)).toBeChecked();
+  await expect(page.getByTestId("gratuity-unpaid-leave-reduces")).not.toBeChecked();
+
+  await page.goto("/people/leave/types/new");
+  await expect(page.getByTestId("leave-weekend-between").getByLabel(/only if this is sick leave/)).toBeChecked({ timeout: SETTLE });
+
+  await page.goto("/people/leave/year");
+  await expect(page.getByTestId("leave-counting-form")).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("leave-part-months-WHOLE_MONTH")).toBeChecked();
+  await expect(page.getByTestId("leave-service-months-COMPLETED")).toBeChecked();
+});

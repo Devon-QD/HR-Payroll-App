@@ -1,5 +1,88 @@
 [
   {
+    "version": "v0.166.0",
+    "title": "Pay engine: gratuity and leave rules",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Release B of the combined pay rules batches: gratuity and leave. Every choice keeps today's behaviour until you change it."
+          },
+          {
+            "type": "paragraph",
+            "text": "**On each Gratuity policy** (Settings → Statutory rates → Gratuity policy, dated like the rest of the policy):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Unpaid leave lowers the earnings gratuity is worked out on, or doesn't (as before). This is for gratuity worked out from posted payslips. The NIS benefit taken off pay doesn't count as unpaid leave.",
+                "children": []
+              },
+              {
+                "text": "Years of service: rounded to 2 decimals (as before), exact, or whole years completed only.",
+                "children": []
+              },
+              {
+                "text": "A contract that ends early: whole months worked plus the part of the last month by its days (as before), whole months only, or the part month counted as a whole month.",
+                "children": []
+              },
+              {
+                "text": "The days-per-year fields now show what a blank means: 15 days a year, on a 26-day month.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**On each leave type** (Settings → Leave → Leave types):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A weekend between two days of the leave: charged only for sick leave (as before), always charged, or never charged. Friday to Monday is 4 days if charged and 2 if not. Leave requests, the request preview and pay all follow it. Public holidays are never charged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**On Leave year** (Settings → Leave → Leave year), a new \"Counting months\" section:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A part leave year, when it is pro-rated: a part month counts as a whole month (as before), or by its days.",
+                "children": []
+              },
+              {
+                "text": "Months of service, for entitlement rules that step up with service: completed months only (as before), or a month that has started counts.",
+                "children": []
+              },
+              {
+                "text": "These apply to leave balances created from now on. Balances already created stay as they are.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Clearer warning:** if some contracts end before your earliest gratuity policy starts and there is no backup policy for them, the warning now says how to fix it: add a gratuity policy dated from before those contracts end."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-17",
+    "live": true
+  },
+  {
     "version": "v0.165.0",
     "title": "Pay engine: tax and NIS rules, unpaid leave before tax, NIS benefit",
     "sections": [
