@@ -1,5 +1,54 @@
 [
   {
+    "version": "v0.170.0",
+    "title": "Calmer organisation themes and darker bands in dark mode",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Organisation themes** (Settings → Appearance):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Warm Terracotta and Harbour Teal are unchanged.",
+                "children": []
+              },
+              {
+                "text": "The other eight themes are redrawn in softer, slightly greyed colours, each with a matching near-white page colour, a pale wash and a deep heading shade: Dusty Iris (the default), Denim Blue, Naval Navy, Peacock Teal, Sage Green, Mulberry, Rosewood and Iron Ore.",
+                "children": []
+              },
+              {
+                "text": "An organisation that picked one of the old themes gets its redrawn version automatically; nothing needs saving again.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Dark mode:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Home greeting band, the band at the top of a person's record and the Who's Out band are now a deep shade of the theme colour, with light text tinted to match and a thin line in the theme colour, instead of the bright light-mode colour.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-17",
+    "live": false
+  },
+  {
     "version": "v0.169.0",
     "title": "Updates install from the app on every install",
     "sections": [
