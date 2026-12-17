@@ -12,9 +12,10 @@
 # a sign-in "administrator" with the password "Password123456"; the first
 # sign-in must change the password and name the organisation.
 #
-# The "helper" service makes the nightly backup and carries out what is asked
-# for in Settings → Backups (back up now, test, restore). It needs the Docker
-# socket to copy this install's data and restart the app during a restore, so
+# The "helper" service makes the nightly backup, carries out what is asked
+# for in Settings → Backups (back up now, test, restore) and installs updates
+# from Settings → Updates. It needs the Docker socket to copy this install's
+# data, restart the app during a restore and build a new version, so
 # it has no ports and is not on this stack's network; the app never gets the
 # socket.
 #
@@ -136,6 +137,40 @@ services:
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
       # Nightly backup hour, UTC. 6 = 02:00 in Trinidad.
       BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-6}
+      # Settings → Updates → Install: the helper rebuilds this stack with the
+      # same settings, so it gets every one this file uses (a test checks
+      # the list is complete). It already controls Docker, so this gives it
+      # nothing new; the app never sees them here.
+      APP_BASE_URL: ${APP_BASE_URL:-}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      BANK_ACCOUNT_ENCRYPTION_KEY: ${BANK_ACCOUNT_ENCRYPTION_KEY:-}
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-}
+      EMAIL_MAX_ATTEMPTS: ${EMAIL_MAX_ATTEMPTS:-}
+      ENABLE_BACKGROUND_JOBS: ${ENABLE_BACKGROUND_JOBS:-}
+      ENABLE_HSTS: ${ENABLE_HSTS:-}
+      FIRST_RUN_SETUP: ${FIRST_RUN_SETUP:-}
+      HTTPS_PORT: ${HTTPS_PORT:-}
+      HTTP_PORT: ${HTTP_PORT:-}
+      INSTANCE_NAME: ${INSTANCE_NAME:-}
+      MESSAGES_ENCRYPTION_KEY: ${MESSAGES_ENCRYPTION_KEY:-}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      MFA_ENROLMENT_GRACE_DAYS: ${MFA_ENROLMENT_GRACE_DAYS:-}
+      PAYSLIP_PDF_MAX_CONCURRENT_PAGES: ${PAYSLIP_PDF_MAX_CONCURRENT_PAGES:-}
+      POSTGRES_DB: ${POSTGRES_DB:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      PUBLIC_HOST: ${PUBLIC_HOST:-}
+      SMTP_ENABLED: ${SMTP_ENABLED:-}
+      SMTP_ENCRYPTION_KEY: ${SMTP_ENCRYPTION_KEY:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      TLS_CERT_DIR: ${TLS_CERT_DIR:-}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - backups:/backups

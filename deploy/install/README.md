@@ -97,14 +97,25 @@ Every install built from `deploy/ubuntu-portainer` gets the same releases.
 Database changes apply on start and only ever add to the data.
 
 **From the app:** Settings → Updates → **Check for updates**, then **Install**.
-The server backs up first, installs the new version and restarts the app. A
-system administrator with a recent two-step check can do this once the cron line
-under Backups (below) is in place. An install made in Portainer needs its webhook
-as well:
-1. In Portainer, open the stack, switch on **GitOps updates → Webhook** and copy the address.
-2. Put the address in a file only you can read, e.g. `~/hr-installs/acme/update-webhook` (`chmod 600`).
-3. In `~/hr-installs/acme/backup.env`, replace the two `UPDATE_` lines with
-   `UPDATE_WEBHOOK_FILE=` and that file's full path.
+Nothing needs setting up: the stack's `helper` service does it. A system
+administrator (with a recent two-step check, when that is switched on) presses
+Install, and within a minute the helper:
+1. backs up the install, and stops if that fails;
+2. waits until the server has about 4 GB of free memory;
+3. downloads the release from GitHub (`deploy/ubuntu-portainer`) into its own
+   volume and builds it, while the app keeps running;
+4. restarts the app and the HTTPS entry point on the new version, and waits
+   until it answers;
+5. removes earlier versions' images, then restarts itself on its new version.
+
+Settings → Updates shows each step. When the server can't start yet (short of
+memory, Docker Hub's download limit, GitHub out of reach), the request waits and
+is tried again by itself for 3 hours. A build that fails leaves the running
+version in place. The helper's log is `update.log` in the stack's `backups`
+volume.
+
+**Installs made before v0.169.0** have a helper that can't do this yet. Update
+those once by hand (below); from then on Install works from the app.
 
 **By hand:** open the install's stack in Portainer and choose **Pull and redeploy**.
 
@@ -128,15 +139,9 @@ docker exec hr-acme-helper-1 cat /state/passphrase
 ```
 
 The helper uses the server's Docker socket, because a restore has to stop and
-start the app. It has no ports, and the app itself has no access to the socket.
+start the app and an update builds and starts the new version. It has no ports, and the app itself has no access to the socket.
 
-**Settings → Updates → Install** is separate and optional. It builds the new
-version on the server, so it runs from the server's cron (installed copies in
-`~/.local/lib/hr-backup/`, see `deploy/backup/README.md`):
-
-```bash
-( crontab -l; echo "*/5 * * * * HR_BACKUP_CONFIG=$HOME/hr-installs/acme/backup.env $HOME/.local/lib/hr-backup/hr-backup-poll.sh >> $HOME/backups/hr-acme-poll.log 2>&1" ) | crontab -
-```
+The same helper installs updates (Updates, above).
 
 ## Restoring a backup into a new install
 

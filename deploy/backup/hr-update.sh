@@ -17,6 +17,13 @@
 #                             a folder for this script's own copy of the code
 #                             (downloaded the first time) and the install's
 #                             stack.env, for an install without Portainer.
+#        UPDATE_REPO + UPDATE_PROJECT
+#                             the same from inside an install's helper
+#                             container (deploy/backup/helper): the stack's
+#                             settings come from the helper's environment and
+#                             UPDATE_PROJECT names its Compose project. After
+#                             the app, the helper swaps itself for the new
+#                             version too (HELPER_STATE_VOLUME).
 #   5. Waits until the app reports the new version, and records the result.
 #      If Docker Hub refuses a download meanwhile, it says so at once.
 #   6. Removes earlier versions' images and old build cache (hr-image-clean.sh).
@@ -37,6 +44,8 @@ BACKUP_ROOT="${BACKUP_ROOT:-$HOME/backups/hr-payroll}"
 UPDATE_WEBHOOK_FILE="${UPDATE_WEBHOOK_FILE:-}"
 UPDATE_REPO="${UPDATE_REPO:-}"
 UPDATE_STACK_ENV="${UPDATE_STACK_ENV:-}"
+UPDATE_PROJECT="${UPDATE_PROJECT:-}"
+HELPER_STATE_VOLUME="${HELPER_STATE_VOLUME:-}"
 UPDATE_REMOTE="${UPDATE_REMOTE:-https://github.com/Devon-QD/HR-Payroll-App.git}"
 UPDATE_BRANCH="${UPDATE_BRANCH:-deploy/ubuntu-portainer}"
 UPDATE_RELEASE_URL="${UPDATE_RELEASE_URL:-https://raw.githubusercontent.com/Devon-QD/HR-Payroll-App/deploy/ubuntu-portainer/release.json}"
@@ -57,6 +66,8 @@ way() {
     [ -s "$UPDATE_WEBHOOK_FILE" ] && echo webhook
   elif [ -n "$UPDATE_REPO" ] && [ -n "$UPDATE_STACK_ENV" ]; then
     [ -s "$UPDATE_STACK_ENV" ] && command -v git >/dev/null && echo compose
+  elif [ -n "$UPDATE_REPO" ] && [ -n "$UPDATE_PROJECT" ]; then
+    [ -n "${INSTANCE_NAME:-}" ] && command -v git >/dev/null && echo compose
   fi
   return 0
 }
@@ -180,7 +191,11 @@ else
   git -C "$UPDATE_REPO" fetch -q --depth 1 "$UPDATE_REMOTE" "refs/heads/$UPDATE_BRANCH" || fail "The server couldn't download the new version. Nothing was changed."
   git -C "$UPDATE_REPO" show FETCH_HEAD:release.json | grep -q "\"$TARGET\"" || fail "The downloaded code isn't $TARGET. Nothing was changed."
   git -C "$UPDATE_REPO" checkout -q --detach FETCH_HEAD || fail "The server couldn't switch to the new version. Nothing was changed."
-  INSTANCE="$(sed -n 's/^INSTANCE_NAME=//p' "$UPDATE_STACK_ENV" | head -1)"
+  if [ -n "$UPDATE_STACK_ENV" ]; then
+    INSTANCE="$(sed -n 's/^INSTANCE_NAME=//p' "$UPDATE_STACK_ENV" | head -1)"
+  else
+    INSTANCE="$INSTANCE_NAME"
+  fi
   [[ "$INSTANCE" =~ ^[a-z0-9][a-z0-9-]{1,30}$ ]] || fail "The install's settings don't name it."
   progress "Building $TARGET. The app keeps running meanwhile."
   STARTED="$(date +%s)"
@@ -193,13 +208,47 @@ else
     [ "$(docker_hub_left || true)" = 0 ] && wait_and_retry "$HUB_REFUSED The app is still on ${WAS:-the previous version}."
     fail "The new version couldn't be built. The app is still on ${WAS:-the previous version}."
   fi
+  # Inside the helper: build its own new version too, swapped in at the end.
+  NEW_HELPER=""
+  if [ -n "$UPDATE_PROJECT" ] && [ -n "$HELPER_STATE_VOLUME" ]; then
+    if (cd "$UPDATE_REPO" && docker build -q -f deploy/backup/helper/Dockerfile -t "hr-helper-$INSTANCE:local" .) >/dev/null; then
+      NEW_HELPER="hr-helper-$INSTANCE:local"
+    else
+      log "the helper's new version couldn't be built; the app is updated and the helper stays as it is"
+    fi
+  fi
   progress "Installing $TARGET. The app restarts now."
   OVERRIDE="$(mktemp --suffix=.yml)"
   printf 'services:\n  app:\n    pull_policy: never\n' > "$OVERRIDE"
-  up=0; docker compose -f "$UPDATE_REPO/docker-compose.install.yml" -f "$OVERRIDE" --env-file "$UPDATE_STACK_ENV" up -d --no-build app edge || up=$?
+  COMPOSE=(docker compose -f "$UPDATE_REPO/docker-compose.install.yml" -f "$OVERRIDE")
+  [ -n "$UPDATE_PROJECT" ] && COMPOSE+=(-p "$UPDATE_PROJECT")
+  [ -n "$UPDATE_STACK_ENV" ] && COMPOSE+=(--env-file "$UPDATE_STACK_ENV")
+  up=0; "${COMPOSE[@]}" up -d --no-build app edge || up=$?
   rm -f "$OVERRIDE"
   [ "$up" = 0 ] || fail "The new version was built but couldn't be started. Check the app's containers on the server."
 fi
+
+# Replaces the helper this script runs in with NEW_HELPER. A container can't
+# recreate itself (it would stop halfway), so a short-lived one made from the
+# new image does it a few seconds after this script has finished. It gets the
+# stack's settings by name from this environment and the code from the
+# helper's own volume.
+swap_helper() {
+  local names args=() n
+  names="$(grep -o '\${[A-Z_][A-Z0-9_]*' "$UPDATE_REPO/docker-compose.install.yml" | cut -c3- | sort -u)"
+  for n in $names; do [ -n "${!n+x}" ] && args+=(-e "$n"); done
+  # shellcheck disable=SC2016
+  if docker run -d --rm --name "$UPDATE_PROJECT-helper-swap" --network none \
+      -v /var/run/docker.sock:/var/run/docker.sock -v "$HELPER_STATE_VOLUME:/state" \
+      -e "SWAP_PROJECT=$UPDATE_PROJECT" "${args[@]}" "$NEW_HELPER" sh -c '
+        sleep 15
+        printf "services:\n  helper:\n    pull_policy: never\n" > /tmp/override.yml
+        docker compose -p "$SWAP_PROJECT" -f /state/code/docker-compose.install.yml -f /tmp/override.yml up -d --no-deps --no-build helper' >/dev/null; then
+    log "the helper restarts in its new version in a few seconds"
+  else
+    log "the helper's new version couldn't be started; it stays as it is until the stack is next redeployed"
+  fi
+}
 
 DEADLINE=$(( $(date +%s) + UPDATE_WAIT_SECONDS ))
 while [ "$(date +%s)" -lt "$DEADLINE" ]; do
@@ -208,6 +257,7 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
     finish OK "Updated from ${WAS:-an earlier version} to $NOW."
     # The result is already recorded: a failed clean-up never fails the update.
     if [ -x "$HERE/hr-image-clean.sh" ]; then "$HERE/hr-image-clean.sh" || true; fi
+    [ -n "${NEW_HELPER:-}" ] && swap_helper
     exit 0
   fi
   # Portainer gives up at once when Docker Hub refuses a download, and says

@@ -27,7 +27,9 @@ install -m 600 deploy/backup/hr-backup-lib.sh deploy/backup/decrypt-share-passwo
 4. It starts the update, and waits for the app to report the new version.
 5. It runs `hr-image-clean.sh`, which keeps only the running version on disk: earlier HR app images are removed and Docker's build cache is trimmed to `CLEAN_CACHE_KEEP` (default `10gb`, `off` to leave it). Images in use, newer builds, other apps' images, data and backups are kept. To go back to an earlier version, build it again from its tag. Run it with `--dry-run` to see what would go.
 
-Set one of these in `backup.env`. Until one is set, the page shows the steps to do it by hand.
+Installs made with `docker-compose.install.yml` need none of this: their `helper` service runs `hr-update.sh` itself (`UPDATE_REPO` + `UPDATE_PROJECT`, set by `helper/helper.sh`) and then restarts itself on the new version.
+
+For a server's own cron (the TURHC production stack), set one of these in `backup.env`. Until one is set, the page shows the steps to do it by hand.
 - `UPDATE_WEBHOOK_FILE`: a file (mode 600) holding the Portainer stack's webhook address. The app never sees it.
 - `UPDATE_REPO` and `UPDATE_STACK_ENV`: a folder for the script's own copy of the code, and the install's `stack.env`, for an install without Portainer. `new-install.sh` writes these.
 

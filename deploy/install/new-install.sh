@@ -141,35 +141,15 @@ fi
 chmod 600 "$ROOT/stack.env"
 
 # --- Backups for this install ---------------------------------------------------
-# The stack's helper service makes the nightly backup and carries out
-# Settings → Backups by itself. backup.env is only for the optional cron line
-# that also switches on Settings → Updates → Install (deploy/install/README.md).
+# The stack's helper service makes the nightly backup, carries out
+# Settings → Backups and installs updates from Settings → Updates by itself:
+# nothing on the server's cron.
 openssl rand -base64 32 | tr -d '\n' > "$ROOT/backup-passphrase"
 chmod 600 "$ROOT/backup-passphrase"
 {
   echo "# Opens this install's backups (the same as the backup-passphrase file)."
   echo "BACKUP_PASSPHRASE=$(cat "$ROOT/backup-passphrase")"
 } >> "$ROOT/stack.env"
-cat > "$ROOT/backup.env" <<EOF
-# Backups for install "${INSTANCE}" (HR_BACKUP_CONFIG=${ROOT}/backup.env).
-DB_CONTAINER=hr-${INSTANCE}-postgres-1
-APP_CONTAINER=hr-${INSTANCE}-app-1
-DB_NAME=hr_app
-DB_USER=hr_app
-UPLOADS_VOLUME=hr-${INSTANCE}_uploads
-RESTORE_VOLUME=hr-${INSTANCE}_restore
-BACKUP_ROOT=\$HOME/backups/hr-${INSTANCE}
-PASSPHRASE_FILE=${ROOT}/backup-passphrase
-USB_REQUIRED=false
-# The stack's helper does backups and restores; this only installs updates.
-POLL_KINDS=UPDATE
-# Settings → Updates → Install (deploy/backup/hr-update.sh). If this install is
-# a Portainer stack, put its webhook address in a file (mode 600) and set
-# UPDATE_WEBHOOK_FILE to that file instead of the two lines below.
-UPDATE_REPO=${ROOT}/code
-UPDATE_STACK_ENV=${ROOT}/stack.env
-EOF
-chmod 600 "$ROOT/backup.env"
 
 if [ -n "$RESTORE_KEYS_FILE" ]; then
   echo "Prepared install \"${INSTANCE}\" in ${ROOT} with the backup's encryption keys."

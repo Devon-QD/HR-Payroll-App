@@ -4,8 +4,11 @@
 # runs:
 #   - every few seconds carries out what was asked for in Settings → Backups
 #     (hr-backup-poll.sh: back up now, test, restore), and
-#   - once a night makes the encrypted backup (hr-backup.sh).
-# Updates are not done here (deploy/install/README.md → Updates).
+#   - once a night makes the encrypted backup (hr-backup.sh), and
+#   - installs a new version when Settings → Updates → Install asks
+#     (hr-update.sh): it downloads the release into /state/code, builds it,
+#     restarts the app, then swaps itself for the new version. The stack's
+#     settings reach it through its environment (docker-compose.install.yml).
 set -uo pipefail
 umask 077
 
@@ -45,6 +48,7 @@ for _ in $(seq 30); do
 done
 [ -n "$PROJECT" ] || { log "can't find this stack; is /var/run/docker.sock mounted?"; sleep 30; exit 1; }
 SELF_IMAGE="$(docker inspect -f '{{.Image}}' "$(hostname)")"
+SELF_STATE="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/state"}}{{.Name}}{{end}}{{end}}' "$(hostname)")"
 
 service() { docker ps -a --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=$1" --filter "label=com.docker.compose.oneoff=False" --format '{{.Names}}' | head -1; }
 volume() { docker inspect -f "{{range .Mounts}}{{if eq .Destination \"$2\"}}{{.Name}}{{end}}{{end}}" "$1" 2>/dev/null; }
@@ -60,7 +64,8 @@ configure() {
   {
     printf '%s=%q\n' DB_CONTAINER "$DB" APP_CONTAINER "$app" DB_NAME "$(db_env POSTGRES_DB)" DB_USER "$(db_env POSTGRES_USER)" \
       UPLOADS_VOLUME "$uploads" RESTORE_VOLUME "$restore" BACKUP_ROOT "$BACKUPS" PASSPHRASE_FILE "$STATE/passphrase" \
-      HELPER_IMAGE "$SELF_IMAGE" USB_REQUIRED false SMB_LOCAL 1 POLL_KINDS "BACKUP TEST RESTORE"
+      HELPER_IMAGE "$SELF_IMAGE" USB_REQUIRED false SMB_LOCAL 1 POLL_KINDS "BACKUP TEST RESTORE UPDATE" \
+      UPDATE_REPO "$STATE/code" UPDATE_PROJECT "$PROJECT" HELPER_STATE_VOLUME "$SELF_STATE"
   } > "$STATE/backup.env.new" && mv "$STATE/backup.env.new" "$STATE/backup.env"
 }
 

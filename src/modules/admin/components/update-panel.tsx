@@ -20,7 +20,7 @@ function ByHand() {
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        This server isn&apos;t set up to install updates from here yet. Whoever looks after the server can switch it on, or install the update by hand:
+        This server can&apos;t install updates from here yet. Install this one by hand; once it is in, later updates install from here:
       </p>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
