@@ -67,21 +67,15 @@ if [ "$CLEAN_CACHE_KEEP" != "off" ]; then
       continue
     fi
     # safe-build stops its builder after each build (it holds about 1.4 GB of
-    # RAM), and a stopped builder can't be trimmed. Start it, trim it and stop
-    # it again, all while holding the host build lock; skip while a build runs.
-    lock="${HOST_GUARD_LOCK:-$HOME/.local/state/host-guard/build.lock}"
+    # RAM), and a stopped builder can't be trimmed: start it, trim it and stop
+    # it again. This script holds the host build lock (above), so no build runs.
     out="$( (
-      flock -n 9 || { echo "a build is running"; exit 3; }
       docker buildx inspect --bootstrap --builder "$b" >/dev/null 2>&1 || { echo "couldn't start it"; exit 1; }
       rc=0; docker buildx prune --builder "$b" -a -f --max-used-space "$CLEAN_CACHE_KEEP" 2>&1 || rc=$?
       docker buildx stop "$b" >/dev/null 2>&1 || true
       exit "$rc"
-    ) 9>"$lock")" && rc=0 || rc=$?
-    case "$rc" in
-      0) log "$b build cache trimmed ($(tail -1 <<< "$out" | tr -s '[:space:]' ' ')); builder stopped again" ;;
-      3) log "$b build cache not trimmed: a build is running" ;;
-      *) log "couldn't trim the $b build cache: $(tail -1 <<< "$out")" ;;
-    esac
+    ) )" && log "$b build cache trimmed ($(tail -1 <<< "$out" | tr -s '[:space:]' ' ')); builder stopped again" \
+      || log "couldn't trim the $b build cache: $(tail -1 <<< "$out")"
   done
 fi
 if [ -n "$DRY" ]; then verb="would remove"; else verb="removed"; fi
