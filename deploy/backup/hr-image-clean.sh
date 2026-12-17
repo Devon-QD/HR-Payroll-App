@@ -61,14 +61,27 @@ if [ "$CLEAN_CACHE_KEEP" != "off" ]; then
   # Portainer and plain builds use "default"; safe-build.sh has its own builder.
   for b in $(docker buildx ls --format '{{.Name}}' 2>/dev/null | grep -E '^(default|host-guard-capped-[0-9]+[a-z]+)$' | sort -u); do
     if [ -n "$DRY" ]; then log "would trim the $b build cache to $CLEAN_CACHE_KEEP"; continue; fi
-    out="$(docker buildx prune --builder "$b" -a -f --max-used-space "$CLEAN_CACHE_KEEP" 2>&1)" \
-      && log "$b build cache trimmed ($(tail -1 <<< "$out" | tr -s '[:space:]' ' '))" || log "couldn't trim the $b build cache"
-    # Trimming starts safe-build's builder; stop it again so it doesn't sit
-    # on about 1.4 GB of RAM. Only when no build holds the host build lock.
-    if [ "$b" != default ]; then
-      lock="${HOST_GUARD_LOCK:-$HOME/.local/state/host-guard/build.lock}"
-      ( flock -n 9 && docker buildx stop "$b" >/dev/null 2>&1 ) 9>"$lock" && log "stopped idle builder $b"
+    if [ "$b" = default ]; then
+      out="$(docker buildx prune --builder "$b" -a -f --max-used-space "$CLEAN_CACHE_KEEP" 2>&1)" \
+        && log "$b build cache trimmed ($(tail -1 <<< "$out" | tr -s '[:space:]' ' '))" || log "couldn't trim the $b build cache"
+      continue
     fi
+    # safe-build stops its builder after each build (it holds about 1.4 GB of
+    # RAM), and a stopped builder can't be trimmed. Start it, trim it and stop
+    # it again, all while holding the host build lock; skip while a build runs.
+    lock="${HOST_GUARD_LOCK:-$HOME/.local/state/host-guard/build.lock}"
+    out="$( (
+      flock -n 9 || { echo "a build is running"; exit 3; }
+      docker buildx inspect --bootstrap --builder "$b" >/dev/null 2>&1 || { echo "couldn't start it"; exit 1; }
+      rc=0; docker buildx prune --builder "$b" -a -f --max-used-space "$CLEAN_CACHE_KEEP" 2>&1 || rc=$?
+      docker buildx stop "$b" >/dev/null 2>&1 || true
+      exit "$rc"
+    ) 9>"$lock")" && rc=0 || rc=$?
+    case "$rc" in
+      0) log "$b build cache trimmed ($(tail -1 <<< "$out" | tr -s '[:space:]' ' ')); builder stopped again" ;;
+      3) log "$b build cache not trimmed: a build is running" ;;
+      *) log "couldn't trim the $b build cache: $(tail -1 <<< "$out")" ;;
+    esac
   done
 fi
 if [ -n "$DRY" ]; then verb="would remove"; else verb="removed"; fi
