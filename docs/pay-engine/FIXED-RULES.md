@@ -45,8 +45,13 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 - The day the overtime week starts (Monday, as before, or any day).
 - The steps hours are counted in: quarter hours (as before), half hours, tenths or hundredths of an hour. Time sheets and hours uploads are checked against it.
 
-**Still to add with this**
-- Taking off the NIS sickness or maternity benefit from pay while on leave (needs the benefit amount per leave).
+**v0.165.0** (release A, tax and NIS: Pay rules, and each leave type)
+- Unpaid leave and leave at reduced pay: before tax (default, owner's choice 2026-12-17), as a minus line under earnings so PAYE, NIS class and Health Surcharge are on what is paid; or after tax, as a deduction (the earlier behaviour). Found while building this release: until v0.164.0 it was always after tax.
+- PAYE for someone hired during the tax year: count only the months they work here (as before), or like everyone else.
+- NIS in the PAYE estimate before any NIS has been paid this year (tax-year and cumulative PAYE): the weekly NIS × 52 (as before), or × the Mondays employed this year.
+- Which weeks count for NIS and Health Surcharge: Mondays employed (as before), or any day employed (a week belongs to the period its Monday is in, and a week split between two contracts counts once).
+- What pay picks the NIS class: the period's pay (as before), or pay per NIS week (× 52 ÷ 12) against the same bands.
+- The NIS benefit (sickness, maternity) taken off pay: a switch on each leave type; payroll records what NIS paid for each leave on the person's Pay page (edit and delete until taken off); it comes off the next regular payslip after the leave ends, once, before or after tax as unpaid leave is.
 
 ## Still fixed: pay amounts
 
@@ -57,12 +62,12 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 
 **PAYE**
 - Projection constants (×12, months elapsed from the period end month). These are part of the PAYE method; offer them with the weekly PAYE method (step 5b).
-- A mid-year hire is forced onto the tax-year projection method (`tax-year-period-paye.ts`).
-- NIS is estimated as weekly ×52 when none has been paid yet.
+- ~~A mid-year hire is forced onto the tax-year projection method~~ (v0.165.0).
+- ~~NIS is estimated as weekly ×52 when none has been paid yet~~ (v0.165.0, tax-year and cumulative PAYE). Standard monthly PAYE still counts weekly × 52, the counterpart of its × 12; it goes with step 5b.
 
 **NIS**
-- Contribution weeks are the Mondays covered (`contribution-weeks.ts`).
-- The NIS class comes from the period's actual earnings, including pro-rated months.
+- ~~Contribution weeks are the Mondays covered~~ (v0.165.0).
+- ~~The NIS class comes from the period's actual earnings, including pro-rated months~~ (v0.165.0).
 
 **Gratuity** (the policy is in the database; these parts are not)
 - Unpaid leave doesn't reduce the gratuity base.

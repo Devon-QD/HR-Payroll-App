@@ -24,6 +24,16 @@ import {
   BACK_PAY_LABEL,
   BACK_PAY_METHODS,
   type BackPayMethod,
+  MID_YEAR_PAYE_LABEL,
+  MID_YEAR_PAYE_METHODS,
+  NIS_CLASS_LABEL,
+  NIS_CLASS_METHODS,
+  NIS_ESTIMATE_LABEL,
+  NIS_ESTIMATE_METHODS,
+  NIS_WEEK_LABEL,
+  NIS_WEEK_METHODS,
+  UNPAID_LEAVE_TAX_LABEL,
+  UNPAID_LEAVE_TAX_METHODS,
   UNPAID_LEAVE_LABEL,
   UNPAID_LEAVE_METHODS,
   SALARIED_HOURLY_LABEL,
@@ -57,6 +67,11 @@ type Draft = {
   unpaidLeaveAllowances: boolean;
   payeRefund: PayeRefundMethod;
   backPay: BackPayMethod;
+  unpaidLeaveTax: PayRulesVersion["unpaidLeaveTax"];
+  midYearPaye: PayRulesVersion["midYearPaye"];
+  nisEstimate: PayRulesVersion["nisEstimate"];
+  nisWeeks: PayRulesVersion["nisWeeks"];
+  nisClass: PayRulesVersion["nisClass"];
   travelLimit: string;
   deductionLimit: DeductionLimitMethod;
   deductionLimitPercent: string;
@@ -72,6 +87,30 @@ type Draft = {
 
 const SEVERANCE_ROWS = 3;
 
+/** One choice in the Tax and NIS group: a title, a hint and radios. */
+function Choice<T extends string>({ name, title, hint, methods, labels, value, onChange }: {
+  name: string;
+  title: string;
+  hint?: string;
+  methods: readonly T[];
+  labels: Record<T, string>;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="space-y-1" role="radiogroup" aria-label={title} data-testid={`pay-rules-${name}-choice`}>
+      <p className="text-sm">{title}</p>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {methods.map((method) => (
+        <label key={method} className="flex items-start gap-2 text-sm">
+          <input type="radio" className="mt-1" name={name} value={method} checked={value === method} onChange={() => onChange(method)} />
+          {labels[method]}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   from,
   source: version.source ?? "",
@@ -84,6 +123,11 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   unpaidLeaveAllowances: version.unpaidLeaveAllowances,
   payeRefund: version.payeRefund,
   backPay: version.backPay,
+  unpaidLeaveTax: version.unpaidLeaveTax,
+  midYearPaye: version.midYearPaye,
+  nisEstimate: version.nisEstimate,
+  nisWeeks: version.nisWeeks,
+  nisClass: version.nisClass,
   travelLimit: String(version.travelLimit),
   deductionLimit: version.deductionLimit,
   deductionLimitPercent: String(version.deductionLimitPercent),
@@ -212,6 +256,16 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               <dd data-testid="pay-rules-severance">{severanceText(version)}</dd>
               <dt className="text-muted-foreground">Back pay</dt>
               <dd data-testid="pay-rules-back-pay">{BACK_PAY_LABEL[version.backPay]}</dd>
+              <dt className="text-muted-foreground">Unpaid leave and tax</dt>
+              <dd data-testid="pay-rules-unpaid-leave-tax">{UNPAID_LEAVE_TAX_LABEL[version.unpaidLeaveTax]}</dd>
+              <dt className="text-muted-foreground">PAYE for a mid-year hire</dt>
+              <dd data-testid="pay-rules-mid-year-paye">{MID_YEAR_PAYE_LABEL[version.midYearPaye]}</dd>
+              <dt className="text-muted-foreground">NIS in the PAYE estimate</dt>
+              <dd data-testid="pay-rules-nis-estimate">Before any NIS is paid this year: {NIS_ESTIMATE_LABEL[version.nisEstimate].toLowerCase()}</dd>
+              <dt className="text-muted-foreground">NIS weeks</dt>
+              <dd data-testid="pay-rules-nis-weeks">{NIS_WEEK_LABEL[version.nisWeeks]}</dd>
+              <dt className="text-muted-foreground">NIS class</dt>
+              <dd data-testid="pay-rules-nis-class">{NIS_CLASS_LABEL[version.nisClass]}</dd>
             </dl>
           </li>
         ))}
@@ -381,6 +435,53 @@ function PayRulesEditor({
             {BACK_PAY_LABEL[method]}
           </label>
         ))}
+      </fieldset>
+
+      <fieldset className="space-y-4" data-testid="pay-rules-tax-nis-editor">
+        <legend className={LABEL}>Tax and NIS</legend>
+        <Choice
+          name="unpaidLeaveTax"
+          title="Unpaid leave and leave at reduced pay"
+          hint="Also the NIS benefit taken off for a leave."
+          methods={UNPAID_LEAVE_TAX_METHODS}
+          labels={UNPAID_LEAVE_TAX_LABEL}
+          value={draft.unpaidLeaveTax}
+          onChange={(unpaidLeaveTax) => setDraft({ ...draft, unpaidLeaveTax })}
+        />
+        <Choice
+          name="midYearPaye"
+          title="PAYE for someone hired during the tax year"
+          methods={MID_YEAR_PAYE_METHODS}
+          labels={MID_YEAR_PAYE_LABEL}
+          value={draft.midYearPaye}
+          onChange={(midYearPaye) => setDraft({ ...draft, midYearPaye })}
+        />
+        <Choice
+          name="nisEstimate"
+          title="NIS in the PAYE estimate, before any NIS has been paid this year"
+          hint="For tax-year and cumulative PAYE. The NIS taken off pay for PAYE is part of the estimate."
+          methods={NIS_ESTIMATE_METHODS}
+          labels={NIS_ESTIMATE_LABEL}
+          value={draft.nisEstimate}
+          onChange={(nisEstimate) => setDraft({ ...draft, nisEstimate })}
+        />
+        <Choice
+          name="nisWeeks"
+          title="Which weeks count for NIS and Health Surcharge"
+          methods={NIS_WEEK_METHODS}
+          labels={NIS_WEEK_LABEL}
+          value={draft.nisWeeks}
+          onChange={(nisWeeks) => setDraft({ ...draft, nisWeeks })}
+        />
+        <Choice
+          name="nisClass"
+          title="What pay picks the NIS class"
+          hint="They differ only in a part month, for example the month someone starts or leaves."
+          methods={NIS_CLASS_METHODS}
+          labels={NIS_CLASS_LABEL}
+          value={draft.nisClass}
+          onChange={(nisClass) => setDraft({ ...draft, nisClass })}
+        />
       </fieldset>
 
       <div className="space-y-1">

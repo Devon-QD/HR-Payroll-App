@@ -27,7 +27,8 @@ import {
   type HealthSurchargeConfigInput,
 } from "@/src/modules/payroll/lib/health-surcharge";
 import {
-  countMondaysCoveredByRanges,
+  countWeeksCoveredByRanges,
+  type ContributionWeekMethod,
   countMondaysInRange,
   projectEmployeeNisAnnual,
 } from "@/src/modules/payroll/lib/contribution-weeks";
@@ -41,6 +42,8 @@ import {
 import type { NisContributionResult } from "@/src/modules/payroll/lib/nis-contribution";
 import {
   computeEmployeeNisStatutory,
+  nisClassEarnings,
+  type NisClassBasis,
   type NisEarningsClassInput,
 } from "@/src/modules/payroll/lib/nis-contribution";
 import {
@@ -116,6 +119,8 @@ export type PayslipLineItem = {
   leavePayout?: LeavePayoutMark;
   /** Back pay taxed when paid: the decision this line settles (marked paid when posted). */
   backPay?: { decisionId: string };
+  /** NIS benefit taken off: the record it settles (marked taken when posted). */
+  nisBenefit?: { offsetId: string };
 };
 
 /** Label hints for earning lines promoted into the identity meta rows. */
@@ -212,6 +217,8 @@ export type PayslipEarningInput = {
   leavePayout?: LeavePayoutMark;
   /** Back pay taxed when paid: the decision this line settles (marked paid when posted). */
   backPay?: { decisionId: string };
+  /** NIS benefit taken off: the record it settles (marked taken when posted). */
+  nisBenefit?: { offsetId: string };
 };
 
 export type PayslipDeductionInput = {
@@ -223,6 +230,8 @@ export type PayslipDeductionInput = {
   detail?: string;
   /** The recurring item (loan, savings) behind the line, for its balance. */
   recurringItemId?: string;
+  /** NIS benefit taken off after tax: the record it settles. */
+  nisBenefit?: { offsetId: string };
 };
 
 export type PayslipBankAccountInput = {
@@ -290,6 +299,14 @@ export type AssemblePayslipPreviewInput = {
   travelLimit?: number;
   /** Pay rules: limit on loans and other deductions. */
   deductionLimit?: DeductionLimitRule;
+  /** Pay rules: which weeks count for NIS and Health Surcharge (Mondays when absent). */
+  nisWeekMethod?: ContributionWeekMethod;
+  /** Pay rules: what pay picks the NIS class (the period's when absent). */
+  nisClassBasis?: NisClassBasis;
+  /** Pay rules: NIS counted for the PAYE estimate before any is paid (weekly × 52 when absent). */
+  nisEstimate?: "WEEKLY_52" | "WEEKS_EMPLOYED";
+  /** Pay rules: PAYE for a mid-year hire (counts only the months employed when absent). */
+  midYearPaye?: "EMPLOYED_MONTHS" | "FULL_YEAR";
   /**
    * Employee TD1 for this income year. When omitted, PAYE keeps the legacy
    * allowance path and the payslip does not invent a TD1 line.
@@ -1281,6 +1298,8 @@ export function assemblePayslipPreview(
   let grossPayCents = 0;
   let monthlyTaxableEarningsCents = 0;
   let monthlyNisAssessableCents = 0;
+  /** Unpaid leave taken off before tax: the NIS pay it removes (for NIS by contract). */
+  let leaveOffNisCents = 0;
   let monthlyHealthEarningsCents = 0;
   let monthlyNonTaxableCents = 0;
   let monthlyReimbursementCents = 0;
@@ -1356,6 +1375,7 @@ export function assemblePayslipPreview(
       ...(split ? { td4Category: split.td4Category } : {}),
       ...(element.leavePayout ? { leavePayout: element.leavePayout } : {}),
       ...(element.backPay ? { backPay: element.backPay } : {}),
+      ...(element.nisBenefit ? { nisBenefit: element.nisBenefit } : {}),
     });
 
     const periodAmountCents = toCents(periodAmount);
@@ -1372,6 +1392,9 @@ export function assemblePayslipPreview(
       payeCents,
     );
     monthlyNisAssessableCents = addCents(monthlyNisAssessableCents, nisCents);
+    if (element.code === "UNPAID_LEAVE" && nisCents < 0) {
+      leaveOffNisCents = addCents(leaveOffNisCents, -nisCents);
+    }
     monthlyHealthEarningsCents = addCents(
       monthlyHealthEarningsCents,
       healthCents,
@@ -1417,10 +1440,11 @@ export function assemblePayslipPreview(
     );
     const contributionWeeks =
       input.contributionCoverageRanges != null
-        ? countMondaysCoveredByRanges(
+        ? countWeeksCoveredByRanges(
             periodStart,
             periodEnd,
             input.contributionCoverageRanges,
+            input.nisWeekMethod ?? "MONDAYS",
           )
         : calendarContributionWeeks;
 
@@ -1460,13 +1484,27 @@ export function assemblePayslipPreview(
             0,
           ),
         );
+        // Unpaid leave taken off before tax lowers each contract's NIS pay,
+        // in proportion, so the class is picked from what is paid.
+        const leaveOff = fromCents(leaveOffNisCents);
+        const leaveShare =
+          leaveOff > 0 && segmentTaxableTotal > 0
+            ? Math.max(0, (segmentTaxableTotal - leaveOff) / segmentTaxableTotal)
+            : 1;
+        const segments =
+          leaveShare === 1
+            ? input.nisCoverageSegments
+            : input.nisCoverageSegments.map((segment) => ({
+                ...segment,
+                taxableEarnings: roundToCents(Math.max(0, segment.taxableEarnings) * leaveShare),
+              }));
         const extraTaxable = roundToCents(
-          Math.max(0, monthlyNisAssessableEarnings - segmentTaxableTotal),
+          Math.max(0, monthlyNisAssessableEarnings - segmentTaxableTotal * leaveShare),
         );
         const bySegment = computeNisByCoverageSegments({
           periodStart,
           periodEnd,
-          segments: input.nisCoverageSegments,
+          segments,
           extraTaxable,
           classes: input.nisClasses,
           classZRates: input.classZRates ?? [],
@@ -1479,6 +1517,8 @@ export function assemblePayslipPreview(
           overrideEffectiveFrom: input.nisOverrideEffectiveFrom,
           overrideEffectiveTo: input.nisOverrideEffectiveTo,
           eligibilityConfig: input.nisEligibilityConfig,
+          weekMethod: input.nisWeekMethod ?? "MONDAYS",
+          classBasis: input.nisClassBasis ?? "PERIOD_PAY",
         });
         nis = bySegment.aggregate;
         nisSegmentContributions = bySegment.segments;
@@ -1493,7 +1533,7 @@ export function assemblePayslipPreview(
         }
       } else {
         nis = computeEmployeeNisStatutory({
-          monthlySalary: monthlyNisAssessableEarnings,
+          monthlySalary: nisClassEarnings(monthlyNisAssessableEarnings, contributionWeeks, input.nisClassBasis),
           classes: input.nisClasses,
           classZRates: input.classZRates ?? [],
           weeksInPeriod: contributionWeeks,
@@ -1572,7 +1612,19 @@ export function assemblePayslipPreview(
             cumulativeCalculationEnabled: cumulative.enabled,
             employmentStartDate: cumulative.employmentStartDate,
             taxYear,
+            midYearPaye: input.midYearPaye,
           }));
+      // Pay rules: before any NIS is paid this year, count the weekly NIS for
+      // 52 weeks (as before) or for the Mondays employed this year.
+      const nisEstimateWeeks =
+        input.nisEstimate === "WEEKS_EMPLOYED" && cumulative
+          ? projectEmployeeNisAnnual({
+              taxYear,
+              periodEnd,
+              employmentStart: cumulative.employmentStartDate ?? null,
+              employmentEnd: cumulative.employmentEndDate ?? null,
+            }).weeksInEmployment
+          : 52;
 
       if (useTaxYearProjection && cumulative) {
         const taxYearPaye = computeTaxYearPeriodPaye({
@@ -1593,6 +1645,7 @@ export function assemblePayslipPreview(
             cumulative.recognizePriorEmployment ??
             (cumulative.priorTaxableYtd > 0 || cumulative.priorPayePaidYtd > 0),
           employeeNisWeekly: nis?.employeeWeekly ?? 0,
+          nisEstimateWeeks,
           nisEmployeePaidYtdBefore:
             cumulative.currentEmployerNisPaidYtd +
             cumulative.priorNisEmployeeYtd,
@@ -1645,6 +1698,7 @@ export function assemblePayslipPreview(
           monthsElapsed: cumulative.monthsElapsed,
           config: input.payeConfig,
           employeeNisWeekly: nis?.employeeWeekly ?? 0,
+          nisEstimateWeeks,
           nisEmployeePaidYtdBefore:
             cumulative.currentEmployerNisPaidYtd +
             cumulative.priorNisEmployeeYtd,
@@ -1917,6 +1971,7 @@ export function assemblePayslipPreview(
       label: deduction.label,
       amount,
       code: deduction.code,
+      ...(deduction.nisBenefit ? { nisBenefit: deduction.nisBenefit } : {}),
       detail:
         amount < wanted
           ? [deduction.detail, `${amount.toFixed(2)} of ${wanted.toFixed(2)} taken: limit on deductions`].filter(Boolean).join(" · ")

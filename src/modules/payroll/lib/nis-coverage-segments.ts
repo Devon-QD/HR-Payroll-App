@@ -3,10 +3,12 @@
  * (prorated days worked), charge weekly × Mondays covered by that segment.
  */
 
-import { countMondaysCoveredByRanges } from "@/src/modules/payroll/lib/contribution-weeks";
+import { weeksPerRange, type ContributionWeekMethod } from "@/src/modules/payroll/lib/contribution-weeks";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 import {
   computeEmployeeNisStatutory,
+  nisClassEarnings,
+  type NisClassBasis,
   type NisContributionResult,
   type NisEarningsClassInput,
 } from "@/src/modules/payroll/lib/nis-contribution";
@@ -110,6 +112,10 @@ export function computeNisByCoverageSegments(input: {
     fullRetirementAge: number;
     earlyRetirementAge: number;
   };
+  /** Pay rules: which weeks count (Mondays, as before, or any day). */
+  weekMethod?: ContributionWeekMethod;
+  /** Pay rules: what pay picks the class (the period's, as before, or per week). */
+  classBasis?: NisClassBasis;
 }): ComputeNisByCoverageSegmentsResult {
   if (input.segments.length === 0) {
     return {
@@ -124,18 +130,20 @@ export function computeNisByCoverageSegments(input: {
     input.extraTaxable ?? 0,
   );
 
+  const weeksBySegment = weeksPerRange(
+    input.periodStart,
+    input.periodEnd,
+    input.segments.map((segment) => ({ startDate: segment.startDate, endDate: segment.endDate })),
+    input.weekMethod ?? "MONDAYS",
+  );
   const segmentResults: NisCoverageSegmentResult[] = input.segments.map(
     (segment, index) => {
-      const weeksInPeriod = countMondaysCoveredByRanges(
-        input.periodStart,
-        input.periodEnd,
-        [{ startDate: segment.startDate, endDate: segment.endDate }],
-      );
+      const weeksInPeriod = weeksBySegment[index] ?? 0;
       const lookupEarnings = roundToCents(
         Math.max(0, segment.taxableEarnings) + (extraShares[index] ?? 0),
       );
       const contribution = computeEmployeeNisStatutory({
-        monthlySalary: lookupEarnings,
+        monthlySalary: nisClassEarnings(lookupEarnings, weeksInPeriod, input.classBasis),
         classes: input.classes,
         classZRates: input.classZRates ?? [],
         weeksInPeriod,

@@ -21,6 +21,8 @@ export const EARNING_CODES = [
   "CORRECTION_EARNING",
   "RECURRING_EARNING",
   "OTHER_EARNING",
+  /** Unpaid leave or leave at reduced pay taken off before tax: a minus line. */
+  "UNPAID_LEAVE",
 ] as const;
 export type EarningCode = (typeof EARNING_CODES)[number];
 

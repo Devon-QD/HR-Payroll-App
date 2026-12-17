@@ -1,5 +1,96 @@
 [
   {
+    "version": "v0.165.0",
+    "title": "Pay engine: tax and NIS rules, unpaid leave before tax, NIS benefit",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Release A of the combined pay rules batches: everything about tax and NIS."
+          },
+          {
+            "type": "subheading",
+            "text": "Unpaid leave now comes off before tax (a change you chose)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Until now, unpaid leave and leave at reduced pay came off after PAYE, NIS and Health Surcharge were worked out on the full month, so tax was paid on pay never received.",
+                "children": []
+              },
+              {
+                "text": "Now they show as a minus line under Earnings. PAYE, the NIS class and Health Surcharge are worked out on what is paid, and the TD4 reports the lower pay (\"Unpaid leave\", under Remuneration).",
+                "children": []
+              },
+              {
+                "text": "\"After tax\" stays as a choice on Pay rules.",
+                "children": []
+              },
+              {
+                "text": "Posted payslips don't change. A draft run shows the new way once it is recalculated.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Four more choices on Settings → Statutory rates → Pay rules**, under \"Tax and NIS\". Each keeps today's behaviour by default:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "PAYE for someone hired during the tax year: count only the months they work here (as before), or like everyone else.",
+                "children": []
+              },
+              {
+                "text": "NIS in the PAYE estimate, before any NIS has been paid this year: weekly × 52 (as before), or weekly × the Mondays they are employed this year.",
+                "children": []
+              },
+              {
+                "text": "Which weeks count for NIS and Health Surcharge: Mondays employed (as before), or any day employed.",
+                "children": []
+              },
+              {
+                "text": "What pay picks the NIS class: the period's pay (as before), or pay per NIS week. They differ only in a part month.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The NIS benefit can come off pay."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new switch on each leave type: \"Take the NIS benefit off pay\", for leave NIS pays a benefit for, such as sickness or maternity. It is off until you turn it on.",
+                "children": []
+              },
+              {
+                "text": "On the person's Pay page, a new \"NIS benefit\" card lists their approved leave of those types. Payroll records what NIS paid for each leave, and can change or delete it until it is taken off. Each step names who did it.",
+                "children": []
+              },
+              {
+                "text": "It comes off the next regular payslip after the leave ends, once, before or after tax as unpaid leave is. Posting the run marks it taken, and a second run can't take it again.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-17",
+    "live": false
+  },
+  {
     "version": "v0.164.0",
     "title": "Pay engine: the overtime week and the hours unit",
     "sections": [

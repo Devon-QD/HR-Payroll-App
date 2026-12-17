@@ -50,6 +50,55 @@ export const BACK_PAY_LABEL: Record<BackPayMethod, string> = {
     "Taxed for the month it is for: a correction run works that month out again, so last year's back pay changes last year's figures",
 };
 
+/**
+ * Unpaid leave and leave at reduced pay: taken off before PAYE, NIS and
+ * Health Surcharge (a minus line under earnings, so tax is on what is paid),
+ * or after them (a deduction, the way it was before v0.165.0).
+ */
+export const UNPAID_LEAVE_TAX_METHODS = ["BEFORE_TAX", "AFTER_TAX"] as const;
+export type UnpaidLeaveTaxMethod = (typeof UNPAID_LEAVE_TAX_METHODS)[number];
+
+export const UNPAID_LEAVE_TAX_LABEL: Record<UnpaidLeaveTaxMethod, string> = {
+  BEFORE_TAX: "Before tax: it lowers the pay PAYE, NIS and Health Surcharge are worked out on, and shows as a minus line under earnings",
+  AFTER_TAX: "After tax: PAYE, NIS and Health Surcharge are worked out on the full pay, and it comes off as a deduction",
+};
+
+/** PAYE for someone who started work here during the tax year. */
+export const MID_YEAR_PAYE_METHODS = ["EMPLOYED_MONTHS", "FULL_YEAR"] as const;
+export type MidYearPayeMethod = (typeof MID_YEAR_PAYE_METHODS)[number];
+
+export const MID_YEAR_PAYE_LABEL: Record<MidYearPayeMethod, string> = {
+  EMPLOYED_MONTHS: "Count only the months they work here: the year's pay is what was paid so far plus this month's pay for each month left",
+  FULL_YEAR: "Like everyone else: this month's pay as if it were paid all year",
+};
+
+/** NIS taken off for the PAYE estimate before any NIS has been paid this year. */
+export const NIS_ESTIMATE_METHODS = ["WEEKLY_52", "WEEKS_EMPLOYED"] as const;
+export type NisEstimateMethod = (typeof NIS_ESTIMATE_METHODS)[number];
+
+export const NIS_ESTIMATE_LABEL: Record<NisEstimateMethod, string> = {
+  WEEKLY_52: "The weekly NIS × 52",
+  WEEKS_EMPLOYED: "The weekly NIS × the Mondays they are employed this year",
+};
+
+/** Which weeks of a pay period count for NIS and Health Surcharge. */
+export const NIS_WEEK_METHODS = ["MONDAYS", "ANY_DAY"] as const;
+export type NisWeekMethod = (typeof NIS_WEEK_METHODS)[number];
+
+export const NIS_WEEK_LABEL: Record<NisWeekMethod, string> = {
+  MONDAYS: "Mondays employed: a week counts when the person is employed on its Monday",
+  ANY_DAY: "Any day employed: a week (Monday to Sunday) counts when the person is employed on any day of it; it belongs to the period its Monday is in",
+};
+
+/** What pay picks the NIS earnings class. */
+export const NIS_CLASS_METHODS = ["PERIOD_PAY", "WEEKLY_PAY"] as const;
+export type NisClassMethod = (typeof NIS_CLASS_METHODS)[number];
+
+export const NIS_CLASS_LABEL: Record<NisClassMethod, string> = {
+  PERIOD_PAY: "The period's pay: what is paid this month, part months included, against the monthly earnings bands",
+  WEEKLY_PAY: "Pay per week: this period's pay ÷ its NIS weeks, against the same bands as a weekly amount (× 52 ÷ 12)",
+};
+
 export type PayRulesVersion = {
   /** First day it applies, "YYYY-MM-DD". */
   from: string;
@@ -76,6 +125,11 @@ export type PayRulesVersion = {
   /** Severance pay on retrenchment (Retrenchment and Severance Benefits Act defaults). */
   severance: SeveranceRule;
   backPay: BackPayMethod;
+  unpaidLeaveTax: UnpaidLeaveTaxMethod;
+  midYearPaye: MidYearPayeMethod;
+  nisEstimate: NisEstimateMethod;
+  nisWeeks: NisWeekMethod;
+  nisClass: NisClassMethod;
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -106,6 +160,12 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     deductionMinimumNet: DEFAULT_DEDUCTION_MINIMUM_NET,
     severance: DEFAULT_SEVERANCE,
     backPay: "WHEN_PAID",
+    // Owner's choice 2026-12-17: unpaid leave comes off before tax.
+    unpaidLeaveTax: "BEFORE_TAX",
+    midYearPaye: "EMPLOYED_MONTHS",
+    nisEstimate: "WEEKLY_52",
+    nisWeeks: "MONDAYS",
+    nisClass: "PERIOD_PAY",
   },
 ];
 
@@ -285,6 +345,8 @@ export function checkPayRulesVersion(value: unknown): Checked {
   const severance = checkSeveranceRule(raw.severance);
   if (!severance.ok) return severance;
   const backPay = (BACK_PAY_METHODS as readonly string[]).includes(raw.backPay as string) ? (raw.backPay as BackPayMethod) : "WHEN_PAID";
+  const pick = <T extends string>(list: readonly T[], value: unknown, fallback: T): T =>
+    (list as readonly string[]).includes(value as string) ? (value as T) : fallback;
   return {
     ok: true,
     version: {
@@ -304,6 +366,11 @@ export function checkPayRulesVersion(value: unknown): Checked {
       deductionMinimumNet: Math.round(deductionMinimumNet * 100) / 100,
       severance: severance.rule,
       backPay,
+      unpaidLeaveTax: pick(UNPAID_LEAVE_TAX_METHODS, raw.unpaidLeaveTax, "BEFORE_TAX"),
+      midYearPaye: pick(MID_YEAR_PAYE_METHODS, raw.midYearPaye, "EMPLOYED_MONTHS"),
+      nisEstimate: pick(NIS_ESTIMATE_METHODS, raw.nisEstimate, "WEEKLY_52"),
+      nisWeeks: pick(NIS_WEEK_METHODS, raw.nisWeeks, "MONDAYS"),
+      nisClass: pick(NIS_CLASS_METHODS, raw.nisClass, "PERIOD_PAY"),
     },
   };
 }

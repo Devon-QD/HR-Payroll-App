@@ -9,6 +9,7 @@ import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-pa
 import { addToDraftRun } from "@/src/modules/payroll/services/add-to-draft-run";
 import { decideBackPay, prepareBackPay, withdrawBackPayDecision } from "@/src/modules/payroll/services/back-pay";
 import { setContractSalary, setPayrollStanding, type PayrollResult } from "@/src/modules/payroll/services/contract-salary";
+import { deleteNisBenefit, saveNisBenefit } from "@/src/modules/payroll/services/nis-benefit";
 
 const text = (value: unknown, max = 500) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 /** Null for empty; NaN, which every service refuses, for anything not a number. */
@@ -102,5 +103,21 @@ export async function addPersonToRun(input: { payRunId: string; employeeId: stri
   if (!gate.ok) return { ok: false, message: gate.message };
   const result = await addToDraftRun(gate.actor, { payRunId: text(input?.payRunId, 60), employeeId: text(input?.employeeId, 60) });
   if (result.ok) refresh();
+  return result;
+}
+
+export async function saveLeaveNisBenefit(input: { employeeId: string; leaveRequestId: string; amount: string; note: string }): Promise<PayrollResult> {
+  const gate = await payrollActor();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const result = await saveNisBenefit(gate.actor, { leaveRequestId: text(input?.leaveRequestId, 60), amount: amount(input?.amount), note: text(input?.note, 300) || null });
+  if (result.ok) refresh(text(input.employeeId, 60));
+  return result;
+}
+
+export async function deleteLeaveNisBenefit(input: { employeeId: string; leaveRequestId: string }): Promise<PayrollResult> {
+  const gate = await payrollActor();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const result = await deleteNisBenefit(gate.actor, text(input?.leaveRequestId, 60));
+  if (result.ok) refresh(text(input.employeeId, 60));
   return result;
 }

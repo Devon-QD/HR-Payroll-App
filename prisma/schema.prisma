@@ -1693,6 +1693,7 @@ model Employee {
   lifecycleDocuments LifecycleDocument[]
   dutySignOffs DutySignOff[]
   backPayDecisions BackPayDecision[]
+  nisBenefitOffsets NisBenefitOffset[]
   payrollProfile PayrollProfile?
   taxProfiles    EmployeeTaxProfile[]
   td1Revisions   EmployeeTd1Revision[]
@@ -1915,6 +1916,8 @@ model LeaveType {
   payOutAtContractEnd    Boolean           @default(false)
   /// Pay while on this leave in steps (Pay engine); null pays in full.
   paySteps               Json?
+  /// Take the NIS benefit (sickness, maternity) paid for this leave off pay.
+  offsetsNisBenefit      Boolean           @default(false)
   /// Null = follow the organisation's leave year setting.
   leaveYearBasis         LeaveYearBasis?
   colour                 String?
@@ -2130,6 +2133,7 @@ model LeaveRequest {
   attachments      LeaveAttachment[]
   changes          LeaveChangeRequest[]
   dutySignOff      DutySignOff?
+  nisBenefitOffset NisBenefitOffset?
 
   @@unique([organizationId, requestNumber])
   @@index([organizationId, status, createdAt])
@@ -5912,6 +5916,32 @@ model BackPayDecision {
   @@index([organizationId, employeeId])
   @@index([payrollPeriodId])
   @@map("back_pay_decisions")
+  @@schema("payroll")
+}
+
+/// The NIS benefit (sickness, maternity) paid to a person for a leave whose
+/// type takes it off pay. The next regular payslip after the leave ends (or
+/// after it is recorded, if later) takes it off once.
+model NisBenefitOffset {
+  id               String    @id @default(cuid())
+  organizationId   String
+  employeeId       String
+  leaveRequestId   String    @unique
+  amount           Decimal   @db.Decimal(14, 2)
+  note             String?
+  recordedByUserId String?
+  recordedAt       DateTime  @default(now())
+  updatedByUserId  String?
+  updatedAt        DateTime?
+  /// The run that took it off, once posted.
+  paidPayRunId     String?
+  paidAt           DateTime?
+
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, employeeId])
+  @@map("nis_benefit_offsets")
   @@schema("payroll")
 }
 

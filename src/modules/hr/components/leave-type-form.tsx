@@ -41,7 +41,7 @@ const initialState: LeaveTypeFormState = {
 };
 
 /** Pay while on this leave: full pay, or in steps (Pay engine). */
-function PayStepsFields({ steps, error }: { steps: LeavePaySteps | null; error?: string }) {
+function PayStepsFields({ steps, error, offsetsNisBenefit }: { steps: LeavePaySteps | null; error?: string; offsetsNisBenefit: boolean }) {
   const [mode, setMode] = useState<"FULL" | "STEPS">(steps ? "STEPS" : "FULL");
   return (
     <fieldset className="space-y-3 py-6" data-testid="leave-pay-steps">
@@ -102,6 +102,17 @@ function PayStepsFields({ steps, error }: { steps: LeavePaySteps | null; error?:
         </div>
       ) : null}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      <label className="flex items-start gap-2 pt-2 text-sm" data-testid="leave-offsets-nis-benefit">
+        <input type="checkbox" name="offsetsNisBenefit" className="mt-0.5 size-4" defaultChecked={offsetsNisBenefit} />
+        <span>
+          <span className="block font-medium">Take the NIS benefit off pay</span>
+          <span className="block text-xs text-muted-foreground">
+            For leave NIS pays a benefit for, such as sickness or maternity. Payroll records what NIS paid for each
+            leave on the person&apos;s Pay page, and it comes off their next payslip after the leave ends, so the
+            leave isn&apos;t paid twice.
+          </span>
+        </span>
+      </label>
     </fieldset>
   );
 }
@@ -500,7 +511,7 @@ export function LeaveTypeForm({
           />
         </div>
 
-        <PayStepsFields steps={leaveType?.paySteps ?? null} error={state.fieldErrors?.paySteps} />
+        <PayStepsFields steps={leaveType?.paySteps ?? null} error={state.fieldErrors?.paySteps} offsetsNisBenefit={leaveType?.offsetsNisBenefit ?? false} />
       </SettingsSectionChrome>
     </form>
   );

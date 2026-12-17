@@ -209,6 +209,10 @@ test("pay rules: the page lists the rules in force and Try it works out an hourl
   await expect(page.getByTestId("pay-rules-deduction-limit").first()).toContainText(/No limit|at most|at least/);
   await expect(page.getByTestId("pay-rules-severance").first()).toContainText("On retrenchment");
   await expect(page.getByTestId("pay-rules-back-pay").first()).toContainText("Taxed");
+  await expect(page.getByTestId("pay-rules-unpaid-leave-tax").first()).toContainText("Before tax");
+  await expect(page.getByTestId("pay-rules-mid-year-paye").first()).toContainText("Count only the months");
+  await expect(page.getByTestId("pay-rules-nis-weeks").first()).toContainText("Mondays employed");
+  await expect(page.getByTestId("pay-rules-nis-class").first()).toContainText("The period's pay");
   await page.locator("#try-salary").fill("5200");
   await page.locator("#try-hours").fill("40");
   await expect(page.getByTestId("pay-rules-try-result")).toContainText("30.00 an hour");

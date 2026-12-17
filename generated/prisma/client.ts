@@ -715,6 +715,13 @@ export type EmployeePayrollStanding = Prisma.EmployeePayrollStandingModel
  */
 export type BackPayDecision = Prisma.BackPayDecisionModel
 /**
+ * Model NisBenefitOffset
+ * The NIS benefit (sickness, maternity) paid to a person for a leave whose
+ * type takes it off pay. The next regular payslip after the leave ends (or
+ * after it is recorded, if later) takes it off once.
+ */
+export type NisBenefitOffset = Prisma.NisBenefitOffsetModel
+/**
  * Model Td4EmployeeYear
  * TD4: per employee and income year, whether this employer paid them before
  * their first EdgeConnect payslip (the "paid by us from" answer). Pay from a

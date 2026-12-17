@@ -85,6 +85,51 @@ export function countMondaysCoveredByRanges(
   return count;
 }
 
+/**
+ * Pay rules: which weeks count for NIS and Health Surcharge. MONDAYS (as
+ * before): a week counts when its Monday is employed. ANY_DAY: a week
+ * (Monday to Sunday) counts when any day of it is employed. Either way a
+ * week belongs to the period its Monday is in, so it is never counted twice.
+ */
+export type ContributionWeekMethod = "MONDAYS" | "ANY_DAY";
+
+/**
+ * How many of the period's weeks each range gets. A week goes to the first
+ * range (in date order) that covers its Monday, or with ANY_DAY any day of
+ * it, so a week split between two contracts is counted once.
+ */
+export function weeksPerRange(
+  periodStart: Date | string,
+  periodEnd: Date | string,
+  ranges: Array<{ startDate: string; endDate: string }>,
+  method: ContributionWeekMethod = "MONDAYS",
+): number[] {
+  const counts = ranges.map(() => 0);
+  if (ranges.length === 0) return counts;
+  const order = ranges
+    .map((range, index) => ({ range, index }))
+    .sort((a, b) => a.range.startDate.localeCompare(b.range.startDate));
+  for (const monday of listMondaysInRange(periodStart, periodEnd)) {
+    const first = monday.toISOString().slice(0, 10);
+    const sunday = new Date(monday);
+    sunday.setUTCDate(sunday.getUTCDate() + 6);
+    const last = method === "ANY_DAY" ? sunday.toISOString().slice(0, 10) : first;
+    const hit = order.find(({ range }) => range.startDate <= last && range.endDate >= first);
+    if (hit) counts[hit.index] += 1;
+  }
+  return counts;
+}
+
+/** Weeks of the period covered by the ranges, by the chosen method. */
+export function countWeeksCoveredByRanges(
+  periodStart: Date | string,
+  periodEnd: Date | string,
+  ranges: Array<{ startDate: string; endDate: string }>,
+  method: ContributionWeekMethod = "MONDAYS",
+): number {
+  return weeksPerRange(periodStart, periodEnd, ranges, method).reduce((sum, value) => sum + value, 0);
+}
+
 /** Count Mondays in a calendar month (`month` is 1–12). */
 export function countMondaysInMonth(year: number, month: number): number {
   if (

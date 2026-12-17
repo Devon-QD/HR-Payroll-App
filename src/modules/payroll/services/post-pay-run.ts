@@ -11,6 +11,7 @@ import {
 import { decrementRecurringBalancesForPayRun } from "@/src/modules/payroll/services/recurring-payroll-balances";
 import { recordLeavePayoutsForPayRun } from "@/src/modules/payroll/services/record-leave-payouts";
 import { recordBackPayPaidForPayRun } from "@/src/modules/payroll/services/record-back-pay-paid";
+import { recordNisBenefitTakenForPayRun } from "@/src/modules/payroll/services/record-nis-benefit-taken";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 
 type DecimalLike = { toString(): string };
@@ -190,6 +191,7 @@ export async function postPayRunInTransaction(
   // Back pay taxed when paid, carried by these payslips, is now paid.
   if (transaction.backPayDecision) {
     await recordBackPayPaidForPayRun(transaction, { payRunId: input.payRun.id, postedAt: input.postedAt });
+    await recordNisBenefitTakenForPayRun(transaction, { payRunId: input.payRun.id, postedAt: input.postedAt });
   }
 
   // Expense claims on included payslips are now paid; claims on excluded

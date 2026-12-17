@@ -91,6 +91,7 @@ import { loadSteppedLeave, type SteppedLeaveGroup } from "@/src/modules/payroll/
 import { leavePayInPeriod } from "@/src/modules/payroll/lib/leave-pay-steps";
 import { SEVERANCE_LABEL, severancePay } from "@/src/modules/payroll/lib/severance";
 import { backPayLines } from "@/src/modules/payroll/lib/back-pay";
+import { nisBenefitDetail, nisBenefitLabel } from "@/src/modules/payroll/lib/nis-benefit";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfDate,
@@ -393,6 +394,11 @@ type PayslipPreviewInputs = {
       payrollPeriod: { name: string; year: number; periodEnd: Date };
     }>;
     payslips: Array<{ id: string }>;
+    nisBenefitOffsets: Array<{
+      id: string;
+      amount: { toString(): string };
+      leaveRequest: { startDate: Date; endDate: Date; leaveType: { name: string } };
+    }>;
   } | null;
   contracts: Prisma.EmploymentContractGetPayload<{
     select: typeof previewContractSelect;
@@ -512,6 +518,15 @@ async function loadPayslipPreviewInputs(
           },
           select: { id: true },
           take: 1,
+        },
+        // NIS benefit paid for a leave whose type takes it off pay, once the
+        // leave has ended, until a posted payslip has taken it off.
+        nisBenefitOffsets: {
+          where: {
+            paidPayRunId: null,
+            leaveRequest: { status: "APPROVED", endDate: { lte: periodEnd }, leaveType: { offsetsNisBenefit: true } },
+          },
+          select: { id: true, amount: true, leaveRequest: { select: { startDate: true, endDate: true, leaveType: { select: { name: true } } } } },
         },
       },
     }),
@@ -928,6 +943,16 @@ function buildEmployeePayslipPreview(
     });
   }
 
+  // NIS benefit (sickness, maternity) paid for a leave: taken off once, on
+  // the next regular payslip after the leave ends, before or after tax as
+  // unpaid leave is (Pay rules).
+  const nisBenefitLines = (monthAlreadyPaid ? [] : (employeeExtras?.nisBenefitOffsets ?? [])).map((offset) => ({
+    label: nisBenefitLabel(offset.leaveRequest.leaveType.name),
+    amount: roundToCents(Number(offset.amount.toString())),
+    detail: nisBenefitDetail(iso10(offset.leaveRequest.startDate), iso10(offset.leaveRequest.endDate)),
+    nisBenefit: { offsetId: offset.id },
+  })).filter((line) => line.amount > 0);
+
   // Severance on retrenchment (Pay rules), on the payslip with the last working day.
   let severanceNote: string | null = null;
   const retrenchment = employeeExtras?.offboardingCases[0];
@@ -1137,6 +1162,28 @@ function buildEmployeePayslipPreview(
         ];
       });
 
+  // Pay rules: unpaid leave and leave at reduced pay come off before tax (a
+  // minus line under earnings, so PAYE, NIS and Health Surcharge are on what
+  // is paid) or after it (a deduction, as before v0.165.0).
+  const leaveLines: Array<{ label: string; amount: number; detail: string; code?: "UNPAID_LEAVE"; nisBenefit?: { offsetId: string } }> = [
+    ...unpaidLeaveDeductions,
+    ...steppedLeaveDeductions,
+    ...nisBenefitLines,
+  ];
+  const leaveBeforeTax = rules.unpaidLeaveTax !== "AFTER_TAX";
+  const leaveEarnings = leaveBeforeTax
+    ? leaveLines.map((line) => ({
+        label: line.label,
+        amount: -line.amount,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "VARIABLE_EARNING" as const,
+        detail: line.detail,
+        code: "UNPAID_LEAVE" as const,
+        ...(line.nisBenefit ? { nisBenefit: line.nisBenefit } : {}),
+      }))
+    : [];
+
   const primarySegment =
     coverage.segments.find((segment) =>
       contracts.some(
@@ -1258,10 +1305,10 @@ function buildEmployeePayslipPreview(
         detail: line.detail,
         code: line.code,
       })),
+      leaveEarnings,
     ),
     deductions: [
-      ...unpaidLeaveDeductions,
-      ...steppedLeaveDeductions,
+      ...(leaveBeforeTax ? [] : leaveLines.map((line) => ({ ...line, code: "UNPAID_LEAVE" as const }))),
       ...recurringDeductions,
       ...(options?.variableDeductions ?? []),
     ],
@@ -1287,6 +1334,10 @@ function buildEmployeePayslipPreview(
     payeRefund: shared.payRules.payeRefund,
     travelLimit: shared.payRules.travelLimit,
     deductionLimit: shared.payRules,
+    nisWeekMethod: shared.payRules.nisWeeks,
+    nisClassBasis: shared.payRules.nisClass,
+    nisEstimate: shared.payRules.nisEstimate,
+    midYearPaye: shared.payRules.midYearPaye,
     td1Claim: td1ClaimFromProfile({
       ...setup.taxProfile.td1Source,
       payeExempt: setup.profile?.exemptFromPaye ?? false,

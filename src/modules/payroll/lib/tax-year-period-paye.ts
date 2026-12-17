@@ -68,6 +68,11 @@ export type TaxYearPeriodPayeInput = {
   /** When true, prior figures may enter the estimate. */
   recognizePriorEmployment?: boolean;
   employeeNisWeekly?: number;
+  /**
+   * Pay rules: weeks the weekly NIS is counted for before any NIS has been
+   * paid this year (52, as before, or the Mondays employed this year).
+   */
+  nisEstimateWeeks?: number;
   nisEmployeePaidYtdBefore?: number;
   periodNisEmployee?: number;
   otherApprovedDeductionsAnnual?: number;
@@ -117,6 +122,8 @@ export function shouldUseTaxYearPeriodPaye(input: {
   cumulativeCalculationEnabled?: boolean;
   employmentStartDate?: Date | string | null;
   taxYear: number;
+  /** Pay rules: EMPLOYED_MONTHS (as before) puts a mid-year hire on the projection; FULL_YEAR doesn't. */
+  midYearPaye?: "EMPLOYED_MONTHS" | "FULL_YEAR";
 }): boolean {
   if (input.cumulativeCalculationEnabled) {
     return true;
@@ -132,7 +139,7 @@ export function shouldUseTaxYearPeriodPaye(input: {
   const hire = input.employmentStartDate
     ? utcDay(input.employmentStartDate)
     : null;
-  if (hire && hire.getUTCFullYear() === input.taxYear) {
+  if (input.midYearPaye !== "FULL_YEAR" && hire && hire.getUTCFullYear() === input.taxYear) {
     const yearStart = new Date(Date.UTC(input.taxYear, 0, 1));
     if (hire.getTime() > yearStart.getTime()) {
       return true;
@@ -214,7 +221,7 @@ export function computeTaxYearPeriodPaye(
     nisDeductibleSource = "ytd_paid";
   } else {
     const weekly = Math.max(0, input.employeeNisWeekly ?? 0);
-    employeeNisAnnual = roundToCents(weekly * 52);
+    employeeNisAnnual = roundToCents(weekly * (input.nisEstimateWeeks ?? 52));
     nisDeductibleSource = "weekly_annualized";
   }
 

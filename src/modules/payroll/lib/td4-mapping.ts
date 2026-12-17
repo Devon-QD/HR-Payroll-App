@@ -38,6 +38,9 @@ export const TD4_EARNING_FIELD_INFO: Record<Td4EarningField, { label: string; hi
 export const LOCKED_TD4_ITEMS: Record<string, Td4EarningField> = {
   "Base salary": "remuneration",
   "Expense reimbursement": "notReported",
+  // Unpaid leave taken off before tax lowers the pay reported.
+  "Unpaid leave": "remuneration",
+  "NIS benefit taken off": "remuneration",
 };
 
 export type Td4Mapping = { items: Record<string, Td4EarningField> };
@@ -50,6 +53,8 @@ export function td4ItemName(label: string, code?: string | null): string {
   if (code === "BASE_SALARY") return "Base salary";
   if (code === "EXPENSE_REIMBURSEMENT") return "Expense reimbursement";
   const name = label.trim().replace(/\s+/g, " ");
+  if (/^NIS benefit for /i.test(name)) return "NIS benefit taken off";
+  if (code === "UNPAID_LEAVE" || /^unpaid leave — /i.test(name) || / at reduced pay$/i.test(name)) return "Unpaid leave";
   if (BASE_SALARY.test(name)) return "Base salary";
   if (name.toLowerCase().startsWith(EXPENSE_REIMBURSEMENT_PREFIX)) return "Expense reimbursement";
   // Back pay taxed when paid: one item each, whatever month it is for.

@@ -62,6 +62,11 @@ describe("pay rules versions", () => {
         deductionMinimumNet: 0,
         severance: DEFAULT_SEVERANCE,
         backPay: "WHEN_PAID",
+        unpaidLeaveTax: "BEFORE_TAX",
+        midYearPaye: "EMPLOYED_MONTHS",
+        nisEstimate: "WEEKLY_52",
+        nisWeeks: "MONDAYS",
+        nisClass: "PERIOD_PAY",
       },
     });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });

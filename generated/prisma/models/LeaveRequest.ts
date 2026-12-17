@@ -456,6 +456,7 @@ export type LeaveRequestWhereInput = {
   attachments?: Prisma.LeaveAttachmentListRelationFilter
   changes?: Prisma.LeaveChangeRequestListRelationFilter
   dutySignOff?: Prisma.XOR<Prisma.DutySignOffNullableScalarRelationFilter, Prisma.DutySignOffWhereInput> | null
+  nisBenefitOffset?: Prisma.XOR<Prisma.NisBenefitOffsetNullableScalarRelationFilter, Prisma.NisBenefitOffsetWhereInput> | null
 }
 
 export type LeaveRequestOrderByWithRelationInput = {
@@ -508,6 +509,7 @@ export type LeaveRequestOrderByWithRelationInput = {
   attachments?: Prisma.LeaveAttachmentOrderByRelationAggregateInput
   changes?: Prisma.LeaveChangeRequestOrderByRelationAggregateInput
   dutySignOff?: Prisma.DutySignOffOrderByWithRelationInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetOrderByWithRelationInput
 }
 
 export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -564,6 +566,7 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
   attachments?: Prisma.LeaveAttachmentListRelationFilter
   changes?: Prisma.LeaveChangeRequestListRelationFilter
   dutySignOff?: Prisma.XOR<Prisma.DutySignOffNullableScalarRelationFilter, Prisma.DutySignOffWhereInput> | null
+  nisBenefitOffset?: Prisma.XOR<Prisma.NisBenefitOffsetNullableScalarRelationFilter, Prisma.NisBenefitOffsetWhereInput> | null
 }, "id" | "organizationId_requestNumber">
 
 export type LeaveRequestOrderByWithAggregationInput = {
@@ -686,6 +689,7 @@ export type LeaveRequestCreateInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateInput = {
@@ -728,6 +732,7 @@ export type LeaveRequestUncheckedCreateInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUpdateInput = {
@@ -770,6 +775,7 @@ export type LeaveRequestUpdateInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateInput = {
@@ -812,6 +818,7 @@ export type LeaveRequestUncheckedUpdateInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateManyInput = {
@@ -1563,6 +1570,20 @@ export type LeaveRequestUncheckedUpdateManyWithoutContractNestedInput = {
   deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
 }
 
+export type LeaveRequestCreateNestedOneWithoutNisBenefitOffsetInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutNisBenefitOffsetInput, Prisma.LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput>
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutNisBenefitOffsetInput
+  connect?: Prisma.LeaveRequestWhereUniqueInput
+}
+
+export type LeaveRequestUpdateOneRequiredWithoutNisBenefitOffsetNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutNisBenefitOffsetInput, Prisma.LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput>
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutNisBenefitOffsetInput
+  upsert?: Prisma.LeaveRequestUpsertWithoutNisBenefitOffsetInput
+  connect?: Prisma.LeaveRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveRequestUpdateToOneWithWhereWithoutNisBenefitOffsetInput, Prisma.LeaveRequestUpdateWithoutNisBenefitOffsetInput>, Prisma.LeaveRequestUncheckedUpdateWithoutNisBenefitOffsetInput>
+}
+
 export type LeaveRequestCreateWithoutOrganizationInput = {
   id?: string
   requestNumber?: string | null
@@ -1602,6 +1623,7 @@ export type LeaveRequestCreateWithoutOrganizationInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutOrganizationInput = {
@@ -1643,6 +1665,7 @@ export type LeaveRequestUncheckedCreateWithoutOrganizationInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutOrganizationInput = {
@@ -1749,6 +1772,7 @@ export type LeaveRequestCreateWithoutCreatedByInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutCreatedByInput = {
@@ -1790,6 +1814,7 @@ export type LeaveRequestUncheckedCreateWithoutCreatedByInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutCreatedByInput = {
@@ -1841,6 +1866,7 @@ export type LeaveRequestCreateWithoutFinalDecisionByInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutFinalDecisionByInput = {
@@ -1882,6 +1908,7 @@ export type LeaveRequestUncheckedCreateWithoutFinalDecisionByInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutFinalDecisionByInput = {
@@ -1933,6 +1960,7 @@ export type LeaveRequestCreateWithoutPhysicalDocumentReceivedByInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutPhysicalDocumentReceivedByInput = {
@@ -1974,6 +2002,7 @@ export type LeaveRequestUncheckedCreateWithoutPhysicalDocumentReceivedByInput = 
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutPhysicalDocumentReceivedByInput = {
@@ -2025,6 +2054,7 @@ export type LeaveRequestCreateWithoutReturnConfirmedByInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutReturnConfirmedByInput = {
@@ -2066,6 +2096,7 @@ export type LeaveRequestUncheckedCreateWithoutReturnConfirmedByInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutReturnConfirmedByInput = {
@@ -2181,6 +2212,7 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
@@ -2222,6 +2254,7 @@ export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutEmployeeInput = {
@@ -2273,6 +2306,7 @@ export type LeaveRequestCreateWithoutCoverEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutCoverEmployeeInput = {
@@ -2314,6 +2348,7 @@ export type LeaveRequestUncheckedCreateWithoutCoverEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutCoverEmployeeInput = {
@@ -2397,6 +2432,7 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
@@ -2438,6 +2474,7 @@ export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutLeaveTypeInput = {
@@ -2505,6 +2542,7 @@ export type LeaveRequestCreateWithoutLeaveBalanceInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutLeaveBalanceInput = {
@@ -2546,6 +2584,7 @@ export type LeaveRequestUncheckedCreateWithoutLeaveBalanceInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutLeaveBalanceInput = {
@@ -2613,6 +2652,7 @@ export type LeaveRequestCreateWithoutChangesInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutChangesInput = {
@@ -2654,6 +2694,7 @@ export type LeaveRequestUncheckedCreateWithoutChangesInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutLeaveRequestInput
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutChangesInput = {
@@ -2711,6 +2752,7 @@ export type LeaveRequestUpdateWithoutChangesInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutChangesInput = {
@@ -2752,6 +2794,7 @@ export type LeaveRequestUncheckedUpdateWithoutChangesInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestNestedInput
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateWithoutDutySignOffInput = {
@@ -2793,6 +2836,7 @@ export type LeaveRequestCreateWithoutDutySignOffInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutDutySignOffInput = {
@@ -2834,6 +2878,7 @@ export type LeaveRequestUncheckedCreateWithoutDutySignOffInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutLeaveRequestInput
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutDutySignOffInput = {
@@ -2891,6 +2936,7 @@ export type LeaveRequestUpdateWithoutDutySignOffInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutDutySignOffInput = {
@@ -2932,6 +2978,7 @@ export type LeaveRequestUncheckedUpdateWithoutDutySignOffInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestNestedInput
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateWithoutDaysInput = {
@@ -2973,6 +3020,7 @@ export type LeaveRequestCreateWithoutDaysInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutDaysInput = {
@@ -3014,6 +3062,7 @@ export type LeaveRequestUncheckedCreateWithoutDaysInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutDaysInput = {
@@ -3071,6 +3120,7 @@ export type LeaveRequestUpdateWithoutDaysInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutDaysInput = {
@@ -3112,6 +3162,7 @@ export type LeaveRequestUncheckedUpdateWithoutDaysInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateWithoutApprovalStepsInput = {
@@ -3153,6 +3204,7 @@ export type LeaveRequestCreateWithoutApprovalStepsInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutApprovalStepsInput = {
@@ -3194,6 +3246,7 @@ export type LeaveRequestUncheckedCreateWithoutApprovalStepsInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutApprovalStepsInput = {
@@ -3251,6 +3304,7 @@ export type LeaveRequestUpdateWithoutApprovalStepsInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutApprovalStepsInput = {
@@ -3292,6 +3346,7 @@ export type LeaveRequestUncheckedUpdateWithoutApprovalStepsInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateWithoutAcknowledgementsInput = {
@@ -3333,6 +3388,7 @@ export type LeaveRequestCreateWithoutAcknowledgementsInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutAcknowledgementsInput = {
@@ -3374,6 +3430,7 @@ export type LeaveRequestUncheckedCreateWithoutAcknowledgementsInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutAcknowledgementsInput = {
@@ -3431,6 +3488,7 @@ export type LeaveRequestUpdateWithoutAcknowledgementsInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutAcknowledgementsInput = {
@@ -3472,6 +3530,7 @@ export type LeaveRequestUncheckedUpdateWithoutAcknowledgementsInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateWithoutAttachmentsInput = {
@@ -3513,6 +3572,7 @@ export type LeaveRequestCreateWithoutAttachmentsInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutAttachmentsInput = {
@@ -3554,6 +3614,7 @@ export type LeaveRequestUncheckedCreateWithoutAttachmentsInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutAttachmentsInput = {
@@ -3611,6 +3672,7 @@ export type LeaveRequestUpdateWithoutAttachmentsInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutAttachmentsInput = {
@@ -3652,6 +3714,7 @@ export type LeaveRequestUncheckedUpdateWithoutAttachmentsInput = {
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateWithoutContractInput = {
@@ -3693,6 +3756,7 @@ export type LeaveRequestCreateWithoutContractInput = {
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestUncheckedCreateWithoutContractInput = {
@@ -3734,6 +3798,7 @@ export type LeaveRequestUncheckedCreateWithoutContractInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
   changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
   dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
 }
 
 export type LeaveRequestCreateOrConnectWithoutContractInput = {
@@ -3760,6 +3825,190 @@ export type LeaveRequestUpdateWithWhereUniqueWithoutContractInput = {
 export type LeaveRequestUpdateManyWithWhereWithoutContractInput = {
   where: Prisma.LeaveRequestScalarWhereInput
   data: Prisma.XOR<Prisma.LeaveRequestUpdateManyMutationInput, Prisma.LeaveRequestUncheckedUpdateManyWithoutContractInput>
+}
+
+export type LeaveRequestCreateWithoutNisBenefitOffsetInput = {
+  id?: string
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentNote?: string | null
+  returnToDutyRequired?: boolean
+  returnConfirmedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
+  contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
+  leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
+  leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
+  finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
+  physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
+  returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
+  approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
+  attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
+  changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
+  dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+}
+
+export type LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  contractId: string
+  leaveTypeId: string
+  leaveBalanceId?: string | null
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionByUserId?: string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentReceivedByUserId?: string | null
+  physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
+  returnToDutyRequired?: boolean
+  returnConfirmedAt?: Date | string | null
+  returnConfirmedByUserId?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  days?: Prisma.LeaveRequestDayUncheckedCreateNestedManyWithoutLeaveRequestInput
+  approvalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutLeaveRequestInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutLeaveRequestInput
+  attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
+  changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
+  dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+}
+
+export type LeaveRequestCreateOrConnectWithoutNisBenefitOffsetInput = {
+  where: Prisma.LeaveRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutNisBenefitOffsetInput, Prisma.LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput>
+}
+
+export type LeaveRequestUpsertWithoutNisBenefitOffsetInput = {
+  update: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutNisBenefitOffsetInput, Prisma.LeaveRequestUncheckedUpdateWithoutNisBenefitOffsetInput>
+  create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutNisBenefitOffsetInput, Prisma.LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput>
+  where?: Prisma.LeaveRequestWhereInput
+}
+
+export type LeaveRequestUpdateToOneWithWhereWithoutNisBenefitOffsetInput = {
+  where?: Prisma.LeaveRequestWhereInput
+  data: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutNisBenefitOffsetInput, Prisma.LeaveRequestUncheckedUpdateWithoutNisBenefitOffsetInput>
+}
+
+export type LeaveRequestUpdateWithoutNisBenefitOffsetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
+  contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
+  leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
+  finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
+  physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
+  returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
+  approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
+  attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
+  changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
+  dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+}
+
+export type LeaveRequestUncheckedUpdateWithoutNisBenefitOffsetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  contractId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveBalanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  days?: Prisma.LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  approvalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestCreateManyOrganizationInput = {
@@ -3836,6 +4085,7 @@ export type LeaveRequestUpdateWithoutOrganizationInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutOrganizationInput = {
@@ -3877,6 +4127,7 @@ export type LeaveRequestUncheckedUpdateWithoutOrganizationInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutOrganizationInput = {
@@ -4093,6 +4344,7 @@ export type LeaveRequestUpdateWithoutCreatedByInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutCreatedByInput = {
@@ -4134,6 +4386,7 @@ export type LeaveRequestUncheckedUpdateWithoutCreatedByInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutCreatedByInput = {
@@ -4210,6 +4463,7 @@ export type LeaveRequestUpdateWithoutFinalDecisionByInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutFinalDecisionByInput = {
@@ -4251,6 +4505,7 @@ export type LeaveRequestUncheckedUpdateWithoutFinalDecisionByInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByInput = {
@@ -4327,6 +4582,7 @@ export type LeaveRequestUpdateWithoutPhysicalDocumentReceivedByInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutPhysicalDocumentReceivedByInput = {
@@ -4368,6 +4624,7 @@ export type LeaveRequestUncheckedUpdateWithoutPhysicalDocumentReceivedByInput = 
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByInput = {
@@ -4444,6 +4701,7 @@ export type LeaveRequestUpdateWithoutReturnConfirmedByInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutReturnConfirmedByInput = {
@@ -4485,6 +4743,7 @@ export type LeaveRequestUncheckedUpdateWithoutReturnConfirmedByInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByInput = {
@@ -4631,6 +4890,7 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
@@ -4672,6 +4932,7 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
@@ -4748,6 +5009,7 @@ export type LeaveRequestUpdateWithoutCoverEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput = {
@@ -4789,6 +5051,7 @@ export type LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeInput = {
@@ -4900,6 +5163,7 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
@@ -4941,6 +5205,7 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
@@ -5052,6 +5317,7 @@ export type LeaveRequestUpdateWithoutLeaveBalanceInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutLeaveBalanceInput = {
@@ -5093,6 +5359,7 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveBalanceInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceInput = {
@@ -5204,6 +5471,7 @@ export type LeaveRequestUpdateWithoutContractInput = {
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateWithoutContractInput = {
@@ -5245,6 +5513,7 @@ export type LeaveRequestUncheckedUpdateWithoutContractInput = {
   attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
   changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
   dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
 }
 
 export type LeaveRequestUncheckedUpdateManyWithoutContractInput = {
@@ -5399,6 +5668,7 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   attachments?: boolean | Prisma.LeaveRequest$attachmentsArgs<ExtArgs>
   changes?: boolean | Prisma.LeaveRequest$changesArgs<ExtArgs>
   dutySignOff?: boolean | Prisma.LeaveRequest$dutySignOffArgs<ExtArgs>
+  nisBenefitOffset?: boolean | Prisma.LeaveRequest$nisBenefitOffsetArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveRequestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequest"]>
 
@@ -5548,6 +5818,7 @@ export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.Interna
   attachments?: boolean | Prisma.LeaveRequest$attachmentsArgs<ExtArgs>
   changes?: boolean | Prisma.LeaveRequest$changesArgs<ExtArgs>
   dutySignOff?: boolean | Prisma.LeaveRequest$dutySignOffArgs<ExtArgs>
+  nisBenefitOffset?: boolean | Prisma.LeaveRequest$nisBenefitOffsetArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LeaveRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5594,6 +5865,7 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     attachments: Prisma.$LeaveAttachmentPayload<ExtArgs>[]
     changes: Prisma.$LeaveChangeRequestPayload<ExtArgs>[]
     dutySignOff: Prisma.$DutySignOffPayload<ExtArgs> | null
+    nisBenefitOffset: Prisma.$NisBenefitOffsetPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6057,6 +6329,7 @@ export interface Prisma__LeaveRequestClient<T, Null = never, ExtArgs extends run
   attachments<T extends Prisma.LeaveRequest$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   changes<T extends Prisma.LeaveRequest$changesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$changesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveChangeRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dutySignOff<T extends Prisma.LeaveRequest$dutySignOffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$dutySignOffArgs<ExtArgs>>): Prisma.Prisma__DutySignOffClient<runtime.Types.Result.GetResult<Prisma.$DutySignOffPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  nisBenefitOffset<T extends Prisma.LeaveRequest$nisBenefitOffsetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$nisBenefitOffsetArgs<ExtArgs>>): Prisma.Prisma__NisBenefitOffsetClient<runtime.Types.Result.GetResult<Prisma.$NisBenefitOffsetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6770,6 +7043,25 @@ export type LeaveRequest$dutySignOffArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.DutySignOffInclude<ExtArgs> | null
   where?: Prisma.DutySignOffWhereInput
+}
+
+/**
+ * LeaveRequest.nisBenefitOffset
+ */
+export type LeaveRequest$nisBenefitOffsetArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NisBenefitOffset
+   */
+  select?: Prisma.NisBenefitOffsetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NisBenefitOffset
+   */
+  omit?: Prisma.NisBenefitOffsetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NisBenefitOffsetInclude<ExtArgs> | null
+  where?: Prisma.NisBenefitOffsetWhereInput
 }
 
 /**

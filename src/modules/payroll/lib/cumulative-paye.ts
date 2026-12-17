@@ -37,6 +37,11 @@ export type CumulativePayeInput = {
   config: PayeTaxConfigInput;
   /** Fallback when YTD NIS is zero (new joiner). */
   employeeNisWeekly?: number;
+  /**
+   * Pay rules: weeks the weekly NIS is counted for before any NIS has been
+   * paid this year (52, as before, or the Mondays employed this year).
+   */
+  nisEstimateWeeks?: number;
   /** NIS employee paid before this period (prior + current posted). */
   nisEmployeePaidYtdBefore?: number;
   /** This period's employee NIS (monthly). */
@@ -112,7 +117,7 @@ export function computeCumulativePayeContribution(
     nisDeductibleSource = "ytd_paid";
   } else {
     const weekly = Math.max(0, input.employeeNisWeekly ?? 0);
-    employeeNisAnnual = roundToCents(weekly * 52);
+    employeeNisAnnual = roundToCents(weekly * (input.nisEstimateWeeks ?? 52));
     nisDeductibleSource = "weekly_annualized";
   }
 

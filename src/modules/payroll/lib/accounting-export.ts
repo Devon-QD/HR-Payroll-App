@@ -208,7 +208,8 @@ export type EarningKind = "baseSalary" | "allowances" | "otherEarnings" | "expen
 export function classifyEarning(line: string | { label: string; code?: string | null }): EarningKind {
   const input = typeof line === "string" ? { label: line } : line;
   const code = earningCode(input);
-  if (code === "BASE_SALARY") return "baseSalary";
+  // Unpaid leave before tax lowers the salary cost.
+  if (code === "BASE_SALARY" || code === "UNPAID_LEAVE") return "baseSalary";
   if (code === "EXPENSE_REIMBURSEMENT") return "expenseReimbursements";
   if (code === "ALLOWANCE") return "allowances";
   if ((code === "OTHER_EARNING" || code === "RECURRING_EARNING") && /allowance|travel|phone|telephone|transport|housing|uniform/i.test(input.label)) {

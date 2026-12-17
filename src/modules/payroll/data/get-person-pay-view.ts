@@ -9,7 +9,7 @@ const iso = (date: Date | null | undefined) => date?.toISOString().slice(0, 10) 
 
 /** The salary, the dates around it, and months still owed. Payroll setup access only. */
 export async function getPersonPayView(organizationId: string, employeeId: string, viewerUserId: string) {
-  const [employee, firstPaid, months, own] = await Promise.all([
+  const [employee, firstPaid, months, own, benefitLeave] = await Promise.all([
     // board-allowed: payroll pays Board members too.
     prisma.employee.findFirst({
       where: { id: employeeId, organizationId },
@@ -30,9 +30,30 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
     prisma.payslip.findFirst({ where: { organizationId, employeeId, status: "POSTED", netPay: { gt: 0 } }, orderBy: { payrollPeriod: { periodStart: "asc" } }, select: { payrollPeriod: { select: { name: true } } } }),
     findBackPay(prisma, organizationId, [employeeId]),
     isOwnRecord(viewerUserId, employeeId),
+    // Approved leave of types that take the NIS benefit off pay, last two years.
+    prisma.leaveRequest.findMany({
+      where: {
+        organizationId,
+        employeeId,
+        status: "APPROVED",
+        leaveType: { offsetsNisBenefit: true },
+        endDate: { gte: new Date(Date.now() - 2 * 366 * 86_400_000) },
+      },
+      orderBy: { startDate: "desc" },
+      take: 30,
+      select: {
+        id: true, startDate: true, endDate: true,
+        leaveType: { select: { name: true } },
+        nisBenefitOffset: { select: { amount: true, note: true, recordedByUserId: true, recordedAt: true, updatedByUserId: true, updatedAt: true, paidAt: true, paidPayRunId: true } },
+      },
+    }),
   ]);
   if (!employee) return null;
-  const userIds = [...employee.contracts.flatMap((contract) => contract.salarySteps.map((step) => step.enteredByUserId)), employee.payrollStanding?.decidedByUserId].filter((id): id is string => Boolean(id));
+  const userIds = [
+    ...employee.contracts.flatMap((contract) => contract.salarySteps.map((step) => step.enteredByUserId)),
+    employee.payrollStanding?.decidedByUserId,
+    ...benefitLeave.flatMap((leave) => [leave.nisBenefitOffset?.recordedByUserId, leave.nisBenefitOffset?.updatedByUserId]),
+  ].filter((id): id is string => Boolean(id));
   const users = await prisma.user.findMany({ where: { id: { in: [...new Set(userIds)] } }, select: { id: true, firstName: true, lastName: true } });
   const nameOf = (id: string | null | undefined) => {
     const user = users.find((row) => row.id === id);
@@ -84,6 +105,29 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
     });
   }
 
+  const runIds = benefitLeave.map((leave) => leave.nisBenefitOffset?.paidPayRunId).filter((id): id is string => Boolean(id));
+  const runs = runIds.length > 0 ? await prisma.payRun.findMany({ where: { id: { in: runIds }, organizationId }, select: { id: true, runNumber: true } }) : [];
+  const nisBenefit = benefitLeave.map((leave) => {
+    const offset = leave.nisBenefitOffset;
+    const run = runs.find((row) => row.id === offset?.paidPayRunId);
+    return {
+      leaveRequestId: leave.id,
+      leaveType: leave.leaveType.name,
+      start: iso(leave.startDate)!,
+      end: iso(leave.endDate)!,
+      amount: offset ? Number(offset.amount) : null,
+      note: offset?.note ?? null,
+      takenOn: run ? { id: run.id, number: run.runNumber } : null,
+      did: offset
+        ? ([
+            { action: "Recorded", name: nameOf(offset.recordedByUserId), at: offset.recordedAt.toISOString() },
+            ...(offset.updatedAt ? [{ action: "Changed", name: nameOf(offset.updatedByUserId), at: offset.updatedAt.toISOString() }] : []),
+            ...(offset.paidAt && run ? [{ action: `Taken off on ${run.runNumber}`, name: null, at: offset.paidAt.toISOString() }] : []),
+          ] satisfies DidStep[])
+        : [],
+    };
+  });
+
   const latest = current?.salarySteps.find((step) => step.kind !== "CARRIED");
   const standing = employee.payrollStanding;
   return {
@@ -93,6 +137,7 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
     standing: standing ? { paidHere: standing.paidHere, note: standing.note, did: [{ action: "Decided", name: nameOf(standing.decidedByUserId), at: standing.decidedAt.toISOString() }] satisfies DidStep[] } : null,
     contracts,
     backPay,
+    nisBenefit,
     dates: [
       { label: "Contract signed", value: iso(current?.signedDate) },
       { label: "Employment started", value: iso(employee.hireDate) },

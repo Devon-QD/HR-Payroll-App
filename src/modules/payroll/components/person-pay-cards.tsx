@@ -3,7 +3,7 @@
 import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
 import Link from "next/link";
 import { useState } from "react";
-import { Banknote, CalendarClock, History } from "lucide-react";
+import { Banknote, CalendarClock, History, HeartPulse } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,11 +14,12 @@ import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { useChange } from "@/src/modules/governance/components/use-change";
-import { prepareBackPayRun, saveBackPayDecision, saveContractSalary, savePayrollStanding, takeBackBackPayDecision } from "@/src/modules/payroll/actions/manage-person-pay";
+import { deleteLeaveNisBenefit, prepareBackPayRun, saveBackPayDecision, saveContractSalary, saveLeaveNisBenefit, savePayrollStanding, takeBackBackPayDecision } from "@/src/modules/payroll/actions/manage-person-pay";
 import type { PersonPayView } from "@/src/modules/payroll/data/get-person-pay-view";
 
 type Contract = PersonPayView["contracts"][number];
 type Month = PersonPayView["backPay"][number];
+type BenefitLeave = PersonPayView["nisBenefit"][number];
 
 const Problem = ({ text }: { text: string | null }) => (text ? <p role="alert" className="text-sm text-destructive">{text}</p> : null);
 const Labelled = ({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) => (
@@ -170,6 +171,42 @@ function BackPayRow({ view, month, canManage, currency }: { view: PersonPayView;
   );
 }
 
+function NisBenefitRow({ view, leave, canManage, currency }: { view: PersonPayView; leave: BenefitLeave; canManage: boolean; currency: string }) {
+  const change = useChange();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ amount: leave.amount?.toString() ?? "", note: leave.note ?? "" });
+  const mayAct = canManage && !view.own && !leave.takenOn;
+  const span = leave.start === leave.end ? formatDisplayDate(leave.start) : `${formatDisplayDate(leave.start)} to ${formatDisplayDate(leave.end)}`;
+  return (
+    <li className="space-y-2 py-3 text-sm" data-testid="nis-benefit-leave">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="font-medium">{leave.leaveType} <span className="font-normal text-muted-foreground">{span}</span>{leave.takenOn ? <Badge variant="success" className="ml-2">Taken off</Badge> : leave.amount !== null ? <Badge variant="outline" className="ml-2">On the next payslip</Badge> : null}</p>
+        <p className="tabular-nums">{leave.amount !== null ? formatMoney(leave.amount, { currency }) : <span className="text-muted-foreground">Not recorded</span>}</p>
+      </div>
+      {leave.takenOn ? <p className="text-muted-foreground">Taken off on <Link href={`/payroll/runs/${leave.takenOn.id}`} className="font-medium text-primary underline-offset-2 hover:underline">{leave.takenOn.number}</Link>.</p>
+        : leave.amount !== null ? <p className="text-muted-foreground">Comes off the next regular payslip after the leave ends.</p> : null}
+      {leave.note ? <p className="text-muted-foreground">{leave.note}</p> : null}
+      {leave.did.length > 0 ? <WhoDidWhat steps={leave.did} /> : null}
+      {mayAct && !open ? (
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant={leave.amount === null ? "default" : "outline"} onClick={() => setOpen(true)}>{leave.amount === null ? "Record the NIS benefit" : "Change"}</Button>
+          {leave.amount !== null ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => deleteLeaveNisBenefit({ employeeId: view.employeeId, leaveRequestId: leave.leaveRequestId }))}>Delete</Button> : null}
+        </div>
+      ) : null}
+      {open && mayAct ? (
+        <form className="space-y-3 rounded-lg border border-border p-4" onSubmit={(event) => { event.preventDefault(); change.run(() => saveLeaveNisBenefit({ employeeId: view.employeeId, leaveRequestId: leave.leaveRequestId, ...form }), () => setOpen(false)); }}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Labelled label={`What NIS paid them for this leave (${currency})`}><Input name="amount" type="number" min="0.01" step="0.01" required value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /></Labelled>
+            <Labelled label="Note (if any)" hint="For example the NIS claim number."><Input name="note" maxLength={300} value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} /></Labelled>
+          </div>
+          <div className="flex gap-2"><Button type="submit" size="sm" disabled={change.pending}>{change.pending ? "Saving…" : "Save"}</Button><Button type="button" size="sm" variant="ghost" onClick={() => { setOpen(false); change.clear(); }}>Cancel</Button></div>
+        </form>
+      ) : null}
+      <Problem text={change.error} />
+    </li>
+  );
+}
+
 /** Salary, months still owed and the dates, at the top of a person's payroll page. */
 export function PersonPayCards({ view, canManage }: { view: PersonPayView; canManage: boolean }) {
   const currency = view.contracts[0]?.currency ?? "TTD";
@@ -187,6 +224,12 @@ export function PersonPayCards({ view, canManage }: { view: PersonPayView; canMa
         <CalmCard id="back-pay" className="scroll-mt-28" icon={History} title="Back pay" meta={<span className="text-sm text-muted-foreground">{waiting > 0 ? `${waiting} ${waiting === 1 ? "month" : "months"} to settle` : "Nothing waiting"}</span>}>
           {waiting > 1 ? <p className="text-sm text-muted-foreground">Do the oldest month first, so each later one counts the pay and tax before it.</p> : null}
           <ul className="divide-y divide-border">{view.backPay.map((month) => <BackPayRow key={month.periodId} view={view} month={month} canManage={canManage} currency={currency} />)}</ul>
+        </CalmCard>
+      ) : null}
+      {view.nisBenefit.length > 0 ? (
+        <CalmCard id="nis-benefit" className="scroll-mt-28" icon={HeartPulse} title="NIS benefit" meta={<span className="text-sm text-muted-foreground">Leave whose type takes it off pay</span>}>
+          <p className="text-sm text-muted-foreground">When NIS pays them a benefit for a leave, record it here. It comes off their pay once, so the leave isn&apos;t paid twice. Pay rules decide whether it comes off before or after tax.</p>
+          <ul className="divide-y divide-border">{view.nisBenefit.map((leave) => <NisBenefitRow key={leave.leaveRequestId} view={view} leave={leave} canManage={canManage} currency={currency} />)}</ul>
         </CalmCard>
       ) : null}
       <CalmCard icon={CalendarClock} title="Dates">

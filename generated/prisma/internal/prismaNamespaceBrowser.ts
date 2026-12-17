@@ -173,6 +173,7 @@ export const ModelName = {
   PayrollLineItem: 'PayrollLineItem',
   EmployeePayrollStanding: 'EmployeePayrollStanding',
   BackPayDecision: 'BackPayDecision',
+  NisBenefitOffset: 'NisBenefitOffset',
   Td4EmployeeYear: 'Td4EmployeeYear',
   Td4Certificate: 'Td4Certificate',
   Td4EmployerFiling: 'Td4EmployerFiling',
@@ -918,6 +919,7 @@ export const LeaveTypeScalarFieldEnum = {
   carryForwardExpiryDays: 'carryForwardExpiryDays',
   payOutAtContractEnd: 'payOutAtContractEnd',
   paySteps: 'paySteps',
+  offsetsNisBenefit: 'offsetsNisBenefit',
   leaveYearBasis: 'leaveYearBasis',
   colour: 'colour',
   sortOrder: 'sortOrder',
@@ -3137,6 +3139,24 @@ export const BackPayDecisionScalarFieldEnum = {
 } as const
 
 export type BackPayDecisionScalarFieldEnum = (typeof BackPayDecisionScalarFieldEnum)[keyof typeof BackPayDecisionScalarFieldEnum]
+
+
+export const NisBenefitOffsetScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  leaveRequestId: 'leaveRequestId',
+  amount: 'amount',
+  note: 'note',
+  recordedByUserId: 'recordedByUserId',
+  recordedAt: 'recordedAt',
+  updatedByUserId: 'updatedByUserId',
+  updatedAt: 'updatedAt',
+  paidPayRunId: 'paidPayRunId',
+  paidAt: 'paidAt'
+} as const
+
+export type NisBenefitOffsetScalarFieldEnum = (typeof NisBenefitOffsetScalarFieldEnum)[keyof typeof NisBenefitOffsetScalarFieldEnum]
 
 
 export const Td4EmployeeYearScalarFieldEnum = {

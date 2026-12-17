@@ -181,6 +181,7 @@ function validateLeaveType(formData: FormData) {
           : null,
       payOutAtContractEnd: formData.get("payOutAtContractEnd") === "on",
       paySteps,
+      offsetsNisBenefit: formData.get("offsetsNisBenefit") === "on",
       leaveYearBasis,
       colour: nullableText(formData, "colour"),
       sortOrder: Number.isInteger(sortOrder) ? sortOrder : 0,

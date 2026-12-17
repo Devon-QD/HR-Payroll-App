@@ -142,6 +142,19 @@ export function resolveNisClass(
   return ordered.at(-1) ?? null;
 }
 
+/**
+ * Pay rules: what pay picks the NIS class. PERIOD_PAY (as before): the
+ * period's pay against the monthly bands. WEEKLY_PAY: the period's pay ÷
+ * its NIS weeks, as a monthly amount (× 52 ÷ 12), so a part month is
+ * classed by what the person earns a week.
+ */
+export type NisClassBasis = "PERIOD_PAY" | "WEEKLY_PAY";
+
+export function nisClassEarnings(periodPay: number, weeks: number, basis: NisClassBasis = "PERIOD_PAY"): number {
+  if (basis !== "WEEKLY_PAY" || !(weeks > 0)) return periodPay;
+  return roundToCents(((periodPay / weeks) * 52) / 12);
+}
+
 export function computeNisContribution(input: {
   monthlySalary: number;
   classes: NisEarningsClassInput[];
