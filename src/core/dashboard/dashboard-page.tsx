@@ -30,7 +30,7 @@ import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { todayIsoDate } from "@/src/lib/today";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
-import { getAlertRotation } from "@/src/modules/appearance/data/get-alert-rotation";
+import { getAlertRotation } from "@/src/core/dashboard/get-alert-rotation";
 import { loadLoginBackdropSetting } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getUnreadNotificationCount } from "@/src/modules/notifications/data/get-user-notifications";
@@ -89,7 +89,7 @@ export async function DashboardPage() {
     attachPersonPhotos(needsYou.actions, capabilities),
     attachPersonPhotos(spotlight.comingUp, capabilities),
     organizationId ? loadLoginBackdropSetting(organizationId) : Promise.resolve(null),
-    getAlertRotation(),
+    getAlertRotation(dashboard.userId, organizationId),
     getHiddenHomeCards(dashboard.userId),
     AnnouncementsDashboardPanel(),
     ContactHelpCard(),

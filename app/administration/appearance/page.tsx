@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { Palette } from "lucide-react";
 
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
-import { AlertRotationForm } from "@/src/modules/appearance/components/alert-rotation-form";
 import { AppearanceForm } from "@/src/modules/appearance/components/appearance-form";
 import { AreaColoursForm } from "@/src/modules/appearance/components/area-colours-form";
 import { HomeHeaderImageForm } from "@/src/modules/appearance/components/home-header-image-form";
-import { getAlertRotation } from "@/src/modules/appearance/data/get-alert-rotation";
 import { getHomeHeaderImage } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getMotionMode } from "@/src/modules/appearance/data/get-motion-mode";
@@ -23,13 +21,12 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Appearance: organisation colour theme and area colours (administration.view). */
 export default async function AppearancePage() {
-  const [theme, areaColours, capabilities, homeImage, motionMode, alertRotation] = await Promise.all([
+  const [theme, areaColours, capabilities, homeImage, motionMode] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),
     getUserCapabilities(),
     getHomeHeaderImage(),
     getMotionMode(),
-    getAlertRotation(),
   ]);
 
   const canEdit = Boolean(
@@ -42,7 +39,7 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Branding & sign-in page"
-      description="Home header image, colour theme, area colours, animations and rotating alerts. The sign-in page uses your colour theme. Everyone sees the same."
+      description="Home header image, colour theme, area colours and animations. The sign-in page uses your colour theme. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
@@ -58,7 +55,10 @@ export default async function AppearancePage() {
           brandHex={theme.palette === "custom" && theme.customHex ? theme.customHex : getThemePalette(theme.palette === "custom" ? DEFAULT_THEME_PALETTE : theme.palette).primary}
         />
         <MotionForm mode={motionMode} canEdit={canEdit} />
-        <AlertRotationForm rotation={alertRotation} canEdit={canEdit} />
+        {/* Rotating alerts moved to Home → Customise Home (each person's own, 18 Dec 2026). */}
+        <p className="text-sm text-muted-foreground" data-testid="alert-rotation-moved">
+          Rotating alerts on Home are now chosen by each person, in Home → ⋮ → Customise Home.
+        </p>
       </div>
     </SettingsSectionChrome>
   );

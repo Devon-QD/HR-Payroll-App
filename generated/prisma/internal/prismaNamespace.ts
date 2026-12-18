@@ -18222,6 +18222,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const UserHomeLayoutScalarFieldEnum = {
   userId: 'userId',
   hiddenCards: 'hiddenCards',
+  alertRotation: 'alertRotation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -23357,6 +23358,20 @@ export type ListEnumUserAccountStatusFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
  * Reference to a field of type 'UserMfaFactorType'
  */
 export type EnumUserMfaFactorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserMfaFactorType'>
@@ -23451,20 +23466,6 @@ export type EnumConfigurationStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
  * Reference to a field of type 'ConfigurationStatus[]'
  */
 export type ListEnumConfigurationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConfigurationStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 

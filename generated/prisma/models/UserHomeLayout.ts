@@ -40,6 +40,7 @@ export type UserHomeLayoutMaxAggregateOutputType = {
 export type UserHomeLayoutCountAggregateOutputType = {
   userId: number
   hiddenCards: number
+  alertRotation: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -61,6 +62,7 @@ export type UserHomeLayoutMaxAggregateInputType = {
 export type UserHomeLayoutCountAggregateInputType = {
   userId?: true
   hiddenCards?: true
+  alertRotation?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -141,6 +143,7 @@ export type UserHomeLayoutGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 export type UserHomeLayoutGroupByOutputType = {
   userId: string
   hiddenCards: string[]
+  alertRotation: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: UserHomeLayoutCountAggregateOutputType | null
@@ -169,6 +172,7 @@ export type UserHomeLayoutWhereInput = {
   NOT?: Prisma.UserHomeLayoutWhereInput | Prisma.UserHomeLayoutWhereInput[]
   userId?: Prisma.StringFilter<"UserHomeLayout"> | string
   hiddenCards?: Prisma.StringNullableListFilter<"UserHomeLayout">
+  alertRotation?: Prisma.JsonNullableFilter<"UserHomeLayout">
   createdAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -177,6 +181,7 @@ export type UserHomeLayoutWhereInput = {
 export type UserHomeLayoutOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   hiddenCards?: Prisma.SortOrder
+  alertRotation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -188,6 +193,7 @@ export type UserHomeLayoutWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.UserHomeLayoutWhereInput[]
   NOT?: Prisma.UserHomeLayoutWhereInput | Prisma.UserHomeLayoutWhereInput[]
   hiddenCards?: Prisma.StringNullableListFilter<"UserHomeLayout">
+  alertRotation?: Prisma.JsonNullableFilter<"UserHomeLayout">
   createdAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -196,6 +202,7 @@ export type UserHomeLayoutWhereUniqueInput = Prisma.AtLeast<{
 export type UserHomeLayoutOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   hiddenCards?: Prisma.SortOrder
+  alertRotation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserHomeLayoutCountOrderByAggregateInput
@@ -209,12 +216,14 @@ export type UserHomeLayoutScalarWhereWithAggregatesInput = {
   NOT?: Prisma.UserHomeLayoutScalarWhereWithAggregatesInput | Prisma.UserHomeLayoutScalarWhereWithAggregatesInput[]
   userId?: Prisma.StringWithAggregatesFilter<"UserHomeLayout"> | string
   hiddenCards?: Prisma.StringNullableListFilter<"UserHomeLayout">
+  alertRotation?: Prisma.JsonNullableWithAggregatesFilter<"UserHomeLayout">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserHomeLayout"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserHomeLayout"> | Date | string
 }
 
 export type UserHomeLayoutCreateInput = {
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHomeLayoutInput
@@ -223,12 +232,14 @@ export type UserHomeLayoutCreateInput = {
 export type UserHomeLayoutUncheckedCreateInput = {
   userId: string
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type UserHomeLayoutUpdateInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHomeLayoutNestedInput
@@ -237,6 +248,7 @@ export type UserHomeLayoutUpdateInput = {
 export type UserHomeLayoutUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -244,12 +256,14 @@ export type UserHomeLayoutUncheckedUpdateInput = {
 export type UserHomeLayoutCreateManyInput = {
   userId: string
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type UserHomeLayoutUpdateManyMutationInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -257,6 +271,7 @@ export type UserHomeLayoutUpdateManyMutationInput = {
 export type UserHomeLayoutUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -277,6 +292,7 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 export type UserHomeLayoutCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   hiddenCards?: Prisma.SortOrder
+  alertRotation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -336,12 +352,14 @@ export type UserHomeLayoutUpdatehiddenCardsInput = {
 
 export type UserHomeLayoutCreateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type UserHomeLayoutUncheckedCreateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -364,12 +382,14 @@ export type UserHomeLayoutUpdateToOneWithWhereWithoutUserInput = {
 
 export type UserHomeLayoutUpdateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserHomeLayoutUncheckedUpdateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
+  alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -379,6 +399,7 @@ export type UserHomeLayoutUncheckedUpdateWithoutUserInput = {
 export type UserHomeLayoutSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   userId?: boolean
   hiddenCards?: boolean
+  alertRotation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -387,6 +408,7 @@ export type UserHomeLayoutSelect<ExtArgs extends runtime.Types.Extensions.Intern
 export type UserHomeLayoutSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   userId?: boolean
   hiddenCards?: boolean
+  alertRotation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -395,6 +417,7 @@ export type UserHomeLayoutSelectCreateManyAndReturn<ExtArgs extends runtime.Type
 export type UserHomeLayoutSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   userId?: boolean
   hiddenCards?: boolean
+  alertRotation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -403,11 +426,12 @@ export type UserHomeLayoutSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type UserHomeLayoutSelectScalar = {
   userId?: boolean
   hiddenCards?: boolean
+  alertRotation?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserHomeLayoutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "hiddenCards" | "createdAt" | "updatedAt", ExtArgs["result"]["userHomeLayout"]>
+export type UserHomeLayoutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "hiddenCards" | "alertRotation" | "createdAt" | "updatedAt", ExtArgs["result"]["userHomeLayout"]>
 export type UserHomeLayoutInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -426,6 +450,11 @@ export type $UserHomeLayoutPayload<ExtArgs extends runtime.Types.Extensions.Inte
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     userId: string
     hiddenCards: string[]
+    /**
+     * Which Needs you alerts take turns ({ kinds, withinDays }). Null until the
+     * person chooses: Home then uses the organisation's earlier choice.
+     */
+    alertRotation: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["userHomeLayout"]>
@@ -854,6 +883,7 @@ export interface Prisma__UserHomeLayoutClient<T, Null = never, ExtArgs extends r
 export interface UserHomeLayoutFieldRefs {
   readonly userId: Prisma.FieldRef<"UserHomeLayout", 'String'>
   readonly hiddenCards: Prisma.FieldRef<"UserHomeLayout", 'String[]'>
+  readonly alertRotation: Prisma.FieldRef<"UserHomeLayout", 'Json'>
   readonly createdAt: Prisma.FieldRef<"UserHomeLayout", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserHomeLayout", 'DateTime'>
 }

@@ -372,6 +372,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const UserHomeLayoutScalarFieldEnum = {
   userId: 'userId',
   hiddenCards: 'hiddenCards',
+  alertRotation: 'alertRotation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

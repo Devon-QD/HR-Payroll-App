@@ -3,7 +3,7 @@
  * and how many items were dealt with today.
  */
 
-import { mayRotate, type AlertRotation } from "@/src/core/dashboard/alert-rotation";
+import { mayRotate, rotationKindOf, type AlertRotation } from "@/src/core/dashboard/alert-rotation";
 
 type Queued = {
   id: string;
@@ -45,9 +45,8 @@ export function applyLater<T extends { id: string }>(
 
 /**
  * The items the focus card takes turns showing: the one in focus and the others
- * of the same kind, where the organisation lets that kind take turns, in queue
- * order. Items put off with "Later" stay out. Summary items ("3 assets in
- * repair") have no similar ones, so they stand alone.
+ * of the same rotating kind, where this person lets that kind take turns, in
+ * queue order. Items put off with "Later" stay out.
  */
 export function similarTo<T extends { id: string; category: string; personName?: string; dueInDays?: number }>(
   items: readonly T[],
@@ -56,11 +55,12 @@ export function similarTo<T extends { id: string; category: string; personName?:
   laterIds: readonly string[] = [],
 ): T[] {
   if (!mayRotate(current, rotation)) return [current];
+  const kind = rotationKindOf(current);
   const later = new Set(laterIds);
   return items.filter(
     (item) =>
       item.id === current.id ||
-      (item.category === current.category && mayRotate(item, rotation) && !later.has(item.id)),
+      (rotationKindOf(item) === kind && mayRotate(item, rotation) && !later.has(item.id)),
   );
 }
 

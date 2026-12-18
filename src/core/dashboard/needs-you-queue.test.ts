@@ -61,12 +61,16 @@ describe("similarTo", () => {
     expect(ids("p-late")).toEqual(["p-1", "p-2", "p-late"]);
   });
 
-  it("leaves an item alone when nothing else is like it, or it is a summary", () => {
+  it("leaves an item alone when nothing else is like it", () => {
     expect(ids("contract")).toEqual(["contract"]);
-    expect(ids("repair")).toEqual(["repair"]);
   });
 
-  it("follows the organisation's choice of kinds and dates", () => {
+  it("lets asset reminders take turns, unless switched off", () => {
+    expect(ids("repair")).toEqual(["repair", "warranty"]);
+    expect(ids("repair", [], { kinds: ["probation"], withinDays: null })).toEqual(["repair"]);
+  });
+
+  it("follows the person's choice of kinds and dates", () => {
     expect(ids("p-1", [], { kinds: ["contracts"], withinDays: null })).toEqual(["p-1"]);
     expect(ids("p-1", [], { kinds: ["probation"], withinDays: 7 })).toEqual(["p-1", "p-2"]);
     expect(ids("p-late", [], { kinds: ["probation"], withinDays: 7 })).toEqual(["p-late"]);

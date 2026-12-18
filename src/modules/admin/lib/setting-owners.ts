@@ -14,6 +14,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "organization.logo": APPEARANCE,
   "ui.area_colours": APPEARANCE,
   "ui.brand_accent": APPEARANCE,
+  // Read-only now: the starting choice for people who have not picked their own in Customise Home.
   "ui.home_alert_rotation": APPEARANCE,
   "ui.login_backdrop": APPEARANCE,
   "ui.motion": APPEARANCE,

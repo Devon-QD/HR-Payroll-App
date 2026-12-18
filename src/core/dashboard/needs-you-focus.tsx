@@ -71,7 +71,7 @@ const CATEGORY_WORD: Record<NeedsYouCategoryId, string> = {
 
 export type NeedsYouFocusProps = {
   actions: NeedsYouAction[];
-  /** Which alerts the organisation lets take turns. */
+  /** Which alerts this person lets take turns (Customise Home). */
   rotation: AlertRotation;
   userId: string;
   /** yyyy-mm-dd. The done count starts again each day. */

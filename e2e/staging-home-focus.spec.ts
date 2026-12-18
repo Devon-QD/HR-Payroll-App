@@ -230,33 +230,38 @@ test("with animations off similar items wait to be moved by hand", async ({ page
   ).toBeLessThanOrEqual(0);
 });
 
-const KINDS = ["probation", "contracts", "leave", "lifecycle"];
+const KINDS = ["probation", "contracts", "leave", "lifecycle", "changes", "approvals", "payroll", "assets"];
 
-/** Settings → Branding & sign-in page → Rotating alerts on Home. */
+/** Home → ⋮ → Customise Home → Rotating alerts (the signed-in person's own). */
 async function setRotation(page: Page, kinds: string[], within: "any" | "7" | "14" | "30") {
-  await page.goto("/administration/appearance");
-  await expect(page.getByTestId("alert-rotation-form")).toBeVisible();
-  await page.getByTestId(`rotate-within-${within}`).check();
-  for (const kind of KINDS) await page.getByTestId(`rotate-${kind}`).setChecked(kinds.includes(kind));
-  const save = page.getByTestId("alert-rotation-save");
-  if (await save.isEnabled()) {
-    await save.click();
-    await expect(page.getByText(/^Rotating alerts: /).first()).toBeVisible({ timeout: 30_000 });
-  }
-  await page.reload();
+  await page.goto("/");
+  await page.getByTestId("customize-home").click();
+  const sheet = page.getByTestId("home-rotation");
+  await expect(sheet).toBeVisible();
   for (const kind of KINDS) {
-    await expect(page.getByTestId(`rotate-${kind}`)).toBeChecked({ checked: kinds.includes(kind) });
+    const row = page.getByTestId(`rotate-${kind}`);
+    if ((await row.getAttribute("aria-checked")) !== String(kinds.includes(kind))) {
+      await row.click();
+      await expect(row).toHaveAttribute("aria-checked", String(kinds.includes(kind)));
+    }
+  }
+  await page.getByTestId(`rotate-within-${within}`).check();
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await page.getByTestId("customize-home").click();
+  for (const kind of KINDS) {
+    await expect(page.getByTestId(`rotate-${kind}`)).toHaveAttribute("aria-checked", String(kinds.includes(kind)));
   }
   await expect(page.getByTestId(`rotate-within-${within}`)).toBeChecked();
+  await page.keyboard.press("Escape");
 }
 
-test("Settings decides which alerts take turns", async ({ page }) => {
+test("Customise Home decides which alerts take turns", async ({ page }) => {
   test.setTimeout(150_000);
   await signIn(page);
   try {
     // Probations off: the one in focus stays, and the others wait in Up next.
-    await setRotation(page, ["contracts", "leave", "lifecycle"], "any");
-    if (SHOTS) await page.getByTestId("alert-rotation-form").screenshot({ path: `${SHOTS}/alert-rotation-setting.png` });
+    await setRotation(page, ["contracts", "leave", "lifecycle", "changes", "approvals", "payroll", "assets"], "any");
     await page.goto("/");
     await expect(card(page)).toBeVisible();
     if (!/probation/.test(await title(page).innerText())) {

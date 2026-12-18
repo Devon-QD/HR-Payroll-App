@@ -135,7 +135,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Branding & sign-in page",
         description:
-          "Colour theme (also on the sign-in page), area colours, animations, and the image and rotating alerts on Home.",
+          "Colour theme (also on the sign-in page), area colours, animations, and the image on Home.",
         href: "/administration/appearance",
         icon: Palette,
         anyOf: ADMINISTRATION_VIEW,

@@ -5,7 +5,9 @@ import { EllipsisVertical } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { saveAlertRotation } from "@/src/core/dashboard/actions/save-alert-rotation";
 import { saveHomeCards } from "@/src/core/dashboard/actions/save-home-cards";
+import type { AlertRotation } from "@/src/core/dashboard/alert-rotation";
 import { CustomizeHomeSheet, type HomeCardOption } from "@/src/core/dashboard/customize-home-sheet";
 import { DashboardSpotlight } from "@/src/core/dashboard/dashboard-spotlight";
 import {
@@ -45,6 +47,20 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
   const [hidden, changeHidden] = useOptimistic(hiddenCards, applyHomeCardChange);
+  const [rotation, changeRotation] = useOptimistic(
+    needsYou.rotation,
+    (_saved: AlertRotation, next: AlertRotation) => next,
+  );
+
+  const changeTurns = (next: AlertRotation) => {
+    startTransition(async () => {
+      changeRotation(next);
+      const result = await saveAlertRotation(next).catch(() => null);
+      if (!result?.ok) {
+        toast.error(result?.message ?? "Your change was not saved. Check your connection and try again.");
+      }
+    });
+  };
 
   const change = (next: HomeCardChange) => {
     startTransition(async () => {
@@ -74,7 +90,7 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
   const place = (id: HomeSlotId) => (
     <div key={id} className="nx-home-slot" data-home-card={id}>
       {id === "needs-you" ? (
-        <NeedsYouFocus {...needsYou} showFocus={showFocus} showQueue={showQueue} />
+        <NeedsYouFocus {...needsYou} rotation={rotation} showFocus={showFocus} showQueue={showQueue} />
       ) : (
         cards[id]
       )}
@@ -148,6 +164,8 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
         options={options}
         hidden={hidden}
         onChange={change}
+        rotation={rotation}
+        onRotationChange={changeTurns}
       />
     </div>
   );
