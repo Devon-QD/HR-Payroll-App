@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { withRequestMemo } from "@/src/lib/request-memo";
 import { resolveStoredFileAbsolutePath, storeUploadedFile } from "@/src/lib/stored-file";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -424,6 +425,12 @@ export async function previewAnnouncementAudience(kind: string, ids: string[]): 
 
 /** Banner data: announcements this user still has to acknowledge. */
 export async function fetchAnnouncementsToAcknowledge(): Promise<{ id: string; title: string; acknowledgeBy: string | null }[]> {
+  // Read-only and run on every page change: remember the user and settings
+  // for this one call (cache() does nothing inside actions).
+  return withRequestMemo(loadAnnouncementsToAcknowledge);
+}
+
+async function loadAnnouncementsToAcknowledge(): Promise<{ id: string; title: string; acknowledgeBy: string | null }[]> {
   const user = await getCurrentUser();
   if (!user?.isActive) return [];
   try {

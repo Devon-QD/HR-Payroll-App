@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { withRequestMemo } from "@/src/lib/request-memo";
 import { getNotificationBellState } from "@/src/modules/notifications/data/get-notification-bell-state";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   try {
-    const state = await getNotificationBellState();
+    const state = await withRequestMemo(() => getNotificationBellState());
     return NextResponse.json(state);
   } catch (error) {
     console.error("GET /api/notifications/bell failed:", error);

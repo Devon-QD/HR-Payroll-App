@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { withRequestMemo } from "@/src/lib/request-memo";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { canViewProfilePhoto } from "@/src/modules/hr/data/profile-photo";
@@ -32,7 +33,14 @@ function notFound() {
  * allowed to see this person (canViewProfilePhoto). Files live outside
  * public/ and are never addressed by path, only by employee id.
  */
-export async function GET(
+export function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  return withRequestMemo(() => servePhoto(request, context));
+}
+
+async function servePhoto(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {

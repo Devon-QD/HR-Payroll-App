@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -167,7 +167,7 @@ async function loadUserCapabilities(
  * Deduped per React request. Prefer calling without args so layout + pages
  * share the same cache entry as the root layout session path.
  */
-export const getUserCapabilities = cache(
+export const getUserCapabilities = requestCache(
   async (userId?: string): Promise<UserCapabilities | null> =>
     loadUserCapabilities(userId),
 );

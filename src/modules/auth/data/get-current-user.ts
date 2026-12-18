@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import { prisma } from "@/lib/prisma";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
@@ -54,7 +54,7 @@ export type CurrentEmployeeUser = CurrentUser & {
  * account status no longer allows sign-in. Each browser/device has its own
  * session, so one user can be signed in from many places at once.
  */
-export const getCurrentUser = cache(async () => {
+export const getCurrentUser = requestCache(async () => {
   const token = await readSessionToken();
 
   if (!token) {

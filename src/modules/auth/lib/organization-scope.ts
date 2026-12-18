@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
  * Organization for the signed-in user (from User.organizationId).
  * Fail closed — never invent a tenant from “oldest org” on request paths.
  */
-export const getSessionOrganizationId = cache(
+export const getSessionOrganizationId = requestCache(
   async (): Promise<string | null> => {
     const user = await getCurrentUser();
     return user?.organizationId ?? null;

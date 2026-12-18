@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import {
   getApplicationChrome,
@@ -25,7 +25,7 @@ export type SessionContext = {
  * Single cached session bundle for layout + pages.
  * Prefer this over re-resolving user / capabilities / chrome separately.
  */
-export const getSessionContext = cache(async (): Promise<SessionContext> => {
+export const getSessionContext = requestCache(async (): Promise<SessionContext> => {
   const [user, capabilities, chrome] = await Promise.all([
     getCurrentUser(),
     getUserCapabilities(),
