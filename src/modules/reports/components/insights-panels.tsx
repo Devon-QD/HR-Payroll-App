@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Info, Minus, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Info, Minus, Sparkles, TriangleAlert } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { cn } from "@/lib/utils";
@@ -102,7 +102,7 @@ export function KpiTile({ figure, href, index = 0 }: { figure: KeyFigure; href?:
     </>
   );
   const className =
-    "group nx-viz-fade relative flex flex-col px-5 py-4 transition-colors";
+    "group relative flex flex-col px-5 py-4 transition-colors";
   const style = { "--i": index } as CSSProperties;
   return href ? (
     <Link href={href} className={cn(className, "hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none")} style={style} data-testid={`insights-kpi-${figure.id}`}>
@@ -152,7 +152,7 @@ export function PeriodTabs({ period, basePath }: { period: InsightPeriod; basePa
   );
 }
 
-const HEADLINE_ICON = { good: ArrowUpRight, bad: ArrowDownRight, neutral: Minus } as const;
+const HEADLINE_ICON = { good: Check, bad: TriangleAlert, neutral: Minus } as const;
 
 /** What stands out: at most three plain sentences. */
 export function Headlines({ lines }: { lines: Headline[] }) {

@@ -116,3 +116,10 @@ describe("what stands out", () => {
     expect(lines[2]!.text).toBe("Leave peaked in November 2026 at 30.0 days.");
   });
 });
+
+describe("payroll with nothing a year earlier", () => {
+  it("does not call the whole amount an increase", () => {
+    const lines = insightHeadlines(facts({}, [1000, 0, 0]), facts({}, [0, 0, 0]));
+    expect(lines[2]!.text).toBe("Payroll cost $1,000 in gross pay; there was no posted pay a year earlier.");
+  });
+});

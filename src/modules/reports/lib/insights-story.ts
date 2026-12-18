@@ -258,7 +258,9 @@ export function insightHeadlines(current: InsightFacts, previous: InsightFacts |
     lines.push({
       tone: "neutral",
       text:
-        grossChange && grossChange.direction !== "same"
+        gross.previous === 0
+          ? `Payroll cost ${formatFigure(gross.value, "money")} in gross pay; there was no posted pay a year earlier.`
+          : grossChange && grossChange.direction !== "same"
           ? `Payroll cost ${formatFigure(gross.value, "money")}, ${grossChange.text.replace(/^[+−]/, "")} ${grossChange.direction === "up" ? "more" : "less"} than a year earlier.`
           : `Payroll cost ${formatFigure(gross.value, "money")} in gross pay.`,
     });
