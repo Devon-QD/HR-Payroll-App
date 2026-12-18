@@ -6,7 +6,7 @@ import { canDeleteAssets } from "@/src/modules/assets/authz/can-delete-assets";
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
 import { MachineSuppliesPanel } from "@/src/modules/consumables/components/machine-supplies-panel";
 import { canSeeConsumables } from "@/src/modules/consumables/data/consumables-access";
-import { getMachineConsumables, getStockFormOptions } from "@/src/modules/consumables/data/get-consumables";
+import { getMachineConsumables, getStockFormOptions, suppliesOnlyForMachine } from "@/src/modules/consumables/data/get-consumables";
 import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
 import { getAssetCategoryDisplay } from "@/src/modules/assets/data/get-asset-categories";
@@ -93,6 +93,11 @@ export default async function AssetDetailPage({
     machineSupplies && machineSupplies.items.length && capabilities.can("consumables.manage")
       ? await getStockFormOptions(access.organizationId)
       : null;
+  // Disposing the machine: warn about supplies nothing else takes.
+  const suppliesOnlyHere =
+    machineSupplies && machineSupplies.items.length && canManage
+      ? await suppliesOnlyForMachine(access.organizationId, asset.id, machineSupplies.items.map((p) => p.item))
+      : [];
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
         id: asset.responsibleDepartmentId,
@@ -132,6 +137,7 @@ export default async function AssetDetailPage({
           machineSupplies && machineSupplies.items.length
             ? {
                 count: machineSupplies.items.length,
+                onlyHere: suppliesOnlyHere,
                 panel: <MachineSuppliesPanel assetId={asset.id} data={machineSupplies} options={suppliesOptions} />,
               }
             : null

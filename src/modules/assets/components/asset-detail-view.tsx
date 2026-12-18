@@ -189,7 +189,7 @@ export function AssetDetailView({
   /** Asset administrators can delete the record permanently. */
   canDelete?: boolean;
   /** The Supplies tab (consumables this machine takes); its tab shows only when given. */
-  supplies?: { panel: React.ReactNode; count: number } | null;
+  supplies?: { panel: React.ReactNode; count: number; onlyHere?: { id: string; name: string; onHand: number }[] } | null;
 }) {
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -995,6 +995,7 @@ export function AssetDetailView({
               assetId={asset.id}
               isAssigned={isAssigned}
               pairedChildCount={asset.childAssets.length}
+              suppliesLeft={supplies?.onlyHere}
               alwaysOpen
               hideChrome
               onCancel={() => setDisposeOpen(false)}

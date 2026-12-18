@@ -11,6 +11,7 @@ import {
   loadOnHand,
   lowStockLines,
   stockKey,
+  loadMachinesForFits,
   toMachineRow,
   USAGE_WINDOW_DAYS,
   type ItemFacts,
@@ -20,6 +21,7 @@ import {
   fitMatches,
   remainingByReceipt,
   swapYield,
+  type FitRule,
   type MovementKind,
 } from "@/src/modules/consumables/lib/consumable-rules";
 
@@ -673,4 +675,24 @@ export async function listRegisterModels(organizationId: string) {
     }))
     .sort((x, y) => x.label.localeCompare(y.label));
   return { models: models.map(({ printer: _printer, ...m }) => m), machines };
+}
+
+/**
+ * Stocked supplies that no other working machine (that the viewer can see)
+ * takes. Shown when a machine is disposed, so they can be used up, moved or
+ * written off rather than sit on the shelf.
+ */
+export async function suppliesOnlyForMachine(
+  organizationId: string,
+  assetId: string,
+  items: { id: string; name: string; onHand: number; isActive: boolean; fits: FitRule[] }[],
+): Promise<{ id: string; name: string; onHand: number }[]> {
+  const stocked = items.filter((i) => i.isActive && i.onHand > 0 && i.fits.length > 0);
+  const lonely = await Promise.all(
+    stocked.map(async (item) => {
+      const machines = await loadMachinesForFits(organizationId, item.fits);
+      return machines.some((m) => m.id !== assetId) ? null : { id: item.id, name: item.name, onHand: item.onHand };
+    }),
+  );
+  return lonely.filter((x): x is { id: string; name: string; onHand: number } => x !== null);
 }
