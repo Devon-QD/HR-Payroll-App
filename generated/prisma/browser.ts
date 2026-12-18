@@ -1382,3 +1382,78 @@ export type WorkflowDecision = Prisma.WorkflowDecisionModel
  * Written in the same transaction as the outcome, delivered afterwards.
  */
 export type GovernanceOutbox = Prisma.GovernanceOutboxModel
+/**
+ * Model ConsumableCategory
+ * Kinds of supply (Toner & ink, Paper, Cleaning …), each with its own options.
+ */
+export type ConsumableCategory = Prisma.ConsumableCategoryModel
+/**
+ * Model Supplier
+ * Who the organisation buys supplies from.
+ */
+export type Supplier = Prisma.SupplierModel
+/**
+ * Model ConsumableItem
+ * One kind of supply the organisation stocks.
+ */
+export type ConsumableItem = Prisma.ConsumableItemModel
+/**
+ * Model ConsumableItemSupplier
+ * Which suppliers sell an item, their part number and current price.
+ */
+export type ConsumableItemSupplier = Prisma.ConsumableItemSupplierModel
+/**
+ * Model ConsumableFit
+ * What machine takes what supply: every asset of a model, or one asset.
+ */
+export type ConsumableFit = Prisma.ConsumableFitModel
+/**
+ * Model ConsumableStore
+ * A location that holds supplies.
+ */
+export type ConsumableStore = Prisma.ConsumableStoreModel
+/**
+ * Model ConsumableStockLevel
+ * When to warn, when to reorder and how much to keep, per item and store.
+ */
+export type ConsumableStockLevel = Prisma.ConsumableStockLevelModel
+/**
+ * Model ConsumableMovement
+ * The stock ledger. Every change to stock is one row; on hand is their sum.
+ */
+export type ConsumableMovement = Prisma.ConsumableMovementModel
+/**
+ * Model ConsumableOrder
+ * A reorder sent to one supplier, approved by someone other than who raised it.
+ */
+export type ConsumableOrder = Prisma.ConsumableOrderModel
+/**
+ * Model ConsumableOrderLine
+ * 
+ */
+export type ConsumableOrderLine = Prisma.ConsumableOrderLineModel
+/**
+ * Model ConsumableCount
+ * A shelf count of one store; differences become adjustments once a second person approves.
+ */
+export type ConsumableCount = Prisma.ConsumableCountModel
+/**
+ * Model ConsumableCountLine
+ * 
+ */
+export type ConsumableCountLine = Prisma.ConsumableCountLineModel
+/**
+ * Model ConsumableKit
+ * A named bundle issued in one go (e.g. a new starter's desk kit).
+ */
+export type ConsumableKit = Prisma.ConsumableKitModel
+/**
+ * Model ConsumableKitLine
+ * 
+ */
+export type ConsumableKitLine = Prisma.ConsumableKitLineModel
+/**
+ * Model ConsumableBudget
+ * Yearly supplies budget for a department.
+ */
+export type ConsumableBudget = Prisma.ConsumableBudgetModel

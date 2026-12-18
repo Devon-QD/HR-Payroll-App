@@ -287,7 +287,22 @@ export const ModelName = {
   AuthorityCoverageRequirement: 'AuthorityCoverageRequirement',
   WorkflowTemplate: 'WorkflowTemplate',
   WorkflowDecision: 'WorkflowDecision',
-  GovernanceOutbox: 'GovernanceOutbox'
+  GovernanceOutbox: 'GovernanceOutbox',
+  ConsumableCategory: 'ConsumableCategory',
+  Supplier: 'Supplier',
+  ConsumableItem: 'ConsumableItem',
+  ConsumableItemSupplier: 'ConsumableItemSupplier',
+  ConsumableFit: 'ConsumableFit',
+  ConsumableStore: 'ConsumableStore',
+  ConsumableStockLevel: 'ConsumableStockLevel',
+  ConsumableMovement: 'ConsumableMovement',
+  ConsumableOrder: 'ConsumableOrder',
+  ConsumableOrderLine: 'ConsumableOrderLine',
+  ConsumableCount: 'ConsumableCount',
+  ConsumableCountLine: 'ConsumableCountLine',
+  ConsumableKit: 'ConsumableKit',
+  ConsumableKitLine: 'ConsumableKitLine',
+  ConsumableBudget: 'ConsumableBudget'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -5401,6 +5416,258 @@ export const GovernanceOutboxScalarFieldEnum = {
 } as const
 
 export type GovernanceOutboxScalarFieldEnum = (typeof GovernanceOutboxScalarFieldEnum)[keyof typeof GovernanceOutboxScalarFieldEnum]
+
+
+export const ConsumableCategoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  hasColour: 'hasColour',
+  hasYield: 'hasYield',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableCategoryScalarFieldEnum = (typeof ConsumableCategoryScalarFieldEnum)[keyof typeof ConsumableCategoryScalarFieldEnum]
+
+
+export const SupplierScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  contactName: 'contactName',
+  phone: 'phone',
+  email: 'email',
+  website: 'website',
+  leadTimeDays: 'leadTimeDays',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupplierScalarFieldEnum = (typeof SupplierScalarFieldEnum)[keyof typeof SupplierScalarFieldEnum]
+
+
+export const ConsumableItemScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  categoryId: 'categoryId',
+  name: 'name',
+  partNumber: 'partNumber',
+  barcode: 'barcode',
+  unit: 'unit',
+  purchaseUnit: 'purchaseUnit',
+  unitsPerPurchase: 'unitsPerPurchase',
+  colour: 'colour',
+  ratedYield: 'ratedYield',
+  tracksExpiry: 'tracksExpiry',
+  vendorSupplied: 'vendorSupplied',
+  standardCost: 'standardCost',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableItemScalarFieldEnum = (typeof ConsumableItemScalarFieldEnum)[keyof typeof ConsumableItemScalarFieldEnum]
+
+
+export const ConsumableItemSupplierScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  supplierId: 'supplierId',
+  supplierPartNumber: 'supplierPartNumber',
+  price: 'price',
+  isPreferred: 'isPreferred',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableItemSupplierScalarFieldEnum = (typeof ConsumableItemSupplierScalarFieldEnum)[keyof typeof ConsumableItemSupplierScalarFieldEnum]
+
+
+export const ConsumableFitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  assetId: 'assetId',
+  manufacturer: 'manufacturer',
+  modelName: 'modelName',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsumableFitScalarFieldEnum = (typeof ConsumableFitScalarFieldEnum)[keyof typeof ConsumableFitScalarFieldEnum]
+
+
+export const ConsumableStoreScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsumableStoreScalarFieldEnum = (typeof ConsumableStoreScalarFieldEnum)[keyof typeof ConsumableStoreScalarFieldEnum]
+
+
+export const ConsumableStockLevelScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  locationId: 'locationId',
+  lowLevel: 'lowLevel',
+  reorderPoint: 'reorderPoint',
+  maxLevel: 'maxLevel',
+  reorderMode: 'reorderMode',
+  reorderQty: 'reorderQty',
+  alertsOn: 'alertsOn',
+  shelf: 'shelf',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableStockLevelScalarFieldEnum = (typeof ConsumableStockLevelScalarFieldEnum)[keyof typeof ConsumableStockLevelScalarFieldEnum]
+
+
+export const ConsumableMovementScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  locationId: 'locationId',
+  kind: 'kind',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  supplierId: 'supplierId',
+  reference: 'reference',
+  orderLineId: 'orderLineId',
+  assetId: 'assetId',
+  employeeId: 'employeeId',
+  departmentId: 'departmentId',
+  meterReading: 'meterReading',
+  expiresOn: 'expiresOn',
+  reason: 'reason',
+  note: 'note',
+  countLineId: 'countLineId',
+  ticketId: 'ticketId',
+  transferId: 'transferId',
+  kitId: 'kitId',
+  occurredAt: 'occurredAt',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsumableMovementScalarFieldEnum = (typeof ConsumableMovementScalarFieldEnum)[keyof typeof ConsumableMovementScalarFieldEnum]
+
+
+export const ConsumableOrderScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  number: 'number',
+  supplierId: 'supplierId',
+  locationId: 'locationId',
+  status: 'status',
+  expectedOn: 'expectedOn',
+  note: 'note',
+  requestedByUserId: 'requestedByUserId',
+  submittedAt: 'submittedAt',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote',
+  orderedByUserId: 'orderedByUserId',
+  orderedAt: 'orderedAt',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableOrderScalarFieldEnum = (typeof ConsumableOrderScalarFieldEnum)[keyof typeof ConsumableOrderScalarFieldEnum]
+
+
+export const ConsumableOrderLineScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  itemId: 'itemId',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsumableOrderLineScalarFieldEnum = (typeof ConsumableOrderLineScalarFieldEnum)[keyof typeof ConsumableOrderLineScalarFieldEnum]
+
+
+export const ConsumableCountScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  status: 'status',
+  note: 'note',
+  startedByUserId: 'startedByUserId',
+  startedAt: 'startedAt',
+  submittedByUserId: 'submittedByUserId',
+  submittedAt: 'submittedAt',
+  approvedByUserId: 'approvedByUserId',
+  approvedAt: 'approvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableCountScalarFieldEnum = (typeof ConsumableCountScalarFieldEnum)[keyof typeof ConsumableCountScalarFieldEnum]
+
+
+export const ConsumableCountLineScalarFieldEnum = {
+  id: 'id',
+  countId: 'countId',
+  itemId: 'itemId',
+  expected: 'expected',
+  counted: 'counted',
+  reason: 'reason',
+  countedByUserId: 'countedByUserId',
+  countedAt: 'countedAt'
+} as const
+
+export type ConsumableCountLineScalarFieldEnum = (typeof ConsumableCountLineScalarFieldEnum)[keyof typeof ConsumableCountLineScalarFieldEnum]
+
+
+export const ConsumableKitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  forNewStarters: 'forNewStarters',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableKitScalarFieldEnum = (typeof ConsumableKitScalarFieldEnum)[keyof typeof ConsumableKitScalarFieldEnum]
+
+
+export const ConsumableKitLineScalarFieldEnum = {
+  id: 'id',
+  kitId: 'kitId',
+  itemId: 'itemId',
+  quantity: 'quantity'
+} as const
+
+export type ConsumableKitLineScalarFieldEnum = (typeof ConsumableKitLineScalarFieldEnum)[keyof typeof ConsumableKitLineScalarFieldEnum]
+
+
+export const ConsumableBudgetScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  departmentId: 'departmentId',
+  year: 'year',
+  amount: 'amount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsumableBudgetScalarFieldEnum = (typeof ConsumableBudgetScalarFieldEnum)[keyof typeof ConsumableBudgetScalarFieldEnum]
 
 
 export const SortOrder = {

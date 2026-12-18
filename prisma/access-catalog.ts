@@ -113,6 +113,16 @@ export const permissions = [
     moduleKey: "assets",
   },
   {
+    code: "consumables.view",
+    name: "See supplies stock, movements and usage",
+    moduleKey: "assets",
+  },
+  {
+    code: "consumables.manage",
+    name: "Issue, receive, order and count supplies, and set them up",
+    moduleKey: "assets",
+  },
+  {
     code: "reports.view",
     name: "View reports",
     moduleKey: "reports",
@@ -638,7 +648,9 @@ export const roleTemplates: RoleTemplate[] = [
       "employment_config.view",
       "documents.view",
       "assets.view",
+      "consumables.view",
       "assets.manage",
+      "consumables.manage",
     ],
   },
   {
@@ -675,7 +687,9 @@ export const roleTemplates: RoleTemplate[] = [
       "reports.view",
       "documents.view",
       "assets.view",
+      "consumables.view",
       "assets.manage",
+      "consumables.manage",
     ],
   },
   {
@@ -895,6 +909,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "reports.view",
       "documents.view",
       "assets.view",
+      "consumables.view",
       ...announcementPermissionCodes,
       "desk.hr.handle",
       "desk.confidential",
@@ -912,6 +927,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "people.intake.submit",
       "documents.view",
       "assets.view",
+      "consumables.view",
       "assets.intake.submit",
     ],
   },
@@ -996,7 +1012,9 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       // No people.directory.view: asset work uses the Assets holder page
       // (owner decision, 2 Dec 2026).
       "assets.view",
+      "consumables.view",
       "assets.manage",
+      "consumables.manage",
       "assets.intake.submit",
       "documents.view",
       "desk.assets.handle",
@@ -1014,6 +1032,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "contracts.remuneration.view",
       "documents.view",
       "assets.view",
+      "consumables.view",
       ...payrollReadCodes,
       "administration.view",
       "identity.user.view",
