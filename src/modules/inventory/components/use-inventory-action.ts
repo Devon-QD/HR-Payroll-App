@@ -1,0 +1,32 @@
+"use client";
+
+import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import { IDLE, type InventoryFormState } from "@/src/modules/inventory/lib/form-types";
+
+/**
+ * Runs an Inventory action and toasts its own result (the form may vanish
+ * on success), then follows `redirectTo` when the action names one.
+ */
+export function useInventoryAction(
+  action: (state: InventoryFormState, formData: FormData) => Promise<InventoryFormState>,
+  onSuccess?: () => void,
+) {
+  const router = useRouter();
+  return useActionState(async (previous: InventoryFormState, formData: FormData) => {
+    const result = await action(previous, formData);
+    if (result.status === "error") toast.error(result.message);
+    if (result.status === "success") {
+      if (result.message) toast.success(result.message);
+      onSuccess?.();
+      if (result.redirectTo) router.push(result.redirectTo);
+    }
+    return result;
+  }, IDLE);
+}
+
+export function fieldError(state: InventoryFormState, name: string): string | undefined {
+  return state.fieldErrors?.[name];
+}

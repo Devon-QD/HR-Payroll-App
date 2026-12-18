@@ -1,0 +1,196 @@
+"use client";
+
+import { useState } from "react";
+import { Archive, ArchiveRestore, Upload } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { Input } from "@/components/ui/input";
+import {
+  deleteItem,
+  removeItemDocument,
+  removeItemSupplier,
+  removePackUnit,
+  saveItemSupplier,
+  savePackUnit,
+  setItemArchived,
+  uploadItemFile,
+} from "@/src/modules/inventory/actions/manage-items";
+import { ConfirmDeleteButton, FieldError, labelClass, selectClass } from "@/src/modules/inventory/components/settings-forms";
+import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
+
+export function ArchiveItemButton({ id, name, archived }: { id: string; name: string; archived: boolean }) {
+  const [, formAction, pending] = useInventoryAction(setItemArchived);
+  const confirmSubmit = useConfirmSubmit();
+  return (
+    <form
+      action={formAction}
+      onSubmit={confirmSubmit.handler(() => (archived ? null : { title: `Archive ${name}?`, description: "It leaves the stock list; its history stays.", confirmLabel: "Archive" }))}
+    >
+      {confirmSubmit.dialog}
+      <input type="hidden" name="id" value={id} />
+      {archived ? null : <input type="hidden" name="archive" value="on" />}
+      <Button type="submit" variant="outline" disabled={pending}>
+        {archived ? <ArchiveRestore data-icon="inline-start" /> : <Archive data-icon="inline-start" />}
+        {archived ? "Reactivate" : "Archive"}
+      </Button>
+    </form>
+  );
+}
+
+export function DeleteItemButton({ id, name }: { id: string; name: string }) {
+  return <ConfirmDeleteButton action={deleteItem} fields={{ id }} label="Delete" confirmText={`Delete ${name} for good? This can't be undone.`} />;
+}
+
+// ─── Pack sizes ─────────────────────────────────────────────────────────────
+
+export function PackUnitForm({ itemId, units, baseUnitName }: { itemId: string; units: { id: string; name: string }[]; baseUnitName: string }) {
+  const [state, formAction, pending] = useInventoryAction(savePackUnit);
+  return (
+    <form action={formAction} className="grid grid-cols-[minmax(0,1fr)_6rem_auto] items-end gap-2">
+      <input type="hidden" name="itemId" value={itemId} />
+      <div>
+        <label className={labelClass} htmlFor={`pack-unit-${itemId}`}>
+          Pack
+        </label>
+        <select id={`pack-unit-${itemId}`} name="unitId" required defaultValue="" className={selectClass}>
+          <option value="" disabled>
+            Choose…
+          </option>
+          {units.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className={labelClass} htmlFor={`pack-factor-${itemId}`}>
+          Holds
+        </label>
+        <Input id={`pack-factor-${itemId}`} name="factor" inputMode="decimal" required placeholder={baseUnitName.toLowerCase()} />
+      </div>
+      <Button type="submit" variant="outline" disabled={pending}>
+        Add
+      </Button>
+      <div className="col-span-3">
+        <FieldError state={state} name="factor" />
+        <FieldError state={state} name="unitId" />
+      </div>
+    </form>
+  );
+}
+
+export function RemovePackButton({ id, name }: { id: string; name: string }) {
+  return <ConfirmDeleteButton action={removePackUnit} fields={{ id }} label={`Remove ${name}`} confirmText={`Remove the ${name.toLowerCase()} pack size?`} iconOnly />;
+}
+
+// ─── Suppliers ──────────────────────────────────────────────────────────────
+
+export function ItemSupplierForm({ itemId, suppliers }: { itemId: string; suppliers: { id: string; name: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const [state, formAction, pending] = useInventoryAction(saveItemSupplier, () => setOpen(false));
+  if (!open) {
+    return (
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)} disabled={suppliers.length === 0} title={suppliers.length === 0 ? "Add suppliers in Inventory settings first" : undefined}>
+        Add a supplier
+      </Button>
+    );
+  }
+  return (
+    <form action={formAction} className="grid gap-2 sm:grid-cols-2">
+      <input type="hidden" name="itemId" value={itemId} />
+      <div className="sm:col-span-2">
+        <label className={labelClass} htmlFor={`isup-${itemId}`}>
+          Supplier
+        </label>
+        <select id={`isup-${itemId}`} name="supplierId" required defaultValue="" className={selectClass}>
+          <option value="" disabled>
+            Choose…
+          </option>
+          {suppliers.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <FieldError state={state} name="supplierId" />
+      </div>
+      <div>
+        <label className={labelClass} htmlFor={`isup-code-${itemId}`}>
+          Their code
+        </label>
+        <Input id={`isup-code-${itemId}`} name="supplierCode" />
+      </div>
+      <div>
+        <label className={labelClass} htmlFor={`isup-price-${itemId}`}>
+          Last price each
+        </label>
+        <Input id={`isup-price-${itemId}`} name="lastPrice" inputMode="decimal" />
+        <FieldError state={state} name="lastPrice" />
+      </div>
+      <div>
+        <label className={labelClass} htmlFor={`isup-lead-${itemId}`}>
+          Days to deliver
+        </label>
+        <Input id={`isup-lead-${itemId}`} name="leadTimeDays" inputMode="numeric" />
+        <FieldError state={state} name="leadTimeDays" />
+      </div>
+      <label className="flex h-9 items-center gap-2 self-end text-sm">
+        <input type="checkbox" name="isPreferred" defaultChecked /> Usual supplier
+      </label>
+      <div className="flex gap-2 sm:col-span-2">
+        <Button type="submit" size="sm" disabled={pending}>
+          Save
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function RemoveItemSupplierButton({ id, name }: { id: string; name: string }) {
+  return <ConfirmDeleteButton action={removeItemSupplier} fields={{ id }} label={`Remove ${name}`} confirmText={`Stop listing ${name} as a supplier of this item?`} iconOnly />;
+}
+
+// ─── Files ──────────────────────────────────────────────────────────────────
+
+export function ItemFileUpload({ itemId, photo = false }: { itemId: string; photo?: boolean }) {
+  const [key, setKey] = useState(0);
+  const [state, formAction, pending] = useInventoryAction(uploadItemFile, () => setKey((k) => k + 1));
+  return (
+    <form action={formAction} key={key} className="flex flex-wrap items-end gap-2">
+      <input type="hidden" name="itemId" value={itemId} />
+      {photo ? <input type="hidden" name="kind" value="PHOTO" /> : null}
+      <div className="min-w-48 flex-1">
+        <label className={labelClass} htmlFor={`file-${photo ? "photo" : "doc"}-${itemId}`}>
+          {photo ? "Photo" : "Attach a document"}
+        </label>
+        <Input id={`file-${photo ? "photo" : "doc"}-${itemId}`} type="file" name="file" required accept={photo ? "image/jpeg,image/png,image/webp" : undefined} />
+        <FieldError state={state} name="file" />
+      </div>
+      {photo ? null : (
+        <div>
+          <label className={labelClass} htmlFor={`file-kind-${itemId}`}>
+            Kind
+          </label>
+          <select id={`file-kind-${itemId}`} name="kind" defaultValue="DATASHEET" className={selectClass}>
+            <option value="DATASHEET">Datasheet</option>
+            <option value="SAFETY">Safety data sheet</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+      )}
+      <Button type="submit" variant="outline" disabled={pending}>
+        <Upload data-icon="inline-start" />
+        {pending ? "Uploading…" : "Upload"}
+      </Button>
+    </form>
+  );
+}
+
+export function RemoveDocumentButton({ id, name }: { id: string; name: string }) {
+  return <ConfirmDeleteButton action={removeItemDocument} fields={{ id }} label={`Remove ${name}`} confirmText={`Remove ${name}?`} iconOnly />;
+}

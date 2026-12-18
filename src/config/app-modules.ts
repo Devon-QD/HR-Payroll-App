@@ -34,6 +34,7 @@ import {
   Network,
   Package,
   PackageCheck,
+  PackageOpen,
   PackagePlus,
   Receipt,
   Scale,
@@ -682,6 +683,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
       if (!viewer.server.assetsEnabled || !nav) return [];
       const sectionIcon: Record<string, LucideIcon> = {
         register: Boxes,
+        inventory: PackageOpen,
         locations: MapPin,
         departments: Building2,
         verification: PackageCheck,

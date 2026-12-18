@@ -80,10 +80,17 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   headcount: "Headcount",
   "starters-leavers": "Starters & leavers",
   "contract-type-mix": "Contract type mix",
+  inventory: "Inventory",
+  units: "Units",
+  suppliers: "Suppliers",
+  "stock-locations": "Stock locations",
+  levels: "Stock levels",
+  fields: "Custom fields",
 };
 
 /** When an opaque id follows this segment, use this label for the id crumb. */
 const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
+  items: "Item",
   allowances: "Allowance",
   appraisals: "Appraisal",
   assets: "Asset",
@@ -115,6 +122,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
 
 /** Prefer contextual labels for create/new routes. */
 const NEW_LABEL_BY_PARENT: Record<string, string> = {
+  items: "New item",
   allowances: "New allowance",
   appraisals: "New appraisal",
   assets: "New asset",

@@ -27,6 +27,7 @@ import {
   MapPin,
   MapPinned,
   Network,
+  PackageOpen,
   Palette,
   Percent,
   Receipt,
@@ -509,6 +510,15 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/assets/setup/lists",
         icon: ListChecks,
         anyOf: ASSETS_MANAGE,
+        feature: "assets",
+      },
+      {
+        label: "Inventory",
+        description:
+          "Stock categories, units, suppliers, the places that hold stock, and default stock levels.",
+        href: "/assets/inventory/settings",
+        icon: PackageOpen,
+        anyOf: ["inventory.settings"],
         feature: "assets",
       },
     ],

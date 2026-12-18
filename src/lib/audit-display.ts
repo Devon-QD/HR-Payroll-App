@@ -144,6 +144,14 @@ const ACTION_LABELS: Record<string, string> = {
 };
 
 const ENTITY_LABELS: Record<string, string> = {
+  InventoryItem: "Inventory item",
+  InventoryCategory: "Inventory category",
+  InventoryUnit: "Unit of measure",
+  InventorySupplier: "Supplier",
+  InventoryLocationSetting: "Stock location",
+  InventoryReorderPolicy: "Stock levels",
+  InventoryFieldDefinition: "Inventory custom field",
+  InventoryTransaction: "Stock movement",
   Employee: "Employee",
   EmploymentContract: "Employment contract",
   EmployeeAssignment: "Employee assignment",

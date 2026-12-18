@@ -58,6 +58,7 @@ describe("settings hub catalog", () => {
         "employment_config.manage",
         "employment_config.view",
         "governance.authority.manage",
+        "inventory.settings",
         "governance.manage",
         "governance.view",
         "governance.workflow.publish",

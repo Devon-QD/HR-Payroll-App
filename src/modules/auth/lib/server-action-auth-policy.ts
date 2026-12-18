@@ -15,6 +15,8 @@ export const SERVER_ACTION_AUTH_HELPERS = [
   // Registry and numbering actions: resolves the session user and their
   // registry.* permissions; returns null (the action refuses) without one.
   "getRegistryViewer",
+  // Inventory actions: the session user must hold the inventory.* permission named.
+  "requireInventoryActor",
 ] as const;
 
 /**
