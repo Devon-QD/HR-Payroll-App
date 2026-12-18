@@ -86,8 +86,11 @@ src/modules/admin/data/get-feature-controls.ts
 src/modules/admin/data/get-locations.ts
 src/modules/admin/data/get-organization-reporting-lines.ts
 src/modules/appearance/actions/login-layout.ts
+src/modules/appearance/actions/save-alert-rotation.ts
+src/modules/appearance/components/alert-rotation-form.tsx
 src/modules/appearance/components/login-backdrop-form.tsx
 src/modules/appearance/components/login-layout-form.tsx
+src/modules/appearance/data/get-alert-rotation.ts
 src/modules/appearance/lib/login-layout.test.ts
 src/modules/appearance/lib/login-layout.ts
 src/modules/assets/components/asset-register-breakdown.tsx

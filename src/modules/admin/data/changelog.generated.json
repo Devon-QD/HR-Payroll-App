@@ -1,5 +1,70 @@
 [
   {
+    "version": "v0.171.0",
+    "title": "Choose your own rotating alerts on Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Rotating alerts are now in Customise Home** (Home → ⋮ → Customise Home):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each person chooses which alerts take turns on their own Needs you card, and how close the date must be. Changes save straight away and only change your own Home.",
+                "children": []
+              },
+              {
+                "text": "Until you choose, your Home keeps the organisation's earlier choice.",
+                "children": []
+              },
+              {
+                "text": "Settings → Branding & sign-in page no longer has the Rotating alerts section; it points to Customise Home instead.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "More kinds of alert can take turns:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Details changes: each person's request to change their details.",
+                "children": []
+              },
+              {
+                "text": "Approvals and reviews: new people or assets to approve, the access review, appraisals waiting, open cases and incomplete employee files.",
+                "children": []
+              },
+              {
+                "text": "Payroll and filing: open pay periods, NIS and PAYE due, TD4 due, payslips not delivered, failed payments and people who can't be paid yet.",
+                "children": []
+              },
+              {
+                "text": "Asset reminders: overdue loans, warranties ending and assets in repair.",
+                "children": []
+              },
+              {
+                "text": "Reminders with no date count as now when a date window is chosen.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.170.0",
     "title": "Calmer organisation themes and darker bands in dark mode",
     "sections": [
