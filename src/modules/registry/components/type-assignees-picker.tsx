@@ -207,7 +207,7 @@ export function TypeAssigneesPicker({
           </div>
 
           {nothingChosen ? (
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+            <p className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
               Tick a department or add a person. With nothing chosen, everyone who issues references can use {name}.
             </p>
           ) : (

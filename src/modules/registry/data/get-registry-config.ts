@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { staffOnlyEmployeeWhere, staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
 import {
   localDateIn,
   periodKeyFor,
@@ -22,7 +23,7 @@ export async function getTypeFormOptions(organizationId: string) {
     prisma.registryCategory.findMany({ where: { organizationId, isActive: true }, select: { id: true, name: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     prisma.department.findMany({ where: { organizationId, isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     prisma.user.findMany({
-      where: { organizationId, isActive: true, archivedAt: null },
+      where: { organizationId, isActive: true, archivedAt: null, ...staffOnlyUserWhere() },
       select: { id: true, firstName: true, lastName: true, email: true, employeeId: true },
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
     }),
@@ -31,7 +32,7 @@ export async function getTypeFormOptions(organizationId: string) {
   // can show who sits outside the ticked departments.
   const employeeIds = users.map((user) => user.employeeId).filter((id): id is string => Boolean(id));
   const employees = employeeIds.length
-    ? await prisma.employee.findMany({ where: { id: { in: employeeIds }, organizationId }, select: { id: true, departmentId: true } })
+    ? await prisma.employee.findMany({ where: { id: { in: employeeIds }, organizationId, ...staffOnlyEmployeeWhere() }, select: { id: true, departmentId: true } })
     : [];
   const departmentOf = new Map(employees.map((employee) => [employee.id, employee.departmentId]));
   const departmentName = new Map(departments.map((department) => [department.id, department.name]));
