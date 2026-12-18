@@ -1,5 +1,50 @@
 [
   {
+    "version": "v0.187.0",
+    "title": "Inventory, phase 1: the stock ledger",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "The first of eight phases of **Inventory & Consumables** under Assets. This one lays the foundation; nothing new shows on screen yet."
+          },
+          {
+            "type": "paragraph",
+            "text": "**One stock ledger.** Every change to stock will be a numbered movement (received GRN-…, issued ISS-…, transferred TRF-…, reversed REV-…, and so on) with its lines. What is on hand at each location is kept in step with that ledger inside the same database transaction, and is never typed in directly."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Safe when busy.** Two people issuing the last toner at the same moment: one gets it, the other is told how many are left. Stock never goes below zero, reserved stock is held back for its request, and pressing Save twice records the movement once. A mistake is corrected by a reversal that is linked to the original, which stays on record."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Units and packs.** Items are counted in a base unit (each, ream, litre); a box of 12 is entered as 1 box and stored as 12."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Locations.** Stock is kept at places in the existing location tree. Two new location kinds, Shelf / cabinet and Bin / drawer, are added for store rooms."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Permissions.** Fifteen `inventory.*` permissions. Roles that manage assets get all of them; roles that can see assets can see stock; every staff login can ask for stock. Hand-made roles are not changed."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Replaces the v0.186.0 tables.** As the owner decided, the unused tables v0.186.0 added (`assets.consumable_*`, `assets.suppliers`) and its two `consumables.*` permissions are removed. Their only entry, a store location, becomes a stock location in the new module."
+          },
+          {
+            "type": "paragraph",
+            "text": "A daily check compares every balance with the ledger and logs any difference; it never changes stock itself."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.186.1",
     "title": "Consumables taken back out",
     "sections": [
