@@ -1,5 +1,70 @@
 [
   {
+    "version": "v0.177.0",
+    "title": "Insights compare with a year earlier and say what stands out",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Reports → People and payroll insights:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose the period: Last 12 months, This year or Last year. Every figure is compared with the same months a year earlier.",
+                "children": []
+              },
+              {
+                "text": "Four headline figures in one band (headcount, turnover, payroll cost or leavers, leave days per person), each with a change badge and a small trend line. A badge is green or red only where up or down is good or bad, such as turnover, and always says the change in words.",
+                "children": []
+              },
+              {
+                "text": "\"What stands out\": up to three plain sentences, for example \"Turnover was 2.6%, down from 5.1%.\" It warns when most leavers left in their first year.",
+                "children": []
+              },
+              {
+                "text": "A scorecard: each measure beside a year earlier and the change, with how it is worked out. New measures: average length of service, leavers in their first year, leave days per person and the average month's payroll.",
+                "children": []
+              },
+              {
+                "text": "Charts: a dashed \"A year earlier\" line on headcount, leave and expenses. Click a month on Starters and leavers or Leave to see the records behind it; click a department to open the People list for it. Headline tiles open their report.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Downloads:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Excel file opens on a Key figures sheet (this period, a year earlier, change, how it is worked out, and what stands out) and follows the chosen period.",
+                "children": []
+              },
+              {
+                "text": "New Print summary: one page for a meeting, with the headline figures, what stands out, the scorecard and two trends.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "People figures stay staff only, and payroll and expenses stay totals for payroll and the executive roles."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.176.0",
     "title": "The app's own colour on page headers and the asset register",
     "sections": [
