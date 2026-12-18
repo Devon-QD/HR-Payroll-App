@@ -14,6 +14,7 @@ import { expect, test, type Page } from "playwright/test";
  *    it, issued ones keep theirs
  *  - a reference can be deleted (the latest hands its number back)
  *  - the next number can be set back to 1
+ *  - a type can be assigned to a named person, then back to everyone
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
@@ -221,4 +222,44 @@ test("the next number can be set back to 1 on the reference type", async ({ page
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
   expect(await generate(page, `After the restart ${RUN}`, "-")).toBe(`${PREFIX}-${YEAR}-001`);
+});
+
+async function openType(page: Page) {
+  await page.goto("/settings/registry");
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: TYPE })
+    .filter({ visible: true })
+    .first()
+    .getByRole("button", { name: "Edit" })
+    .click();
+  await page.waitForURL(/\/settings\/registry\/types\/[^/]+$/);
+}
+
+test("a reference type can be assigned to a named person, and back to everyone (v0.178.0)", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await openType(page);
+  await page.getByText("Only chosen departments and people", { exact: true }).click();
+  await expect(page.getByText(/With nothing chosen, everyone who issues references/)).toBeVisible();
+  await page.locator("#assign-person-search").fill(EMPLOYEE);
+  await page.getByRole("list", { name: "Matching people" }).getByRole("button").first().click();
+  const chosen = page.getByRole("list", { name: "People chosen" });
+  await expect(chosen.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByText(/^Only 1 person can use/)).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
+
+  // Saved: the person is still chosen when the type is opened again.
+  await openType(page);
+  await expect(page.getByRole("list", { name: "People chosen" }).getByRole("listitem")).toHaveCount(1);
+  // Registry administrators can still use it.
+  expect(await generate(page, `Assigned type ${RUN}`, "-")).toMatch(new RegExp(`^${PREFIX}-${YEAR}-\\d{3}$`));
+
+  // Back to everyone.
+  await openType(page);
+  await page.getByText("Everyone who issues references", { exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
+  await openType(page);
+  await expect(page.getByText(/^Anyone allowed to issue references can use/)).toBeVisible();
 });
