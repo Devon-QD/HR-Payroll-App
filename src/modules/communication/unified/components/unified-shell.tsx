@@ -645,7 +645,7 @@ function RequestListRow({ row: r, viewerId, selected, pick }: { row: RequestRow;
           </span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             <span className="truncate text-xs text-muted-foreground">
-              <span className="mr-1 rounded bg-muted px-1 py-px font-mono text-[11px] text-foreground">{r.number}</span>
+              <span className="mr-1 rounded bg-muted px-1 py-px font-mono text-xs text-foreground">{r.number}</span>
               {subline}
             </span>
             <UnreadPill n={r.unread} testId="request-unread" />

@@ -133,7 +133,7 @@ export function LeaveBalanceCard({
             {" "}
             / {formatQuantity(total)}
           </span>
-          <span className="block text-[11px] text-muted-foreground">
+          <span className="block text-xs text-muted-foreground">
             {available === 1 ? "day left" : "days left"}
           </span>
         </p>

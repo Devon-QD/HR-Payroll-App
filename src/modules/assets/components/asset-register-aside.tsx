@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { HubPanel } from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
@@ -105,7 +106,7 @@ function CategoryShare({
             stroke="var(--border)"
             strokeWidth="5"
           />
-          {segments.map((segment) => {
+          {segments.map((segment, index) => {
             const length = (segment.count / total) * circumference;
             const node = (
               <circle
@@ -119,6 +120,8 @@ function CategoryShare({
                 strokeDasharray={`${length} ${circumference - length}`}
                 strokeDashoffset={-elapsed}
                 transform="rotate(-90 21 21)"
+                className="nx-viz-fade"
+                style={{ "--i": index } as CSSProperties}
               />
             );
             elapsed += length;

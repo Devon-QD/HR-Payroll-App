@@ -233,7 +233,7 @@ function PersonHeader({ name, role }: { name: string; role: string }) {
   return (
     <th className="px-2 py-2 text-center font-medium normal-case tracking-normal">
       <span className="block text-foreground">{name}</span>
-      <span className="block text-[0.6875rem] font-normal uppercase tracking-wide text-muted-foreground">{role}</span>
+      <span className="block text-xs font-normal uppercase tracking-wide text-muted-foreground">{role}</span>
     </th>
   );
 }

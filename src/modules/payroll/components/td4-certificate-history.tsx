@@ -44,6 +44,7 @@ export function Td4CertificateHistory({
         <Td4AmendForm employeeId={record.employeeId} year={year} differences={td4FieldDifferences(head.figures, record, TD4_FIELDS)} />
       ) : null}
       {versions.length > 0 ? (
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
@@ -89,6 +90,7 @@ export function Td4CertificateHistory({
             ))}
           </tbody>
         </table>
+        </div>
       ) : null}
     </section>
   );

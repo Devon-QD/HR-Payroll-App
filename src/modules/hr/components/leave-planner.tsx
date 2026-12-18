@@ -545,7 +545,7 @@ function SavedPlans({
               <span className="block truncate text-xs font-medium text-heading">
                 {draft.startDate === draft.endDate ? fmt(draft.startDate) : `${fmt(draft.startDate)} – ${fmt(draft.endDate)}`}
               </span>
-              <span className="block truncate text-[11px] text-muted-foreground">
+              <span className="block truncate text-xs text-muted-foreground">
                 {draft.forSelf ? "For me" : `For ${draft.employeeName}`}
                 {openId === draft.id ? " · open now" : ""}
               </span>
@@ -579,7 +579,7 @@ function Figure({
 }) {
   return (
     <div className={cn("rounded-lg bg-muted/50 px-3 py-2", tone === "bad" && "bg-destructive-bg")}>
-      <dt className="text-[11px] font-medium text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className={cn("text-base font-semibold tabular-nums", tone === "bad" && "text-destructive")} data-testid={testId}>
         {value}
       </dd>
@@ -664,7 +664,7 @@ function PersonPicker({
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2">
         <span className="min-w-0">
-          <span className="block text-[11px] font-medium text-muted-foreground">For</span>
+          <span className="block text-xs font-medium text-muted-foreground">For</span>
           <span className="block truncate font-semibold" data-testid="leave-planner-person">
             {person.name}
           </span>
@@ -740,7 +740,7 @@ function PersonOption({ label, detail, onClick }: { label: string; detail: strin
         className="grid w-full px-3 py-2 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
       >
         <span className="text-sm font-medium">{label}</span>
-        {detail ? <span className="text-[11px] text-muted-foreground">{detail}</span> : null}
+        {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}
       </button>
     </li>
   );

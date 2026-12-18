@@ -121,8 +121,8 @@
   --dept-5: #202b36;
   /*
    * Shape (Fluent: crisp, not bubbly). --radius drives Tailwind's
-   * rounded-sm … rounded-4xl scale (sm 4px · md 6px · lg 7px · xl 10px ·
-   * 2xl 13px). Controls (buttons, inputs, menu items) use rounded-lg; cards
+   * rounded-sm … rounded-4xl scale (sm 4px · md and lg 7px · xl 10px ·
+   * 2xl 12px). Controls (buttons, inputs, menu items) use rounded-lg; cards
    * and panels rounded-xl; dialogs and menus rounded-2xl / --radius-overlay;
    * pills rounded-full.
    */
@@ -702,10 +702,12 @@ html:has([data-print-document]) body {
   --color-health-at-risk: var(--health-at-risk);
   --color-health-delayed: var(--health-delayed);
   --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* One control corner (visual polish, 2026-12-18): md and lg match. */
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  /* Dialogs and drawers: the overlay corner (12px), not a fourth size. */
+  --radius-2xl: calc(var(--radius) * 1.7143);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --duration-motion: var(--motion-duration);
@@ -2409,5 +2411,69 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 .gov-link {
   transition: d var(--motion-modal-in) var(--motion-ease);
+}
+}
+
+/*
+ * Charts are gently alive (owner, 2026-12-18): bars grow in from their
+ * baseline, lines and rings draw themselves, and the latest point breathes.
+ * Short and calm, staggered by --i. Reduced motion stops all of it (the
+ * [data-reduce-motion] rule above ends every animation), and printing shows
+ * the finished chart.
+ */
+@layer components {
+@keyframes nx-viz-grow-y { from { transform: scaleY(0); } }
+@keyframes nx-viz-grow-x { from { transform: scaleX(0); } }
+@keyframes nx-viz-draw { from { stroke-dashoffset: 1; } }
+@keyframes nx-viz-fade { from { opacity: 0; } }
+@keyframes nx-viz-halo {
+  0% { transform: scale(1); opacity: 0.45; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.nx-viz-grow-y {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: nx-viz-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.nx-viz-grow-x {
+  transform-origin: 0 50%;
+  animation: nx-viz-grow-x 800ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+/* Lines and ring arcs: give the element pathLength="1". */
+.nx-viz-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: nx-viz-draw 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+.nx-viz-fade {
+  animation: nx-viz-fade 600ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 60ms + 300ms);
+}
+/* The newest point: a soft ring that widens and fades, every few seconds. */
+.nx-viz-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: nx-viz-halo 3.2s ease-out 1.2s infinite;
+}
+/* No waiting on a delay either: finished at once. */
+[data-reduce-motion] :is(.nx-viz-grow-y, .nx-viz-grow-x, .nx-viz-draw, .nx-viz-fade, .nx-viz-halo) {
+  animation: none !important;
+}
+@media print {
+  .nx-viz-grow-y, .nx-viz-grow-x, .nx-viz-draw, .nx-viz-fade, .nx-viz-halo { animation: none; }
+}
+}
+
+/* Every on-screen table: even-width digits, so money and dates line up
+   (visual polish, 2026-12-18). Print documents keep their own type. */
+@layer base {
+@media screen {
+  :root:not(:has([data-print-document])) :where(td, th) {
+    font-variant-numeric: tabular-nums;
+  }
 }
 }

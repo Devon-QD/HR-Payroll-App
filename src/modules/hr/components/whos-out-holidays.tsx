@@ -259,7 +259,7 @@ export function WhosOutHolidays({
                   <span className="min-w-0 flex-1 truncate text-sm">
                     {h.name}
                     {h.isRecurring ? (
-                      <span className="ml-2 rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">
+                      <span className="ml-2 rounded-full bg-muted px-1.5 text-xs font-semibold text-muted-foreground">
                         every year
                       </span>
                     ) : null}

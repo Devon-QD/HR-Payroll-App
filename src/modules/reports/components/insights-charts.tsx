@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { monthLabel, type MonthKey } from "@/src/modules/reports/lib/insights-math";
 
@@ -140,7 +140,7 @@ export function MonthColumns({
                   const top = pad.top + plotH - h;
                   // Rounded data end, square at the baseline.
                   const d = h <= 0 ? "" : `M${x},${pad.top + plotH} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${pad.top + plotH} Z`;
-                  return d ? <path key={s.name} d={d} fill={SERIES_COLOR[si]} opacity={active === null || active === i ? 1 : 0.55} /> : null;
+                  return d ? <path key={s.name} d={d} fill={SERIES_COLOR[si]} opacity={active === null || active === i ? 1 : 0.55} className="nx-viz-grow-y" style={{ "--i": i } as CSSProperties} /> : null;
                 })}
                 <text x={x0 + band / 2} y={height - 6} textAnchor="middle" fontSize={10} fill="var(--muted-foreground)">
                   {monthLabel(m, i === 0)}
@@ -171,6 +171,8 @@ export function MonthColumns({
               fontSize={10}
               fontWeight={600}
               fill="var(--heading)"
+              className="nx-viz-fade"
+              style={{ "--i": last } as CSSProperties}
             >
               {format(series[0]!.values[last] ?? 0)}
             </text>
@@ -224,11 +226,11 @@ export function BarList({
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
         <ul className="space-y-1.5">
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <li key={row.label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2 text-sm" title={`${row.label}: ${format(row.value)}`}>
               <span className="truncate text-muted-foreground">{row.label}</span>
               <span className="h-3">
-                <span className="block h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: SERIES_COLOR[0] }} />
+                <span className="nx-viz-grow-x block h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: SERIES_COLOR[0], "--i": index } as CSSProperties} />
               </span>
               <span className="tabular-nums font-medium text-heading">{format(row.value)}</span>
             </li>

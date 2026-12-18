@@ -151,7 +151,7 @@ export function PageHeader({
                 <dl className="flex flex-wrap gap-x-7 gap-y-2 pt-2">
                   {facts.map((fact) => (
                     <div key={fact.label} className="min-w-0">
-                      <dt className="text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                      <dt className="text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                         {fact.label}
                       </dt>
                       <dd className="mt-0.5 text-sm font-medium text-heading">

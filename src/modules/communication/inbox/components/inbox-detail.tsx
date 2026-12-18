@@ -40,7 +40,7 @@ function initials(name: string) {
 function Fact({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-xs" data-testid={testId}>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <div className="mt-1.5 text-sm text-foreground">{children}</div>
     </div>
   );

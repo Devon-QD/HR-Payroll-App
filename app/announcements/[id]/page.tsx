@@ -203,7 +203,7 @@ export default async function AnnouncementPage({
           )}
           {a.live ? (
             <section className="rounded-2xl border border-border bg-card p-5 shadow-xs" aria-labelledby="employee-preview-heading">
-              <p id="employee-preview-heading" className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p id="employee-preview-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Employees see · version {a.live.version}
               </p>
               <div className="mt-2 rounded-xl border border-border p-4">

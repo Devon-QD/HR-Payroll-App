@@ -57,7 +57,7 @@ function EmploymentBar({ bar }: { bar: HistoryBar }) {
   return (
     <div className="min-w-0" data-testid="history-bar">
       {bar.contracts.length ? (
-        <div className="relative mb-1 hidden h-4 text-[11px] text-muted-foreground sm:block">
+        <div className="relative mb-1 hidden h-4 text-xs text-muted-foreground sm:block">
           {bar.contracts.map((label) => (
             <span key={label.id} className="absolute truncate" style={{ left: `${label.left}%`, maxWidth: `${label.width}%` }}>
               {label.label}
@@ -103,11 +103,11 @@ function EmploymentBar({ bar }: { bar: HistoryBar }) {
           <span className="absolute -top-1.5 h-6 w-0.5 rounded bg-foreground" style={{ left: `calc(${bar.todayLeft}% - 1px)` }} title="Today" />
         ) : null}
       </div>
-      <div className="mt-2 flex justify-between gap-3 text-[11px] text-muted-foreground">
+      <div className="mt-2 flex justify-between gap-3 text-xs text-muted-foreground">
         <span>Started {formatDisplayDate(bar.start)}</span>
         {bar.openEnded ? <span>No end date</span> : <span>Ends {formatDisplayDate(bar.end)}</span>}
       </div>
-      <div className="mt-2 hidden flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground sm:flex">
+      <div className="mt-2 hidden flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground sm:flex">
         {legend.map((kind) => (
           <span key={kind} className="inline-flex items-center gap-1">
             <span className="size-2.5 rounded-sm" style={{ background: SEGMENT_COLOUR[kind] }} aria-hidden="true" />

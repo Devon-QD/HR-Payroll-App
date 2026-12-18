@@ -111,7 +111,7 @@ export function AcknowledgementTracking({
       {requiresAcknowledgement ? (
         <>
           <div className="my-4 border-t border-border" />
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Not yet acknowledged · {pendingRows.length}
           </p>
           {pendingRows.length === 0 ? (

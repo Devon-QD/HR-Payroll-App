@@ -1,6 +1,5 @@
 "use client";
 
-import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import {
   createContext,
   useContext,
@@ -30,6 +29,11 @@ import {
   QuickFactsGroup,
 } from "@/src/components/record/detail";
 import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
+import {
+  PayRunGrossTrend,
+  PayRunMoneySplit,
+  PayRunProgress,
+} from "@/src/modules/payroll/components/pay-run-overview-visuals";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { PayRunWorkspaceChrome } from "@/src/modules/payroll/data/get-pay-run-workspace-chrome";
 import {
@@ -138,6 +142,17 @@ function PayRunSummaryRail({ chrome }: { chrome: PayRunWorkspaceChrome }) {
         <QuickFact label="Approved" value={formatStamp(chrome.approvedAt) ?? "Not yet"} />
         <QuickFact label="Posted" value={formatStamp(chrome.postedAt) ?? "Not yet"} />
       </QuickFactsGroup>
+      <QuickFactsGroup title="At a glance">
+        <div className="space-y-5 py-1">
+          <PayRunMoneySplit
+            gross={Number(chrome.totalGross)}
+            deductions={Number(chrome.totalDeductions)}
+            net={Number(chrome.totalNet)}
+            currency={chrome.currency}
+          />
+          <PayRunGrossTrend points={chrome.recentGross} currency={chrome.currency} />
+        </div>
+      </QuickFactsGroup>
     </QuickFacts>
   );
 }
@@ -211,13 +226,13 @@ export function PayRunWorkspaceShell({
           rail={current === "overview" ? <PayRunSummaryRail chrome={chrome} /> : undefined}
         >
         <PayRunHeaderActionsSlotContext.Provider value={actionsSlotId}>
-          <WhoDidWhat
+          <PayRunProgress
             className="mb-4"
-            steps={chrome.people}
-            waiting={[
-              ...(chrome.approvedAt || chrome.postedAt ? [] : ["Not approved yet"]),
-              ...(chrome.postedAt ? [] : ["Not posted yet"]),
-            ]}
+            status={chrome.status}
+            createdAt={chrome.createdAt}
+            approvedAt={chrome.approvedAt}
+            postedAt={chrome.postedAt}
+            people={chrome.people}
           />
           {chrome.approvalNote ? (
             <p className="-mt-3 mb-4 text-xs text-muted-foreground">

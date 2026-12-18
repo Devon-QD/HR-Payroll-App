@@ -66,7 +66,7 @@ function ActivityRow({ event, last, year }: { event: HistoryEvent; last: boolean
       <span className={cn("min-w-0", last ? "pb-1" : "pb-4")}>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="text-sm font-medium text-heading">{event.title}</span>
-          <span className={cn("rounded px-1.5 py-px text-[11px] font-medium", style.tint)}>{HISTORY_KIND_LABEL[event.kind]}</span>
+          <span className={cn("rounded px-1.5 py-px text-xs font-medium", style.tint)}>{HISTORY_KIND_LABEL[event.kind]}</span>
         </span>
         {event.detail ? <span className="mt-0.5 block text-xs text-muted-foreground">{event.detail}</span> : null}
       </span>
