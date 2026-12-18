@@ -24,7 +24,6 @@ import type { ContractTypeMixReport } from "@/src/modules/reports/data/get-contr
 import type { EmployeeNisDetailReport } from "@/src/modules/reports/data/get-employee-nis-detail-report";
 import type { HeadcountReport } from "@/src/modules/reports/data/get-headcount-report";
 import type { LeaveBalanceRosterReport } from "@/src/modules/reports/data/get-leave-balance-roster";
-import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import type { PayRunApprovalLogReport } from "@/src/modules/reports/data/get-pay-run-approval-log";
 import type { PaymentExceptionsReport } from "@/src/modules/reports/data/get-payment-exceptions-report";
 import type { PayslipDeliveryReport } from "@/src/modules/reports/data/get-payslip-delivery-report";
@@ -749,49 +748,6 @@ export function buildLeaveBalanceRosterExportTable(
       { header: "Available", key: "availableBalance", kind: "number", width: 12 },
     ],
     rows: data.rows.map((row) => ({ ...row, departmentName: row.departmentName ?? "" })),
-  };
-}
-
-export function buildLeaveRegisterExportTable(
-  data: LeaveRegisterReport,
-): ReportExportTable {
-  return {
-    title: "Leave register",
-    sheetName: "Leave register",
-    groups: { requestNumber: "Request", employeeNumber: "Employee information", leaveTypeCode: "Leave type", startDate: "Leave taken", approvedAt: "Approval" },
-    sumColumns: ["requestedQuantity"],
-    emptyMessage: "No approved leave in this period.",
-    metadata: [
-      { label: "From", value: data.dateFrom },
-      { label: "To", value: data.dateTo },
-      { label: "Requests", value: String(data.rows.length) },
-    ],
-    columns: [
-      { header: "Request #", key: "requestNumber", width: 14 },
-      { header: "Employee #", key: "employeeNumber", width: 12 },
-      { header: "Employee", key: "displayName", width: 22 },
-      { header: "Department", key: "departmentName", width: 18 },
-      { header: "Leave type", key: "leaveTypeCode", width: 12 },
-      { header: "Leave type name", key: "leaveTypeName", width: 18 },
-      { header: "Paid", key: "paidLabel", width: 10 },
-      { header: "Start", key: "startDate", kind: "date", width: 12 },
-      { header: "End", key: "endDate", kind: "date", width: 12 },
-      { header: "Days", key: "requestedQuantity", kind: "number", width: 10 },
-      { header: "Approved", key: "approvedAt", kind: "datetime", width: 18 },
-    ],
-    rows: data.rows.map((row) => ({
-      requestNumber: row.requestNumber ?? "",
-      employeeNumber: row.employeeNumber,
-      displayName: row.displayName,
-      departmentName: row.departmentName ?? "",
-      leaveTypeCode: row.leaveTypeCode,
-      leaveTypeName: row.leaveTypeName,
-      paidLabel: row.isPaid ? "Paid" : "Unpaid",
-      startDate: row.startDate,
-      endDate: row.endDate,
-      requestedQuantity: Number(row.requestedQuantity),
-      approvedAt: row.approvedAt ?? "",
-    })),
   };
 }
 

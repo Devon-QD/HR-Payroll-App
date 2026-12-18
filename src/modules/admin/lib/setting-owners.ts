@@ -35,6 +35,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "leave.forfeiture": { label: "Leave approval options", href: "/people/leave/workflow" },
   "leave.calendar_visibility": { label: "Who sees whose leave", href: "/people/leave/visibility" },
   "leave.year": { label: "Leave year", href: "/people/leave/year" },
+  "leave.bradfordBands": { label: "Absence patterns", href: "/people/leave/absence-patterns" },
   "hr.assumption_of_duty": { label: "Duty forms", href: "/people/leave/duty" },
   "hr.probationWarningDays": { label: "Employment setup → Probation ending warning", href: "/settings/employment" },
   "backup.offsite": { label: "Backups", href: "/settings/backups" },

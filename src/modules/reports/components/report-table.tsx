@@ -52,12 +52,15 @@ export function ReportTableRow({
 export function ReportTableCell({
   children,
   className,
+  colSpan,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
+  colSpan?: number;
 }) {
   return (
     <td
+      colSpan={colSpan}
       className={cn(
         "py-2.5 pr-4 group-data-[density=compact]/dt:py-1",
         className,

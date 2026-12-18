@@ -230,7 +230,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     id: "leave-register",
     title: "Leave register",
     description:
-      "Approved leave in a date range — employee, type, dates, quantity, and paid vs unpaid.",
+      "One person or everyone: days used in a contract year or any dates, balances left, month-by-month charts and how often leave is taken.",
     href: "/reports/people/leave-register",
     category: "people",
     icon: ListChecks,

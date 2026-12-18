@@ -9,7 +9,6 @@ import type { ContractTypeMixReport } from "@/src/modules/reports/data/get-contr
 import type { EmployeeNisDetailReport } from "@/src/modules/reports/data/get-employee-nis-detail-report";
 import type { HeadcountReport } from "@/src/modules/reports/data/get-headcount-report";
 import type { LeaveBalanceRosterReport } from "@/src/modules/reports/data/get-leave-balance-roster";
-import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import type { PayRunApprovalLogReport } from "@/src/modules/reports/data/get-pay-run-approval-log";
 import type { PaymentExceptionsReport } from "@/src/modules/reports/data/get-payment-exceptions-report";
 import type { PayslipDeliveryReport } from "@/src/modules/reports/data/get-payslip-delivery-report";
@@ -740,53 +739,6 @@ export function LeaveBalanceRosterPrintContent({
   );
 }
 
-export function LeaveRegisterPrintContent({
-  data,
-}: {
-  data: LeaveRegisterReport;
-}) {
-  if (data.rows.length === 0) {
-    return <ReportPrintEmptyState message="No approved leave in this period." />;
-  }
-
-  return (
-    <ReportPrintTable
-      headers={[
-        "Employee",
-        "Leave type",
-        "Paid",
-        "Dates",
-        "Days",
-        "Approved",
-      ]}
-    >
-      {data.rows.map((row) => (
-        <ReportPrintTableRow key={row.id}>
-          <ReportPrintTableCell>
-            <div>{row.displayName}</div>
-            <ReportPrintMuted>
-              {row.employeeNumber}
-              {row.requestNumber ? ` · ${row.requestNumber}` : ""}
-            </ReportPrintMuted>
-          </ReportPrintTableCell>
-          <ReportPrintTableCell>
-            <div>{row.leaveTypeCode}</div>
-            <ReportPrintMuted>{row.leaveTypeName}</ReportPrintMuted>
-          </ReportPrintTableCell>
-          <ReportPrintTableCell>{row.isPaid ? "Paid" : "Unpaid"}</ReportPrintTableCell>
-          <ReportPrintTableCell>
-            {row.startDate} → {row.endDate}
-          </ReportPrintTableCell>
-          <ReportPrintTableCell align="right">{row.requestedQuantity}</ReportPrintTableCell>
-          <ReportPrintTableCell>
-            {formatDisplayDate(row.approvedAt, { fallback: "—" })}
-          </ReportPrintTableCell>
-        </ReportPrintTableRow>
-      ))}
-    </ReportPrintTable>
-  );
-}
-
 export function ContractExpiryPrintContent({
   data,
 }: {
@@ -892,10 +844,6 @@ export function startersLeaversMetaLines(data: StartersLeaversReport): string[] 
 
 export function contractTypeMixMetaLines(data: ContractTypeMixReport): string[] {
   return [`As of ${data.asOf}`];
-}
-
-export function leaveRegisterMetaLines(data: LeaveRegisterReport): string[] {
-  return [`${data.dateFrom} to ${data.dateTo}`];
 }
 
 export function payRunApprovalLogMetaLines(

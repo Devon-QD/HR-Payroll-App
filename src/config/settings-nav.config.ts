@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Activity,
   ArrowRightLeft,
   BookMarked,
   BookOpenCheck,
@@ -253,6 +254,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Resumption of duty after leave and assumption of duty for contracts: when one is needed, and what is still open.",
         href: "/people/leave/duty",
         icon: ClipboardCheck,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Absence patterns",
+        description:
+          "Bands for the sick-leave Bradford score shown in the leave register.",
+        href: "/people/leave/absence-patterns",
+        icon: Activity,
         anyOf: LEAVE_MANAGE,
       },
     ],

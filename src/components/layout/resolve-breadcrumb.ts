@@ -169,6 +169,7 @@ const PATH_LABELS: Record<string, string> = {
   "/people/leave/year": "Leave year",
   "/people/leave/visibility": "Who sees whose leave",
   "/people/leave/duty": "Duty forms",
+  "/people/leave/absence-patterns": "Absence patterns",
   "/people/leave/workflow": "Leave approval options",
   "/people/leave/workflow/routing": "Reminders & escalation",
   "/people/leave/workflow/profiles": "Alternative chains",
@@ -241,6 +242,7 @@ function isLeaveConfigPath(pathname: string): boolean {
     pathname.startsWith("/people/leave/visibility") ||
     pathname.startsWith("/people/leave/cover") ||
     pathname.startsWith("/people/leave/duty") ||
+    pathname.startsWith("/people/leave/absence-patterns") ||
     pathname.startsWith("/people/leave/workflow")
   );
 }

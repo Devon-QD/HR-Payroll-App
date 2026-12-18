@@ -468,6 +468,16 @@ function LeaveBalancesDetail({
                 <Button
                   nativeButton={false}
                   size="sm"
+                  variant="outline"
+                  render={
+                    <Link href={`/reports/people/leave-register?employee=${employee.id}`} />
+                  }
+                >
+                  Leave report
+                </Button>
+                <Button
+                  nativeButton={false}
+                  size="sm"
                   variant="ghost"
                   render={
                     <Link href={`/people/employees/${employee.id}`} />

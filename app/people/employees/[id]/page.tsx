@@ -24,6 +24,7 @@ import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-sect
 import { listJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
+import { canAccessReport, findReportDefinition } from "@/src/modules/reports/lib/report-definitions";
 import { getEmployeeLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import { resolveEmployeeProfileAccess } from "@/src/modules/hr/data/require-people-access";
 import {
@@ -167,6 +168,13 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       key: "request-leave",
       label: "Request leave for this person",
       href: `/people/leave/new?employeeId=${employee.id}`,
+    });
+  }
+  if (!boardMember && canAccessReport(access.capabilities, findReportDefinition("leave-register")!.permissions)) {
+    overflowItems.push({
+      key: "leave-report",
+      label: "Leave report",
+      href: `/reports/people/leave-register?employee=${employee.id}`,
     });
   }
   if (access.canManage) {

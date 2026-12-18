@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 import {
   LeaveRegisterPrintContent,
   leaveRegisterMetaLines,
-} from "@/src/modules/reports/components/print/phase1-report-print-content";
-import { getLeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
+} from "@/src/modules/reports/components/print/leave-register-print";
+import {
+  getLeaveRegisterReport,
+  readLeaveRegisterSearch,
+} from "@/src/modules/reports/data/get-leave-register-report";
 import { requireReportAccess } from "@/src/modules/reports/data/require-reports-access";
 import { findReportDefinition } from "@/src/modules/reports/lib/report-definitions";
 import { ReportPrintPage } from "@/src/modules/reports/lib/report-print-page";
@@ -15,23 +18,19 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ dateFrom?: string; dateTo?: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function LeaveRegisterPrintPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
-  await requireReportAccess(findReportDefinition("leave-register")!);
-  const params = await searchParams;
-  const data = await getLeaveRegisterReport({
-    dateFrom: params.dateFrom,
-    dateTo: params.dateTo,
-  });
+  const capabilities = await requireReportAccess(findReportDefinition("leave-register")!);
+  const data = await getLeaveRegisterReport(readLeaveRegisterSearch(await searchParams), capabilities);
 
   return (
     <ReportPrintPage
-      title="Leave register"
+      title={data.employee ? `Leave statement · ${data.employee.displayName}` : "Leave register"}
       metaLines={leaveRegisterMetaLines(data)}
     >
       <LeaveRegisterPrintContent data={data} />
