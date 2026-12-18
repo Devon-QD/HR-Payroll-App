@@ -26,12 +26,12 @@ export function AssetRegisterWorkspace({
     // Wide screens: the panel docks to the right and the list narrows to its
     // core columns beside it (nothing is covered). Narrower: it sits above.
     return (
-      <div className="flex min-w-0 flex-col-reverse gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_23rem] xl:items-start xl:gap-5">
+      <div className="flex min-w-0 flex-col-reverse gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start xl:gap-5">
         <div className="min-w-0" data-testid="asset-register-main">
           {main}
         </div>
         <div
-          className="min-w-0 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto"
+          className="min-w-0 xl:sticky xl:top-4"
           data-testid="asset-preview-dock"
         >
           {preview}

@@ -402,8 +402,11 @@ export function AssetReturnForm({
   alwaysOpen = false,
   onCancel,
   hideChrome = false,
+  redirectTo,
 }: {
   assetId: string;
+  /** Where to go after the return (an in-app path); the asset's page when unset. */
+  redirectTo?: string | null;
   alwaysOpen?: boolean;
   onCancel?: () => void;
   hideChrome?: boolean;
@@ -463,6 +466,7 @@ export function AssetReturnForm({
         </div>
       ) : null}
       <input type="hidden" name="assetId" value={assetId} />
+      {redirectTo ? <input type="hidden" name="redirectTo" value={redirectTo} /> : null}
       <label className="grid gap-1.5 text-sm">
         <span className="font-medium">Returned on</span>
         <Input type="date" name="returnedAt" required defaultValue={today} />

@@ -30,9 +30,9 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   for (const label of ["All", "Assigned", "Available", "In repair", "Overdue loans", "Needs attention"]) {
     await expect(counts.getByRole("link", { name: new RegExp(`^${label} \\d+$`) })).toBeVisible();
   }
-  // Core columns; holder and location share "Held by".
+  // Core columns; holder and location share "Held by"; warranty and the last count share a column.
   const header = (name: string) => page.getByRole("columnheader", { name, exact: true }).filter({ visible: true });
-  for (const name of ["Asset", "Held by", "Warranty", "Status"]) {
+  for (const name of ["Asset", "Held by", "Status", "Warranty / count"]) {
     await expect(header(name).first()).toBeVisible();
   }
   await expect(header("Holder")).toHaveCount(0);
@@ -58,7 +58,19 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   const panel = page.getByTestId("asset-preview").filter({ visible: true }).first();
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Open record")).toBeVisible();
-  await expect(panel).toContainText("Last verified");
+  // Cards: custody and details always; a count is either shown or flagged as pending.
+  await expect(panel.getByTestId("asset-preview-custody")).toContainText("Holder");
+  await expect(panel.getByTestId("asset-preview-details")).toContainText("Serial");
+  await expect(panel).toContainText(/Last verified|Verification pending/);
+  await expect(panel.getByRole("link", { name: "QR label" })).toBeVisible();
+  // The admin can change custody from the panel; the menu offers move and return.
+  const custody = panel.getByTestId("asset-preview-return-or-move");
+  if (await custody.count()) {
+    await custody.click();
+    await expect(page.getByRole("menuitem", { name: "Move to someone else" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Return to stock" })).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
   // Docked, not floating: the panel starts right of the table, which narrows to its core columns.
   const list = page.getByTestId("asset-register-main");
   const [listBox, panelBox] = await Promise.all([list.boundingBox(), panel.boundingBox()]);
@@ -66,7 +78,8 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   expect(panelBox, "preview panel").not.toBeNull();
   expect(listBox!.x + listBox!.width).toBeLessThanOrEqual(panelBox!.x + 1);
   await expect(header("Department")).toHaveCount(0);
-  await expect(header("Warranty")).toHaveCount(0);
+  // The four core columns stay while docked.
+  await expect(header("Warranty / count").first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-page-preview.png` });
 
   await panel.getByLabel("Close preview").click();

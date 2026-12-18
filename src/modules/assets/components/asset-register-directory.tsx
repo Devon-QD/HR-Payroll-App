@@ -3,7 +3,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Download, Printer } from "lucide-react";
+import { AlertTriangle, Download, Printer } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,6 +82,27 @@ function warrantyPresentation(warrantyEndsOn: string | null): {
     title: warrantyEndsOn ? `Warranty ends ${formatDisplayDate(warrantyEndsOn)}` : undefined,
     className: WARRANTY_TONE[short.tone],
   };
+}
+
+/** Warranty on the first line, the last stock count under it. */
+function WarrantyCountCell({ row, showCount }: { row: AssetRegisterRow; showCount: boolean }) {
+  const warranty = warrantyPresentation(row.warrantyEndsOn);
+  const counted = row.lastVerifiedAt;
+  return (
+    <span className="block min-w-0">
+      <span className={cn("flex items-center gap-1 whitespace-nowrap", warranty.className)} title={warranty.title}>
+        {warranty.className === WARRANTY_TONE.expired || warranty.className === WARRANTY_TONE.soon ? (
+          <AlertTriangle aria-hidden className="size-3.5 shrink-0" />
+        ) : null}
+        {warranty.label}
+      </span>
+      {showCount ? (
+        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+          {counted ? `Counted ${formatDisplayDate(counted)}` : "Not counted yet"}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 function conditionClass(condition: string): string {
@@ -185,10 +208,10 @@ function registerColumns({
   optional,
   linkAssignees,
   showEssReceiptBadges,
-  docked,
+  showCounts,
 }: {
-  /** The preview is docked beside the list (it shows warranty itself). */
-  docked: boolean;
+  /** Register pages: the warranty column also shows the last stock count. */
+  showCounts: boolean;
   /** Extra columns picked in the Columns menu (none while the preview is docked). */
   optional: ReadonlySet<OptionalRegisterColumn>;
   linkAssignees: boolean;
@@ -270,30 +293,19 @@ function registerColumns({
       cell: (row) => row.serialNumber ?? <span className="text-muted-foreground">—</span>,
     });
   }
-  if (!docked) {
-    columns.push(
-      {
-        id: "warranty",
-        header: "Warranty",
-        card: "subtitle",
-        nowrap: true,
-        cell: (row) => {
-          const warranty = warrantyPresentation(row.warrantyEndsOn);
-          return (
-            <span className={warranty.className} title={warranty.title}>
-              {warranty.label}
-            </span>
-          );
-        },
-      },
-    );
-  }
   columns.push(
     {
       id: "status",
       header: "Status",
       card: "badges",
       cell: (row) => <StatusBadges row={row} showEssReceiptBadges={showEssReceiptBadges} />,
+    },
+    {
+      id: "warranty",
+      // Self-service lists have no count date to show.
+      header: showCounts ? "Warranty / count" : "Warranty",
+      card: "subtitle",
+      cell: (row) => <WarrantyCountCell row={row} showCount={showCounts} />,
     },
   );
   return columns;
@@ -436,7 +448,7 @@ export function AssetRegisterDirectory({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {showFilters ? (
         <ListSearchFilters
           basePath={basePath}
@@ -445,6 +457,13 @@ export function AssetRegisterDirectory({
           searchValue={filters.query ?? ""}
           values={filterValues}
           chips={chips}
+          openControls
+          trailing={
+            <>
+              <RegisterColumnsMenu />
+              <DensityToggle />
+            </>
+          }
           fields={[
             {
               type: "checkbox",
@@ -509,15 +528,15 @@ export function AssetRegisterDirectory({
 
       <section className="space-y-3">
         {data.rows.length > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold">
-              Asset register ({data.totalCount})
-            </h2>
-            <div className="flex items-center gap-2">
-              {showFilters ? <RegisterColumnsMenu /> : null}
+          showFilters ? (
+            // The toolbar above holds Columns and density; the count stays for screen readers.
+            <h2 className="sr-only">Asset register ({data.totalCount})</h2>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold">Asset register ({data.totalCount})</h2>
               <DensityToggle />
             </div>
-          </div>
+          )
         ) : null}
 
         <DataTable
@@ -529,16 +548,18 @@ export function AssetRegisterDirectory({
               ? `${detailBasePath}/${row.id}`
               : `${basePath}?${previewQuery ? `${previewQuery}&` : ""}asset=${encodeURIComponent(row.id)}`
           }
-          rowClassName={(row) => (row.id === selectedId ? "bg-primary/10" : undefined)}
+          rowClassName={(row) =>
+            row.id === selectedId ? "bg-primary/10 shadow-[inset_3px_0_0_var(--color-primary)]" : undefined
+          }
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
-          minWidthClassName={selectedId ? "md:min-w-[560px]" : optional.size > 0 ? "md:min-w-[860px]" : "md:min-w-[620px]"}
+          minWidthClassName={selectedId ? "md:min-w-[600px]" : optional.size > 0 ? "md:min-w-[860px]" : "md:min-w-[620px]"}
           // Embedded in a record page (no filters): scroll inside the card
           // rather than spill past it; the sticky header is for the full register.
           // Docked preview: the list scrolls sideways inside its own column instead.
           stickyHeader={showFilters && !selectedId}
           empty={<HubEmptyState message="No assets match these filters." />}
-          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, docked: Boolean(selectedId) })}
+          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters })}
           selection={
             bulk
               ? {

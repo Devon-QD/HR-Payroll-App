@@ -1,6 +1,18 @@
 import Link from "@/src/components/app/link";
 import type { Metadata } from "next";
-import { ChevronDown, Download, Package, Plus, ScanLine } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarClock,
+  ChevronDown,
+  Download,
+  Layers,
+  Package,
+  PackageOpen,
+  Plus,
+  ScanLine,
+  UserRound,
+  Wrench,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -25,7 +37,7 @@ import {
   getAssetAttentionMetrics,
   getAssetRegisterSummary,
 } from "@/src/modules/assets/data/get-asset-attention-metrics";
-import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
+import { getAssetAssignOptions, getAssetRegister } from "@/src/modules/assets/data/get-assets";
 import { canDeleteAssets } from "@/src/modules/assets/authz/can-delete-assets";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
@@ -123,6 +135,8 @@ export default async function AssetsPage({
     page,
   });
   const preview = params.asset ? await getAssetPreview(params.asset) : null;
+  // Return or move in the panel uses the asset page's own assign form.
+  const custodyOptions = preview && access.can("edit") ? await getAssetAssignOptions() : null;
   // Change since this month's snapshot (taken by the monthly job).
   const organizationId = await getSessionOrganizationId();
   // The snapshot is organisation-wide, so a trend against it would reveal
@@ -195,12 +209,12 @@ export default async function AssetsPage({
       : null,
   ].filter(Boolean);
   const countItems = [
-    { key: "all", label: "All", count: summary.totalCount, href: buildListFilterUrl("/assets", tileQuery), active: totalActive, hint: trend(summary.totalCount, "total") },
-    { key: "assigned", label: "Assigned", count: summary.statusCounts.ASSIGNED, href: buildListFilterUrl("/assets", { ...tileQuery, status: "ASSIGNED" }), active: status === "ASSIGNED" && !attentionRequiredOnly, hint: trend(summary.statusCounts.ASSIGNED, "assigned") },
-    { key: "available", label: "Available", count: summary.statusCounts.AVAILABLE, href: buildListFilterUrl("/assets", { ...tileQuery, status: "AVAILABLE" }), active: status === "AVAILABLE" && !attentionRequiredOnly, hint: trend(summary.statusCounts.AVAILABLE, "available") },
-    { key: "repair", label: "In repair", count: summary.statusCounts.IN_REPAIR, href: buildListFilterUrl("/assets", { ...tileQuery, status: "IN_REPAIR" }), active: status === "IN_REPAIR" && !attentionRequiredOnly, hint: trend(summary.statusCounts.IN_REPAIR, "inRepair"), attention: true },
-    { key: "overdue", label: "Overdue loans", count: attention.overdueLoanCount, href: buildListFilterUrl("/assets", { ...tileQuery, loan: "overdue" }), active: overdueLoansOnly, hint: trend(attention.overdueLoanCount, "overdueLoans"), attention: true },
-    { key: "attention", label: "Needs attention", count: summary.attentionRequiredCount, href: buildListFilterUrl("/assets", { ...tileQuery, attention: "required" }), active: attentionRequiredOnly, hint: "Warranty expired or ending within 90 days, or a loan overdue", attention: true },
+    { key: "all", icon: Layers, label: "All", count: summary.totalCount, href: buildListFilterUrl("/assets", tileQuery), active: totalActive, hint: trend(summary.totalCount, "total") },
+    { key: "assigned", icon: UserRound, label: "Assigned", count: summary.statusCounts.ASSIGNED, href: buildListFilterUrl("/assets", { ...tileQuery, status: "ASSIGNED" }), active: status === "ASSIGNED" && !attentionRequiredOnly, hint: trend(summary.statusCounts.ASSIGNED, "assigned") },
+    { key: "available", icon: PackageOpen, label: "Available", count: summary.statusCounts.AVAILABLE, href: buildListFilterUrl("/assets", { ...tileQuery, status: "AVAILABLE" }), active: status === "AVAILABLE" && !attentionRequiredOnly, hint: trend(summary.statusCounts.AVAILABLE, "available") },
+    { key: "repair", icon: Wrench, label: "In repair", count: summary.statusCounts.IN_REPAIR, href: buildListFilterUrl("/assets", { ...tileQuery, status: "IN_REPAIR" }), active: status === "IN_REPAIR" && !attentionRequiredOnly, hint: trend(summary.statusCounts.IN_REPAIR, "inRepair"), attention: true },
+    { key: "overdue", icon: CalendarClock, label: "Overdue loans", count: attention.overdueLoanCount, href: buildListFilterUrl("/assets", { ...tileQuery, loan: "overdue" }), active: overdueLoansOnly, hint: trend(attention.overdueLoanCount, "overdueLoans"), attention: true },
+    { key: "attention", icon: AlertTriangle, label: "Needs attention", count: summary.attentionRequiredCount, href: buildListFilterUrl("/assets", { ...tileQuery, attention: "required" }), active: attentionRequiredOnly, hint: "Warranty expired or ending within 90 days, or a loan overdue", attention: true },
   ];
 
   return (
@@ -257,7 +271,7 @@ export default async function AssetsPage({
         </PageAlert>
       ) : null}
 
-      <AssetCountFilters items={countItems} />
+      <AssetCountFilters items={countItems} variant="strip" />
 
       <AssetRegisterWorkspace
         main={
@@ -289,7 +303,13 @@ export default async function AssetsPage({
         }
         preview={
           preview ? (
-            <AssetPreviewPanel asset={preview} closeHref={closeHref} canManage={access.can("edit")} />
+            <AssetPreviewPanel
+              asset={preview}
+              closeHref={closeHref}
+              canManage={access.can("edit")}
+              custodyOptions={custodyOptions}
+              returnTo={`/assets?${keep.toString() ? `${keep.toString()}&` : ""}asset=${encodeURIComponent(preview.id)}`}
+            />
           ) : null
         }
       />

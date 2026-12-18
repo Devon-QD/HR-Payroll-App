@@ -114,6 +114,8 @@ export type AssetRegisterRow = {
   categoryName: string | null;
   /** Responsible department (null until one is set). */
   departmentName: string | null;
+  /** Last stock count that observed it (ISO), filled for register pages only. */
+  lastVerifiedAt?: string | null;
 };
 
 export type AssetRegisterData = {
@@ -456,8 +458,24 @@ async function loadAssetRegister(
     page: unbounded ? 1 : page,
     pageSize: effectivePageSize,
     totalPages: unbounded ? 1 : Math.max(1, Math.ceil(totalCount / pageSize)),
-    rows: rows.map(mapRegisterRow),
+    rows: await withLastVerified(rows.map(mapRegisterRow)),
   };
+}
+
+/** Adds when each listed asset was last seen in a stock count (one grouped query for the page). */
+async function withLastVerified(rows: AssetRegisterRow[]): Promise<AssetRegisterRow[]> {
+  if (rows.length === 0) return rows;
+  const counted = await prisma.assetVerificationLine.groupBy({
+    by: ["assetId"],
+    where: {
+      assetId: { in: rows.map((row) => row.id) },
+      observation: { not: "PENDING" },
+      observedAt: { not: null },
+    },
+    _max: { observedAt: true },
+  });
+  const latest = new Map(counted.map((line) => [line.assetId, line._max.observedAt?.toISOString() ?? null]));
+  return rows.map((row) => ({ ...row, lastVerifiedAt: latest.get(row.id) ?? null }));
 }
 
 /**

@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getAssetById } from "@/src/modules/assets/data/get-assets";
 import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
+import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 
 export type AssetPreviewActivity = { at: string; text: string };
 
@@ -28,6 +29,14 @@ export type AssetPreview = {
   loanOverdue: boolean;
   lastVerified: { at: string; outcome: string } | null;
   activity: AssetPreviewActivity[];
+  /** For the panel's Return or move: who holds it now and whether custody can change. */
+  custody: {
+    assignedEmployeeId: string | null;
+    isAssigned: boolean;
+    pairedChildCount: number;
+    /** A paired item moves with its parent; a disposed asset no longer moves. */
+    locked: boolean;
+  };
 };
 
 function personName(person: { firstName: string; lastName: string; preferredName: string | null }) {
@@ -99,6 +108,12 @@ export async function getAssetPreview(id: string, now = new Date()): Promise<Ass
     lastVerified: verification?.observedAt
       ? { at: verification.observedAt.toISOString(), outcome: verification.observation }
       : null,
-    activity: activity.slice(0, 6),
+    activity: activity.slice(0, 3),
+    custody: {
+      assignedEmployeeId: asset.assignedEmployeeId,
+      isAssigned: Boolean(asset.assignedEmployeeId) || Boolean(asset.locationId) || asset.status === "ASSIGNED",
+      pairedChildCount: asset.childAssets.length,
+      locked: Boolean(asset.parentAssetId) || isAssetDisposalStatus(asset.status),
+    },
   };
 }

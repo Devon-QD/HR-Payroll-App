@@ -1449,7 +1449,9 @@ export async function returnAsset(
 
   await refreshExits(organizationId, { assetId: parsed.assetId, employeeIds: [result.previousEmployeeId] });
   revalidateAssetPaths(parsed.assetId, result.previousEmployeeId);
-  redirect(`/assets/${parsed.assetId}`);
+  // The register's side panel sends people back to the list they were on.
+  const safeRedirectTo = safeRedirectPath(nullableText(formData, "redirectTo"), "");
+  redirect(safeRedirectTo || `/assets/${parsed.assetId}`);
 }
 
 export type ReturnEmployeeAssetState = {
