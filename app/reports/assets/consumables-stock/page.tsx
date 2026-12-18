@@ -13,7 +13,7 @@ import { ReportDownloadButton } from "@/src/modules/reports/components/report-do
 import { requireReportAccess } from "@/src/modules/reports/data/require-reports-access";
 import { findReportDefinition } from "@/src/modules/reports/lib/report-definitions";
 
-export const metadata: Metadata = { title: "Supplies on hand" };
+export const metadata: Metadata = { title: "Consumables on hand" };
 export const dynamic = "force-dynamic";
 
 const pill = "rounded-full border px-3 py-1";
@@ -29,7 +29,7 @@ export default async function SuppliesStockReportPage({ searchParams }: { search
   const storeLinks = [{ locationId: "", name: "All stores" }, ...data.stores];
   return (
     <ReportLayout
-      title="Supplies on hand"
+      title="Consumables on hand"
       description="What is on the shelf in each store and what it is worth at the average price paid."
       actions={<ReportDownloadButton href={exportHref} />}
       filters={
@@ -61,7 +61,7 @@ export default async function SuppliesStockReportPage({ searchParams }: { search
         ]}
       />
       <DataTable
-        caption="Supplies on hand"
+        caption="Consumables on hand"
         rows={data.rows}
         getRowId={(r) => r.key}
         rowHref={(r) => `/assets/consumables/${r.itemId}`}

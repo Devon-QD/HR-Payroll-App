@@ -1,14 +1,14 @@
 [
   {
     "version": "v0.186.0",
-    "title": "Supplies (consumables) in Assets",
+    "title": "Consumables in Assets",
     "sections": [
       {
         "heading": "What's in it",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "**Assets → Supplies.** Toner, paper, cleaning supplies and anything else kept on a shelf and handed out. Stock is never typed in: it is the sum of every receipt, issue, return, transfer, correction and write-off, so it always matches the history."
+            "text": "**Assets → Consumables.** Toner, paper, cleaning supplies and anything else kept on a shelf and handed out. Stock is never typed in: it is the sum of every receipt, issue, return, transfer, correction and write-off, so it always matches the history."
           },
           {
             "type": "list",
@@ -47,7 +47,7 @@
                 "children": []
               },
               {
-                "text": "**Department budgets** per year (Supplies setup → Budgets), shown against spend in the usage report.",
+                "text": "**Department budgets** per year (Consumables setup → Budgets), shown against spend in the usage report.",
                 "children": []
               },
               {
@@ -55,7 +55,7 @@
                 "children": []
               },
               {
-                "text": "**Reports** (Reports → Assets): Supplies usage (by machine, colour, department, item and person; pages and cost per page) and Supplies on hand (stock and value per store). Both download as Excel.",
+                "text": "**Reports** (Reports → Assets): Consumables usage (by machine, colour, department, item and person; pages and cost per page) and Consumables on hand (stock and value per store). Both download as Excel.",
                 "children": []
               },
               {

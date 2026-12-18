@@ -7,7 +7,7 @@ import { requireReportAccess } from "@/src/modules/reports/data/require-reports-
 import { findReportDefinition } from "@/src/modules/reports/lib/report-definitions";
 import { notFound } from "next/navigation";
 
-export const metadata: Metadata = { title: "Supplies usage" };
+export const metadata: Metadata = { title: "Consumables usage" };
 export const dynamic = "force-dynamic";
 
 type Search = Promise<{ period?: string; from?: string; to?: string }>;

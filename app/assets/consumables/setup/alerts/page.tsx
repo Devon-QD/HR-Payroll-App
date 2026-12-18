@@ -6,7 +6,7 @@ import { ConsumablesSettingsForm } from "@/src/modules/consumables/components/se
 import { requireConsumablesManagePage } from "@/src/modules/consumables/data/consumables-access";
 import { getConsumablesSettings } from "@/src/modules/consumables/data/consumables-settings";
 
-export const metadata: Metadata = { title: "Supplies alerts and approvals" };
+export const metadata: Metadata = { title: "Consumables alerts and approvals" };
 export const dynamic = "force-dynamic";
 
 export default async function ConsumablesAlertsPage() {

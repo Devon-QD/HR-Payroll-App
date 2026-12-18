@@ -8,7 +8,7 @@ import { findReportDefinition } from "@/src/modules/reports/lib/report-definitio
 
 export const dynamic = "force-dynamic";
 
-/** Supplies on hand as Excel, for one store or all. */
+/** Consumables on hand as Excel, for one store or all. */
 export async function GET(request: Request) {
   await requireReportAccess(findReportDefinition("supplies-stock")!);
   const organizationId = await getSessionOrganizationId();
@@ -16,9 +16,9 @@ export async function GET(request: Request) {
   const data = await getStockReport(organizationId, new URL(request.url).searchParams.get("store"));
   return respondWithReportExport({
     request,
-    fileNameBase: "supplies-on-hand",
+    fileNameBase: "consumables-on-hand",
     table: {
-      title: "Supplies on hand",
+      title: "Consumables on hand",
       sheetName: "On hand",
       emptyMessage: "No stock recorded yet.",
       metadata: [

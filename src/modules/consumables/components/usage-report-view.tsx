@@ -23,7 +23,7 @@ function Bar({ value, max, colour }: { value: number; max: number; colour?: stri
   );
 }
 
-/** Supplies usage: who and what uses most, and what it costs. */
+/** Consumables usage: who and what uses most, and what it costs. */
 export function UsageReportView({ data, periodKey, query }: { data: UsageReport; periodKey: string; query: string }) {
   const maxMachine = Math.max(1, ...data.machines.map((m) => m.cost || m.units));
   const maxDept = Math.max(1, ...data.departments.map((d) => d.cost || d.units));
@@ -31,7 +31,7 @@ export function UsageReportView({ data, periodKey, query }: { data: UsageReport;
   const early = data.machines.reduce((n, m) => n + m.early, 0);
   return (
     <ReportLayout
-      title="Supplies usage"
+      title="Consumables usage"
       description={`What was used in ${data.period.label.toLowerCase()}: issues less anything taken back. Costs are the average price on the day it went out.`}
       actions={<ReportDownloadButton href={`/reports/assets/consumables-usage/export?${query ? `${query}&` : ""}format=xlsx`} />}
       filters={

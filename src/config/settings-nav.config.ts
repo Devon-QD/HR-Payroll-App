@@ -523,7 +523,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
         feature: "assets",
       },
       {
-        label: "Supplies alerts & approvals",
+        label: "Consumables alerts & approvals",
         description:
           "Low-stock alerts, order approval limit, early-swap and expiry warnings.",
         href: "/assets/consumables/setup/alerts",

@@ -8,7 +8,7 @@ import { BudgetsForm } from "@/src/modules/consumables/components/kit-editor";
 import { requireConsumablesManagePage } from "@/src/modules/consumables/data/consumables-access";
 import { getUsageReport } from "@/src/modules/consumables/data/get-usage-report";
 
-export const metadata: Metadata = { title: "Supplies budgets" };
+export const metadata: Metadata = { title: "Consumables budgets" };
 export const dynamic = "force-dynamic";
 
 export default async function ConsumablesBudgetsPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {

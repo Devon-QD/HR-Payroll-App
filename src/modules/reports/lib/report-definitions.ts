@@ -319,7 +319,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
   },
   {
     id: "supplies-usage",
-    title: "Supplies usage",
+    title: "Consumables usage",
     description:
       "Toner and other supplies used by machine, colour, department and item, with cost per page and early swaps.",
     href: "/reports/assets/consumables-usage",
@@ -329,7 +329,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
   },
   {
     id: "supplies-stock",
-    title: "Supplies on hand",
+    title: "Consumables on hand",
     description: "What is on the shelf in each store, what it is worth, and what is low or out.",
     href: "/reports/assets/consumables-stock",
     category: "assets",

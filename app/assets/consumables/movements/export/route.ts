@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     request,
     fileNameBase: "supplies-movements",
     table: {
-      title: "Supplies movements",
+      title: "Consumables movements",
       sheetName: "Movements",
       emptyMessage: "No movements match these filters.",
       metadata: [

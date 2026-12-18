@@ -19,7 +19,7 @@ import { listMovements } from "@/src/modules/consumables/data/get-consumables";
 import { loadItemFacts } from "@/src/modules/consumables/data/stock-facts";
 import { isMovementKind, MOVEMENT_KINDS, MOVEMENT_LABELS } from "@/src/modules/consumables/lib/consumable-rules";
 
-export const metadata: Metadata = { title: "Supplies movements" };
+export const metadata: Metadata = { title: "Consumables movements" };
 export const dynamic = "force-dynamic";
 
 type Search = Promise<{ item?: string; store?: string; kind?: string; machine?: string; from?: string; to?: string }>;
@@ -46,7 +46,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Supplies movements"
+        title="Consumables movements"
         description="Every issue, delivery, correction and move, newest first. Stock on the shelf is the sum of these."
         icon={History}
         actions={

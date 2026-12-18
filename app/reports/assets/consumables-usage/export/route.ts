@@ -8,7 +8,7 @@ import { findReportDefinition } from "@/src/modules/reports/lib/report-definitio
 
 export const dynamic = "force-dynamic";
 
-/** Supplies usage as Excel: one sheet each for machines, colours, departments and items. */
+/** Consumables usage as Excel: one sheet each for machines, colours, departments and items. */
 export async function GET(request: Request) {
   await requireReportAccess(findReportDefinition("supplies-usage")!);
   const organizationId = await getSessionOrganizationId();
@@ -23,10 +23,10 @@ export async function GET(request: Request) {
   ];
   return respondWithReportPackExport({
     request,
-    fileNameBase: `supplies-usage-${period.from}-${period.to}`,
+    fileNameBase: `consumables-usage-${period.from}-${period.to}`,
     tables: [
       {
-        title: "Supplies usage by machine",
+        title: "Consumables usage by machine",
         sheetName: "Machines",
         metadata,
         emptyMessage: "Nothing was issued to a machine in this period.",
@@ -61,7 +61,7 @@ export async function GET(request: Request) {
         })),
       },
       {
-        title: "Supplies usage by colour",
+        title: "Consumables usage by colour",
         sheetName: "Colours",
         metadata,
         emptyMessage: "No coloured supplies used.",
@@ -74,7 +74,7 @@ export async function GET(request: Request) {
         rows: data.colours.map((c) => ({ label: c.label, units: c.units, cost: c.cost })),
       },
       {
-        title: "Supplies usage by department",
+        title: "Consumables usage by department",
         sheetName: "Departments",
         metadata,
         emptyMessage: "Nothing used.",
@@ -95,7 +95,7 @@ export async function GET(request: Request) {
         })),
       },
       {
-        title: "Supplies usage by item",
+        title: "Consumables usage by item",
         sheetName: "Items",
         metadata,
         emptyMessage: "Nothing used.",
