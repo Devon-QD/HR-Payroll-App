@@ -24,12 +24,11 @@ export default async function MyPayslipHistoryPage() {
     redirect("/me");
   }
 
-  const me = await prisma.employee.findUnique({ where: { id: capabilities.employeeId }, select: { workforceCategory: true } });
+  const [me, history] = await Promise.all([
+    prisma.employee.findUnique({ where: { id: capabilities.employeeId }, select: { workforceCategory: true } }),
+    getEmployeePostedPayslipHistory(capabilities.employeeId, { all: true }),
+  ]);
   const isBoard = me?.workforceCategory === "BOARD";
-  const history = await getEmployeePostedPayslipHistory(
-    capabilities.employeeId,
-    { all: true },
-  );
 
   return (
     <div className="space-y-4">

@@ -32,14 +32,18 @@ export default async function EmployeeHistoryPage({
   await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeProfileAccess(id);
 
-  const isDirectManager = access.capabilities.employeeId
-    ? (await getDirectReportsForSupervisor(access.capabilities.employeeId)).some((report) => report.employeeId === id)
-    : false;
-
-  const [employee, chrome, timeline, currentContract] = await Promise.all([
+  const viewerEmployeeId = access.capabilities.employeeId;
+  // Only decides anything when the viewer is neither the person nor HR.
+  const directManagerCheck = viewerEmployeeId && !access.isOwnProfile && !access.canManage
+    ? getDirectReportsForSupervisor(viewerEmployeeId).then((reports) =>
+        reports.some((report) => report.employeeId === id),
+      )
+    : Promise.resolve(false);
+  const [employee, chrome, timeline, currentContract, isDirectManager] = await Promise.all([
     getEmployeeProfile(id),
     getEmployeeEntityChrome(id),
-    getEmployeeTimeline(id, { isDirectManager }),
+    // Only the timeline waits for the reporting-line check.
+    directManagerCheck.then((isDirectManager) => getEmployeeTimeline(id, { isDirectManager })),
     access.canManage
       ? prisma.employmentContract.findFirst({
           where: { employeeId: id, isCurrent: true },
@@ -47,6 +51,7 @@ export default async function EmployeeHistoryPage({
           select: { id: true },
         })
       : Promise.resolve(null),
+    directManagerCheck,
   ]);
 
   if (!employee || !chrome) {

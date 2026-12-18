@@ -19,7 +19,10 @@ export default async function MyHistoryPage() {
     redirect("/me");
   }
 
-  const employee = await getEmployeeProfile(capabilities.employeeId);
+  const [employee, timeline] = await Promise.all([
+    getEmployeeProfile(capabilities.employeeId),
+    getMeEmployeeTimeline(),
+  ]);
   if (!employee) {
     notFound();
   }
@@ -27,8 +30,6 @@ export default async function MyHistoryPage() {
   if (employee.workforceCategory === "BOARD") {
     redirect("/me");
   }
-
-  const timeline = await getMeEmployeeTimeline();
 
   return (
     <EmploymentHistoryView

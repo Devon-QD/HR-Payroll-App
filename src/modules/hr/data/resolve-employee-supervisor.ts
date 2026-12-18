@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { prisma } from "@/lib/prisma";
 import {
   resolveLeaveAuthorityAlongReportingLine,
@@ -323,3 +325,9 @@ export function describeSupervisorResolutionIssue(
       return "A supervisor with a linked user account is required before leave can be submitted.";
   }
 }
+
+/**
+ * Request-cached for page renders (record frame, profile extras), which ask
+ * for the same person's line several times. Actions keep the uncached call.
+ */
+export const getCachedEmployeeSupervisor = cache(resolveEmployeeSupervisor);

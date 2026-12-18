@@ -18,10 +18,11 @@ export default async function MyJobDescriptionPage() {
   const capabilities = await requireAuthenticatedCapabilities();
   if (!capabilities.can("people.profile.view_own")) redirect("/");
   if (!capabilities.employeeId) redirect("/me");
-  const profile = await getEmployeeById(capabilities.employeeId);
+  const [profile, { position, file }] = await Promise.all([
+    getEmployeeById(capabilities.employeeId),
+    getEmployeeJobDescription(capabilities.employeeId),
+  ]);
   if (!profile || !isFullEmployee(profile.workforceCategory)) redirect("/me");
-
-  const { position, file } = await getEmployeeJobDescription(capabilities.employeeId);
   return (
     <EmployeeJobDescriptionCard
       position={position}

@@ -33,13 +33,11 @@ export default async function MyContractsPage() {
   }
 
   const employeeId = capabilities.employeeId;
-  const me = await prisma.employee.findUnique({
-    where: { id: employeeId },
-    select: { firstName: true, lastName: true, preferredName: true },
-  });
-  const myName = me ? expectedSignature(me) : "";
-
-  const [history, awaitingAcceptance] = await Promise.all([
+  const [me, history, awaitingAcceptance] = await Promise.all([
+    prisma.employee.findUnique({
+      where: { id: employeeId },
+      select: { firstName: true, lastName: true, preferredName: true },
+    }),
     getEmployeeContractHistory(employeeId),
     prisma.employmentContract.findMany({
       where: {
@@ -63,6 +61,7 @@ export default async function MyContractsPage() {
       },
     }),
   ]);
+  const myName = me ? expectedSignature(me) : "";
 
   return (
     <>

@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { EmploymentContractStatus, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 
 export type ExpireEndedEmploymentContractsResult = {
@@ -149,6 +150,53 @@ export async function expireEndedEmploymentContractsForEmployee(
 }
 
 /**
+ * True when any reconcile step below would act for this employee. Each
+ * clause is the starting query of one step, so skipping when this is false
+ * changes nothing:
+ * - probation close: an END decision not applied whose last working day has passed;
+ * - expire: an active or superseded term whose end date has passed;
+ * - heal: the current active term starts in the future;
+ * - commence: an active, not-current term in force today.
+ */
+export async function hasContractWorkDue(employeeId: string): Promise<boolean> {
+  const today = startOfUtcDay();
+  const probationDay = new Date(`${todayIsoDate()}T00:00:00.000Z`);
+  const [contract, probation] = await Promise.all([
+    prisma.employmentContract.findFirst({
+      where: {
+        employeeId,
+        OR: [
+          endedContractWhere(employeeId),
+          {
+            isCurrent: true,
+            status: EmploymentContractStatus.ACTIVE,
+            startDate: { gt: today },
+          },
+          {
+            isCurrent: false,
+            status: EmploymentContractStatus.ACTIVE,
+            startDate: { lte: today },
+            OR: [{ endDate: null }, { endDate: { gte: today } }],
+          },
+        ],
+      },
+      select: { id: true },
+    }),
+    prisma.employmentProbationDecision.findFirst({
+      where: {
+        outcome: "END",
+        voidedAt: null,
+        appliedAt: null,
+        lastWorkingDay: { lt: probationDay },
+        contract: { employeeId },
+      },
+      select: { id: true },
+    }),
+  ]);
+  return contract !== null || probation !== null;
+}
+
+/**
  * Keep employment currency aligned to today's period:
  * expire ended terms, demote wrongly current future terms, commence
  * scheduled terms whose start date has arrived.
@@ -159,6 +207,12 @@ export async function expireEndedEmploymentContractsForEmployee(
 export const reconcileEmploymentContractsForEmployee = cache(
   async (employeeId: string): Promise<void> => {
     if (!employeeId) {
+      return;
+    }
+
+    // Most opens have nothing due: one read-only check skips the four
+    // write passes (each of which starts with the same kind of query).
+    if (!(await hasContractWorkDue(employeeId))) {
       return;
     }
 

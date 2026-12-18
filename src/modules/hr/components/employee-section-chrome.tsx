@@ -30,7 +30,7 @@ import {
   type EmployeeEntityTabId,
 } from "@/src/modules/hr/lib/employee-entity-tabs";
 import { employeeTabAllowed } from "@/src/modules/hr/lib/employee-tab-access";
-import { resolveEmployeeSupervisor } from "@/src/modules/hr/data/resolve-employee-supervisor";
+import { getCachedEmployeeSupervisor } from "@/src/modules/hr/data/resolve-employee-supervisor";
 
 const SECTION_LABEL: Record<EmployeeEntityTabId, string> = {
   profile: "Overview",
@@ -112,7 +112,12 @@ export async function EmployeeSectionChrome({
     capabilities.can("leave.manage") ||
     capabilities.can("leave.approve");
 
-  const [assetsFeature, payrollFeature, summary] = await Promise.all([
+  // Reporting officers see the employee file: only look up the line when
+  // nothing else already decides it.
+  const checkSupervisor = Boolean(
+    !canManage && !isOwn && capabilities.employeeId && capabilities.can("people.profile.view_own"),
+  );
+  const [assetsFeature, payrollFeature, summary, line] = await Promise.all([
     assetsEnabledProp === undefined
       ? isFeatureEnabled("assets")
       : Promise.resolve(assetsEnabledProp),
@@ -120,7 +125,9 @@ export async function EmployeeSectionChrome({
       ? isFeatureEnabled("payroll")
       : Promise.resolve(payrollEnabledProp),
     getEmployeeRecordSummary(chrome.id, includeLeave),
+    checkSupervisor ? getCachedEmployeeSupervisor(chrome.id) : Promise.resolve(null),
   ]);
+  const isSupervisor = checkSupervisor && line?.supervisorEmployeeId === capabilities.employeeId;
 
   const isBoard = chrome.workforceCategory === "BOARD";
   const canChangePhoto = summary
@@ -132,12 +139,6 @@ export async function EmployeeSectionChrome({
       })
     : false;
 
-  // Reporting officers see the employee file: only look up the line when
-  // nothing else already decides it.
-  const isSupervisor =
-    !canManage && !isOwn && capabilities.employeeId && capabilities.can("people.profile.view_own")
-      ? (await resolveEmployeeSupervisor(chrome.id))?.supervisorEmployeeId === capabilities.employeeId
-      : false;
   const { primary, more } = employeeEntityTabs({
     employeeId: chrome.id,
     current,

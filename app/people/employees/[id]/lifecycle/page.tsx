@@ -82,21 +82,19 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     employee.currentContract?.id ??
     null;
 
-  const cases = await getLifecycleCaseViews({
-    organizationId,
-    employeeId: id,
-    viewer: { userId: viewer.userId, employeeId: viewer.employeeId },
-    readiness,
-    owners,
-    contracts: { activatableContractId, currentContractId },
-  });
-
-  const toDos = await getPersonToDos(organizationId, employee, viewer);
-  const exit = readiness?.leaving
-    ? await getExitView(organizationId, id, viewer)
-    : null;
-
-  const documents = await listDocuments(organizationId, id, viewer, reach);
+  const [cases, toDos, exit, documents] = await Promise.all([
+    getLifecycleCaseViews({
+      organizationId,
+      employeeId: id,
+      viewer: { userId: viewer.userId, employeeId: viewer.employeeId },
+      readiness,
+      owners,
+      contracts: { activatableContractId, currentContractId },
+    }),
+    getPersonToDos(organizationId, employee, viewer),
+    readiness?.leaving ? getExitView(organizationId, id, viewer) : Promise.resolve(null),
+    listDocuments(organizationId, id, viewer, reach),
+  ]);
 
   const contractStartIso = employee.currentContract?.startDate ?? null;
   const defaultStartDate = resolveEmploymentStartDate({

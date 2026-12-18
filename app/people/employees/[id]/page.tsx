@@ -72,12 +72,15 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeProfileAccess(id);
 
+  const viewerEmployeeId = access.capabilities.employeeId;
   const [
     loadedEmployee,
     chrome,
     leaving,
     leaveWorkflowAssignment,
     payrollEnabled,
+    isDirectManager,
+    organizationId,
   ] = await Promise.all([
     getEmployeeProfile(id),
     getEmployeeEntityChrome(id),
@@ -90,17 +93,21 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       ? getEmployeeLeaveWorkflowAssignment(id)
       : Promise.resolve(null),
     isFeatureEnabled("payroll"),
+    // Field tiers: personal details for the employee and HR only (in the
+    // loader's output, so hidden values never reach the browser).
+    // Only decides anything when the viewer is neither the person nor HR.
+    viewerEmployeeId && !access.isOwnProfile && !access.canManage
+      ? getDirectReportsForSupervisor(viewerEmployeeId).then((reports) =>
+          reports.some((report) => report.employeeId === id),
+        )
+      : Promise.resolve(false),
+    getSessionOrganizationId(),
   ]);
 
   if (!loadedEmployee || !chrome) {
     notFound();
   }
 
-  // Field tiers: personal details for the employee and HR only (in the
-  // loader's output, so hidden values never reach the browser).
-  const isDirectManager = access.capabilities.employeeId
-    ? (await getDirectReportsForSupervisor(access.capabilities.employeeId)).some((report) => report.employeeId === id)
-    : false;
   const fieldAccess = resolveEmployeeFieldAccess({
     isOwnProfile: access.isOwnProfile,
     canManagePeople: access.canManage,
@@ -111,50 +118,58 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   const canSeeLeaveCard =
     loadedEmployee.workforceCategory !== "BOARD" &&
     (access.isOwnProfile || isDirectManager || access.canManage || access.capabilities.can("leave.manage"));
-  const [leaveYouCanTake, leaveBalances, leaveEntitlement, leaveYearUsage] = canSeeLeaveCard
-    ? await Promise.all([
-        getLeaveYouCanTake(id),
-        getContractLeaveBalances({ employeeId: id }),
-        getCurrentContractLeaveEntitlementData(id),
-        getMyLeaveYearUsage(id),
-      ])
-    : [null, [], null, []];
+  // Everything below needs only the row above: load it in one batch.
+  const [
+    [leaveYouCanTake, leaveBalances, leaveEntitlement, leaveYearUsage],
+    jobChanges,
+    toDos,
+    comments,
+    [linkedContracts, linkedPayItems],
+  ] = await Promise.all([
+    canSeeLeaveCard
+      ? Promise.all([
+          getLeaveYouCanTake(id),
+          getContractLeaveBalances({ employeeId: id }),
+          getCurrentContractLeaveEntitlementData(id),
+          getMyLeaveYearUsage(id),
+        ])
+      : Promise.resolve([null, [], null, []] as const),
+    access.canManage && organizationId
+      ? listJobChanges(organizationId, id).then((changes) => changes.filter((change) => change.open))
+      : Promise.resolve([]),
+    access.canManage && organizationId
+      ? getPersonToDos(organizationId, loadedEmployee, access.capabilities)
+      : Promise.resolve(null),
+    organizationId
+      ? getRecordComments(organizationId, "EMPLOYEE", id, {
+          userId: access.capabilities.userId,
+          employeeId: access.capabilities.employeeId ?? null,
+          can: (code) => access.capabilities.can(code),
+        })
+      : Promise.resolve(null),
+    // Registry references: the person, their contracts and recurring pay items.
+    organizationId
+      ? Promise.all([
+          prisma.employmentContract.findMany({
+            where: { employeeId: id },
+            select: { id: true, contractNumber: true },
+            orderBy: { startDate: "desc" },
+            take: 50,
+          }),
+          prisma.employeePayrollRecurringItem.findMany({
+            where: { employeeId: id, organizationId },
+            select: { id: true, definition: { select: { name: true } } },
+            take: 50,
+          }),
+        ])
+      : Promise.resolve([[], []] as const),
+  ]);
   const leaveRequestHref = access.isOwnProfile
     ? "/me/leave/new"
     : access.capabilities.can("leave.manage")
       ? `/people/leave/new?employeeId=${id}`
       : null;
   const employee = withFieldTiers(loadedEmployee, fieldAccess);
-  const organizationId = await getSessionOrganizationId();
-  const jobChanges = access.canManage && organizationId ? (await listJobChanges(organizationId, id)).filter((change) => change.open) : [];
-  const toDos =
-    access.canManage && organizationId
-      ? await getPersonToDos(organizationId, loadedEmployee, access.capabilities)
-      : null;
-  const comments = organizationId
-    ? await getRecordComments(organizationId, "EMPLOYEE", id, {
-        userId: access.capabilities.userId,
-        employeeId: access.capabilities.employeeId ?? null,
-        can: (code) => access.capabilities.can(code),
-      })
-    : null;
-
-  // Registry references: the person, their contracts and recurring pay items.
-  const [linkedContracts, linkedPayItems] = organizationId
-    ? await Promise.all([
-        prisma.employmentContract.findMany({
-          where: { employeeId: id },
-          select: { id: true, contractNumber: true },
-          orderBy: { startDate: "desc" },
-          take: 50,
-        }),
-        prisma.employeePayrollRecurringItem.findMany({
-          where: { employeeId: id, organizationId },
-          select: { id: true, definition: { select: { name: true } } },
-          take: 50,
-        }),
-      ])
-    : [[], []];
 
   const showEmployeeFile = requiresEmployeeFile(employee.workforceCategory);
   const fullEmployee = isFullEmployee(employee.workforceCategory);

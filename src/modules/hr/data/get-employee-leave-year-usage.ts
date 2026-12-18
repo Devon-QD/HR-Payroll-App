@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { LeaveRequestStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isLeavePeriodStarted } from "@/src/modules/hr/lib/leave-balance-math";
@@ -15,7 +17,7 @@ const CONSUMING_STATUSES: LeaveRequestStatus[] = [
 /**
  * Leave usage on a specific employment contract, for contract-year display.
  */
-export async function getEmployeeLeaveYearUsage(
+async function loadEmployeeLeaveYearUsage(
   employeeId: string,
   contractId: string,
 ): Promise<ContractYearLeaveUsageEvent[]> {
@@ -70,3 +72,6 @@ export async function getEmployeeLeaveYearUsage(
     };
   });
 }
+
+/** Request-cached: one page asks for the same contract's usage up to 4 times. */
+export const getEmployeeLeaveYearUsage = cache(loadEmployeeLeaveYearUsage);

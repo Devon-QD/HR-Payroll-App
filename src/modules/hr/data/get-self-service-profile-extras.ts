@@ -13,7 +13,7 @@ import {
 } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import {
   describeSupervisorResolutionIssue,
-  resolveEmployeeSupervisor,
+  getCachedEmployeeSupervisor,
   type ResolvedEmployeeSupervisor,
 } from "@/src/modules/hr/data/resolve-employee-supervisor";
 import {
@@ -70,7 +70,7 @@ export async function getSelfServiceProfileExtras(
     vacationForfeitureWarning,
     currentContract,
   ] = await Promise.all([
-    resolveEmployeeSupervisor(employeeId),
+    getCachedEmployeeSupervisor(employeeId),
     prisma.employeeLeaveBalance.findMany({
       where: {
         supersededAt: null,

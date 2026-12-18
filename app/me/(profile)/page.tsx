@@ -21,7 +21,7 @@ import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data
 import { countPendingCorrespondenceAcknowledgements } from "@/src/modules/hr/data/get-employee-correspondence";
 import { getMyChangeRequests } from "@/src/modules/hr/data/get-employee-change-requests";
 import { countExpiringEmployeeFileItems } from "@/src/modules/hr/data/get-employee-file-extras";
-import { getSelfServiceProfileExtras } from "@/src/modules/hr/data/get-self-service-profile-extras";
+import { getCachedProfileExtras } from "@/src/modules/hr/data/get-employee-record-summary";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { buildMeOverviewAttentionItems } from "@/src/modules/hr/lib/me-overview-attention-items";
 
@@ -57,10 +57,10 @@ export default async function MyProfilePage() {
 
   const employeeId = capabilities.employeeId;
 
-  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving, duty] =
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving, duty, comments] =
     await Promise.all([
       getEmployeeProfile(employeeId),
-      getSelfServiceProfileExtras(employeeId),
+      getCachedProfileExtras(employeeId),
       countPendingCorrespondenceAcknowledgements(employeeId),
       countExpiringEmployeeFileItems(employeeId),
       getMyChangeRequests(employeeId),
@@ -70,21 +70,21 @@ export default async function MyProfilePage() {
       getMySetUp(employeeId),
       getMyLeaving(employeeId),
       getSessionOrganizationId().then((id) => (id ? listDutyTodos(id, capabilities) : [])),
+      getSessionOrganizationId().then((id) =>
+        id
+          ? getRecordComments(id, "EMPLOYEE", employeeId, {
+              userId: capabilities.userId,
+              employeeId,
+              // Own record: the shared thread only, whatever else the viewer holds.
+              can: () => false,
+            })
+          : null,
+      ),
     ]);
 
   if (!employee) {
     notFound();
   }
-
-  const organizationId = await getSessionOrganizationId();
-  const comments = organizationId
-    ? await getRecordComments(organizationId, "EMPLOYEE", employeeId, {
-        userId: capabilities.userId,
-        employeeId,
-        // Own record: the shared thread only, whatever else the viewer holds.
-        can: () => false,
-      })
-    : null;
 
   // Balance and payslip rows are left out: the balance is in the rail and
   // pay is on Payslips, so neither is repeated here.

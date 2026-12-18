@@ -38,12 +38,13 @@ export default async function MyAppraisalsPage() {
     redirect("/me");
   }
 
-  const profile = await getEmployeeById(capabilities.employeeId);
+  const [profile, history] = await Promise.all([
+    getEmployeeById(capabilities.employeeId),
+    getEmployeeAppraisalHistory(capabilities.employeeId),
+  ]);
   if (!profile || !isFullEmployee(profile.workforceCategory)) {
     redirect("/me");
   }
-
-  const history = await getEmployeeAppraisalHistory(capabilities.employeeId);
 
   // Appraisals apply only once HR has started one for this person.
   if (!history || !history.appraisals.some((row) => row.status !== "CANCELLED")) {

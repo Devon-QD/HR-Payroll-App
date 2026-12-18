@@ -36,12 +36,8 @@ export default async function MyDocumentsPage() {
     redirect("/me");
   }
 
-  const profile = await getEmployeeById(capabilities.employeeId);
-  if (!profile || !requiresEmployeeFile(profile.workforceCategory)) {
-    redirect("/me");
-  }
-
-  const [list, extras, checklist, updateRequests] = await Promise.all([
+  const [profile, list, extras, checklist, updateRequests] = await Promise.all([
+    getEmployeeById(capabilities.employeeId),
     getEmployeeCorrespondenceList(capabilities.employeeId, {
       selfServiceOnly: true,
     }),
@@ -51,6 +47,9 @@ export default async function MyDocumentsPage() {
     }),
     getEmployeeFileUpdateRequests(capabilities.employeeId),
   ]);
+  if (!profile || !requiresEmployeeFile(profile.workforceCategory)) {
+    redirect("/me");
+  }
 
   if (!list) {
     notFound();

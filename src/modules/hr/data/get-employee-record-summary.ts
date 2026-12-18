@@ -30,7 +30,9 @@ export type EmployeeRecordSummary = {
 };
 
 function isSickBalance(row: { leaveTypeCode: string; leaveTypeName: string }) {
-  return /^SICK|^SL$/i.test(row.leaveTypeCode) || /\bsick\b/i.test(row.leaveTypeName);
+  return (
+    /^SICK|^SL$/i.test(row.leaveTypeCode) || /\bsick\b/i.test(row.leaveTypeName)
+  );
 }
 
 /**
@@ -42,25 +44,25 @@ export const getEmployeeRecordSummary = cache(
     employeeId: string,
     includeLeave: boolean,
   ): Promise<EmployeeRecordSummary | null> => {
-    const employee = await prisma.employee.findUnique({
-      where: { id: employeeId },
-      select: {
-        id: true,
-        organizationId: true,
-        workEmail: true,
-        phone: true,
-        employmentType: true,
-        employmentStatus: true,
-        workforceCategory: true,
-        hireDate: true,
-      },
-    });
-    if (!employee) return null;
-
-    const [photoSrc, extras] = await Promise.all([
+    // The row, photo and extras need only the id: load them together.
+    const [employee, photoSrc, extras] = await Promise.all([
+      prisma.employee.findUnique({
+        where: { id: employeeId },
+        select: {
+          id: true,
+          organizationId: true,
+          workEmail: true,
+          phone: true,
+          employmentType: true,
+          employmentStatus: true,
+          workforceCategory: true,
+          hireDate: true,
+        },
+      }),
       getProfilePhotoSrc(employeeId),
       getCachedProfileExtras(employeeId),
     ]);
+    if (!employee) return null;
 
     const vacationRow = includeLeave
       ? extras.leaveBalances.find(

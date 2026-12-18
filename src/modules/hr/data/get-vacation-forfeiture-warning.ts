@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { getKeptDaysByBalance, lessKept } from "@/src/modules/hr/data/get-kept-leave";
 import { prisma } from "@/lib/prisma";
 import {
@@ -24,7 +26,10 @@ export type VacationForfeitureWarning = VacationForfeitureAlert & {
  * No contract reconcile / expire writes — scheduled jobs + contract edit
  * paths own that; keep this path side-effect free for home latency.
  */
-export async function getVacationForfeitureWarningForEmployee(
+/** Request-cached: My Leave and the profile extras both ask on one render. */
+export const getVacationForfeitureWarningForEmployee = cache(loadVacationForfeitureWarningForEmployee);
+
+async function loadVacationForfeitureWarningForEmployee(
   employeeId: string,
   asOf: Date = new Date(),
 ): Promise<VacationForfeitureWarning | null> {
