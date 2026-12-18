@@ -93,7 +93,11 @@ src/modules/appearance/components/login-layout-form.tsx
 src/modules/appearance/data/get-alert-rotation.ts
 src/modules/appearance/lib/login-layout.test.ts
 src/modules/appearance/lib/login-layout.ts
+src/modules/assets/components/asset-register-aside.tsx
 src/modules/assets/components/asset-register-breakdown.tsx
+src/modules/assets/components/asset-workspace-mode-toggle.tsx
+src/modules/assets/lib/asset-workspace-mode.test.ts
+src/modules/assets/lib/asset-workspace-mode.ts
 src/modules/assets/lib/employee-open-custody-policy.ts
 src/modules/assets/lib/employee-open-custody.test.ts
 src/modules/auth/components/login-illustration.tsx

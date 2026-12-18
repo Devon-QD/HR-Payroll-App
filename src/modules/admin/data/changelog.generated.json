@@ -1,5 +1,102 @@
 [
   {
+    "version": "v0.174.0",
+    "title": "A calmer asset register with a card-style side panel",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "One register view:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Standard / Advanced switch is gone; the register has one view. The extra side column Advanced added is gone too. Condition and Serial can still be added from Columns.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Counts and toolbar:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The counts sit in one thin bar with an icon each: All, Assigned, Available, In repair, Overdue loans and Needs attention. Needs attention turns amber when there is something to look at. Each count still filters the list.",
+                "children": []
+              },
+              {
+                "text": "Search, Filters, Columns and Compact sit on one row.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The list:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Four columns: Asset, Held by, Status, and Warranty / count. The last one shows the warranty with the date of the last stock count under it (\"Not counted yet\" until an asset is counted).",
+                "children": []
+              },
+              {
+                "text": "The asset you have open is marked with a teal bar.",
+                "children": []
+              },
+              {
+                "text": "With an asset open, the four columns stay in view beside the panel; the tick boxes come back when you close it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The side panel:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "At the top: the asset, its number, status and condition, with QR label and Edit.",
+                "children": []
+              },
+              {
+                "text": "Custody and Asset details cards; each heading opens that part of the record.",
+                "children": []
+              },
+              {
+                "text": "Amber cards only when something needs doing: warranty ended or ending soon, not counted yet. A red card for an overdue loan.",
+                "children": []
+              },
+              {
+                "text": "The last three things that happened, as a short timeline.",
+                "children": []
+              },
+              {
+                "text": "Return or move and Open record stay at the bottom. Return or move offers Move to someone else and Return to stock, using the same forms as the asset's record, and brings you back to the register with the asset still open. An asset in stock shows Assign instead.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.173.0",
     "title": "Pay run steps as breathing circles",
     "sections": [
