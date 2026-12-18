@@ -2459,6 +2459,35 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   opacity: 0;
   animation: nx-viz-halo 3.2s ease-out 1.2s infinite;
 }
+/*
+ * Step circles (pay run progress, close checklist): finished steps pop in one
+ * after another and then breathe, a soft ring that swells and fades in turn;
+ * the current step breathes a little stronger. Set --i for the ripple order.
+ */
+@keyframes nx-step-pop { from { transform: scale(0.6); opacity: 0; } }
+@keyframes nx-step-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 30%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--dot) 0%, transparent); }
+}
+@keyframes nx-step-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 45%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--dot) 0%, transparent); }
+}
+.nx-step-dot { --dot: var(--muted-foreground); }
+.nx-step-dot[data-state="complete"] {
+  --dot: var(--success);
+  animation:
+    nx-step-pop 450ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards,
+    nx-step-breathe 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 350ms + 700ms);
+}
+.nx-step-dot[data-state="current"] {
+  --dot: var(--warning);
+  animation: nx-step-glow 2.4s ease-in-out 600ms infinite;
+}
+.nx-step-dot[data-state="current"][data-tone="primary"] { --dot: var(--primary); }
+[data-reduce-motion] .nx-step-dot { animation: none !important; }
+@media print { .nx-step-dot { animation: none; } }
 /* No waiting on a delay either: finished at once. */
 [data-reduce-motion] :is(.nx-viz-grow-y, .nx-viz-grow-x, .nx-viz-draw, .nx-viz-fade, .nx-viz-halo) {
   animation: none !important;

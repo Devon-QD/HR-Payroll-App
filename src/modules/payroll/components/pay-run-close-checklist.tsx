@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/src/components/app/link";
+import type { CSSProperties } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -77,8 +78,10 @@ export function PayRunCloseStatusRail({
           const content = (
             <>
               <span
+                data-state={step.state}
+                style={{ "--i": index } as CSSProperties}
                 className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-full border text-[0.625rem]",
+                  "nx-step-dot flex size-5 shrink-0 items-center justify-center rounded-full border text-[0.625rem]",
                   step.state === "complete" &&
                     "border-success/50 bg-success/15 text-success",
                   step.state === "current" &&
