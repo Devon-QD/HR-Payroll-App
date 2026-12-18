@@ -1,0 +1,87 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * Leave rules on STAGING (v0.182.0): the Leave rules page saves both forms,
+ * a leave type has its waiting period field, and Leave balances shows the
+ * overrides for a person. What it saves, it puts back.
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SETTLE = 30_000;
+
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+test.setTimeout(300_000);
+
+async function signIn(page: Page) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
+}
+
+test("leave rules: personal leave choice and use-it-or-lose-it save and stick", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/leave/rules");
+  await expect(page.getByRole("heading", { name: "Leave rules" }).first()).toBeVisible({ timeout: SETTLE });
+
+  const personal = page.getByTestId("leave-rules-personal-form");
+  const always = personal.getByLabel(/Yes, always taken from vacation leave/);
+  const asContract = personal.getByLabel(/As set on each contract year/);
+  const never = personal.getByLabel(/No, personal leave is separate/);
+  const was = (await always.isChecked()) ? always : (await never.isChecked()) ? never : asContract;
+  const other = was === always ? asContract : always;
+
+  await other.check();
+  await personal.getByRole("button", { name: "Save personal leave rule" }).click();
+  await expect(page.getByText("Leave rules saved.")).toBeVisible({ timeout: SETTLE });
+  await page.reload();
+  await expect(other).toBeChecked({ timeout: SETTLE });
+  await was.check();
+  await personal.getByRole("button", { name: "Save personal leave rule" }).click();
+  await expect(page.getByText("Leave rules saved.").first()).toBeVisible({ timeout: SETTLE });
+
+  const alerts = page.getByTestId("leave-forfeiture-form");
+  const notice = alerts.getByLabel("Start warning (days before it is lost)");
+  const days = await notice.inputValue();
+  await notice.fill(days === "45" ? "30" : "45");
+  await alerts.getByRole("button", { name: "Save use-it-or-lose-it alerts" }).click();
+  await expect(page.getByText("Use-or-lose alerts saved.")).toBeVisible({ timeout: SETTLE });
+  await page.reload();
+  await expect(notice).toHaveValue(days === "45" ? "30" : "45", { timeout: SETTLE });
+  await notice.fill(days);
+  await alerts.getByRole("button", { name: "Save use-it-or-lose-it alerts" }).click();
+  await expect(page.getByText("Use-or-lose alerts saved.").first()).toBeVisible({ timeout: SETTLE });
+
+  // Each leave type's waiting period is changed on the leave type itself.
+  await page.getByTestId("leave-rules-waiting").getByRole("link").first().click();
+  await page.waitForURL(/\/people\/leave\/types\/[^/]+$/, { timeout: SETTLE });
+  await expect(page.getByLabel("Can be taken after (months of the contract)")).toBeVisible({ timeout: SETTLE });
+});
+
+test("leave balances show overrides; the profile shows leave they can take", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/employees");
+  const link = page.locator('a[href^="/people/employees/"]').filter({ hasText: /\S/ }).first();
+  await expect(link).toBeVisible({ timeout: SETTLE });
+  const href = (await link.getAttribute("href")) ?? "";
+  const employeeId = href.split("/")[3];
+  expect(employeeId).toBeTruthy();
+
+  await page.goto(`/people/leave/balances?employeeId=${employeeId}`);
+  const overrides = page.getByTestId("leave-overrides");
+  await expect(overrides).toBeVisible({ timeout: SETTLE });
+  await expect(overrides.getByRole("button", { name: "Take leave in another contract" })).toBeVisible();
+  await overrides.getByRole("button", { name: "Waive the waiting period" }).click();
+  await expect(
+    overrides.getByTestId("leave-override-waive-form").or(overrides.getByText("No leave type for this person has a waiting period.")),
+  ).toBeVisible({ timeout: SETTLE });
+
+  await page.goto(`/people/employees/${employeeId}`);
+  await expect(page.locator("main").first()).toBeVisible({ timeout: SETTLE });
+  const card = page.getByTestId("leave-you-can-take");
+  if (await card.count()) {
+    await expect(card.getByTestId("leave-you-can-take-item").first()).toBeVisible();
+  }
+});
