@@ -150,7 +150,10 @@ function PayRunSummaryRail({ chrome }: { chrome: PayRunWorkspaceChrome }) {
             net={Number(chrome.totalNet)}
             currency={chrome.currency}
           />
-          <PayRunGrossTrend points={chrome.recentGross} currency={chrome.currency} />
+          {/* Corrections and off-cycle runs aren't part of the regular trend. */}
+          {chrome.runKind === "REGULAR" ? (
+            <PayRunGrossTrend points={chrome.recentGross} currency={chrome.currency} />
+          ) : null}
         </div>
       </QuickFactsGroup>
     </QuickFacts>
