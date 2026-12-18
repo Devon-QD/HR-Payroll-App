@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.185.0",
+    "title": "Lighter sidebar counts, bell and photos",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Background calls look the signed-in person up once.** React's request cache only works while a page renders; in API routes and server actions it does nothing, so the signed-in user and their permissions were rebuilt every time a helper asked (up to 18 times in one call of the sidebar counts). A new per-call memory (`src/lib/request-memo.ts`) remembers them for the length of one call in:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "the sidebar counts (refreshed every 30 seconds while a tab is visible);",
+                "children": []
+              },
+              {
+                "text": "the notification bell;",
+                "children": []
+              },
+              {
+                "text": "profile photos;",
+                "children": []
+              },
+              {
+                "text": "the announcements-to-acknowledge check that runs on every page change.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "It is opt-in: actions that change data still look everything up fresh. Pages behave exactly as before."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.184.0",
     "title": "Faster profile tabs and lighter navigation",
     "sections": [
