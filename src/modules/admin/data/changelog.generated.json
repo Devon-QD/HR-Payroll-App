@@ -62,7 +62,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.176.0",
@@ -137,7 +137,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.175.0",
