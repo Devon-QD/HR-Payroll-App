@@ -107,7 +107,7 @@ function WarrantyCountCell({ row, showCount }: { row: AssetRegisterRow; showCoun
   const counted = row.lastVerifiedAt;
   return (
     <span className="block min-w-0">
-      <span className={cn("flex items-center gap-1.5 whitespace-nowrap", warranty.className)} title={warranty.title}>
+      <span className={cn("flex items-center gap-1 whitespace-nowrap", warranty.className)} title={warranty.title}>
         <WarrantyIcon aria-hidden className="size-3.5 shrink-0" />
         {warranty.label}
       </span>
@@ -302,7 +302,7 @@ function registerColumns({
           <span className="nx-icon-badge size-8" data-tone="default" aria-hidden>
             <AssetTypeIcon assetType={row.assetType} className="size-4" />
           </span>
-          <div className={cn("min-w-0", narrow ? "max-w-[8.5rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>
+          <div className={cn("min-w-0", narrow ? "max-w-[7rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>
             <span className="block truncate font-medium" title={productLabel(row)}>{productLabel(row)}</span>
             <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
               {row.assetNumber}
