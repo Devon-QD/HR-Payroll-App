@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.173.0",
+    "title": "Pay run steps as breathing circles",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Pay run progress looks like the close checklist:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The progress at the top of every pay run is now a row of circles joined by lines: Draft, Approved, Posted and Payments matched. Each finished step still names who did it and when.",
+                "children": []
+              },
+              {
+                "text": "Finished steps pop in one after another and then gently breathe, a soft green ring that swells and fades in turn. The next step glows softly in the theme colour.",
+                "children": []
+              },
+              {
+                "text": "The Close checklist's circles breathe the same way.",
+                "children": []
+              },
+              {
+                "text": "The \"Where the gross goes\" chart now shows the amounts as well as the shares.",
+                "children": []
+              },
+              {
+                "text": "With Reduce motion on, or when printing, the circles stay still.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.172.0",
     "title": "Pay run progress, charts that move gently, tidier text and corners",
     "sections": [
