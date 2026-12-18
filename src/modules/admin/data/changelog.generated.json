@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.181.0",
+    "title": "Leave register Excel shows each leave type clearly",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Reports → Leave register → Download Excel** now shows which leave was taken at a glance:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The **Leave** sheet starts with the leave type, and lists the leave type by type (Vacation, Personal, Sick and so on, in your own order). Each type's lines have its colour on the left edge and a light wash, the same colours as on screen.",
+                "children": []
+              },
+              {
+                "text": "Under the list, **one total line per leave type** gives its requests, days in the period, days used and days booked ahead, before the grand total.",
+                "children": []
+              },
+              {
+                "text": "For a contract year, each type's total line also writes out the year's balance, for example \"15 entitlement + 2 carried − 5 used − 4 booked = 8 left\".",
+                "children": []
+              },
+              {
+                "text": "The **Summary** and **Times off** sheets use the same colours for each type.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.180.0",
     "title": "Leave types stand out in the leave register",
     "sections": [
@@ -40,7 +79,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.179.0",
