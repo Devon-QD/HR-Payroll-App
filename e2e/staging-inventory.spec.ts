@@ -70,7 +70,7 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   await page.getByRole("link", { name: `Show ${name}` }).first().click();
   const panel = page.getByTestId("inventory-inspection");
   await expect(panel).toBeVisible();
-  await expect(panel.getByText("5 each")).toBeVisible();
+  await expect(panel.getByText("5 each", { exact: true }).first()).toBeVisible();
 
   // Edit the brand.
   await page.goto(`${itemUrl}/edit`);

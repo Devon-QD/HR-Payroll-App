@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { FileText, History, Pencil } from "lucide-react";
+import { FileText, History, Package, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
@@ -57,7 +57,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
       <RecordBand
         eyebrow={item.categoryPath}
         title={item.name}
-        icon={<ItemThumb itemId={item.id} photoFileId={item.photoFileId} name={item.name} size="lg" />}
+        icon={item.photoFileId ? <ItemThumb itemId={item.id} photoFileId={item.photoFileId} name={item.name} /> : <Package />}
         subtitle={[item.sku, item.brand, item.model].filter(Boolean).join(" · ")}
         chips={
           <>
