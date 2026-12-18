@@ -2189,14 +2189,27 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
  */
 @layer components {
   /*
-   * Fluent refresh: the page header sits directly on the content layer —
-   * no card, gradient or shadow — with the same title / description /
-   * command bar row on every page and a hairline under it.
+   * Fluent refresh: the same title / description / command bar row on
+   * every page, with no gradient or shadow.
+   */
+  /*
+   * Colour pass (v0.175.0): the header band sits on a soft wash of the
+   * organisation colour with a faint ring in the same tone, so every page
+   * opens with the theme. Flat — no gradient or shadow — and it follows
+   * each theme and dark mode through --tint and --primary.
    */
   .nx-page-band {
     position: relative;
-    padding: 0.25rem 0 1rem;
-    border-bottom: 1px solid var(--border);
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--tint) 70%, var(--card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .nx-page-band {
+      padding: 1.125rem 1.375rem;
+    }
   }
 
   /* Headers already inside a card or dialog stay flat. */
@@ -2218,12 +2231,20 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
     height: 2.5rem;
     margin-top: 0.125rem;
     border-radius: var(--radius-card);
-    background: var(--tint);
+    background: var(--card);
     color: var(--primary);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+
+  /* Inside a card the band is flat, so the icon keeps its tinted tile. */
+  :where([data-slot="dialog-content"], [data-slot="sheet-content"], .bg-card)
+    .nx-page-band-icon {
+    background: var(--tint);
+    box-shadow: none;
   }
 
   .nx-page-band-avatar {
-    box-shadow: 0 0 0 1px var(--border);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 18%, var(--border));
   }
 }
 

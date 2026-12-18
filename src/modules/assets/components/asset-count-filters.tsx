@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
+import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
+
+/** The app's icon-chip tones (nx-icon-badge), as on Home's metric cards. */
+export type AssetCountTone = "default" | "info" | "success" | "warning" | "danger";
 
 export type AssetCountFilter = {
   key: string;
@@ -15,14 +19,17 @@ export type AssetCountFilter = {
   attention?: boolean;
   /** Strip only: the small icon before the count. */
   icon?: LucideIcon;
+  /** Strip only: the icon chip's tone; a zero count shows it grey. */
+  tone?: AssetCountTone;
 };
 
 /**
  * The register's counts as one row of filters: each opens the list filtered
  * to it. Replaces the large metric tiles, which mostly showed zeros.
  *
- * `strip` joins them into one thin bar (count before label, an icon each);
- * a count that needs attention and is above zero gets a warning tint.
+ * `strip` joins them into one thin bar: a tinted icon chip in the app's
+ * tone for each count (grey at zero), then the count and label. A count
+ * that needs attention and is above zero draws its number in the warning ink.
  */
 export function AssetCountFilters({
   items,
@@ -52,19 +59,25 @@ export function AssetCountFilters({
                 aria-label={`${item.label} ${item.count}`}
                 title={item.hint}
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors xl:min-h-9",
+                  "inline-flex min-h-11 items-center gap-2 whitespace-nowrap py-1.5 pr-3.5 pl-2 text-sm transition-colors xl:min-h-10",
                   item.active
-                    ? "bg-primary/10 text-primary"
-                    : warn
-                      ? "bg-warning-bg text-warning-ink hover:bg-warning/20"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    ? "bg-primary/10 text-primary shadow-[inset_0_-2px_0_var(--color-primary)]"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                {Icon ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
+                {Icon ? (
+                  <span
+                    className="nx-icon-badge size-7"
+                    data-tone={item.count > 0 ? (item.tone ?? "default") : "neutral"}
+                    aria-hidden
+                  >
+                    <Icon className="size-3.5" />
+                  </span>
+                ) : null}
                 <span
                   className={cn(
                     "font-semibold tabular-nums",
-                    item.active ? undefined : warn ? "text-warning-ink" : "text-foreground",
+                    item.active ? undefined : warn ? "text-warning-ink" : item.count > 0 ? "text-foreground" : undefined,
                   )}
                 >
                   {item.count}

@@ -12,6 +12,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { assetAttentionRequiredWhere } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
 import { getLocationOptions } from "@/src/modules/assets/data/get-locations";
+import { getProfilePhotoSrcMap } from "@/src/modules/hr/data/profile-photo";
 import {
   assetWhereFor,
   getAssetAccess,
@@ -116,6 +117,8 @@ export type AssetRegisterRow = {
   departmentName: string | null;
   /** Last stock count that observed it (ISO), filled for register pages only. */
   lastVerifiedAt?: string | null;
+  /** The holder's profile photo URL, when they have one (register pages). */
+  holderPhotoSrc?: string | null;
 };
 
 export type AssetRegisterData = {
@@ -458,24 +461,45 @@ async function loadAssetRegister(
     page: unbounded ? 1 : page,
     pageSize: effectivePageSize,
     totalPages: unbounded ? 1 : Math.max(1, Math.ceil(totalCount / pageSize)),
-    rows: await withLastVerified(rows.map(mapRegisterRow)),
+    rows: await withRegisterExtras(rows.map(mapRegisterRow)),
   };
 }
 
-/** Adds when each listed asset was last seen in a stock count (one grouped query for the page). */
-async function withLastVerified(rows: AssetRegisterRow[]): Promise<AssetRegisterRow[]> {
+/**
+ * Adds, for the page's rows only: when each asset was last seen in a stock
+ * count (one grouped query) and the holder's profile photo, as on the
+ * People list (the photo route checks who may see it).
+ */
+async function withRegisterExtras(rows: AssetRegisterRow[]): Promise<AssetRegisterRow[]> {
   if (rows.length === 0) return rows;
-  const counted = await prisma.assetVerificationLine.groupBy({
-    by: ["assetId"],
-    where: {
-      assetId: { in: rows.map((row) => row.id) },
-      observation: { not: "PENDING" },
-      observedAt: { not: null },
-    },
-    _max: { observedAt: true },
-  });
+  const holderIds = [
+    ...new Set(
+      rows
+        .map((row) => (row.openAssignment ? row.openAssignment.employee?.id : row.assignedEmployee?.id))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+  const [counted, photos] = await Promise.all([
+    prisma.assetVerificationLine.groupBy({
+      by: ["assetId"],
+      where: {
+        assetId: { in: rows.map((row) => row.id) },
+        observation: { not: "PENDING" },
+        observedAt: { not: null },
+      },
+      _max: { observedAt: true },
+    }),
+    getProfilePhotoSrcMap(holderIds),
+  ]);
   const latest = new Map(counted.map((line) => [line.assetId, line._max.observedAt?.toISOString() ?? null]));
-  return rows.map((row) => ({ ...row, lastVerifiedAt: latest.get(row.id) ?? null }));
+  return rows.map((row) => {
+    const holderId = row.openAssignment ? row.openAssignment.employee?.id : row.assignedEmployee?.id;
+    return {
+      ...row,
+      lastVerifiedAt: latest.get(row.id) ?? null,
+      holderPhotoSrc: holderId ? (photos.get(holderId) ?? null) : null,
+    };
+  });
 }
 
 /**

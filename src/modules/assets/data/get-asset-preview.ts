@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { getAssetById } from "@/src/modules/assets/data/get-assets";
 import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
+import { getProfilePhotoSrcMap } from "@/src/modules/hr/data/profile-photo";
+import { personInitials } from "@/src/lib/person-initials";
 
 export type AssetPreviewActivity = { at: string; text: string };
 
@@ -16,7 +18,15 @@ export type AssetPreview = {
   category: string;
   status: string;
   condition: string;
-  holder: { name: string; href: string | null; board: boolean } | null;
+  holder: {
+    name: string;
+    href: string | null;
+    board: boolean;
+    /** Two-letter initials, shown when there is no photo. */
+    initials: string;
+    /** Profile photo URL (the photo route checks who may see it). */
+    photoSrc: string | null;
+  } | null;
   location: string | null;
   purchaseDate: string | null;
   purchaseDatePrecision: string | null;
@@ -48,19 +58,23 @@ export async function getAssetPreview(id: string, now = new Date()): Promise<Ass
   const asset = await getAssetById(id);
   if (!asset) return null;
 
-  const [verification] = await Promise.all([
+  const open = asset.assignments.find((row) => !row.returnedAt) ?? null;
+  const holderPerson = open?.employee ?? asset.assignedEmployee ?? null;
+
+  const [verification, photos] = await Promise.all([
     prisma.assetVerificationLine.findFirst({
       where: { assetId: id, observation: { not: "PENDING" }, observedAt: { not: null } },
       orderBy: { observedAt: "desc" },
       select: { observedAt: true, observation: true },
     }),
+    getProfilePhotoSrcMap(holderPerson ? [holderPerson.id] : []),
   ]);
 
-  const open = asset.assignments.find((row) => !row.returnedAt) ?? null;
-  const holderPerson = open?.employee ?? asset.assignedEmployee ?? null;
   const holder = holderPerson
     ? {
         name: personName(holderPerson),
+        initials: personInitials(holderPerson.preferredName ?? holderPerson.firstName, holderPerson.lastName),
+        photoSrc: photos.get(holderPerson.id) ?? null,
         board: isBoardHolder(holderPerson),
         href: isBoardHolder(holderPerson)
           ? `/payroll/board/${holderPerson.id}/assets`

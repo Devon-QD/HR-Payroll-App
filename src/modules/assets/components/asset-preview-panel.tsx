@@ -12,7 +12,10 @@ import {
   X,
 } from "lucide-react";
 
+import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
+import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
+import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
@@ -60,7 +63,9 @@ function PanelCard({
         className="-mx-1 flex items-center justify-between gap-2 rounded-md px-1 text-sm font-medium hover:text-primary"
       >
         <span className="flex items-center gap-2">
-          <Icon aria-hidden className="size-4 text-muted-foreground" />
+          <span className="nx-icon-badge size-6" data-tone="default" aria-hidden>
+            <Icon className="size-3.5" />
+          </span>
           {title}
         </span>
         <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
@@ -146,7 +151,7 @@ export function AssetPreviewPanel({
     >
       <div className="flex flex-col gap-2.5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
         <section className="relative flex gap-3 rounded-xl border bg-card p-3.5">
-          <div className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <div className="nx-icon-badge nx-icon-badge--chip size-16" data-tone="default" aria-hidden>
             <AssetTypeIcon assetType={asset.assetType} className="size-8" />
           </div>
           <div className="min-w-0 flex-1 space-y-1.5 pr-7">
@@ -190,14 +195,26 @@ export function AssetPreviewPanel({
         <PanelCard title="Custody" icon={UsersRound} href={section("custody")} testId="asset-preview-custody">
           <Fact label="Holder">
             {asset.holder ? (
-              asset.holder.href ? (
-                <Link href={asset.holder.href} className="hover:underline">
-                  {asset.holder.name}
-                  {asset.holder.board ? " · Board" : ""}
-                </Link>
-              ) : (
-                asset.holder.name
-              )
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  className="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-[0.625rem] font-bold text-primary"
+                  aria-hidden
+                >
+                  <PhotoOrInitials
+                    src={asset.holder.photoSrc ? profilePhotoSizedSrc(asset.holder.photoSrc, 64) : null}
+                    initials={asset.holder.initials}
+                    size={24}
+                  />
+                </span>
+                {asset.holder.href ? (
+                  <Link href={asset.holder.href} className="min-w-0 hover:underline">
+                    {asset.holder.name}
+                    {asset.holder.board ? " · Board" : ""}
+                  </Link>
+                ) : (
+                  <span className="min-w-0">{asset.holder.name}</span>
+                )}
+              </span>
             ) : (
               <span className="text-muted-foreground">Not assigned</span>
             )}
@@ -249,7 +266,9 @@ export function AssetPreviewPanel({
               className="-mx-1 flex items-center justify-between gap-2 rounded-md px-1 text-sm font-medium hover:text-primary"
             >
               <span className="flex items-center gap-2">
-                <Clock aria-hidden className="size-4 text-muted-foreground" />
+                <span className="nx-icon-badge size-6" data-tone="default" aria-hidden>
+                  <Clock className="size-3.5" />
+                </span>
                 Recent activity
               </span>
               <ChevronRight aria-hidden className="size-4 text-muted-foreground" />

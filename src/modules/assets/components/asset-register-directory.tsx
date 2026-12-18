@@ -3,9 +3,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { AlertTriangle, Download, Printer } from "lucide-react";
+import { Building2, Download, PackageOpen, Printer, Shield, ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
 
+import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
+import { personInitials } from "@/src/lib/person-initials";
+import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
+import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -74,29 +78,45 @@ function warrantyPresentation(warrantyEndsOn: string | null): {
   /** Full date, for the tooltip. */
   title: string | undefined;
   className: string;
+  tone: keyof typeof WARRANTY_TONE;
 } {
   const short = warrantyShortLabel(warrantyEndsOn, todayIsoDate());
   return {
     label: short.label,
     title: warrantyEndsOn ? `Warranty ends ${formatDisplayDate(warrantyEndsOn)}` : undefined,
     className: WARRANTY_TONE[short.tone],
+    tone: short.tone,
   };
 }
 
-/** Warranty on the first line, the last stock count under it. */
+const WARRANTY_ICON = {
+  muted: Shield,
+  ok: ShieldCheck,
+  soon: ShieldAlert,
+  expired: ShieldX,
+} as const satisfies Record<keyof typeof WARRANTY_TONE, unknown>;
+
+/**
+ * Warranty on the first line, the last stock count under it. Colours are the
+ * badge tones: green while covered, amber ending soon, red expired, grey not
+ * recorded; the count gets a dot in the same tones as a status badge.
+ */
 function WarrantyCountCell({ row, showCount }: { row: AssetRegisterRow; showCount: boolean }) {
   const warranty = warrantyPresentation(row.warrantyEndsOn);
+  const WarrantyIcon = WARRANTY_ICON[warranty.tone];
   const counted = row.lastVerifiedAt;
   return (
     <span className="block min-w-0">
-      <span className={cn("flex items-center gap-1 whitespace-nowrap", warranty.className)} title={warranty.title}>
-        {warranty.className === WARRANTY_TONE.expired || warranty.className === WARRANTY_TONE.soon ? (
-          <AlertTriangle aria-hidden className="size-3.5 shrink-0" />
-        ) : null}
+      <span className={cn("flex items-center gap-1.5 whitespace-nowrap", warranty.className)} title={warranty.title}>
+        <WarrantyIcon aria-hidden className="size-3.5 shrink-0" />
         {warranty.label}
       </span>
       {showCount ? (
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+        <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+          <span
+            aria-hidden
+            className={cn("size-1.5 shrink-0 rounded-full", counted ? "bg-success" : "bg-warning")}
+          />
           {counted ? `Counted ${formatDisplayDate(counted)}` : "Not counted yet"}
         </span>
       ) : null}
@@ -114,6 +134,42 @@ function conditionClass(condition: string): string {
 
 function storedLocationName(row: AssetRegisterRow): string | null {
   return row.location?.name ?? null;
+}
+
+/**
+ * The small round mark before the holder: the person's photo or initials in
+ * the theme tint (as on the People list), a grey building for an office, a
+ * grey box for stock.
+ */
+function HolderMark({
+  row,
+  employee,
+  office,
+}: {
+  row: AssetRegisterRow;
+  employee: { firstName: string; lastName: string; preferredName: string | null } | null | undefined;
+  office: boolean;
+}) {
+  if (employee) {
+    return (
+      <span
+        className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-[0.6875rem] font-bold text-primary"
+        aria-hidden
+      >
+        <PhotoOrInitials
+          src={row.holderPhotoSrc ? profilePhotoSizedSrc(row.holderPhotoSrc, 64) : null}
+          initials={personInitials(employee.preferredName ?? employee.firstName, employee.lastName)}
+          size={32}
+        />
+      </span>
+    );
+  }
+  const Icon = office ? Building2 : PackageOpen;
+  return (
+    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground" aria-hidden>
+      <Icon className="size-3.5" />
+    </span>
+  );
 }
 
 /**
@@ -169,14 +225,17 @@ function HeldByCell({
   ].filter(Boolean);
 
   return (
-    <span className={cn("block min-w-0", narrow ? "max-w-[8.5rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>
-      <span className="flex flex-wrap items-center gap-1.5">
-        {holder}
-        {employee ? <BoardHolderChip holder={employee} /> : null}
+    <span className="flex min-w-0 items-center gap-2.5">
+      <HolderMark row={row} employee={employee} office={Boolean(office)} />
+      <span className={cn("block min-w-0", narrow ? "max-w-[7rem] 2xl:max-w-[11rem]" : "max-w-[13rem] xl:max-w-[15rem]")}>
+        <span className="flex flex-wrap items-center gap-1.5">
+          {holder}
+          {employee ? <BoardHolderChip holder={employee} /> : null}
+        </span>
+        {second.length > 0 ? (
+          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{second.join(" · ")}</span>
+        ) : null}
       </span>
-      {second.length > 0 ? (
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">{second.join(" · ")}</span>
-      ) : null}
     </span>
   );
 }
@@ -228,7 +287,7 @@ function registerColumns({
       header: "Asset",
       cell: (row) => (
         <div className="flex items-center gap-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <span className="nx-icon-badge size-8" data-tone="default" aria-hidden>
             <AssetTypeIcon assetType={row.assetType} className="size-4" />
           </span>
           <div className={cn("min-w-0", narrow ? "max-w-[8.5rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>

@@ -20,7 +20,7 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { OverflowMenu } from "@/src/components/overflow-menu";
-import { AssetCountFilters } from "@/src/modules/assets/components/asset-count-filters";
+import { AssetCountFilters, type AssetCountFilter } from "@/src/modules/assets/components/asset-count-filters";
 import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { AssetPreviewPanel } from "@/src/modules/assets/components/asset-preview-panel";
 import { getAssetPreview } from "@/src/modules/assets/data/get-asset-preview";
@@ -206,13 +206,13 @@ export default async function AssetsPage({
       ? `${toClassify.department} asset${toClassify.department === 1 ? " has" : "s have"} no responsible department`
       : null,
   ].filter(Boolean);
-  const countItems = [
-    { key: "all", icon: Layers, label: "All", count: summary.totalCount, href: buildListFilterUrl("/assets", tileQuery), active: totalActive, hint: trend(summary.totalCount, "total") },
-    { key: "assigned", icon: UserRound, label: "Assigned", count: summary.statusCounts.ASSIGNED, href: buildListFilterUrl("/assets", { ...tileQuery, status: "ASSIGNED" }), active: status === "ASSIGNED" && !attentionRequiredOnly, hint: trend(summary.statusCounts.ASSIGNED, "assigned") },
-    { key: "available", icon: PackageOpen, label: "Available", count: summary.statusCounts.AVAILABLE, href: buildListFilterUrl("/assets", { ...tileQuery, status: "AVAILABLE" }), active: status === "AVAILABLE" && !attentionRequiredOnly, hint: trend(summary.statusCounts.AVAILABLE, "available") },
-    { key: "repair", icon: Wrench, label: "In repair", count: summary.statusCounts.IN_REPAIR, href: buildListFilterUrl("/assets", { ...tileQuery, status: "IN_REPAIR" }), active: status === "IN_REPAIR" && !attentionRequiredOnly, hint: trend(summary.statusCounts.IN_REPAIR, "inRepair"), attention: true },
-    { key: "overdue", icon: CalendarClock, label: "Overdue loans", count: attention.overdueLoanCount, href: buildListFilterUrl("/assets", { ...tileQuery, loan: "overdue" }), active: overdueLoansOnly, hint: trend(attention.overdueLoanCount, "overdueLoans"), attention: true },
-    { key: "attention", icon: AlertTriangle, label: "Needs attention", count: summary.attentionRequiredCount, href: buildListFilterUrl("/assets", { ...tileQuery, attention: "required" }), active: attentionRequiredOnly, hint: "Warranty expired or ending within 90 days, or a loan overdue", attention: true },
+  const countItems: AssetCountFilter[] = [
+    { key: "all", tone: "default", icon: Layers, label: "All", count: summary.totalCount, href: buildListFilterUrl("/assets", tileQuery), active: totalActive, hint: trend(summary.totalCount, "total") },
+    { key: "assigned", tone: "info", icon: UserRound, label: "Assigned", count: summary.statusCounts.ASSIGNED, href: buildListFilterUrl("/assets", { ...tileQuery, status: "ASSIGNED" }), active: status === "ASSIGNED" && !attentionRequiredOnly, hint: trend(summary.statusCounts.ASSIGNED, "assigned") },
+    { key: "available", tone: "success", icon: PackageOpen, label: "Available", count: summary.statusCounts.AVAILABLE, href: buildListFilterUrl("/assets", { ...tileQuery, status: "AVAILABLE" }), active: status === "AVAILABLE" && !attentionRequiredOnly, hint: trend(summary.statusCounts.AVAILABLE, "available") },
+    { key: "repair", tone: "warning", icon: Wrench, label: "In repair", count: summary.statusCounts.IN_REPAIR, href: buildListFilterUrl("/assets", { ...tileQuery, status: "IN_REPAIR" }), active: status === "IN_REPAIR" && !attentionRequiredOnly, hint: trend(summary.statusCounts.IN_REPAIR, "inRepair"), attention: true },
+    { key: "overdue", tone: "danger", icon: CalendarClock, label: "Overdue loans", count: attention.overdueLoanCount, href: buildListFilterUrl("/assets", { ...tileQuery, loan: "overdue" }), active: overdueLoansOnly, hint: trend(attention.overdueLoanCount, "overdueLoans"), attention: true },
+    { key: "attention", tone: "warning", icon: AlertTriangle, label: "Needs attention", count: summary.attentionRequiredCount, href: buildListFilterUrl("/assets", { ...tileQuery, attention: "required" }), active: attentionRequiredOnly, hint: "Warranty expired or ending within 90 days, or a loan overdue", attention: true },
   ];
 
   return (
