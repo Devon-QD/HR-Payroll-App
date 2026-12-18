@@ -83,6 +83,21 @@ export function corporatePalette(primaryColor: string | null): CorporateReportPa
   };
 }
 
+/** "#2a78d6" → "FF2A78D6". */
+function hexArgb(hex: string): string {
+  return `FF${hex.replace("#", "").slice(0, 6).toUpperCase()}`;
+}
+
+/** A hex colour washed towards white: amount 0 is white, 1 the colour. */
+function tintArgb(hex: string, amount: number): string {
+  const n = hex.replace("#", "");
+  return `FF${[0, 2, 4]
+    .map((i) => Math.round(255 - (255 - parseInt(n.slice(i, i + 2), 16)) * amount))
+    .map((v) => v.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()}`;
+}
+
 const solid = (color: string) => ({
   type: "pattern" as const,
   pattern: "solid" as const,
@@ -437,6 +452,8 @@ export function writeCorporateTable<Row>(
     rows: Row[];
     /** Labelled part-totals between the rows and the totals row. */
     subtotals?: Row[];
+    /** Hex colour per row / subtotal: coloured first-cell edge and a light wash. */
+    accents?: { rows: Array<string | null>; subtotals: Array<string | null> };
     palette: CorporateReportPalette;
     /** Column for the TOTAL label; null leaves the totals row out. */
     totalLabelCol: number | null;
@@ -507,6 +524,9 @@ export function writeCorporateTable<Row>(
   const firstSubtotal = firstRow + Math.max(rows.length, 1);
   const writeRow = (row: Row, rowNumber: number, isSubtotal: boolean) => {
     const excelRow = sheet.getRow(rowNumber);
+    const accent = isSubtotal
+      ? input.accents?.subtotals[rowNumber - firstSubtotal]
+      : input.accents?.rows[rowNumber - firstRow];
     let lines = 1;
     columns.forEach((column, index) => {
       const value = column.value(row);
@@ -531,6 +551,13 @@ export function writeCorporateTable<Row>(
         ...leftRule(index + 1),
         bottom: { style: "hair", color: { argb: palette.hairline } },
       };
+      if (accent) {
+        cell.fill = solid(tintArgb(accent, isSubtotal ? 0.24 : 0.1));
+        if (index === 0) {
+          cell.border = { ...cell.border, left: { style: "thick", color: { argb: hexArgb(accent) } } };
+          cell.font = font({ bold: true, color: palette.ink });
+        }
+      }
       cell.protection = { locked: false };
       if (typeof value === "string") {
         lines = Math.max(

@@ -50,6 +50,14 @@ export type ReportExportTable = {
   emptyMessage?: string;
   /** Warning bar for figures that are not final. */
   previewLabel?: string;
+  /**
+   * A colour (hex, "#2a78d6") per row, or null: a thick coloured edge on the
+   * first cell and a light wash across the row, for rows of one kind (such
+   * as a leave type). The first column should name the kind.
+   */
+  rowAccents?: Array<string | null>;
+  /** The same for the subtotal rows, washed a little stronger. */
+  subtotalAccents?: Array<string | null>;
 };
 
 export function reportTableToCsvMatrix(table: ReportExportTable): {

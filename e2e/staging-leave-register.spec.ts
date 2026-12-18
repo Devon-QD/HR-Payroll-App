@@ -1,3 +1,4 @@
+import ExcelJS from "exceljs";
 import { expect, test, type Page } from "playwright/test";
 
 /**
@@ -99,6 +100,13 @@ test("one person: contract year with balances, other periods, print and Excel", 
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("spreadsheetml");
   expect((await response.body()).byteLength).toBeGreaterThan(2000);
+  // The Leave sheet starts with the leave type, so each line says which leave it is.
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load((await response.body()) as unknown as ExcelJS.Buffer);
+  const sheet = book.getWorksheet("Leave")!;
+  let headerRow = 0;
+  sheet.eachRow((row, n) => { if (!headerRow && row.getCell(1).value === "Leave type" && row.getCell(2).value === "Paid") headerRow = n; });
+  expect(headerRow).toBeGreaterThan(0);
 });
 
 test("Absence patterns: HR sets the Bradford bands and goes back to the starting ones", async ({ page }) => {

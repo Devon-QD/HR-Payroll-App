@@ -344,6 +344,7 @@ function appendReportSheet(
     groups,
     rows: table.rows,
     subtotals,
+    accents: { rows: table.rowAccents ?? [], subtotals: table.subtotalAccents ?? [] },
     palette,
     totalLabelCol: !hasTotals
       ? null

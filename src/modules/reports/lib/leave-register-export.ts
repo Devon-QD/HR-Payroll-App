@@ -16,6 +16,39 @@ function metadata(data: LeaveRegisterReport): ReportExportMetadataLine[] {
   ];
 }
 
+/** Leave type colours for Excel: the light-mode --viz-1..5 (app/globals.css). */
+const SLOT_HEX = ["#2a78d6", "#eb6834", "#00b894", "#f2a600", "#ee7fac"];
+
+function typeHex(type: { slot: number } | undefined): string {
+  return type && type.slot >= 0 ? SLOT_HEX[type.slot]! : "#8a94a6";
+}
+
+/** The year's balance written out, e.g. "15 + 2 carried − 5 used − 4 booked = 8 left". */
+function balanceSum(
+  balance: { entitlement: number; carriedForward: number | null; adjustments: number | null; expired: number | null; available: number },
+  used: number,
+  booked: number,
+): string {
+  const parts = [`${formatDays(balance.entitlement)} entitlement`];
+  if (balance.carriedForward) parts.push(`+ ${formatDays(balance.carriedForward)} carried`);
+  if (balance.adjustments) parts.push(`${balance.adjustments < 0 ? "−" : "+"} ${formatDays(Math.abs(balance.adjustments))} adjusted`);
+  if (balance.expired) parts.push(`− ${formatDays(balance.expired)} expired`);
+  parts.push(`− ${formatDays(used)} used`);
+  if (booked) parts.push(`− ${formatDays(booked)} booked`);
+  const adds =
+    balance.entitlement + (balance.carriedForward ?? 0) + (balance.adjustments ?? 0) - (balance.expired ?? 0) - used - booked;
+  // Only write it as a sum when it adds up; otherwise give the figures as they are.
+  if (Math.abs(adds - balance.available) < 0.005) return `${parts.join(" ")} = ${formatDays(balance.available)} left`;
+  return [
+    `${formatDays(balance.entitlement)} entitlement`,
+    balance.carriedForward ? `${formatDays(balance.carriedForward)} carried` : null,
+    balance.adjustments ? `${formatDays(balance.adjustments)} adjusted` : null,
+    `${formatDays(balance.available)} left`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /**
  * The leave register download. CSV gets the leave lines; Excel gets every
  * table as its own sheet: leave lines, then the summary by type.
@@ -24,14 +57,19 @@ export function buildLeaveRegisterExportTables(data: LeaveRegisterReport): Repor
   const typeById = new Map(data.types.map((t) => [t.id, t]));
   const everyone = !data.employee;
 
+  const hasBalances = data.summaries.some((s) => s.balance);
+  const groups = groupByType(data.rows, data.types);
+  const summaryById = new Map(data.summaries.map((s) => [s.type.id, s]));
   const lines: ReportExportTable = {
     title: data.employee ? `Leave register · ${data.employee.displayName}` : "Leave register",
     sheetName: "Leave",
-    groups: { requestNumber: "Request", leaveTypeName: "Leave type", startDate: "Dates", daysInPeriod: "Days", status: "Approval" },
+    groups: { leaveTypeName: "Leave type", requestNumber: "Request", startDate: "Dates", daysInPeriod: "Days", status: "Approval" },
     sumColumns: ["daysInPeriod", "used", "booked"],
     emptyMessage: "No leave in this period.",
     metadata: metadata(data),
     columns: [
+      { header: "Leave type", key: "leaveTypeName", width: 22 },
+      { header: "Paid", key: "paidLabel", width: 8 },
       { header: "Request #", key: "requestNumber", width: 14 },
       ...(everyone
         ? [
@@ -40,8 +78,6 @@ export function buildLeaveRegisterExportTables(data: LeaveRegisterReport): Repor
             { header: "Department", key: "departmentName", width: 18 },
           ]
         : []),
-      { header: "Leave type", key: "leaveTypeName", width: 18 },
-      { header: "Paid", key: "paidLabel", width: 8 },
       { header: "Start", key: "startDate", kind: "date", width: 12 },
       { header: "End", key: "endDate", kind: "date", width: 12 },
       { header: "Days in period", key: "daysInPeriod", kind: "number", width: 12 },
@@ -51,14 +87,15 @@ export function buildLeaveRegisterExportTables(data: LeaveRegisterReport): Repor
       { header: "Status", key: "status", width: 18 },
       { header: "Approved", key: "approvedAt", kind: "datetime", width: 18 },
       { header: "Approved by", key: "approvedByName", width: 20 },
+      ...(hasBalances ? [{ header: "Balance for the year", key: "balance", width: 42 }] : []),
     ],
-    rows: groupByType(data.rows, data.types).flatMap((group) => group.rows).map((row) => ({
+    rows: groups.flatMap((group) => group.rows).map((row) => ({
+      leaveTypeName: typeById.get(row.leaveTypeId)?.name ?? "",
+      paidLabel: typeById.get(row.leaveTypeId)?.isPaid === false ? "Unpaid" : "Paid",
       requestNumber: row.requestNumber ?? "",
       employeeNumber: row.employeeNumber,
       displayName: row.displayName,
       departmentName: row.departmentName ?? "",
-      leaveTypeName: typeById.get(row.leaveTypeId)?.name ?? "",
-      paidLabel: typeById.get(row.leaveTypeId)?.isPaid === false ? "Unpaid" : "Paid",
       startDate: row.startDate,
       endDate: row.endDate,
       daysInPeriod: row.daysInPeriod,
@@ -68,10 +105,29 @@ export function buildLeaveRegisterExportTables(data: LeaveRegisterReport): Repor
       status: row.statusLabel,
       approvedAt: row.approvedAt ?? "",
       approvedByName: row.approvedByName ?? "",
+      balance: "",
     })),
+    rowAccents: groups.flatMap((group) => group.rows.map(() => typeHex(group.type))),
+    // One total line per leave type, under the list, before the grand total.
+    subtotalRows: groups.length > 1 || hasBalances
+      ? groups.map((group) => {
+          const summary = summaryById.get(group.typeId);
+          const used = group.rows.reduce((sum, row) => sum + row.used, 0);
+          const booked = group.rows.reduce((sum, row) => sum + row.booked, 0);
+          return {
+            leaveTypeName: `${group.type?.name ?? "Leave"} total`,
+            paidLabel: group.type?.isPaid === false ? "Unpaid" : "Paid",
+            requestNumber: `${group.rows.length} ${group.rows.length === 1 ? "request" : "requests"}`,
+            daysInPeriod: group.days,
+            used: Number(formatDays(used)),
+            booked: Number(formatDays(booked)),
+            balance: summary?.balance ? balanceSum(summary.balance, used, booked) : "",
+          };
+        })
+      : [],
+    subtotalAccents: groups.map((group) => typeHex(group.type)),
   };
 
-  const hasBalances = data.summaries.some((s) => s.balance);
   const summary: ReportExportTable = {
     title: "Summary by leave type",
     sheetName: "Summary",
@@ -108,6 +164,7 @@ export function buildLeaveRegisterExportTables(data: LeaveRegisterReport): Repor
       averageLength: s.frequency.averageLength,
       previousUsed: s.previousUsed ?? "",
     })),
+    rowAccents: data.summaries.map((s) => typeHex(s.type)),
   };
 
   const monthTypes = data.types.filter((t) => data.monthly.some((m) => m.typeId === t.id));
@@ -158,6 +215,7 @@ export function buildLeaveRegisterExportTables(data: LeaveRegisterReport): Repor
       days: a.days,
       requests: a.requestIds.length,
     })),
+    rowAccents: data.absences.map((a) => typeHex(typeById.get(a.leaveTypeId))),
   };
 
   const showSick = data.canSeeSickPatterns;
