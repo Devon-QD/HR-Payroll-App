@@ -53,6 +53,7 @@ describe("settings hub catalog", () => {
       [
         "administration.view",
         "assets.manage",
+        "consumables.manage",
         "contracts.manage",
         "desk.settings",
         "employment_config.manage",

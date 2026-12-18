@@ -249,7 +249,7 @@ export default async function ConsumablesPage({ searchParams }: { searchParams: 
         </div>
 
         <div className="space-y-4">
-          <CalmCard title="Running out soon" meta={<span className="text-xs text-muted-foreground">at the last 90 days' pace</span>}>
+          <CalmCard title="Running out soon" meta={<span className="text-xs text-muted-foreground">at the last 90 days&apos; pace</span>}>
             {overview.runningOut.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nothing has been issued recently enough to judge.</p>
             ) : (

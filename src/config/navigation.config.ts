@@ -26,6 +26,8 @@ export const REPORTS_NAV_PERMISSIONS = [
   "administration.view",
   "assets.view",
   "assets.manage",
+  "consumables.view",
+  "consumables.manage",
   "contracts.view",
   "contracts.manage",
   "leave.approve",

@@ -581,6 +581,9 @@ export const leaveViewAllPermissionCodes = ["leave.view_all"] as const
  * can look people up without seeing personal dates. Granted additively by
  * 20270212090000_occasions_permission.
  */
+/** Supplies (consumables), added by 20270302090000_consumables to templates holding assets.* (additively). */
+export const consumablesPermissionCodes = ["consumables.view", "consumables.manage"] as const;
+
 export const occasionsPermissionCodes = ["people.occasions.view"] as const
 
 /** Templates that see birthdays and anniversaries. */

@@ -147,7 +147,7 @@ export async function issueStock(_prev: StockFormState, formData: FormData): Pro
     const kitId = text(formData, "kitId");
 
     let assetId: string | null = null;
-    let employeeId = text(formData, "employeeId");
+    const employeeId = text(formData, "employeeId");
     let departmentId: string | null = null;
     let targetLabel = "";
 

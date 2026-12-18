@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Check, Printer, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -67,10 +68,16 @@ export function DecideOrderForm({ orderId }: { orderId: string }) {
   );
 }
 
+function addDaysIso(day: string, days: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 /** Sent to the supplier, with the date it should arrive. */
 export function PlaceOrderForm({ orderId, expectedOn, defaultLeadDays, label = "Mark as sent to supplier" }: { orderId: string; expectedOn: string | null; defaultLeadDays: number | null; label?: string }) {
   const [, formAction, pending] = useOrderAction(markOrderPlaced);
-  const fallback = defaultLeadDays ? new Date(Date.now() + defaultLeadDays * 86_400_000).toISOString().slice(0, 10) : "";
+  const fallback = defaultLeadDays ? addDaysIso(todayIsoDate(), defaultLeadDays) : "";
   return (
     <form action={formAction} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="orderId" value={orderId} />
