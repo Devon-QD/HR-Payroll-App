@@ -188,6 +188,7 @@ function validateLeaveType(formData: FormData) {
       documentRequiredAfter,
       minimumNoticeDays,
       waitBeforeUseMonths: waitBeforeUseMonths > 0 ? waitBeforeUseMonths : null,
+      waitCountsEachYear: waitBeforeUseMonths > 0 && formData.get("waitCountsEachYear") === "on",
       maximumConsecutiveDays,
       allowsHalfDay: formData.get("allowsHalfDay") === "on",
       allowsNegativeBalance: formData.get("allowsNegativeBalance") === "on",

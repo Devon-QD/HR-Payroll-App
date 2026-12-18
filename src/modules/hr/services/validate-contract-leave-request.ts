@@ -1,6 +1,14 @@
 import { Prisma } from "@/generated/prisma/client";
 import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
-import { waitingPeriodMessage } from "@/src/modules/hr/lib/leave-rules";
+import {
+  checkLeaveNotice,
+  eachYearWaitMessage,
+  lockedYearAllowance,
+  yearGrantsForBalance,
+  personalAfterFirstMonthsMessage,
+  personalFirstMonthsEnd,
+  waitingPeriodMessage,
+} from "@/src/modules/hr/lib/leave-rules";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
 import { leaveBalanceCycleKey } from "@/src/modules/hr/lib/leave-balance-cycle-key";
@@ -16,7 +24,15 @@ import {
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import { openLeaveYearForDate } from "@/src/modules/hr/services/rolling-leave-cycles";
 
+
+/** Short notice is allowed, but the reason box is empty or too short. */
+export class ShortNoticeReasonRequiredError extends Error {
+  readonly field = "shortNoticeReason";
+}
+
 export type ValidatedContractLeaveRequest = {
+  /** Asked at short notice with a reason (Leave rules); null = enough notice. */
+  shortNotice?: { reason: string; daysGiven: number } | null;
   employeeId: string;
   contractId: string;
   leaveTypeId: string;
@@ -43,41 +59,24 @@ type ContractLeaveYearRow = {
   periodStart: Date;
   periodEnd: Date | null;
   personalDays: Prisma.Decimal | null;
+  vacationDays: Prisma.Decimal | null;
+  additionalVacationDays: Prisma.Decimal | null;
+  sickDays: Prisma.Decimal | null;
 };
 
-/**
- * Load EmploymentContractLeaveYear rows. The delegate may be missing until
- * prisma generate after the schema agent lands — treat as no year rows.
- */
+/** The contract's leave-year rows (allowances per year), oldest first. */
 async function loadContractLeaveYears(
   contractId: string,
 ): Promise<ContractLeaveYearRow[]> {
-  const leaveYearDelegate = (
-    prisma as unknown as {
-      employmentContractLeaveYear?: {
-        findMany: (args: {
-          where: { contractId: string };
-          select: {
-            periodStart: true;
-            periodEnd: true;
-            personalDays: true;
-          };
-          orderBy: { yearIndex: "asc" };
-        }) => Promise<ContractLeaveYearRow[]>;
-      };
-    }
-  ).employmentContractLeaveYear;
-
-  if (!leaveYearDelegate) {
-    return [];
-  }
-
-  return leaveYearDelegate.findMany({
+  return prisma.employmentContractLeaveYear.findMany({
     where: { contractId },
     select: {
       periodStart: true,
       periodEnd: true,
       personalDays: true,
+      vacationDays: true,
+      additionalVacationDays: true,
+      sickDays: true,
     },
     orderBy: { yearIndex: "asc" },
   });
@@ -119,12 +118,14 @@ async function findLeaveBalanceForDates(input: {
 }): Promise<{
   id: string;
   availableBalance: Prisma.Decimal;
+  entitlement: Prisma.Decimal;
   cycleStart: Date;
   cycleEnd: Date;
 } | null> {
   const select = {
     id: true,
     availableBalance: true,
+    entitlement: true,
     cycleStart: true,
     cycleEnd: true,
   } as const;
@@ -192,6 +193,7 @@ export async function validateContractLeaveRequest({
   startDate,
   endDate,
   skipNotice = false,
+  shortNoticeReason,
   actorUserId = null,
   givesBack = null,
 }: {
@@ -202,6 +204,11 @@ export async function validateContractLeaveRequest({
   endDate: Date;
   /** When true, bypass minimumNoticeDays (historical / cutover entry). */
   skipNotice?: boolean;
+  /**
+   * The request form's short-notice reason. Undefined = no reason box here
+   * (date changes): short notice is refused as before.
+   */
+  shortNoticeReason?: string | null;
   /** Who is booking (audit of a later leave year opened for this request). */
   actorUserId?: string | null;
   /** Changing dates: the days this request already took from the same balance. */
@@ -260,28 +267,12 @@ export async function validateContractLeaveRequest({
       minimumNoticeDays: true,
       name: true,
       waitBeforeUseMonths: true,
+      waitCountsEachYear: true,
     },
   });
 
   if (!leaveType) {
     throw new Error("The selected leave type is invalid or inactive.");
-  }
-
-  if (!skipNotice && leaveType.minimumNoticeDays > 0) {
-    const today = new Date();
-    const todayUtc = new Date(
-      Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
-    );
-    const noticeCutoff = new Date(todayUtc);
-    noticeCutoff.setUTCDate(
-      noticeCutoff.getUTCDate() + leaveType.minimumNoticeDays,
-    );
-
-    if (startDate < noticeCutoff) {
-      throw new Error(
-        `This leave type requires at least ${leaveType.minimumNoticeDays} day(s) notice.`,
-      );
-    }
   }
 
   // Waiting period: some leave (usually vacation) can only be taken after a
@@ -290,7 +281,29 @@ export async function validateContractLeaveRequest({
     getLeaveRules(contract.employee.organizationId),
     getWaivedWaitingPeriodLeaveTypeIds(contractId),
   ]);
-  const waitMessage = waitingPeriodMessage({
+
+  // Notice: too little is refused, or (Leave rules) allowed with a reason.
+  let shortNotice: { reason: string; daysGiven: number } | null = null;
+  if (!skipNotice) {
+    const notice = checkLeaveNotice({
+      requiredDays: leaveType.minimumNoticeDays,
+      startDate,
+      today: new Date(),
+      rules: leaveRules,
+      reason: shortNoticeReason,
+    });
+    if (notice.status === "REFUSED") {
+      throw new Error(notice.message);
+    }
+    if (notice.status === "NEEDS_REASON") {
+      throw new ShortNoticeReasonRequiredError(notice.message);
+    }
+    if (notice.status === "SHORT_ACCEPTED") {
+      shortNotice = { reason: notice.reason, daysGiven: notice.daysGiven };
+    }
+  }
+  // Each-year wait: checked against the balance below, not the contract start.
+  const waitMessage = leaveType.waitCountsEachYear ? null : waitingPeriodMessage({
     leaveTypeName: leaveType.name,
     contractStart: contract.startDate,
     waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
@@ -382,6 +395,45 @@ export async function validateContractLeaveRequest({
   }
 
   const leaveYears = await loadContractLeaveYears(contractId);
+
+  // Each-year wait: this contract year's allowance opens after the set
+  // months of the year; days carried over can be taken before that.
+  if (
+    leaveType.waitCountsEachYear &&
+    leaveType.waitBeforeUseMonths &&
+    balance &&
+    available &&
+    !waived.has(leaveType.id)
+  ) {
+    const locked = lockedYearAllowance({
+      waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
+      years: yearGrantsForBalance({
+        category: leaveType.category,
+        cycleStart: balance.cycleStart,
+        cycleEnd: balance.cycleEnd,
+        entitlement: Number(balance.entitlement.toString()),
+        contractYears: leaveYears.map((year) => ({
+          periodStart: year.periodStart,
+          vacationDays: year.vacationDays?.toString() ?? null,
+          additionalVacationDays: year.additionalVacationDays?.toString() ?? null,
+          personalDays: year.personalDays?.toString() ?? null,
+          sickDays: year.sickDays?.toString() ?? null,
+        })),
+      }),
+      on: startDate,
+    });
+    const yearMessage = eachYearWaitMessage({
+      leaveTypeName: leaveType.name,
+      requested: Number(calculation.requestedQuantity.toString()),
+      available: Number(available.toString()),
+      lockedDays: locked.lockedDays,
+      opensOn: locked.opensOn,
+      waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
+    });
+    if (yearMessage) {
+      throw new Error(yearMessage);
+    }
+  }
   const slicePlan = planPersonalLeaveFromVacation({
     leaveTypeCategory: leaveType.category,
     requestedQuantity: calculation.requestedQuantity.toString(),
@@ -396,7 +448,20 @@ export async function validateContractLeaveRequest({
         year.personalDays == null ? null : year.personalDays.toString(),
     })),
     mode: leaveRules.personalFromVacation,
+    firstMonthsEnd: personalFirstMonthsEnd(leaveRules, contract.startDate),
   });
+
+  // First-months rule: after those months personal leave may stop altogether.
+  if (leaveType.category === "PERSONAL") {
+    const afterMessage = personalAfterFirstMonthsMessage({
+      rules: leaveRules,
+      contractStart: contract.startDate,
+      leaveEnd: endDate,
+    });
+    if (afterMessage) {
+      throw new Error(afterMessage);
+    }
+  }
 
   let vacationSliceQuantity: Prisma.Decimal | null = null;
   let vacationLeaveBalanceId: string | null = null;
@@ -417,24 +482,8 @@ export async function validateContractLeaveRequest({
       cycleEnd: vacationCycle.cycleEnd,
     });
 
-    // Personal leave taken from vacation also waits for vacation's period.
-    const vacationType = await prisma.leaveType.findUnique({
-      where: { id: vacationBalance.leaveTypeId },
-      select: { id: true, name: true, waitBeforeUseMonths: true },
-    });
-    const vacationWait = vacationType
-      ? waitingPeriodMessage({
-          leaveTypeName: `Personal leave taken from ${vacationType.name.toLowerCase()}`,
-          contractStart: contract.startDate,
-          waitBeforeUseMonths: vacationType.waitBeforeUseMonths,
-          leaveStart: startDate,
-          waived: waived.has(vacationType.id) || waived.has(leaveType.id),
-        })
-      : null;
-    if (vacationWait) {
-      throw new Error(vacationWait);
-    }
-
+    // Personal leave can be taken from the start of the contract, even while
+    // vacation's waiting period runs: it still uses vacation days.
     assertPersonalLeaveSliceFits({
       personalRemaining: available ? available.toString() : "0",
       vacationRemaining: (sameBalance && givesBack?.vacationSliceQuantity
@@ -458,5 +507,6 @@ export async function validateContractLeaveRequest({
     days: calculation.days,
     vacationSliceQuantity,
     vacationLeaveBalanceId,
+    shortNotice,
   };
 }

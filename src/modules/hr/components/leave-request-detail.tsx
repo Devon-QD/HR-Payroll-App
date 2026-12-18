@@ -625,6 +625,13 @@ export function LeaveRequestDetailView({
               }
             />
           ) : null}
+          {request.shortNoticeReason ? (
+            <DetailItem
+              label={`Short notice (${request.shortNoticeDaysGiven ?? 0} day${request.shortNoticeDaysGiven === 1 ? "" : "s"} given)`}
+              value={request.shortNoticeReason}
+              span="full"
+            />
+          ) : null}
           {request.reason ? (
             <DetailItem label="Reason" value={request.reason} span="full" />
           ) : null}

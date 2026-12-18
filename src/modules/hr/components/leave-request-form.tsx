@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { checkLeaveNotice } from "@/src/modules/hr/lib/leave-rules";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate } from "@/src/lib/format";
 import { FormPageActions } from "@/src/components/layout/page-actions";
@@ -180,6 +181,18 @@ export function LeaveRequestForm({
     useState(false);
   const [physicalDocumentNote, setPhysicalDocumentNote] = useState("");
   const [historicalRecord, setHistoricalRecord] = useState(false);
+  const [shortNoticeReason, setShortNoticeReason] = useState("");
+  // Today (UTC day) for the first-months personal-leave rule.
+  const [todayIso] = useState(() => new Date().toISOString().slice(0, 10));
+  // First-months rule, "can no longer be taken": last day personal leave can be taken.
+  const personalLastDay =
+    data.personalFromVacation === "FIRST_MONTHS" &&
+    data.personalAfterFirstMonths === "NOT_ALLOWED" &&
+    data.personalFirstMonthsEnd
+      ? new Date(Date.parse(`${data.personalFirstMonthsEnd}T00:00:00.000Z`) - 86_400_000)
+          .toISOString()
+          .slice(0, 10)
+      : null;
   const [overlapHints, setOverlapHints] = useState<
     Awaited<ReturnType<typeof fetchLeaveOverlapHints>>
   >([]);
@@ -297,7 +310,28 @@ export function LeaveRequestForm({
     data.mode,
   ]);
 
+  // Notice: too little is refused, or (Leave rules) allowed with a reason.
+  const noticeCheck =
+    selectedBalance && startDate && !historicalRecord
+      ? checkLeaveNotice({
+          requiredDays: selectedBalance.minimumNoticeDays ?? 0,
+          startDate: new Date(`${startDate}T00:00:00.000Z`),
+          today: new Date(`${todayIso}T00:00:00.000Z`),
+          rules: {
+            shortNotice: data.shortNotice,
+            shortNoticeMinimumDays: data.shortNoticeMinimumDays,
+          },
+          reason: shortNoticeReason,
+        })
+      : null;
+  const shortNoticeAllowed =
+    noticeCheck?.status === "NEEDS_REASON" ||
+    noticeCheck?.status === "SHORT_ACCEPTED";
+  const noticeBlocks =
+    noticeCheck?.status === "REFUSED" || noticeCheck?.status === "NEEDS_REASON";
+
   const canSubmit =
+    !noticeBlocks &&
     data.balances.length > 0 &&
     Boolean(selectedBalance) &&
     Boolean(startDate) &&
@@ -324,7 +358,7 @@ export function LeaveRequestForm({
       case "type":
         return Boolean(selectedBalance);
       case "dates":
-        return Boolean(startDate && endDate && endDate >= startDate);
+        return Boolean(startDate && endDate && endDate >= startDate) && !noticeBlocks;
       case "particulars":
         return workingDays > 0 || historicalRecord;
       case "support":
@@ -572,7 +606,10 @@ export function LeaveRequestForm({
                               (data.personalFromVacation === "CONTRACT" &&
                                 data.leaveYears.some(
                                   (year) => year.personalDays != null,
-                                )),
+                                )) ||
+                              (data.personalFromVacation === "FIRST_MONTHS" &&
+                                data.personalFirstMonthsEnd != null &&
+                                todayIso < data.personalFirstMonthsEnd),
                           })
                         : null;
 
@@ -683,9 +720,53 @@ export function LeaveRequestForm({
                     ) : null}
                   </div>
                 </div>
-                {selectedBalance?.minimumNoticeDays != null &&
-                selectedBalance.minimumNoticeDays > 0 &&
-                !historicalRecord ? (
+                {noticeCheck?.status === "REFUSED" ? (
+                  <p
+                    className="text-xs font-medium text-destructive"
+                    data-testid="leave-notice-refused"
+                  >
+                    {noticeCheck.message}
+                  </p>
+                ) : shortNoticeAllowed && noticeCheck ? (
+                  <div
+                    className="space-y-2 rounded-lg border border-warning/30 bg-warning-bg p-3"
+                    data-testid="leave-short-notice"
+                  >
+                    <p className="text-sm font-medium">
+                      Short notice: {Math.max(0, noticeCheck.daysGiven)} day
+                      {noticeCheck.daysGiven === 1 ? "" : "s"} instead of{" "}
+                      {noticeCheck.requiredDays}
+                    </p>
+                    <label
+                      htmlFor="shortNoticeReason"
+                      className="block text-xs text-muted-foreground"
+                    >
+                      Say why it is needed at short notice. HR and the approvers
+                      see this and decide.
+                    </label>
+                    <Textarea
+                      id="shortNoticeReason"
+                      rows={3}
+                      maxLength={1000}
+                      value={shortNoticeReason}
+                      onChange={(event) =>
+                        setShortNoticeReason(event.target.value)
+                      }
+                      placeholder="For example: family emergency abroad, flight booked for the 12th."
+                    />
+                    {state.fieldErrors?.shortNoticeReason ? (
+                      <p className="text-xs text-destructive">
+                        {state.fieldErrors.shortNoticeReason}
+                      </p>
+                    ) : noticeCheck.status === "NEEDS_REASON" ? (
+                      <p className="text-xs text-muted-foreground">
+                        At least 10 characters.
+                      </p>
+                    ) : null}
+                  </div>
+                ) : selectedBalance?.minimumNoticeDays != null &&
+                  selectedBalance.minimumNoticeDays > 0 &&
+                  !historicalRecord ? (
                   <p className="text-xs text-muted-foreground">
                     This leave type expects at least{" "}
                     {selectedBalance.minimumNoticeDays} day(s) notice.
@@ -703,6 +784,38 @@ export function LeaveRequestForm({
                     {selectedBalance.leaveTypeName} can be taken from{" "}
                     {formatDisplayDate(selectedBalance.usableFrom)} (waiting
                     period in the contract).
+                  </p>
+                ) : null}
+                {selectedBalance?.yearWait ? (
+                  <p
+                    className="text-xs text-muted-foreground"
+                    data-testid="leave-year-wait"
+                  >
+                    This year&apos;s {formatQuantity(selectedBalance.yearWait.lockedDays)}{" "}
+                    {selectedBalance.leaveTypeName.toLowerCase()} days can be
+                    taken from {formatDisplayDate(selectedBalance.yearWait.opensOn)}.
+                    {Number(selectedBalance.availableBalance) -
+                      selectedBalance.yearWait.lockedDays >
+                    0
+                      ? ` Before then, up to ${formatQuantity(
+                          Number(selectedBalance.availableBalance) -
+                            selectedBalance.yearWait.lockedDays,
+                        )} days carried over can be taken.`
+                      : ""}
+                  </p>
+                ) : null}
+                {selectedBalance?.leaveTypeCategory === "PERSONAL" && personalLastDay ? (
+                  <p
+                    className={
+                      endDate && endDate > personalLastDay
+                        ? "text-xs font-medium text-destructive"
+                        : "text-xs text-muted-foreground"
+                    }
+                    data-testid="leave-personal-until"
+                  >
+                    Personal leave can be taken up to{" "}
+                    {formatDisplayDate(personalLastDay)}, in the first months of
+                    the contract. After that, apply for vacation leave.
                   </p>
                 ) : null}
                 {isSick ? (
@@ -823,7 +936,9 @@ export function LeaveRequestForm({
                         ? "Personal leave is also taken off your vacation leave. It counts once."
                         : data.personalFromVacation === "NEVER"
                           ? "Personal leave is separate from vacation leave."
-                          : "For these dates, personal leave is separate from vacation leave (not set on this contract year)."}
+                          : data.personalFromVacation === "FIRST_MONTHS"
+                            ? data.personalRuleText
+                            : "For these dates, personal leave is separate from vacation leave (not set on this contract year)."}
                     </p>
                     <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
                       <div>
@@ -1312,6 +1427,11 @@ export function LeaveRequestForm({
                 <input type="hidden" name="startDate" value={startDate} />
                 <input type="hidden" name="endDate" value={endDate} />
                 <input type="hidden" name="reason" value={reason} />
+                <input
+                  type="hidden"
+                  name="shortNoticeReason"
+                  value={shortNoticeAllowed ? shortNoticeReason : ""}
+                />
                 <input
                   type="hidden"
                   name="employeeComment"

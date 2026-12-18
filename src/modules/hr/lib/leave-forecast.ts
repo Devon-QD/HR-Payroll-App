@@ -17,7 +17,7 @@ import {
  */
 export type LeaveForecastData = Pick<
   NewLeaveRequestData,
-  "balances" | "holidayDates" | "leaveYearWindows" | "leaveYears" | "vacationBalance" | "personalFromVacation"
+  "balances" | "holidayDates" | "leaveYearWindows" | "leaveYears" | "vacationBalance" | "personalFromVacation" | "personalFirstMonthsEnd"
 >;
 
 export type LeaveYearWindowRow = NewLeaveRequestData["leaveYearWindows"][number];
@@ -103,6 +103,7 @@ export function forecastLeave(
       })),
       leaveYears,
       mode: data.personalFromVacation,
+      firstMonthsEnd: data.personalFirstMonthsEnd ? new Date(`${data.personalFirstMonthsEnd}T00:00:00.000Z`) : null,
     });
     const vacationLaterYear =
       requestYearIsLater && data.vacationBalance

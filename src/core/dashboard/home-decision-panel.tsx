@@ -233,6 +233,14 @@ export function HomeDecisionPanel({
                 </Fact>
               ) : null}
             </dl>
+            {result.shortNoticeReason ? (
+              <div className="rounded-lg border border-warning/30 bg-warning-bg p-3 text-sm text-warning-ink" data-testid="home-decision-short-notice">
+                <p className="text-xs font-medium">
+                  Short notice: {result.shortNoticeDaysGiven ?? 0} day{result.shortNoticeDaysGiven === 1 ? "" : "s"} given
+                </p>
+                <p className="mt-1 whitespace-pre-line">{result.shortNoticeReason}</p>
+              </div>
+            ) : null}
             {result.reason || result.employeeComment ? (
               <div className="rounded-lg border border-border bg-muted/50 p-3 text-sm">
                 <p className="text-xs font-medium text-muted-foreground">From {result.employeeName}</p>

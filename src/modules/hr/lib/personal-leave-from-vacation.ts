@@ -109,14 +109,18 @@ export function availablePersonalLeave(input: {
  * - Days in a year with personalDays != null: contribute to vacationSliceQuantity.
  * - countedUtilization equals the personal deduction (requested days), once.
  * - mode (organisation leave rule): CONTRACT follows each year as above;
- *   ALWAYS takes every chargeable day off vacation; NEVER takes none.
+ *   ALWAYS takes every chargeable day off vacation; NEVER takes none;
+ *   FIRST_MONTHS takes days before firstMonthsEnd (the first day after the
+ *   contract's personal-leave months) off vacation, and no others.
  */
 export function planPersonalLeaveFromVacation(input: {
   leaveTypeCategory: string | null | undefined;
   requestedQuantity: string;
   chargeableDays: PersonalLeaveChargeableDay[];
   leaveYears: PersonalLeaveYearInput[];
-  mode?: "CONTRACT" | "ALWAYS" | "NEVER";
+  mode?: "FIRST_MONTHS" | "CONTRACT" | "ALWAYS" | "NEVER";
+  /** FIRST_MONTHS: first day after the personal-leave months. */
+  firstMonthsEnd?: Date | null;
 }): PersonalLeaveSlicePlan {
   const mode = input.mode ?? "CONTRACT";
   const requested = formatQuantity(asNumber(input.requestedQuantity));
@@ -140,6 +144,16 @@ export function planPersonalLeaveFromVacation(input: {
 
     if (mode === "ALWAYS") {
       sliceTotal += qty;
+      continue;
+    }
+
+    if (mode === "FIRST_MONTHS") {
+      if (
+        input.firstMonthsEnd &&
+        startOfUtcDay(day.leaveDate).getTime() < startOfUtcDay(input.firstMonthsEnd).getTime()
+      ) {
+        sliceTotal += qty;
+      }
       continue;
     }
 

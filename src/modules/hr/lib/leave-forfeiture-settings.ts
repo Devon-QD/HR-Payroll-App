@@ -39,7 +39,7 @@ export const DEFAULT_LEAVE_FORFEITURE_SETTINGS: LeaveForfeitureSettings = {
   notifyHrRoleCodes: ["HR_OFFICER"],
   notifyLeaveManagers: true,
   sendEmailAlerts: true,
-  noticeDays: 30,
+  noticeDays: 60,
   warnCarriedOver: true,
 };
 

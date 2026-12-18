@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -17,8 +17,15 @@ import {
 import { saveLeaveRules, type LeaveRulesFormState } from "@/src/modules/hr/actions/save-leave-rules";
 import type { LeaveForfeitureSettings } from "@/src/modules/hr/lib/leave-forfeiture-settings";
 import {
+  SHORT_NOTICE_LABELS,
+  SHORT_NOTICE_MINIMUM_DAYS_MAX,
+  type ShortNoticeMode,
+  PERSONAL_AFTER_FIRST_MONTHS_LABELS,
+  PERSONAL_FIRST_MONTHS_MAX,
+  PERSONAL_FIRST_MONTHS_MIN,
   PERSONAL_FROM_VACATION_LABELS,
   PERSONAL_FROM_VACATION_MODES,
+  type PersonalAfterFirstMonths,
   type LeaveRulesSettings,
   type PersonalFromVacationMode,
 } from "@/src/modules/hr/lib/leave-rules";
@@ -31,6 +38,8 @@ export type LeaveRulesWaitRow = {
   name: string;
   code: string;
   waitBeforeUseMonths: number | null;
+  waitCountsEachYear: boolean;
+  minimumNoticeDays: number;
   carryForwardAllowed: boolean;
   carryForwardExpiryDays: number | null;
 };
@@ -47,6 +56,8 @@ function useResult(state: FormState) {
 }
 
 const PERSONAL_HELP: Record<PersonalFromVacationMode, string> = {
+  FIRST_MONTHS:
+    "Personal leave is for the start of each contract, before vacation can be taken. Those days come off vacation leave. Counted from each contract's start, so a new contract starts again.",
   CONTRACT:
     "Each contract year decides: when personal days are set on the contract year, personal leave also comes off vacation.",
   ALWAYS: "Every personal leave day is also taken off the person's vacation leave.",
@@ -55,34 +66,142 @@ const PERSONAL_HELP: Record<PersonalFromVacationMode, string> = {
 
 function PersonalLeaveRule({ rules }: { rules: LeaveRulesSettings }) {
   const [state, action, pending] = useKeepValuesFormAction(saveLeaveRules, idle);
+  const [mode, setMode] = useState<PersonalFromVacationMode>(rules.personalFromVacation);
   useResult(state);
   return (
     <form onSubmit={action} className="space-y-4" data-testid="leave-rules-personal-form">
+      <input type="hidden" name="section" value="personal" />
       <SectionHeading>Personal leave</SectionHeading>
       <fieldset className="space-y-3">
         <legend className="text-sm text-muted-foreground">Is personal leave taken from vacation leave?</legend>
-        {PERSONAL_FROM_VACATION_MODES.map((mode) => (
-          <label key={mode} className="flex items-start gap-3">
-            <input
-              type="radio"
-              name="personalFromVacation"
-              value={mode}
-              defaultChecked={rules.personalFromVacation === mode}
-              className="mt-1 size-4"
-            />
-            <span>
-              <span className="block text-sm font-medium">{PERSONAL_FROM_VACATION_LABELS[mode]}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{PERSONAL_HELP[mode]}</span>
-            </span>
-          </label>
+        {PERSONAL_FROM_VACATION_MODES.map((option) => (
+          <div key={option}>
+            <label className="flex items-start gap-3">
+              <input
+                type="radio"
+                name="personalFromVacation"
+                value={option}
+                checked={mode === option}
+                onChange={() => setMode(option)}
+                className="mt-1 size-4"
+              />
+              <span>
+                <span className="block text-sm font-medium">{PERSONAL_FROM_VACATION_LABELS[option]}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{PERSONAL_HELP[option]}</span>
+              </span>
+            </label>
+            {option === "FIRST_MONTHS" && mode === "FIRST_MONTHS" ? (
+              <div className="mt-3 ml-7 space-y-3 rounded-lg border border-border p-3" data-testid="leave-rules-first-months">
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium">Months from the contract start</span>
+                  <Input
+                    type="number"
+                    name="personalFirstMonths"
+                    min={PERSONAL_FIRST_MONTHS_MIN}
+                    max={PERSONAL_FIRST_MONTHS_MAX}
+                    step={1}
+                    defaultValue={rules.personalFirstMonths}
+                    className="w-28"
+                    required
+                  />
+                  <span className="block text-xs text-muted-foreground">12 is the first contract year.</span>
+                </label>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium">After that</legend>
+                  {(Object.keys(PERSONAL_AFTER_FIRST_MONTHS_LABELS) as PersonalAfterFirstMonths[]).map((after) => (
+                    <label key={after} className="flex items-start gap-3">
+                      <input
+                        type="radio"
+                        name="personalAfterFirstMonths"
+                        value={after}
+                        defaultChecked={rules.personalAfterFirstMonths === after}
+                        className="mt-1 size-4"
+                      />
+                      <span className="text-sm">{PERSONAL_AFTER_FIRST_MONTHS_LABELS[after]}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+            ) : null}
+          </div>
         ))}
       </fieldset>
       <p className="text-xs text-muted-foreground">
-        Applies to new requests and date changes. Leave already booked keeps what it took.
+        Personal leave can be applied for from the start of a contract, even while vacation leave is still in its
+        waiting period; when it comes off vacation it uses vacation days. Applies to new requests and date changes.
+        Leave already booked keeps what it took.
       </p>
       <Button type="submit" disabled={pending}>
         <Save />
         {pending ? "Saving…" : "Save personal leave rule"}
+      </Button>
+    </form>
+  );
+}
+
+const SHORT_NOTICE_HELP: Record<ShortNoticeMode, string> = {
+  REFUSE: "A request that starts sooner than the leave type's notice is refused.",
+  WITH_REASON:
+    "The request form asks why it is needed at short notice. HR and the approvers see the reason and the days of notice given, and decide.",
+};
+
+function ShortNoticeRule({ rules }: { rules: LeaveRulesSettings }) {
+  const [state, action, pending] = useKeepValuesFormAction(saveLeaveRules, idle);
+  const [mode, setMode] = useState<ShortNoticeMode>(rules.shortNotice);
+  useResult(state);
+  return (
+    <form onSubmit={action} className="space-y-4" data-testid="leave-rules-notice-form">
+      <input type="hidden" name="section" value="notice" />
+      <SectionHeading>Short notice</SectionHeading>
+      <fieldset className="space-y-3">
+        <legend className="text-sm text-muted-foreground">
+          Can leave be asked for with less notice than the leave type requires (for example 15 days when it asks for
+          30)?
+        </legend>
+        {(Object.keys(SHORT_NOTICE_LABELS) as ShortNoticeMode[]).map((option) => (
+          <div key={option}>
+            <label className="flex items-start gap-3">
+              <input
+                type="radio"
+                name="shortNotice"
+                value={option}
+                checked={mode === option}
+                onChange={() => setMode(option)}
+                className="mt-1 size-4"
+              />
+              <span>
+                <span className="block text-sm font-medium">{SHORT_NOTICE_LABELS[option]}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{SHORT_NOTICE_HELP[option]}</span>
+              </span>
+            </label>
+            {option === "WITH_REASON" && mode === "WITH_REASON" ? (
+              <div className="mt-3 ml-7 rounded-lg border border-border p-3">
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium">Fewest days&apos; notice, even with a reason</span>
+                  <Input
+                    type="number"
+                    name="shortNoticeMinimumDays"
+                    min={0}
+                    max={SHORT_NOTICE_MINIMUM_DAYS_MAX}
+                    step={1}
+                    defaultValue={rules.shortNoticeMinimumDays}
+                    className="w-28"
+                    required
+                  />
+                  <span className="block text-xs text-muted-foreground">0 = any notice, even the same day.</span>
+                </label>
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </fieldset>
+      <p className="text-xs text-muted-foreground">
+        Each leave type&apos;s notice is set on the leave type (listed below). Sick and other leave with no notice is
+        not affected.
+      </p>
+      <Button type="submit" disabled={pending}>
+        <Save />
+        {pending ? "Saving…" : "Save short-notice rule"}
       </Button>
     </form>
   );
@@ -109,8 +228,14 @@ function WaitingPeriods({ leaveTypes }: { leaveTypes: LeaveRulesWaitRow[] }) {
               </p>
               <p className="text-sm text-muted-foreground">
                 {type.waitBeforeUseMonths
-                  ? `Can be taken after ${type.waitBeforeUseMonths} month${type.waitBeforeUseMonths === 1 ? "" : "s"} of the contract`
+                  ? type.waitCountsEachYear
+                    ? `Each year's allowance can be taken after ${type.waitBeforeUseMonths} month${type.waitBeforeUseMonths === 1 ? "" : "s"} of that year`
+                    : `Can be taken after ${type.waitBeforeUseMonths} month${type.waitBeforeUseMonths === 1 ? "" : "s"} of the contract`
                   : "Can be taken from the first day"}
+                {" · "}
+                {type.minimumNoticeDays > 0
+                  ? `Ask ${type.minimumNoticeDays} day${type.minimumNoticeDays === 1 ? "" : "s"} ahead`
+                  : "No notice needed"}
                 {" · "}
                 {!type.carryForwardAllowed
                   ? "Unused leave is not carried over"
@@ -229,6 +354,9 @@ export function LeaveRulesSettingsPanel({
     <div className="space-y-8">
       <section className="rounded-xl border border-border bg-card p-5">
         <PersonalLeaveRule rules={rules} />
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5">
+        <ShortNoticeRule rules={rules} />
       </section>
       <WaitingPeriods leaveTypes={leaveTypes} />
       <section className="rounded-xl border border-border bg-card p-5">

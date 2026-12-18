@@ -39,6 +39,8 @@ function serializeRequest(request: {
   leaveBalanceId?: string | null;
   reason: string | null;
   employeeComment: string | null;
+  shortNoticeReason?: string | null;
+  shortNoticeDaysGiven?: number | null;
   status: string;
   submittedAt: Date | null;
   approvedAt: Date | null;
@@ -153,6 +155,8 @@ function serializeRequest(request: {
     leaveBalanceId: request.leaveBalanceId ?? null,
     reason: request.reason,
     employeeComment: request.employeeComment,
+    shortNoticeReason: request.shortNoticeReason ?? null,
+    shortNoticeDaysGiven: request.shortNoticeDaysGiven ?? null,
     status: request.status,
     submittedAt: request.submittedAt?.toISOString() ?? null,
     approvedAt: request.approvedAt?.toISOString() ?? null,
@@ -243,6 +247,8 @@ const requestSelect = {
   leaveBalanceId: true,
   reason: true,
   employeeComment: true,
+  shortNoticeReason: true,
+  shortNoticeDaysGiven: true,
   status: true,
   submittedAt: true,
   approvedAt: true,
@@ -392,6 +398,8 @@ const listRequestSelect = {
   requestedQuantity: true,
   reason: true,
   employeeComment: true,
+  shortNoticeReason: true,
+  shortNoticeDaysGiven: true,
   status: true,
   submittedAt: true,
   approvedAt: true,

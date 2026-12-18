@@ -29,6 +29,8 @@ export default async function LeaveRulesPage() {
         name: true,
         code: true,
         waitBeforeUseMonths: true,
+        waitCountsEachYear: true,
+        minimumNoticeDays: true,
         carryForwardAllowed: true,
         carryForwardExpiryDays: true,
       },
@@ -38,7 +40,7 @@ export default async function LeaveRulesPage() {
   return (
     <SettingsSectionChrome
       title="Leave rules"
-      description="How your organisation runs leave: whether personal leave comes out of vacation, when leave can be taken, and who is warned before leave is lost."
+      description="How your organisation runs leave: whether personal leave comes out of vacation, short-notice requests, when leave can be taken, and who is warned before leave is lost."
     >
       <LeaveRulesSettingsPanel rules={rules} forfeiture={forfeiture} leaveTypes={leaveTypes} />
     </SettingsSectionChrome>

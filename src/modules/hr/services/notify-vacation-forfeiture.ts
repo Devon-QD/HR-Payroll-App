@@ -1,3 +1,4 @@
+import { getKeptDaysByBalance, lessKept } from "@/src/modules/hr/data/get-kept-leave";
 import { NotificationSeverity } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
@@ -18,10 +19,10 @@ import {
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { carryForwardExpiryOn } from "@/src/modules/hr/lib/leave-accrual";
 import {
+  leaveOpeningInWindow,
   CARRIED_OVER_EXPIRY_NOTIFICATION_TITLE,
   evaluateCarriedOverExpiryAlert,
   formatCarriedOverExpiryMessage,
-  leaveUsableFrom,
 } from "@/src/modules/hr/lib/leave-rules";
 import { getLeaveYouCanTake } from "@/src/modules/hr/data/get-leave-you-can-take";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
@@ -263,12 +264,14 @@ export async function notifyVacationForfeitureReminders(
       : [];
 
   const dedupeSince = addUtcDays(today, -14);
+  // Days kept on outside approval are not lost: leave them out.
+  const kept = await getKeptDaysByBalance(balances.map((balance) => balance.id));
 
   for (const balance of balances) {
     const contract = balance.contract;
     const employee = contract.employee;
     const alert = evaluateVacationForfeitureAlert({
-      availableVacation: balance.availableBalance.toString(),
+      availableVacation: lessKept(balance.availableBalance, kept.get(balance.id)),
       contractEndDate: contract.endDate,
       asOf: today,
       noticeDays: settings.noticeDays,
@@ -456,12 +459,13 @@ export async function notifyCarriedOverLeaveExpiryReminders(
         ? await resolveHrRecipients(organization.id, settings)
         : [];
     const dedupeSince = addUtcDays(today, -14);
+    const kept = await getKeptDaysByBalance(balances.map((balance) => balance.id));
 
     for (const balance of balances) {
       const expiryDays = balance.leaveType.carryForwardExpiryDays;
       const alert = evaluateCarriedOverExpiryAlert({
         carriedForward: balance.carriedForward.toString(),
-        availableBalance: balance.availableBalance.toString(),
+        availableBalance: lessKept(balance.availableBalance, kept.get(balance.id)),
         expiresOn: expiryDays ? carryForwardExpiryOn(balance.cycleStart, expiryDays) : null,
         asOf: today,
         noticeDays: settings.noticeDays,
@@ -582,7 +586,7 @@ export async function notifyLeaveNowOpenReminders(
 
   const leaveTypes = await prisma.leaveType.findMany({
     where: { isActive: true, requiresBalance: true, waitBeforeUseMonths: { gt: 0 } },
-    select: { id: true, organizationId: true, name: true, waitBeforeUseMonths: true },
+    select: { id: true, organizationId: true, name: true, waitBeforeUseMonths: true, waitCountsEachYear: true },
   });
   if (leaveTypes.length === 0) return { considered, notified, skipped };
 
@@ -595,7 +599,8 @@ export async function notifyLeaveNowOpenReminders(
       where: {
         ...liveEmploymentContractWhere,
         ...(options.employeeId ? { employeeId: options.employeeId } : {}),
-        startDate: { gte: startedAfter, lte: today },
+        // Each-year wait: any contract can have a year opening now.
+        startDate: leaveType.waitCountsEachYear ? { lte: today } : { gte: startedAfter, lte: today },
         employee: { organizationId: leaveType.organizationId, isArchived: false, ...staffOnlyEmployeeWhere() },
         leaveBalances: { some: { leaveTypeId: leaveType.id, supersededAt: null } },
       },
@@ -614,11 +619,21 @@ export async function notifyLeaveNowOpenReminders(
     });
 
     for (const contract of contracts) {
-      const opens = leaveUsableFrom(contract.startDate, months);
-      if (!opens || opens < earliest || opens > today) continue;
+      const opening = leaveOpeningInWindow({
+        contractStart: contract.startDate,
+        waitBeforeUseMonths: months,
+        eachYear: leaveType.waitCountsEachYear,
+        from: earliest,
+        to: today,
+      });
+      if (!opening) continue;
       considered += 1;
 
-      const title = `${leaveType.name} can now be applied for`;
+      // Year 1 keeps the plain title (sent once per contract, as before).
+      const title =
+        opening.yearIndex > 1
+          ? `${leaveType.name} for contract year ${opening.yearIndex} can now be applied for`
+          : `${leaveType.name} can now be applied for`;
       const existing = await prisma.notification.findFirst({
         where: { relatedType: "EmploymentContract", relatedId: contract.id, title },
         select: { id: true },

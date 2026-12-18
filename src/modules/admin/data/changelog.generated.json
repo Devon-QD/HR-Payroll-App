@@ -1,5 +1,56 @@
 [
   {
+    "version": "v0.183.0",
+    "title": "Short notice, vacation each year, approved carry-over, clearer leave section",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Leave rules (Settings → Leave → Leave rules)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Personal leave in the first months of a contract:** a new choice. Personal leave is for the first months of each contract (12 to start, any number 1–120) and comes off vacation leave. After that, either it can no longer be taken (vacation is used), or it carries on as its own balance.",
+                "children": []
+              },
+              {
+                "text": "**Personal leave can be applied for from the start of a contract,** even while vacation is still in its waiting period. When it comes off vacation it still uses vacation days.",
+                "children": []
+              },
+              {
+                "text": "**Short notice:** choose whether leave can be asked for with less notice than the leave type requires. With \"Yes, if they give a reason\", the request form asks why; HR and the approvers see the reason and the days of notice given (request page, inbox, Home). An optional fewest-days floor still refuses anything shorter.",
+                "children": []
+              },
+              {
+                "text": "**Use it or lose it** now warns 60 days ahead unless a different number was saved.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Leave types:** \"Count it again each contract year\" under the waiting period. Each year's allowance opens after that many months of that year (for example 11: year 1 at month 11, year 2 at month 23). Days carried over from earlier years can be taken at any time. The request is checked, the form says when this year's days open, and the \"now open\" notice is sent each year."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Leave balances → Overrides → Approved carry-over:** record days approved outside the app to carry over, with the reason and authority. Those days drop out of every \"will be lost\" warning (employee, HR list, reminders). When the next contract starts, move them with \"Take leave in another contract\"; each approval shows how many days are still to move."
+          },
+          {
+            "type": "paragraph",
+            "text": "**My Leave and the employee profile:** one \"Current contract year\" section. Each fill bar shows the days that can be taken now, days booked, and days not open yet (striped, with a lock and the date they open). The line under each bar says what is and isn't available today. One Request leave button."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.182.0",
     "title": "Leave rules you can set",
     "sections": [

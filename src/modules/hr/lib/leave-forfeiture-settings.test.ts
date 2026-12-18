@@ -26,7 +26,7 @@ describe("parseLeaveForfeitureSettings", () => {
       notifyHrRoleCodes: ["HR_ADMINISTRATOR", "PAYROLL_ADMIN"],
       notifyLeaveManagers: false,
       sendEmailAlerts: true,
-      noticeDays: 30,
+      noticeDays: 60,
       warnCarriedOver: true,
     });
   });
@@ -37,9 +37,9 @@ describe("parseLeaveForfeitureSettings", () => {
     expect(parsed.warnCarriedOver).toBe(false);
   });
 
-  it("falls back to 30 days for an out-of-range notice period", () => {
-    expect(parseLeaveForfeitureSettings({ noticeDays: 0 }).noticeDays).toBe(30);
-    expect(parseLeaveForfeitureSettings({ noticeDays: 400 }).noticeDays).toBe(30);
-    expect(parseLeaveForfeitureSettings({ noticeDays: 2.5 }).noticeDays).toBe(30);
+  it("falls back to 60 days for an out-of-range notice period", () => {
+    expect(parseLeaveForfeitureSettings({ noticeDays: 0 }).noticeDays).toBe(60);
+    expect(parseLeaveForfeitureSettings({ noticeDays: 400 }).noticeDays).toBe(60);
+    expect(parseLeaveForfeitureSettings({ noticeDays: 2.5 }).noticeDays).toBe(60);
   });
 });

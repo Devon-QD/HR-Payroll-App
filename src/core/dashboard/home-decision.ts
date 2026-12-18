@@ -37,6 +37,9 @@ export type HomeLeaveDecision = {
   availableAfterApprove: string | null;
   reason: string | null;
   employeeComment: string | null;
+  /** Asked at short notice: why, and the days of notice given. */
+  shortNoticeReason: string | null;
+  shortNoticeDaysGiven: number | null;
   attachmentCount: number;
   act: NonNullable<GovernedRequest["act"]>;
 };
@@ -154,6 +157,8 @@ export async function loadHomeDecision(itemId: string, employeeId?: string): Pro
       availableAfterApprove: balance?.availableAfterApprove ?? null,
       reason: request.reason,
       employeeComment: request.employeeComment,
+      shortNoticeReason: request.shortNoticeReason ?? null,
+      shortNoticeDaysGiven: request.shortNoticeDaysGiven ?? null,
       attachmentCount: request.attachments.length,
       act: governed.act,
     };

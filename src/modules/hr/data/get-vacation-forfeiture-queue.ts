@@ -1,3 +1,4 @@
+import { getKeptDaysByBalance, lessKept } from "@/src/modules/hr/data/get-kept-leave";
 import { prisma } from "@/lib/prisma";
 import {
   evaluateVacationForfeitureAlert,
@@ -66,6 +67,7 @@ export async function getVacationForfeitureQueue(
       },
     },
     select: {
+      id: true,
       availableBalance: true,
       employeeId: true,
       contractId: true,
@@ -95,11 +97,12 @@ export async function getVacationForfeitureQueue(
     take: candidateCap,
   });
 
+  const kept = await getKeptDaysByBalance(balances.map((balance) => balance.id));
   const items: VacationForfeitureQueueItem[] = [];
 
   for (const balance of balances) {
     const alert = evaluateVacationForfeitureAlert({
-      availableVacation: balance.availableBalance.toString(),
+      availableVacation: lessKept(balance.availableBalance, kept.get(balance.id)),
       contractEndDate: balance.contract.endDate,
       asOf: today,
       noticeDays,

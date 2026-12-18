@@ -30,16 +30,47 @@ test("leave rules: personal leave choice and use-it-or-lose-it save and stick", 
   const always = personal.getByLabel(/Yes, always taken from vacation leave/);
   const asContract = personal.getByLabel(/As set on each contract year/);
   const never = personal.getByLabel(/No, personal leave is separate/);
-  const was = (await always.isChecked()) ? always : (await never.isChecked()) ? never : asContract;
-  const other = was === always ? asContract : always;
+  const firstMonths = personal.getByLabel(/Only in the first months of a contract/);
+  const was = (await always.isChecked())
+    ? always
+    : (await never.isChecked())
+      ? never
+      : (await firstMonths.isChecked())
+        ? firstMonths
+        : asContract;
+  const save = () => personal.getByRole("button", { name: "Save personal leave rule" }).click();
 
-  await other.check();
-  await personal.getByRole("button", { name: "Save personal leave rule" }).click();
+  // First months of a contract: months and what happens after are kept.
+  await firstMonths.check();
+  const box = page.getByTestId("leave-rules-first-months");
+  const months = box.getByLabel("Months from the contract start");
+  const separate = box.getByLabel(/as its own balance/);
+  const stops = box.getByLabel(/can no longer be taken/);
+  const monthsWere = await months.inputValue();
+  const stopsWas = await stops.isChecked();
+  await months.fill(monthsWere === "9" ? "10" : "9");
+  await (stopsWas ? separate : stops).check();
+  await save();
   await expect(page.getByText("Leave rules saved.")).toBeVisible({ timeout: SETTLE });
+  await page.reload();
+  await expect(firstMonths).toBeChecked({ timeout: SETTLE });
+  await expect(months).toHaveValue(monthsWere === "9" ? "10" : "9");
+  await expect(stopsWas ? separate : stops).toBeChecked();
+  await months.fill(monthsWere);
+  await (stopsWas ? stops : separate).check();
+  await save();
+  await expect(page.getByText("Leave rules saved.").first()).toBeVisible({ timeout: SETTLE });
+
+  // Any other choice, and back to what it was.
+  const other = was === always ? asContract : always;
+  await page.reload();
+  await other.check();
+  await save();
+  await expect(page.getByText("Leave rules saved.").first()).toBeVisible({ timeout: SETTLE });
   await page.reload();
   await expect(other).toBeChecked({ timeout: SETTLE });
   await was.check();
-  await personal.getByRole("button", { name: "Save personal leave rule" }).click();
+  await save();
   await expect(page.getByText("Leave rules saved.").first()).toBeVisible({ timeout: SETTLE });
 
   const alerts = page.getByTestId("leave-forfeiture-form");
@@ -80,8 +111,22 @@ test("leave balances show overrides; the profile shows leave they can take", asy
 
   await page.goto(`/people/employees/${employeeId}`);
   await expect(page.locator("main").first()).toBeVisible({ timeout: SETTLE });
-  const card = page.getByTestId("leave-you-can-take");
-  if (await card.count()) {
-    await expect(card.getByTestId("leave-you-can-take-item").first()).toBeVisible();
+  // Current contract year: the same fill bars as My Leave, each saying what can be taken now.
+  const leave = page.getByTestId("profile-leave");
+  if (await leave.count()) {
+    await expect(leave.getByTestId("current-contract-year-leave")).toBeVisible();
+    await expect(leave.getByTestId("leave-balance-status").first()).toBeVisible();
+  }
+});
+
+test("my leave: one Request leave button; each balance says whether it can be applied for", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/me/leave");
+  // People without an employee file are sent back to /me.
+  test.skip(!/\/me\/leave$/.test(new URL(page.url()).pathname), "This sign-in has no leave page");
+  await expect(page.getByRole("link", { name: "Request leave" })).toHaveCount(1, { timeout: SETTLE });
+  const statuses = page.getByTestId("leave-balance-status");
+  if (await statuses.count()) {
+    await expect(statuses.first()).toBeVisible();
   }
 });

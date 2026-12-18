@@ -175,6 +175,12 @@ async function LeaveDetail({ item }: { item: InboxItem }) {
         </Fact>
       </div>
 
+      {request.shortNoticeReason ? (
+        <Fact label={`Short notice: ${request.shortNoticeDaysGiven ?? 0} day${request.shortNoticeDaysGiven === 1 ? "" : "s"} given`}>
+          {request.shortNoticeReason}
+        </Fact>
+      ) : null}
+
       {request.reason || request.employeeComment ? (
         <Fact label="Employee’s note">{request.employeeComment ?? request.reason}</Fact>
       ) : null}

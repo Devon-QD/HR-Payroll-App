@@ -174,6 +174,50 @@ function WaiveForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
   );
 }
 
+function KeepForm({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
+  const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride);
+  const choices = data.balances.filter((b) => b.isLive && Number(b.available) - b.kept > 0);
+  if (choices.length === 0) {
+    return <p className="text-sm text-muted-foreground">No running contract has unused days that could be lost.</p>;
+  }
+  return (
+    <form onSubmit={onSubmit} className="grid gap-4" data-testid="leave-override-keep-form">
+      <input type="hidden" name="employeeId" value={employeeId} />
+      <input type="hidden" name="kind" value="KEEP_AT_CONTRACT_END" />
+      <div>
+        <FieldLabel htmlFor="override-keep">Leave</FieldLabel>
+        <select id="override-keep" name="balanceId" className={selectClass}>
+          {choices.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.label} · {b.available} unused{b.kept > 0 ? `, ${b.kept} kept already` : ""}
+            </option>
+          ))}
+        </select>
+        {state.fieldErrors?.balanceId ? <FieldError>{state.fieldErrors.balanceId}</FieldError> : null}
+      </div>
+      <div>
+        <FieldLabel htmlFor="override-keep-quantity">Days approved to carry over</FieldLabel>
+        <Input id="override-keep-quantity" name="quantity" type="number" step="0.5" min="0.5" className="mt-2 max-w-[10rem]" required />
+        {state.fieldErrors?.quantity ? (
+          <FieldError>{state.fieldErrors.quantity}</FieldError>
+        ) : (
+          <FieldHint>
+            These days stop being warned about and are not counted as lost. When the next contract starts, move them
+            with &quot;Take leave in another contract&quot;.
+          </FieldHint>
+        )}
+      </div>
+      <ReasonAndAuthority state={state} idPrefix="keep" />
+      <div>
+        <Button type="submit" disabled={pending}>
+          <Save />
+          {pending ? "Saving…" : "Keep these days"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function OverrideItem({ row }: { row: LeaveOverrideRow }) {
   const [editing, setEditing] = useState(false);
   const [editState, onEdit, editPending] = useOverrideAction(updateLeaveOverrideText);
@@ -186,7 +230,9 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
       description:
         row.kind === "MOVE_TO_CONTRACT"
           ? "The moved days go back where they came from."
-          : "The waiting period applies again.",
+          : row.kind === "KEEP_AT_CONTRACT_END"
+            ? "These days are warned about again, and can be lost at the end of the contract."
+            : "The waiting period applies again.",
       confirmLabel: "Delete",
       tone: "destructive",
     });
@@ -208,9 +254,18 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
           <p className="font-medium text-heading">
             {row.kind === "MOVE_TO_CONTRACT"
               ? `${row.quantity} day(s) of ${row.leaveTypeName} moved`
-              : `${row.leaveTypeName} waiting period waived`}
+              : row.kind === "KEEP_AT_CONTRACT_END"
+                ? `${row.quantity} day(s) of ${row.leaveTypeName} kept (approved carry-over)`
+                : `${row.leaveTypeName} waiting period waived`}
           </p>
-          {row.kind === "MOVE_TO_CONTRACT" ? (
+          {row.kind === "KEEP_AT_CONTRACT_END" ? (
+            <p className="text-muted-foreground" data-testid="leave-override-keep-status">
+              {row.fromLabel} ·{" "}
+              {row.stillToMove && row.stillToMove > 0
+                ? `${row.stillToMove} day(s) still to move to the next contract`
+                : "Moved to the next contract"}
+            </p>
+          ) : row.kind === "MOVE_TO_CONTRACT" ? (
             <p className="text-muted-foreground">
               From {row.fromLabel} to {row.toLabel}
               {row.takenOffSource && Number(row.takenOffSource) > 0
@@ -261,14 +316,14 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
 
 /** Leave balances → Overrides: exceptions to the leave rules, each with a reason and authority. */
 export function LeaveOverridePanel({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
-  const [mode, setMode] = useState<"move" | "waive">("move");
+  const [mode, setMode] = useState<"move" | "keep" | "waive">("move");
   return (
     <section className="space-y-4 border-t border-border pt-6" data-testid="leave-overrides">
       <div>
         <SectionHeading>Overrides</SectionHeading>
         <p className="mt-1 text-xs text-muted-foreground">
-          When policy allows an exception: leave that must be taken in another contract period, or leave taken before
-          the waiting period ends. Each override keeps its reason and who authorised it.
+          When policy allows an exception: leave that must be taken in another contract period, days approved
+          outside the app to carry over instead of being lost, or leave taken before the waiting period ends. Each override keeps its reason and who authorised it.
         </p>
       </div>
 
@@ -280,15 +335,24 @@ export function LeaveOverridePanel({ employeeId, data }: { employeeId: string; d
         </ul>
       ) : null}
 
-      <div className="flex gap-2" role="group" aria-label="Kind of override">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Kind of override">
         <Button type="button" size="sm" variant={mode === "move" ? "default" : "outline"} onClick={() => setMode("move")}>
           Take leave in another contract
+        </Button>
+        <Button type="button" size="sm" variant={mode === "keep" ? "default" : "outline"} onClick={() => setMode("keep")}>
+          Approved carry-over
         </Button>
         <Button type="button" size="sm" variant={mode === "waive" ? "default" : "outline"} onClick={() => setMode("waive")}>
           Waive the waiting period
         </Button>
       </div>
-      {mode === "move" ? <MoveForm employeeId={employeeId} data={data} /> : <WaiveForm employeeId={employeeId} data={data} />}
+      {mode === "move" ? (
+        <MoveForm employeeId={employeeId} data={data} />
+      ) : mode === "keep" ? (
+        <KeepForm employeeId={employeeId} data={data} />
+      ) : (
+        <WaiveForm employeeId={employeeId} data={data} />
+      )}
     </section>
   );
 }

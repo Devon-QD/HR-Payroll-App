@@ -1,6 +1,14 @@
 import { RecordDraftTrail } from "@/src/modules/admin/components/record-draft-trail";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getLeaveYouCanTake } from "@/src/modules/hr/data/get-leave-you-can-take";
-import { LeaveYouCanTakeCard } from "@/src/modules/hr/components/leave-you-can-take-card";
+import { CurrentContractYearLeave } from "@/src/modules/hr/components/current-contract-year-leave";
+import {
+  getContractLeaveBalances,
+  getCurrentContractLeaveEntitlementData,
+} from "@/src/modules/hr/data/get-contract-leave-balances";
+import { getMyLeaveYearUsage } from "@/src/modules/hr/data/get-my-leave-year-usage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -103,7 +111,14 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   const canSeeLeaveCard =
     loadedEmployee.workforceCategory !== "BOARD" &&
     (access.isOwnProfile || isDirectManager || access.canManage || access.capabilities.can("leave.manage"));
-  const leaveYouCanTake = canSeeLeaveCard ? await getLeaveYouCanTake(id) : null;
+  const [leaveYouCanTake, leaveBalances, leaveEntitlement, leaveYearUsage] = canSeeLeaveCard
+    ? await Promise.all([
+        getLeaveYouCanTake(id),
+        getContractLeaveBalances({ employeeId: id }),
+        getCurrentContractLeaveEntitlementData(id),
+        getMyLeaveYearUsage(id),
+      ])
+    : [null, [], null, []];
   const leaveRequestHref = access.isOwnProfile
     ? "/me/leave/new"
     : access.capabilities.can("leave.manage")
@@ -253,11 +268,21 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         />
       ) : null}
 
-      {leaveYouCanTake ? (
-        <div className="mb-6">
-          <LeaveYouCanTakeCard
-            data={leaveYouCanTake}
-            requestHref={leaveRequestHref}
+      {leaveYouCanTake && leaveBalances.length > 0 ? (
+        <div className="mb-6 space-y-2" data-testid="profile-leave">
+          {leaveRequestHref ? (
+            <div className="flex justify-end">
+              <Button nativeButton={false} size="sm" render={<Link href={leaveRequestHref} />}>
+                <Plus />
+                Request leave
+              </Button>
+            </div>
+          ) : null}
+          <CurrentContractYearLeave
+            balances={leaveBalances}
+            leaveYears={leaveEntitlement?.leaveYears ?? []}
+            yearUsage={leaveYearUsage}
+            leaveYouCanTake={leaveYouCanTake}
             forSomeoneElse={!access.isOwnProfile}
           />
         </div>

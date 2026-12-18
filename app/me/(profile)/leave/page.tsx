@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { getLeaveYouCanTake } from "@/src/modules/hr/data/get-leave-you-can-take";
-import { LeaveYouCanTakeCard } from "@/src/modules/hr/components/leave-you-can-take-card";
+import {
+  CurrentContractYearLeave,
+  selectCurrentYearBalances,
+} from "@/src/modules/hr/components/current-contract-year-leave";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarDays, ClipboardList, Hourglass, Plus, UserRoundX } from "lucide-react";
@@ -13,10 +16,6 @@ import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import {
-  isCurrentContractLeaveYearPeriod,
-  personalLeaveModeLabel,
-} from "@/src/modules/hr/components/contract-leave-year-display";
 import {
   getContractLeaveBalances,
   getCurrentContractLeaveEntitlementData,
@@ -32,12 +31,7 @@ import {
   getYearEndLeavePreview,
   type YearEndLeavePreviewRow,
 } from "@/src/modules/hr/data/get-year-end-leave-preview";
-import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
-import {
-  LeaveBalanceCard,
-  LeaveBalanceMeters,
-} from "@/src/modules/hr/components/leave-balance-card";
 import { formatDisplayDate } from "@/src/lib/format";
 import { MyNotices } from "@/src/modules/governance/components/absence-notice-view";
 import { myNotices } from "@/src/modules/governance/data/absence-notices";
@@ -69,74 +63,6 @@ function formatQuantity(value: string | number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(Number(value));
-}
-
-function isVacationLeave(balance: ContractLeaveBalanceRecord): boolean {
-  return (
-    balance.leaveTypeCategory.toUpperCase() === "VACATION" ||
-    balance.leaveTypeCode.toUpperCase() === "VAC"
-  );
-}
-
-function isSickLeave(balance: ContractLeaveBalanceRecord): boolean {
-  return (
-    balance.leaveTypeCategory.toUpperCase() === "SICK" ||
-    balance.leaveTypeCode.toUpperCase() === "SICK"
-  );
-}
-
-function isPersonalLeave(balance: ContractLeaveBalanceRecord): boolean {
-  const code = balance.leaveTypeCode.toUpperCase();
-  return (
-    balance.leaveTypeCategory.toUpperCase() === "PERSONAL" ||
-    code === "PERSONAL" ||
-    code === "PERS"
-  );
-}
-
-/**
- * Prefer the active cycle row per leave type; fall back to the newest row.
- */
-function selectCurrentYearBalances(
-  balances: ContractLeaveBalanceRecord[],
-): ContractLeaveBalanceRecord[] {
-  const byType = new Map<string, ContractLeaveBalanceRecord>();
-
-  for (const balance of balances) {
-    const key = balance.leaveTypeCode;
-    const existing = byType.get(key);
-
-    if (!existing) {
-      byType.set(key, balance);
-      continue;
-    }
-
-    if (balance.isCurrentCycle && !existing.isCurrentCycle) {
-      byType.set(key, balance);
-      continue;
-    }
-
-    if (balance.isCurrentCycle === existing.isCurrentCycle) {
-      // Neither is current: the latest year that has started, else the
-      // earliest later one (never a later year opened for leave booked ahead
-      // ahead of one already running).
-      if (balance.isLaterCycle !== existing.isLaterCycle) {
-        if (!balance.isLaterCycle) {
-          byType.set(key, balance);
-        }
-      } else if (
-        balance.isLaterCycle
-          ? balance.cycleStart < existing.cycleStart
-          : balance.cycleStart > existing.cycleStart
-      ) {
-        byType.set(key, balance);
-      }
-    }
-  }
-
-  return [...byType.values()].sort((a, b) =>
-    a.leaveTypeName.localeCompare(b.leaveTypeName),
-  );
 }
 
 export default async function MyLeavePage({
@@ -189,13 +115,7 @@ export default async function MyLeavePage({
   ]);
 
   const leaveYears = entitlementData?.leaveYears ?? [];
-  const currentYear =
-    leaveYears.find((year) =>
-      isCurrentContractLeaveYearPeriod(year.periodStart, year.periodEnd),
-    ) ?? null;
-
-  const displayBalances = selectCurrentYearBalances(balances);
-  const shownIds = new Set(displayBalances.map((balance) => balance.id));
+  const shownIds = new Set(selectCurrentYearBalances(balances).map((balance) => balance.id));
   // Later years opened early because leave is booked in them.
   const laterYears = balances
     .filter((balance) => balance.isLaterCycle && !shownIds.has(balance.id))
@@ -209,21 +129,6 @@ export default async function MyLeavePage({
       .filter((balance) => balance.leaveYearLabel)
       .map((balance) => [balance.id, balance.leaveYearLabel!]),
   );
-  const yearPeriodLabel = currentYear
-    ? `${formatDate(currentYear.periodStart)}${
-        currentYear.periodEnd
-          ? ` – ${formatDate(currentYear.periodEnd)}`
-          : " – open-ended"
-      }`
-    : displayBalances[0]
-      ? `${formatDate(displayBalances[0].cycleStart)} – ${formatDate(displayBalances[0].cycleEnd)}`
-      : null;
-
-  const personalSlicesVacation =
-    currentYear != null &&
-    currentYear.personalDays != null &&
-    currentYear.personalDays.trim() !== "";
-
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
@@ -258,19 +163,10 @@ export default async function MyLeavePage({
         >
           <p>{forfeitureWarning.message}</p>
           <p className="mt-2">
-            <Link
-              href="/me/leave/new"
-              className="font-medium underline underline-offset-2 hover:text-foreground"
-            >
-              Request vacation leave
-            </Link>{" "}
-            so it finishes on or before {forfeitureWarning.contractEndDateIso}.
+            Book vacation leave that finishes on or before{" "}
+            {formatDate(forfeitureWarning.contractEndDateIso)}.
           </p>
         </PageAlert>
-      ) : null}
-
-      {leaveYouCanTake ? (
-        <LeaveYouCanTakeCard data={leaveYouCanTake} requestHref="/me/leave/new" />
       ) : null}
 
       {carriedOverWarnings.map((warning) => (
@@ -281,170 +177,18 @@ export default async function MyLeavePage({
         >
           <p>{warning.message}</p>
           <p className="mt-2">
-            <Link
-              href="/me/leave/new"
-              className="font-medium underline underline-offset-2 hover:text-foreground"
-            >
-              Request leave
-            </Link>{" "}
-            on or before {warning.takeByIso}.
+            Book it to be taken on or before {formatDate(warning.takeByIso)}.
           </p>
         </PageAlert>
       ))}
 
-      <section>
-        <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CalendarDays className="size-4 text-muted-foreground" />
-            <SectionHeading>Current contract year</SectionHeading>
-          </div>
-          {yearPeriodLabel ? (
-            <p className="text-xs text-muted-foreground">
-              {currentYear ? `Year ${currentYear.yearIndex}` : "Balance cycle"}
-              {": "}
-              {yearPeriodLabel}
-            </p>
-          ) : null}
-        </div>
-
-        {displayBalances.length === 0 ? (
-          <HubEmptyState message="No leave balances on your current employment contract yet." />
-        ) : (
-          <LeaveBalanceMeters>
-            {displayBalances.map((balance) => {
-              const vacation = isVacationLeave(balance);
-              const sick = isSickLeave(balance);
-              const personal = isPersonalLeave(balance);
-              // A leave-year / contract-year row is already that year: its
-              // own ledger (allowance, carry, booked). Whole-contract rows:
-              // this year's share from the contract's leave-year table.
-              const yearDisplay =
-                currentYear != null && !balance.leaveYearLabel
-                  ? computeContractYearLeaveDisplay({
-                      leaveTypeCategory: balance.leaveTypeCategory,
-                      leaveTypeCode: balance.leaveTypeCode,
-                      leaveYears,
-                      currentYearIndex: currentYear.yearIndex,
-                      usage: yearUsage,
-                    })
-                  : null;
-
-              const useYearScoped =
-                yearDisplay != null &&
-                !yearDisplay.usedWholeContractBalanceFallback &&
-                yearDisplay.remainingInYear != null;
-
-              const availableDisplay = useYearScoped
-                ? yearDisplay.remainingInYear!
-                : Number(balance.availableBalance);
-              const reservedDisplay = useYearScoped
-                ? yearDisplay.reservedInYear
-                : Number(balance.reserved);
-              const takenDisplay = useYearScoped
-                ? yearDisplay.takenInYear
-                : Number(balance.taken);
-              const grantTotal = useYearScoped
-                ? yearDisplay.yearGrant
-                : Number(balance.entitlement);
-              const rolledOver = useYearScoped
-                ? yearDisplay.rolledOverFromPriorYears
-                : 0;
-              const ledgerCarriedForward = Number(balance.carriedForward);
-              const showLedgerCarry =
-                !useYearScoped &&
-                vacation &&
-                Number.isFinite(ledgerCarriedForward) &&
-                ledgerCarriedForward > 0;
-              const showYearRollover =
-                useYearScoped && vacation && rolledOver > 0;
-
-              const highlightVac =
-                focusForfeiture && vacation && availableDisplay > 0;
-              const personalMode = personal
-                ? personalLeaveModeLabel(currentYear?.personalDays)
-                : null;
-
-              return (
-                <LeaveBalanceCard
-                  key={balance.id}
-                  name={balance.leaveTypeName}
-                  kind={
-                    vacation
-                      ? "vacation"
-                      : sick
-                        ? "sick"
-                        : personal
-                          ? "personal"
-                          : "other"
-                  }
-                  available={availableDisplay}
-                  entitlement={
-                    grantTotal != null && Number.isFinite(grantTotal)
-                      ? grantTotal
-                      : null
-                  }
-                  reserved={reservedDisplay}
-                  taken={takenDisplay}
-                  highlight={highlightVac}
-                  entitlementNote={
-                    useYearScoped && yearDisplay?.additionalDays != null
-                      ? `Includes ${formatQuantity(yearDisplay.additionalDays)} additional`
-                      : !useYearScoped && !balance.leaveYearLabel
-                        ? "Whole-contract balance (no year grant set)"
-                        : undefined
-                  }
-                  reservedNote={
-                    !useYearScoped && Number(balance.approved) > 0
-                      ? `${formatQuantity(balance.approved)} approved, not yet started`
-                      : undefined
-                  }
-                  extra={
-                    showYearRollover
-                      ? {
-                          label: "rolled over from earlier years",
-                          value: rolledOver,
-                          hint: "included in days left",
-                        }
-                      : showLedgerCarry
-                        ? {
-                            label: "carried forward from a prior cycle",
-                            value: ledgerCarriedForward,
-                          }
-                        : undefined
-                  }
-                  footnote={
-                    personal
-                      ? personalSlicesVacation
-                        ? "Draws from your vacation balance when used."
-                        : personalMode
-                          ? `Personal mode: ${personalMode.label.toLowerCase()}.`
-                          : undefined
-                      : vacation
-                        ? "Unused vacation can roll into later years of this contract."
-                        : sick
-                          ? "Sick leave does not roll over between contract years."
-                          : undefined
-                  }
-                />
-              );
-            })}
-          </LeaveBalanceMeters>
-        )}
-      </section>
-
-      {yearEnd.length > 0 ? <YearEndSection rows={yearEnd} /> : null}
-
-      {laterYears.length > 0 ? <LaterYearsSection rows={laterYears} /> : null}
-
-      {notices.length > 0 ? (
-        <section className="mt-8">
-          <div className="mb-4 flex items-center gap-2">
-            <UserRoundX className="size-4 text-muted-foreground" />
-            <SectionHeading>Absence notices</SectionHeading>
-          </div>
-          <MyNotices notices={notices} />
-        </section>
-      ) : null}
+      <CurrentContractYearLeave
+        balances={balances}
+        leaveYears={leaveYears}
+        yearUsage={yearUsage}
+        leaveYouCanTake={leaveYouCanTake}
+        highlightVacation={focusForfeiture}
+      />
 
       <section className="mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -452,32 +196,10 @@ export default async function MyLeavePage({
             <ClipboardList className="size-4 text-muted-foreground" />
             <SectionHeading>Your requests</SectionHeading>
           </div>
-          {requests.length > 0 ? (
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={<Link href="/me/leave/new" />}
-            >
-              <Plus />
-              Request leave
-            </Button>
-          ) : null}
         </div>
 
         {requests.length === 0 ? (
-          <HubEmptyState
-            message="You have not submitted any leave requests yet."
-            action={
-              <Button
-                nativeButton={false}
-                render={<Link href="/me/leave/new" />}
-              >
-                <Plus />
-                Request leave
-              </Button>
-            }
-          />
+          <HubEmptyState message="You have not asked for any leave yet. Use Request leave at the top of this page." />
         ) : (
           <div className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card">
             {requests.map((request) => (
@@ -526,6 +248,20 @@ export default async function MyLeavePage({
           </div>
         )}
       </section>
+      {yearEnd.length > 0 ? <YearEndSection rows={yearEnd} /> : null}
+
+      {laterYears.length > 0 ? <LaterYearsSection rows={laterYears} /> : null}
+
+      {notices.length > 0 ? (
+        <section className="mt-8">
+          <div className="mb-4 flex items-center gap-2">
+            <UserRoundX className="size-4 text-muted-foreground" />
+            <SectionHeading>Absence notices</SectionHeading>
+          </div>
+          <MyNotices notices={notices} />
+        </section>
+      ) : null}
+
     </>
   );
 }

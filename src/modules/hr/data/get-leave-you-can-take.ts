@@ -7,7 +7,11 @@ import {
 } from "@/src/modules/hr/lib/contract-year-leave-display";
 import {
   buildLeaveYouCanTake,
+  describePersonalLeaveRule,
   leaveUsableFrom,
+  lockedYearAllowance,
+  personalFirstMonthsEnd,
+  yearGrantsForBalance,
   type LeaveYouCanTakeItem,
 } from "@/src/modules/hr/lib/leave-rules";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
@@ -15,6 +19,8 @@ import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-en
 export type LeaveYouCanTake = {
   items: LeaveYouCanTakeItem[];
   personalTakesFromVacation: boolean;
+  /** The organisation's personal-leave rule in one line. */
+  personalRuleText: string;
 };
 
 function isoDay(value: Date): string {
@@ -60,6 +66,7 @@ export async function getLeaveYouCanTake(employeeId: string, asOf: Date = new Da
       orderBy: [{ cycleStart: "desc" }],
       select: {
         leaveTypeId: true,
+        cycleStart: true,
         cycleEnd: true,
         entitlement: true,
         reserved: true,
@@ -67,7 +74,14 @@ export async function getLeaveYouCanTake(employeeId: string, asOf: Date = new Da
         availableBalance: true,
         leaveYearBasis: true,
         leaveType: {
-          select: { name: true, code: true, category: true, sortOrder: true, waitBeforeUseMonths: true },
+          select: {
+            name: true,
+            code: true,
+            category: true,
+            sortOrder: true,
+            waitBeforeUseMonths: true,
+            waitCountsEachYear: true,
+          },
         },
       },
     }),
@@ -99,9 +113,11 @@ export async function getLeaveYouCanTake(employeeId: string, asOf: Date = new Da
     })
     .sort((a, b) => a.leaveType.sortOrder - b.leaveType.sortOrder || a.leaveType.name.localeCompare(b.leaveType.name));
 
+  const firstMonthsEnd = personalFirstMonthsEnd(rules, contract.startDate);
   const personalTakesFromVacation =
     rules.personalFromVacation === "ALWAYS" ||
-    (rules.personalFromVacation === "CONTRACT" && currentYear?.personalDays != null);
+    (rules.personalFromVacation === "CONTRACT" && currentYear?.personalDays != null) ||
+    (firstMonthsEnd != null && isoDay(asOf) < isoDay(firstMonthsEnd));
 
   const rows = current.map((balance) => {
     const scoped = resolveYearScopedBalanceAmounts({
@@ -118,20 +134,53 @@ export async function getLeaveYouCanTake(employeeId: string, asOf: Date = new Da
         availableBalance: balance.availableBalance.toString(),
       },
     });
-    const usableFrom = waived.has(balance.leaveTypeId)
-      ? null
-      : leaveUsableFrom(contract.startDate, balance.leaveType.waitBeforeUseMonths);
+    const eachYear = balance.leaveType.waitCountsEachYear && !waived.has(balance.leaveTypeId);
+    const usableFrom =
+      waived.has(balance.leaveTypeId) || balance.leaveType.waitCountsEachYear
+        ? null
+        : leaveUsableFrom(contract.startDate, balance.leaveType.waitBeforeUseMonths);
+    // Each-year wait: this year's allowance (years already started) that has
+    // not opened yet. Future years are not in the year-scoped figure.
+    const locked = eachYear
+      ? lockedYearAllowance({
+          waitBeforeUseMonths: balance.leaveType.waitBeforeUseMonths,
+          years: yearGrantsForBalance({
+            category: balance.leaveType.category,
+            cycleStart: balance.cycleStart,
+            cycleEnd: balance.cycleEnd,
+            entitlement: Number(balance.entitlement.toString()),
+            contractYears: contract.leaveYears.map((year) => ({
+              periodStart: year.periodStart,
+              vacationDays: year.vacationDays?.toString() ?? null,
+              additionalVacationDays: year.additionalVacationDays?.toString() ?? null,
+              personalDays: year.personalDays?.toString() ?? null,
+              sickDays: year.sickDays?.toString() ?? null,
+            })),
+          }).filter((year) => year.start.getTime() <= asOf.getTime()),
+          on: asOf,
+        })
+      : null;
     return {
       leaveTypeId: balance.leaveTypeId,
       leaveTypeName: balance.leaveType.name,
       category: balance.leaveType.category,
       available: Number(scoped.availableBalance) || 0,
       usableFrom: usableFrom ? isoDay(usableFrom) : null,
+      lockedDays: locked?.lockedDays ?? 0,
+      lockedOpensOn: locked?.opensOn ? isoDay(locked.opensOn) : null,
     };
   });
 
   return {
-    items: buildLeaveYouCanTake({ rows, personalTakesFromVacation, asOf }),
+    items: buildLeaveYouCanTake({
+      rows,
+      personalTakesFromVacation,
+      asOf,
+      personalWindow: firstMonthsEnd
+        ? { endsOn: isoDay(firstMonthsEnd), afterwards: rules.personalAfterFirstMonths }
+        : null,
+    }),
     personalTakesFromVacation,
+    personalRuleText: describePersonalLeaveRule(rules),
   };
 }

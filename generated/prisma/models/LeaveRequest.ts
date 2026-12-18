@@ -29,11 +29,13 @@ export type AggregateLeaveRequest = {
 export type LeaveRequestAvgAggregateOutputType = {
   requestedQuantity: runtime.Decimal | null
   vacationSliceQuantity: runtime.Decimal | null
+  shortNoticeDaysGiven: number | null
 }
 
 export type LeaveRequestSumAggregateOutputType = {
   requestedQuantity: runtime.Decimal | null
   vacationSliceQuantity: runtime.Decimal | null
+  shortNoticeDaysGiven: number | null
 }
 
 export type LeaveRequestMinAggregateOutputType = {
@@ -62,6 +64,8 @@ export type LeaveRequestMinAggregateOutputType = {
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
   physicalDocumentNote: string | null
+  shortNoticeReason: string | null
+  shortNoticeDaysGiven: number | null
   coverEmployeeId: string | null
   returnToDutyRequired: boolean | null
   returnConfirmedAt: Date | null
@@ -97,6 +101,8 @@ export type LeaveRequestMaxAggregateOutputType = {
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
   physicalDocumentNote: string | null
+  shortNoticeReason: string | null
+  shortNoticeDaysGiven: number | null
   coverEmployeeId: string | null
   returnToDutyRequired: boolean | null
   returnConfirmedAt: Date | null
@@ -133,6 +139,8 @@ export type LeaveRequestCountAggregateOutputType = {
   physicalDocumentReceivedAt: number
   physicalDocumentReceivedByUserId: number
   physicalDocumentNote: number
+  shortNoticeReason: number
+  shortNoticeDaysGiven: number
   coverEmployeeId: number
   returnToDutyRequired: number
   returnConfirmedAt: number
@@ -147,11 +155,13 @@ export type LeaveRequestCountAggregateOutputType = {
 export type LeaveRequestAvgAggregateInputType = {
   requestedQuantity?: true
   vacationSliceQuantity?: true
+  shortNoticeDaysGiven?: true
 }
 
 export type LeaveRequestSumAggregateInputType = {
   requestedQuantity?: true
   vacationSliceQuantity?: true
+  shortNoticeDaysGiven?: true
 }
 
 export type LeaveRequestMinAggregateInputType = {
@@ -180,6 +190,8 @@ export type LeaveRequestMinAggregateInputType = {
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
   physicalDocumentNote?: true
+  shortNoticeReason?: true
+  shortNoticeDaysGiven?: true
   coverEmployeeId?: true
   returnToDutyRequired?: true
   returnConfirmedAt?: true
@@ -215,6 +227,8 @@ export type LeaveRequestMaxAggregateInputType = {
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
   physicalDocumentNote?: true
+  shortNoticeReason?: true
+  shortNoticeDaysGiven?: true
   coverEmployeeId?: true
   returnToDutyRequired?: true
   returnConfirmedAt?: true
@@ -251,6 +265,8 @@ export type LeaveRequestCountAggregateInputType = {
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
   physicalDocumentNote?: true
+  shortNoticeReason?: true
+  shortNoticeDaysGiven?: true
   coverEmployeeId?: true
   returnToDutyRequired?: true
   returnConfirmedAt?: true
@@ -374,6 +390,8 @@ export type LeaveRequestGroupByOutputType = {
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
   physicalDocumentNote: string | null
+  shortNoticeReason: string | null
+  shortNoticeDaysGiven: number | null
   coverEmployeeId: string | null
   returnToDutyRequired: boolean
   returnConfirmedAt: Date | null
@@ -433,6 +451,8 @@ export type LeaveRequestWhereInput = {
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  shortNoticeReason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  shortNoticeDaysGiven?: Prisma.IntNullableFilter<"LeaveRequest"> | number | null
   coverEmployeeId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   returnToDutyRequired?: Prisma.BoolFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
@@ -486,6 +506,8 @@ export type LeaveRequestOrderByWithRelationInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  shortNoticeReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  shortNoticeDaysGiven?: Prisma.SortOrderInput | Prisma.SortOrder
   coverEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -543,6 +565,8 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  shortNoticeReason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  shortNoticeDaysGiven?: Prisma.IntNullableFilter<"LeaveRequest"> | number | null
   coverEmployeeId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   returnToDutyRequired?: Prisma.BoolFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
@@ -596,6 +620,8 @@ export type LeaveRequestOrderByWithAggregationInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  shortNoticeReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  shortNoticeDaysGiven?: Prisma.SortOrderInput | Prisma.SortOrder
   coverEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -640,6 +666,8 @@ export type LeaveRequestScalarWhereWithAggregatesInput = {
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
+  shortNoticeReason?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
+  shortNoticeDaysGiven?: Prisma.IntNullableWithAggregatesFilter<"LeaveRequest"> | number | null
   coverEmployeeId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   returnToDutyRequired?: Prisma.BoolWithAggregatesFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
@@ -669,6 +697,8 @@ export type LeaveRequestCreateInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -719,6 +749,8 @@ export type LeaveRequestUncheckedCreateInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -755,6 +787,8 @@ export type LeaveRequestUpdateInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -805,6 +839,8 @@ export type LeaveRequestUncheckedUpdateInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -848,6 +884,8 @@ export type LeaveRequestCreateManyInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -877,6 +915,8 @@ export type LeaveRequestUpdateManyMutationInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -910,6 +950,8 @@ export type LeaveRequestUncheckedUpdateManyInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -961,6 +1003,8 @@ export type LeaveRequestCountOrderByAggregateInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrder
+  shortNoticeReason?: Prisma.SortOrder
+  shortNoticeDaysGiven?: Prisma.SortOrder
   coverEmployeeId?: Prisma.SortOrder
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrder
@@ -973,6 +1017,7 @@ export type LeaveRequestCountOrderByAggregateInput = {
 export type LeaveRequestAvgOrderByAggregateInput = {
   requestedQuantity?: Prisma.SortOrder
   vacationSliceQuantity?: Prisma.SortOrder
+  shortNoticeDaysGiven?: Prisma.SortOrder
 }
 
 export type LeaveRequestMaxOrderByAggregateInput = {
@@ -1001,6 +1046,8 @@ export type LeaveRequestMaxOrderByAggregateInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrder
+  shortNoticeReason?: Prisma.SortOrder
+  shortNoticeDaysGiven?: Prisma.SortOrder
   coverEmployeeId?: Prisma.SortOrder
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrder
@@ -1036,6 +1083,8 @@ export type LeaveRequestMinOrderByAggregateInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrder
+  shortNoticeReason?: Prisma.SortOrder
+  shortNoticeDaysGiven?: Prisma.SortOrder
   coverEmployeeId?: Prisma.SortOrder
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrder
@@ -1048,6 +1097,7 @@ export type LeaveRequestMinOrderByAggregateInput = {
 export type LeaveRequestSumOrderByAggregateInput = {
   requestedQuantity?: Prisma.SortOrder
   vacationSliceQuantity?: Prisma.SortOrder
+  shortNoticeDaysGiven?: Prisma.SortOrder
 }
 
 export type LeaveRequestScalarRelationFilter = {
@@ -1604,6 +1654,8 @@ export type LeaveRequestCreateWithoutOrganizationInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -1652,6 +1704,8 @@ export type LeaveRequestUncheckedCreateWithoutOrganizationInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -1724,6 +1778,8 @@ export type LeaveRequestScalarWhereInput = {
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  shortNoticeReason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  shortNoticeDaysGiven?: Prisma.IntNullableFilter<"LeaveRequest"> | number | null
   coverEmployeeId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   returnToDutyRequired?: Prisma.BoolFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
@@ -1753,6 +1809,8 @@ export type LeaveRequestCreateWithoutCreatedByInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -1802,6 +1860,8 @@ export type LeaveRequestUncheckedCreateWithoutCreatedByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -1847,6 +1907,8 @@ export type LeaveRequestCreateWithoutFinalDecisionByInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -1895,6 +1957,8 @@ export type LeaveRequestUncheckedCreateWithoutFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -1941,6 +2005,8 @@ export type LeaveRequestCreateWithoutPhysicalDocumentReceivedByInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -1989,6 +2055,8 @@ export type LeaveRequestUncheckedCreateWithoutPhysicalDocumentReceivedByInput = 
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -2035,6 +2103,8 @@ export type LeaveRequestCreateWithoutReturnConfirmedByInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -2084,6 +2154,8 @@ export type LeaveRequestUncheckedCreateWithoutReturnConfirmedByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -2193,6 +2265,8 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -2241,6 +2315,8 @@ export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -2287,6 +2363,8 @@ export type LeaveRequestCreateWithoutCoverEmployeeInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -2336,6 +2414,8 @@ export type LeaveRequestUncheckedCreateWithoutCoverEmployeeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
@@ -2413,6 +2493,8 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -2461,6 +2543,8 @@ export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -2523,6 +2607,8 @@ export type LeaveRequestCreateWithoutLeaveBalanceInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -2571,6 +2657,8 @@ export type LeaveRequestUncheckedCreateWithoutLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -2633,6 +2721,8 @@ export type LeaveRequestCreateWithoutChangesInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -2682,6 +2772,8 @@ export type LeaveRequestUncheckedCreateWithoutChangesInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -2733,6 +2825,8 @@ export type LeaveRequestUpdateWithoutChangesInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2782,6 +2876,8 @@ export type LeaveRequestUncheckedUpdateWithoutChangesInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2817,6 +2913,8 @@ export type LeaveRequestCreateWithoutDutySignOffInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -2866,6 +2964,8 @@ export type LeaveRequestUncheckedCreateWithoutDutySignOffInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -2917,6 +3017,8 @@ export type LeaveRequestUpdateWithoutDutySignOffInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2966,6 +3068,8 @@ export type LeaveRequestUncheckedUpdateWithoutDutySignOffInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3001,6 +3105,8 @@ export type LeaveRequestCreateWithoutDaysInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -3050,6 +3156,8 @@ export type LeaveRequestUncheckedCreateWithoutDaysInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -3101,6 +3209,8 @@ export type LeaveRequestUpdateWithoutDaysInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3150,6 +3260,8 @@ export type LeaveRequestUncheckedUpdateWithoutDaysInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3185,6 +3297,8 @@ export type LeaveRequestCreateWithoutApprovalStepsInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -3234,6 +3348,8 @@ export type LeaveRequestUncheckedCreateWithoutApprovalStepsInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -3285,6 +3401,8 @@ export type LeaveRequestUpdateWithoutApprovalStepsInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3334,6 +3452,8 @@ export type LeaveRequestUncheckedUpdateWithoutApprovalStepsInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3369,6 +3489,8 @@ export type LeaveRequestCreateWithoutAcknowledgementsInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -3418,6 +3540,8 @@ export type LeaveRequestUncheckedCreateWithoutAcknowledgementsInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -3469,6 +3593,8 @@ export type LeaveRequestUpdateWithoutAcknowledgementsInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3518,6 +3644,8 @@ export type LeaveRequestUncheckedUpdateWithoutAcknowledgementsInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3553,6 +3681,8 @@ export type LeaveRequestCreateWithoutAttachmentsInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -3602,6 +3732,8 @@ export type LeaveRequestUncheckedCreateWithoutAttachmentsInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -3653,6 +3785,8 @@ export type LeaveRequestUpdateWithoutAttachmentsInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3702,6 +3836,8 @@ export type LeaveRequestUncheckedUpdateWithoutAttachmentsInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3737,6 +3873,8 @@ export type LeaveRequestCreateWithoutContractInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -3785,6 +3923,8 @@ export type LeaveRequestUncheckedCreateWithoutContractInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -3847,6 +3987,8 @@ export type LeaveRequestCreateWithoutNisBenefitOffsetInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -3896,6 +4038,8 @@ export type LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -3947,6 +4091,8 @@ export type LeaveRequestUpdateWithoutNisBenefitOffsetInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3996,6 +4142,8 @@ export type LeaveRequestUncheckedUpdateWithoutNisBenefitOffsetInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4037,6 +4185,8 @@ export type LeaveRequestCreateManyOrganizationInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -4066,6 +4216,8 @@ export type LeaveRequestUpdateWithoutOrganizationInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4114,6 +4266,8 @@ export type LeaveRequestUncheckedUpdateWithoutOrganizationInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4156,6 +4310,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutOrganizationInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4192,6 +4348,8 @@ export type LeaveRequestCreateManyCreatedByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -4226,6 +4384,8 @@ export type LeaveRequestCreateManyFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -4261,6 +4421,8 @@ export type LeaveRequestCreateManyPhysicalDocumentReceivedByInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -4297,6 +4459,8 @@ export type LeaveRequestCreateManyReturnConfirmedByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -4325,6 +4489,8 @@ export type LeaveRequestUpdateWithoutCreatedByInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4374,6 +4540,8 @@ export type LeaveRequestUncheckedUpdateWithoutCreatedByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4416,6 +4584,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutCreatedByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4444,6 +4614,8 @@ export type LeaveRequestUpdateWithoutFinalDecisionByInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4492,6 +4664,8 @@ export type LeaveRequestUncheckedUpdateWithoutFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4534,6 +4708,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4563,6 +4739,8 @@ export type LeaveRequestUpdateWithoutPhysicalDocumentReceivedByInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4611,6 +4789,8 @@ export type LeaveRequestUncheckedUpdateWithoutPhysicalDocumentReceivedByInput = 
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4653,6 +4833,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByInpu
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4682,6 +4864,8 @@ export type LeaveRequestUpdateWithoutReturnConfirmedByInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4731,6 +4915,8 @@ export type LeaveRequestUncheckedUpdateWithoutReturnConfirmedByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4773,6 +4959,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4807,6 +4995,8 @@ export type LeaveRequestCreateManyEmployeeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -4843,6 +5033,8 @@ export type LeaveRequestCreateManyCoverEmployeeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
@@ -4871,6 +5063,8 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4919,6 +5113,8 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4961,6 +5157,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4990,6 +5188,8 @@ export type LeaveRequestUpdateWithoutCoverEmployeeInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5039,6 +5239,8 @@ export type LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5081,6 +5283,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5115,6 +5319,8 @@ export type LeaveRequestCreateManyLeaveTypeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -5144,6 +5350,8 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5192,6 +5400,8 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5234,6 +5444,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5269,6 +5481,8 @@ export type LeaveRequestCreateManyLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -5298,6 +5512,8 @@ export type LeaveRequestUpdateWithoutLeaveBalanceInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5346,6 +5562,8 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5388,6 +5606,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5423,6 +5643,8 @@ export type LeaveRequestCreateManyContractInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
@@ -5452,6 +5674,8 @@ export type LeaveRequestUpdateWithoutContractInput = {
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5500,6 +5724,8 @@ export type LeaveRequestUncheckedUpdateWithoutContractInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5542,6 +5768,8 @@ export type LeaveRequestUncheckedUpdateManyWithoutContractInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5645,6 +5873,8 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  shortNoticeReason?: boolean
+  shortNoticeDaysGiven?: boolean
   coverEmployeeId?: boolean
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
@@ -5699,6 +5929,8 @@ export type LeaveRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  shortNoticeReason?: boolean
+  shortNoticeDaysGiven?: boolean
   coverEmployeeId?: boolean
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
@@ -5745,6 +5977,8 @@ export type LeaveRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  shortNoticeReason?: boolean
+  shortNoticeDaysGiven?: boolean
   coverEmployeeId?: boolean
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
@@ -5791,6 +6025,8 @@ export type LeaveRequestSelectScalar = {
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  shortNoticeReason?: boolean
+  shortNoticeDaysGiven?: boolean
   coverEmployeeId?: boolean
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
@@ -5800,7 +6036,7 @@ export type LeaveRequestSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "coverEmployeeId" | "returnToDutyRequired" | "returnConfirmedAt" | "returnConfirmedByUserId" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
+export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "shortNoticeReason" | "shortNoticeDaysGiven" | "coverEmployeeId" | "returnToDutyRequired" | "returnConfirmedAt" | "returnConfirmedByUserId" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
 export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -5906,6 +6142,14 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     physicalDocumentReceivedAt: Date | null
     physicalDocumentReceivedByUserId: string | null
     physicalDocumentNote: string | null
+    /**
+     * Asked with less notice than the leave type requires: why (Leave rules → short notice).
+     */
+    shortNoticeReason: string | null
+    /**
+     * Days of notice given when asked at short notice; null = enough notice.
+     */
+    shortNoticeDaysGiven: number | null
     /**
      * Colleague covering the work while this person is away (optional).
      */
@@ -6385,6 +6629,8 @@ export interface LeaveRequestFieldRefs {
   readonly physicalDocumentReceivedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly physicalDocumentReceivedByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly physicalDocumentNote: Prisma.FieldRef<"LeaveRequest", 'String'>
+  readonly shortNoticeReason: Prisma.FieldRef<"LeaveRequest", 'String'>
+  readonly shortNoticeDaysGiven: Prisma.FieldRef<"LeaveRequest", 'Int'>
   readonly coverEmployeeId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly returnToDutyRequired: Prisma.FieldRef<"LeaveRequest", 'Boolean'>
   readonly returnConfirmedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>

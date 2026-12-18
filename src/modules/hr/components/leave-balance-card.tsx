@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  Lock,
   HeartPulse,
   Palmtree,
   UserRound,
@@ -9,6 +10,8 @@ import {
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { formatDisplayDate } from "@/src/lib/format";
+import type { LeaveYouCanTakeItem } from "@/src/modules/hr/lib/leave-rules";
 
 export type LeaveBalanceKind = "vacation" | "sick" | "personal" | "other";
 
@@ -63,6 +66,8 @@ export function LeaveBalanceCard({
   reservedNote,
   extra,
   footnote,
+  canTake,
+  forSomeoneElse = false,
   highlight = false,
 }: {
   name: string;
@@ -78,6 +83,14 @@ export function LeaveBalanceCard({
   /** Rolled-over / carried-forward days (already inside `available`). */
   extra?: { label: string; value: number; hint?: string };
   footnote?: string;
+  /**
+   * Leave rules for today: days that can be taken now, days not open yet
+   * (waiting period, shown locked on the bar with the day they open), or
+   * closed (first-months personal leave that ended).
+   */
+  canTake?: LeaveYouCanTakeItem;
+  /** Worded for HR or a manager looking at someone else. */
+  forSomeoneElse?: boolean;
   highlight?: boolean;
 }) {
   const Icon = KIND_ICON[kind];
@@ -87,7 +100,19 @@ export function LeaveBalanceCard({
     (entitlement ?? 0) + (extra?.value ?? 0),
     taken + reserved + available,
   );
-  const freePct = pct(available, total);
+  const free = Math.max(0, available);
+  // Not open yet: the whole balance while the wait runs, else this year's
+  // allowance that opens later (each-year wait).
+  const lockedDays = canTake
+    ? canTake.closedOn
+      ? 0
+      : canTake.opensOn
+        ? free
+        : Math.min(free, canTake.moreLater?.days ?? 0)
+    : 0;
+  const closed = Boolean(canTake?.closedOn);
+  const freePct = pct(closed ? 0 : free - lockedDays, total);
+  const lockedPct = pct(closed ? free : lockedDays, total);
   const reservedPct = pct(reserved, total);
   const notes = [
     extra
@@ -139,27 +164,48 @@ export function LeaveBalanceCard({
         </p>
       </div>
 
-      {/* Fill meter: full at the start of the year, drains as leave is taken. */}
+      {/* Fill meter: full at the start of the year, drains as leave is taken.
+          Days not open yet are striped, after the days that can be taken now. */}
       <div
-        className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-muted"
+        className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted"
         role="meter"
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={available}
-        aria-label={`${name}: ${formatQuantity(available)} of ${formatQuantity(total)} days left, ${formatQuantity(taken)} taken, ${formatQuantity(reserved)} booked`}
+        aria-label={`${name}: ${formatQuantity(available)} of ${formatQuantity(total)} days left, ${formatQuantity(taken)} taken, ${formatQuantity(reserved)} booked${
+          lockedDays > 0 ? `, ${formatQuantity(lockedDays)} not open yet` : ""
+        }`}
       >
-        <span
-          className="h-full rounded-full bg-primary transition-[width] duration-700 ease-out"
-          style={{ width: `${freePct}%` }}
-        />
+        {freePct > 0 ? (
+          <span
+            className="h-full rounded-full bg-primary transition-[width] duration-700 ease-out"
+            style={{ width: `${freePct}%` }}
+          />
+        ) : null}
         {reservedPct > 0 ? (
           <span
-            className="-ml-1 h-full rounded-r-full bg-primary/35 pl-1 transition-[width] duration-700 ease-out"
-            style={{ width: `calc(${reservedPct}% + 0.25rem)` }}
+            className="h-full rounded-full bg-primary/35 transition-[width] duration-700 ease-out"
+            style={{ width: `${reservedPct}%` }}
             title={`${days(reserved)} booked`}
           />
         ) : null}
+        {lockedPct > 0 ? (
+          <span
+            className="h-full rounded-full border border-border bg-[repeating-linear-gradient(135deg,var(--color-border-strong)_0_3px,transparent_3px_7px)] transition-[width] duration-700 ease-out"
+            style={{ width: `${lockedPct}%` }}
+            title={closed ? "Can no longer be taken" : `${days(lockedDays)} not open yet`}
+            data-testid="leave-balance-locked"
+          />
+        ) : null}
       </div>
+
+      {canTake ? (
+        <AvailabilityLine
+          item={canTake}
+          lockedDays={lockedDays}
+          forSomeoneElse={forSomeoneElse}
+        />
+      ) : null}
 
       {notes.length > 0 ? (
         <p className="mt-2 text-xs leading-snug text-muted-foreground">
@@ -167,5 +213,56 @@ export function LeaveBalanceCard({
         </p>
       ) : null}
     </article>
+  );
+}
+
+/** The line under the bar: what can be taken now, and what is not open yet. */
+function AvailabilityLine({
+  item,
+  lockedDays,
+  forSomeoneElse,
+}: {
+  item: LeaveYouCanTakeItem;
+  lockedDays: number;
+  forSomeoneElse: boolean;
+}) {
+  const you = forSomeoneElse ? "they can" : "you can";
+  if (item.closedOn) {
+    return (
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="leave-balance-status">
+        <Lock className="size-3.5 shrink-0" aria-hidden />
+        Only in the first months of a contract, up to {formatDisplayDate(item.closedOn)}. Vacation leave is used now.
+      </p>
+    );
+  }
+  if (item.opensOn) {
+    return (
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="leave-balance-status">
+        <Lock className="size-3.5 shrink-0" aria-hidden />
+        Not open yet · {lockedDays > 0 ? `all ${formatQuantity(lockedDays)} ` : ""}can be taken from{" "}
+        {formatDisplayDate(item.opensOn)}
+        {item.daysUntilOpen != null ? `, in ${days(item.daysUntilOpen)}` : ""}
+      </p>
+    );
+  }
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground" data-testid="leave-balance-status">
+      {item.canApplyFor > 0 ? (
+        <span className="font-medium text-success">
+          {days(item.canApplyFor)} {you} take now
+        </span>
+      ) : (
+        <span>None left to take this year</span>
+      )}
+      {item.limitedByVacation ? <span>(limited by vacation left)</span> : null}
+      {item.availableUntil ? <span>· until {formatDisplayDate(item.availableUntil)}</span> : null}
+      {item.moreLater ? (
+        <span className="inline-flex items-center gap-1">
+          ·
+          <Lock className="size-3.5" aria-hidden />
+          {days(item.moreLater.days)} more from {formatDisplayDate(item.moreLater.on)}
+        </span>
+      ) : null}
+    </p>
   );
 }

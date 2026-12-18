@@ -10,6 +10,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { employeeOwnedInOrg } from "@/src/modules/auth/lib/tenant-scope";
+import { getKeptDaysByBalance } from "@/src/modules/hr/data/get-kept-leave";
 import { planLeaveMove, validateOverrideText } from "@/src/modules/hr/lib/leave-rules";
 
 export type LeaveOverrideFormState = {
@@ -113,6 +114,67 @@ export async function recordLeaveOverride(
     });
     refresh(employeeId);
     return { status: "success", message: `${leaveType.name} can now be taken before the waiting period ends.` };
+  }
+
+  if (kind === "KEEP_AT_CONTRACT_END") {
+    const balanceId = text(formData, "balanceId");
+    const quantity = Number(text(formData, "quantity"));
+    const balance = balanceId
+      ? await prisma.employeeLeaveBalance.findFirst({
+          where: { id: balanceId, employeeId, supersededAt: null, employee: { organizationId } },
+          select: {
+            id: true,
+            contractId: true,
+            leaveTypeId: true,
+            availableBalance: true,
+            leaveType: { select: { name: true } },
+          },
+        })
+      : null;
+    if (!balance) fieldErrors.balanceId = "Choose the leave to keep.";
+    if (!Number.isFinite(quantity) || quantity <= 0) fieldErrors.quantity = "Enter the days approved.";
+    const keptAlready = balance ? (await getKeptDaysByBalance([balance.id])).get(balance.id) ?? 0 : 0;
+    const available = balance ? Number(balance.availableBalance.toString()) : 0;
+    if (balance && Number.isFinite(quantity) && quantity > 0 && quantity > available - keptAlready + 0.0001) {
+      fieldErrors.quantity = `At most ${Math.max(0, Number((available - keptAlready).toFixed(2)))} days are unused and not kept already.`;
+    }
+    if (Object.keys(fieldErrors).length > 0 || !balance) {
+      return { status: "error", message: "Check the highlighted fields.", fieldErrors };
+    }
+    const days = Number(quantity.toFixed(2));
+    await prisma.$transaction(async (tx) => {
+      const override = await tx.leaveOverride.create({
+        data: {
+          organizationId,
+          employeeId,
+          leaveTypeId: balance.leaveTypeId,
+          kind: "KEEP_AT_CONTRACT_END",
+          contractId: balance.contractId,
+          fromBalanceId: balance.id,
+          quantity: decimal(days),
+          reason,
+          authority,
+          recordedByUserId: actor.actor.userId,
+        },
+        select: { id: true },
+      });
+      await recordAuditEvent(tx, {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "hr",
+        action: "CREATE",
+        entityType: "LeaveOverride",
+        entityId: override.id,
+        description: `Kept ${days} ${balance.leaveType.name.toLowerCase()} day(s) for ${who} on outside approval. Authority: ${authority}.`,
+        newValues: { kind, balanceId: balance.id, quantity: days, reason, authority },
+        ...metadata,
+      });
+    });
+    refresh(employeeId);
+    return {
+      status: "success",
+      message: `${days} ${balance.leaveType.name.toLowerCase()} day(s) kept. They are no longer warned about; when the next contract starts, move them with "Take leave in another contract".`,
+    };
   }
 
   if (kind !== "MOVE_TO_CONTRACT") return { status: "error", message: "Choose what the override does." };

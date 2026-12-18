@@ -1,3 +1,4 @@
+import { getKeptDaysByBalance, lessKept } from "@/src/modules/hr/data/get-kept-leave";
 import { prisma } from "@/lib/prisma";
 import {
   evaluateVacationForfeitureAlert,
@@ -42,7 +43,7 @@ export async function getVacationForfeitureWarningForEmployee(
       },
       // The leave year in progress (leave and contract years have one row each).
       orderBy: { cycleStart: "desc" },
-      select: { availableBalance: true },
+      select: { id: true, availableBalance: true },
     }),
     prisma.employmentContract.findFirst({
       where: {
@@ -58,8 +59,9 @@ export async function getVacationForfeitureWarningForEmployee(
     ? (await getLeaveForfeitureSettings(currentContract.employee.organizationId)).noticeDays
     : undefined;
 
+  const kept = vacationBalance ? await getKeptDaysByBalance([vacationBalance.id]) : new Map<string, number>();
   const alert = evaluateVacationForfeitureAlert({
-    availableVacation: vacationBalance?.availableBalance.toString() ?? "0",
+    availableVacation: vacationBalance ? lessKept(vacationBalance.availableBalance, kept.get(vacationBalance.id)) : "0",
     contractEndDate: currentContract?.endDate ?? null,
     asOf,
     noticeDays,
@@ -110,6 +112,7 @@ export async function getCarriedOverExpiryWarningsForEmployee(
       leaveType: { isActive: true, carryForwardAllowed: true, carryForwardExpiryDays: { not: null } },
     },
     select: {
+      id: true,
       cycleStart: true,
       carriedForward: true,
       availableBalance: true,
@@ -117,12 +120,13 @@ export async function getCarriedOverExpiryWarningsForEmployee(
     },
   });
 
+  const kept = await getKeptDaysByBalance(balances.map((balance) => balance.id));
   const warnings: CarriedOverExpiryWarning[] = [];
   for (const balance of balances) {
     const days = balance.leaveType.carryForwardExpiryDays;
     const alert = evaluateCarriedOverExpiryAlert({
       carriedForward: balance.carriedForward.toString(),
-      availableBalance: balance.availableBalance.toString(),
+      availableBalance: lessKept(balance.availableBalance, kept.get(balance.id)),
       expiresOn: days ? carryForwardExpiryOn(balance.cycleStart, days) : null,
       asOf,
       noticeDays: settings.noticeDays,

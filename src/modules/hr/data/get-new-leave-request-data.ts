@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
-import { leaveUsableFrom } from "@/src/modules/hr/lib/leave-rules";
+import {
+  describePersonalLeaveRule,
+  leaveUsableFrom,
+  lockedYearAllowance,
+  personalFirstMonthsEnd,
+  yearGrantsForBalance,
+} from "@/src/modules/hr/lib/leave-rules";
 import { chooseLeaveWorkflow } from "@/src/modules/governance/services/leave-entry";
 import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import {
@@ -132,6 +138,7 @@ export async function getNewLeaveRequestData(
             allowsNegativeBalance: true,
             chargesWeekendBetween: true,
             waitBeforeUseMonths: true,
+            waitCountsEachYear: true,
           },
         },
       },
@@ -452,6 +459,16 @@ export async function getNewLeaveRequestData(
   return {
     mode: options.mode,
     personalFromVacation: leaveRules.personalFromVacation,
+    // First-months rule: ISO first day after the personal-leave months of the
+    // live contract (null for the other rules or without a contract).
+    personalFirstMonthsEnd: (() => {
+      const end = currentContract ? personalFirstMonthsEnd(leaveRules, currentContract.startDate) : null;
+      return end ? end.toISOString().slice(0, 10) : null;
+    })(),
+    personalAfterFirstMonths: leaveRules.personalAfterFirstMonths,
+    personalRuleText: describePersonalLeaveRule(leaveRules),
+    shortNotice: leaveRules.shortNotice,
+    shortNoticeMinimumDays: leaveRules.shortNoticeMinimumDays,
     coverOptions,
     employee: {
       id: employee.id,
@@ -551,8 +568,30 @@ export async function getNewLeaveRequestData(
         yearScoped: yearScoped.yearScoped,
         yearIndex: yearScoped.yearIndex,
         rolledOverFromPriorYears: yearScoped.rolledOverFromPriorYears,
+        /**
+         * Each-year wait: this year's days not open yet and when they open
+         * (days carried over can be taken before then). Null: nothing locked.
+         */
+        yearWait: (() => {
+          if (!balance.leaveType.waitCountsEachYear || waivedLeaveTypeIds.has(balance.leaveTypeId)) return null;
+          const now = new Date();
+          const locked = lockedYearAllowance({
+            waitBeforeUseMonths: balance.leaveType.waitBeforeUseMonths,
+            years: yearGrantsForBalance({
+              category: balance.leaveType.category,
+              cycleStart: balance.cycleStart,
+              cycleEnd: balance.cycleEnd,
+              entitlement: Number(balance.entitlement.toString()),
+              contractYears: mappedLeaveYears,
+            }).filter((year) => year.start.getTime() <= now.getTime()),
+            on: now,
+          });
+          return locked.lockedDays > 0 && locked.opensOn
+            ? { lockedDays: locked.lockedDays, opensOn: locked.opensOn.toISOString().slice(0, 10) }
+            : null;
+        })(),
         /** ISO day this leave can first be taken (waiting period); null: any time. */
-        usableFrom: waivedLeaveTypeIds.has(balance.leaveTypeId)
+        usableFrom: waivedLeaveTypeIds.has(balance.leaveTypeId) || balance.leaveType.waitCountsEachYear
           ? null
           : (leaveUsableFrom(balance.contract.startDate, balance.leaveType.waitBeforeUseMonths)
               ?.toISOString()

@@ -243,6 +243,9 @@ enum LeaveOverrideKind {
   MOVE_TO_CONTRACT
   /// The person may take this leave before the waiting period ends.
   WAIVE_WAITING_PERIOD
+  /// Approved outside the app: these days are kept (not lost) when the
+  /// contract or year ends, to be taken in the next contract.
+  KEEP_AT_CONTRACT_END
 
   @@schema("hr")
 }
@@ -1928,6 +1931,10 @@ model LeaveType {
   /// Months of the contract worked before this leave can be taken
   /// (counted from the contract start). Null or 0: no wait.
   waitBeforeUseMonths    Int?
+  /// The wait counts from the start of each contract year: each year's
+  /// allowance opens after waitBeforeUseMonths of that year. Days carried
+  /// over from earlier years can be used at any time.
+  waitCountsEachYear     Boolean   @default(false)
   /// Pay unused leave on the last payslip when it would otherwise be lost
   /// at contract end (the person leaves, or leave years follow the contract).
   payOutAtContractEnd    Boolean           @default(false)
@@ -2163,6 +2170,10 @@ model LeaveRequest {
   physicalDocumentReceivedAt       DateTime?
   physicalDocumentReceivedByUserId String?
   physicalDocumentNote             String?
+  /// Asked with less notice than the leave type requires: why (Leave rules → short notice).
+  shortNoticeReason     String?
+  /// Days of notice given when asked at short notice; null = enough notice.
+  shortNoticeDaysGiven  Int?
   /// Colleague covering the work while this person is away (optional).
   coverEmployeeId       String?
   /// Set from the category pipeline at submit. Separate from request status.

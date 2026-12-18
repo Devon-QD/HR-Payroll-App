@@ -1,8 +1,11 @@
+import { getKeptDaysByBalance } from "@/src/modules/hr/data/get-kept-leave";
 import { prisma } from "@/lib/prisma";
 
 export type LeaveOverrideRow = {
   id: string;
-  kind: "MOVE_TO_CONTRACT" | "WAIVE_WAITING_PERIOD";
+  kind: "MOVE_TO_CONTRACT" | "WAIVE_WAITING_PERIOD" | "KEEP_AT_CONTRACT_END";
+  /** KEEP_AT_CONTRACT_END: kept days not yet moved to the next contract. */
+  stillToMove: number | null;
   leaveTypeName: string;
   quantity: string | null;
   takenOffSource: string | null;
@@ -25,6 +28,8 @@ export type LeaveOverrideBalanceOption = {
   lost: string;
   /** On a contract that is still live (a place days can be moved to). */
   isLive: boolean;
+  /** Days already kept on approval and not moved yet. */
+  kept: number;
 };
 
 export type LeaveOverridePanelData = {
@@ -83,6 +88,7 @@ export async function getLeaveOverridePanelData(employeeId: string): Promise<Lea
     }),
   ]);
 
+  const kept = await getKeptDaysByBalance(balances.map((balance) => balance.id));
   const balanceLabel = new Map<string, string>();
   const options: LeaveOverrideBalanceOption[] = balances.map((balance) => {
     const label = `${balance.leaveType.name}, ${day(balance.cycleStart)} – ${day(balance.cycleEnd)}${
@@ -98,6 +104,7 @@ export async function getLeaveOverridePanelData(employeeId: string): Promise<Lea
       available: balance.availableBalance.toString(),
       lost: balance.expired.toString(),
       isLive: balance.contract.isCurrent && balance.contract.status === "ACTIVE",
+      kept: kept.get(balance.id) ?? 0,
     };
   });
 
@@ -140,6 +147,8 @@ export async function getLeaveOverridePanelData(employeeId: string): Promise<Lea
       return {
         id: row.id,
         kind: row.kind,
+        stillToMove:
+          row.kind === "KEEP_AT_CONTRACT_END" && row.fromBalanceId ? (kept.get(row.fromBalanceId) ?? 0) : null,
         leaveTypeName: row.leaveType.name,
         quantity: row.quantity?.toString() ?? null,
         takenOffSource: row.takenOffSource?.toString() ?? null,

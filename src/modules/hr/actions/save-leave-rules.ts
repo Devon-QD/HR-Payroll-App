@@ -9,15 +9,22 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
+  isPersonalAfterFirstMonths,
   isPersonalFromVacationMode,
+  isShortNoticeMode,
   LEAVE_RULES_SETTING_CODE,
+  parseShortNoticeMinimumDays,
+  SHORT_NOTICE_MINIMUM_DAYS_MAX,
+  parsePersonalFirstMonths,
+  PERSONAL_FIRST_MONTHS_MAX,
+  PERSONAL_FIRST_MONTHS_MIN,
   parseLeaveRulesSettings,
   type LeaveRulesSettings,
 } from "@/src/modules/hr/lib/leave-rules";
 
 export type LeaveRulesFormState = { status: "idle" | "error" | "success"; message: string };
 
-/** Settings → Leave → Leave rules: whether personal leave comes out of vacation. */
+/** Settings → Leave → Leave rules: personal leave and short-notice requests. */
 export async function saveLeaveRules(
   _previous: LeaveRulesFormState,
   formData: FormData,
@@ -27,11 +34,54 @@ export async function saveLeaveRules(
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return { status: "error", message: "No organisation for this session." };
 
-  const mode = formData.get("personalFromVacation");
-  if (!isPersonalFromVacationMode(mode)) {
-    return { status: "error", message: "Choose whether personal leave comes out of vacation leave." };
+  const organizationRules = await prisma.domainSetting.findUnique({
+    where: { organizationId_settingCode: { organizationId, settingCode: LEAVE_RULES_SETTING_CODE } },
+    select: { value: true },
+  });
+  const current = parseLeaveRulesSettings(organizationRules?.value);
+  let value: LeaveRulesSettings;
+
+  if (formData.get("section") === "notice") {
+    const shortNotice = formData.get("shortNotice");
+    if (!isShortNoticeMode(shortNotice)) {
+      return { status: "error", message: "Choose whether leave can be asked for at short notice." };
+    }
+    let shortNoticeMinimumDays = current.shortNoticeMinimumDays;
+    if (shortNotice === "WITH_REASON") {
+      const days = parseShortNoticeMinimumDays(formData.get("shortNoticeMinimumDays") || "0");
+      if (days == null) {
+        return {
+          status: "error",
+          message: `Enter the fewest days' notice, from 0 to ${SHORT_NOTICE_MINIMUM_DAYS_MAX}.`,
+        };
+      }
+      shortNoticeMinimumDays = days;
+    }
+    value = { ...current, shortNotice, shortNoticeMinimumDays };
+  } else {
+    const mode = formData.get("personalFromVacation");
+    if (!isPersonalFromVacationMode(mode)) {
+      return { status: "error", message: "Choose whether personal leave comes out of vacation leave." };
+    }
+    let personalFirstMonths = current.personalFirstMonths;
+    let personalAfterFirstMonths = current.personalAfterFirstMonths;
+    if (mode === "FIRST_MONTHS") {
+      const months = parsePersonalFirstMonths(formData.get("personalFirstMonths"));
+      if (months == null) {
+        return {
+          status: "error",
+          message: `Enter the number of months, from ${PERSONAL_FIRST_MONTHS_MIN} to ${PERSONAL_FIRST_MONTHS_MAX}.`,
+        };
+      }
+      const after = formData.get("personalAfterFirstMonths");
+      if (!isPersonalAfterFirstMonths(after)) {
+        return { status: "error", message: "Choose what happens to personal leave after those months." };
+      }
+      personalFirstMonths = months;
+      personalAfterFirstMonths = after;
+    }
+    value = { ...current, personalFromVacation: mode, personalFirstMonths, personalAfterFirstMonths };
   }
-  const value: LeaveRulesSettings = { personalFromVacation: mode };
 
   const metadata = await getAuditRequestMetadata(formData);
   const key = { organizationId_settingCode: { organizationId, settingCode: LEAVE_RULES_SETTING_CODE } };
@@ -45,7 +95,7 @@ export async function saveLeaveRules(
         settingCode: LEAVE_RULES_SETTING_CODE,
         moduleKey: "leave",
         name: "Leave rules",
-        description: "Whether personal leave is taken from vacation leave.",
+        description: "Personal leave and vacation, and leave asked for at short notice.",
         dataType: SettingDataType.JSON,
         value,
         status: ConfigurationStatus.ACTIVE,
@@ -58,7 +108,7 @@ export async function saveLeaveRules(
       action: "UPDATE",
       entityType: "DomainSetting",
       entityId: LEAVE_RULES_SETTING_CODE,
-      description: "Updated whether personal leave is taken from vacation leave.",
+      description: "Updated the leave rules.",
       oldValues: before ? parseLeaveRulesSettings(before.value) : null,
       newValues: value,
       ...metadata,

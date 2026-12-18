@@ -330,10 +330,26 @@ export function LeaveTypeForm({
                 {state.fieldErrors.waitBeforeUseMonths}
               </p>
             )}
+            <label className="flex items-start gap-2 pt-1 text-sm">
+              <input
+                type="checkbox"
+                name="waitCountsEachYear"
+                defaultChecked={leaveType?.waitCountsEachYear ?? false}
+                className="mt-0.5 size-4 rounded border-border"
+              />
+              <span>
+                <span className="block font-medium">Count it again each contract year</span>
+                <span className="block text-xs text-muted-foreground">
+                  Each year&apos;s allowance opens after these months of that year (for example 11: year 1 at month
+                  11, year 2 at month 23). Days carried over from earlier years can be taken at any time.
+                </span>
+              </span>
+            </label>
             <p className="text-xs text-muted-foreground">
-              Counted from the contract start. For example 6: vacation can be
-              taken from six months into each contract. HR can waive it for
-              one person with an override on Leave balances.
+              Without the tick it is counted once, from the contract start. For
+              example 6: vacation can be taken from six months into each
+              contract. HR can waive it for one person with an override on Leave
+              balances.
             </p>
           </div>
 

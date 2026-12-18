@@ -44,7 +44,10 @@ import {
 import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
 import { storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
-import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
+import {
+  ShortNoticeReasonRequiredError,
+  validateContractLeaveRequest,
+} from "@/src/modules/hr/services/validate-contract-leave-request";
 import { notifyLeaveStepAssignees } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
@@ -307,9 +310,17 @@ export async function createLeaveRequest(
       startDate: startDate!,
       endDate: endDate!,
       skipNotice: historicalRecord,
+      shortNoticeReason: String(formData.get("shortNoticeReason") ?? ""),
       actorUserId: actorUser.id,
     });
   } catch (error) {
+    if (error instanceof ShortNoticeReasonRequiredError) {
+      return {
+        status: "error",
+        message: error.message,
+        fieldErrors: { shortNoticeReason: "Give the reason for the short notice (at least 10 characters)." },
+      };
+    }
     return {
       status: "error",
       message:
@@ -633,6 +644,8 @@ export async function createLeaveRequest(
           vacationSliceQuantity: validated.vacationSliceQuantity,
           reason,
           employeeComment,
+          shortNoticeReason: validated.shortNotice?.reason ?? null,
+          shortNoticeDaysGiven: validated.shortNotice?.daysGiven ?? null,
           coverEmployeeId,
           status: initialStatus,
           submittedAt: new Date(),

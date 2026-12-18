@@ -126,6 +126,7 @@ src/modules/hr/components/job-description-form.tsx
 src/modules/hr/components/job-description-import-form.tsx
 src/modules/hr/components/job-description-lifecycle.tsx
 src/modules/hr/components/job-description-print-view.tsx
+src/modules/hr/components/leave-you-can-take-card.tsx
 src/modules/hr/components/me-employment-pulse.tsx
 src/modules/hr/components/me-overview-timeline.tsx
 src/modules/hr/components/me-section-menu.tsx
