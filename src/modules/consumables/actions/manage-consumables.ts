@@ -597,3 +597,98 @@ export async function saveConsumablesSettings(_prev: ConsumablesFormState, formD
     return fail(error, "The settings could not be saved.");
   }
 }
+
+// ─── Kits ────────────────────────────────────────────────────────────────────
+
+/** A named set of supplies issued together (a new starter's desk pack, a cleaning kit). */
+export async function saveKit(_prev: ConsumablesFormState, formData: FormData): Promise<ConsumablesFormState> {
+  const actor = await requireConsumablesActor();
+  if (!actor.ok) return { status: "error", message: actor.message };
+  try {
+    const id = text(formData, "id");
+    const name = text(formData, "name", 120);
+    if (!name) throw new FormError("Name the kit.", "name");
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(String(formData.get("lines") ?? "[]"));
+    } catch {
+      parsed = null;
+    }
+    if (!Array.isArray(parsed)) throw new FormError("The kit's items could not be read.");
+    const lines: { itemId: string; quantity: number }[] = [];
+    for (const entry of parsed) {
+      const e = (entry ?? {}) as Record<string, unknown>;
+      const quantity = parseWhole(String(e.quantity ?? ""), { min: 1, max: 1000 });
+      if (typeof e.itemId !== "string" || quantity === null) throw new FormError("Every item needs a quantity of 1 or more.");
+      if (lines.some((l) => l.itemId === e.itemId)) throw new FormError("An item is in the kit twice.");
+      lines.push({ itemId: e.itemId, quantity });
+    }
+    if (lines.length === 0) throw new FormError("Add at least one item to the kit.");
+    const found = await prisma.consumableItem.count({ where: { organizationId: actor.organizationId, id: { in: lines.map((l) => l.itemId) } } });
+    if (found !== lines.length) throw new FormError("An item was not found. Reload the page.");
+    const data = {
+      name,
+      description: text(formData, "description", 500),
+      forNewStarters: checked(formData, "forNewStarters"),
+      isActive: id ? checked(formData, "isActive") : true,
+    };
+    if (id) {
+      const before = await prisma.consumableKit.findFirst({ where: { id, organizationId: actor.organizationId } });
+      if (!before) throw new FormError("That kit was not found.");
+      await prisma.$transaction([
+        prisma.consumableKit.update({ where: { id }, data }),
+        prisma.consumableKitLine.deleteMany({ where: { kitId: id } }),
+        prisma.consumableKitLine.createMany({ data: lines.map((l) => ({ ...l, kitId: id })) }),
+      ]);
+      await audit(formData, actor, "CONSUMABLE_KIT_UPDATED", "ConsumableKit", id, `Updated kit ${name}.`, { ...data, lines }, before);
+    } else {
+      const row = await prisma.consumableKit.create({
+        data: { ...data, organizationId: actor.organizationId, lines: { create: lines } },
+      });
+      await audit(formData, actor, "CONSUMABLE_KIT_CREATED", "ConsumableKit", row.id, `Added kit ${name}.`, { ...data, lines });
+    }
+    revalidateConsumables("/assets/consumables/setup/kits");
+    return { status: "success", message: id ? "Kit saved." : `Added ${name}.` };
+  } catch (error) {
+    if (isUniqueConstraintError(error)) return { status: "error", message: "There is already a kit with that name.", fieldErrors: { name: "Already used." } };
+    return fail(error, "The kit could not be saved.");
+  }
+}
+
+// ─── Department budgets ──────────────────────────────────────────────────────
+
+/** Yearly supplies budget per department (blank removes it). */
+export async function saveBudgets(_prev: ConsumablesFormState, formData: FormData): Promise<ConsumablesFormState> {
+  const actor = await requireConsumablesActor();
+  if (!actor.ok) return { status: "error", message: actor.message };
+  try {
+    const year = parseWhole(text(formData, "year") ?? "", { min: 2000, max: 2100 });
+    if (year === null) throw new FormError("Choose a year.");
+    const departments = await prisma.department.findMany({ where: { organizationId: actor.organizationId }, select: { id: true } });
+    const known = new Set(departments.map((d) => d.id));
+    let saved = 0;
+    for (const [key, value] of formData.entries()) {
+      if (!key.startsWith("budget.") || typeof value !== "string") continue;
+      const departmentId = key.slice("budget.".length);
+      if (!known.has(departmentId)) continue;
+      const raw = value.trim();
+      if (!raw) {
+        const removed = await prisma.consumableBudget.deleteMany({ where: { organizationId: actor.organizationId, departmentId, year } });
+        saved += removed.count;
+        continue;
+      }
+      const amount = parseMoney(raw);
+      if (amount === null || Number.isNaN(amount) || amount < 0) throw new FormError("Budgets are amounts of 0 or more.");
+      const existing = await prisma.consumableBudget.findFirst({ where: { organizationId: actor.organizationId, departmentId, year }, select: { id: true, amount: true } });
+      if (existing && Number(existing.amount) === amount) continue;
+      if (existing) await prisma.consumableBudget.update({ where: { id: existing.id }, data: { amount } });
+      else await prisma.consumableBudget.create({ data: { organizationId: actor.organizationId, departmentId, year, amount } });
+      saved += 1;
+    }
+    if (saved) await audit(formData, actor, "CONSUMABLE_BUDGETS_SAVED", "ConsumableBudget", String(year), `Saved ${year} supplies budgets.`, { year, changed: saved });
+    revalidateConsumables("/assets/consumables/setup/budgets", "/reports/assets/consumables-usage");
+    return { status: "success", message: saved ? `${year} budgets saved.` : "Nothing changed." };
+  } catch (error) {
+    return fail(error, "The budgets could not be saved.");
+  }
+}

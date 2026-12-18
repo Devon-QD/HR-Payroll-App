@@ -123,11 +123,12 @@ export async function createOrders(_prev: OrderFormState, formData: FormData): P
   for (const entry of parsed) {
     const e = (entry ?? {}) as Record<string, unknown>;
     const quantity = parseWhole(String(e.quantity ?? ""));
-    const price = e.unitPrice === null || e.unitPrice === undefined || e.unitPrice === "" ? null : parseMoney(String(e.unitPrice));
+    const priceGiven = !(e.unitPrice === null || e.unitPrice === undefined || String(e.unitPrice).trim() === "");
+    const price = priceGiven ? parseMoney(String(e.unitPrice)) : null;
     if (typeof e.itemId !== "string" || typeof e.locationId !== "string") return { status: "error", message: "The order lines could not be read." };
     if (typeof e.supplierId !== "string" || !e.supplierId) return { status: "error", message: "Choose a supplier for every ticked line." };
     if (quantity === null || quantity <= 0) return { status: "error", message: "Every ticked line needs a quantity of at least 1." };
-    if (price !== null && Number.isNaN(price)) return { status: "error", message: "A price could not be read." };
+    if (priceGiven && price === null) return { status: "error", message: "A price could not be read." };
     lines.push({ itemId: e.itemId, locationId: e.locationId, supplierId: e.supplierId, quantity, unitPrice: price });
   }
   const note = text(formData, "note");

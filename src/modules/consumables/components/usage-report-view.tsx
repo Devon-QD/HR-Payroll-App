@@ -158,7 +158,10 @@ export function UsageReportView({ data, periodKey, query }: { data: UsageReport;
           )}
         </CalmCard>
 
-        <CalmCard title="By department">
+        <CalmCard
+          title="By department"
+          meta={data.budgetYear ? <Link href={`/assets/consumables/setup/budgets?year=${data.budgetYear}`} className="text-xs text-primary hover:underline">Budgets</Link> : null}
+        >
           {data.departments.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nothing used.</p>
           ) : (
@@ -169,9 +172,14 @@ export function UsageReportView({ data, periodKey, query }: { data: UsageReport;
                     <span>{d.name}</span>
                     <span className="tabular-nums text-muted-foreground">
                       {d.units} · <span className="font-semibold text-foreground">{formatMoney(d.cost)}</span>
+                      {d.budget !== null ? ` of ${formatMoney(d.budget, true)}` : ""}
                     </span>
                   </div>
-                  <Bar value={d.cost || d.units} max={maxDept} />
+                  {d.budget !== null ? (
+                    <Bar value={Math.min(d.cost, d.budget)} max={d.budget} colour={d.cost > d.budget ? "var(--destructive)" : d.cost > d.budget * 0.85 ? "var(--warning)" : undefined} />
+                  ) : (
+                    <Bar value={d.cost || d.units} max={maxDept} />
+                  )}
                 </li>
               ))}
             </ul>

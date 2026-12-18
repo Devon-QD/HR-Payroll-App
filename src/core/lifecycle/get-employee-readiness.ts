@@ -1,3 +1,4 @@
+import { loadSupplyFacts } from "@/src/modules/consumables/data/supply-lifecycle-facts";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
@@ -26,6 +27,7 @@ const PROVIDERS: FactProvider<LifecycleSubject>[] = [
   { area: "AUTHORITY", label: "Approvals and responsibilities", load: loadHandoverFacts },
   { area: "PAYROLL", label: "Payroll", load: loadPayrollFacts },
   { area: "ASSETS", label: "Equipment", load: loadAssetFacts },
+  { area: "ASSETS", label: "Starter supplies", load: loadSupplyFacts },
   { area: "ACCESS", label: "Login", load: loadAccessFacts },
   { area: "DOCUMENTS", label: "Required documents", load: loadDocumentFacts },
   { area: "POLICIES", label: "Policies", load: loadPolicyFacts },

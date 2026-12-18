@@ -88,6 +88,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   reorder: "Reorder",
   counts: "Stock counts",
   kits: "Kits",
+  budgets: "Budgets",
 };
 
 /** When an opaque id follows this segment, use this label for the id crumb. */

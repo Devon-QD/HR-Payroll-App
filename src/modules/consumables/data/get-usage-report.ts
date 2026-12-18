@@ -156,6 +156,20 @@ export async function getUsageReport(organizationId: string, period: UsagePeriod
     if (swapYield(prev, h.meterReading, h.item.ratedYield, settings.earlySwapPercent)?.early) mc.early += 1;
   }
 
+  // Budgets show when the period is within one year.
+  const budgetYear = period.from.slice(0, 4) === period.to.slice(0, 4) ? Number(period.from.slice(0, 4)) : null;
+  const budgets = budgetYear
+    ? new Map(
+        (
+          await prisma.consumableBudget.findMany({
+            where: { organizationId, year: budgetYear },
+            select: { departmentId: true, amount: true, department: { select: { name: true } } },
+          })
+        ).map((b) => [b.departmentId, { amount: Number(b.amount), name: b.department.name }]),
+      )
+    : new Map<string, { amount: number; name: string }>();
+  for (const [id, b] of budgets) if (!departments.has(id)) departments.set(id, { units: 0, cost: 0, name: b.name });
+
   const byCost = <T extends Bucket>(a: T, b: T) => b.cost - a.cost || b.units - a.units;
   const machineRows = [...machines.entries()]
     .map(([id, b]) => {
@@ -184,7 +198,8 @@ export async function getUsageReport(organizationId: string, period: UsagePeriod
     colours: [...colours.entries()]
       .map(([colour, b]) => ({ colour, label: COLOUR_LABELS[colour as keyof typeof COLOUR_LABELS] ?? colour, ...b }))
       .sort((a, b) => b.units - a.units),
-    departments: [...departments.entries()].map(([id, b]) => ({ id: id || null, ...b })).sort(byCost),
+    departments: [...departments.entries()].map(([id, b]) => ({ id: id || null, budget: budgets.get(id)?.amount ?? null, ...b })).sort(byCost),
+    budgetYear,
     items: [...items.entries()].map(([id, b]) => ({ id, ...b })).sort(byCost),
     people: [...people.entries()].map(([id, b]) => ({ id, ...b })).sort(byCost).slice(0, 25),
   };

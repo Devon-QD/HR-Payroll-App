@@ -1,6 +1,6 @@
 import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 
-export type ConsumablesSetupKey = "categories" | "suppliers" | "stores" | "levels" | "kits" | "alerts";
+export type ConsumablesSetupKey = "categories" | "suppliers" | "stores" | "levels" | "kits" | "budgets" | "alerts";
 
 export const CONSUMABLES_SETUP_LINKS: { key: ConsumablesSetupKey; label: string; href: string }[] = [
   { key: "categories", label: "Categories", href: "/assets/consumables/setup" },
@@ -8,6 +8,7 @@ export const CONSUMABLES_SETUP_LINKS: { key: ConsumablesSetupKey; label: string;
   { key: "stores", label: "Stores", href: "/assets/consumables/setup/stores" },
   { key: "levels", label: "Stock levels", href: "/assets/consumables/setup/levels" },
   { key: "kits", label: "Kits", href: "/assets/consumables/setup/kits" },
+  { key: "budgets", label: "Budgets", href: "/assets/consumables/setup/budgets" },
   { key: "alerts", label: "Alerts and approvals", href: "/assets/consumables/setup/alerts" },
 ];
 

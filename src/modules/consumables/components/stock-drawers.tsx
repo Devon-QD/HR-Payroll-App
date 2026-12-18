@@ -209,14 +209,17 @@ export function IssueDrawer({
   trigger,
   open: controlledOpen,
   onOpenChange,
+  defaultOpen = false,
 }: {
   options: StockFormOptions;
   defaults?: IssueDefaults;
   trigger?: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Opens on arrival (a link from a joining list or a request). */
+  defaultOpen?: boolean;
 }) {
-  const [innerOpen, setInnerOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const open = controlledOpen ?? innerOpen;
   const setOpen = (next: boolean) => {
     setInnerOpen(next);

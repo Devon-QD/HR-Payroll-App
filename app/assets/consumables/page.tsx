@@ -29,7 +29,7 @@ import { quantityLabel } from "@/src/modules/consumables/lib/consumable-rules";
 export const metadata: Metadata = { title: "Consumables" };
 export const dynamic = "force-dynamic";
 
-type Search = Promise<{ category?: string; status?: string; store?: string; q?: string }>;
+type Search = Promise<{ category?: string; status?: string; store?: string; q?: string; issueTo?: string; kit?: string }>;
 
 const STATUS_FILTERS = ["low", "out", "reorder"] as const;
 
@@ -77,6 +77,8 @@ export default async function ConsumablesPage({ searchParams }: { searchParams: 
           options ? (
             <ConsumablesActions
               options={options}
+              openIssue={Boolean(params.issueTo || params.kit)}
+              issue={params.issueTo || params.kit ? { target: params.issueTo ? "PERSON" : undefined, employeeId: params.issueTo, kitId: params.kit } : undefined}
               menu={[
                 { key: "new", label: "Add an item", href: "/assets/consumables/new", separatorBefore: true },
                 { key: "reorder", label: "Reorder list", href: "/assets/consumables/reorder" },

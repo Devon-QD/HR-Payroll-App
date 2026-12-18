@@ -273,6 +273,8 @@ export type TicketDetail = TicketListItem & {
   /** Desk side only: who it can be assigned to. */
   assigneeOptions: DeskPerson[];
   suggestsLetter: boolean;
+  /** Desk side: offer "Issue supplies" (supply requests). */
+  suggestsSupplies: boolean;
   /** The formal case opened from this request (grievances), if any. */
   formalCase: { id: string; caseNumber: string } | null;
   /** Desk side: this confidential grievance can become a formal case. */
@@ -314,6 +316,8 @@ function eventText(type: string | null, body: string, names: Map<string, string>
       return `Closed automatically after ${body} days without a reply`;
     case "FORMAL_CASE":
       return body;
+    case "SUPPLIES_ISSUED":
+      return `${body}${actorName ? ` (by ${actorName})` : ""}`;
     default:
       return type ?? "Updated";
   }
@@ -412,6 +416,7 @@ export async function getTicketDetail(viewer: DeskViewer, ticketId: string): Pro
     autoCloseDays: settings.autoCloseDays,
     assigneeOptions: options.filter((o) => o.id !== ticket.requesterUserId),
     suggestsLetter: access.handle && (CATEGORY_BY_CODE.get(ticket.category)?.suggestsLetter ?? false),
+    suggestsSupplies: access.handle && (CATEGORY_BY_CODE.get(ticket.category)?.suggestsSupplies ?? false),
     formalCase,
     canDeskDelete: access.handle && (await isRecordDeletionAllowed(viewer.organizationId)),
     canOpenCase:

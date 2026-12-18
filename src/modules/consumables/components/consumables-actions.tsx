@@ -24,8 +24,11 @@ export function ConsumablesActions({
   receive,
   adjust,
   menu = [],
+  openIssue = false,
 }: {
   options: StockFormOptions;
+  /** Open the issue form straight away (links from a joining list). */
+  openIssue?: boolean;
   issue?: IssueDefaults;
   receive?: ReceiveDefaults;
   adjust?: { itemId?: string; locationId?: string };
@@ -47,6 +50,7 @@ export function ConsumablesActions({
       <IssueDrawer
         options={options}
         defaults={issue}
+        defaultOpen={openIssue}
         trigger={
           <Button>
             <PackageMinus data-icon="inline-start" />
