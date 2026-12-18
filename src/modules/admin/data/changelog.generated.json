@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.182.0",
+    "title": "Leave rules you can set",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Settings → Leave → Leave rules** is a new page for how your organisation runs leave:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Personal leave from vacation:** choose \"Yes, always\", \"No, personal leave is separate\", or \"As set on each contract year\" (how it worked before, and still the starting choice).",
+                "children": []
+              },
+              {
+                "text": "**When leave can be taken:** each leave type can now say \"Can be taken after … months of the contract\" (Settings → Leave → Leave types). A request dated earlier is refused with the date it opens. Personal leave that comes out of vacation waits for vacation too.",
+                "children": []
+              },
+              {
+                "text": "**Use it or lose it:** choose how many days ahead people are warned (30 to start), and whether to warn before **carried-over leave** reaches its take-by date. The employee, their reporting officer and HR are told, by notification and email, every two weeks until the leave is booked or lost. Who is told moved here from Leave approval options.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Leave balances → Overrides:** when policy allows an exception, HR records it with the **reason** and the **authority** (for example a board minute or a letter):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Take leave in another contract:** days from an old contract or leave year can be taken in the current one. Unused days come off the old balance first; the rest are days it had already lost.",
+                "children": []
+              },
+              {
+                "text": "**Waive the waiting period** for one person's contract.",
+                "children": []
+              },
+              {
+                "text": "Each override shows who recorded it and when. The reason and authority can be corrected; deleting an override gives the days back (refused if they are already booked).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Leave you can take:** My Leave and the person's profile show, for each leave type, the days they can apply for now with a Request leave button, or, during a waiting period, the date it opens and how many days are left. On that day the person and their reporting officer get a notice that they can now apply."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.181.0",
     "title": "Leave register Excel shows each leave type clearly",
     "sections": [
