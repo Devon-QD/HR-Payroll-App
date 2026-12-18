@@ -12,7 +12,7 @@ import { libraryType } from "@/src/modules/registry/lib/type-library";
 
 /** Option lists for the reference type form. */
 export async function getTypeFormOptions(organizationId: string) {
-  const [sequences, destinations, categories, departments] = await Promise.all([
+  const [sequences, destinations, categories, departments, users] = await Promise.all([
     prisma.numberingSequence.findMany({
       where: { organizationId, kind: "OFFICIAL", archivedAt: null },
       select: { id: true, name: true, sequenceCode: true },
@@ -21,12 +21,36 @@ export async function getTypeFormOptions(organizationId: string) {
     prisma.registryDestination.findMany({ where: { organizationId, isActive: true }, select: { id: true, name: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     prisma.registryCategory.findMany({ where: { organizationId, isActive: true }, select: { id: true, name: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     prisma.department.findMany({ where: { organizationId, isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    prisma.user.findMany({
+      where: { organizationId, isActive: true, archivedAt: null },
+      select: { id: true, firstName: true, lastName: true, email: true, employeeId: true },
+      orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+    }),
   ]);
+  // Each person's department (through their employee record), so the form
+  // can show who sits outside the ticked departments.
+  const employeeIds = users.map((user) => user.employeeId).filter((id): id is string => Boolean(id));
+  const employees = employeeIds.length
+    ? await prisma.employee.findMany({ where: { id: { in: employeeIds }, organizationId }, select: { id: true, departmentId: true } })
+    : [];
+  const departmentOf = new Map(employees.map((employee) => [employee.id, employee.departmentId]));
+  const departmentName = new Map(departments.map((department) => [department.id, department.name]));
+  const people = users.map((user) => {
+    const departmentId = (user.employeeId && departmentOf.get(user.employeeId)) || null;
+    return {
+      id: user.id,
+      name: `${user.firstName} ${user.lastName}`.trim() || user.email,
+      email: user.email,
+      departmentId,
+      departmentName: departmentId ? (departmentName.get(departmentId) ?? null) : null,
+    };
+  });
   return {
     sequences: sequences.map((sequence) => ({ id: sequence.id, name: sequence.name ?? sequence.sequenceCode })),
     destinations,
     categories,
     departments,
+    people,
   };
 }
 
@@ -62,6 +86,7 @@ export async function getTypeSetup(organizationId: string, typeId: string | null
     defaultDestinationId: type?.defaultDestinationId ?? "",
     defaultCategoryId: type?.defaultCategoryId ?? "",
     issuingDepartmentIds: type?.issuingDepartmentIds ?? [],
+    issuingUserIds: type?.issuingUserIds ?? [],
     isActive: type?.isActive ?? true,
     sortOrder: type?.sortOrder ?? 0,
   };

@@ -89,6 +89,7 @@ export type RegistryReferenceTypeCountAggregateOutputType = {
   descriptionRequired: number
   defaultConfidentiality: number
   issuingDepartmentIds: number
+  issuingUserIds: number
   isActive: number
   sortOrder: number
   createdAt: number
@@ -160,6 +161,7 @@ export type RegistryReferenceTypeCountAggregateInputType = {
   descriptionRequired?: true
   defaultConfidentiality?: true
   issuingDepartmentIds?: true
+  issuingUserIds?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -268,6 +270,7 @@ export type RegistryReferenceTypeGroupByOutputType = {
   descriptionRequired: boolean
   defaultConfidentiality: string
   issuingDepartmentIds: string[]
+  issuingUserIds: string[]
   isActive: boolean
   sortOrder: number
   createdAt: Date
@@ -312,6 +315,7 @@ export type RegistryReferenceTypeWhereInput = {
   descriptionRequired?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
+  issuingUserIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
   isActive?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   sortOrder?: Prisma.IntFilter<"RegistryReferenceType"> | number
   createdAt?: Prisma.DateTimeFilter<"RegistryReferenceType"> | Date | string
@@ -338,6 +342,7 @@ export type RegistryReferenceTypeOrderByWithRelationInput = {
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   issuingDepartmentIds?: Prisma.SortOrder
+  issuingUserIds?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -368,6 +373,7 @@ export type RegistryReferenceTypeWhereUniqueInput = Prisma.AtLeast<{
   descriptionRequired?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
+  issuingUserIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
   isActive?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   sortOrder?: Prisma.IntFilter<"RegistryReferenceType"> | number
   createdAt?: Prisma.DateTimeFilter<"RegistryReferenceType"> | Date | string
@@ -394,6 +400,7 @@ export type RegistryReferenceTypeOrderByWithAggregationInput = {
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   issuingDepartmentIds?: Prisma.SortOrder
+  issuingUserIds?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -423,6 +430,7 @@ export type RegistryReferenceTypeScalarWhereWithAggregatesInput = {
   descriptionRequired?: Prisma.BoolWithAggregatesFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringWithAggregatesFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
+  issuingUserIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
   isActive?: Prisma.BoolWithAggregatesFilter<"RegistryReferenceType"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"RegistryReferenceType"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RegistryReferenceType"> | Date | string
@@ -440,6 +448,7 @@ export type RegistryReferenceTypeCreateInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -466,6 +475,7 @@ export type RegistryReferenceTypeUncheckedCreateInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -484,6 +494,7 @@ export type RegistryReferenceTypeUpdateInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -510,6 +521,7 @@ export type RegistryReferenceTypeUncheckedUpdateInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -532,6 +544,7 @@ export type RegistryReferenceTypeCreateManyInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -549,6 +562,7 @@ export type RegistryReferenceTypeUpdateManyMutationInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -570,6 +584,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -606,6 +621,7 @@ export type RegistryReferenceTypeCountOrderByAggregateInput = {
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   issuingDepartmentIds?: Prisma.SortOrder
+  issuingUserIds?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -753,7 +769,16 @@ export type RegistryReferenceTypeCreateissuingDepartmentIdsInput = {
   set: string[]
 }
 
+export type RegistryReferenceTypeCreateissuingUserIdsInput = {
+  set: string[]
+}
+
 export type RegistryReferenceTypeUpdateissuingDepartmentIdsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type RegistryReferenceTypeUpdateissuingUserIdsInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -867,6 +892,7 @@ export type RegistryReferenceTypeCreateWithoutOrganizationInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -891,6 +917,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutOrganizationInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -942,6 +969,7 @@ export type RegistryReferenceTypeScalarWhereInput = {
   descriptionRequired?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
+  issuingUserIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
   isActive?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   sortOrder?: Prisma.IntFilter<"RegistryReferenceType"> | number
   createdAt?: Prisma.DateTimeFilter<"RegistryReferenceType"> | Date | string
@@ -959,6 +987,7 @@ export type RegistryReferenceTypeCreateWithoutSequenceInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -983,6 +1012,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutSequenceInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1027,6 +1057,7 @@ export type RegistryReferenceTypeCreateWithoutDefaultDestinationInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1051,6 +1082,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutDefaultDestinationInput =
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1095,6 +1127,7 @@ export type RegistryReferenceTypeCreateWithoutDefaultCategoryInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1119,6 +1152,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutDefaultCategoryInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1163,6 +1197,7 @@ export type RegistryReferenceTypeCreateWithoutRecordsInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1188,6 +1223,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutRecordsInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1221,6 +1257,7 @@ export type RegistryReferenceTypeUpdateWithoutRecordsInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1246,6 +1283,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutRecordsInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1266,6 +1304,7 @@ export type RegistryReferenceTypeCreateManyOrganizationInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1283,6 +1322,7 @@ export type RegistryReferenceTypeUpdateWithoutOrganizationInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1307,6 +1347,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutOrganizationInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1328,6 +1369,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutOrganizationInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1348,6 +1390,7 @@ export type RegistryReferenceTypeCreateManySequenceInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1365,6 +1408,7 @@ export type RegistryReferenceTypeUpdateWithoutSequenceInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1389,6 +1433,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutSequenceInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1410,6 +1455,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutSequenceInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1430,6 +1476,7 @@ export type RegistryReferenceTypeCreateManyDefaultDestinationInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1447,6 +1494,7 @@ export type RegistryReferenceTypeUpdateWithoutDefaultDestinationInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1471,6 +1519,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutDefaultDestinationInput =
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1492,6 +1541,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultDestinationInp
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1512,6 +1562,7 @@ export type RegistryReferenceTypeCreateManyDefaultCategoryInput = {
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeCreateissuingUserIdsInput | string[]
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1529,6 +1580,7 @@ export type RegistryReferenceTypeUpdateWithoutDefaultCategoryInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1553,6 +1605,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutDefaultCategoryInput = {
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1574,6 +1627,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultCategoryInput 
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
+  issuingUserIds?: Prisma.RegistryReferenceTypeUpdateissuingUserIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1626,6 +1680,7 @@ export type RegistryReferenceTypeSelect<ExtArgs extends runtime.Types.Extensions
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
+  issuingUserIds?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1653,6 +1708,7 @@ export type RegistryReferenceTypeSelectCreateManyAndReturn<ExtArgs extends runti
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
+  issuingUserIds?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1678,6 +1734,7 @@ export type RegistryReferenceTypeSelectUpdateManyAndReturn<ExtArgs extends runti
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
+  issuingUserIds?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1703,13 +1760,14 @@ export type RegistryReferenceTypeSelectScalar = {
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
+  issuingUserIds?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RegistryReferenceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "sequenceId" | "defaultDestinationId" | "defaultCategoryId" | "trackingMode" | "issuerMode" | "recordKind" | "descriptionRequired" | "defaultConfidentiality" | "issuingDepartmentIds" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["registryReferenceType"]>
+export type RegistryReferenceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "sequenceId" | "defaultDestinationId" | "defaultCategoryId" | "trackingMode" | "issuerMode" | "recordKind" | "descriptionRequired" | "defaultConfidentiality" | "issuingDepartmentIds" | "issuingUserIds" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["registryReferenceType"]>
 export type RegistryReferenceTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sequence?: boolean | Prisma.RegistryReferenceType$sequenceArgs<ExtArgs>
@@ -1771,6 +1829,11 @@ export type $RegistryReferenceTypePayload<ExtArgs extends runtime.Types.Extensio
      * Departments whose staff may issue this type. Empty = any issuer.
      */
     issuingDepartmentIds: string[]
+    /**
+     * People (user ids) who may issue this type, on top of those departments'
+     * staff. Both lists empty = any issuer.
+     */
+    issuingUserIds: string[]
     isActive: boolean
     sortOrder: number
     createdAt: Date
@@ -2217,6 +2280,7 @@ export interface RegistryReferenceTypeFieldRefs {
   readonly descriptionRequired: Prisma.FieldRef<"RegistryReferenceType", 'Boolean'>
   readonly defaultConfidentiality: Prisma.FieldRef<"RegistryReferenceType", 'String'>
   readonly issuingDepartmentIds: Prisma.FieldRef<"RegistryReferenceType", 'String[]'>
+  readonly issuingUserIds: Prisma.FieldRef<"RegistryReferenceType", 'String[]'>
   readonly isActive: Prisma.FieldRef<"RegistryReferenceType", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"RegistryReferenceType", 'Int'>
   readonly createdAt: Prisma.FieldRef<"RegistryReferenceType", 'DateTime'>

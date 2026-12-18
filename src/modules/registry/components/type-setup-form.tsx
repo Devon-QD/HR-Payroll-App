@@ -32,6 +32,7 @@ import {
   type SimpleFormat,
 } from "@/src/modules/numbering/lib/simple-format";
 import { setupReferenceTypeAction, type TypeSetupState } from "@/src/modules/registry/actions/registry-config-actions";
+import { TypeAssigneesPicker, type AssignablePerson } from "@/src/modules/registry/components/type-assignees-picker";
 import { AREA, CONTROL, ERROR, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
 import {
   CONFIDENTIALITY_LABELS,
@@ -65,6 +66,8 @@ export type TypeSetupValues = {
   defaultDestinationId: string;
   defaultCategoryId: string;
   issuingDepartmentIds: string[];
+  /** People who may use it besides those departments' staff. */
+  issuingUserIds: string[];
   isActive: boolean;
   sortOrder: number;
 };
@@ -142,6 +145,7 @@ export function TypeSetupForm({
   destinations,
   categories,
   departments,
+  people = [],
   timeZone,
   offKinds = [],
 }: {
@@ -152,6 +156,8 @@ export function TypeSetupForm({
   destinations: Option[];
   categories: Option[];
   departments: Option[];
+  /** Active sign-ins, for "Who can use it?". */
+  people?: AssignablePerson[];
   timeZone: string;
   /** Kinds whose capability is switched off in Settings → Registry. */
   offKinds?: readonly string[];
@@ -542,6 +548,16 @@ export function TypeSetupForm({
         ) : null}
       </CalmCard>
 
+      <CalmCard title="3. Who can use it?">
+        <TypeAssigneesPicker
+          departments={departments}
+          people={people}
+          initialDepartmentIds={values.issuingDepartmentIds}
+          initialUserIds={values.issuingUserIds}
+          typeName={values.name}
+        />
+      </CalmCard>
+
       <div>
         <button
           type="button"
@@ -551,7 +567,7 @@ export function TypeSetupForm({
         >
           <ChevronDown className={`size-4 transition-transform ${showMore ? "rotate-180" : ""}`} aria-hidden />
           More options
-          <span className="font-normal text-muted-foreground">(tracking, defaults, who may issue)</span>
+          <span className="font-normal text-muted-foreground">(tracking, defaults)</span>
         </button>
       </div>
 
@@ -613,23 +629,6 @@ export function TypeSetupForm({
               A description is required
             </label>
           </div>
-          <fieldset className="mt-5 space-y-2">
-            <legend className={LABEL}>Only these departments may issue it</legend>
-            <p className="text-xs text-muted-foreground">Leave all unticked to let anyone who generates references issue it.</p>
-            <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-              {departments.map((department) => (
-                <label key={department.id} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    name="issuingDepartmentIds"
-                    value={department.id}
-                    defaultChecked={values.issuingDepartmentIds.includes(department.id)}
-                  />
-                  {department.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
         </CalmCard>
       </div>
 

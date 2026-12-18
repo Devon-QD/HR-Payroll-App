@@ -244,4 +244,48 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
     ).rejects.toThrow(/kept separately/i);
     await expect(m.setup.setupReferenceType(one.actor, input("BN", own("BN")), {})).rejects.toThrow(/already uses the short code/);
   });
+
+  it("assigns a type to named people: only they (and administrators) can issue it", async () => {
+    const { org, actor } = await organisation();
+    const person = await m.prisma.user.create({
+      data: { organizationId: org.id, email: `assignee-${randomUUID()}@example.test`, firstName: "Cara", lastName: "Assignee" },
+    });
+    const other = await m.prisma.user.create({
+      data: { organizationId: org.id, email: `other-${randomUUID()}@example.test`, firstName: "Dan", lastName: "Other" },
+    });
+    const { typeId } = await m.setup.setupReferenceType(actor, input("PA", own("PA"), { issuingUserIds: [person.id, person.id] }), {});
+    const saved = await m.prisma.registryReferenceType.findUniqueOrThrow({ where: { id: typeId } });
+    expect(saved.issuingUserIds).toEqual([person.id]);
+
+    const plain = (userId: string) => ({ ...viewer(org.id), userId, canManage: false });
+    const ask = (who: ReturnType<typeof plain>) =>
+      m.service.generateReference(
+        who,
+        {
+          referenceTypeId: typeId,
+          subject: "Assigned check",
+          description: "",
+          departmentId: null,
+          destinationId: null,
+          categoryId: null,
+          responsibleOfficer: null,
+          recordDate: null,
+          confidentiality: "NORMAL",
+          idempotencyKey: randomUUID().replaceAll("-", ""),
+        },
+        {},
+      );
+    expect((await ask(plain(person.id))).status).toBe("issued");
+    expect((await ask(plain(other.id))).status).toBe("error");
+    expect(await issue(org.id, typeId)).toMatch(/^PA/);
+
+    // Someone from another organisation cannot be assigned.
+    const elsewhere = await organisation();
+    const stranger = await m.prisma.user.create({
+      data: { organizationId: elsewhere.org.id, email: `stranger-${randomUUID()}@example.test`, firstName: "Eve", lastName: "Elsewhere" },
+    });
+    await expect(
+      m.setup.setupReferenceType(actor, input("PB", own("PB"), { issuingUserIds: [stranger.id] }), {}),
+    ).rejects.toThrow(/person was not found/);
+  });
 });

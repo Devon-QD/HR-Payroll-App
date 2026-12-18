@@ -212,18 +212,34 @@ export function canSeeRecord(
   return viewer.canViewDepartment && viewer.departmentId !== null && record.departmentId === viewer.departmentId;
 }
 
+/** Who a type is assigned to: departments, named people, or both. */
+export type TypeAssignment = { issuingDepartmentIds: string[]; issuingUserIds?: string[] | null };
+
 /**
- * Departmental issuance: a type limited to some departments can be issued
- * only by staff of those departments (or Registry administrators).
+ * Whether the viewer is one of the people a type is assigned to. A type
+ * with no departments and no people is open to every issuer. Otherwise only
+ * staff of its departments and the people named on it may use it, plus
+ * Registry administrators (who set it up).
+ */
+export function isAssignedToType(viewer: RegistryViewer, type: TypeAssignment): boolean {
+  const people = type.issuingUserIds ?? [];
+  if (type.issuingDepartmentIds.length === 0 && people.length === 0) return true;
+  if (viewer.canManage) return true;
+  if (people.includes(viewer.userId)) return true;
+  return viewer.departmentId !== null && type.issuingDepartmentIds.includes(viewer.departmentId);
+}
+
+/**
+ * Issuing a reference: registry.generate on an active, numbered type that
+ * is assigned to the viewer (see `isAssignedToType`).
  */
 export function canIssueType(
   viewer: RegistryViewer,
-  type: { isActive: boolean; issuingDepartmentIds: string[]; sequenceId: string | null; issuerMode?: string },
+  type: TypeAssignment & { isActive: boolean; sequenceId: string | null; issuerMode?: string },
 ): boolean {
   if (!viewer.canGenerate || !type.isActive || !type.sequenceId) return false;
   if ("issuerMode" in type && type.issuerMode === "EXTERNAL") return false;
-  if (type.issuingDepartmentIds.length === 0 || viewer.canManage) return true;
-  return viewer.departmentId !== null && type.issuingDepartmentIds.includes(viewer.departmentId);
+  return isAssignedToType(viewer, type);
 }
 
 /** Editing particulars: registry.edit on a visible record, or its creator. */
@@ -237,15 +253,14 @@ export function canEditRecord(
 
 /**
  * Registering an existing or external number: registry.register (or
- * registry.manage). Department limits on the type apply as for issuing.
+ * registry.manage). The departments and people on the type apply as for issuing.
  */
 export function canRegisterType(
   viewer: RegistryViewer,
-  type: { isActive: boolean; issuingDepartmentIds: string[] },
+  type: TypeAssignment & { isActive: boolean },
 ): boolean {
   if (!(viewer.canRegister || viewer.canManage) || !type.isActive) return false;
-  if (type.issuingDepartmentIds.length === 0 || viewer.canManage) return true;
-  return viewer.departmentId !== null && type.issuingDepartmentIds.includes(viewer.departmentId);
+  return isAssignedToType(viewer, type);
 }
 
 /** The recycle bin is for people who may delete or restore. */

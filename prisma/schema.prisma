@@ -9008,6 +9008,9 @@ model RegistryReferenceType {
   defaultConfidentiality String   @default("NORMAL")
   /// Departments whose staff may issue this type. Empty = any issuer.
   issuingDepartmentIds   String[] @default([])
+  /// People (user ids) who may issue this type, on top of those departments'
+  /// staff. Both lists empty = any issuer.
+  issuingUserIds         String[] @default([])
   isActive               Boolean  @default(true)
   sortOrder              Int      @default(0)
   createdAt              DateTime @default(now())

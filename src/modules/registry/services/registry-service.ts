@@ -136,7 +136,7 @@ export async function generateReference(
       name: true,
       isActive: true,
       sequenceId: true,
-      issuingDepartmentIds: true,
+      issuingDepartmentIds: true, issuingUserIds: true,
       descriptionRequired: true,
       trackingMode: true,
       defaultConfidentiality: true,

@@ -74,7 +74,7 @@ export async function RecordGovernanceCards({
     kind === "MEETING" || kind === "SUBMISSION"
       ? prisma.registryReferenceType.findMany({
           where: { organizationId: viewer.organizationId, recordKind: "DECISION", isActive: true, sequenceId: { not: null } },
-          select: { id: true, name: true, issuingDepartmentIds: true, isActive: true, sequenceId: true, issuerMode: true },
+          select: { id: true, name: true, issuingDepartmentIds: true, issuingUserIds: true, isActive: true, sequenceId: true, issuerMode: true },
           orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
         })
       : [],

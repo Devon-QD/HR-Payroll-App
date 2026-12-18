@@ -486,6 +486,9 @@ export async function setupReferenceTypeAction(_previous: TypeSetupState, formDa
         issuingDepartmentIds: formData
           .getAll("issuingDepartmentIds")
           .filter((value): value is string => typeof value === "string" && value.length > 0),
+        issuingUserIds: formData
+          .getAll("issuingUserIds")
+          .filter((value): value is string => typeof value === "string" && value.length > 0),
         isActive: formData.get("isActive") === "on",
         sortOrder: Number.parseInt(text(formData, "sortOrder") || "0", 10) || 0,
       },

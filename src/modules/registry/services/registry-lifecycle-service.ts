@@ -101,7 +101,7 @@ function requireReason(reason: string | null | undefined, what: string): string 
 async function loadRecord(tx: Tx, viewer: RegistryViewer, recordId: string, allowDeleted = false) {
   const record = await tx.registryRecord.findFirst({
     where: { id: recordId, organizationId: viewer.organizationId },
-    include: { referenceType: { select: { id: true, name: true, code: true, sequenceId: true, isActive: true, issuingDepartmentIds: true, issuerMode: true } } },
+    include: { referenceType: { select: { id: true, name: true, code: true, sequenceId: true, isActive: true, issuingDepartmentIds: true, issuingUserIds: true, issuerMode: true } } },
   });
   if (!record || !canSeeRecord(viewer, record, { allowDeleted })) throw new RegistryError("The record was not found.");
   return record;
@@ -194,7 +194,7 @@ export async function registerReference(
   const organizationId = viewer.organizationId;
   const type = await prisma.registryReferenceType.findFirst({
     where: { id: input.referenceTypeId, organizationId },
-    select: { id: true, code: true, name: true, isActive: true, issuingDepartmentIds: true, descriptionRequired: true, issuerMode: true, defaultDestinationId: true, recordKind: true },
+    select: { id: true, code: true, name: true, isActive: true, issuingDepartmentIds: true, issuingUserIds: true, descriptionRequired: true, issuerMode: true, defaultDestinationId: true, recordKind: true },
   });
   const fieldErrors: FieldErrors = validateGenerateInput(input, { descriptionRequired: false });
   if (!type) fieldErrors.referenceTypeId = "Choose a reference type.";
@@ -319,7 +319,7 @@ export async function issueBatch(
   const fieldErrors = validateGenerateInput({ ...input, subject }, { descriptionRequired: false });
   const type = await prisma.registryReferenceType.findFirst({
     where: { id: input.referenceTypeId, organizationId },
-    select: { id: true, code: true, name: true, isActive: true, sequenceId: true, issuingDepartmentIds: true, issuerMode: true },
+    select: { id: true, code: true, name: true, isActive: true, sequenceId: true, issuingDepartmentIds: true, issuingUserIds: true, issuerMode: true },
   });
   if (!type) fieldErrors.referenceTypeId = "Choose a reference type.";
   if (Object.keys(fieldErrors).length > 0 || !type) return { status: "invalid", fieldErrors, message: "Check the highlighted fields." };
@@ -686,7 +686,7 @@ export async function supersedeReference(
     const typeId = input.referenceTypeId || old.referenceTypeId;
     const type = await tx.registryReferenceType.findFirst({
       where: { id: typeId, organizationId: viewer.organizationId },
-      select: { id: true, code: true, name: true, sequenceId: true, isActive: true, issuingDepartmentIds: true, issuerMode: true },
+      select: { id: true, code: true, name: true, sequenceId: true, isActive: true, issuingDepartmentIds: true, issuingUserIds: true, issuerMode: true },
     });
     if (!type || !canIssueType(viewer, type)) throw new RegistryError("You cannot issue a replacement of that type.");
     const departmentId = input.departmentId === undefined ? old.departmentId : input.departmentId;

@@ -255,7 +255,7 @@ export async function getRegisterLookups(organizationId: string) {
         defaultConfidentiality: true,
         defaultDestinationId: true,
         defaultCategoryId: true,
-        issuingDepartmentIds: true,
+        issuingDepartmentIds: true, issuingUserIds: true,
         issuerMode: true,
         recordKind: true,
       },

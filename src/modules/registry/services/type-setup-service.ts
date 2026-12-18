@@ -66,6 +66,8 @@ export type TypeSetupInput = {
   defaultDestinationId: string | null;
   defaultCategoryId: string | null;
   issuingDepartmentIds: string[];
+  /** People (user ids) who may issue it besides those departments' staff. */
+  issuingUserIds?: string[];
   isActive: boolean;
   sortOrder: number;
 };
@@ -123,7 +125,8 @@ export async function setupReferenceType(
   if (codeClash) throw new TypeSetupError(`${codeClash.name} already uses the short code ${input.code}.`, "code");
 
   // Linked rows must belong to this organisation.
-  const [destination, category, departments] = await Promise.all([
+  const issuingUserIds = [...new Set(input.issuingUserIds ?? [])];
+  const [destination, category, departments, people] = await Promise.all([
     input.defaultDestinationId
       ? prisma.registryDestination.findFirst({ where: { id: input.defaultDestinationId, organizationId }, select: { id: true } })
       : null,
@@ -133,10 +136,12 @@ export async function setupReferenceType(
     input.issuingDepartmentIds.length > 0
       ? prisma.department.count({ where: { id: { in: input.issuingDepartmentIds }, organizationId } })
       : 0,
+    issuingUserIds.length > 0 ? prisma.user.count({ where: { id: { in: issuingUserIds }, organizationId } }) : 0,
   ]);
   if (input.defaultDestinationId && !destination) throw new TypeSetupError("The destination was not found.");
   if (input.defaultCategoryId && !category) throw new TypeSetupError("The category was not found.");
   if (departments !== input.issuingDepartmentIds.length) throw new TypeSetupError("A department was not found.");
+  if (people !== issuingUserIds.length) throw new TypeSetupError("A person was not found.");
 
   // --- Work out the numbering --------------------------------------------
   const numbering = input.numbering;
@@ -232,6 +237,7 @@ export async function setupReferenceType(
     defaultDestinationId: input.defaultDestinationId,
     defaultCategoryId: input.defaultCategoryId,
     issuingDepartmentIds: input.issuingDepartmentIds,
+    issuingUserIds,
     isActive: input.isActive,
     sortOrder: input.sortOrder,
   };

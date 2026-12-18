@@ -4809,6 +4809,7 @@ export const RegistryReferenceTypeScalarFieldEnum = {
   descriptionRequired: 'descriptionRequired',
   defaultConfidentiality: 'defaultConfidentiality',
   issuingDepartmentIds: 'issuingDepartmentIds',
+  issuingUserIds: 'issuingUserIds',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
