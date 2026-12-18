@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { Pencil, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
@@ -176,7 +177,29 @@ function WaiveForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
 function OverrideItem({ row }: { row: LeaveOverrideRow }) {
   const [editing, setEditing] = useState(false);
   const [editState, onEdit, editPending] = useOverrideAction(updateLeaveOverrideText);
-  const [, onDelete, deletePending] = useOverrideAction(deleteLeaveOverride);
+  const [confirm, confirmDialog] = useConfirm();
+  const [deletePending, startDelete] = useTransition();
+
+  async function onDelete() {
+    const ok = await confirm({
+      title: "Delete this override?",
+      description:
+        row.kind === "MOVE_TO_CONTRACT"
+          ? "The moved days go back where they came from."
+          : "The waiting period applies again.",
+      confirmLabel: "Delete",
+      tone: "destructive",
+    });
+    if (!ok) return;
+    startDelete(async () => {
+      const formData = new FormData();
+      formData.set("overrideId", row.id);
+      // Toast from the result: this row leaves the page when it succeeds.
+      const result = await deleteLeaveOverride(idle, formData);
+      if (result.status === "error") toast.error(result.message);
+      if (result.status === "success") toast.success(result.message);
+    });
+  }
 
   return (
     <li className="space-y-2 px-4 py-3" data-testid="leave-override-row">
@@ -213,25 +236,10 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
             <Pencil />
             Edit
           </Button>
-          <form
-            onSubmit={(event) => {
-              const message =
-                row.kind === "MOVE_TO_CONTRACT"
-                  ? "Delete this override? The moved days go back where they came from."
-                  : "Delete this override? The waiting period applies again.";
-              if (!window.confirm(message)) {
-                event.preventDefault();
-                return;
-              }
-              onDelete(event);
-            }}
-          >
-            <input type="hidden" name="overrideId" value={row.id} />
-            <Button type="submit" size="sm" variant="outline" disabled={deletePending}>
-              <Trash2 />
-              {deletePending ? "Deleting…" : "Delete"}
-            </Button>
-          </form>
+          <Button type="button" size="sm" variant="outline" disabled={deletePending} onClick={() => void onDelete()}>
+            <Trash2 />
+            {deletePending ? "Deleting…" : "Delete"}
+          </Button>
         </div>
       </div>
       {editing ? (
@@ -246,6 +254,7 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
           </div>
         </form>
       ) : null}
+      {confirmDialog}
     </li>
   );
 }

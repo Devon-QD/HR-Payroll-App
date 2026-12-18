@@ -24,6 +24,7 @@ const NON_PERMISSION_KEYS = new Set([
   "contracts.workflow",
   "leave.calendar_visibility",
   "leave.forfeiture",
+  "leave.rules",
   "leave.workflow",
   "leave.year",
   "messages.enabled",
