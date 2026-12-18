@@ -124,7 +124,8 @@ test("my leave: one Request leave button; each balance says whether it can be ap
   await page.goto("/me/leave");
   // People without an employee file are sent back to /me.
   test.skip(!/\/me\/leave$/.test(new URL(page.url()).pathname), "This sign-in has no leave page");
-  await expect(page.getByRole("link", { name: "Request leave" })).toHaveCount(1, { timeout: SETTLE });
+  // The button is a link styled as a button (role "button").
+  await expect(page.getByRole("button", { name: "Request leave" })).toHaveCount(1, { timeout: SETTLE });
   const statuses = page.getByTestId("leave-balance-status");
   if (await statuses.count()) {
     await expect(statuses.first()).toBeVisible();
