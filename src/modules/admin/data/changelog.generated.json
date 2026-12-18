@@ -1,5 +1,80 @@
 [
   {
+    "version": "v0.172.0",
+    "title": "Pay run progress, charts that move gently, tidier text and corners",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Pay runs show where they are:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A progress bar across the top of every pay run: Draft, Approved, Posted and Payments matched. Each finished step says who did it and when; the next step is highlighted.",
+                "children": []
+              },
+              {
+                "text": "The Overview's side panel has two small charts: how the gross splits into net pay and deductions, and the gross of the last few runs for the same payees.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Charts are gently alive:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Bars grow in, lines draw themselves and the newest point softly pulses. This covers the Reports insights charts, Assets by category and the new pay run charts.",
+                "children": []
+              },
+              {
+                "text": "If you have switched on Reduce motion (your profile, or the device setting), charts appear at once and stay still. Printing always shows them still.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Tidier look everywhere:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Small labels that were 10 or 11 px are now 12 px on ordinary pages (leave planner, employment history, history, messages, announcements, appraisals, page headers and others). Printed documents are unchanged.",
+                "children": []
+              },
+              {
+                "text": "Buttons, inputs and menus share one corner size, and dialogs use one larger size.",
+                "children": []
+              },
+              {
+                "text": "Figures in on-screen tables use even-width digits, so money and dates line up in columns.",
+                "children": []
+              },
+              {
+                "text": "The TD4 certificate history scrolls sideways on a phone instead of squeezing.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.171.0",
     "title": "Choose your own rotating alerts on Home",
     "sections": [
