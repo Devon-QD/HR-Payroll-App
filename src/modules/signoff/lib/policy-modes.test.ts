@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { forReader, parseQuiz, scoreQuiz, standingOf, statementFor, type Acknowledgement, type Ask } from "./policy-modes";
+import { ACTION_BUTTON, forReader, nextStepLine, parseQuiz, scoreQuiz, standingOf, statementFor, stepsFor, type Acknowledgement, type Ask } from "./policy-modes";
 
 const today = "2026-12-13";
 const ask = (over: Partial<Ask> = {}): Ask => ({ sinceVersion: 1, countsFrom: null, due: null, required: true, ...over });
@@ -58,4 +58,23 @@ it("says only what each way of doing it can claim", () => {
   expect(statementFor("READ", "Dress code", 2)).toBe("I have read Dress code (version 2).");
   expect(statementFor("READ", "Dress code", 2)).not.toContain("understood");
   expect(statementFor("ACKNOWLEDGE", "Dress code", 2)).toContain("read and understood");
+});
+
+describe("what the reader is told to do", () => {
+  it("lists every step for each mode, ending on the button they press", () => {
+    expect(stepsFor("SIGN")).toEqual(["Read the policy.", "Tick that you agree to follow it.", "Type your full name and press Sign."]);
+    expect(stepsFor("READ")).toHaveLength(2);
+    expect(stepsFor("INFO")).toEqual(["Read the policy. Nothing else is asked of you."]);
+    for (const mode of ["SIGN", "ACKNOWLEDGE", "CONFIRM", "READ", "QUIZ"] as const) expect(stepsFor(mode).at(-1)).toContain(ACTION_BUTTON[mode].replace(/^I have read it$/, "“I have read it”"));
+  });
+  it("says how many questions must be right, and who checks", () => {
+    expect(stepsFor("QUIZ", { questions: 5, passMark: 4 })[1]).toBe("Answer the 5 questions under it. You need 4 of 5 right, and you can try again.");
+    expect(stepsFor("QUIZ", { questions: 1, passMark: null })[1]).toContain("the question under it. You need 1 of 1");
+    expect(stepsFor("VERIFY", { verifyBy: "HR" }).at(-1)).toBe("HR then confirms it with you.");
+    expect(stepsFor("VERIFY").at(-1)).toBe("Your manager then confirms it with you.");
+  });
+  it("gives one sentence for notices", () => {
+    expect(nextStepLine("SIGN")).toBe("Read it, then sign it by typing your name.");
+    expect(nextStepLine("INFO")).toBe("Nothing is asked of you.");
+  });
 });

@@ -5,7 +5,9 @@ import { Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_QUESTIONS, MODE_HELP, MODE_LABEL, parseMode, POLICY_MODES, type PolicyMode, type QuizQuestion } from "@/src/modules/signoff/lib/policy-modes";
+import { cn } from "@/lib/utils";
+import { PolicySteps } from "@/src/modules/signoff/components/policy-steps";
+import { MAX_QUESTIONS, MODE_HELP, MODE_LABEL, nextStepLine, parseMode, POLICY_MODES, stepsFor, type PolicyMode, type QuizQuestion } from "@/src/modules/signoff/lib/policy-modes";
 
 const SELECT = "mt-1.5 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm";
 const BLANK: QuizQuestion = { text: "", options: ["", ""], answer: 0 };
@@ -17,20 +19,34 @@ export function PolicyRulesFields({ current }: { current?: { mode: PolicyMode; q
   const [pass, setPass] = useState<number | null>(current?.passMark ?? null);
   const change = (at: number, next: Partial<QuizQuestion>) => setQuiz(quiz.map((q, i) => (i === at ? { ...q, ...next } : q)));
   const needed = Math.min(pass ?? quiz.length, quiz.length);
+  const [verifyBy, setVerifyBy] = useState(current?.verifyBy ?? "MANAGER");
 
   return (
     <>
-      <label className="block text-sm font-medium">
-        What people are asked to do
-        <select name="mode" className={SELECT} value={mode} onChange={(e) => setMode(parseMode(e.target.value))}>
-          {POLICY_MODES.map((m) => <option key={m} value={m}>{MODE_LABEL[m]}</option>)}
-        </select>
-        <span className="mt-1 block text-xs font-normal text-muted-foreground">{MODE_HELP[mode]}</span>
-      </label>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">What people must do after reading it</legend>
+        <div className="grid gap-1.5">
+          {POLICY_MODES.map((m) => (
+            <label
+              key={m}
+              className={cn(
+                "flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+                m === mode ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
+              )}
+            >
+              <input type="radio" name="mode" value={m} checked={m === mode} onChange={() => setMode(parseMode(m))} className="mt-0.5 size-4 shrink-0 accent-primary" />
+              <span>
+                <span className="block font-medium text-heading">{MODE_LABEL[m]}</span>
+                <span className="block text-xs text-muted-foreground">{MODE_HELP[m]}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {mode === "VERIFY" ? (
         <label className="block text-sm font-medium">
           Who checks
-          <select name="verifyBy" className={SELECT} defaultValue={current?.verifyBy ?? "MANAGER"}>
+          <select name="verifyBy" className={SELECT} value={verifyBy} onChange={(e) => setVerifyBy(e.target.value)}>
             <option value="MANAGER">Their manager</option>
             <option value="HR">HR</option>
           </select>
@@ -72,6 +88,13 @@ export function PolicyRulesFields({ current }: { current?: { mode: PolicyMode; q
           </div>
         </fieldset>
       ) : null}
+      <div className="space-y-2 rounded-lg border border-dashed border-border bg-muted/30 p-3" data-testid="policy-steps-preview">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">What staff will see</p>
+        <PolicySteps steps={stepsFor(mode, { questions: quiz.length, passMark: needed, verifyBy })} />
+        <p className="text-xs text-muted-foreground">
+          {mode === "INFO" ? "They are told about it in the app. Nobody is chased." : `They are told in the app: “${nextStepLine(mode)}” Until they finish, it stays on their to-do list.`}
+        </p>
+      </div>
       <label className="block text-sm font-medium">
         Applies from <span className="font-normal text-muted-foreground">(optional)</span>
         <Input type="date" name="effectiveOn" className="mt-1.5" />

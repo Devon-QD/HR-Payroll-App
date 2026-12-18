@@ -13,9 +13,7 @@ import { useChange } from "@/src/modules/governance/components/use-change";
 import { signPolicy } from "@/src/modules/signoff/actions/manage-policies";
 import { askQuestion, askPersonForPolicies, decideAcknowledgement, replyToQuestion, takeBackQuestion } from "@/src/modules/signoff/actions/policy-people";
 import type { PolicyCheckView, PolicyQuestionView } from "@/src/modules/signoff/data/get-sign-off";
-import type { PolicyMode, QuizForReader } from "@/src/modules/signoff/lib/policy-modes";
-
-const BUTTON: Partial<Record<PolicyMode, string>> = { READ: "I have read it", CONFIRM: "Confirm", QUIZ: "Send my answers" };
+import { ACTION_BUTTON, type PolicyMode, type QuizForReader } from "@/src/modules/signoff/lib/policy-modes";
 
 /** Everything except a typed signature: say it is read, confirm, acknowledge, answer. Sits below the document. */
 export function AcknowledgeForm({ policyId, version, mode, statement, quiz, passMark }: { policyId: string; version: number; mode: PolicyMode; statement: string; quiz: QuizForReader; passMark: number | null }) {
@@ -42,7 +40,7 @@ export function AcknowledgeForm({ policyId, version, mode, statement, quiz, pass
           <span>{statement}</span>
         </label>
       )}
-      <Button type="submit" disabled={pending || (!oneClick && !agreed)} data-testid="acknowledge-submit"><ShieldCheck />{pending ? "Saving…" : (BUTTON[mode] ?? "Acknowledge")}</Button>
+      <Button type="submit" disabled={pending || (!oneClick && !agreed)} data-testid="acknowledge-submit"><ShieldCheck />{pending ? "Saving…" : (ACTION_BUTTON[mode] || "Acknowledge")}</Button>
     </form>
   );
 }

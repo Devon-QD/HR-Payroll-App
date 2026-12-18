@@ -13,7 +13,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { loadAudienceCandidates } from "@/src/modules/communication/announcements/services/announcement-audience";
-import { askLabel, parseMode, parseQuiz, POLICY_MODES, type PolicyMode } from "@/src/modules/signoff/lib/policy-modes";
+import { askLabel, nextStepLine, parseMode, parseQuiz, POLICY_MODES, type PolicyMode } from "@/src/modules/signoff/lib/policy-modes";
 import { POLICY_ADMIN_PERMISSIONS, validatePolicy } from "@/src/modules/signoff/lib/sign-off";
 import { acknowledgePolicy } from "@/src/modules/signoff/services/policy-actions";
 import { isOpen, loadPolicyStandings, policySigners } from "@/src/modules/signoff/services/policy-standing";
@@ -135,7 +135,7 @@ async function notifySigners(input: {
 
 function notice(mode: PolicyMode, title: string, by = ""): { title: string; message: string } {
   if (mode === "INFO") return { title: `For your information: ${title}`, message: "Nothing is asked of you." };
-  return { title: `Please ${askLabel(mode).toLowerCase()}: ${title}`, message: by ? `Do this by ${formatDisplayDate(by)}.` : "Open it to read it." };
+  return { title: `Please ${askLabel(mode).toLowerCase()}: ${title}`, message: `${nextStepLine(mode)}${by ? ` Finish by ${formatDisplayDate(by)}.` : ""}` };
 }
 
 /** New policy: details, who must sign and the PDF (published straight away). */
@@ -347,7 +347,7 @@ export async function publishPolicyVersion(_previous: SignOffFormState, formData
       organizationId: who.organizationId,
       policy,
       title: rules.mode === "INFO" ? `Updated: ${policy.title}` : `Updated, please ${askLabel(rules.mode).toLowerCase()}: ${policy.title}`,
-      message: changeNote,
+      message: rules.mode === "INFO" ? changeNote : `${changeNote} ${nextStepLine(rules.mode)}`,
       // People asked outside the audience are told too.
       toUserIds: rules.mode === "INFO" ? undefined : open,
     });
@@ -399,7 +399,7 @@ export async function remindPolicySigners(_previous: SignOffFormState, formData:
     organizationId: who.organizationId,
     policy,
     title: `Reminder: please ${askLabel(policy.mode).toLowerCase()} ${policy.title}`,
-    message: policy.signBy ? `Do this by ${formatDisplayDate(policy.signBy)}.` : "Open it to read it.",
+    message: `${nextStepLine(parseMode(policy.mode))}${policy.signBy ? ` Finish by ${formatDisplayDate(policy.signBy)}.` : ""}`,
     toUserIds: to,
   });
   const metadata = await getAuditRequestMetadata(formData);

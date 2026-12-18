@@ -140,7 +140,7 @@ test("a question holds a policy open until HR answers, then it can be acknowledg
   await hr.goto("/announcements?view=policies");
   await hr.getByTestId("new-policy").filter({ visible: true }).first().click();
   await hr.getByLabel("Title").fill(title);
-  await hr.locator('select[name="mode"]').selectOption("ACKNOWLEDGE");
+  await hr.getByRole("radio", { name: /Read, understand and acknowledge/ }).check();
   await hr.getByTestId("policy-file").setInputFiles({ name: "gifts.pdf", mimeType: "application/pdf", buffer: pdf("Gifts") });
   await hr.getByTestId("save-policy").click();
   await hr.waitForURL(/\/announcements\/policies\/[^/]+$/, { timeout: SETTLE });

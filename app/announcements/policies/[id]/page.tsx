@@ -1,8 +1,9 @@
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import type { Metadata } from "next";
+import type { ReactElement } from "react";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Download } from "lucide-react";
+import { ArrowDown, CheckCircle2, Download, Info, PenLine } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,8 @@ import { AcknowledgeForm, AskQuestion, CheckList, QuestionList } from "@/src/mod
 import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
 import { DeletePolicyButton, PolicyAdminButtons, STATE_BADGE } from "@/src/modules/signoff/components/sign-off-lists";
 import { getPolicyDetail } from "@/src/modules/signoff/data/get-sign-off";
-import { doneLabel, MODE_LABEL } from "@/src/modules/signoff/lib/policy-modes";
+import { ACTION_BUTTON, doneLabel, MODE_LABEL, stepsFor } from "@/src/modules/signoff/lib/policy-modes";
+import { PolicySteps } from "@/src/modules/signoff/components/policy-steps";
 import {
   SIGN_OFF_STATE_LABEL,
   signedPercent,
@@ -53,6 +55,20 @@ export default async function PolicyPage({
   const canSign = Boolean(
     mine && (mine.state === "waiting" || mine.state === "overdue") && policy.status === "ACTIVE",
   );
+  const steps = stepsFor(policy.mode, { questions: policy.quiz.length, passMark: policy.passMark, verifyBy: policy.verifyBy });
+  const signDialog = (trigger?: ReactElement) =>
+    mine ? (
+      <SignDialog
+        title={`Sign ${policy.title}`}
+        subject={`Version ${current.version}${current.changeNote ? ` · ${current.changeNote}` : ""}`}
+        documentHref={`${fileHref}&inline=1`}
+        agreement={policy.statement}
+        expectedName={mine.expectedName}
+        fields={{ id: policy.id, version: String(current.version) }}
+        action={signPolicy}
+        trigger={trigger}
+      />
+    ) : null;
   const facts = [
     policy.reference,
     policy.category,
@@ -140,48 +156,53 @@ export default async function PolicyPage({
               </p>
             ) : canSign ? (
               <div
-                className="flex flex-wrap items-center justify-between gap-3"
+                className={`space-y-3 rounded-xl border p-4 ${mine.state === "overdue" ? "border-destructive/40 bg-destructive/5" : "border-primary/30 bg-primary/5"}`}
                 data-testid="policy-sign-panel"
               >
-                <p className="text-sm">
-                  {mine.questionOpen
-                    ? "You asked a question about this policy. You can finish it once you have the answer."
-                    : mine.signedVersion && mine.signedVersion < current.version
-                      ? `This policy changed since you did version ${mine.signedVersion}. Please read version ${current.version} and do it again.`
-                      : mine.signedVersion
-                        ? "You are asked to do this policy again."
-                        : policy.mode === "SIGN"
-                          ? "Please read the policy below, then sign it."
-                          : "Please read the policy. What you need to do is below it."}
-                  {mine.optional ? " This one is optional." : ""}
-                  {mine.due ? (
-                    <span
-                      className={
-                        mine.state === "overdue"
-                          ? "font-medium text-destructive"
-                          : "text-muted-foreground"
-                      }
-                    >
-                      {" "}
-                      Finish by {formatDisplayDate(mine.due)}.
-                    </span>
-                  ) : null}
-                </p>
-                {mine.questionOpen ? null : <div className="flex flex-wrap gap-2">
-                <AskQuestion policyId={policy.id} contactName={policy.contactName} />
-                {policy.mode === "SIGN" ? <SignDialog
-                  title={`Sign ${policy.title}`}
-                  subject={`Version ${current.version}${current.changeNote ? ` · ${current.changeNote}` : ""}`}
-                  documentHref={`${fileHref}&inline=1`}
-                  agreement={policy.statement}
-                  expectedName={mine.expectedName}
-                  fields={{ id: policy.id, version: String(current.version) }}
-                  action={signPolicy}
-                /> : null}
-                </div>}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold text-heading">What you need to do</h2>
+                  <span className="flex flex-wrap items-center gap-2 text-sm">
+                    {mine.due ? (
+                      <span className={mine.state === "overdue" ? "font-medium text-destructive" : "text-muted-foreground"}>
+                        {mine.state === "overdue" ? "Was due" : "Finish by"} {formatDisplayDate(mine.due)}
+                      </span>
+                    ) : null}
+                    <Badge variant={mine.state === "overdue" ? "destructive" : mine.optional ? "secondary" : "warning"}>
+                      {mine.state === "overdue" ? "Overdue" : mine.optional ? "Optional" : "To do"}
+                    </Badge>
+                  </span>
+                </div>
+                {mine.questionOpen ? (
+                  <p className="text-sm">You asked a question about this policy. You can finish it once you have the answer.</p>
+                ) : (
+                  <>
+                    {mine.signedVersion && mine.signedVersion < current.version ? (
+                      <p className="text-sm">This policy changed since you did version {mine.signedVersion}. Please do version {current.version}.</p>
+                    ) : mine.signedVersion ? (
+                      <p className="text-sm">You are asked to do this policy again.</p>
+                    ) : null}
+                    <PolicySteps steps={steps} />
+                    <div className="flex flex-wrap gap-2">
+                      {policy.mode === "SIGN" ? signDialog() : (
+                        <Button nativeButton={false} render={<a href="#policy-action" />} data-testid="go-to-policy-action">
+                          <ArrowDown />
+                          {policy.mode === "QUIZ" ? "Go to the questions" : `Go to ${ACTION_BUTTON[policy.mode]}`}
+                        </Button>
+                      )}
+                      <AskQuestion policyId={policy.id} contactName={policy.contactName} />
+                    </div>
+                  </>
+                )}
               </div>
             ) : null}
           </PageSection>
+        ) : null}
+
+        {!mine && policy.mode === "INFO" && policy.status === "ACTIVE" ? (
+          <p className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 p-3 text-sm" data-testid="policy-info-note">
+            <Info className="size-4 text-muted-foreground" aria-hidden />
+            For your information. Nothing is asked of you.
+          </p>
         ) : null}
 
         {policy.status === "ARCHIVED" ? (
@@ -212,8 +233,18 @@ export default async function PolicyPage({
             className="h-[70vh] min-h-96 w-full rounded-lg border border-border bg-card"
             data-testid="policy-viewer"
           />
-          {canSign && mine && !mine.questionOpen && policy.mode !== "SIGN" && policy.mode !== "INFO" ? (
-            <AcknowledgeForm key={current.version} policyId={policy.id} version={current.version} mode={policy.mode} statement={policy.statement} quiz={policy.quiz} passMark={policy.passMark} />
+          {canSign && mine && !mine.questionOpen && policy.mode !== "INFO" ? (
+            <div id="policy-action" className="scroll-mt-24 space-y-2">
+              <h2 className="text-base font-semibold text-heading">Finished reading?</h2>
+              {policy.mode === "SIGN" ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4">
+                  <p className="text-sm">Sign it to say you agree to follow it. You will type your full name.</p>
+                  {signDialog(<Button type="button" data-testid="open-sign-dialog-below"><PenLine />Sign</Button>)}
+                </div>
+              ) : (
+                <AcknowledgeForm key={current.version} policyId={policy.id} version={current.version} mode={policy.mode} statement={policy.statement} quiz={policy.quiz} passMark={policy.passMark} />
+              )}
+            </div>
           ) : null}
         </PageSection>
 
@@ -238,6 +269,10 @@ export default async function PolicyPage({
                 : ""}
               . Version {policy.baselineVersion} or later counts.
             </p>
+            <details className="rounded-lg border border-border px-3 py-2">
+              <summary className="cursor-pointer text-sm font-medium">What staff are asked to do</summary>
+              <PolicySteps steps={steps} className="mt-2" />
+            </details>
             {policy.roster.length ? (
               <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-sm" data-testid="policy-roster">

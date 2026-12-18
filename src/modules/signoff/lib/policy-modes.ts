@@ -32,6 +32,50 @@ const ASK: Record<PolicyMode, string> = {
   SIGN: "Read and sign", ACKNOWLEDGE: "Read and acknowledge", CONFIRM: "Read and confirm", READ: "Read", QUIZ: "Read and answer", VERIFY: "Read and acknowledge", INFO: "Open",
 };
 
+/** The button that finishes the policy for the reader. */
+export const ACTION_BUTTON: Record<PolicyMode, string> = {
+  SIGN: "Sign", ACKNOWLEDGE: "Acknowledge", CONFIRM: "Confirm", READ: "I have read it", QUIZ: "Send my answers", VERIFY: "Acknowledge", INFO: "",
+};
+
+export type StepDetails = { questions?: number; passMark?: number | null; verifyBy?: string | null };
+
+const checker = (verifyBy: string | null | undefined) => (verifyBy === "HR" ? "HR" : "Your manager");
+
+/**
+ * What the reader does, in order, in their words. The same list is shown to
+ * the person reading the policy and, as a preview, to whoever sends it out.
+ */
+export function stepsFor(mode: PolicyMode, details: StepDetails = {}): string[] {
+  const read = "Read the policy.";
+  switch (mode) {
+    case "SIGN": return [read, "Tick that you agree to follow it.", "Type your full name and press Sign."];
+    case "ACKNOWLEDGE": return [read, "Tick that you understand it and will follow it.", "Press Acknowledge."];
+    case "CONFIRM": return [read, "Tick that you have read it.", "Press Confirm."];
+    case "READ": return [read, "Press “I have read it”."];
+    case "QUIZ": {
+      const total = Math.max(details.questions ?? 0, 1);
+      const needed = Math.min(details.passMark ?? total, total);
+      const questions = total === 1 ? "the question" : `the ${total} questions`;
+      return [read, `Answer ${questions} under it. You need ${needed} of ${total} right, and you can try again.`, "Tick that you understand it and press Send my answers."];
+    }
+    case "VERIFY": return [read, "Tick that you understand it and press Acknowledge.", `${checker(details.verifyBy)} then confirms it with you.`];
+    case "INFO": return ["Read the policy. Nothing else is asked of you."];
+  }
+}
+
+/** One sentence for a notice or reminder: what to do once it is open. */
+export function nextStepLine(mode: PolicyMode): string {
+  switch (mode) {
+    case "SIGN": return "Read it, then sign it by typing your name.";
+    case "ACKNOWLEDGE": return "Read it, then confirm you understand it and will follow it.";
+    case "CONFIRM": return "Read it, then confirm you have read it.";
+    case "READ": return "Read it, then press “I have read it”.";
+    case "QUIZ": return "Read it, then answer a few questions about it.";
+    case "VERIFY": return "Read it and acknowledge it. It is then checked with you.";
+    case "INFO": return "Nothing is asked of you.";
+  }
+}
+
 /** Anything unknown is treated as a signature, the strictest. */
 export function parseMode(value: unknown): PolicyMode {
   return POLICY_MODES.find((m) => m === value) ?? "SIGN";

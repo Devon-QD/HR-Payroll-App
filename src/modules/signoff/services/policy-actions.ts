@@ -13,7 +13,7 @@ import { loadAudienceCandidates } from "@/src/modules/communication/announcement
 import { findUsersWithAnyPermission } from "@/src/modules/hr/data/find-users-with-permission";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
-import { askLabel, doneLabel, parseMode, scoreQuiz, statementFor, type QuizQuestion } from "@/src/modules/signoff/lib/policy-modes";
+import { askLabel, doneLabel, nextStepLine, parseMode, scoreQuiz, statementFor, type QuizQuestion } from "@/src/modules/signoff/lib/policy-modes";
 import { expectedSignature, POLICY_ADMIN_PERMISSIONS, validateSignature } from "@/src/modules/signoff/lib/sign-off";
 import { askable, isOpen, loadPolicyStandings, policySigners, standingFor } from "@/src/modules/signoff/services/policy-standing";
 
@@ -285,7 +285,7 @@ export async function startCampaign(actor: Actor, input: CampaignInput, expected
     policyId: single ? only!.policy.id : undefined,
     href: single ? undefined : "/announcements?view=policies",
     title: single ? `${askLabel(only!.policy.mode)}: ${only!.policy.title}` : `${found.standings.length} policies to read`,
-    message: dueOn ? `Please finish by ${formatDisplayDate(input.dueOn)}.` : single ? "Open it when you have a moment." : "Open them when you have a moment.",
+    message: [single ? nextStepLine(parseMode(only!.policy.mode)) : "Open each one to see what it asks of you.", dueOn ? `Please finish by ${formatDisplayDate(input.dueOn)}.` : ""].filter(Boolean).join(" "),
   });
   return { ok: true, id: campaign.id, message: `Started. ${found.toDo.length} ${found.toDo.length === 1 ? "person has" : "people have"} been asked.` };
 }
@@ -320,6 +320,6 @@ export async function requestPolicies(actor: Actor, employeeId: string, policyId
   });
   if (!who.user?.isActive) return { ok: true, message: "Saved. They will see it once they have an active login." };
   const single = fresh.length === 1;
-  await tell([who.user.id], { policyId: single ? fresh[0]!.policy.id : undefined, href: single ? undefined : "/announcements?view=policies", title: single ? `${askLabel(fresh[0]!.policy.mode)}: ${fresh[0]!.policy.title}` : `${fresh.length} policies to read`, message: due ? `Please finish by ${formatDisplayDate(due)}.` : single ? "Open it when you have a moment." : "Open them when you have a moment." });
+  await tell([who.user.id], { policyId: single ? fresh[0]!.policy.id : undefined, href: single ? undefined : "/announcements?view=policies", title: single ? `${askLabel(fresh[0]!.policy.mode)}: ${fresh[0]!.policy.title}` : `${fresh.length} policies to read`, message: [single ? nextStepLine(parseMode(fresh[0]!.policy.mode)) : "Open each one to see what it asks of you.", due ? `Please finish by ${formatDisplayDate(due)}.` : ""].filter(Boolean).join(" ") });
   return { ok: true, message: "They have been asked." };
 }
