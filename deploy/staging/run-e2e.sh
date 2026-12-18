@@ -299,9 +299,10 @@ case "${E2E_SPECS:-staging-home-focus}" in *staging-home-focus*|*staging-probati
 esac
 # The copied data keeps each person's Home choices (Customise Home). Specs
 # expect the admin's Home as it comes: every tile and card shown, Up next
-# included. Show them all again for the admin, on staging only, every run.
+# included, and no rotating-alerts choice of their own. Reset that for the
+# admin, on staging only, every run.
 staging_sql "
-  update core.user_home_layouts set \"hiddenCards\" = '{}'
+  update core.user_home_layouts set \"hiddenCards\" = '{}', \"alertRotation\" = null
   where \"userId\" in (select id from core.users where email = '$admin')" >/dev/null
 echo "home: every card shown for the admin"
 # Home's decision card: one personal details change and one joining task for

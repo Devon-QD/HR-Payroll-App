@@ -96,7 +96,8 @@ test("a person chooses their own cards, and Home stays balanced", async ({ page,
   await showAll(page);
   await shot(page, "sheet");
   const ids = (
-    await sheet(page).getByRole("switch").evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")!))
+    // Card switches only: the Rotating alerts switches below them are not cards.
+    await sheet(page).locator('[data-testid^="home-switch-"]').evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")!))
   ).map((id) => id.replace("home-switch-", ""));
   const numbers = ids.filter((id) => id.startsWith("number-"));
   expect(numbers.length).toBeGreaterThan(3);

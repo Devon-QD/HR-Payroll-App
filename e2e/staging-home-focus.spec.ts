@@ -236,17 +236,29 @@ const KINDS = ["probation", "contracts", "leave", "lifecycle", "changes", "appro
 async function setRotation(page: Page, kinds: string[], within: "any" | "7" | "14" | "30") {
   await page.goto("/");
   await page.getByTestId("customize-home").click();
-  const sheet = page.getByTestId("home-rotation");
-  await expect(sheet).toBeVisible();
+  await expect(page.getByTestId("home-rotation")).toBeVisible();
+  // Each change saves on its own; count the saves so the reload waits for the last one.
+  let saved = 0;
+  const onResponse = (response: { request(): { method(): string }; url(): string }) => {
+    if (response.request().method() === "POST" && new URL(response.url()).pathname === "/") saved += 1;
+  };
+  page.on("response", onResponse);
+  let changes = 0;
   for (const kind of KINDS) {
     const row = page.getByTestId(`rotate-${kind}`);
     if ((await row.getAttribute("aria-checked")) !== String(kinds.includes(kind))) {
       await row.click();
+      changes += 1;
       await expect(row).toHaveAttribute("aria-checked", String(kinds.includes(kind)));
     }
   }
-  await page.getByTestId(`rotate-within-${within}`).check();
-  await page.waitForLoadState("networkidle");
+  const window = page.getByTestId(`rotate-within-${within}`);
+  if (!(await window.isChecked())) {
+    await window.check();
+    changes += 1;
+  }
+  await expect.poll(() => saved, { timeout: 30_000 }).toBeGreaterThanOrEqual(changes);
+  page.off("response", onResponse);
   await page.reload();
   await page.getByTestId("customize-home").click();
   for (const kind of KINDS) {
