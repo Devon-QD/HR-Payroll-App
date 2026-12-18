@@ -70,7 +70,7 @@ export function turnoverPercent(leavers: number, headcounts: readonly number[]):
 }
 
 /** Top `limit` entries by value; the rest folded into "Other". */
-export function topWithOther(rows: readonly { label: string; value: number }[], limit: number): { label: string; value: number }[] {
+export function topWithOther<T extends { label: string; value: number }>(rows: readonly T[], limit: number): Array<T | { label: string; value: number }> {
   const sorted = [...rows].filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
   if (sorted.length <= limit) return sorted;
   const top = sorted.slice(0, limit - 1);

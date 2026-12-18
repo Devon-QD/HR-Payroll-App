@@ -32,8 +32,12 @@ test("the admin opens insights from Reports and reads the trends", async ({ brow
   await page.waitForURL(/\/reports\/insights$/, { timeout: SETTLE });
   const insights = page.getByTestId("insights").filter({ visible: true }).first();
   await expect(insights).toBeVisible({ timeout: SETTLE });
-  await expect(insights.getByTestId("insights-stat")).toHaveCount(4);
-  await expect(insights.getByTestId("insights-stat").first()).toContainText(/Headcount now\s*\d+/);
+  // Four headline tiles, each against a year earlier; what stands out; the scorecard.
+  await expect(insights.locator("[data-testid^='insights-kpi-']")).toHaveCount(4);
+  await expect(insights.getByTestId("insights-kpi-headcount")).toContainText(/Headcount\s*\d+/);
+  await expect(insights.getByTestId("insights-headlines")).toContainText(/Headcount is \d+/);
+  await expect(insights.getByTestId("insights-scorecard")).toContainText("Turnover");
+  await expect(insights.getByTestId("insights-scorecard")).toContainText("A year earlier");
   await expect(insights.getByTestId("insights-payroll")).toBeVisible();
 
   // Hover a month: the tooltip lists both series.
@@ -46,6 +50,26 @@ test("the admin opens insights from Reports and reads the trends", async ({ brow
   await insights.getByTestId("insights-headcount").getByText("Show as table").click();
   await expect(insights.getByTestId("insights-headcount").locator("table tbody tr")).toHaveCount(12);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/insights.png`, fullPage: true });
+
+  // Another period: its own address, the same layout.
+  await page.getByRole("navigation", { name: "Period" }).getByRole("link", { name: "This year" }).click();
+  await page.waitForURL(/\/reports\/insights\?period=ytd$/, { timeout: SETTLE });
+  await expect(page.getByTestId("insights-period")).toContainText(`Jan ${new Date().getFullYear()}`);
+
+  // A month leads to the people behind it.
+  await page.getByTestId("insights-starters-leavers").locator("svg rect[role='link']").last().click();
+  await page.waitForURL(/\/reports\/people\/starters-leavers\?dateFrom=\d{4}-\d{2}-01&dateTo=/, { timeout: SETTLE });
+});
+
+test("the insights summary prints on its own page", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.addInitScript(() => {
+    window.print = () => {};
+  });
+  await page.goto("/reports/insights/print?period=last-year");
+  await expect(page.getByTestId("insights-scorecard")).toContainText("Headcount", { timeout: SETTLE });
+  await expect(page.getByRole("heading", { name: "People and payroll insights" })).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/insights-print.png`, fullPage: true });
 });
 
 test("an employee without reports access can't open insights", async ({ browser }) => {

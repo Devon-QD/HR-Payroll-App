@@ -1,11 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 
 import { monthLabel, type MonthKey } from "@/src/modules/reports/lib/insights-math";
 
 /** Validated categorical pair (light/dark via theme tokens). */
 const SERIES_COLOR = ["var(--viz-1)", "var(--viz-2)"] as const;
+/** The year-earlier line: recessive ink, dashed, never a third hue. */
+const REFERENCE_COLOR = "var(--muted-foreground)";
 
 export type Series = { name: string; values: number[] };
 
@@ -71,23 +75,35 @@ export function MonthColumns({
   series,
   valueFormat = "number",
   testId,
+  reference,
+  monthHrefs,
+  note,
 }: {
   title: string;
   months: MonthKey[];
   series: Series[];
   valueFormat?: ValueFormat;
   testId?: string;
+  /** One-series charts: the same months a year earlier, as a dashed line. */
+  reference?: Series;
+  /** Where each month opens (the records behind the column). */
+  monthHrefs?: string[];
+  /** A short line under the title, e.g. what a click does. */
+  note?: string;
 }) {
   const format = FORMATTERS[valueFormat];
+  const router = useRouter();
   const [active, setActive] = useState<number | null>(null);
+  const ref = series.length === 1 && reference && reference.values.some((v) => v > 0) ? reference : null;
   const width = 640;
   const height = 180;
   const allZero = series.every((s) => s.values.every((v) => !v));
   // Room for the widest axis label (e.g. "$250,000").
-  const pad = { top: 16, right: 8, bottom: 22, left: Math.max(36, 8 + 6 * format(niceMax(Math.max(0, ...series.flatMap((s) => s.values)))).length) };
+  const peak = Math.max(0, ...series.flatMap((s) => s.values), ...(ref?.values ?? []));
+  const pad = { top: 16, right: 8, bottom: 22, left: Math.max(36, 8 + 6 * format(niceMax(peak)).length) };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
-  const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values)));
+  const max = niceMax(peak);
   const band = plotW / months.length;
   const barW = Math.min(24, (band - 6) / series.length - (series.length > 1 ? 2 : 0));
   const y = (v: number) => pad.top + plotH - (v / max) * plotH;
@@ -97,7 +113,7 @@ export function MonthColumns({
     return (
       <figure className="space-y-2" data-testid={testId}>
         <figcaption className="text-sm font-semibold text-heading">{title}</figcaption>
-        <p className="text-sm text-muted-foreground">Nothing in the last {months.length} months yet.</p>
+        <p className="text-sm text-muted-foreground">Nothing in this period yet.</p>
       </figure>
     );
   }
@@ -105,8 +121,11 @@ export function MonthColumns({
   return (
     <figure className="space-y-2" data-testid={testId}>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold text-heading">{title}</span>
-        {series.length > 1 ? (
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-heading">{title}</span>
+          {note ? <span className="block text-xs text-muted-foreground">{note}</span> : null}
+        </span>
+        {series.length > 1 || ref ? (
           <span className="flex gap-3 text-xs text-muted-foreground" aria-hidden>
             {series.map((s, i) => (
               <span key={s.name} className="flex items-center gap-1.5">
@@ -114,6 +133,14 @@ export function MonthColumns({
                 {s.name}
               </span>
             ))}
+            {ref ? (
+              <span className="flex items-center gap-1.5">
+                <svg width="14" height="4" aria-hidden>
+                  <line x1="0" x2="14" y1="2" y2="2" stroke={REFERENCE_COLOR} strokeWidth="2" strokeDasharray="3 2" />
+                </svg>
+                {ref.name}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </figcaption>
@@ -153,16 +180,42 @@ export function MonthColumns({
                   height={plotH}
                   fill="transparent"
                   tabIndex={0}
-                  aria-label={`${monthLabel(m, true)}: ${series.map((s) => `${s.name} ${format(s.values[i] ?? 0)}`).join(", ")}`}
+                  role={monthHrefs?.[i] ? "link" : undefined}
+                  aria-label={`${monthLabel(m, true)}: ${[...series, ...(ref ? [ref] : [])].map((s) => `${s.name} ${format(s.values[i] ?? 0)}`).join(", ")}${monthHrefs?.[i] ? ". Open the records." : ""}`}
                   onPointerEnter={() => setActive(i)}
                   onPointerLeave={() => setActive(null)}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
-                  className="outline-none focus-visible:stroke-[var(--focus-ring)]"
+                  onClick={monthHrefs?.[i] ? () => router.push(monthHrefs[i]!) : undefined}
+                  onKeyDown={
+                    monthHrefs?.[i]
+                      ? (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            router.push(monthHrefs[i]!);
+                          }
+                        }
+                      : undefined
+                  }
+                  className={`outline-none focus-visible:stroke-[var(--focus-ring)] ${monthHrefs?.[i] ? "cursor-pointer" : ""}`}
                 />
               </g>
             );
           })}
+          {ref ? (
+            <path
+              d={ref.values.map((v, i) => `${i === 0 ? "M" : "L"}${(pad.left + i * band + band / 2).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}
+              fill="none"
+              stroke={REFERENCE_COLOR}
+              strokeWidth={2}
+              strokeDasharray="4 3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={0.7}
+              pointerEvents="none"
+              className="nx-viz-fade"
+            />
+          ) : null}
           {series.length === 1 && (series[0]!.values[last] ?? 0) > 0 ? (
             <text
               x={pad.left + last * band + band / 2}
@@ -192,10 +245,18 @@ export function MonthColumns({
                 <span className="text-muted-foreground">{s.name}</span>
               </p>
             ))}
+            {ref ? (
+              <p className="flex items-center gap-1.5">
+                <span className="inline-block h-0 w-3 border-t-2 border-dashed" style={{ borderColor: REFERENCE_COLOR }} aria-hidden />
+                <span className="font-semibold text-heading tabular-nums">{format(ref.values[active] ?? 0)}</span>
+                <span className="text-muted-foreground">{ref.name}</span>
+              </p>
+            ) : null}
+            {monthHrefs?.[active] ? <p className="mt-0.5 text-muted-foreground">Click to open</p> : null}
           </div>
         ) : null}
       </div>
-      <TableView months={months} series={series} format={format} />
+      <TableView months={months} series={ref ? [...series, ref] : series} format={format} />
     </figure>
   );
 }
@@ -210,7 +271,7 @@ export function BarList({
   testId,
 }: {
   title: string;
-  rows: { label: string; value: number }[];
+  rows: { label: string; value: number; href?: string }[];
   valueFormat?: ValueFormat;
   /** Suffix after each value, e.g. " days". */
   unit?: string;
@@ -228,7 +289,13 @@ export function BarList({
         <ul className="space-y-1.5">
           {rows.map((row, index) => (
             <li key={row.label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2 text-sm" title={`${row.label}: ${format(row.value)}`}>
-              <span className="truncate text-muted-foreground">{row.label}</span>
+              {row.href ? (
+                <Link href={row.href} className="truncate text-muted-foreground underline-offset-2 hover:text-heading hover:underline">
+                  {row.label}
+                </Link>
+              ) : (
+                <span className="truncate text-muted-foreground">{row.label}</span>
+              )}
               <span className="h-3">
                 <span className="nx-viz-grow-x block h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: SERIES_COLOR[0], "--i": index } as CSSProperties} />
               </span>

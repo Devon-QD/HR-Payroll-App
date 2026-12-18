@@ -166,7 +166,9 @@ describe("summary reports", () => {
       leaversByMonth: [0, 0],
       turnoverPercent: 0,
       leaversInPeriod: 0,
-      byDepartment: [{ label: "Finance", value: 12 }],
+      firstYearLeavers: 0,
+      averageServiceYears: 3.5,
+      byDepartment: [{ label: "Finance", value: 12, href: "/people?departmentId=d1" }],
     },
     leave: { daysByMonth: [1.5, 2], byType: [{ label: "Vacation", value: 3.5 }] },
     payroll: {
@@ -180,11 +182,15 @@ describe("summary reports", () => {
   };
 
   it("leaves pay out of Insights for people who may not see it", async () => {
-    const open_ = buildInsightsExportTables(insights);
+    const open_ = buildInsightsExportTables({ current: insights, previous: insights });
     expect(open_.map((table) => table.sheetName)).toContain("Gross pay by department");
-    const closed = buildInsightsExportTables({ ...insights, payroll: null });
+    expect(open_[0]!.sheetName).toBe("Key figures");
+    expect(open_[0]!.rows.map((row) => row.measure)).toContain("Average month's payroll");
+    const closedView = { ...insights, payroll: null };
+    const closed = buildInsightsExportTables({ current: closedView, previous: closedView });
+    expect(closed[0]!.rows.map((row) => row.measure)).not.toContain("Payroll cost (gross)");
     expect(closed.map((table) => table.sheetName)).not.toContain("Gross pay by department");
-    expect(closed[0]!.columns.map((column) => column.key)).not.toContain("gross");
+    expect(closed[1]!.columns.map((column) => column.key)).not.toContain("gross");
     const workbook = await open(closed);
     expect(workbook.worksheets.map(allText).join("\n")).not.toMatch(/gross|net pay/i);
   });

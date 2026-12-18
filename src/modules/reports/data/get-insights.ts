@@ -27,7 +27,12 @@ export type Insights = {
     leaversByMonth: number[];
     turnoverPercent: number;
     leaversInPeriod: number;
-    byDepartment: { label: string; value: number }[];
+    /** Leavers in the period who left less than a year after starting. */
+    firstYearLeavers: number;
+    /** Average years since current staff started; null with no staff. */
+    averageServiceYears: number | null;
+    /** Staff per department; `href` opens the People list on it. */
+    byDepartment: { label: string; value: number; href?: string }[];
   };
   leave: {
     daysByMonth: number[];
@@ -55,10 +60,20 @@ export type Insights = {
  */
 export async function getInsights(
   organizationId: string,
-  options: { includePayroll: boolean; includeExpenses: boolean },
+  options: {
+    includePayroll: boolean;
+    includeExpenses: boolean;
+    /** How many months up to `now` (12 by default). */
+    months?: number;
+    /** Leave out the ending-soon lists (a year-earlier comparison has no use for them). */
+    endingSoon?: boolean;
+  },
   now = new Date(),
 ): Promise<Insights> {
-  const months = lastMonths(now, MONTHS);
+  const months = lastMonths(now, options.months ?? MONTHS);
+  const withEndingSoon = options.endingSoon ?? true;
+  // What ends soon is always counted from today, whatever period is shown.
+  const realNow = new Date();
   const from = new Date(`${months[0]}-01T00:00:00.000Z`);
   const today = iso(now)!;
 
@@ -73,22 +88,22 @@ export async function getInsights(
     }),
     prisma.leaveType.findMany({ where: { organizationId }, select: { id: true, name: true } }),
     prisma.department.findMany({ where: { organizationId }, select: { id: true, name: true } }),
-    prisma.employmentContract.findMany({
+    !withEndingSoon ? [] : prisma.employmentContract.findMany({
       where: {
         isCurrent: true,
         status: "ACTIVE",
-        endDate: { gte: now, lte: new Date(now.getTime() + 90 * 86_400_000) },
+        endDate: { gte: realNow, lte: new Date(realNow.getTime() + 90 * 86_400_000) },
         employee: { organizationId, ...staffOnlyEmployeeWhere() },
       },
       select: { id: true, endDate: true, jobTitle: true, employeeId: true, employee: { select: { firstName: true, lastName: true, preferredName: true } } },
       orderBy: { endDate: "asc" },
     }),
-    prisma.employmentContract.findMany({
+    !withEndingSoon ? [] : prisma.employmentContract.findMany({
       where: {
         isCurrent: true,
         status: "ACTIVE",
         ...probationUndecidedWhere,
-        probationEndDate: { gte: now, lte: new Date(now.getTime() + 60 * 86_400_000) },
+        probationEndDate: { gte: realNow, lte: new Date(realNow.getTime() + 60 * 86_400_000) },
         employee: { organizationId, ...staffOnlyEmployeeWhere() },
       },
       select: { id: true, probationEndDate: true, jobTitle: true, employeeId: true, employee: { select: { firstName: true, lastName: true, preferredName: true } } },
@@ -101,11 +116,28 @@ export async function getInsights(
   const leaversByMonth = countByMonth(tenure.map((t) => (t.terminationDate && t.terminationDate <= today ? t.terminationDate : null)), months);
   const departmentName = new Map(departments.map((d) => [d.id, d.name]));
   const current = people.filter((p) => !p.isArchived && headcountOn([{ hireDate: iso(p.hireDate), terminationDate: iso(p.terminationDate) }], today) === 1);
-  const byDept = new Map<string, number>();
+  const byDept = new Map<string, { label: string; value: number; href?: string }>();
   for (const p of current) {
     const label = (p.departmentId && departmentName.get(p.departmentId)) || "No department";
-    byDept.set(label, (byDept.get(label) ?? 0) + 1);
+    const row = byDept.get(label) ?? {
+      label,
+      value: 0,
+      href: p.departmentId && departmentName.has(p.departmentId) ? `/people?departmentId=${p.departmentId}` : undefined,
+    };
+    row.value += 1;
+    byDept.set(label, row);
   }
+  const yearMs = 365.25 * 86_400_000;
+  const todayMs = new Date(`${today}T00:00:00.000Z`).getTime();
+  const service = current.flatMap((p) => (p.hireDate ? [(todayMs - p.hireDate.getTime()) / yearMs] : []));
+  const firstYearLeavers = tenure.filter(
+    (t) =>
+      t.hireDate &&
+      t.terminationDate &&
+      t.terminationDate <= today &&
+      months.includes(t.terminationDate.slice(0, 7)) &&
+      new Date(t.terminationDate).getTime() - new Date(t.hireDate).getTime() < yearMs,
+  ).length;
   const typeName = new Map(leaveTypes.map((t) => [t.id, t.name]));
   const leaveByType = new Map<string, number>();
   for (const row of leave) {
@@ -164,7 +196,9 @@ export async function getInsights(
       leaversByMonth,
       turnoverPercent: turnoverPercent(leaversInPeriod, headcountByMonth),
       leaversInPeriod,
-      byDepartment: topWithOther([...byDept].map(([label, value]) => ({ label, value })), 8),
+      firstYearLeavers,
+      averageServiceYears: service.length ? Math.round((service.reduce((a, b) => a + b, 0) / service.length) * 10) / 10 : null,
+      byDepartment: topWithOther([...byDept.values()], 8),
     },
     leave: {
       daysByMonth: sumByMonth(leave.map((l) => ({ date: l.startDate.toISOString(), value: num(l.requestedQuantity) })), months),

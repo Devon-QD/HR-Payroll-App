@@ -7,6 +7,12 @@ import {
   getOrganisationOverview,
   type OrganisationOverview,
 } from "@/src/modules/reports/data/get-organisation-overview";
+import {
+  periodWindow,
+  yearEarlier,
+  type InsightPeriod,
+} from "@/src/modules/reports/lib/insights-story";
+import { todayIsoDate } from "@/src/lib/today";
 
 /*
  * What each viewer may see, decided once for the page and its download.
@@ -21,15 +27,35 @@ async function organizationFor(viewer: UserCapabilities): Promise<string | null>
   return getSessionOrganizationId();
 }
 
-/** Payroll and expense totals only for payroll and the executive roles. */
-export async function getInsightsForViewer(viewer: UserCapabilities): Promise<Insights | null> {
+export type InsightsView = {
+  period: InsightPeriod;
+  current: Insights;
+  /** The same period a year earlier, for comparisons. */
+  previous: Insights;
+};
+
+/**
+ * Payroll and expense totals only for payroll and the executive roles. The
+ * chosen period, and the same period a year earlier beside it.
+ */
+export async function getInsightsForViewer(
+  viewer: UserCapabilities,
+  period: InsightPeriod = "12m",
+): Promise<InsightsView | null> {
   const organizationId = await organizationFor(viewer);
   if (!organizationId) return null;
   const executive = isExecutive(viewer);
-  return getInsights(organizationId, {
+  const { end, months } = periodWindow(period, todayIsoDate());
+  const options = {
     includePayroll: executive || viewer.canAny("payroll.view", "payroll.manage"),
     includeExpenses: executive || viewer.canAny("payroll.manage", "people.manage"),
-  });
+    months,
+  };
+  const [current, previous] = await Promise.all([
+    getInsights(organizationId, options, end),
+    getInsights(organizationId, { ...options, endingSoon: false }, yearEarlier(end)),
+  ]);
+  return { period, current, previous };
 }
 
 /** Payroll totals for payroll and executives; assets for the assets team and executives. */

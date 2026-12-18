@@ -2,6 +2,11 @@ import type { PayrollJournalReport } from "@/src/modules/payroll/data/get-payrol
 import type { Td4AnnualReturn } from "@/src/modules/payroll/data/get-td4-annual-return";
 import type { ReportSection } from "@/src/modules/registry/data/report-view";
 import type { Insights } from "@/src/modules/reports/data/get-insights";
+import {
+  insightHeadlines,
+  keyFigures,
+  type FigureFormat,
+} from "@/src/modules/reports/lib/insights-story";
 import type { OrganisationOverview } from "@/src/modules/reports/data/get-organisation-overview";
 import { isoDateInTimeZone } from "@/src/lib/today";
 import type {
@@ -43,18 +48,73 @@ function breakdown(input: {
   };
 }
 
-/** One sheet per chart on the Insights page; only what the viewer may see. */
-export function buildInsightsExportTables(data: Insights): ReportExportTable[] {
+const FIGURE_UNIT: Record<FigureFormat, string> = {
+  count: "people",
+  percent: "%",
+  money: "TTD",
+  days: "days",
+  years: "years",
+};
+
+/**
+ * Insights as a workbook: the key figures beside a year earlier first, then
+ * one sheet per chart on the page. Only what the viewer may see.
+ */
+export function buildInsightsExportTables(view: {
+  current: Insights;
+  previous: Insights | null;
+}): ReportExportTable[] {
+  const data = view.current;
   const { months, people, leave, payroll, expenses } = data;
   const period = `${monthName(months[0]!)} to ${monthName(months[months.length - 1]!)}`;
   const today = isoDateInTimeZone(new Date());
+  const figures = keyFigures(data, view.previous);
+  const headlines = insightHeadlines(data, view.previous);
+
+  const keyFiguresTable: ReportExportTable = {
+    title: "People and payroll insights",
+    sheetName: "Key figures",
+    metadata: [
+      { label: "Period", value: period },
+      ...(view.previous
+        ? [{ label: "Compared with", value: `${monthName(view.previous.months[0]!)} to ${monthName(view.previous.months[view.previous.months.length - 1]!)}` }]
+        : []),
+      { label: "Staff only", value: "Board members are not counted" },
+    ],
+    columns: [
+      { header: "Measure", key: "measure", width: 28 },
+      { header: "This period", key: "value", kind: "number", plainWhole: true, width: 14 },
+      { header: "A year earlier", key: "previous", kind: "number", plainWhole: true, width: 14 },
+      { header: "Change", key: "change", kind: "number", plainWhole: true, width: 12 },
+      { header: "Unit", key: "unit", width: 8 },
+      { header: "How it is worked out", key: "definition", width: 52 },
+    ],
+    emphasis: "value",
+    rows: [
+      ...figures.map((figure) => ({
+        measure: figure.label,
+        value: figure.value == null ? null : figure.value,
+        previous: figure.previous,
+        change:
+          figure.value == null || figure.previous == null
+            ? null
+            : Math.round((figure.value - figure.previous) * 100) / 100,
+        unit: FIGURE_UNIT[figure.format],
+        definition: figure.definition,
+      })),
+      ...headlines.map((line, index) => ({
+        measure: index === 0 ? "What stands out" : "",
+        definition: line.text,
+      })),
+    ],
+  };
 
   const trends: ReportExportTable = {
-    title: "People and payroll insights",
+    title: "Monthly trends",
     sheetName: "Monthly trends",
     metadata: [
       { label: "Period", value: period },
-      { label: "Headcount now", value: String(people.headcountNow) },
+      { label: "Headcount at period end", value: String(people.headcountNow) },
       { label: "Turnover", value: `${people.turnoverPercent}%` },
       { label: "Staff only", value: "Board members are not counted" },
     ],
@@ -96,6 +156,7 @@ export function buildInsightsExportTables(data: Insights): ReportExportTable[] {
   };
 
   return [
+    keyFiguresTable,
     trends,
     breakdown({
       title: "Staff by department",
@@ -103,7 +164,7 @@ export function buildInsightsExportTables(data: Insights): ReportExportTable[] {
       label: "Department",
       figure: "Staff",
       kind: "integer",
-      rows: people.byDepartment,
+      rows: people.byDepartment.map(({ label, value }) => ({ label, value })),
       covers: { label: "As of", value: today },
       emptyMessage: "No staff yet.",
     }),
@@ -221,7 +282,7 @@ export function buildOverviewExportTables(data: OrganisationOverview): ReportExp
       ],
       sumColumns: ["count"],
       emptyMessage: "No staff yet.",
-      rows: people.byDepartment,
+      rows: people.byDepartment.map(({ label, value }) => ({ label, value })),
     },
     ...(payroll
       ? [
