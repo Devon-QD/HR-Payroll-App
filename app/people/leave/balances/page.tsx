@@ -41,7 +41,13 @@ import {
   type LeaveBalanceEmployeeMatch,
 } from "@/src/modules/hr/data/get-contract-leave-balances";
 import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
-import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
+import {
+  getCarriedOverExpiryWarningsForEmployee,
+  getVacationForfeitureWarningForEmployee,
+  type CarriedOverExpiryWarning,
+} from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
+import { getLeaveOverridePanelData, type LeaveOverridePanelData } from "@/src/modules/hr/data/get-leave-overrides";
+import { LeaveOverridePanel } from "@/src/modules/hr/components/leave-override-panel";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getLeaveBalanceViewerScope } from "@/src/modules/hr/data/leave-balance-viewer-scope";
 import { requireLeaveBalancesAccess } from "@/src/modules/hr/data/require-people-access";
@@ -365,6 +371,8 @@ function LeaveBalancesDetail({
   canEditOpeningBalances,
   forfeitureWarning,
   focusForfeiture,
+  carriedOverWarnings,
+  overrides,
 }: {
   employee: LeaveBalanceEmployeeMatch;
   balances: ContractLeaveBalanceRecord[];
@@ -376,6 +384,8 @@ function LeaveBalancesDetail({
     ReturnType<typeof getVacationForfeitureWarningForEmployee>
   >;
   focusForfeiture: boolean;
+  carriedOverWarnings: CarriedOverExpiryWarning[];
+  overrides: LeaveOverridePanelData | null;
 }) {
   const displayBalances = toDisplayBalances(
     balances,
@@ -408,6 +418,26 @@ function LeaveBalancesDetail({
 
   return (
     <div className="space-y-8">
+      {carriedOverWarnings.map((warning) => (
+        <section
+          key={`${warning.leaveTypeName}-${warning.expiresOnIso}`}
+          className={cn(
+            "rounded-lg border px-4 py-3",
+            warning.isUrgent ? "border-destructive/40 bg-destructive/5" : "border-warning/40 bg-warning/10",
+          )}
+          data-testid="carried-over-warning"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              className={cn("mt-0.5 size-4 shrink-0", warning.isUrgent ? "text-destructive" : "text-warning-foreground")}
+            />
+            <div className="space-y-1 text-sm">
+              <p className="font-medium">Carried-over leave must be taken or it will be lost</p>
+              <p className="text-muted-foreground">{warning.message}</p>
+            </div>
+          </div>
+        </section>
+      ))}
       {showForfeitureBanner ? (
         <section
           className={cn(
@@ -706,6 +736,10 @@ function LeaveBalancesDetail({
       {canEditEntitlements && entitlementEditor ? (
         <CurrentContractLeaveEntitlementForm contract={entitlementEditor} />
       ) : null}
+
+      {canEditOpeningBalances && overrides ? (
+        <LeaveOverridePanel employeeId={employee.id} data={overrides} />
+      ) : null}
     </div>
   );
 }
@@ -739,6 +773,8 @@ export default async function LeaveBalancesPage({
   let forfeitureWarning: Awaited<
     ReturnType<typeof getVacationForfeitureWarningForEmployee>
   > = null;
+  let carriedOverWarnings: CarriedOverExpiryWarning[] = [];
+  let overrides: LeaveOverridePanelData | null = null;
 
   // Approvers see their own people only; HR sees everyone (null scope).
   const viewerScope = await getLeaveBalanceViewerScope({
@@ -755,13 +791,21 @@ export default async function LeaveBalancesPage({
           });
 
     if (selectedEmployee) {
-      const [balanceRows, warning, editor] = await Promise.all([
+      const [balanceRows, warning, editor, carried, overrideData] = await Promise.all([
         getContractLeaveBalances({
           employeeId: selectedEmployee.id,
         }),
         getVacationForfeitureWarningForEmployee(selectedEmployee.id),
         getCurrentContractLeaveEntitlementData(selectedEmployee.id),
+        getCarriedOverExpiryWarningsForEmployee(selectedEmployee.id, {
+          employeeName: selectedEmployee.name,
+        }),
+        canEditOpeningBalances
+          ? getLeaveOverridePanelData(selectedEmployee.id)
+          : Promise.resolve(null),
       ]);
+      carriedOverWarnings = carried;
+      overrides = overrideData;
 
       balances = balanceRows;
       forfeitureWarning = warning;
@@ -838,6 +882,8 @@ export default async function LeaveBalancesPage({
           canEditOpeningBalances={canEditOpeningBalances}
           forfeitureWarning={forfeitureWarning}
           focusForfeiture={focusForfeiture}
+          carriedOverWarnings={carriedOverWarnings}
+          overrides={overrides}
         />
       ) : null}
     </PageShell>

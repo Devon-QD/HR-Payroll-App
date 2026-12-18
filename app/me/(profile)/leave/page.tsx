@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getLeaveYouCanTake } from "@/src/modules/hr/data/get-leave-you-can-take";
+import { LeaveYouCanTakeCard } from "@/src/modules/hr/components/leave-you-can-take-card";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarDays, ClipboardList, Hourglass, Plus, UserRoundX } from "lucide-react";
@@ -22,7 +24,10 @@ import {
 } from "@/src/modules/hr/data/get-contract-leave-balances";
 import { getMyLeaveRequests } from "@/src/modules/hr/data/get-leave-requests";
 import { getMyLeaveYearUsage } from "@/src/modules/hr/data/get-my-leave-year-usage";
-import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
+import {
+  getCarriedOverExpiryWarningsForEmployee,
+  getVacationForfeitureWarningForEmployee,
+} from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import {
   getYearEndLeavePreview,
   type YearEndLeavePreviewRow,
@@ -168,6 +173,8 @@ export default async function MyLeavePage({
     yearEnd,
     canReport,
     notices,
+    carriedOverWarnings,
+    leaveYouCanTake,
   ] = await Promise.all([
     getMyLeaveRequests(),
     getContractLeaveBalances({ employeeId }),
@@ -177,6 +184,8 @@ export default async function MyLeavePage({
     getYearEndLeavePreview(employeeId),
     organizationId ? noticesOn(organizationId) : false,
     organizationId ? myNotices(organizationId, employeeId) : [],
+    getCarriedOverExpiryWarningsForEmployee(employeeId),
+    getLeaveYouCanTake(employeeId),
   ]);
 
   const leaveYears = entitlementData?.leaveYears ?? [];
@@ -259,6 +268,29 @@ export default async function MyLeavePage({
           </p>
         </PageAlert>
       ) : null}
+
+      {leaveYouCanTake ? (
+        <LeaveYouCanTakeCard data={leaveYouCanTake} requestHref="/me/leave/new" />
+      ) : null}
+
+      {carriedOverWarnings.map((warning) => (
+        <PageAlert
+          key={`${warning.leaveTypeName}-${warning.expiresOnIso}`}
+          severity={warning.isUrgent ? "critical" : "warning"}
+          title="Carried-over leave must be taken or it will be lost"
+        >
+          <p>{warning.message}</p>
+          <p className="mt-2">
+            <Link
+              href="/me/leave/new"
+              className="font-medium underline underline-offset-2 hover:text-foreground"
+            >
+              Request leave
+            </Link>{" "}
+            on or before {warning.takeByIso}.
+          </p>
+        </PageAlert>
+      ))}
 
       <section>
         <div className="mb-2 flex flex-wrap items-end justify-between gap-2">

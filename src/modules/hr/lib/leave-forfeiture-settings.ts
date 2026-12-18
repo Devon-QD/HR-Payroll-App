@@ -16,7 +16,21 @@ export type LeaveForfeitureSettings = {
   notifyLeaveManagers: boolean;
   /** Also queue email for recipients who have an email address. */
   sendEmailAlerts: boolean;
+  /** Start warning this many days before unused leave is lost. */
+  noticeDays: number;
+  /** Also warn before carried-over (rolled-over) leave reaches its take-by date. */
+  warnCarriedOver: boolean;
 };
+
+export const MIN_FORFEITURE_NOTICE_DAYS = 1;
+export const MAX_FORFEITURE_NOTICE_DAYS = 365;
+
+export function parseForfeitureNoticeDays(value: unknown): number | null {
+  const number = typeof value === "number" ? value : Number(value);
+  if (!Number.isInteger(number)) return null;
+  if (number < MIN_FORFEITURE_NOTICE_DAYS || number > MAX_FORFEITURE_NOTICE_DAYS) return null;
+  return number;
+}
 
 export const DEFAULT_LEAVE_FORFEITURE_SETTINGS: LeaveForfeitureSettings = {
   notifyEmployee: true,
@@ -25,6 +39,8 @@ export const DEFAULT_LEAVE_FORFEITURE_SETTINGS: LeaveForfeitureSettings = {
   notifyHrRoleCodes: ["HR_OFFICER"],
   notifyLeaveManagers: true,
   sendEmailAlerts: true,
+  noticeDays: 30,
+  warnCarriedOver: true,
 };
 
 function parseRoleCodes(value: unknown): string[] {
@@ -69,5 +85,12 @@ export function parseLeaveForfeitureSettings(
       typeof record.sendEmailAlerts === "boolean"
         ? record.sendEmailAlerts
         : DEFAULT_LEAVE_FORFEITURE_SETTINGS.sendEmailAlerts,
+    noticeDays:
+      parseForfeitureNoticeDays(record.noticeDays) ??
+      DEFAULT_LEAVE_FORFEITURE_SETTINGS.noticeDays,
+    warnCarriedOver:
+      typeof record.warnCarriedOver === "boolean"
+        ? record.warnCarriedOver
+        : DEFAULT_LEAVE_FORFEITURE_SETTINGS.warnCarriedOver,
   };
 }

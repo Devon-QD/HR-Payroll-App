@@ -237,6 +237,16 @@ enum LeaveTypeCategory {
 
 /// How leave cycles are cut (organisation setting `leave.year`, optionally
 /// overridden per leave type). Null on a leave type = use the organisation's.
+/// A recorded exception to the leave rules (Leave balances → Overrides).
+enum LeaveOverrideKind {
+  /// Days from one contract or leave year may be taken in another.
+  MOVE_TO_CONTRACT
+  /// The person may take this leave before the waiting period ends.
+  WAIVE_WAITING_PERIOD
+
+  @@schema("hr")
+}
+
 enum LeaveYearBasis {
   CONTRACT_PERIOD
   CALENDAR_YEAR
@@ -1732,6 +1742,7 @@ model Employee {
 
   leaveRequests LeaveRequest[] @relation("LeaveRequestEmployee")
   leavePlanDrafts LeavePlanDraft[]
+  leaveOverrides  LeaveOverride[]
   absenceNotices AbsenceNotice[]
   /// Leave requests where this person covers the absent colleague.
   leaveCovers   LeaveRequest[] @relation("LeaveRequestCover")
@@ -1914,6 +1925,9 @@ model LeaveType {
   carryForwardAllowed    Boolean           @default(false)
   carryForwardLimit      Decimal?          @db.Decimal(9, 2)
   carryForwardExpiryDays Int?
+  /// Months of the contract worked before this leave can be taken
+  /// (counted from the contract start). Null or 0: no wait.
+  waitBeforeUseMonths    Int?
   /// Pay unused leave on the last payslip when it would otherwise be lost
   /// at contract end (the person leaves, or leave years follow the contract).
   payOutAtContractEnd    Boolean           @default(false)
@@ -1936,6 +1950,7 @@ model LeaveType {
   entitlementRules LeaveEntitlementRule[]
   balances         EmployeeLeaveBalance[]
   transactions     LeaveBalanceTransaction[]
+  overrides        LeaveOverride[]
 
   requests LeaveRequest[]
 
@@ -2054,6 +2069,42 @@ model LeaveBalanceTransaction {
   @@index([referenceType, referenceId])
   @@index([createdByUserId])
   @@map("leave_balance_transactions")
+  @@schema("hr")
+}
+
+/// An exception to the leave rules, with the reason and the authority for it.
+/// MOVE_TO_CONTRACT posts ADJUSTMENT ledger rows (referenceType
+/// LeaveOverride) on the balances it names; deleting it reverses them.
+model LeaveOverride {
+  id               String            @id @default(cuid())
+  organizationId   String
+  employeeId       String
+  leaveTypeId      String
+  kind             LeaveOverrideKind
+  /// Contract the exception applies to (where the days may now be taken).
+  contractId       String
+  /// MOVE_TO_CONTRACT: balance the days came from (null: days already lost).
+  fromBalanceId    String?
+  /// MOVE_TO_CONTRACT: balance the days were added to.
+  toBalanceId      String?
+  /// MOVE_TO_CONTRACT: days moved. Of these, takenOffSource came off the
+  /// source balance; the rest were days the source had already lost.
+  quantity         Decimal?          @db.Decimal(9, 2)
+  takenOffSource   Decimal?          @db.Decimal(9, 2)
+  reason           String
+  /// Who or what allowed it (for example a board minute or a letter reference).
+  authority        String
+  recordedByUserId String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([employeeId, createdAt])
+  @@index([contractId, leaveTypeId, kind])
+  @@map("leave_overrides")
   @@schema("hr")
 }
 

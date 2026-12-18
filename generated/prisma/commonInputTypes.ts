@@ -867,6 +867,23 @@ export type EnumLeaveBalanceTransactionTypeWithAggregatesFilter<$PrismaModel = n
   _max?: Prisma.NestedEnumLeaveBalanceTransactionTypeFilter<$PrismaModel>
 }
 
+export type EnumLeaveOverrideKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveOverrideKind | Prisma.EnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveOverrideKindFilter<$PrismaModel> | $Enums.LeaveOverrideKind
+}
+
+export type EnumLeaveOverrideKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveOverrideKind | Prisma.EnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveOverrideKindWithAggregatesFilter<$PrismaModel> | $Enums.LeaveOverrideKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveOverrideKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveOverrideKindFilter<$PrismaModel>
+}
+
 export type EnumLeaveRequestStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveRequestStatus | Prisma.EnumLeaveRequestStatusFieldRefInput<$PrismaModel>
   in?: $Enums.LeaveRequestStatus[] | Prisma.ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
@@ -4006,6 +4023,23 @@ export type NestedEnumLeaveBalanceTransactionTypeWithAggregatesFilter<$PrismaMod
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaveBalanceTransactionTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaveBalanceTransactionTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveOverrideKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveOverrideKind | Prisma.EnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveOverrideKindFilter<$PrismaModel> | $Enums.LeaveOverrideKind
+}
+
+export type NestedEnumLeaveOverrideKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveOverrideKind | Prisma.EnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveOverrideKind[] | Prisma.ListEnumLeaveOverrideKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveOverrideKindWithAggregatesFilter<$PrismaModel> | $Enums.LeaveOverrideKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveOverrideKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveOverrideKindFilter<$PrismaModel>
 }
 
 export type NestedEnumLeaveRequestStatusFilter<$PrismaModel = never> = {

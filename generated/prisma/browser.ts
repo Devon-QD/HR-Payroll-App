@@ -215,6 +215,13 @@ export type EmployeeLeaveBalance = Prisma.EmployeeLeaveBalanceModel
  */
 export type LeaveBalanceTransaction = Prisma.LeaveBalanceTransactionModel
 /**
+ * Model LeaveOverride
+ * An exception to the leave rules, with the reason and the authority for it.
+ * MOVE_TO_CONTRACT posts ADJUSTMENT ledger rows (referenceType
+ * LeaveOverride) on the balances it names; deleting it reverses them.
+ */
+export type LeaveOverride = Prisma.LeaveOverrideModel
+/**
  * Model LeavePlanDraft
  * A leave plan saved on Who's Out before it is sent. Only the person who
  * saved it sees it; sending it makes an ordinary leave request and removes

@@ -1,4 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
+import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
+import { waitingPeriodMessage } from "@/src/modules/hr/lib/leave-rules";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
 import { leaveBalanceCycleKey } from "@/src/modules/hr/lib/leave-balance-cycle-key";
@@ -256,6 +258,8 @@ export async function validateContractLeaveRequest({
       requiresDocument: true,
       documentRequiredAfter: true,
       minimumNoticeDays: true,
+      name: true,
+      waitBeforeUseMonths: true,
     },
   });
 
@@ -278,6 +282,23 @@ export async function validateContractLeaveRequest({
         `This leave type requires at least ${leaveType.minimumNoticeDays} day(s) notice.`,
       );
     }
+  }
+
+  // Waiting period: some leave (usually vacation) can only be taken after a
+  // set number of months of the contract, unless HR recorded an override.
+  const [leaveRules, waived] = await Promise.all([
+    getLeaveRules(contract.employee.organizationId),
+    getWaivedWaitingPeriodLeaveTypeIds(contractId),
+  ]);
+  const waitMessage = waitingPeriodMessage({
+    leaveTypeName: leaveType.name,
+    contractStart: contract.startDate,
+    waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
+    leaveStart: startDate,
+    waived: waived.has(leaveType.id),
+  });
+  if (waitMessage) {
+    throw new Error(waitMessage);
   }
 
   const holidayDates = await getOrganizationHolidayDatesInRange({
@@ -374,6 +395,7 @@ export async function validateContractLeaveRequest({
       personalDays:
         year.personalDays == null ? null : year.personalDays.toString(),
     })),
+    mode: leaveRules.personalFromVacation,
   });
 
   let vacationSliceQuantity: Prisma.Decimal | null = null;
@@ -394,6 +416,24 @@ export async function validateContractLeaveRequest({
       cycleStart: vacationCycle.cycleStart,
       cycleEnd: vacationCycle.cycleEnd,
     });
+
+    // Personal leave taken from vacation also waits for vacation's period.
+    const vacationType = await prisma.leaveType.findUnique({
+      where: { id: vacationBalance.leaveTypeId },
+      select: { id: true, name: true, waitBeforeUseMonths: true },
+    });
+    const vacationWait = vacationType
+      ? waitingPeriodMessage({
+          leaveTypeName: `Personal leave taken from ${vacationType.name.toLowerCase()}`,
+          contractStart: contract.startDate,
+          waitBeforeUseMonths: vacationType.waitBeforeUseMonths,
+          leaveStart: startDate,
+          waived: waived.has(vacationType.id) || waived.has(leaveType.id),
+        })
+      : null;
+    if (vacationWait) {
+      throw new Error(vacationWait);
+    }
 
     assertPersonalLeaveSliceFits({
       personalRemaining: available ? available.toString() : "0",

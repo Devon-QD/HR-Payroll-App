@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import {
   evaluateVacationForfeitureAlert,
-  VACATION_FORFEITURE_NOTICE_DAYS,
   VACATION_LEAVE_TYPE_CODE,
   type VacationForfeitureAlert,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getLeaveForfeitureSettings } from "@/src/modules/hr/data/get-leave-forfeiture-settings";
 
 export type VacationForfeitureQueueItem = VacationForfeitureAlert & {
   employeeId: string;
@@ -38,7 +38,8 @@ export async function getVacationForfeitureQueue(
   limit = 25,
 ): Promise<VacationForfeitureQueueItem[]> {
   const today = startOfUtcDay(asOf);
-  const windowEnd = addUtcDays(today, VACATION_FORFEITURE_NOTICE_DAYS);
+  const { noticeDays } = await getLeaveForfeitureSettings(organizationId);
+  const windowEnd = addUtcDays(today, noticeDays);
   const candidateCap = Math.min(Math.max(limit * 4, 40), 120);
 
   const balances = await prisma.employeeLeaveBalance.findMany({
@@ -101,6 +102,7 @@ export async function getVacationForfeitureQueue(
       availableVacation: balance.availableBalance.toString(),
       contractEndDate: balance.contract.endDate,
       asOf: today,
+      noticeDays,
     });
 
     if (!alert) {

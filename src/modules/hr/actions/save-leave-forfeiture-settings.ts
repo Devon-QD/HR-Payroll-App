@@ -11,13 +11,16 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import {
   DEFAULT_LEAVE_FORFEITURE_SETTINGS,
   LEAVE_FORFEITURE_SETTING_CODE,
+  MAX_FORFEITURE_NOTICE_DAYS,
+  MIN_FORFEITURE_NOTICE_DAYS,
+  parseForfeitureNoticeDays,
   parseLeaveForfeitureSettings,
   type LeaveForfeitureSettings,
 } from "@/src/modules/hr/lib/leave-forfeiture-settings";
 
 export type LeaveForfeitureFormState = { status: "idle" | "error" | "success"; message: string };
 
-/** Settings → Leave approval options → who hears about vacation about to be lost. */
+/** Settings → Leave → Leave rules → who hears about leave about to be lost, and when. */
 export async function saveLeaveForfeitureSettings(
   _previous: LeaveForfeitureFormState,
   formData: FormData,
@@ -32,12 +35,21 @@ export async function saveLeaveForfeitureSettings(
     .split(/[,;\s]+/)
     .map((code) => code.trim().toUpperCase())
     .filter(Boolean);
+  const noticeDays = parseForfeitureNoticeDays(formData.get("noticeDays"));
+  if (noticeDays == null) {
+    return {
+      status: "error",
+      message: `Warn between ${MIN_FORFEITURE_NOTICE_DAYS} and ${MAX_FORFEITURE_NOTICE_DAYS} days before leave is lost.`,
+    };
+  }
   const value: LeaveForfeitureSettings = {
     notifyEmployee: on("notifyEmployee"),
     notifySupervisor: on("notifySupervisor"),
     notifyLeaveManagers: on("notifyLeaveManagers"),
     sendEmailAlerts: on("sendEmailAlerts"),
     notifyHrRoleCodes: codes.length ? codes : [...DEFAULT_LEAVE_FORFEITURE_SETTINGS.notifyHrRoleCodes],
+    noticeDays,
+    warnCarriedOver: on("warnCarriedOver"),
   };
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -52,7 +64,7 @@ export async function saveLeaveForfeitureSettings(
         settingCode: LEAVE_FORFEITURE_SETTING_CODE,
         moduleKey: "leave",
         name: "Vacation use-or-lose alerts",
-        description: "Controls who receives vacation forfeiture reminders near contract end.",
+        description: "Who is warned before unused or carried-over leave is lost, and how early.",
         dataType: SettingDataType.JSON,
         value,
         status: ConfigurationStatus.ACTIVE,
@@ -72,6 +84,7 @@ export async function saveLeaveForfeitureSettings(
     });
   });
 
+  revalidatePath("/people/leave/rules");
   revalidatePath("/people/leave/workflow");
   revalidatePath("/administration/settings");
   return { status: "success", message: "Use-or-lose alerts saved." };

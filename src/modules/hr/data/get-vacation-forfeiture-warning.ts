@@ -5,6 +5,13 @@ import {
   VACATION_LEAVE_TYPE_CODE,
   type VacationForfeitureAlert,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
+import { getLeaveForfeitureSettings } from "@/src/modules/hr/data/get-leave-forfeiture-settings";
+import { carryForwardExpiryOn } from "@/src/modules/hr/lib/leave-accrual";
+import {
+  evaluateCarriedOverExpiryAlert,
+  formatCarriedOverExpiryMessage,
+  type CarriedOverExpiryAlert,
+} from "@/src/modules/hr/lib/leave-rules";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type VacationForfeitureWarning = VacationForfeitureAlert & {
@@ -42,15 +49,20 @@ export async function getVacationForfeitureWarningForEmployee(
         employeeId,
         ...liveEmploymentContractWhere,
       },
-      select: { endDate: true },
+      select: { endDate: true, employee: { select: { organizationId: true } } },
       orderBy: { startDate: "desc" },
     }),
   ]);
+
+  const noticeDays = currentContract
+    ? (await getLeaveForfeitureSettings(currentContract.employee.organizationId)).noticeDays
+    : undefined;
 
   const alert = evaluateVacationForfeitureAlert({
     availableVacation: vacationBalance?.availableBalance.toString() ?? "0",
     contractEndDate: currentContract?.endDate ?? null,
     asOf,
+    noticeDays,
   });
 
   if (!alert) {
@@ -61,4 +73,69 @@ export async function getVacationForfeitureWarningForEmployee(
     ...alert,
     message: formatVacationForfeitureMessage(alert),
   };
+}
+
+export type CarriedOverExpiryWarning = CarriedOverExpiryAlert & {
+  leaveTypeName: string;
+  message: string;
+};
+
+/**
+ * Carried-over leave in this person's current leave years that will be lost
+ * at its take-by date within the notice days. Read only (no writes).
+ * `employeeName` set: the message is worded for HR or the reporting officer.
+ */
+export async function getCarriedOverExpiryWarningsForEmployee(
+  employeeId: string,
+  options: { asOf?: Date; employeeName?: string } = {},
+): Promise<CarriedOverExpiryWarning[]> {
+  const asOf = options.asOf ?? new Date();
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { organizationId: true },
+  });
+  if (!employee) return [];
+  const settings = await getLeaveForfeitureSettings(employee.organizationId);
+  if (!settings.warnCarriedOver) return [];
+
+  const balances = await prisma.employeeLeaveBalance.findMany({
+    where: {
+      employeeId,
+      supersededAt: null,
+      carriedForward: { gt: 0 },
+      availableBalance: { gt: 0 },
+      cycleStart: { lte: asOf },
+      cycleEnd: { gte: asOf },
+      contract: liveEmploymentContractWhere,
+      leaveType: { isActive: true, carryForwardAllowed: true, carryForwardExpiryDays: { not: null } },
+    },
+    select: {
+      cycleStart: true,
+      carriedForward: true,
+      availableBalance: true,
+      leaveType: { select: { name: true, carryForwardExpiryDays: true } },
+    },
+  });
+
+  const warnings: CarriedOverExpiryWarning[] = [];
+  for (const balance of balances) {
+    const days = balance.leaveType.carryForwardExpiryDays;
+    const alert = evaluateCarriedOverExpiryAlert({
+      carriedForward: balance.carriedForward.toString(),
+      availableBalance: balance.availableBalance.toString(),
+      expiresOn: days ? carryForwardExpiryOn(balance.cycleStart, days) : null,
+      asOf,
+      noticeDays: settings.noticeDays,
+    });
+    if (!alert) continue;
+    warnings.push({
+      ...alert,
+      leaveTypeName: balance.leaveType.name,
+      message: formatCarriedOverExpiryMessage(alert, {
+        leaveTypeName: balance.leaveType.name,
+        employeeName: options.employeeName,
+      }),
+    });
+  }
+  return warnings;
 }

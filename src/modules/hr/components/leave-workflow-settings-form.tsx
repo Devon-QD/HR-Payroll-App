@@ -10,10 +10,6 @@ import { Button } from "@/components/ui/button";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
-  saveLeaveForfeitureSettings,
-  type LeaveForfeitureFormState,
-} from "@/src/modules/hr/actions/save-leave-forfeiture-settings";
-import {
   saveLeaveWorkflowSettings,
   type LeaveWorkflowFormState,
 } from "@/src/modules/hr/actions/save-leave-workflow-settings";
@@ -26,7 +22,7 @@ import {
 } from "@/src/modules/hr/lib/leave-workflow-settings";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
-type FormState = LeaveForfeitureFormState | LeaveWorkflowFormState;
+type FormState = LeaveWorkflowFormState;
 const idle: FormState = { status: "idle", message: "" };
 
 function useResult(state: FormState) {
@@ -72,99 +68,15 @@ function LeaveRoutes({ data }: { data: LeaveWorkflowSettingsPageData }) {
   );
 }
 
-function ForfeitureAlerts({ data }: { data: LeaveWorkflowSettingsPageData }) {
-  const [state, action, pending] = useKeepValuesFormAction(saveLeaveForfeitureSettings, idle);
-  useResult(state);
+function ForfeitureMoved() {
   return (
-    <form onSubmit={action} className="space-y-6" data-testid="leave-forfeiture-form">
-      <section className="space-y-4">
-        <SectionHeading>Vacation use-or-lose alerts</SectionHeading>
-        <p className="text-sm text-muted-foreground">
-          When a contract ends within 30 days and vacation balance remains,
-          notify these people. Unused vacation does not roll to a new
-          contract.
-        </p>
-
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name="notifyEmployee"
-            defaultChecked={data.forfeitureSettings.notifyEmployee}
-            className="mt-1 size-4"
-          />
-          <span className="text-sm font-medium">Notify the employee</span>
-        </label>
-
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name="notifySupervisor"
-            defaultChecked={data.forfeitureSettings.notifySupervisor}
-            className="mt-1 size-4"
-          />
-          <span className="text-sm font-medium">
-            Notify the reporting supervisor
-          </span>
-        </label>
-
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name="notifyLeaveManagers"
-            defaultChecked={data.forfeitureSettings.notifyLeaveManagers}
-            className="mt-1 size-4"
-          />
-          <span>
-            <span className="block text-sm font-medium">
-              Notify leave managers
-            </span>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              Users with the leave.manage permission.
-            </span>
-          </span>
-        </label>
-
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            name="sendEmailAlerts"
-            defaultChecked={data.forfeitureSettings.sendEmailAlerts}
-            className="mt-1 size-4"
-          />
-          <span>
-            <span className="block text-sm font-medium">
-              Also send email alerts
-            </span>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              Queues email for recipients who have an address on file.
-            </span>
-          </span>
-        </label>
-
-        <div>
-          <label htmlFor="notifyHrRoleCodes" className="text-sm font-medium">
-            Also notify these role codes
-          </label>
-          <input
-            id="notifyHrRoleCodes"
-            name="notifyHrRoleCodes"
-            defaultValue={data.forfeitureSettings.notifyHrRoleCodes.join(
-              ", ",
-            )}
-            className="mt-2 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-            placeholder="HR_OFFICER"
-          />
-          <p className="mt-1 text-xs text-muted-foreground">
-            Comma-separated access role codes (defaults to HR_OFFICER).
-          </p>
-        </div>
-      </section>
-
-      <Button type="submit" disabled={pending}>
-        <Save />
-        {pending ? "Saving…" : "Save alerts"}
-      </Button>
-    </form>
+    <p className="text-sm text-muted-foreground" data-testid="leave-forfeiture-moved">
+      Who is warned before leave is lost is now on{" "}
+      <Link href="/people/leave/rules" className="font-medium text-primary hover:underline">
+        Leave rules
+      </Link>
+      .
+    </p>
   );
 }
 
@@ -295,10 +207,10 @@ export function LeaveWorkflowSettingsForm({ data }: { data: LeaveWorkflowSetting
   return (
     <SettingsSectionChrome
       title="Leave approval options"
-      description="Who approves each kind of leave, and who is told before vacation is lost. Reminders and different approvers for some people are on the other tabs."
+      description="Who approves each kind of leave. Reminders and different approvers for some people are on the other tabs."
     >
       <LeaveRoutes data={data} />
-      <ForfeitureAlerts data={data} />
+      <ForfeitureMoved />
       <details className="border-t border-border/70 pt-6">
         <summary className="cursor-pointer text-sm font-medium text-heading">Settings for older requests</summary>
         <EarlierMode data={data} />

@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
+import { leaveUsableFrom } from "@/src/modules/hr/lib/leave-rules";
 import { chooseLeaveWorkflow } from "@/src/modules/governance/services/leave-entry";
 import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import {
@@ -129,6 +131,7 @@ export async function getNewLeaveRequestData(
             requiresBalance: true,
             allowsNegativeBalance: true,
             chargesWeekendBetween: true,
+            waitBeforeUseMonths: true,
           },
         },
       },
@@ -434,6 +437,13 @@ export async function getNewLeaveRequestData(
         ).route.ok
       : false;
 
+  const [leaveRules, waivedLeaveTypeIds] = await Promise.all([
+    getLeaveRules(employee.organizationId),
+    currentContract
+      ? getWaivedWaitingPeriodLeaveTypeIds(currentContract.id)
+      : Promise.resolve(new Set<string>()),
+  ]);
+
   const coverOptions = await getLeaveCoverOptions({
     organizationId: options.organizationId,
     employeeId: employee.id,
@@ -441,6 +451,7 @@ export async function getNewLeaveRequestData(
 
   return {
     mode: options.mode,
+    personalFromVacation: leaveRules.personalFromVacation,
     coverOptions,
     employee: {
       id: employee.id,
@@ -540,6 +551,12 @@ export async function getNewLeaveRequestData(
         yearScoped: yearScoped.yearScoped,
         yearIndex: yearScoped.yearIndex,
         rolledOverFromPriorYears: yearScoped.rolledOverFromPriorYears,
+        /** ISO day this leave can first be taken (waiting period); null: any time. */
+        usableFrom: waivedLeaveTypeIds.has(balance.leaveTypeId)
+          ? null
+          : (leaveUsableFrom(balance.contract.startDate, balance.leaveType.waitBeforeUseMonths)
+              ?.toISOString()
+              .slice(0, 10) ?? null),
       };
     }),
   };

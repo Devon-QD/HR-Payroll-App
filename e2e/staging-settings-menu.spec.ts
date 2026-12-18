@@ -153,8 +153,8 @@ test("each setting is changed in one place", async ({ page }) => {
 test("use-or-lose alerts, the daily digest and leave cover limits save", async ({ page }) => {
   await signIn(page);
 
-  await page.goto("/people/leave/workflow");
-  await page.getByTestId("leave-forfeiture-form").getByRole("button", { name: "Save alerts" }).click();
+  await page.goto("/people/leave/rules");
+  await page.getByTestId("leave-forfeiture-form").getByRole("button", { name: "Save use-it-or-lose-it alerts" }).click();
   await expect(page.getByText("Use-or-lose alerts saved.")).toBeVisible({ timeout: SETTLE });
 
   await page.goto("/administration/notifications/email/digest");

@@ -313,6 +313,31 @@ export function LeaveTypeForm({
           </div>
 
           <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="waitBeforeUseMonths">
+              Can be taken after (months of the contract)
+            </label>
+            <Input
+              id="waitBeforeUseMonths"
+              name="waitBeforeUseMonths"
+              type="number"
+              min={0}
+              max={120}
+              defaultValue={leaveType?.waitBeforeUseMonths ?? ""}
+              placeholder="No wait"
+            />
+            {state.fieldErrors?.waitBeforeUseMonths && (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.waitBeforeUseMonths}
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground">
+              Counted from the contract start. For example 6: vacation can be
+              taken from six months into each contract. HR can waive it for
+              one person with an override on Leave balances.
+            </p>
+          </div>
+
+          <div className="space-y-2">
             <label
               className="text-sm font-medium"
               htmlFor="maximumConsecutiveDays"

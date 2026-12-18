@@ -1,4 +1,6 @@
 import { RecordDraftTrail } from "@/src/modules/admin/components/record-draft-trail";
+import { getLeaveYouCanTake } from "@/src/modules/hr/data/get-leave-you-can-take";
+import { LeaveYouCanTakeCard } from "@/src/modules/hr/components/leave-you-can-take-card";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -88,14 +90,25 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
 
   // Field tiers: personal details for the employee and HR only (in the
   // loader's output, so hidden values never reach the browser).
+  const isDirectManager = access.capabilities.employeeId
+    ? (await getDirectReportsForSupervisor(access.capabilities.employeeId)).some((report) => report.employeeId === id)
+    : false;
   const fieldAccess = resolveEmployeeFieldAccess({
     isOwnProfile: access.isOwnProfile,
     canManagePeople: access.canManage,
     canViewPayroll: access.capabilities.canAny("payroll.view", "payroll.manage"),
-    isDirectManager: access.capabilities.employeeId
-      ? (await getDirectReportsForSupervisor(access.capabilities.employeeId)).some((report) => report.employeeId === id)
-      : false,
+    isDirectManager,
   });
+  // Leave you can take: the person, their reporting officer, and HR.
+  const canSeeLeaveCard =
+    loadedEmployee.workforceCategory !== "BOARD" &&
+    (access.isOwnProfile || isDirectManager || access.canManage || access.capabilities.can("leave.manage"));
+  const leaveYouCanTake = canSeeLeaveCard ? await getLeaveYouCanTake(id) : null;
+  const leaveRequestHref = access.isOwnProfile
+    ? "/me/leave/new"
+    : access.capabilities.can("leave.manage")
+      ? `/people/leave/new?employeeId=${id}`
+      : null;
   const employee = withFieldTiers(loadedEmployee, fieldAccess);
   const organizationId = await getSessionOrganizationId();
   const jobChanges = access.canManage && organizationId ? (await listJobChanges(organizationId, id)).filter((change) => change.open) : [];
@@ -238,6 +251,16 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
           userId={employee.userId}
           organizationId={organizationId}
         />
+      ) : null}
+
+      {leaveYouCanTake ? (
+        <div className="mb-6">
+          <LeaveYouCanTakeCard
+            data={leaveYouCanTake}
+            requestHref={leaveRequestHref}
+            forSomeoneElse={!access.isOwnProfile}
+          />
+        </div>
       ) : null}
 
       <EmployeeProfile

@@ -87,6 +87,7 @@ export const ModelName = {
   LeaveEntitlementRule: 'LeaveEntitlementRule',
   EmployeeLeaveBalance: 'EmployeeLeaveBalance',
   LeaveBalanceTransaction: 'LeaveBalanceTransaction',
+  LeaveOverride: 'LeaveOverride',
   LeavePlanDraft: 'LeavePlanDraft',
   LeaveRequest: 'LeaveRequest',
   LeaveChangeRequest: 'LeaveChangeRequest',
@@ -918,6 +919,7 @@ export const LeaveTypeScalarFieldEnum = {
   carryForwardAllowed: 'carryForwardAllowed',
   carryForwardLimit: 'carryForwardLimit',
   carryForwardExpiryDays: 'carryForwardExpiryDays',
+  waitBeforeUseMonths: 'waitBeforeUseMonths',
   payOutAtContractEnd: 'payOutAtContractEnd',
   paySteps: 'paySteps',
   offsetsNisBenefit: 'offsetsNisBenefit',
@@ -1005,6 +1007,27 @@ export const LeaveBalanceTransactionScalarFieldEnum = {
 } as const
 
 export type LeaveBalanceTransactionScalarFieldEnum = (typeof LeaveBalanceTransactionScalarFieldEnum)[keyof typeof LeaveBalanceTransactionScalarFieldEnum]
+
+
+export const LeaveOverrideScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  leaveTypeId: 'leaveTypeId',
+  kind: 'kind',
+  contractId: 'contractId',
+  fromBalanceId: 'fromBalanceId',
+  toBalanceId: 'toBalanceId',
+  quantity: 'quantity',
+  takenOffSource: 'takenOffSource',
+  reason: 'reason',
+  authority: 'authority',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaveOverrideScalarFieldEnum = (typeof LeaveOverrideScalarFieldEnum)[keyof typeof LeaveOverrideScalarFieldEnum]
 
 
 export const LeavePlanDraftScalarFieldEnum = {

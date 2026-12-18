@@ -250,6 +250,14 @@ export const LeaveTypeCategory = {
 export type LeaveTypeCategory = (typeof LeaveTypeCategory)[keyof typeof LeaveTypeCategory]
 
 
+export const LeaveOverrideKind = {
+  MOVE_TO_CONTRACT: 'MOVE_TO_CONTRACT',
+  WAIVE_WAITING_PERIOD: 'WAIVE_WAITING_PERIOD'
+} as const
+
+export type LeaveOverrideKind = (typeof LeaveOverrideKind)[keyof typeof LeaveOverrideKind]
+
+
 export const LeaveYearBasis = {
   CONTRACT_PERIOD: 'CONTRACT_PERIOD',
   CALENDAR_YEAR: 'CALENDAR_YEAR',

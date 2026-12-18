@@ -144,6 +144,7 @@ vi.mock("@/lib/prisma", () => {
     leaveBalanceTransaction: delegate("leaveBalanceTransaction"),
     auditEvent: delegate("auditEvent"),
     organizationHoliday: delegate("organizationHoliday"),
+    leaveOverride: delegate("leaveOverride"),
   };
   prisma.$transaction = async (fn: (tx: unknown) => Promise<unknown>) => {
     // Interactive transactions see the same store (no rollback needed here).

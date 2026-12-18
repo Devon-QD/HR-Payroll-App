@@ -108,16 +108,20 @@ export function availablePersonalLeave(input: {
  *   personal only for those days.
  * - Days in a year with personalDays != null: contribute to vacationSliceQuantity.
  * - countedUtilization equals the personal deduction (requested days), once.
+ * - mode (organisation leave rule): CONTRACT follows each year as above;
+ *   ALWAYS takes every chargeable day off vacation; NEVER takes none.
  */
 export function planPersonalLeaveFromVacation(input: {
   leaveTypeCategory: string | null | undefined;
   requestedQuantity: string;
   chargeableDays: PersonalLeaveChargeableDay[];
   leaveYears: PersonalLeaveYearInput[];
+  mode?: "CONTRACT" | "ALWAYS" | "NEVER";
 }): PersonalLeaveSlicePlan {
+  const mode = input.mode ?? "CONTRACT";
   const requested = formatQuantity(asNumber(input.requestedQuantity));
 
-  if (input.leaveTypeCategory !== "PERSONAL") {
+  if (input.leaveTypeCategory !== "PERSONAL" || mode === "NEVER") {
     return {
       personalDeduction: requested,
       vacationSliceQuantity: null,
@@ -131,6 +135,11 @@ export function planPersonalLeaveFromVacation(input: {
     const qty = asNumber(day.quantity);
 
     if (qty <= 0) {
+      continue;
+    }
+
+    if (mode === "ALWAYS") {
+      sliceTotal += qty;
       continue;
     }
 

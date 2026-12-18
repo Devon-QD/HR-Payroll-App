@@ -17,7 +17,7 @@ import {
  */
 export type LeaveForecastData = Pick<
   NewLeaveRequestData,
-  "balances" | "holidayDates" | "leaveYearWindows" | "leaveYears" | "vacationBalance"
+  "balances" | "holidayDates" | "leaveYearWindows" | "leaveYears" | "vacationBalance" | "personalFromVacation"
 >;
 
 export type LeaveYearWindowRow = NewLeaveRequestData["leaveYearWindows"][number];
@@ -102,6 +102,7 @@ export function forecastLeave(
         quantity: String(day.quantity),
       })),
       leaveYears,
+      mode: data.personalFromVacation,
     });
     const vacationLaterYear =
       requestYearIsLater && data.vacationBalance

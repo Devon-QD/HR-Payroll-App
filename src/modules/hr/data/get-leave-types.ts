@@ -14,6 +14,7 @@ export type LeaveTypeListRecord = {
   requiresDocument: boolean;
   documentRequiredAfter: string | null;
   minimumNoticeDays: number;
+  waitBeforeUseMonths: number | null;
   maximumConsecutiveDays: string | null;
   allowsHalfDay: boolean;
   allowsNegativeBalance: boolean;
@@ -69,6 +70,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       requiresDocument: true,
       documentRequiredAfter: true,
       minimumNoticeDays: true,
+      waitBeforeUseMonths: true,
       maximumConsecutiveDays: true,
       allowsHalfDay: true,
       allowsNegativeBalance: true,
@@ -103,6 +105,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     requiresDocument: leaveType.requiresDocument,
     documentRequiredAfter: leaveType.documentRequiredAfter?.toString() ?? null,
     minimumNoticeDays: leaveType.minimumNoticeDays,
+    waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
     maximumConsecutiveDays:
       leaveType.maximumConsecutiveDays?.toString() ?? null,
     allowsHalfDay: leaveType.allowsHalfDay,
@@ -178,6 +181,7 @@ export async function getLeaveTypeDetail(
     requiresDocument: leaveType.requiresDocument,
     documentRequiredAfter: leaveType.documentRequiredAfter?.toString() ?? null,
     minimumNoticeDays: leaveType.minimumNoticeDays,
+    waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
     maximumConsecutiveDays:
       leaveType.maximumConsecutiveDays?.toString() ?? null,
     allowsHalfDay: leaveType.allowsHalfDay,

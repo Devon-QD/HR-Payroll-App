@@ -221,6 +221,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: LEAVE_MANAGE,
       },
       {
+        label: "Leave rules",
+        description:
+          "Whether personal leave comes out of vacation, when leave can be taken, and use it or lose it.",
+        href: "/people/leave/rules",
+        icon: Scale,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
         label: "Leave year & holidays",
         description:
           "Public holidays, and whether the leave year follows the calendar, the anniversary or the contract.",

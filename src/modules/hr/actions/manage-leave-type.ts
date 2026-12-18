@@ -80,6 +80,9 @@ function validateLeaveType(formData: FormData) {
     textValue(formData, "sortOrder") || "0",
     10,
   );
+  const waitBeforeUseMonthsRaw = nullableText(formData, "waitBeforeUseMonths");
+  const waitBeforeUseMonths =
+    waitBeforeUseMonthsRaw == null ? 0 : Number(waitBeforeUseMonthsRaw);
 
   const fieldErrors: Record<string, string> = {};
 
@@ -98,6 +101,15 @@ function validateLeaveType(formData: FormData) {
   if (!Number.isInteger(minimumNoticeDays) || minimumNoticeDays < 0) {
     fieldErrors.minimumNoticeDays =
       "Minimum notice days must be zero or greater.";
+  }
+
+  if (
+    !Number.isInteger(waitBeforeUseMonths) ||
+    waitBeforeUseMonths < 0 ||
+    waitBeforeUseMonths > 120
+  ) {
+    fieldErrors.waitBeforeUseMonths =
+      "Enter whole months from 0 to 120 (0 or blank: no wait).";
   }
 
   if (!Number.isInteger(sortOrder)) {
@@ -175,6 +187,7 @@ function validateLeaveType(formData: FormData) {
       requiresDocument: formData.get("requiresDocument") === "on",
       documentRequiredAfter,
       minimumNoticeDays,
+      waitBeforeUseMonths: waitBeforeUseMonths > 0 ? waitBeforeUseMonths : null,
       maximumConsecutiveDays,
       allowsHalfDay: formData.get("allowsHalfDay") === "on",
       allowsNegativeBalance: formData.get("allowsNegativeBalance") === "on",

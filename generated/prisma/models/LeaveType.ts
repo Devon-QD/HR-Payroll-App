@@ -32,6 +32,7 @@ export type LeaveTypeAvgAggregateOutputType = {
   maximumConsecutiveDays: runtime.Decimal | null
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
+  waitBeforeUseMonths: number | null
   sortOrder: number | null
 }
 
@@ -41,6 +42,7 @@ export type LeaveTypeSumAggregateOutputType = {
   maximumConsecutiveDays: runtime.Decimal | null
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
+  waitBeforeUseMonths: number | null
   sortOrder: number | null
 }
 
@@ -63,6 +65,7 @@ export type LeaveTypeMinAggregateOutputType = {
   carryForwardAllowed: boolean | null
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
+  waitBeforeUseMonths: number | null
   payOutAtContractEnd: boolean | null
   offsetsNisBenefit: boolean | null
   chargesWeekendBetween: boolean | null
@@ -94,6 +97,7 @@ export type LeaveTypeMaxAggregateOutputType = {
   carryForwardAllowed: boolean | null
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
+  waitBeforeUseMonths: number | null
   payOutAtContractEnd: boolean | null
   offsetsNisBenefit: boolean | null
   chargesWeekendBetween: boolean | null
@@ -125,6 +129,7 @@ export type LeaveTypeCountAggregateOutputType = {
   carryForwardAllowed: number
   carryForwardLimit: number
   carryForwardExpiryDays: number
+  waitBeforeUseMonths: number
   payOutAtContractEnd: number
   paySteps: number
   offsetsNisBenefit: number
@@ -146,6 +151,7 @@ export type LeaveTypeAvgAggregateInputType = {
   maximumConsecutiveDays?: true
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
+  waitBeforeUseMonths?: true
   sortOrder?: true
 }
 
@@ -155,6 +161,7 @@ export type LeaveTypeSumAggregateInputType = {
   maximumConsecutiveDays?: true
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
+  waitBeforeUseMonths?: true
   sortOrder?: true
 }
 
@@ -177,6 +184,7 @@ export type LeaveTypeMinAggregateInputType = {
   carryForwardAllowed?: true
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
+  waitBeforeUseMonths?: true
   payOutAtContractEnd?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
@@ -208,6 +216,7 @@ export type LeaveTypeMaxAggregateInputType = {
   carryForwardAllowed?: true
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
+  waitBeforeUseMonths?: true
   payOutAtContractEnd?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
@@ -239,6 +248,7 @@ export type LeaveTypeCountAggregateInputType = {
   carryForwardAllowed?: true
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
+  waitBeforeUseMonths?: true
   payOutAtContractEnd?: true
   paySteps?: true
   offsetsNisBenefit?: true
@@ -358,6 +368,7 @@ export type LeaveTypeGroupByOutputType = {
   carryForwardAllowed: boolean
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
+  waitBeforeUseMonths: number | null
   payOutAtContractEnd: boolean
   paySteps: runtime.JsonValue | null
   offsetsNisBenefit: boolean
@@ -413,6 +424,7 @@ export type LeaveTypeWhereInput = {
   carryForwardAllowed?: Prisma.BoolFilter<"LeaveType"> | boolean
   carryForwardLimit?: Prisma.DecimalNullableFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  waitBeforeUseMonths?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
@@ -428,6 +440,7 @@ export type LeaveTypeWhereInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleListRelationFilter
   balances?: Prisma.EmployeeLeaveBalanceListRelationFilter
   transactions?: Prisma.LeaveBalanceTransactionListRelationFilter
+  overrides?: Prisma.LeaveOverrideListRelationFilter
   requests?: Prisma.LeaveRequestListRelationFilter
 }
 
@@ -450,6 +463,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   carryForwardAllowed?: Prisma.SortOrder
   carryForwardLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  waitBeforeUseMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
@@ -465,6 +479,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleOrderByRelationAggregateInput
   balances?: Prisma.EmployeeLeaveBalanceOrderByRelationAggregateInput
   transactions?: Prisma.LeaveBalanceTransactionOrderByRelationAggregateInput
+  overrides?: Prisma.LeaveOverrideOrderByRelationAggregateInput
   requests?: Prisma.LeaveRequestOrderByRelationAggregateInput
 }
 
@@ -492,6 +507,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   carryForwardAllowed?: Prisma.BoolFilter<"LeaveType"> | boolean
   carryForwardLimit?: Prisma.DecimalNullableFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  waitBeforeUseMonths?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
@@ -507,6 +523,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   entitlementRules?: Prisma.LeaveEntitlementRuleListRelationFilter
   balances?: Prisma.EmployeeLeaveBalanceListRelationFilter
   transactions?: Prisma.LeaveBalanceTransactionListRelationFilter
+  overrides?: Prisma.LeaveOverrideListRelationFilter
   requests?: Prisma.LeaveRequestListRelationFilter
 }, "id" | "organizationId_code" | "organizationId_name">
 
@@ -529,6 +546,7 @@ export type LeaveTypeOrderByWithAggregationInput = {
   carryForwardAllowed?: Prisma.SortOrder
   carryForwardLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  waitBeforeUseMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
@@ -569,6 +587,7 @@ export type LeaveTypeScalarWhereWithAggregatesInput = {
   carryForwardAllowed?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   carryForwardLimit?: Prisma.DecimalNullableWithAggregatesFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableWithAggregatesFilter<"LeaveType"> | number | null
+  waitBeforeUseMonths?: Prisma.IntNullableWithAggregatesFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableWithAggregatesFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
@@ -600,6 +619,7 @@ export type LeaveTypeCreateInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -615,6 +635,7 @@ export type LeaveTypeCreateInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -637,6 +658,7 @@ export type LeaveTypeUncheckedCreateInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -651,6 +673,7 @@ export type LeaveTypeUncheckedCreateInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -672,6 +695,7 @@ export type LeaveTypeUpdateInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -687,6 +711,7 @@ export type LeaveTypeUpdateInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -709,6 +734,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -723,6 +749,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -745,6 +772,7 @@ export type LeaveTypeCreateManyInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -776,6 +804,7 @@ export type LeaveTypeUpdateManyMutationInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -808,6 +837,7 @@ export type LeaveTypeUncheckedUpdateManyInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -860,6 +890,7 @@ export type LeaveTypeCountOrderByAggregateInput = {
   carryForwardAllowed?: Prisma.SortOrder
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
+  waitBeforeUseMonths?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
   paySteps?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
@@ -879,6 +910,7 @@ export type LeaveTypeAvgOrderByAggregateInput = {
   maximumConsecutiveDays?: Prisma.SortOrder
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
+  waitBeforeUseMonths?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -901,6 +933,7 @@ export type LeaveTypeMaxOrderByAggregateInput = {
   carryForwardAllowed?: Prisma.SortOrder
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
+  waitBeforeUseMonths?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
@@ -932,6 +965,7 @@ export type LeaveTypeMinOrderByAggregateInput = {
   carryForwardAllowed?: Prisma.SortOrder
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
+  waitBeforeUseMonths?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
@@ -950,6 +984,7 @@ export type LeaveTypeSumOrderByAggregateInput = {
   maximumConsecutiveDays?: Prisma.SortOrder
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
+  waitBeforeUseMonths?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -1066,6 +1101,20 @@ export type LeaveTypeUpdateOneRequiredWithoutTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveTypeUpdateToOneWithWhereWithoutTransactionsInput, Prisma.LeaveTypeUpdateWithoutTransactionsInput>, Prisma.LeaveTypeUncheckedUpdateWithoutTransactionsInput>
 }
 
+export type LeaveTypeCreateNestedOneWithoutOverridesInput = {
+  create?: Prisma.XOR<Prisma.LeaveTypeCreateWithoutOverridesInput, Prisma.LeaveTypeUncheckedCreateWithoutOverridesInput>
+  connectOrCreate?: Prisma.LeaveTypeCreateOrConnectWithoutOverridesInput
+  connect?: Prisma.LeaveTypeWhereUniqueInput
+}
+
+export type LeaveTypeUpdateOneRequiredWithoutOverridesNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveTypeCreateWithoutOverridesInput, Prisma.LeaveTypeUncheckedCreateWithoutOverridesInput>
+  connectOrCreate?: Prisma.LeaveTypeCreateOrConnectWithoutOverridesInput
+  upsert?: Prisma.LeaveTypeUpsertWithoutOverridesInput
+  connect?: Prisma.LeaveTypeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveTypeUpdateToOneWithWhereWithoutOverridesInput, Prisma.LeaveTypeUpdateWithoutOverridesInput>, Prisma.LeaveTypeUncheckedUpdateWithoutOverridesInput>
+}
+
 export type LeaveTypeCreateNestedOneWithoutRequestsInput = {
   create?: Prisma.XOR<Prisma.LeaveTypeCreateWithoutRequestsInput, Prisma.LeaveTypeUncheckedCreateWithoutRequestsInput>
   connectOrCreate?: Prisma.LeaveTypeCreateOrConnectWithoutRequestsInput
@@ -1098,6 +1147,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1112,6 +1162,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1133,6 +1184,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1147,6 +1199,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1198,6 +1251,7 @@ export type LeaveTypeScalarWhereInput = {
   carryForwardAllowed?: Prisma.BoolFilter<"LeaveType"> | boolean
   carryForwardLimit?: Prisma.DecimalNullableFilter<"LeaveType"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  waitBeforeUseMonths?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
@@ -1229,6 +1283,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1243,6 +1298,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveTypesInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1265,6 +1321,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1278,6 +1335,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   updatedAt?: Date | string
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1315,6 +1373,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1329,6 +1388,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveTypesNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1351,6 +1411,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1364,6 +1425,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1385,6 +1447,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1399,6 +1462,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveTypesInput
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1421,6 +1485,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1434,6 +1499,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   updatedAt?: Date | string
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1471,6 +1537,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1485,6 +1552,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveTypesNestedInput
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1507,6 +1575,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1520,6 +1589,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1541,6 +1611,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1555,6 +1626,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveTypesInput
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1577,6 +1649,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1590,6 +1663,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   updatedAt?: Date | string
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1627,6 +1701,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1641,6 +1716,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveTypesNestedInput
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1663,6 +1739,7 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1676,6 +1753,171 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
+}
+
+export type LeaveTypeCreateWithoutOverridesInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  category?: $Enums.LeaveTypeCategory
+  unit?: $Enums.LeaveUnit
+  isPaid?: boolean
+  requiresBalance?: boolean
+  requiresDocument?: boolean
+  documentRequiredAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: number
+  maximumConsecutiveDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: boolean
+  allowsNegativeBalance?: boolean
+  carryForwardAllowed?: boolean
+  carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
+  payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  colour?: string | null
+  sortOrder?: number
+  isSystem?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLeaveTypesInput
+  entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
+  balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
+  transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
+}
+
+export type LeaveTypeUncheckedCreateWithoutOverridesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  category?: $Enums.LeaveTypeCategory
+  unit?: $Enums.LeaveUnit
+  isPaid?: boolean
+  requiresBalance?: boolean
+  requiresDocument?: boolean
+  documentRequiredAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: number
+  maximumConsecutiveDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: boolean
+  allowsNegativeBalance?: boolean
+  carryForwardAllowed?: boolean
+  carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
+  payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  colour?: string | null
+  sortOrder?: number
+  isSystem?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
+}
+
+export type LeaveTypeCreateOrConnectWithoutOverridesInput = {
+  where: Prisma.LeaveTypeWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeaveTypeCreateWithoutOverridesInput, Prisma.LeaveTypeUncheckedCreateWithoutOverridesInput>
+}
+
+export type LeaveTypeUpsertWithoutOverridesInput = {
+  update: Prisma.XOR<Prisma.LeaveTypeUpdateWithoutOverridesInput, Prisma.LeaveTypeUncheckedUpdateWithoutOverridesInput>
+  create: Prisma.XOR<Prisma.LeaveTypeCreateWithoutOverridesInput, Prisma.LeaveTypeUncheckedCreateWithoutOverridesInput>
+  where?: Prisma.LeaveTypeWhereInput
+}
+
+export type LeaveTypeUpdateToOneWithWhereWithoutOverridesInput = {
+  where?: Prisma.LeaveTypeWhereInput
+  data: Prisma.XOR<Prisma.LeaveTypeUpdateWithoutOverridesInput, Prisma.LeaveTypeUncheckedUpdateWithoutOverridesInput>
+}
+
+export type LeaveTypeUpdateWithoutOverridesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
+  unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentRequiredAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumConsecutiveDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsNegativeBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveTypesNestedInput
+  entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
+  balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
+  transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
+}
+
+export type LeaveTypeUncheckedUpdateWithoutOverridesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
+  unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentRequiredAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumConsecutiveDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsNegativeBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1697,6 +1939,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1712,6 +1955,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
 }
 
 export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
@@ -1733,6 +1977,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1747,6 +1992,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
 export type LeaveTypeCreateOrConnectWithoutRequestsInput = {
@@ -1783,6 +2029,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1798,6 +2045,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
 }
 
 export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
@@ -1819,6 +2067,7 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1833,6 +2082,7 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
 export type LeaveTypeCreateManyOrganizationInput = {
@@ -1853,6 +2103,7 @@ export type LeaveTypeCreateManyOrganizationInput = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
   payOutAtContractEnd?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
@@ -1884,6 +2135,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1898,6 +2150,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1919,6 +2172,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1933,6 +2187,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1954,6 +2209,7 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationInput = {
   carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1976,6 +2232,7 @@ export type LeaveTypeCountOutputType = {
   entitlementRules: number
   balances: number
   transactions: number
+  overrides: number
   requests: number
 }
 
@@ -1983,6 +2240,7 @@ export type LeaveTypeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   entitlementRules?: boolean | LeaveTypeCountOutputTypeCountEntitlementRulesArgs
   balances?: boolean | LeaveTypeCountOutputTypeCountBalancesArgs
   transactions?: boolean | LeaveTypeCountOutputTypeCountTransactionsArgs
+  overrides?: boolean | LeaveTypeCountOutputTypeCountOverridesArgs
   requests?: boolean | LeaveTypeCountOutputTypeCountRequestsArgs
 }
 
@@ -2020,6 +2278,13 @@ export type LeaveTypeCountOutputTypeCountTransactionsArgs<ExtArgs extends runtim
 /**
  * LeaveTypeCountOutputType without action
  */
+export type LeaveTypeCountOutputTypeCountOverridesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveOverrideWhereInput
+}
+
+/**
+ * LeaveTypeCountOutputType without action
+ */
 export type LeaveTypeCountOutputTypeCountRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LeaveRequestWhereInput
 }
@@ -2044,6 +2309,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   carryForwardAllowed?: boolean
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
+  waitBeforeUseMonths?: boolean
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
@@ -2059,6 +2325,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
   balances?: boolean | Prisma.LeaveType$balancesArgs<ExtArgs>
   transactions?: boolean | Prisma.LeaveType$transactionsArgs<ExtArgs>
+  overrides?: boolean | Prisma.LeaveType$overridesArgs<ExtArgs>
   requests?: boolean | Prisma.LeaveType$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveTypeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveType"]>
@@ -2082,6 +2349,7 @@ export type LeaveTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   carryForwardAllowed?: boolean
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
+  waitBeforeUseMonths?: boolean
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
@@ -2115,6 +2383,7 @@ export type LeaveTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   carryForwardAllowed?: boolean
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
+  waitBeforeUseMonths?: boolean
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
@@ -2148,6 +2417,7 @@ export type LeaveTypeSelectScalar = {
   carryForwardAllowed?: boolean
   carryForwardLimit?: boolean
   carryForwardExpiryDays?: boolean
+  waitBeforeUseMonths?: boolean
   payOutAtContractEnd?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
@@ -2161,12 +2431,13 @@ export type LeaveTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "payOutAtContractEnd" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
+export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "waitBeforeUseMonths" | "payOutAtContractEnd" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
 export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
   balances?: boolean | Prisma.LeaveType$balancesArgs<ExtArgs>
   transactions?: boolean | Prisma.LeaveType$transactionsArgs<ExtArgs>
+  overrides?: boolean | Prisma.LeaveType$overridesArgs<ExtArgs>
   requests?: boolean | Prisma.LeaveType$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveTypeCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2184,6 +2455,7 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     entitlementRules: Prisma.$LeaveEntitlementRulePayload<ExtArgs>[]
     balances: Prisma.$EmployeeLeaveBalancePayload<ExtArgs>[]
     transactions: Prisma.$LeaveBalanceTransactionPayload<ExtArgs>[]
+    overrides: Prisma.$LeaveOverridePayload<ExtArgs>[]
     requests: Prisma.$LeaveRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2205,6 +2477,11 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     carryForwardAllowed: boolean
     carryForwardLimit: runtime.Decimal | null
     carryForwardExpiryDays: number | null
+    /**
+     * Months of the contract worked before this leave can be taken
+     * (counted from the contract start). Null or 0: no wait.
+     */
+    waitBeforeUseMonths: number | null
     /**
      * Pay unused leave on the last payslip when it would otherwise be lost
      * at contract end (the person leaves, or leave years follow the contract).
@@ -2630,6 +2907,7 @@ export interface Prisma__LeaveTypeClient<T, Null = never, ExtArgs extends runtim
   entitlementRules<T extends Prisma.LeaveType$entitlementRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$entitlementRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveEntitlementRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   balances<T extends Prisma.LeaveType$balancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$balancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeLeaveBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactions<T extends Prisma.LeaveType$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveBalanceTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  overrides<T extends Prisma.LeaveType$overridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$overridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requests<T extends Prisma.LeaveType$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2678,6 +2956,7 @@ export interface LeaveTypeFieldRefs {
   readonly carryForwardAllowed: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly carryForwardLimit: Prisma.FieldRef<"LeaveType", 'Decimal'>
   readonly carryForwardExpiryDays: Prisma.FieldRef<"LeaveType", 'Int'>
+  readonly waitBeforeUseMonths: Prisma.FieldRef<"LeaveType", 'Int'>
   readonly payOutAtContractEnd: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly paySteps: Prisma.FieldRef<"LeaveType", 'Json'>
   readonly offsetsNisBenefit: Prisma.FieldRef<"LeaveType", 'Boolean'>
@@ -3159,6 +3438,30 @@ export type LeaveType$transactionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.LeaveBalanceTransactionScalarFieldEnum | Prisma.LeaveBalanceTransactionScalarFieldEnum[]
+}
+
+/**
+ * LeaveType.overrides
+ */
+export type LeaveType$overridesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveOverride
+   */
+  select?: Prisma.LeaveOverrideSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveOverride
+   */
+  omit?: Prisma.LeaveOverrideOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveOverrideInclude<ExtArgs> | null
+  where?: Prisma.LeaveOverrideWhereInput
+  orderBy?: Prisma.LeaveOverrideOrderByWithRelationInput | Prisma.LeaveOverrideOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveOverrideWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveOverrideScalarFieldEnum | Prisma.LeaveOverrideScalarFieldEnum[]
 }
 
 /**

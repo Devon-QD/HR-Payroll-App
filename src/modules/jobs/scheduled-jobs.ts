@@ -21,7 +21,11 @@ import { notifyProbationReviews } from "@/src/modules/hr/services/notify-probati
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
 import { closeEndedProbationContracts } from "@/src/modules/hr/services/probation-decisions";
 import { notifyProbationEndingReminders } from "@/src/modules/hr/services/notify-probation-ending";
-import { notifyVacationForfeitureReminders } from "@/src/modules/hr/services/notify-vacation-forfeiture";
+import {
+  notifyCarriedOverLeaveExpiryReminders,
+  notifyLeaveNowOpenReminders,
+  notifyVacationForfeitureReminders,
+} from "@/src/modules/hr/services/notify-vacation-forfeiture";
 import { postLeaveAccruals } from "@/src/modules/hr/services/post-leave-accruals";
 import { isOperationHeld } from "@/src/modules/admin/services/operation-holds";
 import { postLeaveCarryForwards } from "@/src/modules/hr/services/post-leave-carry-forward";
@@ -139,6 +143,16 @@ const jobs: ScheduledJob[] = [
   {
     name: "vacation-forfeiture-reminders",
     run: () => notifyVacationForfeitureReminders(),
+  },
+  {
+    // Carried-over leave reaching its take-by date: must be taken or lost.
+    name: "carried-over-leave-reminders",
+    run: () => notifyCarriedOverLeaveExpiryReminders(),
+  },
+  {
+    // A waiting period ended today: the person can now apply (once).
+    name: "leave-now-open-reminders",
+    run: () => notifyLeaveNowOpenReminders(),
   },
   {
     // Opens each new leave year (permanent staff; calendar / anniversary

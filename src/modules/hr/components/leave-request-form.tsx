@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { formatDisplayDate } from "@/src/lib/format";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
@@ -566,9 +567,12 @@ export function LeaveRequestForm({
                             personalRemaining: balance.availableBalance,
                             vacationRemaining:
                               data.vacationBalance.availableBalance,
-                            sliceApplies: data.leaveYears.some(
-                              (year) => year.personalDays != null,
-                            ),
+                            sliceApplies:
+                              data.personalFromVacation === "ALWAYS" ||
+                              (data.personalFromVacation === "CONTRACT" &&
+                                data.leaveYears.some(
+                                  (year) => year.personalDays != null,
+                                )),
                           })
                         : null;
 
@@ -687,6 +691,20 @@ export function LeaveRequestForm({
                     {selectedBalance.minimumNoticeDays} day(s) notice.
                   </p>
                 ) : null}
+                {selectedBalance?.usableFrom ? (
+                  <p
+                    className={
+                      startDate && startDate < selectedBalance.usableFrom
+                        ? "text-xs font-medium text-destructive"
+                        : "text-xs text-muted-foreground"
+                    }
+                    data-testid="leave-usable-from"
+                  >
+                    {selectedBalance.leaveTypeName} can be taken from{" "}
+                    {formatDisplayDate(selectedBalance.usableFrom)} (waiting
+                    period in the contract).
+                  </p>
+                ) : null}
                 {isSick ? (
                   <p className="text-xs text-muted-foreground">
                     Sick leave counts Mon–Fri working days. A Friday–Monday span
@@ -802,8 +820,10 @@ export function LeaveRequestForm({
                     <p className="font-medium">Personal ↔ vacation</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {personalPreview.sliceApplies
-                        ? "Personal days are a slice of vacation for years where personal allowance is set. Utilization counts once."
-                        : "For these dates, personal does not slice vacation (year personalDays not set)."}
+                        ? "Personal leave is also taken off your vacation leave. It counts once."
+                        : data.personalFromVacation === "NEVER"
+                          ? "Personal leave is separate from vacation leave."
+                          : "For these dates, personal leave is separate from vacation leave (not set on this contract year)."}
                     </p>
                     <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
                       <div>
