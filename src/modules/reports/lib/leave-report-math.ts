@@ -477,3 +477,31 @@ export function frequencyByPerson(
 export function averageOf(values: readonly number[]): number {
   return values.length ? roundDays(values.reduce((acc, v) => acc + v, 0) / values.length) : 0;
 }
+
+export type TypeGroup<T> = { typeId: string; type: ReportLeaveType | undefined; rows: T[]; days: number };
+
+/**
+ * Rows grouped by leave type in the organisation's own type order (unknown
+ * types last), keeping each group's rows in their incoming order.
+ */
+export function groupByType<T extends { leaveTypeId: string; daysInPeriod: number }>(
+  rows: T[],
+  types: ReportLeaveType[],
+): TypeGroup<T>[] {
+  const order = new Map(types.map((type, index) => [type.id, index]));
+  const groups = new Map<string, TypeGroup<T>>();
+  for (const row of rows) {
+    const group = groups.get(row.leaveTypeId) ?? {
+      typeId: row.leaveTypeId,
+      type: types.find((type) => type.id === row.leaveTypeId),
+      rows: [],
+      days: 0,
+    };
+    group.rows.push(row);
+    group.days = roundDays(group.days + row.daysInPeriod);
+    groups.set(row.leaveTypeId, group);
+  }
+  return [...groups.values()].sort(
+    (a, b) => (order.get(a.typeId) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.typeId) ?? Number.MAX_SAFE_INTEGER),
+  );
+}

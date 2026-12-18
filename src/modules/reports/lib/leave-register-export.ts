@@ -1,4 +1,4 @@
-import { formatDays } from "@/src/modules/reports/lib/leave-report-math";
+import { formatDays, groupByType } from "@/src/modules/reports/lib/leave-report-math";
 import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import type { ReportExportMetadataLine, ReportExportTable } from "@/src/modules/reports/lib/report-export-table";
 
@@ -52,7 +52,7 @@ export function buildLeaveRegisterExportTables(data: LeaveRegisterReport): Repor
       { header: "Approved", key: "approvedAt", kind: "datetime", width: 18 },
       { header: "Approved by", key: "approvedByName", width: 20 },
     ],
-    rows: data.rows.map((row) => ({
+    rows: groupByType(data.rows, data.types).flatMap((group) => group.rows).map((row) => ({
       requestNumber: row.requestNumber ?? "",
       employeeNumber: row.employeeNumber,
       displayName: row.displayName,

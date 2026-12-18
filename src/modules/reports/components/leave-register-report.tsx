@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -30,25 +31,18 @@ import {
 } from "@/src/modules/reports/components/leave-charts";
 import { FrequencyTiles, PeopleFrequencyTable } from "@/src/modules/reports/components/leave-frequency";
 import { BarList } from "@/src/modules/reports/components/insights-charts";
+import { LeaveTypeSplit, LeaveTypeTag, typeColour, typeTint } from "@/src/modules/reports/components/leave-type-tag";
 import {
   averageOf,
   formatDays,
+  groupByType,
   MONTH_LABELS,
   WEEKDAY_LABELS,
   type ReportLeaveType,
 } from "@/src/modules/reports/lib/leave-report-math";
 
-export function typeColour(type: Pick<ReportLeaveType, "slot"> | undefined): string {
-  return type && type.slot >= 0 ? `var(--viz-${type.slot + 1})` : "var(--muted-foreground)";
-}
-
 function TypeName({ type }: { type: ReportLeaveType | undefined }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden className="inline-block size-2 shrink-0 rounded-full" style={{ background: typeColour(type) }} />
-      {type?.name ?? "Leave"}
-    </span>
-  );
+  return <LeaveTypeTag type={type} />;
 }
 
 export function LeaveRegisterReportView({ data }: { data: LeaveRegisterReport }) {
@@ -189,7 +183,6 @@ function PersonOverview({ data }: { data: LeaveRegisterReport }) {
               <ReportTableRow key={s.type.id}>
                 <ReportTableCell>
                   <TypeName type={s.type} />
-                  {!s.type.isPaid ? <div className="text-xs text-muted-foreground">Unpaid</div> : null}
                 </ReportTableCell>
                 {hasBalances ? (
                   <>
@@ -379,92 +372,132 @@ function LeaveRegisterDetail({
 }) {
   const everyone = !data.employee;
   const hasDocuments = data.rows.some((row) => row.document && row.document !== "not-needed");
+  const headers = [
+    ...(everyone ? ["Employee"] : []),
+    "Request",
+    "Dates",
+    "Days in period",
+    "Status",
+    ...(hasDocuments ? ["Certificate"] : []),
+    "Approved",
+  ];
+  const groups = groupByType(data.rows, data.types);
   return (
-    <section className="space-y-2" data-testid="leave-register-detail">
-      <h3 className="text-sm font-semibold text-heading">Leave in this period</h3>
-      <ReportTable
-        headers={[
-          ...(everyone ? ["Employee"] : []),
-          "Leave type",
-          "Dates",
-          "Days in period",
-          "Status",
-          ...(hasDocuments ? ["Certificate"] : []),
-          "Approved",
-        ]}
-      >
-        {data.rows.map((row) => (
-          <ReportTableRow key={row.id}>
-            {everyone ? (
-              <ReportTableCell>
-                <Link
-                  href={`/reports/people/leave-register?employee=${row.employeeId}`}
-                  className="font-medium hover:underline"
-                >
-                  {row.displayName}
-                </Link>
-                <div className="mt-0.5 text-xs text-muted-foreground">{row.employeeNumber}</div>
-              </ReportTableCell>
-            ) : null}
-            <ReportTableCell>
-              <TypeName type={typeById.get(row.leaveTypeId)} />
-              <div className="mt-0.5 text-xs text-muted-foreground">
-                <Link href={`/people/leave/${row.id}`} className="hover:underline">
-                  {row.requestNumber ?? "Open request"}
-                </Link>
-                {typeById.get(row.leaveTypeId)?.isPaid === false ? " · unpaid" : ""}
-              </div>
-            </ReportTableCell>
-            <ReportTableCell className="text-xs">
-              {formatDisplayDate(row.startDate)} → {formatDisplayDate(row.endDate)}
-            </ReportTableCell>
-            <ReportTableCell className="tabular-nums">
-              <span className="font-medium text-heading">{formatDays(row.daysInPeriod)}</span>
-              {row.crossesEdge ? (
-                <div className="text-xs text-muted-foreground">
-                  of {formatDays(row.totalDays)}, part of a longer leave
-                </div>
-              ) : null}
-              {row.booked > 0 && row.used > 0 ? (
-                <div className="text-xs text-muted-foreground">{formatDays(row.booked)} still to come</div>
-              ) : null}
-            </ReportTableCell>
-            <ReportTableCell>
-              <Badge variant={row.isApproved ? (row.used > 0 ? "success" : "secondary") : "warning"}>
-                {row.isApproved ? (row.used > 0 ? row.statusLabel : "Booked ahead") : row.statusLabel}
-              </Badge>
-            </ReportTableCell>
-            {hasDocuments ? (
-              <ReportTableCell className="text-xs">
-                {row.document === "attached" ? (
-                  <Badge variant="success">Attached</Badge>
-                ) : row.document === "received" ? (
-                  <Badge variant="success">Received on paper</Badge>
-                ) : row.document === "missing" ? (
-                  <Badge variant="warning">Missing</Badge>
-                ) : (
-                  <span className="text-muted-foreground">Not needed</span>
-                )}
-              </ReportTableCell>
-            ) : null}
-            <ReportTableCell className="text-xs text-muted-foreground">
-              {formatDisplayDate(row.approvedAt, { fallback: "—" })}
-              {row.approvedByName ? <div>{row.approvedByName}</div> : null}
-            </ReportTableCell>
-          </ReportTableRow>
-        ))}
-        <ReportTableRow>
-          {everyone ? <ReportTableCell /> : null}
+    <section className="space-y-3" data-testid="leave-register-detail">
+      <h3 className="text-sm font-semibold text-heading">Leave in this period, by leave type</h3>
+      <Panel>
+        <LeaveTypeSplit items={groups.flatMap((g) => (g.type ? [{ type: g.type, days: g.days }] : []))} />
+      </Panel>
+      <ReportTable headers={headers}>
+        {groups.map((group) => {
+          const edge = { boxShadow: `inset 4px 0 0 ${typeColour(group.type)}` };
+          return (
+            <Fragment key={group.typeId}>
+              <tr data-testid="leave-type-group" className="[print-color-adjust:exact]" style={{ background: typeTint(group.type, 9) }}>
+                <td colSpan={headers.length} className="py-2.5 pr-4" style={edge}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pl-3">
+                    <LeaveTypeTag type={group.type ?? typeById.get(group.typeId)} size="md" />
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {group.rows.length} {group.rows.length === 1 ? "request" : "requests"} ·{" "}
+                      <strong className="text-sm font-semibold text-heading">
+                        {formatDays(group.days)} {group.days === 1 ? "day" : "days"}
+                      </strong>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+              {group.rows.map((row, index) => {
+                const first = (
+                  <ReportTableCell style={edge} className="pl-4">
+                    {everyone ? (
+                      <>
+                        <Link
+                          href={`/reports/people/leave-register?employee=${row.employeeId}`}
+                          className="font-medium hover:underline"
+                        >
+                          {row.displayName}
+                        </Link>
+                        <div className="mt-0.5 text-xs text-muted-foreground">{row.employeeNumber}</div>
+                      </>
+                    ) : (
+                      <RequestLink row={row} />
+                    )}
+                  </ReportTableCell>
+                );
+                return (
+                  <ReportTableRow key={`${row.id}-${index}`}>
+                    {first}
+                    {everyone ? (
+                      <ReportTableCell>
+                        <RequestLink row={row} />
+                      </ReportTableCell>
+                    ) : null}
+                    <ReportTableCell className="text-xs">
+                      {formatDisplayDate(row.startDate)} → {formatDisplayDate(row.endDate)}
+                    </ReportTableCell>
+                    <ReportTableCell className="tabular-nums">
+                      <span className="font-medium text-heading">{formatDays(row.daysInPeriod)}</span>
+                      {row.crossesEdge ? (
+                        <div className="text-xs text-muted-foreground">
+                          of {formatDays(row.totalDays)}, part of a longer leave
+                        </div>
+                      ) : null}
+                      {row.booked > 0 && row.used > 0 ? (
+                        <div className="text-xs text-muted-foreground">{formatDays(row.booked)} still to come</div>
+                      ) : null}
+                    </ReportTableCell>
+                    <ReportTableCell>
+                      <Badge variant={row.isApproved ? (row.used > 0 ? "success" : "secondary") : "warning"}>
+                        {row.isApproved ? (row.used > 0 ? row.statusLabel : "Booked ahead") : row.statusLabel}
+                      </Badge>
+                    </ReportTableCell>
+                    {hasDocuments ? (
+                      <ReportTableCell className="text-xs">
+                        {row.document === "attached" ? (
+                          <Badge variant="success">Attached</Badge>
+                        ) : row.document === "received" ? (
+                          <Badge variant="success">Received on paper</Badge>
+                        ) : row.document === "missing" ? (
+                          <Badge variant="warning">Missing</Badge>
+                        ) : (
+                          <span className="text-muted-foreground">Not needed</span>
+                        )}
+                      </ReportTableCell>
+                    ) : null}
+                    <ReportTableCell className="text-xs text-muted-foreground">
+                      {formatDisplayDate(row.approvedAt, { fallback: "—" })}
+                      {row.approvedByName ? <div>{row.approvedByName}</div> : null}
+                    </ReportTableCell>
+                  </ReportTableRow>
+                );
+              })}
+            </Fragment>
+          );
+        })}
+        <tr className="border-t-2 border-border-strong">
           <ReportTableCell className="font-semibold text-heading">Total</ReportTableCell>
-          <ReportTableCell className="text-xs text-muted-foreground">{data.totals.requests} requests</ReportTableCell>
+          {everyone ? (
+            <ReportTableCell className="text-xs text-muted-foreground">{data.totals.requests} requests</ReportTableCell>
+          ) : null}
+          <ReportTableCell className="text-xs text-muted-foreground">
+            {everyone ? null : `${data.totals.requests} requests`}
+          </ReportTableCell>
           <ReportTableCell className="tabular-nums font-semibold text-heading">
             {formatDays(data.totals.used + data.totals.booked)}
           </ReportTableCell>
           <ReportTableCell colSpan={hasDocuments ? 3 : 2} className="text-xs text-muted-foreground">
             {formatDays(data.totals.used)} used · {formatDays(data.totals.booked)} booked ahead
           </ReportTableCell>
-        </ReportTableRow>
+        </tr>
       </ReportTable>
     </section>
+  );
+}
+
+function RequestLink({ row }: { row: LeaveRegisterReport["rows"][number] }) {
+  return (
+    <Link href={`/people/leave/${row.id}`} className="text-sm hover:underline">
+      {row.requestNumber ?? "Open request"}
+    </Link>
   );
 }

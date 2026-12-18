@@ -51,13 +51,16 @@ export function ReportPrintTableCell({
   children,
   className,
   align = "left",
+  style,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
   align?: "left" | "right";
+  style?: React.CSSProperties;
 }) {
   return (
     <td
+      style={style}
       className={cn(
         "py-2 pr-3 text-neutral-900",
         align === "right" ? "text-right tabular-nums" : undefined,

@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { formatDisplayDate } from "@/src/lib/format";
 import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import { BalanceRings, MonthlyLeaveBars } from "@/src/modules/reports/components/leave-charts";
@@ -11,7 +13,8 @@ import {
   ReportPrintTableCell,
   ReportPrintTableRow,
 } from "@/src/modules/reports/components/report-print-table";
-import { formatDays } from "@/src/modules/reports/lib/leave-report-math";
+import { LeaveTypeSplit, LeaveTypeTag, typeColour, typeTint } from "@/src/modules/reports/components/leave-type-tag";
+import { formatDays, groupByType } from "@/src/modules/reports/lib/leave-report-math";
 
 export function leaveRegisterMetaLines(data: LeaveRegisterReport): string[] {
   const lines = [data.periodLabel];
@@ -32,9 +35,10 @@ export function leaveRegisterMetaLines(data: LeaveRegisterReport): string[] {
  * year month by month, every request, then lines for both signatures.
  */
 export function LeaveRegisterPrintContent({ data }: { data: LeaveRegisterReport }) {
-  const typeById = new Map(data.types.map((t) => [t.id, t]));
   const person = data.employee;
   const hasBalances = data.summaries.some((s) => s.balance);
+  const groups = groupByType(data.rows, data.types);
+  const printHeaders = [person ? "Request" : "Employee", "Dates", "Days in period", "Status", "Approved"];
 
   return (
     <div className="space-y-2 [&_section]:break-inside-avoid" data-testid="leave-register-print">
@@ -94,8 +98,7 @@ export function LeaveRegisterPrintContent({ data }: { data: LeaveRegisterReport 
             {data.summaries.map((s) => (
               <ReportPrintTableRow key={s.type.id}>
                 <ReportPrintTableCell>
-                  {s.type.name}
-                  {!s.type.isPaid ? <ReportPrintMuted> · unpaid</ReportPrintMuted> : null}
+                  <LeaveTypeTag type={s.type} />
                 </ReportPrintTableCell>
                 {hasBalances ? (
                   <>
@@ -168,40 +171,72 @@ export function LeaveRegisterPrintContent({ data }: { data: LeaveRegisterReport 
         </ReportPrintSection>
       ) : null}
 
-      <ReportPrintSection title="Leave in this period">
+      <ReportPrintSection title="Leave in this period, by leave type">
         {data.rows.length === 0 ? (
           <ReportPrintEmptyState message="No leave in this period." />
         ) : (
-          <ReportPrintTable
-            headers={[...(person ? [] : ["Employee"]), "Leave type", "Dates", "Days in period", "Status", "Approved"]}
-          >
-            {data.rows.map((row) => (
-              <ReportPrintTableRow key={row.id}>
-                {person ? null : (
-                  <ReportPrintTableCell>
-                    <div>{row.displayName}</div>
-                    <ReportPrintMuted>{row.employeeNumber}</ReportPrintMuted>
-                  </ReportPrintTableCell>
-                )}
-                <ReportPrintTableCell>
-                  <div>{typeById.get(row.leaveTypeId)?.name ?? "Leave"}</div>
-                  <ReportPrintMuted>{row.requestNumber ?? ""}</ReportPrintMuted>
+          <div className="space-y-3">
+            <LeaveTypeSplit items={groups.flatMap((g) => (g.type ? [{ type: g.type, days: g.days }] : []))} />
+            <ReportPrintTable headers={printHeaders}>
+              {groups.map((group) => {
+                const edge = { boxShadow: `inset 4px 0 0 ${typeColour(group.type)}` };
+                return (
+                  <Fragment key={group.typeId}>
+                    <tr className="border-b border-border [print-color-adjust:exact]" style={{ background: typeTint(group.type, 10) }}>
+                      <td colSpan={printHeaders.length} className="py-2 pr-3" style={edge}>
+                        <div className="flex items-center justify-between gap-2 pl-3">
+                          <LeaveTypeTag type={group.type} size="md" />
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {group.rows.length} {group.rows.length === 1 ? "request" : "requests"} ·{" "}
+                            <strong className="text-sm text-foreground">
+                              {formatDays(group.days)} {group.days === 1 ? "day" : "days"}
+                            </strong>
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                    {group.rows.map((row, index) => (
+                      <ReportPrintTableRow key={`${row.id}-${index}`}>
+                        <ReportPrintTableCell style={edge} className="whitespace-nowrap pl-4">
+                          {person ? (
+                            row.requestNumber ?? "—"
+                          ) : (
+                            <>
+                              <div>{row.displayName}</div>
+                              <ReportPrintMuted>{[row.employeeNumber, row.requestNumber].filter(Boolean).join(" · ")}</ReportPrintMuted>
+                            </>
+                          )}
+                        </ReportPrintTableCell>
+                        <ReportPrintTableCell>
+                          {formatDisplayDate(row.startDate)} → {formatDisplayDate(row.endDate)}
+                        </ReportPrintTableCell>
+                        <ReportPrintTableCell align="right">
+                          {formatDays(row.daysInPeriod)}
+                          {row.crossesEdge ? <ReportPrintMuted> of {formatDays(row.totalDays)}</ReportPrintMuted> : null}
+                        </ReportPrintTableCell>
+                        <ReportPrintTableCell>{row.isApproved && row.used === 0 ? "Booked ahead" : row.statusLabel}</ReportPrintTableCell>
+                        <ReportPrintTableCell>
+                          {formatDisplayDate(row.approvedAt, { fallback: "—" })}
+                          {row.approvedByName ? <ReportPrintMuted> · {row.approvedByName}</ReportPrintMuted> : null}
+                        </ReportPrintTableCell>
+                      </ReportPrintTableRow>
+                    ))}
+                  </Fragment>
+                );
+              })}
+              <tr className="border-t-2 border-border-strong">
+                <ReportPrintTableCell className="font-semibold">Total · {data.totals.requests} requests</ReportPrintTableCell>
+                <ReportPrintTableCell />
+                <ReportPrintTableCell align="right" className="font-semibold">
+                  {formatDays(data.totals.used + data.totals.booked)}
                 </ReportPrintTableCell>
-                <ReportPrintTableCell>
-                  {formatDisplayDate(row.startDate)} → {formatDisplayDate(row.endDate)}
+                <ReportPrintTableCell className="text-xs text-muted-foreground">
+                  {formatDays(data.totals.used)} used · {formatDays(data.totals.booked)} booked ahead
                 </ReportPrintTableCell>
-                <ReportPrintTableCell align="right">
-                  {formatDays(row.daysInPeriod)}
-                  {row.crossesEdge ? <ReportPrintMuted> of {formatDays(row.totalDays)}</ReportPrintMuted> : null}
-                </ReportPrintTableCell>
-                <ReportPrintTableCell>{row.isApproved && row.used === 0 ? "Booked ahead" : row.statusLabel}</ReportPrintTableCell>
-                <ReportPrintTableCell>
-                  {formatDisplayDate(row.approvedAt, { fallback: "—" })}
-                  {row.approvedByName ? <ReportPrintMuted> · {row.approvedByName}</ReportPrintMuted> : null}
-                </ReportPrintTableCell>
-              </ReportPrintTableRow>
-            ))}
-          </ReportPrintTable>
+                <ReportPrintTableCell />
+              </tr>
+            </ReportPrintTable>
+          </div>
         )}
       </ReportPrintSection>
 

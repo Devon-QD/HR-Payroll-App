@@ -31,6 +31,15 @@ test("everyone: month-by-month chart, departments and how often", async ({ page 
   await expect(page.getByTestId("leave-monthly-bars")).toBeVisible();
   await expect(page.getByTestId("leave-department-bars")).toBeVisible();
   await expect(page.getByTestId("leave-paid-split")).toBeVisible();
+  // The list is grouped by leave type: one labelled heading per type, and the
+  // days of each type side by side above it.
+  const detail = page.getByTestId("leave-register-detail");
+  if (await detail.count()) {
+    const groups = detail.getByTestId("leave-type-group");
+    await expect(groups.first()).toBeVisible();
+    await expect(detail.getByTestId("leave-type-split-item")).toHaveCount(await groups.count());
+    await expect(groups.first().getByTestId("leave-type-tag")).toContainText(/\S/);
+  }
   // Only some leave types: the chips submit as type filters.
   const firstType = page.getByTestId("leave-register-filters").locator('input[name="type"]').first();
   await firstType.locator("..").click();

@@ -6,6 +6,7 @@ import {
   buildAbsences,
   DEFAULT_BRADFORD_BANDS,
   frequencyOf,
+  groupByType,
   lengthSpread,
   monthKeysBetween,
   monthlyByType,
@@ -190,5 +191,26 @@ describe("colour slots", () => {
   it("follow the organisation's order and fold the rest", () => {
     const slots = assignTypeSlots(["a", "b", "c", "d", "e", "f"].map((id) => ({ id })));
     expect([...slots.values()]).toEqual([0, 1, 2, 3, 4, -1]);
+  });
+});
+
+describe("grouping by leave type", () => {
+  it("follows the organisation's type order and adds each group's days", () => {
+    const types = ["vac", "sick", "pers"].map((id, slot) => ({
+      id, code: id.toUpperCase(), name: id, category: "OTHER", isPaid: true, slot,
+    }));
+    const rows = [
+      { leaveTypeId: "pers", daysInPeriod: 1 },
+      { leaveTypeId: "vac", daysInPeriod: 3 },
+      { leaveTypeId: "gone", daysInPeriod: 2 },
+      { leaveTypeId: "vac", daysInPeriod: 0.5 },
+    ];
+    const groups = groupByType(rows, types);
+    expect(groups.map((g) => [g.typeId, g.days, g.rows.length])).toEqual([
+      ["vac", 3.5, 2],
+      ["pers", 1, 1],
+      ["gone", 2, 1],
+    ]);
+    expect(groups[2]!.type).toBeUndefined();
   });
 });
