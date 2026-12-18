@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 import Link from "next/link";
+import { HoverPrefetchLink } from "@/src/components/shell/hover-prefetch-link";
 import { ChevronLeft } from "lucide-react";
 
 import {
@@ -37,7 +38,7 @@ function CrumbItem({ crumb }: { crumb: HeaderCrumb }) {
       ) : crumb.linkable ? (
         <BreadcrumbLink
           className={`${CRUMB_TEXT} font-medium hover:text-primary`}
-          render={<Link href={crumb.href} />}
+          render={<HoverPrefetchLink href={crumb.href} />}
         >
           {crumb.label}
         </BreadcrumbLink>
@@ -79,14 +80,14 @@ export function HeaderBreadcrumbs({ crumbs }: { crumbs: HeaderCrumb[] }) {
       <div className="flex min-w-0 items-center sm:hidden">
         {parent ? (
           parent.linkable ? (
-            <Link
+            <HoverPrefetchLink
               href={parent.href}
               className="inline-flex min-w-0 items-center gap-1 text-[0.9375rem] font-medium text-muted-foreground transition-colors duration-hover hover:text-primary"
             >
               <ChevronLeft className="size-4 shrink-0" aria-hidden />
               <span className="sr-only">Back to </span>
               <span className="truncate">{parent.label}</span>
-            </Link>
+            </HoverPrefetchLink>
           ) : (
             <span className={`${CRUMB_TEXT} font-semibold text-heading`}>
               {current.label}

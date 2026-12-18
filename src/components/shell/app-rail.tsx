@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import Link from "next/link";
+import { HoverPrefetchLink } from "@/src/components/shell/hover-prefetch-link";
 import { LayoutGrid } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -61,7 +61,7 @@ function RailItem({
   };
 
   const link = (
-    <Link
+    <HoverPrefetchLink
       href={hrefFor(app)}
       className="ec-rail-item"
       data-app={app.id}
@@ -86,7 +86,7 @@ function RailItem({
           {badgeText(count)}
         </span>
       ) : null}
-    </Link>
+    </HoverPrefetchLink>
   );
 
   if (variant === "drawer") return link;

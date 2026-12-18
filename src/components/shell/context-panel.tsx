@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import { HoverPrefetchLink } from "@/src/components/shell/hover-prefetch-link";
 import { PanelLeftClose, Pin, X } from "lucide-react";
 
 import { badgeText } from "@/src/modules/communication/nav-counts/nav-count-rules";
@@ -96,7 +96,7 @@ export function ContextPanel({
                   const count = itemCount(item, counts);
                   return (
                     <li key={item.id}>
-                      <Link
+                      <HoverPrefetchLink
                         href={item.href}
                         className="ec-panel-link"
                         aria-current={current ? "page" : undefined}
@@ -117,7 +117,7 @@ export function ContextPanel({
                             {badgeText(count)}
                           </span>
                         ) : null}
-                      </Link>
+                      </HoverPrefetchLink>
                     </li>
                   );
                 })}

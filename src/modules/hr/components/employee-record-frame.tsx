@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { HoverPrefetchLink } from "@/src/components/shell/hover-prefetch-link";
 
 import {
   RecordBand,
@@ -225,12 +225,12 @@ export function EmployeeRecordFrame({
                 <p className="nx-qf-note">The next person up approves</p>
               )}
               {canSeeRoutingIssues && supervisor.employeePositionId ? (
-                <Link
+                <HoverPrefetchLink
                   href={`/people/structure?tab=structure&position=${supervisor.employeePositionId}`}
                   className="nx-qf-cover-link"
                 >
                   Change approval path
-                </Link>
+                </HoverPrefetchLink>
               ) : null}
             </div>
           ) : null}
@@ -239,12 +239,12 @@ export function EmployeeRecordFrame({
           {!supervisor.employeeName && supervisor.issueMessage && canSeeRoutingIssues ? (
             <p className="nx-qf-note">
               No leave approver set ·{" "}
-              <Link
+              <HoverPrefetchLink
                 href={supervisor.employeePositionId ? `/people/structure?tab=structure&position=${supervisor.employeePositionId}` : "/people/structure?tab=attention"}
                 className="font-medium text-primary underline-offset-2 hover:underline"
               >
                 Fix in Organization
-              </Link>
+              </HoverPrefetchLink>
             </p>
           ) : null}
         </QuickFactsGroup>

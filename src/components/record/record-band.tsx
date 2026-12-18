@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link, { useLinkStatus } from "next/link";
+import { HoverPrefetchLink } from "@/src/components/shell/hover-prefetch-link";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
@@ -57,10 +58,10 @@ export function RecordBandPager() {
         {context.position} of {context.count}
       </span>
       {context.previousHref ? (
-        <Link href={context.previousHref} aria-label="Previous record">
+        <HoverPrefetchLink href={context.previousHref} aria-label="Previous record">
           <ChevronLeft className="size-3.5" aria-hidden />
           Previous
-        </Link>
+        </HoverPrefetchLink>
       ) : (
         <span aria-disabled="true">
           <ChevronLeft className="size-3.5" aria-hidden />
@@ -69,10 +70,10 @@ export function RecordBandPager() {
       )}
       <span className="nx-record-pager-rule" aria-hidden />
       {context.nextHref ? (
-        <Link href={context.nextHref} aria-label="Next record">
+        <HoverPrefetchLink href={context.nextHref} aria-label="Next record">
           Next
           <ChevronRight className="size-3.5" aria-hidden />
-        </Link>
+        </HoverPrefetchLink>
       ) : (
         <span aria-disabled="true">
           Next
@@ -165,7 +166,7 @@ export function RecordBandTabs({
   return (
     <nav ref={navRef} className="nx-record-tabs" aria-label={ariaLabel}>
       {visible.map((tab) => (
-        <Link
+        <HoverPrefetchLink
           key={tab.id}
           href={tab.href}
           scroll={scroll}
@@ -174,7 +175,7 @@ export function RecordBandTabs({
         >
           {tab.label}
           <TabPendingHint />
-        </Link>
+        </HoverPrefetchLink>
       ))}
       {menu.length > 0 ? (
         <DropdownMenu>

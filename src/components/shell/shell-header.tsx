@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HoverPrefetchLink } from "@/src/components/shell/hover-prefetch-link";
 import { usePathname } from "next/navigation";
 import {
   BookMarked,
@@ -107,7 +108,7 @@ export function ShellHeader() {
             {isPhone ? <Menu aria-hidden /> : <PanelLeft aria-hidden />}
           </button>
         </div>
-        <Link
+        <HoverPrefetchLink
           href="/"
           className="flex min-w-0 items-center rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           aria-label={`${productBrand.name} home${chrome.environmentLabel ? ` (${chrome.environmentLabel})` : ""}`}
@@ -115,7 +116,7 @@ export function ShellHeader() {
         >
           <EdgeConnectLockup size="sm" className="hidden sm:inline-flex" />
           <EdgeConnectLockup size="sm" markOnly className="sm:hidden" />
-        </Link>
+        </HoverPrefetchLink>
         <EnvironmentBadge label={chrome.environmentLabel} className="ml-1" />
       </div>
 
@@ -168,7 +169,7 @@ export function ShellHeader() {
           </DropdownMenu>
         ) : null}
         {messages !== null && !isBoard ? (
-          <Link
+          <HoverPrefetchLink
             href="/messages"
             className="ec-icon-btn" data-show-from="sm"
             aria-label={messages > 0 ? `Messages, ${messages} unread` : "Messages"}
@@ -181,7 +182,7 @@ export function ShellHeader() {
                 {badgeText(messages)}
               </span>
             ) : null}
-          </Link>
+          </HoverPrefetchLink>
         ) : null}
         <NotificationBell />
         {!isPhone ? (
