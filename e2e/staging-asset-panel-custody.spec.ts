@@ -27,7 +27,8 @@ test("Return or move: move to someone else, then return to stock, staying on the
   expect(assetId, "asset open in the panel").toBeTruthy();
   const panel = page.getByTestId("asset-preview").filter({ visible: true }).first();
   const custody = panel.getByTestId("asset-preview-custody");
-  const holderBefore = (await custody.locator("dd").first().textContent())?.trim() ?? "";
+  // The name only: the photo or initials before it are not part of it.
+  const holderBefore = (await custody.getByTestId("asset-preview-holder-name").textContent())?.trim() ?? "";
 
   // Move to someone else.
   await panel.getByTestId("asset-preview-return-or-move").click();
@@ -48,7 +49,7 @@ test("Return or move: move to someone else, then return to stock, staying on the
 
   await expect(page).toHaveURL(new RegExp(`/assets\\?(.*&)?asset=${assetId}`), { timeout: 20_000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const holderAfter = (await custody.locator("dd").first().textContent())?.trim() ?? "";
+  const holderAfter = (await custody.getByTestId("asset-preview-holder-name").textContent())?.trim() ?? "";
   expect(holderAfter).not.toBe(holderBefore);
   expect(target!.label).toContain(holderAfter.split(" ")[0]);
 

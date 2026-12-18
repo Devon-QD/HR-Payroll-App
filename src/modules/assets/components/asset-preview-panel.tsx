@@ -207,12 +207,12 @@ export function AssetPreviewPanel({
                   />
                 </span>
                 {asset.holder.href ? (
-                  <Link href={asset.holder.href} className="min-w-0 hover:underline">
+                  <Link href={asset.holder.href} className="min-w-0 hover:underline" data-testid="asset-preview-holder-name">
                     {asset.holder.name}
                     {asset.holder.board ? " · Board" : ""}
                   </Link>
                 ) : (
-                  <span className="min-w-0">{asset.holder.name}</span>
+                  <span className="min-w-0" data-testid="asset-preview-holder-name">{asset.holder.name}</span>
                 )}
               </span>
             ) : (
