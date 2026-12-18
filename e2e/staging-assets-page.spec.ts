@@ -62,7 +62,7 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   await expect(panel.getByTestId("asset-preview-custody")).toContainText("Holder");
   await expect(panel.getByTestId("asset-preview-details")).toContainText("Serial");
   await expect(panel).toContainText(/Last verified|Verification pending/);
-  await expect(panel.getByRole("link", { name: "QR label" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "QR label" })).toBeVisible();
   // The admin can change custody from the panel; the menu offers move and return.
   const custody = panel.getByTestId("asset-preview-return-or-move");
   if (await custody.count()) {
@@ -78,8 +78,12 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   expect(panelBox, "preview panel").not.toBeNull();
   expect(listBox!.x + listBox!.width).toBeLessThanOrEqual(panelBox!.x + 1);
   await expect(header("Department")).toHaveCount(0);
-  // The four core columns stay while docked.
-  await expect(header("Warranty / count").first()).toBeVisible();
+  // The four core columns stay while docked, all inside the list (no sideways scroll needed).
+  for (const name of ["Asset", "Held by", "Status", "Warranty / count"]) {
+    const box = await header(name).first().boundingBox();
+    expect(box, `${name} column`).not.toBeNull();
+    expect(box!.x + box!.width, `${name} column fits beside the panel`).toBeLessThanOrEqual(panelBox!.x + 1);
+  }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-page-preview.png` });
 
   await panel.getByLabel("Close preview").click();

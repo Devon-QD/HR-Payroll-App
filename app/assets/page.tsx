@@ -23,7 +23,6 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { AssetCountFilters } from "@/src/modules/assets/components/asset-count-filters";
 import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { AssetPreviewPanel } from "@/src/modules/assets/components/asset-preview-panel";
-import { AssetRegisterAside } from "@/src/modules/assets/components/asset-register-aside";
 import { getAssetPreview } from "@/src/modules/assets/data/get-asset-preview";
 import { getClassificationCounts } from "@/src/modules/assets/data/get-classification";
 import { resolveRegisterTreeFilters } from "@/src/modules/assets/data/register-tree-filters";
@@ -32,7 +31,6 @@ import { getAssetMonthBaseline } from "@/src/modules/assets/services/asset-count
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
 import { AssetRegisterWorkspace } from "@/src/modules/assets/components/asset-register-workspace";
-import { AssetWorkspaceModeToggle } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
 import {
   getAssetAttentionMetrics,
   getAssetRegisterSummary,
@@ -226,9 +224,6 @@ export default async function AssetsPage({
         actions={
           <div className={ASSETS_HEADER_ACTIONS_SLOT_CLASS}>
             <PageActionsEnd>
-              <span className="hidden md:contents">
-                <AssetWorkspaceModeToggle />
-              </span>
               <Button
                 variant="outline"
                 size="icon"
@@ -292,13 +287,6 @@ export default async function AssetsPage({
             previewQuery={keep.toString()}
             selectedId={preview?.id ?? null}
             bulk={{ canExport: access.can("export"), canDelete: canDeleteAssets(access.capabilities) }}
-          />
-        }
-        aside={
-          <AssetRegisterAside
-            summary={summary}
-            attention={attention}
-            filters={listFilters}
           />
         }
         preview={

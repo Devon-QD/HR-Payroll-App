@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
 import { ListSearchFilters } from "@/src/components/list-search-filters";
-import { useAssetWorkspaceMode } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import {
   DataTable,
@@ -125,9 +124,12 @@ function storedLocationName(row: AssetRegisterRow): string | null {
 function HeldByCell({
   row,
   linkAssignees,
+  narrow,
 }: {
   row: AssetRegisterRow;
   linkAssignees: boolean;
+  /** Panel docked beside the list: a tighter width so all four columns fit. */
+  narrow: boolean;
 }): ReactNode {
   const open = row.openAssignment;
   const employee = open?.employee ?? (open ? null : row.assignedEmployee);
@@ -167,7 +169,7 @@ function HeldByCell({
   ].filter(Boolean);
 
   return (
-    <span className="block min-w-0">
+    <span className={cn("block min-w-0", narrow ? "max-w-[8.5rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>
       <span className="flex flex-wrap items-center gap-1.5">
         {holder}
         {employee ? <BoardHolderChip holder={employee} /> : null}
@@ -209,9 +211,12 @@ function registerColumns({
   linkAssignees,
   showEssReceiptBadges,
   showCounts,
+  narrow,
 }: {
   /** Register pages: the warranty column also shows the last stock count. */
   showCounts: boolean;
+  /** The preview is docked beside the list: cells get tighter widths. */
+  narrow: boolean;
   /** Extra columns picked in the Columns menu (none while the preview is docked). */
   optional: ReadonlySet<OptionalRegisterColumn>;
   linkAssignees: boolean;
@@ -226,8 +231,8 @@ function registerColumns({
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <AssetTypeIcon assetType={row.assetType} className="size-4" />
           </span>
-          <div className="min-w-0">
-            <span className="block truncate font-medium">{productLabel(row)}</span>
+          <div className={cn("min-w-0", narrow ? "max-w-[8.5rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>
+            <span className="block truncate font-medium" title={productLabel(row)}>{productLabel(row)}</span>
             <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
               {row.assetNumber}
               {` · ${labelAssetEnum(row.assetType)}`}
@@ -243,7 +248,7 @@ function registerColumns({
       header: "Held by",
       card: "subtitle",
       interactive: linkAssignees,
-      cell: (row) => <HeldByCell row={row} linkAssignees={linkAssignees} />,
+      cell: (row) => <HeldByCell row={row} linkAssignees={linkAssignees} narrow={narrow} />,
     },
   ];
   if (optional.has("category")) {
@@ -362,13 +367,11 @@ export function AssetRegisterDirectory({
   /** Register only: tick rows to print their labels or export them. */
   bulk?: { canExport: boolean; canDelete: boolean } | null;
 }) {
-  const { mode } = useAssetWorkspaceMode();
-  const advanced = mode === "advanced";
   const [picked] = useRegisterColumns();
-  // The register offers the Columns menu; Advanced mode adds condition and serial.
+  // The register offers the Columns menu.
   // With the preview docked beside the list, only the core columns stay.
   const optional = new Set<OptionalRegisterColumn>(
-    selectedId ? [] : showFilters ? [...picked, ...(advanced ? (["condition", "serial"] as const) : [])] : [],
+    selectedId ? [] : showFilters ? picked : [],
   );
   const filterValues = {
     query: filters.query ?? "",
@@ -553,15 +556,16 @@ export function AssetRegisterDirectory({
           }
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
-          minWidthClassName={selectedId ? "md:min-w-[600px]" : optional.size > 0 ? "md:min-w-[860px]" : "md:min-w-[620px]"}
+          minWidthClassName={selectedId ? "md:min-w-0" : optional.size > 0 ? "md:min-w-[860px]" : "md:min-w-[620px]"}
           // Embedded in a record page (no filters): scroll inside the card
           // rather than spill past it; the sticky header is for the full register.
           // Docked preview: the list scrolls sideways inside its own column instead.
           stickyHeader={showFilters && !selectedId}
           empty={<HubEmptyState message="No assets match these filters." />}
-          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters })}
+          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters, narrow: Boolean(selectedId) })}
+          // While one asset is open beside the list, the tick boxes give way so all four columns fit.
           selection={
-            bulk
+            bulk && !selectedId
               ? {
                   name: "id",
                   formId: BULK_FORM_ID,
