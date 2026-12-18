@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   announcementPermissionCodes,
-  consumablesPermissionCodes,
   employmentConfigPermissionCodes,
   catalogueRoleTemplates,
   messagesPermissionCodes,
@@ -68,12 +67,9 @@ describe("role catalogue §2.4 templates", () => {
     const later = new Set<string>(messagesPermissionCodes);
     // Templates that keep HR personal dates gained people.occasions.view
     // additively (20270212090000_occasions_permission).
-    // Templates holding assets.* gained consumables.* additively
-    // (20270302090000_consumables).
     const employmentConfig = new Set<string>([
       ...employmentConfigPermissionCodes,
       ...occasionsPermissionCodes,
-      ...consumablesPermissionCodes,
     ]);
     const digest = createHash("sha256")
       .update(
@@ -159,7 +155,7 @@ describe("role catalogue §2.4 templates", () => {
   it("HR Officer covers everything HR Administrator and HR Leave Officer had except assets.manage", () => {
     const hr = new Set(grants("HR_OFFICER"));
     for (const code of [...grants("HR_ADMINISTRATOR"), ...grants("HR_LEAVE_OFFICER")]) {
-      if (code === "assets.manage" || code === "consumables.manage") continue;
+      if (code === "assets.manage") continue;
       expect(hr.has(code), code).toBe(true);
     }
   });
@@ -286,7 +282,6 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
       ...employmentConfigPermissionCodes,
       ...leaveViewAllPermissionCodes,
       ...occasionsPermissionCodes,
-      ...consumablesPermissionCodes,
     ]);
     const fromCatalog = catalogueRoleTemplates
       .flatMap((t) =>

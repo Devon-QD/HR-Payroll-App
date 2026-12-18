@@ -39,7 +39,7 @@ export const ROTATING_KIND_HINTS: Record<RotatingKind, string> = {
   changes: "Each person's request to change their details.",
   approvals: "New people or assets to approve, access review, appraisals, open cases, incomplete files.",
   payroll: "Open pay periods, NIS, PAYE and TD4 due, payslips not delivered, failed payments, people who can't be paid.",
-  assets: "Overdue loans, warranties ending, assets in repair, supplies running low.",
+  assets: "Overdue loans, warranties ending, assets in repair.",
 };
 
 /**

@@ -80,15 +80,6 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   headcount: "Headcount",
   "starters-leavers": "Starters & leavers",
   "contract-type-mix": "Contract type mix",
-  consumables: "Consumables",
-  movements: "Movements",
-  suppliers: "Suppliers",
-  stores: "Stores",
-  levels: "Stock levels",
-  reorder: "Reorder",
-  counts: "Stock counts",
-  kits: "Kits",
-  budgets: "Budgets",
 };
 
 /** When an opaque id follows this segment, use this label for the id crumb. */
@@ -96,9 +87,6 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   allowances: "Allowance",
   appraisals: "Appraisal",
   assets: "Asset",
-  consumables: "Item",
-  orders: "Order",
-  counts: "Count",
   verifications: "Campaign",
   contracts: "Contract",
   departments: "Department",
@@ -130,7 +118,6 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   allowances: "New allowance",
   appraisals: "New appraisal",
   assets: "New asset",
-  consumables: "New item",
   assignments: "Change position",
   contracts: "New contract",
   credentials: "New credential",

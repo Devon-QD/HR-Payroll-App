@@ -1,7 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
-import { countLowStock } from "@/src/modules/consumables/data/stock-facts";
 import { goneNotificationIds } from "@/src/modules/notifications/data/gone-notifications";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { countWaitingPolicies, countWaitingSignatures } from "@/src/modules/signoff/data/get-sign-off";
@@ -51,7 +48,7 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
   const isBoard = user.employee?.workforceCategory === "BOARD";
 
   let todoExtra: number | null = null;
-  const [inbox, direct, helpRequests, helpDesk, announcements, signOff, lowStock] = await Promise.all([
+  const [inbox, direct, helpRequests, helpDesk, announcements, signOff] = await Promise.all([
     safe(async () => {
       const [todo, unreadUrls] = await Promise.all([
         getInbox(),
@@ -114,16 +111,10 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
       if (isBoard) return null;
       return countWaitingSignatures({ id: user.id, organizationId: user.organizationId, employeeId: user.employeeId ?? null });
     }),
-    safe(async () => {
-      if (isBoard || !user.organizationId) return null;
-      const capabilities = await getUserCapabilities();
-      if (!capabilities?.can("consumables.manage") || !(await isFeatureEnabled("assets"))) return null;
-      return countLowStock(user.organizationId);
-    }),
   ]);
 
   // Messages is one item for direct messages and help requests: one count
   // (helpRequests / helpDesk stay in the payload as its breakdown).
   const messages = combinedMessagesCount({ direct, myRequests: helpRequests, deskQueue: helpDesk });
-  return { ...EMPTY_NAV_COUNTS, inbox, todoExtra, messages, helpRequests, helpDesk, announcements, signOff, lowStock };
+  return { ...EMPTY_NAV_COUNTS, inbox, todoExtra, messages, helpRequests, helpDesk, announcements, signOff };
 }

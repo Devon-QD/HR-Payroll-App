@@ -4,7 +4,7 @@
  * tab never leads to a page that would refuse them.
  */
 
-export type AssetSectionKey = "register" | "consumables" | "locations" | "departments" | "verification" | "setup";
+export type AssetSectionKey = "register" | "locations" | "departments" | "verification" | "setup";
 export type AssetSetupKey = "groups" | "lists" | "access" | "classify";
 
 export type AssetNavLink<K extends string> = { key: K; label: string; href: string };
@@ -13,8 +13,6 @@ export type AssetNavLink<K extends string> = { key: K; label: string; href: stri
 export type AssetNavAccess = {
   can(action: "edit"): boolean;
   canEverywhere(action: "view" | "verify" | "configure_categories" | "manage_permissions"): boolean;
-  /** Role permissions, for Consumables (consumables.view / consumables.manage). */
-  capabilities?: { canAny(...permissions: string[]): boolean };
 };
 
 export function assetSetupLinks(access: AssetNavAccess): AssetNavLink<AssetSetupKey>[] {
@@ -38,9 +36,6 @@ export function assetSections(access: AssetNavAccess): AssetNavLink<AssetSection
   const setup = assetSetupLinks(access);
   return [
     { key: "register" as const, label: "Register", href: "/assets" },
-    access.capabilities?.canAny("consumables.view", "consumables.manage")
-      ? { key: "consumables" as const, label: "Consumables", href: "/assets/consumables" }
-      : null,
     { key: "locations" as const, label: "Locations", href: "/assets/locations" },
     { key: "departments" as const, label: "Departments", href: "/assets/departments" },
     // Same rule as the page: counters, or anyone who sees the whole register.

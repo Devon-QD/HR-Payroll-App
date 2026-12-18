@@ -160,7 +160,6 @@ export function AssetDetailView({
   comments = null,
   references = null,
   canDelete = false,
-  supplies = null,
 }: {
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
@@ -188,16 +187,12 @@ export function AssetDetailView({
   references?: React.ReactNode;
   /** Asset administrators can delete the record permanently. */
   canDelete?: boolean;
-  /** The Supplies tab (consumables this machine takes); its tab shows only when given. */
-  supplies?: { panel: React.ReactNode; count: number; onlyHere?: { id: string; name: string; onHand: number }[] } | null;
 }) {
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [chosenSection, setSection] = useState<AssetDetailSection>(
+  const [section, setSection] = useState<AssetDetailSection>(
     visibleAssetDetailSection(initialSection, isSelfService),
   );
-  // A machine with no supplies has no Supplies tab: an old link opens Overview.
-  const section: AssetDetailSection = chosenSection === "consumables" && !supplies ? "overview" : chosenSection;
 
   useEffect(() => {
     function syncFromUrl() {
@@ -284,9 +279,7 @@ export function AssetDetailView({
   const primaryActionLabel = isAssigned ? "Transfer" : "Assign";
   const loanDue = openAssignment?.expectedReturnAt ?? null;
   const loanOverdue = isOpenLoanOverdue(loanDue, new Date(nowMs));
-  const visibleSections = (isSelfService ? SELF_SERVICE_SECTIONS : ASSET_DETAIL_SECTIONS).filter(
-    (id) => id !== "consumables" || supplies !== null,
-  );
+  const visibleSections = isSelfService ? SELF_SERVICE_SECTIONS : ASSET_DETAIL_SECTIONS;
   const kitCount = asset.childAssets.length + (asset.parentAsset ? 1 : 0);
   const documentCount = isSelfService ? 0 : documents.length;
 
@@ -404,9 +397,7 @@ export function AssetDetailView({
         ? documentCount
         : id === "verification"
           ? verification.length
-          : id === "consumables"
-            ? (supplies?.count ?? 0)
-            : 0;
+          : 0;
 
   // Header (phase D): name, "number · category", operational status, actions.
   const band = (
@@ -914,12 +905,6 @@ export function AssetDetailView({
               </CalmCard>
             </div>
 
-            {supplies ? (
-              <div className={panelClass("consumables")} data-testid="asset-section-consumables">
-                {supplies.panel}
-              </div>
-            ) : null}
-
             <div className={panelClass("documents")} data-testid="asset-section-documents">
               <AssetDocumentsPanel assetId={asset.id} documents={documents} canManage={canManage} />
             </div>
@@ -995,7 +980,6 @@ export function AssetDetailView({
               assetId={asset.id}
               isAssigned={isAssigned}
               pairedChildCount={asset.childAssets.length}
-              suppliesLeft={supplies?.onlyHere}
               alwaysOpen
               hideChrome
               onCancel={() => setDisposeOpen(false)}

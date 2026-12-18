@@ -20,7 +20,6 @@ import {
   TicketMarkRead,
 } from "@/src/modules/communication/helpdesk/components/ticket-client";
 import type { DeskViewer, TicketDetail } from "@/src/modules/communication/helpdesk/data/get-help-desk";
-import { SuggestedSupplies } from "@/src/modules/consumables/components/suggested-supplies";
 import { DESK_BY_CODE } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 
 function firstName(name: string) {
@@ -190,9 +189,6 @@ export async function TicketDetailView({ t, viewer }: { t: TicketDetail; viewer:
             </div>
           </SectionCard>
           {asDesk ? <SuggestedLetter t={t} viewer={viewer} /> : null}
-          {asDesk && t.suggestsSupplies ? (
-            <SuggestedSupplies ticketId={t.id} requesterEmployeeId={t.requesterEmployeeId} requesterName={t.requesterName} permissions={viewer.permissions} />
-          ) : null}
         </div>
 
         <aside className="space-y-4" aria-label="Request details">

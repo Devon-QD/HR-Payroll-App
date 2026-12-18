@@ -13,7 +13,6 @@ export const REQUIREMENT_CATALOGUE: Record<LifecycleKind, { key: string; label: 
     { key: "payroll:salary", label: "Salary is entered" },
     { key: "payroll:setup", label: "Payroll details are complete" },
     { key: "assets:receipt", label: "Equipment is confirmed as received" },
-    { key: "supplies:starter_kit", label: "Starter supplies are handed out" },
     { key: "access:login", label: "They have an active login" },
     { key: "documents:required", label: "Required documents are on file" },
     { key: "policies:signatures", label: "Policies are acknowledged" },

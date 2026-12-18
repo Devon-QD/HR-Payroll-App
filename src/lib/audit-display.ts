@@ -144,18 +144,6 @@ const ACTION_LABELS: Record<string, string> = {
 };
 
 const ENTITY_LABELS: Record<string, string> = {
-  ConsumableItem: "Supply item",
-  ConsumableCategory: "Supply category",
-  ConsumableMovement: "Stock movement",
-  ConsumableStore: "Supply store",
-  ConsumableStockLevel: "Stock levels",
-  ConsumableFit: "Supply fit",
-  ConsumableItemSupplier: "Item supplier",
-  ConsumableOrder: "Supply order",
-  ConsumableCount: "Stock count",
-  ConsumableKit: "Supply kit",
-  ConsumableBudget: "Supplies budget",
-  Supplier: "Supplier",
   Employee: "Employee",
   EmploymentContract: "Employment contract",
   EmployeeAssignment: "Employee assignment",

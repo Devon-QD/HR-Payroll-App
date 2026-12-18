@@ -50,8 +50,6 @@ export type DeskCategory = {
   resolutionDays: number;
   /** "Generate letter" suggested action on the desk side. */
   suggestsLetter?: boolean;
-  /** "Issue supplies" suggested action on the desk side (consumables). */
-  suggestsSupplies?: boolean;
 };
 
 export const DESK_CATEGORIES: DeskCategory[] = [
@@ -154,16 +152,6 @@ export const DESK_CATEGORIES: DeskCategory[] = [
     confidential: false,
     firstReplyDays: 2,
     resolutionDays: 10,
-  },
-  {
-    code: "SUPPLY_REQUEST",
-    desk: "ASSETS",
-    label: "Request supplies",
-    hint: "Toner, paper, stationery or other supplies",
-    confidential: false,
-    firstReplyDays: 1,
-    resolutionDays: 2,
-    suggestsSupplies: true,
   },
   {
     code: "ASSET_RETURN",

@@ -15,8 +15,6 @@ export const SERVER_ACTION_AUTH_HELPERS = [
   // Registry and numbering actions: resolves the session user and their
   // registry.* permissions; returns null (the action refuses) without one.
   "getRegistryViewer",
-  // Supplies (consumables) actions: requireCapability(consumables.manage) inside.
-  "requireConsumablesActor",
 ] as const;
 
 /**

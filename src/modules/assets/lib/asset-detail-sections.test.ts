@@ -12,11 +12,10 @@ describe("asset detail sections", () => {
     expect(resolveAssetDetailSection("lifecycle")).toBe("custody");
     expect(resolveAssetDetailSection("history")).toBe("history");
     expect(resolveAssetDetailSection("finance")).toBe("financials");
-    expect(resolveAssetDetailSection("supplies")).toBe("consumables");
   });
 
   it("keeps the tab ids and falls back to overview", () => {
-    for (const id of ["overview", "custody", "consumables", "financials", "verification", "documents", "history"]) {
+    for (const id of ["overview", "custody", "financials", "verification", "documents", "history"]) {
       expect(resolveAssetDetailSection(id)).toBe(id);
     }
     expect(resolveAssetDetailSection(" Custody ")).toBe("custody");

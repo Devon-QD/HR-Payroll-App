@@ -4,7 +4,6 @@ import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
 import { notifyAssetLoanOverdueReminders } from "@/src/modules/assets/services/notify-asset-loan-overdue";
 import { notifyAssetWarrantyExpiryReminders } from "@/src/modules/assets/services/notify-asset-warranty-expiry";
 import { notifyBoardAssetReturns } from "@/src/modules/assets/services/notify-board-asset-returns";
-import { runSuppliesDaily } from "@/src/modules/consumables/services/notify-supplies-daily";
 import { archiveExpiredCorrespondenceRetention } from "@/src/modules/hr/services/archive-correspondence-retention";
 import { notifyAppraisalDueReminders } from "@/src/modules/hr/services/notify-appraisal-events";
 import { notifyAppraisalRoundReminders } from "@/src/modules/appraisals/services/appraisal-reminders";
@@ -256,11 +255,6 @@ const jobs: ScheduledJob[] = [
   {
     name: "asset-warranty-expiry-reminders",
     run: () => notifyAssetWarrantyExpiryReminders(),
-  },
-  {
-    // Supplies: low stock not yet flagged, batches about to expire, late deliveries.
-    name: "supplies-daily-check",
-    run: () => runSuppliesDaily(),
   },
   {
     // Board members holding assets when their term ends or they leave:

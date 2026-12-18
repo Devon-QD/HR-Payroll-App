@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import Link from "@/src/components/app/link";
 import { todayIsoDate } from "@/src/lib/today";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -30,10 +29,7 @@ export function AssetDisposeForm({
   alwaysOpen = false,
   onCancel,
   hideChrome = false,
-  suppliesLeft = [],
 }: {
-  /** Stocked supplies no other machine takes (consumables). */
-  suppliesLeft?: { id: string; name: string; onHand: number }[];
   assetId: string;
   isAssigned: boolean;
   pairedChildCount?: number;
@@ -133,22 +129,6 @@ export function AssetDisposeForm({
           placeholder="e.g. End of life recycle · claim #123 · reported missing by…"
         />
       </label>
-      {suppliesLeft.length ? (
-        <div className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-sm" data-testid="dispose-supplies-left">
-          <p className="font-medium">No other machine takes these supplies</p>
-          <ul className="mt-1 space-y-0.5">
-            {suppliesLeft.map((s) => (
-              <li key={s.id}>
-                <Link href={`/assets/consumables/${s.id}`} className="hover:underline">
-                  {s.name}
-                </Link>{" "}
-                <span className="text-muted-foreground">· {s.onHand} in stock</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-xs text-muted-foreground">Link them to another machine, return them to the supplier, or write them off.</p>
-        </div>
-      ) : null}
       <label className="flex items-start gap-2 text-sm">
         <input
           type="checkbox"
