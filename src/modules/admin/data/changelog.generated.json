@@ -1,5 +1,26 @@
 [
   {
+    "version": "v0.187.1",
+    "title": "Back early ends the leave again",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Coming back early ends the leave and gives the days back.** When someone returns before their approved leave was due to end, the assumption of duty form shortens the leave again, even for vacation that only opens late in the contract year. Since v0.183.0 the each-year vacation wait could refuse this, and the form asked HR to do it by hand instead."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Only starting leave is checked for timing.** Shortening leave that is already approved (back early, putting the last day back when a form is started again, or a date change that keeps the first day and moves the last day earlier) no longer checks notice, waiting periods or the first-months rule. The balance and other leave on the same days are still checked."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.187.0",
     "title": "Inventory, phase 1: the stock ledger",
     "sections": [
