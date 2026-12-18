@@ -62,7 +62,12 @@ describe("rotationKindOf", () => {
 describe("resolveAlertRotation", () => {
   it("prefers the person's choice, then the organisation's, then everything", () => {
     expect(resolveAlertRotation({ kinds: ["leave"], withinDays: 7 }, { kinds: ["probation"] })).toEqual({ kinds: ["leave"], withinDays: 7 });
-    expect(resolveAlertRotation(null, { kinds: ["probation"], withinDays: 14 })).toEqual({ kinds: ["probation"], withinDays: 14 });
+    // The organisation's choice predates the four later kinds, so those start on.
+    expect(resolveAlertRotation(null, { kinds: ["probation"], withinDays: 14 })).toEqual({
+      kinds: ["probation", "changes", "approvals", "payroll", "assets"],
+      withinDays: 14,
+    });
+    expect(resolveAlertRotation({ kinds: ["probation"], withinDays: null }, { kinds: [] })).toEqual({ kinds: ["probation"], withinDays: null });
     expect(resolveAlertRotation(null, null)).toEqual(DEFAULT_ALERT_ROTATION);
   });
 });

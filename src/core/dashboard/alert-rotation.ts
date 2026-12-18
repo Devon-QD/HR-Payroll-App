@@ -87,10 +87,23 @@ export function parseAlertRotation(value: unknown): AlertRotation {
   };
 }
 
+/**
+ * Kinds added on 18 Dec 2026, after the organisation-wide choice could last be
+ * saved. A saved organisation choice never had the chance to tick them, so
+ * they start on (owner's decision). A person's own choice is kept exactly.
+ */
+const KINDS_ADDED_LATER: readonly RotatingKind[] = ["changes", "approvals", "payroll", "assets"];
+
 /** The person's own choice when they have made one, else the organisation's, else everything. */
 export function resolveAlertRotation(personal: unknown, organisation: unknown): AlertRotation {
   if (personal && typeof personal === "object") return parseAlertRotation(personal);
-  if (organisation && typeof organisation === "object") return parseAlertRotation(organisation);
+  if (organisation && typeof organisation === "object") {
+    const saved = parseAlertRotation(organisation);
+    return {
+      ...saved,
+      kinds: ROTATING_KINDS.filter((kind) => saved.kinds.includes(kind) || KINDS_ADDED_LATER.includes(kind)),
+    };
+  }
   return DEFAULT_ALERT_ROTATION;
 }
 
