@@ -1,15 +1,17 @@
 /**
- * Asset detail tabs (enterprise phase D): Overview, Custody, Financials,
- * Verification, Documents and History. Older section and tab ids still
+ * Asset detail tabs (enterprise phase D): Overview, Custody, Supplies (only
+ * for machines that take consumables), Financials, Verification, Documents
+ * and History. Older section and tab ids still
  * resolve here so `?section=` and `?tab=` bookmarks keep working.
  */
-export const ASSET_DETAIL_SECTIONS = ["overview", "custody", "financials", "verification", "documents", "history"] as const;
+export const ASSET_DETAIL_SECTIONS = ["overview", "custody", "consumables", "financials", "verification", "documents", "history"] as const;
 
 export type AssetDetailSection = (typeof ASSET_DETAIL_SECTIONS)[number];
 
 export const ASSET_DETAIL_SECTION_LABELS: Record<AssetDetailSection, string> = {
   overview: "Overview",
   custody: "Custody",
+  consumables: "Supplies",
   financials: "Financials",
   verification: "Verification",
   documents: "Documents",
@@ -26,6 +28,9 @@ const LEGACY_TO_SECTION: Record<string, AssetDetailSection> = {
   custody: "custody",
   lifecycle: "custody",
   kit: "custody",
+  consumables: "consumables",
+  supplies: "consumables",
+  toner: "consumables",
   financials: "financials",
   finance: "financials",
   verification: "verification",

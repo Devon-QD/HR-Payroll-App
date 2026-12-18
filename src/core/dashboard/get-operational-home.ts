@@ -1,3 +1,4 @@
+import { getSuppliesAttention, type SuppliesAttention } from "@/src/modules/consumables/data/supplies-attention";
 import { countUnreachableLifecycleTasks, getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { OPEN_LEAVING_STATUSES, RENEWAL_IN_PROGRESS_STATUSES } from "@/src/core/dashboard/contract-end-rules";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
@@ -109,6 +110,8 @@ export type OperationalHomeDashboard = {
   canViewLifecycle: boolean;
   /** Real register counts when `canViewAssets`; otherwise zeros. */
   assetAttention: AssetAttentionMetrics;
+  /** Low stock and orders to approve, for people who manage supplies (consumables.manage). */
+  suppliesAttention?: SuppliesAttention | null;
   vacationForfeitureWarning: VacationForfeitureWarning | null;
   /** Employees' change requests waiting for this viewer (HR: personal; payroll: bank). */
   changeRequestsWaiting: { personal: number; bank: number };
@@ -344,12 +347,18 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     overdueLoanCount: 0,
   };
 
+  let suppliesAttention: SuppliesAttention | null = null;
+
   await Promise.all([
     (async () => {
       if (!canViewAssets) {
         return;
       }
       assetAttention = await getAssetAttentionMetrics();
+    })(),
+    (async () => {
+      if (!assetsFeatureEnabled || !organizationId || !capabilities.can("consumables.manage")) return;
+      suppliesAttention = await getSuppliesAttention(organizationId, capabilities.userId).catch(() => null);
     })(),
     (async () => {
       // No permission check: being named as the approver is enough to decide,
@@ -621,6 +630,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     canViewAssets,
     canViewLifecycle,
     assetAttention,
+    suppliesAttention,
     currentlyOnLeaveCount,
     pendingLeaveCount,
     absenceNotices: absenceNotices.map(({ id, employeeId, employeeName, from, reason }) => ({ id, employeeId, employeeName, from, reason })),

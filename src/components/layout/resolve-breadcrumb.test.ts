@@ -90,6 +90,8 @@ describe("module-owned settings breadcrumbs", () => {
       "Assets",
       "Verification",
     ]);
+    expect(labels("/assets/consumables/movements")).toEqual(["Assets", "Consumables", "Movements"]);
+    expect(labels("/assets/consumables/new")).toEqual(["Assets", "Consumables", "New item"]);
     expect(labels("/people/documents/templates")).toEqual([
       "People",
       "Documents",

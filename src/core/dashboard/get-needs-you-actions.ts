@@ -215,6 +215,48 @@ export async function getNeedsYouActions(
     }
   }
 
+  const supplies = dashboard.suppliesAttention;
+  if (supplies) {
+    if (supplies.out + supplies.low > 0) {
+      actions.push({
+        id: "assets-low-stock",
+        title: supplies.out > 0 ? "Supplies have run out" : "Supplies running low",
+        reason: [
+          supplies.out ? `${supplies.out} out of stock` : null,
+          supplies.low ? `${supplies.low} at or below the low level` : null,
+        ]
+          .filter(Boolean)
+          .join(", "),
+        href: "/assets/consumables/reorder",
+        urgency: supplies.out > 0 ? "high" : "medium",
+        category: "assets",
+        actionLabel: "Reorder",
+      });
+    }
+    if (supplies.ordersToApprove > 0) {
+      actions.push({
+        id: "assets-supply-orders",
+        title: "Supply orders to approve",
+        reason: `${supplies.ordersToApprove} order${supplies.ordersToApprove === 1 ? "" : "s"} waiting for a second person`,
+        href: "/assets/consumables/reorder?tab=orders",
+        urgency: "medium",
+        category: "assets",
+        actionLabel: "Review",
+      });
+    }
+    if (supplies.deliveriesDue > 0) {
+      actions.push({
+        id: "assets-supply-deliveries",
+        title: "Supply deliveries due",
+        reason: `${supplies.deliveriesDue} order${supplies.deliveriesDue === 1 ? "" : "s"} expected by today`,
+        href: "/assets/consumables/reorder?tab=orders",
+        urgency: "low",
+        category: "assets",
+        actionLabel: "Receive",
+      });
+    }
+  }
+
   const { personal: personalChanges, bank: bankChanges } = dashboard.changeRequestsWaiting ?? { personal: 0, bank: 0 };
   // Each personal details change on its own, so Home can open it in the side
   // panel. Any past the ones listed stay together as one item.
@@ -472,8 +514,11 @@ export async function getNeedsYouActions(
   if (dashboard.canViewAssets) {
     const { warrantyWithin90Count, inRepairCount, overdueLoanCount } =
       dashboard.assetAttention;
+    const supplyCount = dashboard.suppliesAttention
+      ? dashboard.suppliesAttention.low + dashboard.suppliesAttention.out + dashboard.suppliesAttention.ordersToApprove
+      : 0;
     const assetCount =
-      warrantyWithin90Count + inRepairCount + overdueLoanCount;
+      warrantyWithin90Count + inRepairCount + overdueLoanCount + supplyCount;
     if (assetCount > 0) {
       categories.push({
         id: "assets",
@@ -484,7 +529,9 @@ export async function getNeedsYouActions(
             ? "/assets?loan=overdue"
             : warrantyWithin90Count > 0
               ? "/assets?warranty=90"
-              : "/assets?status=IN_REPAIR",
+              : inRepairCount > 0
+                ? "/assets?status=IN_REPAIR"
+                : "/assets/consumables/reorder",
       });
     }
   }

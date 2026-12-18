@@ -71,6 +71,13 @@ function assetPermission(action: AssetAction) {
   };
 }
 
+function consumablesPermission() {
+  return async (): Promise<Gate> => {
+    if (!(await isFeatureEnabled("assets"))) return { ok: false, message: "Asset management is not enabled." };
+    return permission("consumables.manage")();
+  };
+}
+
 /** "3 leave requests" / "1 leave request"; nothing when zero. */
 function counted(n: number, singular: string, plural = `${singular}s`): string[] {
   return n > 0 ? [`${n} ${n === 1 ? singular : plural}`] : [];
@@ -429,18 +436,30 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       return row ? { name: row.name, snapshot: row } : null;
     },
     blockers: async (_organizationId, id) => {
-      const [children, assignments, redirects] = await Promise.all([
+      const [children, assignments, redirects, stockMoves, orders, counts] = await Promise.all([
         prisma.location.count({ where: { parentId: id } }),
         prisma.assetAssignment.count({ where: { locationId: id } }),
         prisma.locationRedirect.count({ where: { OR: [{ fromLocationId: id }, { toLocationId: id }] } }),
+        prisma.consumableMovement.count({ where: { locationId: id } }),
+        prisma.consumableOrder.count({ where: { locationId: id } }),
+        prisma.consumableCount.count({ where: { locationId: id } }),
       ]);
       return [
         ...(children ? [`It has ${children} location${children === 1 ? "" : "s"} inside it. Delete or move those first.`] : []),
-        ...usedBy([...counted(assignments, "custody record"), ...counted(redirects, "merge redirect")]).map((m) => `${m} Switch it off instead.`),
+        ...usedBy([
+          ...counted(assignments, "custody record"),
+          ...counted(redirects, "merge redirect"),
+          ...counted(stockMoves, "supplies movement"),
+          ...counted(orders, "supplies order"),
+          ...counted(counts, "stock count"),
+        ]).map((m) => `${m} Switch it off instead.`),
       ];
     },
     removes: async (_organizationId, id) => counted(await prisma.asset.count({ where: { locationId: id } }), "asset").map((m) => `the location on ${m} (the assets stay)`),
     remove: async (tx, organizationId, id) => {
+      // A store with no stock history goes with its place; its levels too.
+      await tx.consumableStockLevel.deleteMany({ where: { locationId: id, organizationId } });
+      await tx.consumableStore.deleteMany({ where: { locationId: id, organizationId } });
       await tx.location.deleteMany({ where: { id, organizationId } });
     },
     paths: ["/assets", "/settings"],
@@ -573,6 +592,177 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     },
     paths: ["/assets"],
     after: "/assets/verifications",
+  },
+
+  // ---------------------------------------------------------------- consumables
+  consumableItem: {
+    noun: "supply item",
+    entityType: "ConsumableItem",
+    moduleKey: "assets",
+    gate: consumablesPermission(),
+    find: async (organizationId, id) => {
+      const row = await prisma.consumableItem.findFirst({ where: { id, organizationId }, select: { name: true, partNumber: true } });
+      return row ? { name: row.name, snapshot: row } : null;
+    },
+    blockers: async (organizationId, id) => {
+      const onHand = await prisma.consumableMovement.aggregate({ where: { organizationId, itemId: id }, _sum: { quantity: true } });
+      const left = onHand._sum.quantity ?? 0;
+      return left > 0 ? [`${left} are still on the shelf. Issue or write them off first, or switch the item off instead.`] : [];
+    },
+    removes: async (organizationId, id) => {
+      const [moves, levels, fits, lines] = await Promise.all([
+        prisma.consumableMovement.count({ where: { organizationId, itemId: id } }),
+        prisma.consumableStockLevel.count({ where: { organizationId, itemId: id } }),
+        prisma.consumableFit.count({ where: { organizationId, itemId: id } }),
+        prisma.consumableOrderLine.count({ where: { itemId: id, order: { organizationId } } }),
+      ]);
+      return [
+        ...counted(moves, "movement"),
+        ...counted(levels, "store level"),
+        ...counted(fits, "machine link"),
+        ...counted(lines, "order line"),
+      ];
+    },
+    remove: async (tx, organizationId, id) => {
+      await tx.consumableItem.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/assets/consumables"],
+    after: "/assets/consumables",
+  },
+  consumableCategory: {
+    noun: "supply category",
+    entityType: "ConsumableCategory",
+    moduleKey: "assets",
+    gate: consumablesPermission(),
+    find: async (organizationId, id) => {
+      const row = await prisma.consumableCategory.findFirst({ where: { id, organizationId }, select: { name: true } });
+      return row ? { name: row.name, snapshot: row } : null;
+    },
+    blockers: async (organizationId, id) =>
+      usedBy(counted(await prisma.consumableItem.count({ where: { organizationId, categoryId: id } }), "item")).map((m) => `${m} Move those items or switch the category off instead.`),
+    remove: async (tx, organizationId, id) => {
+      await tx.consumableCategory.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/assets/consumables"],
+  },
+  supplier: {
+    noun: "supplier",
+    entityType: "Supplier",
+    moduleKey: "assets",
+    gate: consumablesPermission(),
+    find: async (organizationId, id) => {
+      const row = await prisma.supplier.findFirst({ where: { id, organizationId }, select: { name: true, phone: true, email: true } });
+      return row ? { name: row.name, snapshot: row } : null;
+    },
+    blockers: async (organizationId, id) =>
+      usedBy(counted(await prisma.consumableOrder.count({ where: { organizationId, supplierId: id } }), "order")).map((m) => `${m} Switch the supplier off instead.`),
+    removes: async (organizationId, id) => {
+      const [links, receipts] = await Promise.all([
+        prisma.consumableItemSupplier.count({ where: { supplierId: id } }),
+        prisma.consumableMovement.count({ where: { organizationId, supplierId: id } }),
+      ]);
+      return [...counted(links, "item price"), ...counted(receipts, "delivery").map((m) => `the supplier name on ${m} (the deliveries stay)`)];
+    },
+    remove: async (tx, organizationId, id) => {
+      await tx.supplier.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/assets/consumables"],
+  },
+  consumableMovement: {
+    noun: "stock movement",
+    entityType: "ConsumableMovement",
+    moduleKey: "assets",
+    gate: consumablesPermission(),
+    find: async (organizationId, id) => {
+      const row = await prisma.consumableMovement.findFirst({
+        where: { id, organizationId },
+        select: { kind: true, quantity: true, occurredAt: true, itemId: true, locationId: true, transferId: true, item: { select: { name: true } } },
+      });
+      return row ? { name: `${row.kind.toLowerCase().replace("_", " ")} of ${Math.abs(row.quantity)} × ${row.item.name}`, snapshot: row } : null;
+    },
+    blockers: async (organizationId, id) => {
+      const row = await prisma.consumableMovement.findFirst({ where: { id, organizationId }, select: { transferId: true } });
+      if (!row) return [];
+      // A transfer goes as a pair; check every store it touched stays at zero or more.
+      const going = await prisma.consumableMovement.findMany({
+        where: row.transferId ? { organizationId, transferId: row.transferId } : { id, organizationId },
+        select: { itemId: true, locationId: true, quantity: true },
+      });
+      for (const move of going) {
+        const onHand = await prisma.consumableMovement.aggregate({
+          where: { organizationId, itemId: move.itemId, locationId: move.locationId },
+          _sum: { quantity: true },
+        });
+        if ((onHand._sum.quantity ?? 0) - move.quantity < 0) {
+          return ["Deleting it would leave less than nothing on the shelf: that stock has since been issued. Correct the count instead."];
+        }
+      }
+      return [];
+    },
+    removes: async (organizationId, id) => {
+      const row = await prisma.consumableMovement.findFirst({ where: { id, organizationId }, select: { transferId: true } });
+      return row?.transferId ? ["the matching move into or out of the other store"] : [];
+    },
+    remove: async (tx, organizationId, id) => {
+      const row = await tx.consumableMovement.findFirst({ where: { id, organizationId }, select: { transferId: true } });
+      if (row?.transferId) await tx.consumableMovement.deleteMany({ where: { organizationId, transferId: row.transferId } });
+      else await tx.consumableMovement.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/assets/consumables"],
+  },
+  consumableKit: {
+    noun: "kit",
+    entityType: "ConsumableKit",
+    moduleKey: "assets",
+    gate: consumablesPermission(),
+    find: async (organizationId, id) => {
+      const row = await prisma.consumableKit.findFirst({ where: { id, organizationId }, select: { name: true } });
+      return row ? { name: row.name, snapshot: row } : null;
+    },
+    removes: async (organizationId, id) =>
+      counted(await prisma.consumableMovement.count({ where: { organizationId, kitId: id } }), "movement").map((m) => `the kit name on ${m} (the movements stay)`),
+    remove: async (tx, organizationId, id) => {
+      await tx.consumableKit.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/assets/consumables"],
+  },
+  consumableOrder: {
+    noun: "order",
+    entityType: "ConsumableOrder",
+    moduleKey: "assets",
+    gate: consumablesPermission(),
+    find: async (organizationId, id) => {
+      const row = await prisma.consumableOrder.findFirst({ where: { id, organizationId }, select: { number: true, status: true } });
+      return row ? { name: row.number, snapshot: row } : null;
+    },
+    blockers: async (organizationId, id) =>
+      usedBy(counted(await prisma.consumableMovement.count({ where: { organizationId, orderLine: { orderId: id } } }), "delivery", "deliveries")).map((m) => `${m} Cancel the order instead.`),
+    removes: async (organizationId, id) => counted(await prisma.consumableOrderLine.count({ where: { orderId: id, order: { organizationId } } }), "line"),
+    remove: async (tx, organizationId, id) => {
+      await tx.consumableOrder.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/assets/consumables"],
+    after: "/assets/consumables/reorder?tab=orders",
+  },
+  consumableCount: {
+    noun: "stock count",
+    entityType: "ConsumableCount",
+    moduleKey: "assets",
+    gate: consumablesPermission(),
+    find: async (organizationId, id) => {
+      const row = await prisma.consumableCount.findFirst({ where: { id, organizationId }, select: { status: true, startedAt: true, location: { select: { name: true } } } });
+      return row ? { name: `count of ${row.location.name}`, snapshot: row } : null;
+    },
+    blockers: async (organizationId, id) => {
+      const row = await prisma.consumableCount.findFirst({ where: { id, organizationId }, select: { status: true } });
+      return row?.status === "APPROVED" ? ["An approved count has changed stock. Its adjustments stay; it can't be deleted."] : [];
+    },
+    removes: async (organizationId, id) => counted(await prisma.consumableCountLine.count({ where: { countId: id, count: { organizationId } } }), "counted line"),
+    remove: async (tx, organizationId, id) => {
+      await tx.consumableCount.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/assets/consumables"],
+    after: "/assets/consumables/counts",
   },
 
   // ---------------------------------------------------------------- employment configuration

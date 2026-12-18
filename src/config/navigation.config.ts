@@ -41,7 +41,7 @@ export const REPORTS_NAV_PERMISSIONS = [
 export type NavSectionId = "platform" | "people" | "finance" | "organisation";
 
 /** Sidebar count shown beside an item (from /api/nav-counts). */
-export type NavBadge = "inbox" | "messages" | "helpRequests" | "helpDesk" | "announcements" | "signOff";
+export type NavBadge = "inbox" | "messages" | "helpRequests" | "helpDesk" | "announcements" | "signOff" | "lowStock";
 
 export type NavItem = {
   title: string;

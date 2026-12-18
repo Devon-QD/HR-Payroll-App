@@ -34,6 +34,7 @@ import {
   Network,
   Package,
   PackageCheck,
+  PackageOpen,
   PackagePlus,
   Receipt,
   Scale,
@@ -682,6 +683,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
       if (!viewer.server.assetsEnabled || !nav) return [];
       const sectionIcon: Record<string, LucideIcon> = {
         register: Boxes,
+        consumables: PackageOpen,
         locations: MapPin,
         departments: Building2,
         verification: PackageCheck,
@@ -699,6 +701,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
           label: section.label,
           href: section.href,
           icon: sectionIcon[section.key] ?? Package,
+          ...(section.key === "consumables" ? { badge: "lowStock" as const } : {}),
         }));
       const candidates: (ShellNavItem | null)[] = [
         nav.canFindByTag

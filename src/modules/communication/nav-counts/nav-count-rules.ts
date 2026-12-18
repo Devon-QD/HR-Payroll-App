@@ -11,6 +11,8 @@ export type NavCounts = {
   announcements: number | null;
   /** Sign-off: contracts and policies waiting for my signature. */
   signOff: number | null;
+  /** Consumables: store lines low or out (people who manage supplies). */
+  lowStock: number | null;
 };
 
 export type NavCountKey = keyof NavCounts;
@@ -22,6 +24,7 @@ export const EMPTY_NAV_COUNTS: NavCounts = {
   helpDesk: null,
   announcements: null,
   signOff: null,
+  lowStock: null,
 };
 
 /** Clients poll this often (and on navigation / after actions). */
@@ -37,6 +40,7 @@ export function parseNavCounts(value: unknown): NavCounts {
     helpDesk: n(v.helpDesk),
     announcements: n(v.announcements),
     signOff: n(v.signOff),
+    lowStock: n(v.lowStock),
   };
 }
 
