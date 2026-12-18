@@ -282,7 +282,7 @@ export function buildOverviewExportTables(data: OrganisationOverview): ReportExp
       ],
       sumColumns: ["count"],
       emptyMessage: "No staff yet.",
-      rows: people.byDepartment.map(({ label, value }) => ({ label, value })),
+      rows: people.byDepartment,
     },
     ...(payroll
       ? [
