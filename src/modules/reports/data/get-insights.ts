@@ -115,7 +115,9 @@ export async function getInsights(
   const headcountByMonth = months.map((m) => headcountOn(tenure, m === months[months.length - 1] ? today : monthEnd(m)));
   const leaversByMonth = countByMonth(tenure.map((t) => (t.terminationDate && t.terminationDate <= today ? t.terminationDate : null)), months);
   const departmentName = new Map(departments.map((d) => [d.id, d.name]));
-  const current = people.filter((p) => !p.isArchived && headcountOn([{ hireDate: iso(p.hireDate), terminationDate: iso(p.terminationDate) }], today) === 1);
+  // Archived records count for past periods, when those people still worked here.
+  const isToday = Math.abs(now.getTime() - realNow.getTime()) < 36 * 3_600_000;
+  const current = people.filter((p) => (!isToday || !p.isArchived) && headcountOn([{ hireDate: iso(p.hireDate), terminationDate: iso(p.terminationDate) }], today) === 1);
   const byDept = new Map<string, { label: string; value: number; href?: string }>();
   for (const p of current) {
     const label = (p.departmentId && departmentName.get(p.departmentId)) || "No department";
