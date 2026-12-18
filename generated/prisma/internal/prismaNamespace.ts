@@ -633,7 +633,24 @@ export const ModelName = {
   AuthorityCoverageRequirement: 'AuthorityCoverageRequirement',
   WorkflowTemplate: 'WorkflowTemplate',
   WorkflowDecision: 'WorkflowDecision',
-  GovernanceOutbox: 'GovernanceOutbox'
+  GovernanceOutbox: 'GovernanceOutbox',
+  InventoryCategory: 'InventoryCategory',
+  InventoryFieldDefinition: 'InventoryFieldDefinition',
+  InventoryUnit: 'InventoryUnit',
+  InventoryItem: 'InventoryItem',
+  InventoryItemUnit: 'InventoryItemUnit',
+  InventoryItemDocument: 'InventoryItemDocument',
+  InventorySupplier: 'InventorySupplier',
+  InventoryItemSupplier: 'InventoryItemSupplier',
+  InventoryCompatibility: 'InventoryCompatibility',
+  InventoryLocationSetting: 'InventoryLocationSetting',
+  InventoryBatch: 'InventoryBatch',
+  InventoryBalance: 'InventoryBalance',
+  InventoryTransaction: 'InventoryTransaction',
+  InventoryTransactionLine: 'InventoryTransactionLine',
+  InventoryTransactionDocument: 'InventoryTransactionDocument',
+  InventoryReorderPolicy: 'InventoryReorderPolicy',
+  InventorySequence: 'InventorySequence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -649,7 +666,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -18191,6 +18208,1264 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    InventoryCategory: {
+      payload: Prisma.$InventoryCategoryPayload<ExtArgs>
+      fields: Prisma.InventoryCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryCategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryCategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryCategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>
+        }
+        update: {
+          args: Prisma.InventoryCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryCategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryCategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryCategory>
+        }
+        groupBy: {
+          args: Prisma.InventoryCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryFieldDefinition: {
+      payload: Prisma.$InventoryFieldDefinitionPayload<ExtArgs>
+      fields: Prisma.InventoryFieldDefinitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryFieldDefinitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryFieldDefinitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryFieldDefinitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryFieldDefinitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryFieldDefinitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryFieldDefinitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryFieldDefinitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryFieldDefinitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryFieldDefinitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>
+        }
+        update: {
+          args: Prisma.InventoryFieldDefinitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryFieldDefinitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryFieldDefinitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryFieldDefinitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryFieldDefinitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryFieldDefinitionPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryFieldDefinitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryFieldDefinition>
+        }
+        groupBy: {
+          args: Prisma.InventoryFieldDefinitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryFieldDefinitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryFieldDefinitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryFieldDefinitionCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryUnit: {
+      payload: Prisma.$InventoryUnitPayload<ExtArgs>
+      fields: Prisma.InventoryUnitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryUnitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryUnitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryUnitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryUnitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryUnitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryUnitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryUnitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryUnitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryUnitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>
+        }
+        update: {
+          args: Prisma.InventoryUnitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryUnitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryUnitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryUnitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryUnitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryUnitPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryUnitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryUnit>
+        }
+        groupBy: {
+          args: Prisma.InventoryUnitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryUnitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryUnitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryUnitCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryItem: {
+      payload: Prisma.$InventoryItemPayload<ExtArgs>
+      fields: Prisma.InventoryItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>
+        }
+        update: {
+          args: Prisma.InventoryItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryItem>
+        }
+        groupBy: {
+          args: Prisma.InventoryItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryItemUnit: {
+      payload: Prisma.$InventoryItemUnitPayload<ExtArgs>
+      fields: Prisma.InventoryItemUnitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryItemUnitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryItemUnitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryItemUnitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryItemUnitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryItemUnitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryItemUnitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryItemUnitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryItemUnitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryItemUnitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>
+        }
+        update: {
+          args: Prisma.InventoryItemUnitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryItemUnitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryItemUnitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryItemUnitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryItemUnitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemUnitPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryItemUnitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryItemUnit>
+        }
+        groupBy: {
+          args: Prisma.InventoryItemUnitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemUnitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryItemUnitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemUnitCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryItemDocument: {
+      payload: Prisma.$InventoryItemDocumentPayload<ExtArgs>
+      fields: Prisma.InventoryItemDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryItemDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryItemDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryItemDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryItemDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryItemDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryItemDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryItemDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryItemDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryItemDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>
+        }
+        update: {
+          args: Prisma.InventoryItemDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryItemDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryItemDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryItemDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryItemDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryItemDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryItemDocument>
+        }
+        groupBy: {
+          args: Prisma.InventoryItemDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryItemDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventorySupplier: {
+      payload: Prisma.$InventorySupplierPayload<ExtArgs>
+      fields: Prisma.InventorySupplierFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventorySupplierFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventorySupplierFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>
+        }
+        findFirst: {
+          args: Prisma.InventorySupplierFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventorySupplierFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>
+        }
+        findMany: {
+          args: Prisma.InventorySupplierFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>[]
+        }
+        create: {
+          args: Prisma.InventorySupplierCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>
+        }
+        createMany: {
+          args: Prisma.InventorySupplierCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventorySupplierCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>[]
+        }
+        delete: {
+          args: Prisma.InventorySupplierDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>
+        }
+        update: {
+          args: Prisma.InventorySupplierUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventorySupplierDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventorySupplierUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventorySupplierUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventorySupplierUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySupplierPayload>
+        }
+        aggregate: {
+          args: Prisma.InventorySupplierAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventorySupplier>
+        }
+        groupBy: {
+          args: Prisma.InventorySupplierGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventorySupplierGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventorySupplierCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventorySupplierCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryItemSupplier: {
+      payload: Prisma.$InventoryItemSupplierPayload<ExtArgs>
+      fields: Prisma.InventoryItemSupplierFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryItemSupplierFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryItemSupplierFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryItemSupplierFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryItemSupplierFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryItemSupplierFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryItemSupplierCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryItemSupplierCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryItemSupplierCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryItemSupplierDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>
+        }
+        update: {
+          args: Prisma.InventoryItemSupplierUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryItemSupplierDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryItemSupplierUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryItemSupplierUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryItemSupplierUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryItemSupplierPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryItemSupplierAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryItemSupplier>
+        }
+        groupBy: {
+          args: Prisma.InventoryItemSupplierGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemSupplierGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryItemSupplierCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryItemSupplierCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryCompatibility: {
+      payload: Prisma.$InventoryCompatibilityPayload<ExtArgs>
+      fields: Prisma.InventoryCompatibilityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryCompatibilityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryCompatibilityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryCompatibilityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryCompatibilityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryCompatibilityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryCompatibilityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryCompatibilityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryCompatibilityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryCompatibilityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>
+        }
+        update: {
+          args: Prisma.InventoryCompatibilityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryCompatibilityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryCompatibilityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryCompatibilityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryCompatibilityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryCompatibilityPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryCompatibilityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryCompatibility>
+        }
+        groupBy: {
+          args: Prisma.InventoryCompatibilityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryCompatibilityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryCompatibilityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryCompatibilityCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryLocationSetting: {
+      payload: Prisma.$InventoryLocationSettingPayload<ExtArgs>
+      fields: Prisma.InventoryLocationSettingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryLocationSettingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryLocationSettingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryLocationSettingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryLocationSettingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryLocationSettingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryLocationSettingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryLocationSettingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryLocationSettingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryLocationSettingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>
+        }
+        update: {
+          args: Prisma.InventoryLocationSettingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryLocationSettingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryLocationSettingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryLocationSettingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryLocationSettingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryLocationSettingPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryLocationSettingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryLocationSetting>
+        }
+        groupBy: {
+          args: Prisma.InventoryLocationSettingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryLocationSettingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryLocationSettingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryLocationSettingCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryBatch: {
+      payload: Prisma.$InventoryBatchPayload<ExtArgs>
+      fields: Prisma.InventoryBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>
+        }
+        update: {
+          args: Prisma.InventoryBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryBatch>
+        }
+        groupBy: {
+          args: Prisma.InventoryBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryBatchCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryBalance: {
+      payload: Prisma.$InventoryBalancePayload<ExtArgs>
+      fields: Prisma.InventoryBalanceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryBalanceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryBalanceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryBalanceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryBalanceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>
+        }
+        findMany: {
+          args: Prisma.InventoryBalanceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>[]
+        }
+        create: {
+          args: Prisma.InventoryBalanceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>
+        }
+        createMany: {
+          args: Prisma.InventoryBalanceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryBalanceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryBalanceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>
+        }
+        update: {
+          args: Prisma.InventoryBalanceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryBalanceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryBalanceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryBalanceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryBalanceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryBalancePayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryBalanceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryBalance>
+        }
+        groupBy: {
+          args: Prisma.InventoryBalanceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryBalanceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryBalanceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryBalanceCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryTransaction: {
+      payload: Prisma.$InventoryTransactionPayload<ExtArgs>
+      fields: Prisma.InventoryTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>
+        }
+        update: {
+          args: Prisma.InventoryTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryTransaction>
+        }
+        groupBy: {
+          args: Prisma.InventoryTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryTransactionLine: {
+      payload: Prisma.$InventoryTransactionLinePayload<ExtArgs>
+      fields: Prisma.InventoryTransactionLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryTransactionLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryTransactionLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryTransactionLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryTransactionLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>
+        }
+        findMany: {
+          args: Prisma.InventoryTransactionLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>[]
+        }
+        create: {
+          args: Prisma.InventoryTransactionLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>
+        }
+        createMany: {
+          args: Prisma.InventoryTransactionLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryTransactionLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryTransactionLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>
+        }
+        update: {
+          args: Prisma.InventoryTransactionLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryTransactionLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryTransactionLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryTransactionLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryTransactionLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionLinePayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryTransactionLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryTransactionLine>
+        }
+        groupBy: {
+          args: Prisma.InventoryTransactionLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryTransactionLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryTransactionLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryTransactionLineCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryTransactionDocument: {
+      payload: Prisma.$InventoryTransactionDocumentPayload<ExtArgs>
+      fields: Prisma.InventoryTransactionDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryTransactionDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryTransactionDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryTransactionDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryTransactionDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryTransactionDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryTransactionDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryTransactionDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryTransactionDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryTransactionDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>
+        }
+        update: {
+          args: Prisma.InventoryTransactionDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryTransactionDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryTransactionDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryTransactionDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryTransactionDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryTransactionDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryTransactionDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryTransactionDocument>
+        }
+        groupBy: {
+          args: Prisma.InventoryTransactionDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryTransactionDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryTransactionDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryTransactionDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventoryReorderPolicy: {
+      payload: Prisma.$InventoryReorderPolicyPayload<ExtArgs>
+      fields: Prisma.InventoryReorderPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryReorderPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryReorderPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryReorderPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryReorderPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryReorderPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryReorderPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryReorderPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryReorderPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryReorderPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>
+        }
+        update: {
+          args: Prisma.InventoryReorderPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryReorderPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryReorderPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryReorderPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryReorderPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryReorderPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryReorderPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryReorderPolicy>
+        }
+        groupBy: {
+          args: Prisma.InventoryReorderPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryReorderPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryReorderPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryReorderPolicyCountAggregateOutputType> | number
+        }
+      }
+    }
+    InventorySequence: {
+      payload: Prisma.$InventorySequencePayload<ExtArgs>
+      fields: Prisma.InventorySequenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventorySequenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventorySequenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>
+        }
+        findFirst: {
+          args: Prisma.InventorySequenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventorySequenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>
+        }
+        findMany: {
+          args: Prisma.InventorySequenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>[]
+        }
+        create: {
+          args: Prisma.InventorySequenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>
+        }
+        createMany: {
+          args: Prisma.InventorySequenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventorySequenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>[]
+        }
+        delete: {
+          args: Prisma.InventorySequenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>
+        }
+        update: {
+          args: Prisma.InventorySequenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>
+        }
+        deleteMany: {
+          args: Prisma.InventorySequenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventorySequenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventorySequenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>[]
+        }
+        upsert: {
+          args: Prisma.InventorySequenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventorySequencePayload>
+        }
+        aggregate: {
+          args: Prisma.InventorySequenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventorySequence>
+        }
+        groupBy: {
+          args: Prisma.InventorySequenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventorySequenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventorySequenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventorySequenceCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -23327,6 +24602,288 @@ export const GovernanceOutboxScalarFieldEnum = {
 export type GovernanceOutboxScalarFieldEnum = (typeof GovernanceOutboxScalarFieldEnum)[keyof typeof GovernanceOutboxScalarFieldEnum]
 
 
+export const InventoryCategoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  parentId: 'parentId',
+  name: 'name',
+  description: 'description',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryCategoryScalarFieldEnum = (typeof InventoryCategoryScalarFieldEnum)[keyof typeof InventoryCategoryScalarFieldEnum]
+
+
+export const InventoryFieldDefinitionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  categoryId: 'categoryId',
+  key: 'key',
+  label: 'label',
+  fieldType: 'fieldType',
+  required: 'required',
+  options: 'options',
+  unit: 'unit',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryFieldDefinitionScalarFieldEnum = (typeof InventoryFieldDefinitionScalarFieldEnum)[keyof typeof InventoryFieldDefinitionScalarFieldEnum]
+
+
+export const InventoryUnitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  plural: 'plural',
+  allowsFraction: 'allowsFraction',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryUnitScalarFieldEnum = (typeof InventoryUnitScalarFieldEnum)[keyof typeof InventoryUnitScalarFieldEnum]
+
+
+export const InventoryItemScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  sku: 'sku',
+  name: 'name',
+  description: 'description',
+  categoryId: 'categoryId',
+  brand: 'brand',
+  model: 'model',
+  baseUnitId: 'baseUnitId',
+  barcode: 'barcode',
+  responsibleDepartmentId: 'responsibleDepartmentId',
+  photoFileId: 'photoFileId',
+  tracksBatches: 'tracksBatches',
+  tracksExpiry: 'tracksExpiry',
+  status: 'status',
+  archivedAt: 'archivedAt',
+  mergedIntoId: 'mergedIntoId',
+  notes: 'notes',
+  attributes: 'attributes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryItemScalarFieldEnum = (typeof InventoryItemScalarFieldEnum)[keyof typeof InventoryItemScalarFieldEnum]
+
+
+export const InventoryItemUnitScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  unitId: 'unitId',
+  factor: 'factor',
+  barcode: 'barcode',
+  isDefault: 'isDefault'
+} as const
+
+export type InventoryItemUnitScalarFieldEnum = (typeof InventoryItemUnitScalarFieldEnum)[keyof typeof InventoryItemUnitScalarFieldEnum]
+
+
+export const InventoryItemDocumentScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  storedFileId: 'storedFileId',
+  kind: 'kind',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryItemDocumentScalarFieldEnum = (typeof InventoryItemDocumentScalarFieldEnum)[keyof typeof InventoryItemDocumentScalarFieldEnum]
+
+
+export const InventorySupplierScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  contactName: 'contactName',
+  phone: 'phone',
+  email: 'email',
+  website: 'website',
+  address: 'address',
+  leadTimeDays: 'leadTimeDays',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventorySupplierScalarFieldEnum = (typeof InventorySupplierScalarFieldEnum)[keyof typeof InventorySupplierScalarFieldEnum]
+
+
+export const InventoryItemSupplierScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  supplierId: 'supplierId',
+  supplierCode: 'supplierCode',
+  isPreferred: 'isPreferred',
+  lastPrice: 'lastPrice',
+  lastPurchasedOn: 'lastPurchasedOn',
+  leadTimeDays: 'leadTimeDays'
+} as const
+
+export type InventoryItemSupplierScalarFieldEnum = (typeof InventoryItemSupplierScalarFieldEnum)[keyof typeof InventoryItemSupplierScalarFieldEnum]
+
+
+export const InventoryCompatibilityScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  assetId: 'assetId',
+  manufacturer: 'manufacturer',
+  modelName: 'modelName',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryCompatibilityScalarFieldEnum = (typeof InventoryCompatibilityScalarFieldEnum)[keyof typeof InventoryCompatibilityScalarFieldEnum]
+
+
+export const InventoryLocationSettingScalarFieldEnum = {
+  locationId: 'locationId',
+  organizationId: 'organizationId',
+  holdsStock: 'holdsStock',
+  isDefault: 'isDefault',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryLocationSettingScalarFieldEnum = (typeof InventoryLocationSettingScalarFieldEnum)[keyof typeof InventoryLocationSettingScalarFieldEnum]
+
+
+export const InventoryBatchScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  batchNumber: 'batchNumber',
+  expiresOn: 'expiresOn',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryBatchScalarFieldEnum = (typeof InventoryBatchScalarFieldEnum)[keyof typeof InventoryBatchScalarFieldEnum]
+
+
+export const InventoryBalanceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  locationId: 'locationId',
+  batchId: 'batchId',
+  onHand: 'onHand',
+  reserved: 'reserved',
+  version: 'version',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryBalanceScalarFieldEnum = (typeof InventoryBalanceScalarFieldEnum)[keyof typeof InventoryBalanceScalarFieldEnum]
+
+
+export const InventoryTransactionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  number: 'number',
+  type: 'type',
+  status: 'status',
+  occurredAt: 'occurredAt',
+  postedAt: 'postedAt',
+  createdByUserId: 'createdByUserId',
+  postedByUserId: 'postedByUserId',
+  recipientType: 'recipientType',
+  recipientEmployeeId: 'recipientEmployeeId',
+  recipientDepartmentId: 'recipientDepartmentId',
+  recipientLocationId: 'recipientLocationId',
+  recipientAssetId: 'recipientAssetId',
+  recipientText: 'recipientText',
+  supplierId: 'supplierId',
+  reason: 'reason',
+  reference: 'reference',
+  notes: 'notes',
+  idempotencyKey: 'idempotencyKey',
+  reversesId: 'reversesId',
+  needsAcknowledgement: 'needsAcknowledgement',
+  acknowledgedAt: 'acknowledgedAt',
+  acknowledgedByUserId: 'acknowledgedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryTransactionScalarFieldEnum = (typeof InventoryTransactionScalarFieldEnum)[keyof typeof InventoryTransactionScalarFieldEnum]
+
+
+export const InventoryTransactionLineScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  lineNo: 'lineNo',
+  itemId: 'itemId',
+  batchId: 'batchId',
+  fromLocationId: 'fromLocationId',
+  toLocationId: 'toLocationId',
+  quantity: 'quantity',
+  enteredQuantity: 'enteredQuantity',
+  enteredUnitId: 'enteredUnitId',
+  unitCost: 'unitCost',
+  fromReserved: 'fromReserved',
+  reason: 'reason'
+} as const
+
+export type InventoryTransactionLineScalarFieldEnum = (typeof InventoryTransactionLineScalarFieldEnum)[keyof typeof InventoryTransactionLineScalarFieldEnum]
+
+
+export const InventoryTransactionDocumentScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  storedFileId: 'storedFileId',
+  kind: 'kind',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryTransactionDocumentScalarFieldEnum = (typeof InventoryTransactionDocumentScalarFieldEnum)[keyof typeof InventoryTransactionDocumentScalarFieldEnum]
+
+
+export const InventoryReorderPolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  categoryId: 'categoryId',
+  itemId: 'itemId',
+  locationId: 'locationId',
+  earlyWarnAt: 'earlyWarnAt',
+  reorderAt: 'reorderAt',
+  criticalAt: 'criticalAt',
+  minLevel: 'minLevel',
+  maxLevel: 'maxLevel',
+  reorderQuantity: 'reorderQuantity',
+  alertsOn: 'alertsOn',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryReorderPolicyScalarFieldEnum = (typeof InventoryReorderPolicyScalarFieldEnum)[keyof typeof InventoryReorderPolicyScalarFieldEnum]
+
+
+export const InventorySequenceScalarFieldEnum = {
+  organizationId: 'organizationId',
+  kind: 'kind',
+  year: 'year',
+  lastValue: 'lastValue'
+} as const
+
+export type InventorySequenceScalarFieldEnum = (typeof InventorySequenceScalarFieldEnum)[keyof typeof InventorySequenceScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -26057,6 +27614,23 @@ export type GlobalOmitConfig = {
   workflowTemplate?: Prisma.WorkflowTemplateOmit
   workflowDecision?: Prisma.WorkflowDecisionOmit
   governanceOutbox?: Prisma.GovernanceOutboxOmit
+  inventoryCategory?: Prisma.InventoryCategoryOmit
+  inventoryFieldDefinition?: Prisma.InventoryFieldDefinitionOmit
+  inventoryUnit?: Prisma.InventoryUnitOmit
+  inventoryItem?: Prisma.InventoryItemOmit
+  inventoryItemUnit?: Prisma.InventoryItemUnitOmit
+  inventoryItemDocument?: Prisma.InventoryItemDocumentOmit
+  inventorySupplier?: Prisma.InventorySupplierOmit
+  inventoryItemSupplier?: Prisma.InventoryItemSupplierOmit
+  inventoryCompatibility?: Prisma.InventoryCompatibilityOmit
+  inventoryLocationSetting?: Prisma.InventoryLocationSettingOmit
+  inventoryBatch?: Prisma.InventoryBatchOmit
+  inventoryBalance?: Prisma.InventoryBalanceOmit
+  inventoryTransaction?: Prisma.InventoryTransactionOmit
+  inventoryTransactionLine?: Prisma.InventoryTransactionLineOmit
+  inventoryTransactionDocument?: Prisma.InventoryTransactionDocumentOmit
+  inventoryReorderPolicy?: Prisma.InventoryReorderPolicyOmit
+  inventorySequence?: Prisma.InventorySequenceOmit
 }
 
 /* Types for Logging */

@@ -287,7 +287,24 @@ export const ModelName = {
   AuthorityCoverageRequirement: 'AuthorityCoverageRequirement',
   WorkflowTemplate: 'WorkflowTemplate',
   WorkflowDecision: 'WorkflowDecision',
-  GovernanceOutbox: 'GovernanceOutbox'
+  GovernanceOutbox: 'GovernanceOutbox',
+  InventoryCategory: 'InventoryCategory',
+  InventoryFieldDefinition: 'InventoryFieldDefinition',
+  InventoryUnit: 'InventoryUnit',
+  InventoryItem: 'InventoryItem',
+  InventoryItemUnit: 'InventoryItemUnit',
+  InventoryItemDocument: 'InventoryItemDocument',
+  InventorySupplier: 'InventorySupplier',
+  InventoryItemSupplier: 'InventoryItemSupplier',
+  InventoryCompatibility: 'InventoryCompatibility',
+  InventoryLocationSetting: 'InventoryLocationSetting',
+  InventoryBatch: 'InventoryBatch',
+  InventoryBalance: 'InventoryBalance',
+  InventoryTransaction: 'InventoryTransaction',
+  InventoryTransactionLine: 'InventoryTransactionLine',
+  InventoryTransactionDocument: 'InventoryTransactionDocument',
+  InventoryReorderPolicy: 'InventoryReorderPolicy',
+  InventorySequence: 'InventorySequence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -5401,6 +5418,288 @@ export const GovernanceOutboxScalarFieldEnum = {
 } as const
 
 export type GovernanceOutboxScalarFieldEnum = (typeof GovernanceOutboxScalarFieldEnum)[keyof typeof GovernanceOutboxScalarFieldEnum]
+
+
+export const InventoryCategoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  parentId: 'parentId',
+  name: 'name',
+  description: 'description',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryCategoryScalarFieldEnum = (typeof InventoryCategoryScalarFieldEnum)[keyof typeof InventoryCategoryScalarFieldEnum]
+
+
+export const InventoryFieldDefinitionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  categoryId: 'categoryId',
+  key: 'key',
+  label: 'label',
+  fieldType: 'fieldType',
+  required: 'required',
+  options: 'options',
+  unit: 'unit',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryFieldDefinitionScalarFieldEnum = (typeof InventoryFieldDefinitionScalarFieldEnum)[keyof typeof InventoryFieldDefinitionScalarFieldEnum]
+
+
+export const InventoryUnitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  plural: 'plural',
+  allowsFraction: 'allowsFraction',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryUnitScalarFieldEnum = (typeof InventoryUnitScalarFieldEnum)[keyof typeof InventoryUnitScalarFieldEnum]
+
+
+export const InventoryItemScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  sku: 'sku',
+  name: 'name',
+  description: 'description',
+  categoryId: 'categoryId',
+  brand: 'brand',
+  model: 'model',
+  baseUnitId: 'baseUnitId',
+  barcode: 'barcode',
+  responsibleDepartmentId: 'responsibleDepartmentId',
+  photoFileId: 'photoFileId',
+  tracksBatches: 'tracksBatches',
+  tracksExpiry: 'tracksExpiry',
+  status: 'status',
+  archivedAt: 'archivedAt',
+  mergedIntoId: 'mergedIntoId',
+  notes: 'notes',
+  attributes: 'attributes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryItemScalarFieldEnum = (typeof InventoryItemScalarFieldEnum)[keyof typeof InventoryItemScalarFieldEnum]
+
+
+export const InventoryItemUnitScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  unitId: 'unitId',
+  factor: 'factor',
+  barcode: 'barcode',
+  isDefault: 'isDefault'
+} as const
+
+export type InventoryItemUnitScalarFieldEnum = (typeof InventoryItemUnitScalarFieldEnum)[keyof typeof InventoryItemUnitScalarFieldEnum]
+
+
+export const InventoryItemDocumentScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  storedFileId: 'storedFileId',
+  kind: 'kind',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryItemDocumentScalarFieldEnum = (typeof InventoryItemDocumentScalarFieldEnum)[keyof typeof InventoryItemDocumentScalarFieldEnum]
+
+
+export const InventorySupplierScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  contactName: 'contactName',
+  phone: 'phone',
+  email: 'email',
+  website: 'website',
+  address: 'address',
+  leadTimeDays: 'leadTimeDays',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventorySupplierScalarFieldEnum = (typeof InventorySupplierScalarFieldEnum)[keyof typeof InventorySupplierScalarFieldEnum]
+
+
+export const InventoryItemSupplierScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  supplierId: 'supplierId',
+  supplierCode: 'supplierCode',
+  isPreferred: 'isPreferred',
+  lastPrice: 'lastPrice',
+  lastPurchasedOn: 'lastPurchasedOn',
+  leadTimeDays: 'leadTimeDays'
+} as const
+
+export type InventoryItemSupplierScalarFieldEnum = (typeof InventoryItemSupplierScalarFieldEnum)[keyof typeof InventoryItemSupplierScalarFieldEnum]
+
+
+export const InventoryCompatibilityScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  assetId: 'assetId',
+  manufacturer: 'manufacturer',
+  modelName: 'modelName',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryCompatibilityScalarFieldEnum = (typeof InventoryCompatibilityScalarFieldEnum)[keyof typeof InventoryCompatibilityScalarFieldEnum]
+
+
+export const InventoryLocationSettingScalarFieldEnum = {
+  locationId: 'locationId',
+  organizationId: 'organizationId',
+  holdsStock: 'holdsStock',
+  isDefault: 'isDefault',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryLocationSettingScalarFieldEnum = (typeof InventoryLocationSettingScalarFieldEnum)[keyof typeof InventoryLocationSettingScalarFieldEnum]
+
+
+export const InventoryBatchScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  batchNumber: 'batchNumber',
+  expiresOn: 'expiresOn',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryBatchScalarFieldEnum = (typeof InventoryBatchScalarFieldEnum)[keyof typeof InventoryBatchScalarFieldEnum]
+
+
+export const InventoryBalanceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  locationId: 'locationId',
+  batchId: 'batchId',
+  onHand: 'onHand',
+  reserved: 'reserved',
+  version: 'version',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryBalanceScalarFieldEnum = (typeof InventoryBalanceScalarFieldEnum)[keyof typeof InventoryBalanceScalarFieldEnum]
+
+
+export const InventoryTransactionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  number: 'number',
+  type: 'type',
+  status: 'status',
+  occurredAt: 'occurredAt',
+  postedAt: 'postedAt',
+  createdByUserId: 'createdByUserId',
+  postedByUserId: 'postedByUserId',
+  recipientType: 'recipientType',
+  recipientEmployeeId: 'recipientEmployeeId',
+  recipientDepartmentId: 'recipientDepartmentId',
+  recipientLocationId: 'recipientLocationId',
+  recipientAssetId: 'recipientAssetId',
+  recipientText: 'recipientText',
+  supplierId: 'supplierId',
+  reason: 'reason',
+  reference: 'reference',
+  notes: 'notes',
+  idempotencyKey: 'idempotencyKey',
+  reversesId: 'reversesId',
+  needsAcknowledgement: 'needsAcknowledgement',
+  acknowledgedAt: 'acknowledgedAt',
+  acknowledgedByUserId: 'acknowledgedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryTransactionScalarFieldEnum = (typeof InventoryTransactionScalarFieldEnum)[keyof typeof InventoryTransactionScalarFieldEnum]
+
+
+export const InventoryTransactionLineScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  lineNo: 'lineNo',
+  itemId: 'itemId',
+  batchId: 'batchId',
+  fromLocationId: 'fromLocationId',
+  toLocationId: 'toLocationId',
+  quantity: 'quantity',
+  enteredQuantity: 'enteredQuantity',
+  enteredUnitId: 'enteredUnitId',
+  unitCost: 'unitCost',
+  fromReserved: 'fromReserved',
+  reason: 'reason'
+} as const
+
+export type InventoryTransactionLineScalarFieldEnum = (typeof InventoryTransactionLineScalarFieldEnum)[keyof typeof InventoryTransactionLineScalarFieldEnum]
+
+
+export const InventoryTransactionDocumentScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  storedFileId: 'storedFileId',
+  kind: 'kind',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryTransactionDocumentScalarFieldEnum = (typeof InventoryTransactionDocumentScalarFieldEnum)[keyof typeof InventoryTransactionDocumentScalarFieldEnum]
+
+
+export const InventoryReorderPolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  categoryId: 'categoryId',
+  itemId: 'itemId',
+  locationId: 'locationId',
+  earlyWarnAt: 'earlyWarnAt',
+  reorderAt: 'reorderAt',
+  criticalAt: 'criticalAt',
+  minLevel: 'minLevel',
+  maxLevel: 'maxLevel',
+  reorderQuantity: 'reorderQuantity',
+  alertsOn: 'alertsOn',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryReorderPolicyScalarFieldEnum = (typeof InventoryReorderPolicyScalarFieldEnum)[keyof typeof InventoryReorderPolicyScalarFieldEnum]
+
+
+export const InventorySequenceScalarFieldEnum = {
+  organizationId: 'organizationId',
+  kind: 'kind',
+  year: 'year',
+  lastValue: 'lastValue'
+} as const
+
+export type InventorySequenceScalarFieldEnum = (typeof InventorySequenceScalarFieldEnum)[keyof typeof InventorySequenceScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1382,3 +1382,88 @@ export type WorkflowDecision = Prisma.WorkflowDecisionModel
  * Written in the same transaction as the outcome, delivered afterwards.
  */
 export type GovernanceOutbox = Prisma.GovernanceOutboxModel
+/**
+ * Model InventoryCategory
+ * Category tree (category → subcategory). Not hard-coded: starters are offered once.
+ */
+export type InventoryCategory = Prisma.InventoryCategoryModel
+/**
+ * Model InventoryFieldDefinition
+ * Custom fields per category (null category = every item). Values live in InventoryItem.attributes.
+ */
+export type InventoryFieldDefinition = Prisma.InventoryFieldDefinitionModel
+/**
+ * Model InventoryUnit
+ * Units of measure (each, ream, box, litre …).
+ */
+export type InventoryUnit = Prisma.InventoryUnitModel
+/**
+ * Model InventoryItem
+ * 
+ */
+export type InventoryItem = Prisma.InventoryItemModel
+/**
+ * Model InventoryItemUnit
+ * Pack sizes: one of `unit` holds `factor` base units (box = 12 each).
+ */
+export type InventoryItemUnit = Prisma.InventoryItemUnitModel
+/**
+ * Model InventoryItemDocument
+ * 
+ */
+export type InventoryItemDocument = Prisma.InventoryItemDocumentModel
+/**
+ * Model InventorySupplier
+ * 
+ */
+export type InventorySupplier = Prisma.InventorySupplierModel
+/**
+ * Model InventoryItemSupplier
+ * 
+ */
+export type InventoryItemSupplier = Prisma.InventoryItemSupplierModel
+/**
+ * Model InventoryCompatibility
+ * Which machines take an item: one asset, or every asset of a model.
+ */
+export type InventoryCompatibility = Prisma.InventoryCompatibilityModel
+/**
+ * Model InventoryLocationSetting
+ * Inventory's own settings for a location (from the shared location tree).
+ */
+export type InventoryLocationSetting = Prisma.InventoryLocationSettingModel
+/**
+ * Model InventoryBatch
+ * 
+ */
+export type InventoryBatch = Prisma.InventoryBatchModel
+/**
+ * Model InventoryBalance
+ * Projection of the ledger per item × location × batch. Written only by the stock engine.
+ */
+export type InventoryBalance = Prisma.InventoryBalanceModel
+/**
+ * Model InventoryTransaction
+ * One stock movement (header). POSTED rows are never edited; corrections are reversals.
+ */
+export type InventoryTransaction = Prisma.InventoryTransactionModel
+/**
+ * Model InventoryTransactionLine
+ * 
+ */
+export type InventoryTransactionLine = Prisma.InventoryTransactionLineModel
+/**
+ * Model InventoryTransactionDocument
+ * 
+ */
+export type InventoryTransactionDocument = Prisma.InventoryTransactionDocumentModel
+/**
+ * Model InventoryReorderPolicy
+ * Stock levels. Scope by the ids set: none = organisation default; category; item; item at a location. Most specific wins.
+ */
+export type InventoryReorderPolicy = Prisma.InventoryReorderPolicyModel
+/**
+ * Model InventorySequence
+ * Per-organisation document numbers (RCV, ISS, TRF …), one row per kind and year.
+ */
+export type InventorySequence = Prisma.InventorySequenceModel

@@ -50,6 +50,7 @@ import { sendInboxDigests } from "@/src/modules/communication/inbox/services/sen
 import { purgeExpiredMessages } from "@/src/modules/communication/messages/services/messages-service";
 import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/services/help-desk-service";
 import { takeMonthlyAssetSnapshots } from "@/src/modules/assets/services/asset-count-snapshot";
+import { checkInventoryLedger } from "@/src/modules/inventory/services/check-ledger";
 import { runSystemHealthCheck } from "@/src/modules/admin/services/system-health";
 import { lapseExpiredReservations } from "@/src/modules/registry/services/registry-lifecycle-service";
 import { notifyDueActions, notifyEndingReservations, notifyRepliesDue } from "@/src/modules/registry/services/registry-notifications";
@@ -185,6 +186,12 @@ const jobs: ScheduledJob[] = [
     // First run each month: record asset counts (baseline for the tiles' trend).
     name: "assets-monthly-snapshot",
     run: () => takeMonthlyAssetSnapshots(),
+  },
+  {
+    // Inventory balances must equal the sum of the stock ledger. Reports a
+    // difference; never changes stock by itself.
+    name: "inventory-ledger-check",
+    run: () => checkInventoryLedger(),
   },
   {
     // Off unless an organisation enables it (workflow.engine setting).

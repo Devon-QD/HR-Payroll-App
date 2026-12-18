@@ -113,6 +113,81 @@ export const permissions = [
     moduleKey: "assets",
   },
   {
+    code: "inventory.view",
+    name: "See inventory: items, stock and movements",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.cost.view",
+    name: "See inventory costs and stock value",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.items.manage",
+    name: "Register and edit inventory items, categories, units and suppliers",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.receive",
+    name: "Receive stock",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.issue",
+    name: "Issue stock",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.request",
+    name: "Request stock",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.transfer",
+    name: "Transfer stock between locations",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.adjust",
+    name: "Adjust, write off and reverse stock movements",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.stocktake",
+    name: "Count stock (stocktakes)",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.stocktake.approve",
+    name: "Approve stocktake corrections",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.thresholds.manage",
+    name: "Set stock levels and alert thresholds",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.delete",
+    name: "Archive, merge and delete inventory records",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.export",
+    name: "Export inventory reports",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.audit.view",
+    name: "See inventory change history",
+    moduleKey: "assets",
+  },
+  {
+    code: "inventory.settings",
+    name: "Change inventory settings",
+    moduleKey: "assets",
+  },
+  {
     code: "reports.view",
     name: "View reports",
     moduleKey: "reports",
@@ -571,6 +646,28 @@ export const leaveViewAllPermissionCodes = ["leave.view_all"] as const
  * can look people up without seeing personal dates. Granted additively by
  * 20270212090000_occasions_permission.
  */
+/** Inventory & Consumables (20270303090000_inventory_foundation), added to templates holding assets.* (additively). */
+export const inventoryPermissionCodes = [
+  "inventory.view",
+  "inventory.cost.view",
+  "inventory.items.manage",
+  "inventory.receive",
+  "inventory.issue",
+  "inventory.request",
+  "inventory.transfer",
+  "inventory.adjust",
+  "inventory.stocktake",
+  "inventory.stocktake.approve",
+  "inventory.thresholds.manage",
+  "inventory.delete",
+  "inventory.export",
+  "inventory.audit.view",
+  "inventory.settings",
+] as const;
+
+/** Seeing stock: templates that can see the asset register. Asking for stock comes with EMPLOYEE, which every staff login holds. */
+export const inventoryViewPermissionCodes = ["inventory.view"] as const;
+
 export const occasionsPermissionCodes = ["people.occasions.view"] as const
 
 /** Templates that see birthdays and anniversaries. */
@@ -611,7 +708,7 @@ export const roleTemplates: RoleTemplate[] = [
     name: "Employee",
     description:
       "Self-service: own profile, own leave requests, own payslip via /me. No org-wide HR or payroll directories.",
-    permissionCodes: [...selfServicePermissionCodes, ...messagesPermissionCodes],
+    permissionCodes: [...selfServicePermissionCodes, ...messagesPermissionCodes, "inventory.request"],
   },
   {
     code: "LEAVE_APPROVER",
@@ -639,6 +736,7 @@ export const roleTemplates: RoleTemplate[] = [
       "documents.view",
       "assets.view",
       "assets.manage",
+      ...inventoryPermissionCodes,
     ],
   },
   {
@@ -676,6 +774,7 @@ export const roleTemplates: RoleTemplate[] = [
       "documents.view",
       "assets.view",
       "assets.manage",
+      ...inventoryPermissionCodes,
     ],
   },
   {
@@ -895,6 +994,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "reports.view",
       "documents.view",
       "assets.view",
+      ...inventoryViewPermissionCodes,
       ...announcementPermissionCodes,
       "desk.hr.handle",
       "desk.confidential",
@@ -912,6 +1012,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "people.intake.submit",
       "documents.view",
       "assets.view",
+      ...inventoryViewPermissionCodes,
       "assets.intake.submit",
     ],
   },
@@ -997,6 +1098,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       // (owner decision, 2 Dec 2026).
       "assets.view",
       "assets.manage",
+      ...inventoryPermissionCodes,
       "assets.intake.submit",
       "documents.view",
       "desk.assets.handle",
@@ -1014,6 +1116,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "contracts.remuneration.view",
       "documents.view",
       "assets.view",
+      ...inventoryViewPermissionCodes,
       ...payrollReadCodes,
       "administration.view",
       "identity.user.view",

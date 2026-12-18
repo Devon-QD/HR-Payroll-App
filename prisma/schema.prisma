@@ -5,7 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["core", "hr", "payroll", "notifications", "audit", "assets"]
+  schemas  = ["core", "hr", "payroll", "notifications", "audit", "assets", "inventory"]
 }
 
 enum ModuleHealth {
@@ -1279,6 +1279,12 @@ model Location {
   positions         Position[]         @relation("PositionLocation")
   registryRecords   RegistryRecord[]   @relation("RegistryRecordLocation")
 
+  inventorySetting   InventoryLocationSetting?  @relation("InventoryLocationSetting")
+  inventoryBalances  InventoryBalance[]         @relation("InventoryBalance")
+  inventoryIssuedTo  InventoryTransaction[]     @relation("InventoryRecipientLocation")
+  inventoryLinesFrom InventoryTransactionLine[] @relation("InventoryLineFrom")
+  inventoryLinesTo   InventoryTransactionLine[] @relation("InventoryLineTo")
+  inventoryPolicies  InventoryReorderPolicy[]   @relation("InventoryReorderPolicyLocation")
   @@unique([organizationId, code])
   @@index([organizationId, status])
   @@index([parentId])
@@ -1524,6 +1530,8 @@ model Department {
   registryRecords         RegistryRecord[]     @relation("RegistryRecordDepartment")
   responsibleRegistryRecords RegistryRecord[]  @relation("RegistryRecordResponsibleDepartment")
 
+  inventoryItems    InventoryItem[]        @relation("InventoryItemDepartment")
+  inventoryIssuedTo InventoryTransaction[] @relation("InventoryRecipientDepartment")
   @@unique([organizationId, name])
   @@unique([organizationId, code])
   @@index([parentId])
@@ -1769,6 +1777,7 @@ model Employee {
 
   user User?
 
+  inventoryIssuedTo InventoryTransaction[] @relation("InventoryRecipientEmployee")
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, isArchived, employmentStatus])
   @@index([organizationId, workforceCategory])
@@ -3434,6 +3443,9 @@ model StoredFile {
   registryRecordAttachments RegistryRecordAttachment[]
   allowanceCategoryDocuments AllowanceCategory[]
 
+  inventoryItemPhotos       InventoryItem[]                @relation("InventoryItemPhoto")
+  inventoryItemDocuments    InventoryItemDocument[]        @relation("InventoryItemDocument")
+  inventoryTransactionFiles InventoryTransactionDocument[] @relation("InventoryTransactionDocument")
   @@unique([organizationId, storageKey])
   @@index([uploadedByUserId])
   @@index([retentionUntil])
@@ -6505,6 +6517,8 @@ model Asset {
   mobilityClassification  AssetClassification? @relation("AssetMobility", fields: [mobilityClassificationId], references: [id], onDelete: Restrict)
   ownershipClassification AssetClassification? @relation("AssetOwnership", fields: [ownershipClassificationId], references: [id], onDelete: Restrict)
 
+  inventoryCompatibility InventoryCompatibility[] @relation("InventoryCompatibility")
+  inventoryIssuedTo      InventoryTransaction[]   @relation("InventoryRecipientAsset")
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
   @@unique([organizationId, serialNumberKey])
@@ -9946,4 +9960,430 @@ model GovernanceOutbox {
   @@index([deliveredAt, failedAt, nextAttemptAt])
   @@map("governance_outbox")
   @@schema("core")
+}
+
+// ─── Inventory & Consumables (schema "inventory") ────────────────────────────
+// Ledger first: inventory_transactions + lines are the record of every stock
+// change; inventory_balances is a projection kept in step inside the same
+// database transaction (src/modules/inventory/services/stock-engine.ts) and
+// reconciled against the ledger. Locations, departments, employees, assets
+// and files are referenced, never copied.
+
+/// Category tree (category → subcategory). Not hard-coded: starters are offered once.
+model InventoryCategory {
+  id             String   @id @default(cuid())
+  organizationId String
+  parentId       String?
+  name           String
+  description    String?
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  parent   InventoryCategory?         @relation("InventoryCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children InventoryCategory[]        @relation("InventoryCategoryTree")
+  items    InventoryItem[]
+  fields   InventoryFieldDefinition[]
+  policies InventoryReorderPolicy[]
+
+  @@unique([organizationId, parentId, name])
+  @@index([organizationId, isActive])
+  @@index([parentId])
+  @@map("categories")
+  @@schema("inventory")
+}
+
+/// Custom fields per category (null category = every item). Values live in InventoryItem.attributes.
+model InventoryFieldDefinition {
+  id             String   @id @default(cuid())
+  organizationId String
+  categoryId     String?
+  key            String
+  label          String
+  /// TEXT | NUMBER | DATE | SELECT | BOOLEAN
+  fieldType      String
+  required       Boolean  @default(false)
+  options        Json?
+  unit           String?
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category InventoryCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, categoryId, key])
+  @@map("field_definitions")
+  @@schema("inventory")
+}
+
+/// Units of measure (each, ream, box, litre …).
+model InventoryUnit {
+  id             String   @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  plural         String?
+  allowsFraction Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  baseFor InventoryItem[]
+  packs   InventoryItemUnit[]
+  lines   InventoryTransactionLine[]
+
+  @@unique([organizationId, code])
+  @@map("units")
+  @@schema("inventory")
+}
+
+model InventoryItem {
+  id                      String    @id @default(cuid())
+  organizationId          String
+  sku                     String
+  name                    String
+  description             String?
+  categoryId              String
+  brand                   String?
+  model                   String?
+  baseUnitId              String
+  barcode                 String?
+  responsibleDepartmentId String?
+  photoFileId             String?
+  tracksBatches           Boolean   @default(false)
+  tracksExpiry            Boolean   @default(false)
+  /// ACTIVE | ARCHIVED
+  status                  String    @default("ACTIVE")
+  archivedAt              DateTime?
+  /// Set when this record was merged into another (kept for history).
+  mergedIntoId            String?
+  notes                   String?
+  attributes              Json      @default("{}")
+  createdByUserId         String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  category              InventoryCategory          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  baseUnit              InventoryUnit              @relation(fields: [baseUnitId], references: [id], onDelete: Restrict)
+  responsibleDepartment Department?                @relation("InventoryItemDepartment", fields: [responsibleDepartmentId], references: [id], onDelete: SetNull)
+  photoFile             StoredFile?                @relation("InventoryItemPhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
+  mergedInto            InventoryItem?             @relation("InventoryItemMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedFrom            InventoryItem[]            @relation("InventoryItemMerge")
+  units                 InventoryItemUnit[]
+  documents             InventoryItemDocument[]
+  suppliers             InventoryItemSupplier[]
+  compatibility         InventoryCompatibility[]
+  batches               InventoryBatch[]
+  balances              InventoryBalance[]
+  lines                 InventoryTransactionLine[]
+  policies              InventoryReorderPolicy[]
+
+  @@unique([organizationId, sku])
+  @@index([organizationId, status])
+  @@index([categoryId])
+  @@index([responsibleDepartmentId])
+  @@map("items")
+  @@schema("inventory")
+}
+
+/// Pack sizes: one of `unit` holds `factor` base units (box = 12 each).
+model InventoryItemUnit {
+  id        String  @id @default(cuid())
+  itemId    String
+  unitId    String
+  factor    Decimal @db.Decimal(14, 3)
+  barcode   String?
+  isDefault Boolean @default(false)
+
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  unit InventoryUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@unique([itemId, unitId])
+  @@map("item_units")
+  @@schema("inventory")
+}
+
+model InventoryItemDocument {
+  id              String   @id @default(cuid())
+  itemId          String
+  storedFileId    String
+  /// DATASHEET | SAFETY | PHOTO | OTHER
+  kind            String   @default("OTHER")
+  notes           String?
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  item       InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  storedFile StoredFile    @relation("InventoryItemDocument", fields: [storedFileId], references: [id], onDelete: Restrict)
+
+  @@index([itemId])
+  @@map("item_documents")
+  @@schema("inventory")
+}
+
+model InventorySupplier {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  contactName    String?
+  phone          String?
+  email          String?
+  website        String?
+  address        String?
+  leadTimeDays   Int?
+  notes          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  items        InventoryItemSupplier[]
+  transactions InventoryTransaction[]
+
+  @@unique([organizationId, name])
+  @@map("suppliers")
+  @@schema("inventory")
+}
+
+model InventoryItemSupplier {
+  id              String    @id @default(cuid())
+  itemId          String
+  supplierId      String
+  supplierCode    String?
+  isPreferred     Boolean   @default(false)
+  lastPrice       Decimal?  @db.Decimal(14, 4)
+  lastPurchasedOn DateTime? @db.Date
+  leadTimeDays    Int?
+
+  item     InventoryItem     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  supplier InventorySupplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, supplierId])
+  @@index([supplierId])
+  @@map("item_suppliers")
+  @@schema("inventory")
+}
+
+/// Which machines take an item: one asset, or every asset of a model.
+model InventoryCompatibility {
+  id             String   @id @default(cuid())
+  organizationId String
+  itemId         String
+  assetId        String?
+  manufacturer   String?
+  modelName      String?
+  createdAt      DateTime @default(now())
+
+  item  InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  asset Asset?        @relation("InventoryCompatibility", fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@index([assetId])
+  @@index([organizationId, modelName])
+  @@map("compatibility")
+  @@schema("inventory")
+}
+
+/// Inventory's own settings for a location (from the shared location tree).
+model InventoryLocationSetting {
+  locationId     String   @id
+  organizationId String
+  holdsStock     Boolean  @default(true)
+  isDefault      Boolean  @default(false)
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  location Location @relation("InventoryLocationSetting", fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("location_settings")
+  @@schema("inventory")
+}
+
+model InventoryBatch {
+  id          String    @id @default(cuid())
+  itemId      String
+  batchNumber String
+  expiresOn   DateTime? @db.Date
+  notes       String?
+  createdAt   DateTime  @default(now())
+
+  item     InventoryItem              @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  balances InventoryBalance[]
+  lines    InventoryTransactionLine[]
+
+  @@unique([itemId, batchNumber])
+  @@index([expiresOn])
+  @@map("batches")
+  @@schema("inventory")
+}
+
+/// Projection of the ledger per item × location × batch. Written only by the stock engine.
+model InventoryBalance {
+  id             String   @id @default(cuid())
+  organizationId String
+  itemId         String
+  locationId     String
+  batchId        String?
+  onHand         Decimal  @default(0) @db.Decimal(14, 3)
+  reserved       Decimal  @default(0) @db.Decimal(14, 3)
+  version        Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  item     InventoryItem   @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  location Location        @relation("InventoryBalance", fields: [locationId], references: [id], onDelete: Restrict)
+  batch    InventoryBatch? @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@unique([itemId, locationId, batchId])
+  @@index([organizationId, locationId])
+  @@map("balances")
+  @@schema("inventory")
+}
+
+/// One stock movement (header). POSTED rows are never edited; corrections are reversals.
+model InventoryTransaction {
+  id                    String    @id @default(cuid())
+  organizationId        String
+  /// e.g. ISS-2027-00041
+  number                String
+  /// OPENING | RECEIPT | ISSUE | RETURN | TRANSFER | RESERVE | RELEASE | ADJUSTMENT | DAMAGED | EXPIRED | WRITE_OFF | STOCKTAKE
+  type                  String
+  /// DRAFT | POSTED
+  status                String    @default("DRAFT")
+  occurredAt            DateTime  @default(now())
+  postedAt              DateTime?
+  createdByUserId       String
+  postedByUserId        String?
+  /// EMPLOYEE | DEPARTMENT | LOCATION | ASSET | PROJECT | OTHER (issues)
+  recipientType         String?
+  recipientEmployeeId   String?
+  recipientDepartmentId String?
+  recipientLocationId   String?
+  recipientAssetId      String?
+  recipientText         String?
+  supplierId            String?
+  reason                String?
+  reference             String?
+  notes                 String?
+  idempotencyKey        String?
+  reversesId            String?   @unique
+  needsAcknowledgement  Boolean   @default(false)
+  acknowledgedAt        DateTime?
+  acknowledgedByUserId  String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  recipientEmployee   Employee?                      @relation("InventoryRecipientEmployee", fields: [recipientEmployeeId], references: [id], onDelete: Restrict)
+  recipientDepartment Department?                    @relation("InventoryRecipientDepartment", fields: [recipientDepartmentId], references: [id], onDelete: Restrict)
+  recipientLocation   Location?                      @relation("InventoryRecipientLocation", fields: [recipientLocationId], references: [id], onDelete: Restrict)
+  recipientAsset      Asset?                         @relation("InventoryRecipientAsset", fields: [recipientAssetId], references: [id], onDelete: Restrict)
+  supplier            InventorySupplier?             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  reverses            InventoryTransaction?          @relation("InventoryReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy          InventoryTransaction?          @relation("InventoryReversal")
+  lines               InventoryTransactionLine[]
+  documents           InventoryTransactionDocument[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, occurredAt])
+  @@index([organizationId, type, occurredAt])
+  @@index([organizationId, status])
+  @@index([recipientAssetId])
+  @@index([recipientEmployeeId])
+  @@index([recipientDepartmentId])
+  @@map("transactions")
+  @@schema("inventory")
+}
+
+model InventoryTransactionLine {
+  id              String   @id @default(cuid())
+  transactionId   String
+  lineNo          Int
+  itemId          String
+  batchId         String?
+  fromLocationId  String?
+  toLocationId    String?
+  /// In the item's base unit; always positive (direction comes from the locations).
+  quantity        Decimal  @db.Decimal(14, 3)
+  /// As typed, in `enteredUnitId` (a box of 12 is entered 1, stored 12).
+  enteredQuantity Decimal  @db.Decimal(14, 3)
+  enteredUnitId   String
+  /// Cost of one base unit.
+  unitCost        Decimal? @db.Decimal(14, 4)
+  /// For RESERVE/RELEASE and issues that use a reservation: how much of `quantity` was reserved.
+  fromReserved    Decimal  @default(0) @db.Decimal(14, 3)
+  reason          String?
+
+  transaction  InventoryTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  item         InventoryItem        @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  batch        InventoryBatch?      @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  enteredUnit  InventoryUnit        @relation(fields: [enteredUnitId], references: [id], onDelete: Restrict)
+  fromLocation Location?            @relation("InventoryLineFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  toLocation   Location?            @relation("InventoryLineTo", fields: [toLocationId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId, lineNo])
+  @@index([itemId])
+  @@index([fromLocationId])
+  @@index([toLocationId])
+  @@map("transaction_lines")
+  @@schema("inventory")
+}
+
+model InventoryTransactionDocument {
+  id              String   @id @default(cuid())
+  transactionId   String
+  storedFileId    String
+  /// INVOICE | DELIVERY_NOTE | PURCHASE_ORDER | RECEIPT | OTHER
+  kind            String   @default("OTHER")
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  transaction InventoryTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  storedFile  StoredFile           @relation("InventoryTransactionDocument", fields: [storedFileId], references: [id], onDelete: Restrict)
+
+  @@index([transactionId])
+  @@map("transaction_documents")
+  @@schema("inventory")
+}
+
+/// Stock levels. Scope by the ids set: none = organisation default; category; item; item at a location. Most specific wins.
+model InventoryReorderPolicy {
+  id              String   @id @default(cuid())
+  organizationId  String
+  categoryId      String?
+  itemId          String?
+  locationId      String?
+  earlyWarnAt     Decimal? @db.Decimal(14, 3)
+  reorderAt       Decimal? @db.Decimal(14, 3)
+  criticalAt      Decimal? @db.Decimal(14, 3)
+  minLevel        Decimal? @db.Decimal(14, 3)
+  maxLevel        Decimal? @db.Decimal(14, 3)
+  reorderQuantity Decimal? @db.Decimal(14, 3)
+  alertsOn        Boolean  @default(true)
+  updatedByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category InventoryCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  item     InventoryItem?     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  location Location?          @relation("InventoryReorderPolicyLocation", fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, categoryId, itemId, locationId])
+  @@index([itemId])
+  @@map("reorder_policies")
+  @@schema("inventory")
+}
+
+/// Per-organisation document numbers (RCV, ISS, TRF …), one row per kind and year.
+model InventorySequence {
+  organizationId String
+  kind           String
+  year           Int
+  lastValue      Int    @default(0)
+
+  @@id([organizationId, kind, year])
+  @@map("sequences")
+  @@schema("inventory")
 }

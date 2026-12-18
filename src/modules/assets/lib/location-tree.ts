@@ -7,7 +7,7 @@
  * records (design §7.3).
  */
 
-export const LOCATION_KINDS = ["SITE", "BUILDING", "FLOOR", "ZONE", "ROOM", "STORAGE", "AREA"] as const;
+export const LOCATION_KINDS = ["SITE", "BUILDING", "FLOOR", "ZONE", "ROOM", "STORAGE", "AREA", "SHELF", "BIN"] as const;
 export type LocationKind = (typeof LOCATION_KINDS)[number];
 
 export const LOCATION_KIND_LABELS: Record<LocationKind, string> = {
@@ -18,6 +18,8 @@ export const LOCATION_KIND_LABELS: Record<LocationKind, string> = {
   ROOM: "Room / office",
   STORAGE: "Storage",
   AREA: "Workstation area",
+  SHELF: "Shelf / cabinet",
+  BIN: "Bin / drawer",
 };
 
 export function isLocationKind(value: string): value is LocationKind {

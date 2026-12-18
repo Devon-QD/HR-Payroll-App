@@ -11,6 +11,7 @@ import {
   messagesPermissionCodes,
   casePermissionCodes,
   leaveViewAllPermissionCodes,
+  inventoryPermissionCodes,
   occasionsPermissionCodes,
   occasionsRoleCodes,
   deskPermissionCodes,
@@ -67,9 +68,12 @@ describe("role catalogue §2.4 templates", () => {
     const later = new Set<string>(messagesPermissionCodes);
     // Templates that keep HR personal dates gained people.occasions.view
     // additively (20270212090000_occasions_permission).
+    // Templates holding assets.* gained inventory.* additively
+    // (20270303090000_inventory_foundation).
     const employmentConfig = new Set<string>([
       ...employmentConfigPermissionCodes,
       ...occasionsPermissionCodes,
+      ...inventoryPermissionCodes,
     ]);
     const digest = createHash("sha256")
       .update(
@@ -152,10 +156,12 @@ describe("role catalogue §2.4 templates", () => {
     );
   });
 
-  it("HR Officer covers everything HR Administrator and HR Leave Officer had except assets.manage", () => {
+  it("HR Officer covers everything HR Administrator and HR Leave Officer had except managing assets and stock", () => {
     const hr = new Set(grants("HR_OFFICER"));
     for (const code of [...grants("HR_ADMINISTRATOR"), ...grants("HR_LEAVE_OFFICER")]) {
       if (code === "assets.manage") continue;
+      // Inventory follows assets: managers of assets run stock, viewers see and request it.
+      if (code.startsWith("inventory.") && code !== "inventory.view") continue;
       expect(hr.has(code), code).toBe(true);
     }
   });
@@ -282,6 +288,7 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
       ...employmentConfigPermissionCodes,
       ...leaveViewAllPermissionCodes,
       ...occasionsPermissionCodes,
+      ...inventoryPermissionCodes,
     ]);
     const fromCatalog = catalogueRoleTemplates
       .flatMap((t) =>
