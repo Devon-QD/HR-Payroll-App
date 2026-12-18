@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.178.0",
+    "title": "Registry types for chosen departments and people",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Settings → Registry → add or edit a reference type** has a new step, \"3. Who can use it?\":"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Everyone who issues references:** as before, and what every existing type keeps.",
+                "children": []
+              },
+              {
+                "text": "**Only chosen departments and people:** tick departments, and search by name, email or department to add people from anywhere in the organisation. Departments only, people only, or both together (for example Finance plus two people from Legal).",
+                "children": []
+              },
+              {
+                "text": "A line under the choices says who that comes to, and a chosen person already in a ticked department is labelled so.",
+                "children": []
+              },
+              {
+                "text": "The department ticks moved here from \"More options\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Who can use a type** that is limited to chosen departments and people:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Only staff of those departments, the people named on it, and Registry administrators can generate, reserve or bulk-issue numbers with it, issue a replacement with it, or register an existing number of that type. Everyone else no longer sees it in their list, and is refused if they try it directly.",
+                "children": []
+              },
+              {
+                "text": "People still need their usual Registry permission to issue references.",
+                "children": []
+              },
+              {
+                "text": "This controls who can use the type, not who can see references already made with it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.177.0",
     "title": "Insights compare with a year earlier and say what stands out",
     "sections": [
