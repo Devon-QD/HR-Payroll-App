@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.175.0",
+    "title": "Policies say clearly what to do after reading",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For whoever creates or updates a policy:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "\"What people must do after reading it\" is a list of choices, each with a one-line explanation, instead of a drop-down.",
+                "children": []
+              },
+              {
+                "text": "A \"What staff will see\" box shows the exact numbered steps people will get, and the notice they are sent. It changes as you pick a choice, add quiz questions, set the pass mark or choose who checks.",
+                "children": []
+              },
+              {
+                "text": "On a policy's page, \"What staff are asked to do\" (above the list of people) shows the same steps.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For the person reading a policy:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A \"What you need to do\" card at the top: numbered steps, the finish-by date, and a To do, Overdue or Optional badge, with the button to start and \"Something is not clear\".",
+                "children": []
+              },
+              {
+                "text": "Under the document, a \"Finished reading?\" step holds the Sign button or the acknowledgement form, so nobody has to scroll back up after reading. The button in the top card jumps straight to it.",
+                "children": []
+              },
+              {
+                "text": "A policy that is for information only says so: \"Nothing is asked of you.\"",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Notices and reminders:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New policies, new versions, reminders and requests now say what to do once the policy is open, for example \"Read it, then sign it by typing your name. Finish by 20 Dec 2026.\"",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.174.0",
     "title": "A calmer asset register with a card-style side panel",
     "sections": [
