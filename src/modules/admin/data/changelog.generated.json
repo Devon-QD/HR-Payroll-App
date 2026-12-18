@@ -1,5 +1,26 @@
 [
   {
+    "version": "v0.186.1",
+    "title": "Consumables taken back out",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**The app is back to v0.185.0.** At the owner's request, v0.186.0 (Consumables in Assets) is taken back out. Every page, menu item, report, setting, help desk category, joining-list item and daily job it added is gone. The pages and files it changed are as they were in v0.185.0."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Data is kept.** v0.186.0's migration `20270302090000_consumables` stays applied. Its tables and the two `consumables.*` permissions remain in the database, unused, with what was entered (one store in production). Nothing is deleted. Bringing Consumables back later starts from the same tables."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.185.0",
     "title": "Lighter sidebar counts, bell and photos",
     "sections": [
