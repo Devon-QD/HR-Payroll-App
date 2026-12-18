@@ -186,6 +186,22 @@ async function findVacationCycleForDates(input: {
   };
 }
 
+/**
+ * True when new dates sit inside leave already approved: the same first day
+ * and a last day no later. Such a change only gives days back.
+ */
+export function shortensApprovedLeave(
+  dates: { startDate: Date; endDate: Date },
+  approved: { startDate: Date; endDate: Date } | null | undefined,
+): boolean {
+  return (
+    approved != null &&
+    dates.startDate.getTime() === approved.startDate.getTime() &&
+    dates.endDate.getTime() <= approved.endDate.getTime() &&
+    dates.endDate.getTime() >= dates.startDate.getTime()
+  );
+}
+
 export async function validateContractLeaveRequest({
   employeeId,
   contractId,
@@ -196,6 +212,7 @@ export async function validateContractLeaveRequest({
   shortNoticeReason,
   actorUserId = null,
   givesBack = null,
+  approved = null,
 }: {
   employeeId: string;
   contractId: string;
@@ -217,7 +234,16 @@ export async function validateContractLeaveRequest({
     quantity: Prisma.Decimal;
     vacationSliceQuantity: Prisma.Decimal | null;
   } | null;
+  /**
+   * Changing the dates of leave already approved: its approved first and last
+   * day. Dates inside them (same first day, last day no later) only give days
+   * back, so the rules about when leave may be taken (notice, waiting periods,
+   * the first-months rule) are not asked again. Balance and limits still are.
+   */
+  approved?: { startDate: Date; endDate: Date } | null;
 }): Promise<ValidatedContractLeaveRequest> {
+  const shortens = shortensApprovedLeave({ startDate, endDate }, approved);
+
   const contract = await prisma.employmentContract.findFirst({
     where: {
       id: contractId,
@@ -284,7 +310,7 @@ export async function validateContractLeaveRequest({
 
   // Notice: too little is refused, or (Leave rules) allowed with a reason.
   let shortNotice: { reason: string; daysGiven: number } | null = null;
-  if (!skipNotice) {
+  if (!skipNotice && !shortens) {
     const notice = checkLeaveNotice({
       requiredDays: leaveType.minimumNoticeDays,
       startDate,
@@ -303,7 +329,7 @@ export async function validateContractLeaveRequest({
     }
   }
   // Each-year wait: checked against the balance below, not the contract start.
-  const waitMessage = leaveType.waitCountsEachYear ? null : waitingPeriodMessage({
+  const waitMessage = leaveType.waitCountsEachYear || shortens ? null : waitingPeriodMessage({
     leaveTypeName: leaveType.name,
     contractStart: contract.startDate,
     waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
@@ -399,6 +425,7 @@ export async function validateContractLeaveRequest({
   // Each-year wait: this contract year's allowance opens after the set
   // months of the year; days carried over can be taken before that.
   if (
+    !shortens &&
     leaveType.waitCountsEachYear &&
     leaveType.waitBeforeUseMonths &&
     balance &&
@@ -452,7 +479,7 @@ export async function validateContractLeaveRequest({
   });
 
   // First-months rule: after those months personal leave may stop altogether.
-  if (leaveType.category === "PERSONAL") {
+  if (leaveType.category === "PERSONAL" && !shortens) {
     const afterMessage = personalAfterFirstMonthsMessage({
       rules: leaveRules,
       contractStart: contract.startDate,

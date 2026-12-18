@@ -167,7 +167,7 @@ import {
   openLeaveYearForDate,
   projectUnopenedLeaveYears,
 } from "@/src/modules/hr/services/rolling-leave-cycles";
-import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
+import { shortensApprovedLeave, validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
 
 const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const dec = (value: number) => new Prisma.Decimal(value);
@@ -553,5 +553,82 @@ describe("permanent staff on a calendar or anniversary leave year", () => {
     const next = store.tables.employeeLeaveBalance.find((row) => row.id === validated.leaveBalanceId)!;
     expect((next.cycleStart as Date).toISOString().slice(0, 10)).toBe("2027-04-01");
     expect(Number(String(next.entitlement))).toBe(15);
+  });
+});
+
+describe("shortening leave already approved", () => {
+  // Vacation that opens 11 months into each contract year (12 Dec 2026 here),
+  // with 30 days' notice: both rules for starting leave, not for ending it.
+  function seedWaitedVacation() {
+    seedConvertedContract();
+    const vacation = store.tables.leaveType.find((type) => type.id === "lt-vac")!;
+    Object.assign(vacation, { waitBeforeUseMonths: 11, waitCountsEachYear: true, minimumNoticeDays: 30 });
+  }
+  const approved = { startDate: d("2026-12-01"), endDate: d("2026-12-10") };
+  const givesBack = { leaveBalanceId: "y1-vac", quantity: dec(8), vacationSliceQuantity: null };
+
+  it("a new request in the wait is refused", async () => {
+    seedWaitedVacation();
+    await expect(
+      validateContractLeaveRequest({ employeeId: "emp-1", contractId: "con-1", leaveTypeId: "lt-vac", startDate: d("2026-12-01"), endDate: d("2026-12-03"), skipNotice: true }),
+    ).rejects.toThrow(/11 months/);
+  });
+
+  it("back early: an earlier last day is not refused for the wait or notice, and gives days back", async () => {
+    seedWaitedVacation();
+    const validated = await validateContractLeaveRequest({
+      employeeId: "emp-1", contractId: "con-1", leaveTypeId: "lt-vac",
+      startDate: approved.startDate, endDate: d("2026-12-03"),
+      approved, givesBack,
+    });
+    expect(validated.requestedQuantity.toString()).toBe("3");
+    expect(validated.leaveBalanceId).toBe("y1-vac");
+    expect(validated.shortNotice).toBeNull();
+  });
+
+  it("going back to the approved last day is not refused either", async () => {
+    seedWaitedVacation();
+    const validated = await validateContractLeaveRequest({
+      employeeId: "emp-1", contractId: "con-1", leaveTypeId: "lt-vac",
+      startDate: approved.startDate, endDate: approved.endDate, skipNotice: true,
+      approved, givesBack: { ...givesBack, quantity: dec(3) },
+    });
+    expect(validated.requestedQuantity.toString()).toBe("8");
+  });
+
+  it("a later last day or another first day is checked like new leave", async () => {
+    seedWaitedVacation();
+    await expect(
+      validateContractLeaveRequest({ employeeId: "emp-1", contractId: "con-1", leaveTypeId: "lt-vac", startDate: approved.startDate, endDate: d("2026-12-11"), skipNotice: true, approved, givesBack }),
+    ).rejects.toThrow(/11 months/);
+    await expect(
+      validateContractLeaveRequest({ employeeId: "emp-1", contractId: "con-1", leaveTypeId: "lt-vac", startDate: d("2026-12-02"), endDate: d("2026-12-03"), approved, givesBack }),
+    ).rejects.toThrow(/notice/i);
+  });
+
+  it("the balance is still checked", async () => {
+    seedWaitedVacation();
+    const row = store.tables.employeeLeaveBalance.find((balance) => balance.id === "y1-vac")!;
+    row.availableBalance = dec(1);
+    await expect(
+      validateContractLeaveRequest({
+        employeeId: "emp-1", contractId: "con-1", leaveTypeId: "lt-vac",
+        startDate: approved.startDate, endDate: d("2026-12-03"),
+        // Taken from no balance (old records): nothing to give back.
+        approved, givesBack: { leaveBalanceId: null, quantity: dec(8), vacationSliceQuantity: null },
+      }),
+    ).rejects.toThrow(/exceeds the available balance/);
+  });
+});
+
+describe("shortensApprovedLeave", () => {
+  const approved = { startDate: d("2026-12-01"), endDate: d("2026-12-10") };
+  it("is the same first day and a last day no later", () => {
+    expect(shortensApprovedLeave({ startDate: d("2026-12-01"), endDate: d("2026-12-03") }, approved)).toBe(true);
+    expect(shortensApprovedLeave({ startDate: d("2026-12-01"), endDate: d("2026-12-10") }, approved)).toBe(true);
+    expect(shortensApprovedLeave({ startDate: d("2026-12-01"), endDate: d("2026-12-11") }, approved)).toBe(false);
+    expect(shortensApprovedLeave({ startDate: d("2026-12-02"), endDate: d("2026-12-03") }, approved)).toBe(false);
+    expect(shortensApprovedLeave({ startDate: d("2026-12-01"), endDate: d("2026-11-30") }, approved)).toBe(false);
+    expect(shortensApprovedLeave({ startDate: d("2026-12-01"), endDate: d("2026-12-03") }, null)).toBe(false);
   });
 });

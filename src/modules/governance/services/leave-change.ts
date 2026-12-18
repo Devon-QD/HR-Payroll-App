@@ -65,6 +65,8 @@ export async function askForLeaveChange(actor: Actor, input: { leaveRequestId: s
         // Notice was given for the first day already, unless that day moves.
         skipNotice: from.getTime() === r.startDate.getTime(),
         actorUserId: actor.userId,
+        // Same first day, earlier last day: days only go back, never refused for timing.
+        approved: { startDate: r.startDate, endDate: r.endDate },
         givesBack: { leaveBalanceId: r.leaveBalanceId, quantity: r.requestedQuantity, vacationSliceQuantity: r.vacationSliceQuantity },
       });
       const plan: ChangePlan = { requestType: input.workflow.requestType, leaveBalanceId: v.leaveBalanceId, vacationSliceQuantity: v.vacationSliceQuantity?.toString() ?? null, vacationLeaveBalanceId: v.vacationLeaveBalanceId, days: v.days.map((d) => ({ leaveDate: d.leaveDate.toISOString(), quantity: d.quantity.toString(), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })) };

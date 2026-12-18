@@ -369,13 +369,17 @@ async function step(actor: DutyActor, form: Loaded, data: Prisma.DutySignOffUnch
 
 type DatesPlan = { leave: LeaveWithDates; to: NewLeaveDates };
 
-/** The same leave with another last day, worked out like any other leave. Throws with the reason when it can't be. */
-async function planLastDay(organizationId: string, leaveRequestId: string, pick: (leave: { startDate: Date; endDate: Date }) => Promise<string | null> | string | null): Promise<DatesPlan | null> {
+/**
+ * The same leave with another last day, worked out like any other leave. Throws with the reason when it can't be.
+ * A last day no later than the approved one (`approvedEnd`, else its last day now) only gives days back, so the
+ * rules about when leave may be taken are not asked again; balance still is.
+ */
+async function planLastDay(organizationId: string, leaveRequestId: string, pick: (leave: { startDate: Date; endDate: Date }) => Promise<string | null> | string | null, approvedEnd?: Date): Promise<DatesPlan | null> {
   const leave = await prisma.leaveRequest.findFirst({ where: { id: leaveRequestId, organizationId, status: { in: [...FINAL_LEAVE] } } });
   const last = leave && (await pick(leave));
   if (!leave || !last) return null;
   const endDate = at(last);
-  const plan = await validateContractLeaveRequest({ employeeId: leave.employeeId, contractId: leave.contractId, leaveTypeId: leave.leaveTypeId, startDate: leave.startDate, endDate, skipNotice: true, givesBack: { leaveBalanceId: leave.leaveBalanceId, quantity: leave.requestedQuantity, vacationSliceQuantity: leave.vacationSliceQuantity } });
+  const plan = await validateContractLeaveRequest({ employeeId: leave.employeeId, contractId: leave.contractId, leaveTypeId: leave.leaveTypeId, startDate: leave.startDate, endDate, skipNotice: true, approved: { startDate: leave.startDate, endDate: approvedEnd ?? leave.endDate }, givesBack: { leaveBalanceId: leave.leaveBalanceId, quantity: leave.requestedQuantity, vacationSliceQuantity: leave.vacationSliceQuantity } });
   // Leave that was never taken from a balance (entered from old records) still isn't.
   const same = leave.leaveBalanceId ? {} : { leaveBalanceId: null, vacationSliceQuantity: null, vacationLeaveBalanceId: null };
   const to = { ...plan, ...same, startDate: leave.startDate, endDate };
@@ -578,7 +582,7 @@ export async function reopenDuty(actor: DutyActor, input: { id: string; reason: 
   if (leaveRequestId && form.row.leaveEndWas && confirmedOn) {
     const was = iso(form.row.leaveEndWas);
     try {
-      back = await planLastDay(actor.organizationId, leaveRequestId, async (leave) => (lastDayOfLeave(iso(leave.startDate), iso(confirmedOn), await loadHolidaySet(actor.organizationId, leave.startDate)) === iso(leave.endDate) ? was : null));
+      back = await planLastDay(actor.organizationId, leaveRequestId, async (leave) => (lastDayOfLeave(iso(leave.startDate), iso(confirmedOn), await loadHolidaySet(actor.organizationId, leave.startDate)) === iso(leave.endDate) ? was : null), form.row.leaveEndWas);
     } catch (error) {
       return no(`The leave can't go back to ending on ${formatDisplayDate(was)}. ${error instanceof Error ? error.message : ""}`.trim());
     }
