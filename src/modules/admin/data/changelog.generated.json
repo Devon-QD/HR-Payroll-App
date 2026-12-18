@@ -1,5 +1,80 @@
 [
   {
+    "version": "v0.176.0",
+    "title": "The app's own colour on page headers and the asset register",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Only colours the app already uses: the organisation's theme colour and the standard green, amber, red and blue of the badges. Everything follows the chosen theme and dark mode."
+          },
+          {
+            "type": "subheading",
+            "text": "Every page header:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The title area sits on a soft wash of the theme colour with a faint outline in the same colour, like Home's cards. The page icon is a white tile outlined in the theme colour.",
+                "children": []
+              },
+              {
+                "text": "Headers inside cards and dialogs stay flat, as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Asset register:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each count has a small tinted icon chip, the same chips Home's metric cards use: theme colour for All, blue for Assigned, green for Available, amber for In repair and Needs attention, red for Overdue loans. A zero count shows grey. The selected count is underlined in the theme colour.",
+                "children": []
+              },
+              {
+                "text": "The asset type icon sits in a theme-coloured chip.",
+                "children": []
+              },
+              {
+                "text": "Held by shows the person's photo, or their initials, as on the People list; offices and stock get a grey round icon. With an asset open beside the list, the photos show only on wide screens so all four columns fit.",
+                "children": []
+              },
+              {
+                "text": "Warranty has a shield: green while covered, amber ending soon, red expired, grey not recorded. The count line has a dot: green counted, amber not counted yet.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Side panel:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The large type tile is theme-coloured; each card heading has a small theme chip; the holder shows with their photo or initials.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.175.0",
     "title": "Policies say clearly what to do after reading",
     "sections": [
@@ -165,7 +240,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.173.0",
