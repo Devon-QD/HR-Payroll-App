@@ -45,8 +45,11 @@ function stepDetail(
 
 /** The four lifecycle steps of a pay run, in order, with who did each one. */
 export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
-  const posted = Boolean(input.postedAt) || ["POSTED", "RECONCILED", "CLOSED"].includes(input.status);
-  const approved = Boolean(input.approvedAt) || posted || input.status === "APPROVED";
+  const posted =
+    Boolean(input.postedAt) ||
+    ["POSTED", "RECONCILED", "CLOSED"].includes(input.status);
+  const approved =
+    Boolean(input.approvedAt) || posted || input.status === "APPROVED";
   const matched = input.status === "RECONCILED" || input.status === "CLOSED";
   const done = [true, approved, posted, matched];
   const firstOpen = done.indexOf(false);
@@ -54,11 +57,21 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
     done[index] ? "done" : index === firstOpen ? "current" : "todo";
 
   const created = stepDetail("Created", input.people, input.createdAt);
-  const approvedText = approved ? stepDetail("Approved", input.people, input.approvedAt) : null;
-  const postedText = posted ? stepDetail("Posted", input.people, input.postedAt) : null;
+  const approvedText = approved
+    ? stepDetail("Approved", input.people, input.approvedAt)
+    : null;
+  const postedText = posted
+    ? stepDetail("Posted", input.people, input.postedAt)
+    : null;
 
   return [
-    { key: "created", label: "Draft", state: state(0), detail: created.text, name: created.name },
+    {
+      key: "created",
+      label: "Draft",
+      state: state(0),
+      detail: created.text,
+      name: created.name,
+    },
     {
       key: "approved",
       label: "Approved",
@@ -77,7 +90,9 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
       key: "matched",
       label: "Payments matched",
       state: state(3),
-      detail: matched ? "Payments matched to the bank" : "After posting, match payments",
+      detail: matched
+        ? "Payments matched to the bank"
+        : "After posting, match payments",
       name: null,
     },
   ];
@@ -106,31 +121,55 @@ export function PayRunProgress({
         return (
           <li
             key={step.key}
-            className={cn("flex min-w-0 items-start gap-2", !isLast && "sm:flex-1")}
+            className="flex min-w-0 flex-col gap-2 sm:flex-1"
             aria-current={step.state === "current" ? "step" : undefined}
             data-state={step.state}
           >
-            <span
-              data-state={step.state === "done" ? "complete" : step.state === "current" ? "current" : "upcoming"}
-              data-tone="primary"
-              style={{ "--i": index } as CSSProperties}
-              className={cn(
-                "nx-step-dot mt-px flex size-6 shrink-0 items-center justify-center rounded-full border",
-                step.state === "done" && "border-success/50 bg-success/15 text-success",
-                step.state === "current" && "border-primary/60 bg-primary/10 text-primary",
-                step.state === "todo" && "border-border bg-muted/40 text-muted-foreground",
-              )}
-              aria-hidden
-            >
-              {step.state === "done" ? (
-                <Check className="size-3.5" strokeWidth={2.5} />
-              ) : step.state === "current" ? (
-                <span className="size-2 rounded-full bg-current" />
-              ) : (
-                <span className="size-1.5 rounded-full bg-current opacity-40" />
-              )}
+            <span className="flex items-center gap-2">
+              <span
+                data-state={
+                  step.state === "done"
+                    ? "complete"
+                    : step.state === "current"
+                      ? "current"
+                      : "upcoming"
+                }
+                data-tone="primary"
+                style={{ "--i": index } as CSSProperties}
+                className={cn(
+                  "nx-step-dot flex size-6 shrink-0 items-center justify-center rounded-full border",
+                  step.state === "done" &&
+                    "border-success/50 bg-success/15 text-success",
+                  step.state === "current" &&
+                    "border-primary/60 bg-primary/10 text-primary",
+                  step.state === "todo" &&
+                    "border-border bg-muted/40 text-muted-foreground",
+                )}
+                aria-hidden
+              >
+                {step.state === "done" ? (
+                  <Check className="size-3.5" strokeWidth={2.5} />
+                ) : step.state === "current" ? (
+                  <span className="size-2 rounded-full bg-current" />
+                ) : (
+                  <span className="size-1.5 rounded-full bg-current opacity-40" />
+                )}
+              </span>
+              {!isLast ? (
+                <span
+                  className="mr-2 hidden h-px flex-1 bg-border sm:block"
+                  aria-hidden
+                >
+                  {step.state === "done" ? (
+                    <span
+                      className="nx-viz-grow-x block h-px bg-success/60"
+                      style={{ "--i": index } as CSSProperties}
+                    />
+                  ) : null}
+                </span>
+              ) : null}
             </span>
-            <span className="min-w-0 shrink">
+            <span className="min-w-0 pr-4">
               <span
                 className={cn(
                   "block text-sm font-semibold leading-tight",
@@ -141,24 +180,22 @@ export function PayRunProgress({
               >
                 {step.label}
                 <span className="sr-only">
-                  {step.state === "done" ? " (done)" : step.state === "current" ? " (next)" : " (later)"}
+                  {step.state === "done"
+                    ? " (done)"
+                    : step.state === "current"
+                      ? " (next)"
+                      : " (later)"}
                 </span>
               </span>
-              <span className="mt-0.5 block max-w-[13rem] text-xs text-muted-foreground">
+              <span className="mt-0.5 block text-xs text-muted-foreground">
                 {step.detail}
-                {step.name ? <span className="font-medium text-foreground">{step.name}</span> : null}
-              </span>
-            </span>
-            {!isLast ? (
-              <span className="mx-3 mt-3 hidden h-px min-w-6 flex-1 bg-border sm:block" aria-hidden>
-                {step.state === "done" ? (
-                  <span
-                    className="nx-viz-grow-x block h-px bg-success/60"
-                    style={{ "--i": index } as CSSProperties}
-                  />
+                {step.name ? (
+                  <span className="font-medium text-foreground">
+                    {step.name}
+                  </span>
                 ) : null}
               </span>
-            ) : null}
+            </span>
           </li>
         );
       })}
@@ -167,11 +204,7 @@ export function PayRunProgress({
 }
 
 function money(value: number, currency: string): string {
-  return new Intl.NumberFormat("en-TT", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value);
+  return `${currency} ${Math.round(value).toLocaleString("en-US")}`;
 }
 
 /** Gross split into net pay and deductions, as one bar. */
@@ -188,10 +221,15 @@ export function PayRunMoneySplit({
 }) {
   if (!(gross > 0)) return null;
   const netShare = Math.max(0, Math.min(100, (net / gross) * 100));
-  const deductionShare = Math.max(0, Math.min(100 - netShare, (deductions / gross) * 100));
+  const deductionShare = Math.max(
+    0,
+    Math.min(100 - netShare, (deductions / gross) * 100),
+  );
   return (
     <figure className="space-y-2" data-testid="pay-run-money-split">
-      <figcaption className="text-xs font-semibold text-muted-foreground">Where the gross goes</figcaption>
+      <figcaption className="text-xs font-semibold text-muted-foreground">
+        Where the gross goes
+      </figcaption>
       <div
         className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-border"
         role="img"
@@ -203,7 +241,13 @@ export function PayRunMoneySplit({
         />
         <span
           className="nx-viz-grow-x block h-full"
-          style={{ width: `${deductionShare}%`, background: "var(--viz-2)", "--i": 1 } as CSSProperties}
+          style={
+            {
+              width: `${deductionShare}%`,
+              background: "var(--viz-2)",
+              "--i": 1,
+            } as CSSProperties
+          }
         />
       </div>
       <ul className="grid gap-1 text-xs text-muted-foreground">
@@ -212,8 +256,13 @@ export function PayRunMoneySplit({
           Net {money(net, currency)} · {Math.round(netShare)}%
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="size-2 rounded-sm" style={{ background: "var(--viz-2)" }} aria-hidden />
-          Deductions {money(deductions, currency)} · {Math.round(deductionShare)}%
+          <span
+            className="size-2 rounded-sm"
+            style={{ background: "var(--viz-2)" }}
+            aria-hidden
+          />
+          Deductions {money(deductions, currency)} ·{" "}
+          {Math.round(deductionShare)}%
         </li>
       </ul>
     </figure>
@@ -238,26 +287,53 @@ export function PayRunGrossTrend({
   const span = max - min || Math.max(1, max * 0.1);
   const x = (i: number) => pad + (i / (points.length - 1)) * (width - pad * 2);
   const y = (v: number) => pad + (1 - (v - min) / span) * (height - pad * 2);
-  const path = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.gross).toFixed(1)}`).join(" ");
+  const path = points
+    .map(
+      (p, i) =>
+        `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.gross).toFixed(1)}`,
+    )
+    .join(" ");
   const area = `${path} L${x(points.length - 1).toFixed(1)},${height} L${x(0).toFixed(1)},${height} Z`;
   const last = points[points.length - 1]!;
   const previous = points[points.length - 2]!;
-  const change = previous.gross > 0 ? ((last.gross - previous.gross) / previous.gross) * 100 : 0;
+  const change =
+    previous.gross > 0
+      ? ((last.gross - previous.gross) / previous.gross) * 100
+      : 0;
   const lastX = x(points.length - 1);
   const lastY = y(last.gross);
-  const summary = points.map((p) => `${p.label} ${money(p.gross, currency)}`).join(", ");
+  const summary = points
+    .map((p) => `${p.label} ${money(p.gross, currency)}`)
+    .join(", ");
 
   return (
     <figure className="space-y-1.5" data-testid="pay-run-gross-trend">
       <figcaption className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="font-semibold text-muted-foreground">Gross, last {points.length} runs</span>
-        <span className={cn("font-medium tabular-nums", change >= 0 ? "text-heading" : "text-muted-foreground")}>
+        <span className="font-semibold text-muted-foreground">
+          Gross, last {points.length} runs
+        </span>
+        <span
+          className={cn(
+            "font-medium tabular-nums",
+            change >= 0 ? "text-heading" : "text-muted-foreground",
+          )}
+        >
           {change >= 0 ? "+" : ""}
           {change.toFixed(1)}%
         </span>
       </figcaption>
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-14 w-full overflow-visible" role="img" aria-label={`Gross pay by run: ${summary}`}>
-        <path d={area} fill="var(--primary)" opacity={0.08} className="nx-viz-fade" />
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-14 w-full overflow-visible"
+        role="img"
+        aria-label={`Gross pay by run: ${summary}`}
+      >
+        <path
+          d={area}
+          fill="var(--primary)"
+          opacity={0.08}
+          className="nx-viz-fade"
+        />
         <path
           d={path}
           pathLength={1}
@@ -268,7 +344,14 @@ export function PayRunGrossTrend({
           strokeLinejoin="round"
           className="nx-viz-draw"
         />
-        <circle cx={lastX} cy={lastY} r={4} fill="var(--primary)" className="nx-viz-halo" aria-hidden />
+        <circle
+          cx={lastX}
+          cy={lastY}
+          r={4}
+          fill="var(--primary)"
+          className="nx-viz-halo"
+          aria-hidden
+        />
         <circle cx={lastX} cy={lastY} r={3} fill="var(--primary)" />
       </svg>
       <p className="flex justify-between text-xs text-muted-foreground">
