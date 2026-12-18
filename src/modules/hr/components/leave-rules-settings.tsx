@@ -119,7 +119,7 @@ function WaitingPeriods({ leaveTypes }: { leaveTypes: LeaveRulesWaitRow[] }) {
                     : "Carried-over leave lasts the whole year"}
               </p>
             </div>
-            <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/leave/types/${type.id}`} />}>
+            <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/leave/types/${type.id}/edit`} />}>
               Change<span className="sr-only"> {type.name}</span>
             </Button>
           </li>

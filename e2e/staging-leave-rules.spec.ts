@@ -55,18 +55,18 @@ test("leave rules: personal leave choice and use-it-or-lose-it save and stick", 
   await expect(page.getByText("Use-or-lose alerts saved.").first()).toBeVisible({ timeout: SETTLE });
 
   // Each leave type's waiting period is changed on the leave type itself.
-  await page.getByTestId("leave-rules-waiting").getByRole("link").first().click();
-  await page.waitForURL(/\/people\/leave\/types\/[^/]+$/, { timeout: SETTLE });
+  await page.getByTestId("leave-rules-waiting").getByRole("button", { name: /^Change/ }).first().click();
+  await page.waitForURL(/\/people\/leave\/types\/[^/]+\/edit$/, { timeout: SETTLE });
   await expect(page.getByLabel("Can be taken after (months of the contract)")).toBeVisible({ timeout: SETTLE });
 });
 
 test("leave balances show overrides; the profile shows leave they can take", async ({ page }) => {
   await signIn(page);
-  await page.goto("/people/employees");
-  const link = page.locator('a[href^="/people/employees/"]').filter({ hasText: /\S/ }).first();
-  await expect(link).toBeVisible({ timeout: SETTLE });
-  const href = (await link.getAttribute("href")) ?? "";
-  const employeeId = href.split("/")[3];
+  await page.goto("/people");
+  const firstRow = page.getByRole("table", { name: "People directory" }).locator("tbody tr").first();
+  await expect(firstRow).toBeVisible({ timeout: SETTLE });
+  const href = await firstRow.getByRole("link").first().getAttribute("href");
+  const employeeId = href?.match(/\/people\/employees\/([^/?]+)/)?.[1];
   expect(employeeId).toBeTruthy();
 
   await page.goto(`/people/leave/balances?employeeId=${employeeId}`);
