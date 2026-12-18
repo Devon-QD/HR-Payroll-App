@@ -111,7 +111,8 @@ export async function getAssetPreview(id: string, now = new Date()): Promise<Ass
     activity: activity.slice(0, 3),
     custody: {
       assignedEmployeeId: asset.assignedEmployeeId,
-      isAssigned: Boolean(asset.assignedEmployeeId) || Boolean(asset.locationId) || asset.status === "ASSIGNED",
+      // Held by someone or placed at an office; a stored location alone (in stock there) is not custody.
+      isAssigned: Boolean(open) || Boolean(asset.assignedEmployeeId) || asset.status === "ASSIGNED",
       pairedChildCount: asset.childAssets.length,
       locked: Boolean(asset.parentAssetId) || isAssetDisposalStatus(asset.status),
     },
