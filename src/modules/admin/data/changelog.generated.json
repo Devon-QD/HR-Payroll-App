@@ -1,5 +1,106 @@
 [
   {
+    "version": "v0.179.0",
+    "title": "Leave register for one person, with charts and how often",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Reports → Leave register** now works for one person as well as everyone:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Employee:** pick a person, or leave it on Everyone.",
+                "children": []
+              },
+              {
+                "text": "**Period:** for a person, choose **Contract year** (each leave year of their contract, the current one first), **Since contract start**, or **Dates**. Everyone uses dates (this year to start with).",
+                "children": []
+              },
+              {
+                "text": "**Leave type:** tick one or more types, or All.",
+                "children": []
+              },
+              {
+                "text": "**Status:** approved and recorded leave, or also leave still waiting for approval (shown as booked ahead).",
+                "children": []
+              },
+              {
+                "text": "**Days are counted inside the period only**, from the days each request was charged (weekends, public holidays and half days as when it was booked). Leave crossing the start or end of the period says \"part of a longer leave\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For one person:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A ring for each leave type: days used, booked ahead and left of the year's days.",
+                "children": []
+              },
+              {
+                "text": "**By leave type:** entitlement, carried forward, adjustments, used, booked ahead, days left, times off, and the year before. These are the same figures as on the person's Leave tab.",
+                "children": []
+              },
+              {
+                "text": "A warning when vacation days will be lost at the end of the leave year if not taken.",
+                "children": []
+              },
+              {
+                "text": "**Month by month** bars coloured by leave type, with leave still to come hatched.",
+                "children": []
+              },
+              {
+                "text": "**Vacation pace:** days used so far against an even pace through the year.",
+                "children": []
+              },
+              {
+                "text": "**Compared with a year earlier**, by leave type.",
+                "children": []
+              },
+              {
+                "text": "**Each time off** on a line across the period.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**For everyone:** month by month, days by department, most days off, paid and unpaid days, the year-earlier comparison, and a table of each person that sorts by any column."
+          },
+          {
+            "type": "paragraph",
+            "text": "**How often:** times off (leave next to each other, across a weekend or public holiday, counts as one), average length, shortest and longest, average gap, one-day absences, and charts by length, weekday and month. For people who manage leave or people, sick leave also shows the **Bradford score** (times off × times off × days) and how often it falls next to a weekend or holiday. Patterns are a prompt for a conversation, not evidence."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Settings → Leave → Absence patterns:** name the three Bradford bands and where each ends (to start with: up to 49 Low, up to 124 Worth a chat, 125 and above High). Labels only; nothing happens automatically."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Print** for one person is a leave statement with balances, the year month by month, every request, and lines for the employee and HR to sign. **Download Excel** adds Summary, Months, Times off and (for everyone) People sheets."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Leave report** opens the report for a person from the menu on their record and from their leave balances page."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.178.0",
     "title": "Registry types for chosen departments and people",
     "sections": [
