@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.188.0",
+    "title": "Inventory, phase 2: stock register, items and settings",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Assets → Inventory.** A new tab beside Register, for anyone who can see stock."
+          },
+          {
+            "type": "paragraph",
+            "text": "**The stock register.** Every item with what is available, where it is, a level bar (stock against its early warning, reorder, critical and maximum levels) and a status: In stock, Getting low, Reorder, Critical, Out of stock, Over maximum. Search by name, code, barcode, brand or model; filter by category, location and status; archived items have their own list. Picking a row opens an inspection panel beside the list (stock by location, levels, a suggested order quantity, recent movements) without leaving it."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Item pages.** Stock at each location, every movement, details and custom fields, documents and a photo, stock levels (with where they come from), pack sizes, suppliers and the record's own history."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Adding an item.** A short form for what most items need, and \"More details\" for barcode, description, department, batch and expiry tracking. In the same step: stock levels, a pack size (a box of 12), the usual supplier, and the stock already on the shelf, which is recorded as opening stock so the item starts with the right balance and a clear history. Item codes are given automatically when left blank. The same item twice in one category is refused."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Archive and delete.** Items with movements are archived (their history stays); only an item that never moved can be deleted. The unit an item is counted in and its batch tracking are fixed once stock has been recorded."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Inventory settings** (also under Settings → Assets → Inventory):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Categories, with subcategories, and a one-click starter set (printer supplies, paper, stationery, cleaning, IT accessories, pantry, safety) plus the usual units.",
+                "children": []
+              },
+              {
+                "text": "Units of measure, including ones that allow decimals (litres, metres).",
+                "children": []
+              },
+              {
+                "text": "Suppliers with contact details and delivery time.",
+                "children": []
+              },
+              {
+                "text": "Stock locations: chosen from the one location list in Assets → Locations, with a default.",
+                "children": []
+              },
+              {
+                "text": "Stock levels: an organisation default and per category; items and item-at-a-location set their own on the item page. Each level falls back on its own to the one above.",
+                "children": []
+              },
+              {
+                "text": "Custom fields for every item or one category (text, number, date, choice, yes/no).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Receiving, issuing, transfers and returns arrive in the next phase."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-18",
+    "live": false
+  },
+  {
     "version": "v0.187.1",
     "title": "Back early ends the leave again",
     "sections": [
@@ -63,7 +134,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.186.1",
@@ -84,7 +155,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.185.0",
