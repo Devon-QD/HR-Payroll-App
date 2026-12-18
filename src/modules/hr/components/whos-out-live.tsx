@@ -12,6 +12,7 @@ import {
   FileClock,
   Hourglass,
   UserPlus,
+  Truck,
   Wallet,
   X,
   type LucideIcon,
@@ -129,6 +130,7 @@ const EVENT_ICONS: Record<CalendarEventKind, LucideIcon> = {
   leaver: DoorOpen,
   task: ClipboardList,
   payroll: Wallet,
+  supplies: Truck,
 };
 
 const kindVar = (kind: CalendarKind) => ({ "--wo-c": CALENDAR_KIND_COLOURS[kind] }) as CSSProperties;
@@ -1265,6 +1267,7 @@ const EVENT_LINK_LABELS: Record<CalendarEventKind, string> = {
   contract: "Open contract",
   task: "Open tasks",
   payroll: "Open pay run",
+  supplies: "Open order",
 };
 
 function EventSummary({ event }: { event: CalendarEvent }) {

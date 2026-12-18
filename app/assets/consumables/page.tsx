@@ -120,6 +120,17 @@ export default async function ConsumablesPage({ searchParams }: { searchParams: 
         ]}
       />
 
+      {access.canManage && kpis.reorder > 0 ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-info/30 bg-info-bg px-4 py-2.5 text-sm">
+          <span>
+            <span className="font-semibold">{kpis.reorder}</span> line{kpis.reorder === 1 ? " has" : "s have"} reached the reorder point.
+          </span>
+          <Button size="sm" nativeButton={false} render={<Link href="/assets/consumables/reorder" />}>
+            Open the reorder list
+          </Button>
+        </div>
+      ) : null}
+
       <form className="mt-4 flex flex-wrap items-center gap-2" action="/assets/consumables">
         {status ? <input type="hidden" name="status" value={status} /> : null}
         <input

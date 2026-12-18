@@ -1,5 +1,6 @@
 import { probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { prisma } from "@/lib/prisma";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import {
   buildCalendarEvents,
@@ -67,6 +68,8 @@ export async function getCalendarEvents(input: {
   const canViewOccasions = canViewPeople && capabilities.canAny("people.occasions.view", "people.manage");
   const canViewContracts = capabilities.canAny("contracts.view", "contracts.manage", "people.manage");
   const canViewPayroll = capabilities.canAny("payroll.view", "payroll.manage", "payroll.setup");
+  // Deliveries are for the people who receive them, while the asset module is on.
+  const canViewSupplies = capabilities.can("consumables.manage") && (await isFeatureEnabled("assets"));
 
   const inRange = {
     gte: new Date(`${from}T00:00:00.000Z`),
@@ -89,7 +92,7 @@ export async function getCalendarEvents(input: {
     case: { select: { employee: { select: personSelect } } },
   } as const;
 
-  const [people, probations, contracts, onboarding, offboarding, payRun] = await Promise.all([
+  const [people, probations, contracts, onboarding, offboarding, payRun, deliveries] = await Promise.all([
     canViewPeople
       ? prisma.employee.findMany({
           where: { ...scopeWhere, ...staffOnlyEmployeeWhere() },
@@ -158,6 +161,12 @@ export async function getCalendarEvents(input: {
           },
         })
       : Promise.resolve(null),
+    canViewSupplies
+      ? prisma.consumableOrder.findMany({
+          where: { organizationId, status: "ORDERED", expectedOn: inRange },
+          select: { id: true, number: true, expectedOn: true, supplier: { select: { name: true } }, lines: { select: { quantity: true } } },
+        })
+      : Promise.resolve([]),
   ]);
 
   const working = people.filter(
@@ -231,6 +240,19 @@ export async function getCalendarEvents(input: {
             date: isoDay(payRun.payrollPeriod.periodEnd),
           }
         : null,
+    deliveries: deliveries.flatMap((order) =>
+      order.expectedOn
+        ? [
+            {
+              id: order.id,
+              number: order.number,
+              supplierName: order.supplier.name,
+              date: isoDay(order.expectedOn),
+              units: order.lines.reduce((n, l) => n + l.quantity, 0),
+            },
+          ]
+        : [],
+    ),
   });
 
   const kinds: CalendarEventKind[] = [
@@ -239,6 +261,7 @@ export async function getCalendarEvents(input: {
     ...(canViewPeople ? (["starter", "leaver"] as const) : []),
     ...(canViewPeople || events.some((event) => event.kind === "task") ? (["task"] as const) : []),
     ...(canViewPayroll ? (["payroll"] as const) : []),
+    ...(canViewSupplies ? (["supplies"] as const) : []),
   ];
   return { events, kinds };
 }

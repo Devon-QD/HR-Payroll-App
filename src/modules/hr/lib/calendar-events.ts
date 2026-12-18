@@ -17,6 +17,7 @@ export const CALENDAR_KINDS = [
   "leaver",
   "task",
   "payroll",
+  "supplies",
 ] as const;
 
 export type CalendarKind = (typeof CALENDAR_KINDS)[number];
@@ -39,6 +40,7 @@ export const CALENDAR_KIND_LABELS: Record<CalendarKind, string> = {
   leaver: "Last days",
   task: "My onboarding tasks",
   payroll: "Pay period end",
+  supplies: "Supply deliveries",
 };
 
 /** Accent per kind. The leave ones match the leave bars. */
@@ -56,6 +58,7 @@ export const CALENDAR_KIND_COLOURS: Record<CalendarKind, string> = {
   leaver: "#475569",
   task: "#4f46e5",
   payroll: "#4d7c0f",
+  supplies: "#0e7490",
 };
 
 /** A one-day item on the calendar. Start and end match so it lays out like leave. */
@@ -109,6 +112,8 @@ export function buildCalendarEvents(input: {
   contracts?: (PersonDate & { employeeId: string; positionTitle: string })[];
   tasks?: (PersonDate & { employeeId: string; label: string; stage: string })[];
   payPeriod?: { id: string; name: string; date: string } | null;
+  /** Supply orders sent to the supplier, on the day they are expected. */
+  deliveries?: { id: string; number: string; supplierName: string; date: string; units: number }[];
 }): CalendarEvent[] {
   const { from, to } = input;
   const events: CalendarEvent[] = [];
@@ -225,6 +230,20 @@ export function buildCalendarEvents(input: {
         href: `/payroll/runs/${input.payPeriod.id}`,
       },
       input.payPeriod.date,
+    );
+  }
+
+  for (const delivery of input.deliveries ?? []) {
+    add(
+      {
+        id: `supplies-${delivery.id}`,
+        kind: "supplies",
+        label: delivery.supplierName,
+        title: `Delivery from ${delivery.supplierName}`,
+        detail: `${delivery.number} · ${delivery.units} item${delivery.units === 1 ? "" : "s"}`,
+        href: `/assets/consumables/orders/${delivery.id}`,
+      },
+      delivery.date,
     );
   }
 

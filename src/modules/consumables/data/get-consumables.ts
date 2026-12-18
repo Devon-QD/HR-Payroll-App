@@ -524,6 +524,7 @@ export type StockFormMachine = MachineRow & { itemIds: string[]; lastByItem: Rec
 export async function getStockFormOptions(organizationId: string) {
   const { items, stores, machines } = await loadItemFacts(organizationId, { withMachines: true });
   const [people, departments, suppliers, kits] = await Promise.all([
+    // board-allowed: supplies can be handed to Board members, as assets can.
     prisma.employee.findMany({
       where: { organizationId, deletedAt: null, isArchived: false, employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] } },
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
