@@ -139,21 +139,27 @@ function storedLocationName(row: AssetRegisterRow): string | null {
 /**
  * The small round mark before the holder: the person's photo or initials in
  * the theme tint (as on the People list), a grey building for an office, a
- * grey box for stock.
+ * grey box for stock. With the panel docked it shows only on wide screens,
+ * so all four columns still fit beside the panel.
  */
 function HolderMark({
   row,
   employee,
   office,
+  narrow,
 }: {
   row: AssetRegisterRow;
+  narrow: boolean;
   employee: { firstName: string; lastName: string; preferredName: string | null } | null | undefined;
   office: boolean;
 }) {
   if (employee) {
     return (
       <span
-        className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-[0.6875rem] font-bold text-primary"
+        className={cn(
+          "size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-[0.6875rem] font-bold text-primary",
+          narrow ? "hidden 2xl:grid" : "grid",
+        )}
         aria-hidden
       >
         <PhotoOrInitials
@@ -166,7 +172,13 @@ function HolderMark({
   }
   const Icon = office ? Building2 : PackageOpen;
   return (
-    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground" aria-hidden>
+    <span
+      className={cn(
+        "size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground",
+        narrow ? "hidden 2xl:grid" : "grid",
+      )}
+      aria-hidden
+    >
       <Icon className="size-3.5" />
     </span>
   );
@@ -226,8 +238,8 @@ function HeldByCell({
 
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <HolderMark row={row} employee={employee} office={Boolean(office)} />
-      <span className={cn("block min-w-0", narrow ? "max-w-[7rem] 2xl:max-w-[11rem]" : "max-w-[13rem] xl:max-w-[15rem]")}>
+      <HolderMark row={row} employee={employee} office={Boolean(office)} narrow={narrow} />
+      <span className={cn("block min-w-0", narrow ? "max-w-[8.5rem] 2xl:max-w-[11rem]" : "max-w-[13rem] xl:max-w-[15rem]")}>
         <span className="flex flex-wrap items-center gap-1.5">
           {holder}
           {employee ? <BoardHolderChip holder={employee} /> : null}
