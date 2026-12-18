@@ -11,6 +11,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { requireConsumablesActor } from "@/src/modules/consumables/data/consumables-access";
 import { stockKey } from "@/src/modules/consumables/lib/stock-keys";
 import { parseMoney, parseWhole } from "@/src/modules/consumables/lib/consumable-rules";
+import { loadUnitCosts } from "@/src/modules/consumables/data/stock-facts";
 import { notifyLowStockAfterChange } from "@/src/modules/consumables/services/notify-low-stock";
 
 export type StockFormState = {
@@ -93,6 +94,12 @@ async function loadItems(tx: Tx, organizationId: string, ids: string[]) {
   });
   if (items.length !== new Set(ids).size) throw new StockError("An item was not found. Reload the page and try again.");
   return new Map(items.map((i) => [i.id, i]));
+}
+
+/** Average cost now, stamped on stock going out so reports keep the value it had on the day. */
+async function costsNow(organizationId: string, itemIds: string[]): Promise<Map<string, number | null>> {
+  const items = await prisma.consumableItem.findMany({ where: { organizationId, id: { in: itemIds } }, select: { id: true, standardCost: true } });
+  return loadUnitCosts(organizationId, items);
 }
 
 async function requireStore(organizationId: string, locationId: string | null) {
@@ -188,6 +195,7 @@ export async function issueStock(_prev: StockFormState, formData: FormData): Pro
     }
 
     const audit = await getAuditRequestMetadata(formData);
+    const costs = await costsNow(organizationId, lines.map((l) => l.itemId));
     const ids = await prisma.$transaction(async (tx) => {
       const items = await loadItems(tx, organizationId, lines.map((l) => l.itemId));
       await lockStock(tx, organizationId, lines.map((l) => ({ itemId: l.itemId, locationId: store.id })));
@@ -205,6 +213,7 @@ export async function issueStock(_prev: StockFormState, formData: FormData): Pro
             locationId: store.id,
             kind: "ISSUE",
             quantity: -line.quantity,
+            unitCost: costs.get(line.itemId) ?? null,
             assetId,
             employeeId,
             departmentId,
@@ -400,6 +409,7 @@ export async function adjustStock(_prev: StockFormState, formData: FormData): Pr
     }
     const employeeId = kind === "RETURN" ? text(formData, "employeeId") : null;
     const audit = await getAuditRequestMetadata(formData);
+    const unitCost = (await costsNow(organizationId, [itemId])).get(itemId) ?? null;
 
     const ids = await prisma.$transaction(async (tx) => {
       const items = await loadItems(tx, organizationId, [itemId]);
@@ -413,7 +423,7 @@ export async function adjustStock(_prev: StockFormState, formData: FormData): Pr
         const have = await onHandIn(tx, organizationId, itemId, store.id);
         if (have < quantity) throw new StockError(`Only ${have} of ${item.name} in ${store.name}.`);
       }
-      const base = { organizationId, itemId, reason, note, occurredAt: when, createdByUserId: userId };
+      const base = { organizationId, itemId, reason, note, unitCost, occurredAt: when, createdByUserId: userId };
       const written: string[] = [];
       if (kind === "TRANSFER" && toStore) {
         const transferId = crypto.randomUUID();

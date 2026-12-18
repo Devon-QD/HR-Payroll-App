@@ -13,6 +13,7 @@ import {
   PackageOpen,
   Palmtree,
   PieChart,
+  Printer,
   Receipt,
   ScrollText,
   Send,
@@ -315,6 +316,25 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     category: "assets",
     icon: Undo2,
     permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
+    id: "supplies-usage",
+    title: "Supplies usage",
+    description:
+      "Toner and other supplies used by machine, colour, department and item, with cost per page and early swaps.",
+    href: "/reports/assets/consumables-usage",
+    category: "assets",
+    icon: Printer,
+    permissions: ["consumables.view", "consumables.manage"],
+  },
+  {
+    id: "supplies-stock",
+    title: "Supplies on hand",
+    description: "What is on the shelf in each store, what it is worth, and what is low or out.",
+    href: "/reports/assets/consumables-stock",
+    category: "assets",
+    icon: PackageOpen,
+    permissions: ["consumables.view", "consumables.manage"],
   },
   {
     id: "audit-export",

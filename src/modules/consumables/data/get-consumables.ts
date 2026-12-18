@@ -237,17 +237,18 @@ export async function getConsumablesOverview(organizationId: string) {
     loadMovements(organizationId, {}, 6),
     prisma.consumableMovement.findMany({
       where: { organizationId, kind: { in: ["ISSUE", "RETURN"] }, occurredAt: { gte: monthStart } },
-      select: { itemId: true, quantity: true },
+      select: { itemId: true, quantity: true, unitCost: true },
     }),
     prisma.consumableMovement.findMany({
       where: { organizationId, kind: { in: ["ISSUE", "RETURN"] }, occurredAt: { gte: lastMonthStart, lt: monthStart } },
-      select: { itemId: true, quantity: true },
+      select: { itemId: true, quantity: true, unitCost: true },
     }),
     prisma.consumableOrder.count({ where: { organizationId, status: { in: ["SUBMITTED", "APPROVED", "ORDERED"] } } }),
   ]);
   const cost = new Map(items.map((i) => [i.id, i.unitCost]));
-  const value = (rows: { itemId: string; quantity: number }[]) =>
-    rows.reduce((sum, r) => sum + -r.quantity * (cost.get(r.itemId) ?? 0), 0);
+  // The cost stamped on the day it went out; the average now for older rows without one.
+  const value = (rows: { itemId: string; quantity: number; unitCost: unknown }[]) =>
+    rows.reduce((sum, r) => sum + -r.quantity * (r.unitCost == null ? (cost.get(r.itemId) ?? 0) : Number(r.unitCost)), 0);
   const units = (rows: { quantity: number }[]) => rows.reduce((sum, r) => sum - r.quantity, 0);
   const low = lowStockLines(items);
   return {
