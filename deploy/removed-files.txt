@@ -181,6 +181,7 @@ src/modules/hr/actions/save-contract-workflow-settings.ts
 src/modules/hr/actions/save-job-description.ts
 src/modules/hr/actions/save-leave-category-pipelines.ts
 src/modules/hr/components/contract-workflow-settings-form.tsx
+src/modules/hr/components/delete-department-button.tsx
 src/modules/hr/components/delete-job-descriptions-button.tsx
 src/modules/hr/components/employee-directory-live-search.tsx
 src/modules/hr/components/employee-employment-pulse.tsx

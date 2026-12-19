@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.215.0",
+    "title": "One way to delete, one way pages look",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Deleting works the same way everywhere.** In lists, open the row's ⋯ menu: Edit comes first, Delete comes last in red. On a record's own page, Delete is the last item in its ⋯ menu.",
+                "children": []
+              },
+              {
+                "text": "**One Delete window.** It names what you're deleting (\"Delete the department “Finance”?\"), lists anything that goes with it, and says it can't be undone. If something can't be deleted, the window says why instead of an error after you click.",
+                "children": []
+              },
+              {
+                "text": "**Moved to the new way:** asset documents and maintenance, inventory settings lists, saved views, notes, minimum wage, pay rules and overtime versions, leave overrides, holidays, NIS benefits, statutory overrides, job descriptions, saved leave plans, relationship types, PAYE settings, and every settings list that used a small trash icon.",
+                "children": []
+              },
+              {
+                "text": "**Page titles look the same across sections.** People and My pages now use the same title area as the rest of the app, record pages use the same title size, and the Security pages match too.",
+                "children": []
+              },
+              {
+                "text": "**Titles in plain sentence case**, for example \"Payroll setup\" instead of \"Payroll Setup\". Short forms like NIS and PAYE stay in capitals.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
     "version": "v0.214.0",
     "title": "Plain words and help where you need it",
     "sections": [
@@ -52,7 +91,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.213.0",
