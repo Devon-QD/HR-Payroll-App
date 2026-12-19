@@ -10,6 +10,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import {
   AccrualPostForm,
   PaidRemitForm,
+  RemittedCorrectForm,
   UnpaidRowActions,
 } from "@/src/modules/payroll/components/gratuity-action-forms";
 import type {
@@ -413,6 +414,15 @@ function PaidTable({
                       row.taxRemittanceStatus === "PENDING" &&
                       Number(row.taxAmount) > 0 ? (
                         <PaidRemitForm settlementId={row.settlementId} />
+                      ) : null}
+                      {canManage &&
+                      row.settlementId &&
+                      row.taxRemittanceStatus === "REMITTED" ? (
+                        <RemittedCorrectForm
+                          settlementId={row.settlementId}
+                          reference={row.taxRemittanceReference}
+                          remittedAt={row.taxRemittedAt}
+                        />
                       ) : null}
                     </div>
                   </td>

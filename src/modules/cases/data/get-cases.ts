@@ -4,7 +4,10 @@ import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabili
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   canAppeal,
+  canChangeCasePerson,
   canDeleteCase,
+  canEditCaseDetails,
+  canEditCaseEntry,
   caseRole,
   CASES_PERMISSION,
   isLiveWarning,
@@ -221,6 +224,10 @@ export type CaseEntryRow = {
   sharedWithEmployee: boolean;
   authorName: string | null;
   fileName: string | null;
+  /** The viewer may correct this entry's text. */
+  canEdit: boolean;
+  /** When the text was last corrected (null = never). */
+  editedAt: string | null;
 };
 
 export type CaseDetail = CaseRow & {
@@ -241,6 +248,13 @@ export type CaseDetail = CaseRow & {
   canAppeal: boolean;
   /** HR handler, or an HR officer who raised this case themselves. */
   canDelete: boolean;
+  /** HR may correct the details (the case is open). */
+  canEditDetails: boolean;
+  /** HR may also change the person the case is about / who raised it. */
+  canChangePerson: boolean;
+  respondentEmployeeId: string | null;
+  /** Staff to choose from when correcting the case (HR, open cases only). */
+  staff: StaffOption[];
   entries: CaseEntryRow[];
   handlers: { id: string; name: string }[];
   /** Other live warnings this employee has (HR only). */
@@ -265,6 +279,7 @@ export async function getCaseDetail(id: string, capabilities: UserCapabilities):
       appealDecidedAt: true,
       closedAt: true,
       raisedByUserId: true,
+      sourceTicketId: true,
     },
   });
   if (!item) return null;
@@ -288,6 +303,24 @@ export async function getCaseDetail(id: string, capabilities: UserCapabilities):
     }),
     role === "manager" ? loadCaseHandlers(organizationId) : Promise.resolve([]),
   ]);
+  const canEditDetails = role === "manager" && canEditCaseDetails(item.stage as CaseStage);
+  const [edits, staff] = await Promise.all([
+    entries.length
+      ? prisma.auditEvent.findMany({
+          where: { organizationId, entityType: "EmployeeCaseEntry", action: "UPDATE", entityId: { in: entries.map((e) => e.id) } },
+          orderBy: { createdAt: "asc" },
+          select: { entityId: true, createdAt: true },
+        })
+      : Promise.resolve([]),
+    canEditDetails
+      ? prisma.employee.findMany({
+          where: { organizationId, isArchived: false, ...staffOnlyEmployeeWhere() },
+          orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+          select: { id: true, firstName: true, lastName: true, preferredName: true, department: { select: { name: true } } },
+        })
+      : Promise.resolve([]),
+  ]);
+  const editedAt = new Map(edits.filter((e) => e.entityId).map((e) => [e.entityId!, e.createdAt.toISOString()]));
   const userIds = [...new Set([...entries.map((e) => e.authorUserId), item.raisedByUserId, item.handlerUserId].filter((v): v is string => Boolean(v)))];
   const users = userIds.length
     ? await prisma.user.findMany({ where: { organizationId, id: { in: userIds } }, select: { id: true, firstName: true, lastName: true } })
@@ -329,7 +362,15 @@ export async function getCaseDetail(id: string, capabilities: UserCapabilities):
       sharedWithEmployee: e.sharedWithEmployee,
       authorName: e.authorUserId ? (userNames.get(e.authorUserId) ?? null) : null,
       fileName: e.fileName,
+      canEdit: canEditCaseEntry({ kind: e.kind as CaseEntryKind, authorUserId: e.authorUserId }, { userId: capabilities.userId, role }, item.stage as CaseStage),
+      editedAt: editedAt.get(e.id) ?? null,
     })),
+    canEditDetails,
+    canChangePerson:
+      canEditDetails &&
+      canChangeCasePerson({ type: item.type as CaseType, stage: item.stage as CaseStage, employeeNotifiedAt: iso(item.employeeNotifiedAt), sourceTicketId: item.sourceTicketId }),
+    respondentEmployeeId: item.respondentEmployeeId,
+    staff: staff.map((s) => ({ id: s.id, name: nameOf(s), department: s.department?.name ?? null })),
     handlers: handlers.map((h) => ({ id: h.id, name: h.name })),
     otherLiveWarnings: others
       .filter((o) =>

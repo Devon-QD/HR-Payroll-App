@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { todayIsoDate } from "@/src/lib/today";
+import { assertRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { concurrentAppointmentRemovalBlockers } from "@/src/modules/employment-config/data/appointment-removal";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   loadEmploymentConfiguration,
@@ -351,4 +353,70 @@ export async function closeConcurrentAppointment(
   revalidatePath(`/people/employees/${employeeId}/contracts/appointments/${record.id}`);
   revalidatePath("/contracts");
   return { status: "success", message: outcome === "ENDED" ? "Appointment ended." : "Appointment cancelled." };
+}
+
+export type RemoveAppointmentResult = { ok: true; message: string } | { ok: false; message: string };
+
+/**
+ * Removes an acting / concurrent appointment that was recorded in error, as
+ * if it was never added. Only when nothing hangs off it; otherwise use
+ * "Cancel (recorded in error)", which keeps it on file. Needs a reason and
+ * respects "Allow deleting entries made in error".
+ */
+export async function removeConcurrentAppointmentInError(input: {
+  employeeId: string;
+  recordId: string;
+  reason: string;
+}): Promise<RemoveAppointmentResult> {
+  const actor = await requireActor("contracts.manage", "people.manage");
+  if (!actor.ok) return { ok: false, message: actor.message };
+  const organizationId = await getSessionOrganizationId();
+  const allowed = await assertRecordDeletionAllowed(organizationId);
+  if (!allowed.ok) return allowed;
+  const reason = input.reason.trim().slice(0, 500);
+  if (reason.length < 3) return { ok: false, message: "Say briefly why it was recorded in error." };
+
+  const record = await prisma.employmentRecord.findFirst({
+    where: { id: input.recordId, employeeId: input.employeeId, contractId: null, organizationId: organizationId! },
+    include: { employmentModel: { select: { code: true, name: true } } },
+  });
+  if (!record) return { ok: false, message: "This appointment has already been removed." };
+
+  const blockers = await concurrentAppointmentRemovalBlockers({ organizationId: organizationId!, employeeId: input.employeeId, record });
+  if (blockers.length) {
+    return { ok: false, message: `It can't be removed. ${blockers.join(" ")} Use "Cancel (recorded in error)" instead; it stays on file.` };
+  }
+
+  const metadata = await getAuditRequestMetadata();
+  await prisma.$transaction(async (tx) => {
+    await tx.employmentRecord.delete({ where: { id: record.id } });
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId: record.organizationId,
+        moduleKey: "hr",
+        action: "CONCURRENT_APPOINTMENT_REMOVED",
+        entityType: "EmploymentRecord",
+        entityId: record.id,
+        description: `${record.employmentModel.name} ${record.internalReference} removed as recorded in error: ${reason}`,
+        oldValues: {
+          employeeId: record.employeeId,
+          employmentModel: record.employmentModel.code,
+          status: record.status,
+          positionId: record.positionId,
+          departmentId: record.departmentId,
+          startDate: isoOf(record.startDate),
+          endDate: isoOf(record.endDate),
+          allowanceRecorded: record.allowanceAmount !== null,
+        },
+        newValues: { reason },
+        ipAddress: metadata.ipAddress,
+        userAgent: metadata.userAgent,
+        clientHostName: metadata.clientHostName,
+      },
+    });
+  });
+  revalidatePath(`/people/employees/${input.employeeId}/contracts`);
+  revalidatePath("/contracts");
+  return { ok: true, message: `${record.internalReference} removed.` };
 }

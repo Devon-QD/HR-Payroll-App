@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   notifyEarningTreatmentDecided,
   notifyEarningTreatmentPending,
@@ -281,4 +282,95 @@ export async function decideEarningTreatmentOverride(
         error instanceof Error ? error.message : "Unable to decide override.",
     };
   }
+}
+
+/**
+ * Withdraw a tax-treatment override that is still waiting for approval.
+ * The person who asked for it, or a payroll manager, may withdraw it. It
+ * never took effect, so it is removed; the audit log keeps what it was.
+ */
+export async function withdrawEarningTreatmentOverride(
+  _previousState: EarningTreatmentOverrideFormState,
+  formData: FormData,
+): Promise<EarningTreatmentOverrideFormState> {
+  const actor = await requireActor(
+    "payroll.tax_treatment.override",
+    "payroll.setup",
+    "payroll.manage",
+  );
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const overrideId = textValue(formData, "overrideId");
+  if (!overrideId) {
+    return { status: "error", message: "Choose an override to withdraw." };
+  }
+
+  const organizationId = await resolveActorOrganizationId({
+    actorUserId: actor.actor.userId,
+  });
+  if (!organizationId) {
+    return { status: "error", message: "No organisation for this session." };
+  }
+  const row = await prisma.employeeEarningTreatmentOverride.findFirst({
+    where: { id: overrideId, organizationId },
+  });
+  if (!row) {
+    return { status: "error", message: "That override is not on the list any more." };
+  }
+  if (row.status !== "PENDING_APPROVAL" && row.status !== "DRAFT") {
+    return {
+      status: "error",
+      message: "Only an override still waiting for approval can be withdrawn.",
+    };
+  }
+  const isRequester = row.enteredByUserId === actor.actor.userId;
+  if (!isRequester && !actor.actor.permissions.includes("payroll.manage")) {
+    return {
+      status: "error",
+      message: "Only the person who asked for it, or a payroll manager, can withdraw it.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+
+  const removed = await prisma.$transaction(async (transaction) => {
+    const result = await transaction.employeeEarningTreatmentOverride.deleteMany({
+      where: { id: row.id, status: { in: ["PENDING_APPROVAL", "DRAFT"] } },
+    });
+    if (result.count === 1) {
+      await recordAuditEvent(transaction, {
+        userId: actor.actor.userId,
+        organizationId: row.organizationId,
+        moduleKey: "payroll",
+        action: "WITHDRAW",
+        entityType: "EmployeeEarningTreatmentOverride",
+        entityId: row.id,
+        description: "Withdrew pending earning tax-treatment override.",
+        oldValues: {
+          employeeId: row.employeeId,
+          componentDefinitionId: row.componentDefinitionId,
+          taxTreatment: row.taxTreatment,
+          includeInProjectedEarnings: row.includeInProjectedEarnings,
+          reason: row.reason,
+          effectiveFrom: row.effectiveFrom.toISOString().slice(0, 10),
+          status: row.status,
+          enteredByUserId: row.enteredByUserId,
+        },
+        ...metadata,
+      });
+    }
+    return result.count;
+  });
+
+  if (removed !== 1) {
+    return {
+      status: "error",
+      message: "This override was decided in the meantime, so it can no longer be withdrawn.",
+    };
+  }
+
+  revalidate(row.employeeId);
+  return { status: "success", message: "Override withdrawn." };
 }

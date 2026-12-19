@@ -2,15 +2,17 @@
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { useActionState, useEffect } from "react";
-import { Check, RefreshCw, Save, Send } from "lucide-react";
+import { Check, RefreshCw, Save, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import {
   applyAnnualPayeProjectionToPayroll,
   approveAnnualPayeProjection,
+  discardAnnualPayeProjection,
   saveAnnualPayeProjection,
   submitAnnualPayeProjectionForReview,
   type ProjectionActionState,
@@ -84,6 +86,18 @@ export function AnnualPayeProjectionActions({
   useToastOnState(submitState);
   useToastOnState(approveState);
   useToastOnState(applyState);
+
+  const confirmDiscard = useConfirmSubmit();
+  // The discarded row vanishes on success, so toast from the result.
+  const [, discardAction, discardPending] = useActionState(
+    async (previous: ProjectionActionState, formData: FormData) => {
+      const result = await discardAnnualPayeProjection(previous, formData);
+      if (result.status === "success") toast.success(result.message);
+      else if (result.status === "error") toast.error(result.message);
+      return result;
+    },
+    idle,
+  );
 
   const latest = savedProjections[0] ?? null;
   const approved = savedProjections.find((row) => row.status === "APPROVED");
@@ -219,6 +233,32 @@ export function AnnualPayeProjectionActions({
                           </Button>
                         </form>
                       ) : null}
+                      {canSave &&
+                      (row.status === "CALCULATED" ||
+                        row.status === "DRAFT" ||
+                        row.status === "REVIEW_REQUIRED") ? (
+                        <form
+                          action={discardAction}
+                          onSubmit={confirmDiscard.handler({
+                            title: `Discard projection v${row.version}?`,
+                            description:
+                              "It has not been approved, so nothing changes in pay. It is removed from the list; the audit log keeps its figures.",
+                            confirmLabel: "Discard draft",
+                            tone: "destructive",
+                          })}
+                        >
+                          <input type="hidden" name="projectionId" value={row.id} />
+                          <Button
+                            type="submit"
+                            size="sm"
+                            variant="ghost"
+                            disabled={discardPending}
+                          >
+                            <Trash2 className="size-4" />
+                            Discard draft
+                          </Button>
+                        </form>
+                      ) : null}
                     </div>
                   </td>
                 </tr>
@@ -235,6 +275,7 @@ export function AnnualPayeProjectionActions({
             : `Latest saved: v${latest?.version} (${latest?.status}).`}
         </p>
       ) : null}
+      {confirmDiscard.dialog}
     </section>
   );
 }

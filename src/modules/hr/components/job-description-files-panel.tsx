@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, FileText, Upload } from "lucide-react";
+import { Download, FileText, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/input";
 import { FieldError } from "@/src/components/ui/field";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
-import { uploadPositionJobDescription, type JobDescriptionUploadState } from "@/src/modules/hr/actions/upload-position-job-description";
+import { RemoveInErrorDialog } from "@/src/components/app/overlays/remove-in-error-dialog";
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
+import { removePositionJobDescription, uploadPositionJobDescription, type JobDescriptionUploadState } from "@/src/modules/hr/actions/upload-position-job-description";
 import type { JobDescriptionFileView } from "@/src/modules/hr/data/get-position-job-description-files";
 import { JOB_DESCRIPTION_FILE_ACCEPT } from "@/src/modules/hr/lib/job-description-file-rules";
 
@@ -67,10 +69,46 @@ export function JobDescriptionUploadForm({ positionId, compact = false }: { posi
   );
 }
 
+/** Remove a version uploaded in error, with a reason (HR, when deleting is allowed). */
+function RemoveJobDescriptionButton({ file, earlierCount }: { file: JobDescriptionFileView; earlierCount: number }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`Remove version ${file.versionNumber}`}>
+        <Trash2 />
+        Remove
+      </Button>
+      <RemoveInErrorDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Remove version ${file.versionNumber}?`}
+        description={
+          file.isCurrent
+            ? earlierCount > 0
+              ? `${file.fileName} is deleted. The version before it becomes current again.`
+              : `${file.fileName} is deleted. The position will have no job description until a new one is uploaded.`
+            : `${file.fileName} is deleted from the earlier versions.`
+        }
+        onRemove={async (reason) => {
+          const result = await removePositionJobDescription({ fileId: file.id, reason });
+          if (result.ok) {
+            toast.success(result.message);
+            router.refresh();
+          }
+          return result;
+        }}
+      />
+    </>
+  );
+}
+
 /** Position page: the current job description, earlier versions and (HR) upload. */
 export function JobDescriptionFilesPanel({ positionId, files, canManage }: { positionId: string; files: JobDescriptionFileView[]; canManage: boolean }) {
   const current = files.find((f) => f.isCurrent) ?? null;
   const earlier = files.filter((f) => !f.isCurrent);
+  const deletionAllowed = useRecordDeletionAllowed();
+  const canRemove = canManage && deletionAllowed;
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card p-4" data-testid="job-description-panel" aria-labelledby="job-description-heading">
       <div className="flex items-center gap-2">
@@ -90,7 +128,10 @@ export function JobDescriptionFilesPanel({ positionId, files, canManage }: { pos
             </p>
             {current.note ? <p className="text-xs text-muted-foreground">{current.note}</p> : null}
           </div>
-          <Badge variant="success">Current</Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="success">Current</Badge>
+            {canRemove ? <RemoveJobDescriptionButton file={current} earlierCount={earlier.length} /> : null}
+          </div>
         </div>
       ) : (
         <p className="text-sm text-muted-foreground" data-testid="job-description-none">
@@ -105,9 +146,10 @@ export function JobDescriptionFilesPanel({ positionId, files, canManage }: { pos
             {earlier.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <JobDescriptionFileLink file={f} label={`Version ${f.versionNumber} · ${f.fileName}`} />
-                <span className="text-xs text-muted-foreground">
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
                   {formatDisplayDate(f.uploadedAt)}
                   {f.uploadedBy ? ` · ${f.uploadedBy}` : ""}
+                  {canRemove ? <RemoveJobDescriptionButton file={f} earlierCount={earlier.length - 1} /> : null}
                 </span>
               </li>
             ))}

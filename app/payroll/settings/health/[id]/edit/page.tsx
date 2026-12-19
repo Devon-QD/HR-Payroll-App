@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { RateVersionDeleteSection } from "@/src/modules/payroll/components/rate-version-delete-section";
+import { getSessionRateVersionUsage } from "@/src/modules/payroll/data/rate-version-usage";
 import { HealthSurchargeConfigForm } from "@/src/modules/payroll/components/health-surcharge-config-form";
 import { getHealthSurchargeConfig } from "@/src/modules/payroll/data/get-health-surcharge-config";
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
@@ -29,5 +31,17 @@ export default async function EditHealthConfigPage({
     notFound();
   }
 
-  return <HealthSurchargeConfigForm config={config} canManage openPayRuns={openPayRuns} />;
+  const usage = await getSessionRateVersionUsage("health", id);
+
+  return (
+    <>
+      <HealthSurchargeConfigForm config={config} canManage openPayRuns={openPayRuns} />
+      <RateVersionDeleteSection
+        kind="health"
+        versionKey={id}
+        label={usage.version?.label ?? "Health Surcharge rates"}
+        blockedReason={usage.blockedReason}
+      />
+    </>
+  );
 }

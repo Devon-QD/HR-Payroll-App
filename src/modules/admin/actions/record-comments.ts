@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { deleteStoredFile, resolveStoredFileAbsolutePath, storeUploadedFile } from "@/src/lib/stored-file";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
+  canEdit,
   canRemove,
   canWrite,
   type CommentEntity,
@@ -215,4 +216,37 @@ export async function removeRecordComment(_previous: CommentFormState, formData:
   }
   for (const path of recordPaths(comment.entity, comment.entityId)) revalidatePath(path);
   return { status: "success", message: "Note removed." };
+}
+
+/** The author corrects their own note. It shows as edited; the audit trail notes the change. */
+export async function updateRecordComment(_previous: CommentFormState, formData: FormData): Promise<CommentFormState> {
+  const viewer = await viewerOrNull();
+  if (!viewer) return { status: "error", message: "Sign in again to continue." };
+  const comment = await prisma.recordComment.findFirst({
+    where: { id: String(formData.get("commentId") ?? ""), organizationId: viewer.organizationId },
+  });
+  if (!comment || !canEdit(comment, viewer)) {
+    return { status: "error", message: "Only the person who wrote this note can change it." };
+  }
+  const rawBody = String(formData.get("body") ?? "");
+  const body = validateCommentBody(rawBody.trim() || !comment.attachmentKey ? rawBody : "(attachment)");
+  if (!body.ok) return { status: "error", message: body.message };
+  if (body.value === comment.body) return { status: "success", message: "No changes." };
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.recordComment.update({ where: { id: comment.id }, data: { body: body.value, editedAt: new Date() } });
+    await recordAuditEvent(tx, {
+      userId: viewer.userId,
+      organizationId: viewer.organizationId,
+      moduleKey: comment.entity === "EMPLOYEE" ? "hr" : "assets",
+      action: "EDIT_COMMENT",
+      entityType: comment.entity === "EMPLOYEE" ? "Employee" : "Asset",
+      entityId: comment.entityId,
+      // Notes can be sensitive: lengths only, as when they are added.
+      description: `Edited a note (${comment.body.length} to ${body.value.length} characters).`,
+      ...metadata,
+    });
+  });
+  for (const path of recordPaths(comment.entity, comment.entityId)) revalidatePath(path);
+  return { status: "success", message: "Note updated." };
 }

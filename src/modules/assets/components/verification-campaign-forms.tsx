@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -13,6 +16,7 @@ import {
   reconcileVerificationLine,
   recordVerificationObservation,
   startVerificationCampaign,
+  updateVerificationCampaign,
   type VerificationFormState,
 } from "@/src/modules/assets/actions/manage-verification";
 import type { AssetLocationOption } from "@/src/modules/assets/data/get-assets";
@@ -334,5 +338,126 @@ export function ReconcileLineForm({
         {pending ? "Applying…" : "Apply"}
       </Button>
     </form>
+  );
+}
+
+const SELECT_CLASS = "mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
+
+/** Fix the name, notes or (before it starts) the scope of a campaign that has not finished. */
+export function EditVerificationCampaignButton({
+  campaign,
+  locations,
+}: {
+  campaign: {
+    id: string;
+    name: string;
+    notes: string | null;
+    status: string;
+    scopeLocationId: string | null;
+    scopeCategory: string | null;
+    scopeAssetType: string | null;
+  };
+  locations: AssetLocationOption[];
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [state, formAction, pending] = useActionState(async (previous: VerificationFormState, formData: FormData) => {
+    const result = await updateVerificationCampaign(previous, formData);
+    if (result.status === "success") {
+      setOpen(false);
+      router.refresh();
+    }
+    return result;
+  }, initialState);
+  useActionToast(state);
+  const isDraft = campaign.status === "DRAFT";
+
+  return (
+    <>
+      <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="verification-edit">
+        <Pencil />
+        Edit
+      </Button>
+      <Dialog open={open} onOpenChange={(next) => { if (!pending) setOpen(next); }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit campaign</DialogTitle>
+            <DialogDescription>
+              {isDraft
+                ? "Change anything set when it was created. The list of assets is taken when you start it."
+                : "It has started, so the list of assets is fixed. You can still change the name and notes."}
+            </DialogDescription>
+          </DialogHeader>
+          <form action={formAction} className="grid gap-3">
+            <input type="hidden" name="campaignId" value={campaign.id} />
+            <div>
+              <label htmlFor="verification-edit-name" className="text-xs text-muted-foreground">
+                Campaign name
+              </label>
+              <Input id="verification-edit-name" name="name" required defaultValue={campaign.name} className="mt-1" />
+            </div>
+            {isDraft ? (
+              <>
+                <div>
+                  <label htmlFor="verification-edit-location" className="text-xs text-muted-foreground">
+                    Scope location (optional)
+                  </label>
+                  <select id="verification-edit-location" name="scopeLocationId" className={SELECT_CLASS} defaultValue={campaign.scopeLocationId ?? ""}>
+                    <option value="">All locations</option>
+                    {locations.map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.code} — {location.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="verification-edit-category" className="text-xs text-muted-foreground">
+                      Category (optional)
+                    </label>
+                    <select id="verification-edit-category" name="scopeCategory" className={SELECT_CLASS} defaultValue={campaign.scopeCategory ?? ""}>
+                      <option value="">All categories</option>
+                      {ASSET_CATEGORIES.map((value) => (
+                        <option key={value} value={value}>
+                          {labelAssetEnum(value)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="verification-edit-type" className="text-xs text-muted-foreground">
+                      Type (optional)
+                    </label>
+                    <select id="verification-edit-type" name="scopeAssetType" className={SELECT_CLASS} defaultValue={campaign.scopeAssetType ?? ""}>
+                      <option value="">All types</option>
+                      {ASSET_TYPES.map((value) => (
+                        <option key={value} value={value}>
+                          {labelAssetEnum(value)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </>
+            ) : null}
+            <div>
+              <label htmlFor="verification-edit-notes" className="text-xs text-muted-foreground">
+                Notes
+              </label>
+              <Textarea id="verification-edit-notes" name="notes" rows={2} defaultValue={campaign.notes ?? ""} className="mt-1" />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? "Saving…" : "Save changes"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

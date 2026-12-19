@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { deleteStoredFile } from "@/src/lib/stored-file";
+import { assertRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -85,4 +86,86 @@ export async function uploadPositionJobDescription(_previous: JobDescriptionUplo
   revalidatePath("/people/structure");
   revalidatePath("/me/job-description");
   return { status: "success", message: `Version ${version} uploaded and now current.` };
+}
+
+export type JobDescriptionRemoveResult = { ok: true; message: string } | { ok: false; message: string };
+
+/**
+ * Remove one job description version uploaded in error (wrong file or wrong
+ * position). The file is deleted; if it was the current version, the one
+ * before it becomes current again. Respects "Allow deleting entries made in
+ * error". Same permission as uploading.
+ */
+export async function removePositionJobDescription(input: { fileId: string; reason: string }): Promise<JobDescriptionRemoveResult> {
+  const result = await requireActor("people.manage");
+  if (!result.ok) return { ok: false, message: result.message };
+  const actor = result.actor;
+  const organizationId = await getSessionOrganizationId();
+  const allowed = await assertRecordDeletionAllowed(organizationId);
+  if (!allowed.ok) return allowed;
+  const reason = input.reason.trim().slice(0, 500);
+  if (reason.length < 3) return { ok: false, message: "Say briefly why it is being removed." };
+
+  const file = await prisma.positionJobDescriptionFile.findFirst({
+    where: { id: input.fileId, organizationId: organizationId! },
+    include: { position: { select: { id: true, title: true } }, storedFile: { select: { id: true, storageKey: true, fileName: true, legalHold: true } } },
+  });
+  if (!file) return { ok: false, message: "That file has already been removed." };
+  if (file.storedFile.legalHold) return { ok: false, message: "This file is on legal hold, so it can't be removed." };
+
+  let restoredVersion: number | null = null;
+  try {
+    restoredVersion = await prisma.$transaction(async (tx) => {
+      await tx.positionJobDescriptionFile.delete({ where: { id: file.id } });
+      await tx.storedFile.delete({ where: { id: file.storedFile.id } });
+      let restored: number | null = null;
+      if (file.isCurrent) {
+        const previous = await tx.positionJobDescriptionFile.findFirst({
+          where: { positionId: file.positionId },
+          orderBy: { versionNumber: "desc" },
+          select: { id: true, versionNumber: true },
+        });
+        if (previous) {
+          await tx.positionJobDescriptionFile.update({ where: { id: previous.id }, data: { isCurrent: true } });
+          restored = previous.versionNumber;
+        }
+      }
+      const metadata = await getAuditRequestMetadata();
+      await recordAuditEvent(tx, {
+        userId: actor.userId,
+        organizationId,
+        moduleKey: "hr",
+        action: "position.job_description.remove",
+        entityType: "Position",
+        entityId: file.position.id,
+        description: `Job description version ${file.versionNumber} removed from ${file.position.title}: ${reason}`,
+        oldValues: { version: file.versionNumber, fileName: file.storedFile.fileName, wasCurrent: file.isCurrent, note: file.note },
+        newValues: { reason, currentVersion: restored },
+        ...metadata,
+      });
+      return restored;
+    });
+  } catch (error) {
+    console.error("[job-description] remove failed:", error);
+    return { ok: false, message: "The file could not be removed. Try again." };
+  }
+
+  // The record is gone; a leftover file on disk is only tidied up.
+  try {
+    await deleteStoredFile(file.storedFile.storageKey, resolveJobDescriptionFilePath);
+  } catch (error) {
+    console.error("[job-description] file cleanup failed:", error);
+  }
+
+  revalidatePath(`/people/structure/positions/${file.position.id}`);
+  revalidatePath("/people/structure");
+  revalidatePath("/me/job-description");
+  return {
+    ok: true,
+    message: file.isCurrent
+      ? restoredVersion
+        ? `Removed. Version ${restoredVersion} is current again.`
+        : "Removed. This position has no job description now."
+      : `Version ${file.versionNumber} removed.`,
+  };
 }

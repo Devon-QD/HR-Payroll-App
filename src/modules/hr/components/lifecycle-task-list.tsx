@@ -17,7 +17,9 @@ import { useChange } from "@/src/modules/governance/components/use-change";
 import {
   assignEmployeeLifecycleTask, blockEmployeeLifecycleTask, markOffboardingTaskComplete, markOnboardingTaskComplete, setEmployeeLifecycleTaskDueDate, type LifecycleActionState,
 } from "@/src/modules/hr/actions/manage-employee-lifecycle";
-import { addLifecycleTask, changeLifecycleDate, changeLifecycleTask } from "@/src/modules/hr/actions/manage-lifecycle-tasks";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
+import { addLifecycleTask, changeLifecycleDate, changeLifecycleTask, deleteLifecycleTask, editLifecycleTask } from "@/src/modules/hr/actions/manage-lifecycle-tasks";
 import { emptyTask, LifecycleTaskFields } from "@/src/modules/hr/components/lifecycle-task-fields";
 import type { LifecycleCaseView, LifecycleTaskView, OwnerOptions } from "@/src/modules/hr/data/get-lifecycle-case-views";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -43,8 +45,23 @@ function badge(t: LifecycleTaskView): { text: string; tone: "default" | "seconda
   return { text: "To do", tone: "outline" };
 }
 
-function TaskItem({ kind, employeeId, task }: { kind: LifecycleCaseView["kind"]; employeeId: string; task: LifecycleTaskView }) {
+function TaskItem({ kind, employeeId, task, owners }: { kind: LifecycleCaseView["kind"]; employeeId: string; task: LifecycleTaskView; owners: OwnerOptions }) {
   const change = useChange();
+  const [confirm, confirmDialog] = useConfirm();
+  const deletionAllowed = useRecordDeletionAllowed();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(() => task.editFields ?? emptyTask(task.id));
+  const canDelete = task.canDelete && deletionAllowed;
+  const startEdit = () => { if (!task.editFields) return; change.clear(); setDraft(task.editFields); setEditing(true); };
+  const remove = async () => {
+    const yes = await confirm({
+      title: `Delete "${task.label}"?`,
+      description: "It comes off this checklist for good. Use this for a task added by mistake. A copy is kept in the audit log.",
+      confirmLabel: "Delete task",
+      tone: "destructive",
+    });
+    if (yes) change.run(() => deleteLifecycleTask(kind, task.id));
+  };
   const [ask, setAsk] = useState<Ask | null>(null);
   const [date, setDate] = useState("");
   const [reason, setReason] = useState("");
@@ -114,10 +131,11 @@ function TaskItem({ kind, employeeId, task }: { kind: LifecycleCaseView["kind"];
           {canFinish && task.code === "FINAL_PAY_CHECK" ? <Input aria-label="Final pay note" placeholder="Final pay confirmation note" className="h-8 w-56" value={payNote} onChange={(e) => setPayNote(e.target.value)} /> : null}
           {canFinish ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(done)}>{closesLogin ? "Close their login" : "Mark done"}</Button> : null}
           {task.status === "BLOCKED" || task.deferred ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => changeLifecycleTask(kind, { do: "resume", taskId: task.id }))}>{task.status === "BLOCKED" ? "Unblock" : "Needed now"}</Button> : null}
-          {task.open || task.canReopen ? (
+          {task.open || task.canReopen || canDelete ? (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button type="button" size="icon-sm" variant="ghost" aria-label={`More for ${task.label}`} disabled={change.pending}><MoreHorizontal /></Button>} />
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-56">
+                {task.editFields ? <DropdownMenuItem onClick={startEdit}>Edit task</DropdownMenuItem> : null}
                 {task.open ? (
                   <>
                     <DropdownMenuItem onClick={() => change.run(form(assignEmployeeLifecycleTask, { assigneeUserId: "me" }))}>Assign to me</DropdownMenuItem>
@@ -127,7 +145,9 @@ function TaskItem({ kind, employeeId, task }: { kind: LifecycleCaseView["kind"];
                     {task.status !== "BLOCKED" && !task.awaitingCheck ? <DropdownMenuItem onClick={() => open("block")}>Mark blocked</DropdownMenuItem> : null}
                     {task.canWaive ? <DropdownMenuItem onClick={() => open("waive")}>Waive</DropdownMenuItem> : null}
                   </>
-                ) : <DropdownMenuItem onClick={() => open("reopen")}>Reopen</DropdownMenuItem>}
+                ) : task.canReopen ? <DropdownMenuItem onClick={() => open("reopen")}>Reopen</DropdownMenuItem> : null}
+                {canDelete ? <DropdownMenuItem variant="destructive" onClick={() => void remove()}>Delete task</DropdownMenuItem> : null}
+                {task.fixedReason && task.open ? <p className="px-2 py-1.5 text-xs text-muted-foreground" data-testid="lifecycle-task-fixed">{task.fixedReason}</p> : null}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
@@ -148,6 +168,18 @@ function TaskItem({ kind, employeeId, task }: { kind: LifecycleCaseView["kind"];
           </DialogContent>
         ) : null}
       </Dialog>
+      <Dialog open={editing} onOpenChange={(next) => { if (!change.pending) setEditing(next); }}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader><DialogTitle>Edit task</DialogTitle><DialogDescription>Only for this case. The earlier version is kept in the audit log.</DialogDescription></DialogHeader>
+          <LifecycleTaskFields kind={kind} task={draft} others={[]} owners={owners} onCase onChange={setDraft} />
+          {change.error ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={change.pending} onClick={() => setEditing(false)}>Cancel</Button>
+            <Button type="button" disabled={change.pending || draft.label.trim().length < 3} onClick={() => change.run(() => editLifecycleTask(kind, task.id, draft), () => setEditing(false))}>{change.pending ? "Saving…" : "Save task"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {confirmDialog}
     </li>
   );
 }
@@ -172,7 +204,7 @@ export function LifecycleTaskList({ view, employeeId, owners }: { view: Lifecycl
         </div>
         <Button type="button" size="sm" variant="outline" onClick={() => { change.clear(); setTask(emptyTask("new")); setAdding(true); }}>Add a task</Button>
       </div>
-      <ul className="mt-2 divide-y divide-border">{view.tasks.map((t) => <TaskItem key={t.id} kind={view.kind} employeeId={employeeId} task={t} />)}</ul>
+      <ul className="mt-2 divide-y divide-border">{view.tasks.map((t) => <TaskItem key={t.id} kind={view.kind} employeeId={employeeId} task={t} owners={owners} />)}</ul>
       <Dialog open={adding} onOpenChange={(next) => { if (!change.pending) setAdding(next); }}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader><DialogTitle>Add a task</DialogTitle><DialogDescription>Only for this case. To use it every time, add it to the template.</DialogDescription></DialogHeader>

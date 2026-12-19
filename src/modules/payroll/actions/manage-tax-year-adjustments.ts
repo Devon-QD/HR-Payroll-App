@@ -8,6 +8,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
+import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfKey,
@@ -296,4 +297,94 @@ export async function decideTaxYearAdjustment(
         error instanceof Error ? error.message : "Unable to decide adjustment.",
     };
   }
+}
+
+/**
+ * Withdraw a tax-year adjustment that is still waiting for approval.
+ * The person who asked for it, or a payroll manager, may withdraw it. It
+ * never took effect, so it is removed; the audit log keeps what it was.
+ */
+export async function withdrawTaxYearAdjustment(
+  _previousState: TaxYearAdjustmentFormState,
+  formData: FormData,
+): Promise<TaxYearAdjustmentFormState> {
+  const actor = await requireActor(
+    "payroll.tax_adjustments.create",
+    "payroll.setup",
+    "payroll.manage",
+  );
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const adjustmentId = textValue(formData, "adjustmentId");
+  if (!adjustmentId) {
+    return { status: "error", message: "Choose an adjustment to withdraw." };
+  }
+
+  const actorOrganizationId = await resolveActorOrganizationId({
+    actorUserId: actor.actor.userId,
+  });
+  if (!actorOrganizationId) {
+    return { status: "error", message: "No organisation for this session." };
+  }
+  const row = await prisma.employeeTaxYearAdjustment.findFirst({
+    where: { id: adjustmentId, organizationId: actorOrganizationId },
+  });
+  if (!row) {
+    return { status: "error", message: "That adjustment is not on the list any more." };
+  }
+  if (row.status !== "PENDING_APPROVAL" && row.status !== "DRAFT") {
+    return {
+      status: "error",
+      message: "Only an adjustment still waiting for approval can be withdrawn.",
+    };
+  }
+  const isRequester = row.enteredByUserId === actor.actor.userId;
+  if (!isRequester && !actor.actor.permissions.includes("payroll.manage")) {
+    return {
+      status: "error",
+      message: "Only the person who asked for it, or a payroll manager, can withdraw it.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+
+  const removed = await prisma.$transaction(async (transaction) => {
+    const result = await transaction.employeeTaxYearAdjustment.deleteMany({
+      where: { id: row.id, status: { in: ["PENDING_APPROVAL", "DRAFT"] } },
+    });
+    if (result.count === 1) {
+      await recordAuditEvent(transaction, {
+        userId: actor.actor.userId,
+        organizationId: row.organizationId,
+        moduleKey: "payroll",
+        action: "WITHDRAW",
+        entityType: "EmployeeTaxYearAdjustment",
+        entityId: row.id,
+        description: `Withdrew pending tax-year adjustment (${row.adjustmentType}) for ${row.taxYear}.`,
+        oldValues: {
+          employeeId: row.employeeId,
+          taxYear: row.taxYear,
+          adjustmentType: row.adjustmentType,
+          adjustmentValue: row.adjustmentValue.toString(),
+          reason: row.reason,
+          status: row.status,
+          enteredByUserId: row.enteredByUserId,
+        },
+        ...metadata,
+      });
+    }
+    return result.count;
+  });
+
+  if (removed !== 1) {
+    return {
+      status: "error",
+      message: "This adjustment was decided in the meantime, so it can no longer be withdrawn.",
+    };
+  }
+
+  revalidate(row.employeeId, row.taxYear);
+  return { status: "success", message: "Adjustment withdrawn." };
 }

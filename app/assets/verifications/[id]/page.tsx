@@ -9,10 +9,12 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import {
   CancelVerificationCampaignButton,
   CloseVerificationCampaignButton,
+  EditVerificationCampaignButton,
   ReconcileLineForm,
   RecordObservationForm,
   StartVerificationCampaignButton,
 } from "@/src/modules/assets/components/verification-campaign-forms";
+import { getAssetLocations } from "@/src/modules/assets/data/get-assets";
 import { getVerificationCampaignById } from "@/src/modules/assets/data/get-verifications";
 import { requireVerificationAccess } from "@/src/modules/assets/data/require-assets-access";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
@@ -40,6 +42,8 @@ export default async function VerificationCampaignDetailPage({
   const { id } = await params;
   const campaign = await getVerificationCampaignById(id);
   if (!campaign) notFound();
+  const editable = canManage && (campaign.status === "DRAFT" || campaign.status === "OPEN");
+  const locations = editable && campaign.status === "DRAFT" ? await getAssetLocations() : [];
 
   const scanHref = `/assets/by-tag?mode=verify&campaign=${campaign.id}`;
 
@@ -56,6 +60,20 @@ export default async function VerificationCampaignDetailPage({
           actions={
             canManage ? (
               <PageActionsEnd>
+                {editable ? (
+                  <EditVerificationCampaignButton
+                    campaign={{
+                      id: campaign.id,
+                      name: campaign.name,
+                      notes: campaign.notes,
+                      status: campaign.status,
+                      scopeLocationId: campaign.scopeLocationId,
+                      scopeCategory: campaign.scopeCategory,
+                      scopeAssetType: campaign.scopeAssetType,
+                    }}
+                    locations={locations}
+                  />
+                ) : null}
                 {campaign.status === "DRAFT" ? (
                   <StartVerificationCampaignButton campaignId={campaign.id} />
                 ) : null}

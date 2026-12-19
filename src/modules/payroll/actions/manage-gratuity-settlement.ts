@@ -1077,8 +1077,9 @@ export async function markGratuityTaxRemitted(
     };
   }
 
-  const settlement = await prisma.employeeGratuitySettlement.findUnique({
-    where: { id: settlementId },
+  const organization = await resolvePayrollOrganization({ actorUserId: actor.actor.userId });
+  const settlement = await prisma.employeeGratuitySettlement.findFirst({
+    where: { id: settlementId, organizationId: organization.id },
     select: {
       id: true,
       status: true,
@@ -1140,4 +1141,205 @@ export async function markGratuityTaxRemitted(
     contractId: settlement.contractId,
   });
   return { status: "success", message: "Gratuity tax marked as remitted." };
+}
+
+async function loadRemittedGratuitySettlement(
+  settlementId: string,
+  actorUserId: string,
+) {
+  const organization = await resolvePayrollOrganization({ actorUserId });
+  return prisma.employeeGratuitySettlement.findFirst({
+    where: { id: settlementId, organizationId: organization.id },
+    select: {
+      id: true,
+      contractId: true,
+      employeeId: true,
+      taxRemittanceStatus: true,
+      taxRemittanceReference: true,
+      taxRemittedAt: true,
+    },
+  });
+}
+
+/**
+ * Fix the reference or date on gratuity tax already marked remitted.
+ * Audited with before/after values and the reason.
+ */
+export async function correctGratuityTaxRemittance(
+  _previousState: GratuitySettlementFormState,
+  formData: FormData,
+): Promise<GratuitySettlementFormState> {
+  const actor = await requireActor("payroll.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const settlementId = textValue(formData, "settlementId");
+  const reference = textValue(formData, "reference");
+  const remittedOn = textValue(formData, "remittedOn");
+  const reason = textValue(formData, "reason");
+
+  if (!settlementId) {
+    return { status: "error", message: "Settlement is required." };
+  }
+  if (!reference) {
+    return {
+      status: "error",
+      message: "A remittance reference is required.",
+      fieldErrors: { reference: "Enter a remittance reference." },
+    };
+  }
+  let remittedAt: Date | null = null;
+  if (remittedOn) {
+    const parsed = new Date(`${remittedOn}T12:00:00`);
+    if (Number.isNaN(parsed.getTime())) {
+      return {
+        status: "error",
+        message: "The remitted date is not valid.",
+        fieldErrors: { remittedOn: "Use a valid date." },
+      };
+    }
+    remittedAt = parsed;
+  }
+  if (!reason) {
+    return {
+      status: "error",
+      message: "Say briefly why you are correcting it.",
+      fieldErrors: { reason: "A short reason is required." },
+    };
+  }
+
+  const settlement = await loadRemittedGratuitySettlement(
+    settlementId,
+    actor.actor.userId,
+  );
+  if (!settlement) {
+    return { status: "error", message: "Settlement not found." };
+  }
+  if (settlement.taxRemittanceStatus !== "REMITTED") {
+    return {
+      status: "error",
+      message: "This gratuity tax is not marked remitted, so there is nothing to correct.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+  const nextRemittedAt = remittedAt ?? settlement.taxRemittedAt ?? new Date();
+
+  await prisma.$transaction(async (transaction) => {
+    await transaction.employeeGratuitySettlement.update({
+      where: { id: settlement.id },
+      data: {
+        taxRemittanceReference: reference,
+        taxRemittedAt: nextRemittedAt,
+      },
+    });
+    await transaction.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        moduleKey: "payroll",
+        action: "UPDATE",
+        entityType: "EmployeeGratuitySettlement",
+        entityId: settlement.id,
+        description: `Corrected gratuity tax remittance details for settlement ${settlement.id}. Reason: ${reason}`,
+        oldValues: {
+          taxRemittanceReference: settlement.taxRemittanceReference,
+          taxRemittedAt: settlement.taxRemittedAt?.toISOString() ?? null,
+        },
+        newValues: {
+          taxRemittanceReference: reference,
+          taxRemittedAt: nextRemittedAt.toISOString(),
+          reason,
+        },
+        ipAddress: metadata.ipAddress,
+        userAgent: metadata.userAgent,
+        clientHostName: metadata.clientHostName,
+      },
+    });
+  });
+
+  revalidateGratuitySettlementPaths({
+    employeeId: settlement.employeeId,
+    contractId: settlement.contractId,
+  });
+  return { status: "success", message: "Gratuity tax remittance corrected." };
+}
+
+/**
+ * Take back a "remitted" mark made by mistake. Tax goes back to Pending,
+ * the reference is kept for the next try, and the reason is audited.
+ */
+export async function undoGratuityTaxRemitted(
+  _previousState: GratuitySettlementFormState,
+  formData: FormData,
+): Promise<GratuitySettlementFormState> {
+  const actor = await requireActor("payroll.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const settlementId = textValue(formData, "settlementId");
+  const reason = textValue(formData, "reason");
+  if (!settlementId) {
+    return { status: "error", message: "Settlement is required." };
+  }
+  if (!reason) {
+    return {
+      status: "error",
+      message: "Say briefly why you are undoing it.",
+      fieldErrors: { reason: "A short reason is required." },
+    };
+  }
+
+  const settlement = await loadRemittedGratuitySettlement(
+    settlementId,
+    actor.actor.userId,
+  );
+  if (!settlement) {
+    return { status: "error", message: "Settlement not found." };
+  }
+  if (settlement.taxRemittanceStatus !== "REMITTED") {
+    return {
+      status: "error",
+      message: "This gratuity tax is not marked remitted, so there is nothing to undo.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+
+  await prisma.$transaction(async (transaction) => {
+    await transaction.employeeGratuitySettlement.update({
+      where: { id: settlement.id },
+      data: {
+        taxRemittanceStatus: "PENDING",
+        taxRemittedAt: null,
+        taxRemittedByUserId: null,
+      },
+    });
+    await transaction.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        moduleKey: "payroll",
+        action: "UPDATE",
+        entityType: "EmployeeGratuitySettlement",
+        entityId: settlement.id,
+        description: `Undid gratuity tax remitted for settlement ${settlement.id}. Reason: ${reason}`,
+        oldValues: {
+          taxRemittanceStatus: "REMITTED",
+          taxRemittanceReference: settlement.taxRemittanceReference,
+          taxRemittedAt: settlement.taxRemittedAt?.toISOString() ?? null,
+        },
+        newValues: { taxRemittanceStatus: "PENDING", reason },
+        ipAddress: metadata.ipAddress,
+        userAgent: metadata.userAgent,
+        clientHostName: metadata.clientHostName,
+      },
+    });
+  });
+
+  revalidateGratuitySettlementPaths({
+    employeeId: settlement.employeeId,
+    contractId: settlement.contractId,
+  });
+  return { status: "success", message: "Gratuity tax is back to Pending." };
 }

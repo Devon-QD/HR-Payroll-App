@@ -328,33 +328,33 @@ export function PositionRecordForm({
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {!position && (
-              <div>
-                <FieldLabel htmlFor="departmentId">Department</FieldLabel>
-                <select
-                  id="departmentId"
-                  name="departmentId"
-                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
-                  required
-                >
-                  <option value="">Select department</option>
-                  {departments
-                    .filter((department) => department.isActive)
-                    .map((department) => (
-                      <option key={department.id} value={department.id}>
-                        {department.name}
-                      </option>
-                    ))}
-                </select>
-              </div>
-            )}
-
-            {position && (
-              <div>
-                <p className="text-sm font-medium">Department</p>
-                <p className="mt-2 text-sm">{position.department.name}</p>
-              </div>
-            )}
+            <div>
+              <FieldLabel htmlFor="departmentId">Department</FieldLabel>
+              <select
+                id="departmentId"
+                name="departmentId"
+                defaultValue={position?.department.id ?? ""}
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
+                required
+              >
+                <option value="">Select department</option>
+                {departments
+                  .filter(
+                    (department) =>
+                      department.isActive || department.id === position?.department.id,
+                  )
+                  .map((department) => (
+                    <option key={department.id} value={department.id}>
+                      {department.name}
+                    </option>
+                  ))}
+              </select>
+              {position ? (
+                <FieldHint className="mt-1.5">
+                  Choosing another department moves the position. The people in it move with it; their past records stay as they were.
+                </FieldHint>
+              ) : null}
+            </div>
 
             <div>
               <FieldLabel htmlFor="title">Position</FieldLabel>

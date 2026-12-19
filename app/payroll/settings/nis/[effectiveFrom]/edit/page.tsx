@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { RateVersionDeleteSection } from "@/src/modules/payroll/components/rate-version-delete-section";
+import { getSessionRateVersionUsage } from "@/src/modules/payroll/data/rate-version-usage";
 import { NisClassForm } from "@/src/modules/payroll/components/nis-classes-manager";
 import { getNisClassesForVersion } from "@/src/modules/payroll/data/get-nis-classes";
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
@@ -33,16 +35,25 @@ export default async function EditNisSchedulePage({
   }
 
   const first = classes[0];
+  const usage = await getSessionRateVersionUsage("nisClasses", first.effectiveFrom);
 
   return (
-    <NisClassForm
-      classes={classes}
-      effectiveFrom={first.effectiveFrom}
-      effectiveTo={first.effectiveTo}
-      versionLabel={first.versionLabel}
-      isActive={first.isActive}
-      canManage
-      openPayRuns={openPayRuns}
-    />
+    <>
+      <NisClassForm
+        classes={classes}
+        effectiveFrom={first.effectiveFrom}
+        effectiveTo={first.effectiveTo}
+        versionLabel={first.versionLabel}
+        isActive={first.isActive}
+        canManage
+        openPayRuns={openPayRuns}
+      />
+      <RateVersionDeleteSection
+        kind="nisClasses"
+        versionKey={first.effectiveFrom}
+        label={usage.version?.label ?? `NIS class schedule from ${first.effectiveFrom}`}
+        blockedReason={usage.blockedReason}
+      />
+    </>
   );
 }

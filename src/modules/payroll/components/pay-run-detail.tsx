@@ -19,6 +19,7 @@ import {
   Download,
   FileText,
   Lock,
+  Pencil,
   Plus,
   Printer,
   Receipt,
@@ -63,6 +64,7 @@ import {
   recalculateDraftPayRun,
   reconcilePayRun,
   reincludePayslipInPayRun,
+  updatePayrollLineItem,
   type PayRunFormState,
 } from "@/src/modules/payroll/actions/manage-pay-run";
 import { PayRunDraftAdjustments } from "@/src/modules/payroll/components/pay-run-draft-adjustments";
@@ -709,9 +711,11 @@ function ReincludePayslipButton({
 function RemoveLineItemButton({
   payRunId,
   lineItemId,
+  label,
 }: {
   payRunId: string;
   lineItemId: string;
+  label?: string;
 }) {
   const [state, formAction, pending] = useActionState(
     deletePayrollLineItem,
@@ -727,14 +731,117 @@ function RemoveLineItemButton({
     }
   }, [state]);
 
+  const confirmRemove = useConfirmSubmit();
+
   return (
-    <form action={formAction}>
+    <form
+      action={formAction}
+      onSubmit={confirmRemove.handler({
+        title: label ? `Remove “${label}”?` : "Remove this line?",
+        description:
+          "It comes off this draft payslip and the payslip is worked out again. You can add it back if needed.",
+        confirmLabel: "Remove",
+        tone: "destructive",
+      })}
+    >
       <input type="hidden" name="payRunId" value={payRunId} />
       <input type="hidden" name="lineItemId" value={lineItemId} />
       <Button type="submit" size="sm" variant="ghost" disabled={pending}>
         <Trash2 />
         Remove
       </Button>
+      {confirmRemove.dialog}
+    </form>
+  );
+}
+
+/** Edit a line on a draft payslip in place (same checks as adding one). */
+function EditLineItemForm({
+  payRunId,
+  line,
+  onDone,
+}: {
+  payRunId: string;
+  line: PayRunPayslipRow["lineItems"][number];
+  onDone: () => void;
+}) {
+  // The form closes on success, so toast from the result.
+  const [state, formAction, pending] = useActionState(
+    async (previous: PayRunFormState, formData: FormData) => {
+      const result = await updatePayrollLineItem(previous, formData);
+      if (result.status === "success") {
+        toast.success(result.message);
+        onDone();
+      } else if (result.status === "error") {
+        toast.error(
+          result.fieldErrors?.notes ||
+            result.fieldErrors?.amount ||
+            result.fieldErrors?.label ||
+            result.message,
+        );
+      }
+      return result;
+    },
+    initialState,
+  );
+  // Keep the stored sign: a period salary change can be a negative amount.
+  const amountDefault = line.amountValue
+    ? Number(line.amountValue).toFixed(2)
+    : "";
+
+  return (
+    <form
+      action={formAction}
+      className="mt-2 grid w-full gap-2 rounded-md border border-border/70 bg-muted/30 p-2 sm:grid-cols-[1fr_8rem_1fr]"
+    >
+      <input type="hidden" name="payRunId" value={payRunId} />
+      <input type="hidden" name="lineItemId" value={line.id} />
+      <label className="grid gap-1">
+        <span className="text-muted-foreground">Label</span>
+        <input
+          name="label"
+          required
+          defaultValue={line.label}
+          className="h-8 rounded-md border border-input bg-background px-2"
+          aria-invalid={Boolean(state.fieldErrors?.label)}
+        />
+      </label>
+      <label className="grid gap-1">
+        <span className="text-muted-foreground">Amount</span>
+        <input
+          name="amount"
+          type="number"
+          step="0.01"
+          required
+          defaultValue={amountDefault}
+          className="h-8 rounded-md border border-input bg-background px-2"
+          aria-invalid={Boolean(state.fieldErrors?.amount)}
+        />
+      </label>
+      <label className="grid gap-1">
+        <span className="text-muted-foreground">Reason</span>
+        <input
+          name="notes"
+          defaultValue={line.notes ?? ""}
+          placeholder="Why is this amount needed?"
+          className="h-8 rounded-md border border-input bg-background px-2"
+          aria-invalid={Boolean(state.fieldErrors?.notes)}
+        />
+      </label>
+      {line.lineType === "EARNING" ? (
+        <label className="flex items-center gap-2 text-muted-foreground sm:col-span-3">
+          <input name="isTaxable" type="checkbox" defaultChecked={line.isTaxable} />
+          Taxable earning
+        </label>
+      ) : null}
+      <div className="flex gap-2 sm:col-span-3">
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }
@@ -749,6 +856,15 @@ function LineItemRow({
   canEdit: boolean;
 }) {
   const isAdjustment = isCorrectionAdjustmentCode(line.code);
+  const [editing, setEditing] = useState(false);
+  // Stored, hand-made lines only: not auto deltas, snapshot rows or gratuity.
+  const canEditLine =
+    canEdit &&
+    !line.isAutoDelta &&
+    line.amountValue != null &&
+    line.code !== "SNAPSHOT" &&
+    line.code !== "GRATUITY" &&
+    line.code !== "GRATUITY_TAX";
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -771,7 +887,31 @@ function LineItemRow({
         </p>
       </div>
       {canEdit && !line.isAutoDelta ? (
-        <RemoveLineItemButton payRunId={runId} lineItemId={line.id} />
+        <div className="flex items-center gap-1">
+          {canEditLine && !editing ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setEditing(true)}
+            >
+              <Pencil />
+              Edit
+            </Button>
+          ) : null}
+          <RemoveLineItemButton
+            payRunId={runId}
+            lineItemId={line.id}
+            label={line.label}
+          />
+        </div>
+      ) : null}
+      {editing && canEditLine ? (
+        <EditLineItemForm
+          payRunId={runId}
+          line={line}
+          onDone={() => setEditing(false)}
+        />
       ) : null}
     </div>
   );

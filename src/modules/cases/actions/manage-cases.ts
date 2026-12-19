@@ -16,8 +16,16 @@ import { loadCaseHandlers } from "@/src/modules/cases/data/get-cases";
 import {
   APPEAL_RESULT_LABEL,
   canAppeal,
+  canChangeCasePerson,
+  canEditCaseDetails,
+  canEditCaseEntry,
   canRecordOutcome,
   canDeleteCase,
+  CLOSED_CASE_EDIT_REASON,
+  SEVERITY_LABEL,
+  validateCaseDetails,
+  type CaseEntryKind,
+  type CaseSeverity,
   caseRole,
   CASE_OUTCOME_LABEL,
   CASE_STAGE_LABEL,
@@ -259,6 +267,204 @@ export async function addCaseEntry(_previous: CaseFormState, formData: FormData)
   }
   refresh(item.id);
   return { status: "success", message: shared && role === "manager" ? "Added and shared with the employee." : "Added." };
+}
+
+function personName(person: { firstName: string; lastName: string } | null | undefined): string {
+  return person ? `${person.firstName} ${person.lastName}` : "nobody in particular";
+}
+
+/**
+ * HR corrects the case details while the case is open (same permission as
+ * opening one). What changed, with the earlier values, goes on the case's own
+ * HR-only timeline; the audit log records which fields changed (no details,
+ * the case is confidential).
+ */
+export async function updateCaseDetails(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  if (!who.canManage) return { status: "error", message: "You do not have permission to change cases." };
+  const found = await loadCase(formData, who);
+  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  const { item } = found;
+  if (!canEditCaseDetails(item.stage as CaseStage)) return { status: "error", message: CLOSED_CASE_EDIT_REASON };
+  const type = item.type as CaseType;
+  const input = {
+    category: text(formData, "category"),
+    severity: type === "DISCIPLINARY" ? text(formData, "severity") : "",
+    summary: text(formData, "summary"),
+    details: text(formData, "details"),
+    incidentDate: text(formData, "incidentDate"),
+    today: todayIsoDate(),
+  };
+  const problems = validateCaseDetails(type, input);
+  if (problems.length) return { status: "error", message: problems[0]! };
+
+  const personEditable = canChangeCasePerson({
+    type,
+    stage: item.stage as CaseStage,
+    employeeNotifiedAt: item.employeeNotifiedAt?.toISOString() ?? null,
+    sourceTicketId: item.sourceTicketId,
+  });
+  const requestedEmployeeId = text(formData, "employeeId") || item.employeeId;
+  if (requestedEmployeeId !== item.employeeId && !personEditable) {
+    return { status: "error", message: "The person can't be changed now: the case has moved on or they have been told. Delete the case and open a new one instead." };
+  }
+  const employee = requestedEmployeeId === item.employeeId ? null : await staffMember(who.organizationId, requestedEmployeeId);
+  if (requestedEmployeeId !== item.employeeId && !employee) return { status: "error", message: "Choose a current member of staff." };
+  if (requestedEmployeeId === who.actor.employeeId) return { status: "error", message: "You can't handle a case about yourself. Ask another HR officer." };
+  const employeeId = employee?.id ?? item.employeeId;
+
+  let respondentId = item.respondentEmployeeId;
+  let respondentName: string | null = null;
+  if (type === "GRIEVANCE" && formData.has("respondentEmployeeId")) {
+    const requested = text(formData, "respondentEmployeeId") || null;
+    if (requested !== item.respondentEmployeeId) {
+      if (requested) {
+        const respondent = await staffMember(who.organizationId, requested);
+        if (!respondent || respondent.id === employeeId) return { status: "error", message: "Choose a different person the grievance is about." };
+        if (respondent.id === who.actor.employeeId) return { status: "error", message: "You can't handle a grievance about yourself. Ask another HR officer." };
+        respondentName = personName(respondent);
+      }
+      respondentId = requested;
+    }
+  }
+  if (respondentId && respondentId === employeeId) return { status: "error", message: "The person who raised the grievance can't also be the person it is about." };
+
+  const before = {
+    category: item.category,
+    severity: item.severity ?? "",
+    summary: item.summary,
+    details: item.details,
+    incidentDate: item.incidentDate ? item.incidentDate.toISOString().slice(0, 10) : "",
+  };
+  const changes: string[] = [];
+  const changedFields: string[] = [];
+  if (input.summary !== before.summary) {
+    changedFields.push("summary");
+    changes.push(`Summary was "${before.summary}".`);
+  }
+  if (input.category !== before.category) {
+    changedFields.push("category");
+    changes.push(`Category was ${before.category}.`);
+  }
+  if (input.severity !== before.severity) {
+    changedFields.push("severity");
+    changes.push(`How serious was ${SEVERITY_LABEL[before.severity as CaseSeverity] ?? "not set"}.`);
+  }
+  if (input.incidentDate !== before.incidentDate) {
+    changedFields.push("incidentDate");
+    changes.push(`When it happened was ${before.incidentDate || "not set"}.`);
+  }
+  if (input.details !== before.details) {
+    changedFields.push("details");
+    changes.push(`What happened was:\n${before.details}`);
+  }
+  if (employeeId !== item.employeeId) {
+    changedFields.push("employee");
+    changes.push(`${type === "DISCIPLINARY" ? "Employee" : "Raised by"} was ${personName(item.employee)}, now ${personName(employee)}.`);
+  }
+  if (respondentId !== item.respondentEmployeeId) {
+    changedFields.push("respondent");
+    changes.push(`The grievance is now about ${respondentName ?? "nobody in particular"}.`);
+  }
+  if (!changes.length) return { status: "success", message: "Nothing changed." };
+
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.employeeCase.updateMany({
+      where: { id: item.id, stage: item.stage, deletedAt: null },
+      data: {
+        category: input.category,
+        severity: type === "DISCIPLINARY" ? input.severity : null,
+        summary: input.summary,
+        details: input.details,
+        incidentDate: dateValue(input.incidentDate),
+        employeeId,
+        respondentEmployeeId: respondentId,
+      },
+    });
+    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
+    await tx.employeeCaseEntry.create({
+      data: {
+        caseId: item.id,
+        kind: "STAGE",
+        body: `Case details corrected. ${changes.join(" ")}`,
+        sharedWithEmployee: false,
+        authorUserId: who.actor.userId,
+      },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      // Confidential: which fields changed, not what they say.
+      description: `Corrected the details of case ${item.caseNumber} (${changedFields.join(", ")}).`,
+      newValues: { changedFields },
+      ...metadata,
+    });
+  });
+  refresh(item.id);
+  return { status: "success", message: "Case details saved. The change is noted on the timeline." };
+}
+
+/**
+ * The author (or an HR case manager, for HR entries) corrects a timeline
+ * entry's text. The entry shows "Edited"; the earlier text is kept on an
+ * HR-only timeline line. The audit log records only that the entry was
+ * edited (the case is confidential).
+ */
+export async function editCaseEntry(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found) return { status: "error", message: "Case not found." };
+  const { item, role } = found;
+  const entry = await prisma.employeeCaseEntry.findFirst({
+    where: { id: text(formData, "entryId"), caseId: item.id, ...(role === "employee" ? { sharedWithEmployee: true } : {}) },
+    select: { id: true, kind: true, body: true, authorUserId: true, fileName: true },
+  });
+  if (!entry) return { status: "error", message: "That entry was not found." };
+  if (!canEditCaseEntry({ kind: entry.kind as CaseEntryKind, authorUserId: entry.authorUserId }, { userId: who.actor.userId, role }, item.stage as CaseStage)) {
+    return {
+      status: "error",
+      message: role === "employee" ? "You can only change your own messages while the case is open." : "Stage, outcome and appeal lines follow the case and can't be changed here.",
+    };
+  }
+  const body = text(formData, "body");
+  if (body.length < 2 && !entry.fileName) return { status: "error", message: "Write something, or keep the entry as it was." };
+  if (body === entry.body) return { status: "success", message: "Nothing changed." };
+
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.employeeCaseEntry.update({ where: { id: entry.id }, data: { body: body || "Attached a document." } });
+    await tx.employeeCaseEntry.create({
+      data: {
+        caseId: item.id,
+        kind: "STAGE",
+        body: `An entry was edited. Earlier text:\n${entry.body}`,
+        sharedWithEmployee: false,
+        authorUserId: who.actor.userId,
+      },
+    });
+    await tx.employeeCase.update({ where: { id: item.id }, data: { updatedAt: new Date() } });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCaseEntry",
+      entityId: entry.id,
+      // Confidential: which entry was edited, never what it says.
+      description: `Edited a ${entry.kind.toLowerCase()} entry on case ${item.caseNumber}.`,
+      newValues: { entryId: entry.id, edited: true },
+      ...metadata,
+    });
+  });
+  refresh(item.id);
+  return { status: "success", message: "Entry updated." };
 }
 
 /** HR moves the case on (investigation, hearing, withdrawn, closed). */

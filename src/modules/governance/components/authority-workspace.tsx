@@ -15,7 +15,11 @@ import { EmptyState } from "@/src/components/app/states/states";
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
-import { acceptFallback, arrangeCover, endAuthority, saveAuthority, saveAuthorityGroup, stopCover } from "@/src/modules/governance/actions/workspace";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { RemoveInErrorDialog } from "@/src/components/app/overlays/remove-in-error-dialog";
+import { OverflowMenu } from "@/src/components/overflow-menu";
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
+import { acceptFallback, arrangeCover, deleteAuthorityGroup, endAuthority, removeAuthorityInError, saveAuthority, saveAuthorityGroup, setAuthorityGroupActive, stopCover } from "@/src/modules/governance/actions/workspace";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { AuthorityView, CoverNeed } from "@/src/modules/governance/data/authority-view";
 import { CAPACITY_LABEL, type Capacity } from "@/src/modules/governance/lib/authority";
@@ -35,6 +39,28 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
   const [group, setGroup] = useState<AuthorityView["groups"][number] | "new" | null>(null);
   const [ending, setEnding] = useState<{ kind: "cover" | "authority" | "fallback"; id: string; title: string; to?: string | null } | null>(null);
   const change = useChange();
+  const deletionAllowed = useRecordDeletionAllowed();
+  const [confirm, confirmDialog] = useConfirm();
+  const [removingAuthority, setRemovingAuthority] = useState<{ id: string; reference: string } | null>(null);
+  const removeGroup = async (g: AuthorityView["groups"][number]) => {
+    const held = v.authorities.filter((a) => a.holderType === "GROUP" && a.holderId === g.id && !a.ended).length;
+    if (held) {
+      const off = await confirm({
+        title: `"${g.name}" can't be deleted yet`,
+        description: `${held} signing ${held === 1 ? "authority is" : "authorities are"} held by it. Revoke ${held === 1 ? "it" : "them"} first${g.isActive ? ", or switch the group off so it signs nothing." : "."}`,
+        confirmLabel: g.isActive ? "Switch it off" : "OK",
+      });
+      if (off && g.isActive) change.run(() => setAuthorityGroupActive({ id: g.id, active: false }));
+      return;
+    }
+    const ok = await confirm({
+      title: `Delete "${g.name}"?`,
+      description: "The group and its member list are removed for good. If a workflow still has a step for it, you'll be told and nothing is deleted.",
+      confirmLabel: "Delete",
+      tone: "destructive",
+    });
+    if (ok) change.run(() => deleteAuthorityGroup(g.id));
+  };
   const context = (codes: string[]) => (codes.length === 0 || codes.includes("*") ? "Everything" : codes.map((c) => v.contexts.find((x) => x.code === c)?.name ?? c).join(", "));
   const actionText = (list: string[]) => (list.length ? list.map((a) => ACTION_LABEL[a as StageAction] ?? a).join(", ") : "Every action");
   const open = v.needs.filter((n) => n.status !== "COVERED" && !n.resolvedBy);
@@ -106,16 +132,17 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
               { id: "actions", header: "May", cell: (r) => <div><p>{actionText(r.actions)}</p><p className="text-xs text-muted-foreground">{context(r.requestTypes)}</p></div> },
               { id: "scope", header: "For", hideBelow: "md", cell: (r) => <div><p>{r.scope}</p><p className="text-xs text-muted-foreground">{[r.maxDays ? `Up to ${r.maxDays} days` : null, r.maxAmount ? `Up to ${r.maxAmount.toLocaleString("en-TT")}` : null, r.canDelegate ? "Holder may arrange cover" : null].filter(Boolean).join(" · ")}</p></div> },
               { id: "dates", header: "Dates", nowrap: true, hideBelow: "lg", cell: (r) => dates(r.from, r.to) },
-              { id: "act", header: "", align: "end", card: "badges", cell: (r) => r.ended ? <Badge variant="secondary">Ended {formatDisplayDate(r.ended)}</Badge> : canManage ? <Button type="button" size="sm" variant="outline" onClick={() => setEnding({ kind: "authority", id: r.id, title: `Revoke ${r.reference}` })}>Revoke</Button> : null },
+              { id: "act", header: "", align: "end", card: "badges", cell: (r) => <div className="flex flex-wrap items-center justify-end gap-1">{r.ended ? <Badge variant="secondary">Ended {formatDisplayDate(r.ended)}</Badge> : canManage ? <Button type="button" size="sm" variant="outline" onClick={() => setEnding({ kind: "authority", id: r.id, title: `Revoke ${r.reference}` })}>Revoke</Button> : null}{canManage && deletionAllowed ? <Button type="button" size="sm" variant="ghost" onClick={() => setRemovingAuthority({ id: r.id, reference: r.reference })}>Remove</Button> : null}</div> },
             ]}
           />
         </>
       ) : null}
 
+      {tab === "groups" && change.error && !group ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}
       {tab === "groups" ? (
         v.groups.length ? <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{v.groups.map((g) => (
           <article key={g.id} className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm">
-            <div className="flex items-start justify-between gap-2"><div><h3 className="font-medium">{g.name}</h3>{g.description ? <p className="text-muted-foreground">{g.description}</p> : null}</div>{canManage ? <Button type="button" size="sm" variant="outline" onClick={() => setGroup(g)}>Edit</Button> : null}</div>
+            <div className="flex items-start justify-between gap-2"><div><h3 className="flex flex-wrap items-center gap-2 font-medium">{g.name}{!g.isActive ? <Badge variant="secondary">Switched off</Badge> : null}</h3>{g.description ? <p className="text-muted-foreground">{g.description}</p> : null}</div>{canManage ? <div className="flex items-center gap-1"><Button type="button" size="sm" variant="outline" onClick={() => setGroup(g)}>Edit</Button><OverflowMenu label={`More for ${g.name}`} items={[{ key: "active", label: g.isActive ? "Switch off" : "Switch on", disabled: change.pending, onSelect: () => change.run(() => setAuthorityGroupActive({ id: g.id, active: !g.isActive })) }, ...(deletionAllowed ? [{ key: "delete", label: "Delete", destructive: true, separatorBefore: true, disabled: change.pending, onSelect: () => void removeGroup(g) }] : [])]} /></div> : null}</div>
             <ul className="space-y-1">{g.members.map((m) => <li key={`${m.positionId}${m.userId}`} className="flex items-center gap-2">{m.name}{m.isChair ? <Badge variant="outline">Chair</Badge> : null}</li>)}</ul>
           </article>
         ))}</div> : <EmptyState icon={Users} title="No groups yet" description="A group or committee can share one stage of a workflow." />
@@ -148,6 +175,18 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
       {authority ? <AuthorityDrawer v={v} pending={change.pending} error={change.error} onClose={close} onSave={(x) => change.run(() => saveAuthority(x), close)} /> : null}
       {group ? <GroupDrawer v={v} group={group === "new" ? null : group} pending={change.pending} error={change.error} onClose={close} onSave={(x) => change.run(() => saveAuthorityGroup(x), close)} /> : null}
       {ending ? <EndDialog ending={ending} pending={change.pending} error={change.error} onClose={close} onConfirm={(reason, lastDay) => change.run(() => ending.kind === "cover" ? stopCover({ id: ending.id, reason, lastDay }) : ending.kind === "authority" ? endAuthority({ id: ending.id, reason }) : acceptFallback({ id: ending.id, note: reason }), close)} /> : null}
+      {confirmDialog}
+      <RemoveInErrorDialog
+        open={removingAuthority != null}
+        onOpenChange={(next) => { if (!next) setRemovingAuthority(null); }}
+        title={`Remove ${removingAuthority?.reference ?? "this authority"}?`}
+        description="Only for an authority given in error: it is deleted as if it was never given. If it was real, use Revoke so the history stays true. Once anything was signed or covered under it, it can only be revoked."
+        onRemove={async (reason) => {
+          const result = await removeAuthorityInError({ id: removingAuthority!.id, reason });
+          if (result.ok) change.run(async () => result);
+          return result;
+        }}
+      />
     </div>
   );
 }
@@ -182,7 +221,7 @@ function Limits({ maxDays, maxAmount, onChange }: { maxDays: string; maxAmount: 
 
 function AuthorityDrawer({ v, pending, error, onClose, onSave }: { v: AuthorityView; pending: boolean; error: string | null; onClose: () => void; onSave: (x: Parameters<typeof saveAuthority>[0]) => void }) {
   const [d, set] = useState({ name: "", holderType: "POSITION" as "POSITION" | "USER" | "GROUP", holderId: "", actions: ["APPROVE"], requestTypes: ["leave"], scopeType: "ORGANIZATION", scopeId: "", maxDays: "", maxAmount: "", canDelegate: false, from: todayIsoDate(), to: "", reason: "" });
-  const holders = d.holderType === "POSITION" ? v.positions : d.holderType === "USER" ? v.users : v.groups;
+  const holders = d.holderType === "POSITION" ? v.positions : d.holderType === "USER" ? v.users : v.groups.filter((g) => g.isActive);
   return (
     <Drawer open onOpenChange={(o) => { if (!o) onClose(); }} width="lg" title="Give signing authority" description="This lets the holder sign. It gives no access to records or pages."
       footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="button" disabled={pending || !d.name.trim() || !d.holderId} onClick={() => onSave({ ...d, scopeId: d.scopeType === "ORGANIZATION" ? null : d.scopeId, maxDays: d.maxDays ? Number(d.maxDays) : null, maxAmount: d.maxAmount ? Number(d.maxAmount) : null, to: d.to || null })}>{pending ? "Saving…" : "Give authority"}</Button></>}>

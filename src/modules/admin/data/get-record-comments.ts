@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import {
+  canEdit,
   canRemove,
   type CommentEntity,
   type CommentViewer,
@@ -19,6 +20,9 @@ export type CommentRow = {
   removed: boolean;
   attachment: { name: string; size: number | null; href: string } | null;
   canRemove: boolean;
+  /** The author may correct their own note; it then shows as edited. */
+  canEdit: boolean;
+  editedAt: string | null;
   mine: boolean;
 };
 
@@ -81,6 +85,8 @@ export async function getRecordComments(
           ? { name: row.attachmentName, size: row.attachmentSize, href: `/comments/${row.id}/attachment` }
           : null,
       canRemove: canRemove({ entity, authorUserId: row.authorUserId, deletedAt: row.deletedAt }, viewer),
+      canEdit: canEdit({ entity, entityId, visibility: row.visibility, authorUserId: row.authorUserId, deletedAt: row.deletedAt }, viewer),
+      editedAt: row.editedAt && !row.deletedAt ? row.editedAt.toISOString() : null,
       mine: row.authorUserId === viewer.userId,
     })),
   };

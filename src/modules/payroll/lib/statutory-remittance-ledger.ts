@@ -145,6 +145,11 @@ export function canMarkRemittancePaidFiled(status: string): boolean {
   return status === "DUE" || status === "PREPARED";
 }
 
+/** A paid/filed remittance can have its reference or date corrected, or be undone. */
+export function canCorrectRemittancePaidFiled(status: string): boolean {
+  return status === "PAID_FILED";
+}
+
 export function buildRemittanceLedgerViews(
   entries: Array<{
     id: string;

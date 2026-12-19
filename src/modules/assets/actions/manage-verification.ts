@@ -825,3 +825,113 @@ export async function cancelVerificationCampaign(
   revalidateVerificationPaths(campaignId);
   return { status: "success", message: "Campaign cancelled." };
 }
+
+/**
+ * Correct a campaign that has not finished. Name and notes can change while
+ * it is a draft or open; the scope (location, category, type) only while it is
+ * a draft, because starting takes the list of assets from it.
+ */
+export async function updateVerificationCampaign(
+  _previousState: VerificationFormState,
+  formData: FormData,
+): Promise<VerificationFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireVerifyActor();
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const campaignId = textValue(formData, "campaignId");
+  if (!campaignId) {
+    return { status: "error", message: "Campaign is required." };
+  }
+  const name = textValue(formData, "name");
+  if (!name) {
+    return { status: "error", message: "Enter a campaign name." };
+  }
+
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const campaign = await prisma.assetVerificationCampaign.findFirst({
+    where: { id: campaignId, organizationId },
+  });
+  if (!campaign) {
+    return { status: "error", message: "Campaign not found." };
+  }
+  if (campaign.status !== "DRAFT" && campaign.status !== "OPEN") {
+    return {
+      status: "error",
+      message: "This campaign is finished, so it can't be changed. Start a new one if you need to count again.",
+    };
+  }
+
+  const notes = nullableText(formData, "notes");
+  const isDraft = campaign.status === "DRAFT";
+  const scopeLocationId = isDraft ? nullableText(formData, "scopeLocationId") : campaign.scopeLocationId;
+  const scopeCategory = isDraft
+    ? (parseAssetCategory(nullableText(formData, "scopeCategory") ?? undefined) ?? null)
+    : campaign.scopeCategory;
+  const scopeAssetType = isDraft
+    ? (parseAssetType(nullableText(formData, "scopeAssetType") ?? undefined) ?? null)
+    : campaign.scopeAssetType;
+
+  if (isDraft && scopeLocationId && scopeLocationId !== campaign.scopeLocationId) {
+    const location = await prisma.location.findFirst({
+      where: { id: scopeLocationId, organizationId, status: "ACTIVE" },
+      select: { id: true },
+    });
+    if (!location) {
+      return { status: "error", message: "Location not found." };
+    }
+  }
+
+  const before = {
+    name: campaign.name,
+    notes: campaign.notes,
+    scopeLocationId: campaign.scopeLocationId,
+    scopeCategory: campaign.scopeCategory,
+    scopeAssetType: campaign.scopeAssetType,
+  };
+  const after = { name, notes, scopeLocationId, scopeCategory, scopeAssetType };
+  const changed = (Object.keys(after) as (keyof typeof after)[]).filter((key) => before[key] !== after[key]);
+  if (changed.length === 0) {
+    return { status: "success", message: "Nothing changed." };
+  }
+
+  const audit = await getAuditRequestMetadata(formData);
+  const saved = await prisma.$transaction(async (tx) => {
+    // Only while it is still a draft or open (starting or closing at the same moment wins).
+    const updated = await tx.assetVerificationCampaign.updateMany({
+      where: { id: campaignId, organizationId, status: campaign.status },
+      data: after,
+    });
+    if (updated.count !== 1) return false;
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "assets",
+        action: "ASSET_VERIFICATION_UPDATED",
+        entityType: "AssetVerificationCampaign",
+        entityId: campaignId,
+        description: `Changed verification campaign “${name}” (${changed.join(", ")}).`,
+        oldValues: Object.fromEntries(changed.map((key) => [key, before[key]])),
+        newValues: Object.fromEntries(changed.map((key) => [key, after[key]])),
+        ...audit,
+      },
+    });
+    return true;
+  });
+  if (!saved) {
+    return { status: "error", message: "The campaign was started or finished meanwhile. Refresh the page and try again." };
+  }
+
+  revalidateVerificationPaths(campaignId);
+  return { status: "success", message: "Campaign saved." };
+}

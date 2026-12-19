@@ -16,6 +16,7 @@ import {
   MapPin,
   Printer,
   Receipt,
+  RotateCcw,
   ShieldCheck,
   StickyNote,
   UserRound,
@@ -53,7 +54,7 @@ import {
   AssetReturnForm,
 } from "@/src/modules/assets/components/asset-assign-return-forms";
 import { AssetDeleteDialog } from "@/src/modules/assets/components/asset-delete-dialog";
-import { AssetDisposeForm } from "@/src/modules/assets/components/asset-dispose-form";
+import { AssetDisposeForm, AssetReinstateForm } from "@/src/modules/assets/components/asset-dispose-form";
 import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-documents-panel";
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
 import { AssetMovementHistory } from "@/src/modules/assets/components/asset-movement-history";
@@ -164,6 +165,7 @@ export function AssetDetailView({
   maintenance = null,
   sideCards = null,
   canDelete: canDeleteProp = false,
+  canReinstate: canReinstateProp = false,
 }: {
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
@@ -197,6 +199,8 @@ export function AssetDetailView({
   sideCards?: React.ReactNode;
   /** Asset administrators can delete the record permanently. */
   canDelete?: boolean;
+  /** May bring a retired, lost or stolen asset back (same permission as disposing it). */
+  canReinstate?: boolean;
 }) {
   const router = useRouter();
   // Settings → Security switches: no Delete while deleting is off.
@@ -232,6 +236,7 @@ export function AssetDetailView({
   const [assignOpen, setAssignOpen] = useState(false);
   const [returnOpen, setReturnOpen] = useState(false);
   const [disposeOpen, setDisposeOpen] = useState(false);
+  const [reinstateOpen, setReinstateOpen] = useState(false);
   const [nowMs] = useState(() => Date.now());
 
   const productName =
@@ -289,6 +294,8 @@ export function AssetDetailView({
   const isDisposed = isAssetDisposalStatus(asset.status);
   const canActOnCustody = canManage && options && !isPairedChild && !isDisposed;
   const canDispose = canManage && !isPairedChild && !isDisposed;
+  // Paired items come back with their parent, so only the parent shows it.
+  const canReinstate = canReinstateProp && !isSelfService && !isPairedChild && isDisposed;
   const primaryActionLabel = isAssigned ? "Transfer" : "Assign";
   const loanDue = openAssignment?.expectedReturnAt ?? null;
   const loanOverdue = isOpenLoanOverdue(loanDue, new Date(nowMs));
@@ -428,6 +435,12 @@ export function AssetDetailView({
       }
       actions={
         <>
+          {canReinstate ? (
+            <Button type="button" variant="outline" onClick={() => setReinstateOpen(true)} data-testid="asset-reinstate">
+              <RotateCcw />
+              Reinstate
+            </Button>
+          ) : null}
           {canActOnCustody ? (
             <Button type="button" onClick={() => setAssignOpen(true)}>
               {isAssigned ? <ArrowLeftRight /> : <UserRound />}
@@ -1002,6 +1015,22 @@ export function AssetDetailView({
               alwaysOpen
               hideChrome
               onCancel={() => setDisposeOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      ) : null}
+      {canReinstate ? (
+        <Dialog open={reinstateOpen} onOpenChange={setReinstateOpen}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Reinstate {asset.assetNumber}</DialogTitle>
+              <DialogDescription>Found it, or marked it by mistake? Put it back in stock.</DialogDescription>
+            </DialogHeader>
+            <AssetReinstateForm
+              assetId={asset.id}
+              currentStatus={asset.status}
+              pairedChildCount={asset.childAssets.filter((child) => child.status === asset.status).length}
+              onCancel={() => setReinstateOpen(false)}
             />
           </DialogContent>
         </Dialog>

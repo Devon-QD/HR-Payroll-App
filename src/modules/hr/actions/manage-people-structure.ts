@@ -748,14 +748,63 @@ export async function updatePosition(
       };
     }
 
+    // Moving a position to another department: optional, edit forms send the
+    // department they show. Left out, the position stays where it is.
+    const requestedDepartmentId = textValue(formData, "departmentId");
+    const moving =
+      requestedDepartmentId.length > 0 &&
+      requestedDepartmentId !== current.departmentId;
+    let targetDepartment: { id: string; name: string } | null = null;
+
+    if (moving) {
+      const currentOrganization = await prisma.department.findUnique({
+        where: { id: current.departmentId },
+        select: { organizationId: true },
+      });
+      targetDepartment = await prisma.department.findFirst({
+        where: {
+          id: requestedDepartmentId,
+          organizationId: currentOrganization?.organizationId ?? "",
+          isActive: true,
+        },
+        select: { id: true, name: true },
+      });
+
+      if (!targetDepartment) {
+        return {
+          status: "error",
+          message: "Choose an active department in this organisation.",
+        };
+      }
+
+      if (code) {
+        const codeTaken = await prisma.position.findFirst({
+          where: {
+            departmentId: targetDepartment.id,
+            id: { not: id },
+            code: { equals: code, mode: "insensitive" },
+          },
+          select: { id: true },
+        });
+        if (codeTaken) {
+          return {
+            status: "error",
+            message: `${targetDepartment.name} already has a position with the code ${code}. Change the code, then move it.`,
+          };
+        }
+      }
+    }
+
+    const departmentId = targetDepartment?.id ?? current.departmentId;
+
     // Positions made in Governance may share a title. Editing one of them
     // must not be refused for a title that was already there.
     const duplicate =
-      title.toLowerCase() === current.title.toLowerCase()
+      !moving && title.toLowerCase() === current.title.toLowerCase()
         ? null
         : await prisma.position.findFirst({
       where: {
-        departmentId: current.departmentId,
+        departmentId,
         id: {
           not: id,
         },
@@ -772,7 +821,9 @@ export async function updatePosition(
     if (duplicate) {
       return {
         status: "error",
-        message: "A position with this title already exists in the department.",
+        message: moving
+          ? `${targetDepartment?.name ?? "That department"} already has a position called ${title}.`
+          : "A position with this title already exists in the department.",
       };
     }
 
@@ -785,6 +836,7 @@ export async function updatePosition(
           updatedAt: current.updatedAt,
         },
         data: {
+          departmentId,
           title,
           authority,
           code,
@@ -795,7 +847,46 @@ export async function updatePosition(
       });
 
       if (updateResult.count !== 1) {
-        return false;
+        return null;
+      }
+
+      // An assignment's department always follows its position (the assign
+      // service refuses a position outside the department), so the people in
+      // it now move with it. Only live seats change: ended assignments keep
+      // the department they were in at the time.
+      let moved = { assignments: 0, people: 0, plannedChanges: 0 };
+      if (moving) {
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+        const assignments = await transaction.employeeAssignment.updateMany({
+          where: {
+            positionId: id,
+            OR: [
+              { isCurrent: true },
+              { isSecondary: true, OR: [{ endDate: null }, { endDate: { gte: today } }] },
+            ],
+          },
+          data: { departmentId },
+        });
+        const people = await transaction.employee.updateMany({
+          where: { positionId: id },
+          data: { departmentId },
+        });
+        // Planned moves into or out of this position still to take effect
+        // would otherwise no longer match and be refused on their day.
+        const into = await transaction.employeeJobChange.updateMany({
+          where: { toPositionId: id, status: { in: ["PROPOSED", "APPROVED"] } },
+          data: { toDepartmentId: departmentId },
+        });
+        const outOf = await transaction.employeeJobChange.updateMany({
+          where: { fromPositionId: id, status: { in: ["PROPOSED", "APPROVED"] } },
+          data: { fromDepartmentId: departmentId },
+        });
+        moved = {
+          assignments: assignments.count,
+          people: people.count,
+          plannedChanges: into.count + outOf.count,
+        };
       }
 
       const updated = await transaction.position.findUniqueOrThrow({
@@ -810,8 +901,12 @@ export async function updatePosition(
         action: "UPDATE",
         entityType: "Position",
         entityId: updated.id,
-        description: `Updated position ${updated.title}.`,
+        description: moving
+          ? `Moved position ${updated.title} from ${current.department.name} to ${targetDepartment?.name}.`
+          : `Updated position ${updated.title}.`,
         oldValues: {
+          departmentId: current.departmentId,
+          departmentName: current.department.name,
           title: current.title,
           authority: current.authority,
           code: current.code,
@@ -820,6 +915,15 @@ export async function updatePosition(
           isActive: current.isActive,
         },
         newValues: {
+          departmentId: updated.departmentId,
+          ...(moving
+            ? {
+                departmentName: targetDepartment?.name,
+                movedAssignments: moved.assignments,
+                movedPeople: moved.people,
+                movedPlannedChanges: moved.plannedChanges,
+              }
+            : {}),
           title: updated.title,
           authority: updated.authority,
           code: updated.code,
@@ -830,7 +934,7 @@ export async function updatePosition(
         ...metadata,
       });
 
-      return true;
+      return moved;
     });
 
     if (!result) {
@@ -869,10 +973,17 @@ export async function updatePosition(
     revalidatePath("/people/structure/chart");
     revalidatePath(`/people/structure/positions/${id}`);
     revalidatePath(`/people/structure/positions/${id}/edit`);
+    if (moving) {
+      revalidatePath(`/people/structure/departments/${current.departmentId}`);
+      revalidatePath(`/people/structure/departments/${departmentId}`);
+      revalidatePath("/people/employees", "layout");
+    }
 
     return {
       status: "success",
-      message: "Position updated successfully.",
+      message: moving
+        ? `Position moved to ${targetDepartment?.name}.${result.people > 0 ? ` ${result.people === 1 ? "The person" : `The ${result.people} people`} in it moved with it.` : ""}`
+        : "Position updated successfully.",
     };
   } catch (error: unknown) {
     console.error("Unable to update position:", error);

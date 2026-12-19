@@ -110,7 +110,7 @@ export function AddUpdateForm({ recordId }: { recordId: string }) {
           required
           placeholder="e.g. Note prepared · Submitted to the Secretary · Additional information requested"
         />
-        <span className={HINT}>Updates are added to the history; the original description is kept.</span>
+        <span className={HINT}>Updates are added to the history and can&apos;t be changed later, so the file stays true. To correct one, add another update.</span>
       </label>
       {state.status === "error" ? (
         <p role="alert" className="text-sm text-destructive">

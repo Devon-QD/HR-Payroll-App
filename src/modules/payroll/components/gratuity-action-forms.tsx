@@ -1,7 +1,7 @@
 "use client";
 
 import { humanizeEnum } from "@/src/lib/format";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,14 @@ import {
   runGratuityMonthlyAccrualPost,
   type GratuityAccrualFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-accruals";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import {
   approveGratuitySettlement,
+  correctGratuityTaxRemittance,
   markGratuityTaxRemitted,
   recalculateGratuitySettlement,
   scheduleGratuitySettlement,
+  undoGratuityTaxRemitted,
   voidGratuitySettlement,
   type GratuitySettlementFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-settlement";
@@ -190,6 +193,136 @@ export function PaidRemitForm({ settlementId }: { settlementId: string }) {
         Mark remitted
       </Button>
     </SettlementActionForm>
+  );
+}
+
+/** Toast from the action result: these forms can vanish on success. */
+function useToastingAction(
+  action: (
+    prev: GratuitySettlementFormState,
+    formData: FormData,
+  ) => Promise<GratuitySettlementFormState>,
+  onSuccess?: () => void,
+) {
+  return useActionState(
+    async (previous: GratuitySettlementFormState, formData: FormData) => {
+      const result = await action(previous, formData);
+      if (result.status === "success") {
+        toast.success(result.message);
+        onSuccess?.();
+      } else if (result.status === "error") {
+        toast.error(result.message);
+      }
+      return result;
+    },
+    idle,
+  );
+}
+
+/** Correct the reference/date of remitted gratuity tax, or undo the mark. */
+export function RemittedCorrectForm({
+  settlementId,
+  reference,
+  remittedAt,
+}: {
+  settlementId: string;
+  reference: string | null;
+  remittedAt: string | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const confirmSubmit = useConfirmSubmit();
+  const [, correctAction, correctPending] = useToastingAction(
+    correctGratuityTaxRemittance,
+    () => setOpen(false),
+  );
+  const [, undoAction, undoPending] = useToastingAction(
+    undoGratuityTaxRemitted,
+    () => setOpen(false),
+  );
+
+  return (
+    <div className="flex flex-col gap-1">
+      {reference ? (
+        <span className="text-xs text-muted-foreground">Ref: {reference}</span>
+      ) : null}
+      {!open ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-7 justify-start px-2 text-xs"
+          onClick={() => setOpen(true)}
+        >
+          Correct or undo
+        </Button>
+      ) : (
+        <div className="flex flex-col gap-2 rounded-md border border-border/70 p-2">
+          <form action={correctAction} className="flex flex-col gap-1">
+            <input type="hidden" name="settlementId" value={settlementId} />
+            <Input
+              name="reference"
+              required
+              defaultValue={reference ?? ""}
+              aria-label="Remittance reference"
+              className="h-8 text-xs"
+            />
+            <Input
+              type="date"
+              name="remittedOn"
+              defaultValue={remittedAt ? remittedAt.slice(0, 10) : ""}
+              aria-label="Remitted on"
+              className="h-8 text-xs"
+            />
+            <Input
+              name="reason"
+              required
+              placeholder="Why are you correcting it?"
+              className="h-8 text-xs"
+            />
+            <Button type="submit" size="sm" disabled={correctPending}>
+              {correctPending ? "Saving…" : "Save correction"}
+            </Button>
+          </form>
+          <form
+            action={undoAction}
+            onSubmit={confirmSubmit.handler({
+              title: "Undo \"remitted\" for this gratuity tax?",
+              description:
+                "It goes back to Pending so you can mark it again. The reference is kept, and this is recorded in the audit log.",
+              confirmLabel: "Undo remitted",
+              tone: "destructive",
+            })}
+            className="flex flex-col gap-1 border-t border-border/60 pt-2"
+          >
+            <input type="hidden" name="settlementId" value={settlementId} />
+            <Input
+              name="reason"
+              required
+              placeholder="Why are you undoing it?"
+              className="h-8 text-xs"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              disabled={undoPending}
+            >
+              {undoPending ? "Saving…" : "Undo remitted"}
+            </Button>
+          </form>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="h-7 text-xs"
+            onClick={() => setOpen(false)}
+          >
+            Cancel
+          </Button>
+          {confirmSubmit.dialog}
+        </div>
+      )}
+    </div>
   );
 }
 

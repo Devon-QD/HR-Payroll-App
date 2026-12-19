@@ -2,7 +2,7 @@
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { useActionState, useEffect } from "react";
-import { Check, Save, X } from "lucide-react";
+import { Check, Save, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import {
   decideTaxYearAdjustment,
   requestTaxYearAdjustment,
+  withdrawTaxYearAdjustment,
   type TaxYearAdjustmentFormState,
 } from "@/src/modules/payroll/actions/manage-tax-year-adjustments";
 import { MoneyAmount } from "@/src/components/money-amount";
@@ -71,6 +73,8 @@ export function EmployeeTaxYearAdjustmentsPanel({
   canRequest,
   canDecide,
   currency,
+  currentUserId,
+  canWithdrawAny = false,
 }: {
   employeeId: string;
   taxYear: number;
@@ -78,7 +82,22 @@ export function EmployeeTaxYearAdjustmentsPanel({
   canRequest: boolean;
   canDecide: boolean;
   currency: string;
+  /** Signed-in person: may withdraw their own pending requests. */
+  currentUserId?: string;
+  /** Payroll managers may withdraw anyone's pending request. */
+  canWithdrawAny?: boolean;
 }) {
+  const confirmWithdraw = useConfirmSubmit();
+  // The withdrawn row vanishes on success, so toast from the result.
+  const [, withdrawAction, withdrawPending] = useActionState(
+    async (previous: TaxYearAdjustmentFormState, formData: FormData) => {
+      const result = await withdrawTaxYearAdjustment(previous, formData);
+      if (result.status === "success") toast.success(result.message);
+      else if (result.status === "error") toast.error(result.message);
+      return result;
+    },
+    idle,
+  );
   const [requestState, requestAction, requestPending] = useActionState(
     requestTaxYearAdjustment,
     idle,
@@ -193,7 +212,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
                 <th className="px-3 py-2 text-right font-medium">Amount</th>
                 <th className="px-3 py-2 font-medium">Status</th>
                 <th className="px-3 py-2 font-medium">Reason</th>
-                <th className="px-3 py-2 font-medium">Decide</th>
+                <th className="px-3 py-2 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -258,6 +277,32 @@ export function EmployeeTaxYearAdjustmentsPanel({
                         </form>
                       </div>
                     ) : null}
+                    {(row.status === "PENDING_APPROVAL" || row.status === "DRAFT") &&
+                    (canWithdrawAny ||
+                      (currentUserId && row.enteredByUserId === currentUserId)) ? (
+                      <form
+                        action={withdrawAction}
+                        onSubmit={confirmWithdraw.handler({
+                          title: "Withdraw this adjustment?",
+                          description:
+                            "It has not been approved yet, so nothing changes in pay. It is removed from the list; the audit log keeps a record.",
+                          confirmLabel: "Withdraw",
+                          tone: "destructive",
+                        })}
+                        className="mt-1"
+                      >
+                        <input type="hidden" name="adjustmentId" value={row.id} />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="ghost"
+                          disabled={withdrawPending}
+                        >
+                          <Undo2 className="size-4" />
+                          Withdraw
+                        </Button>
+                      </form>
+                    ) : null}
                   </td>
                 </tr>
               ))}
@@ -265,6 +310,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
           </table>
         </div>
       )}
+      {confirmWithdraw.dialog}
     </section>
   );
 }

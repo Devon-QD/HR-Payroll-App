@@ -251,6 +251,8 @@ export default async function EmployeeTaxYearPage({
           canRequest={canRequestAdjustment}
           canDecide={canDecideAdjustment}
           currency={currency}
+          currentUserId={capabilities.userId}
+          canWithdrawAny={capabilities.can("payroll.manage")}
         />
 
         <EmployeeEarningTreatmentOverridesPanel
@@ -259,6 +261,8 @@ export default async function EmployeeTaxYearPage({
           overrides={data.earningTreatmentOverrides}
           componentOptions={data.componentOptions}
           canManage={canManageTreatment}
+          currentUserId={capabilities.userId}
+          canWithdrawAny={capabilities.can("payroll.manage")}
         />
 
         <section className="space-y-3">

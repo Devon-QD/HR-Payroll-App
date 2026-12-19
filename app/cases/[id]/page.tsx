@@ -17,7 +17,9 @@ import {
   AddEntryForm,
   AppealDecisionForm,
   AppealForm,
+  CaseEntryBody,
   DeleteCaseForm,
+  EditCaseDrawer,
   HandlerForm,
   NotifyEmployeeForm,
   OutcomeForm,
@@ -33,6 +35,7 @@ import {
   CASE_STAGE_ORDER,
   CASE_STAGE_TONE,
   CASE_TYPE_LABEL,
+  CLOSED_CASE_EDIT_REASON,
   isOpen,
   nextStages,
   SEVERITY_LABEL,
@@ -89,7 +92,31 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         <PageHeader
           title={item.summary}
           description={`${item.caseNumber} · ${CASE_TYPE_LABEL[item.type]} · ${item.category}`}
-          actions={<Badge variant={BADGE[CASE_STAGE_TONE[item.stage]]}>{CASE_STAGE_LABEL[item.stage]}</Badge>}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              {item.canEditDetails ? (
+                <EditCaseDrawer
+                  caseId={item.id}
+                  type={item.type}
+                  staff={item.staff}
+                  today={item.today}
+                  viewerEmployeeId={capabilities.employeeId}
+                  canChangePerson={item.canChangePerson}
+                  current={{
+                    employeeId: item.employeeId,
+                    employeeName: item.employeeName,
+                    respondentEmployeeId: item.respondentEmployeeId,
+                    category: item.category,
+                    severity: item.severity,
+                    summary: item.summary,
+                    details: item.details,
+                    incidentDate: item.incidentDate,
+                  }}
+                />
+              ) : null}
+              <Badge variant={BADGE[CASE_STAGE_TONE[item.stage]]}>{CASE_STAGE_LABEL[item.stage]}</Badge>
+            </div>
+          }
         />
 
         {manager ? (
@@ -151,6 +178,12 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 ) : null}
               </dl>
               {manager || item.type === "GRIEVANCE" ? <p className="whitespace-pre-line text-sm leading-relaxed">{item.details}</p> : null}
+              {manager && !item.canEditDetails ? (
+                <p className="flex items-start gap-2 text-xs text-muted-foreground" data-testid="case-edit-closed">
+                  <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                  {CLOSED_CASE_EDIT_REASON}
+                </p>
+              ) : null}
             </PageSection>
 
             {item.outcome ? (
@@ -195,7 +228,13 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                           )
                         ) : null}
                       </div>
-                      <p className="mt-1 whitespace-pre-line text-sm">{entry.body}</p>
+                      <CaseEntryBody
+                        caseId={item.id}
+                        entryId={entry.id}
+                        body={entry.body}
+                        canEdit={entry.canEdit}
+                        editedLabel={entry.editedAt ? `Edited ${formatDisplayDate(entry.editedAt)}` : null}
+                      />
                       {entry.fileName ? (
                         <a href={`/cases/${item.id}/files/${entry.id}`} className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline">
                           <Paperclip className="size-3.5" aria-hidden />

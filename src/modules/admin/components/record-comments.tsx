@@ -14,7 +14,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { useToastAction } from "@/src/lib/use-toast-action";
-import { addRecordComment, type CommentFormState, removeRecordComment } from "@/src/modules/admin/actions/record-comments";
+import { addRecordComment, type CommentFormState, removeRecordComment, updateRecordComment } from "@/src/modules/admin/actions/record-comments";
 import type { RecordCommentsData } from "@/src/modules/admin/data/get-record-comments";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
@@ -52,6 +52,34 @@ function RemoveButton({ id, authorName }: { id: string; authorName: string }) {
       </Button>
       {confirmDialog}
     </>
+  );
+}
+
+/** The author's own note, corrected in place. */
+function EditNote({ id, body, onDone }: { id: string; body: string; onDone: () => void }) {
+  const [text, setText] = useState(body);
+  const [run, pending] = useToastAction(updateRecordComment, idle, onDone);
+  return (
+    <form
+      className="mt-1 flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData();
+        formData.set("commentId", id);
+        formData.set("body", text);
+        run(formData);
+      }}
+    >
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={4000} aria-label="Edit your note" autoFocus />
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" disabled={pending || !text.trim()}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+        <Button type="button" size="sm" variant="outline" disabled={pending} onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -194,6 +222,7 @@ export function RecordComments({
     } else if (state.status === "error") toast.error(state.message);
   }, [state]);
 
+  const [editing, setEditing] = useState<string | null>(null);
   const showBadges = data.entity === "EMPLOYEE" && !selfService;
   return (
     <CalmCard icon={MessageSquareText} title={title} id="comments">
@@ -214,10 +243,22 @@ export function RecordComments({
                       {comment.visibility === "INTERNAL" ? "HR only" : "Shared with employee"}
                     </Badge>
                   ) : null}
-                  {comment.canRemove ? <span className="ml-auto"><RemoveButton id={comment.id} authorName={comment.authorName} /></span> : null}
+                  {comment.editedAt ? <span title={`Edited ${formatDisplayDate(comment.editedAt)}`}>(edited)</span> : null}
+                  {comment.canEdit || comment.canRemove ? (
+                    <span className="ml-auto flex items-center gap-1">
+                      {comment.canEdit && editing !== comment.id ? (
+                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setEditing(comment.id)}>
+                          Edit
+                        </Button>
+                      ) : null}
+                      {comment.canRemove ? <RemoveButton id={comment.id} authorName={comment.authorName} /> : null}
+                    </span>
+                  ) : null}
                 </div>
                 {comment.removed ? (
                   <p className="mt-1 italic text-muted-foreground">Note removed.</p>
+                ) : editing === comment.id ? (
+                  <EditNote id={comment.id} body={comment.body ?? ""} onDone={() => setEditing(null)} />
                 ) : (
                   <p className="mt-1 whitespace-pre-wrap">{comment.body}</p>
                 )}

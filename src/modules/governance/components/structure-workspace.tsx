@@ -1,13 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronRight, Pencil, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Drawer } from "@/src/components/app/overlays/drawer";
-import { saveJobClassification } from "@/src/modules/governance/actions/workspace";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
+import { deleteJobClassification, saveJobClassification, setJobClassificationActive } from "@/src/modules/governance/actions/workspace";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
@@ -21,6 +23,28 @@ export type StructureActions = { openPosition: (positionId: string) => void; edi
 export function StructureWorkspace({ workspace: w, canEdit, focus, openPosition, editDepartment, newPosition }: { workspace: Workspace; canEdit: boolean; /** The department a link asked for. */ focus: string | null } & StructureActions) {
   const [klass, setKlass] = useState<Class | null>(null);
   const change = useChange();
+  const deletionAllowed = useRecordDeletionAllowed();
+  const [confirm, confirmDialog] = useConfirm();
+  const removeClass = async (c: Workspace["classifications"][number]) => {
+    const used = w.positions.filter((p) => p.classificationId === c.id).length;
+    if (used) {
+      // In use: explain, and offer the switch instead.
+      const off = await confirm({
+        title: `"${c.name}" can't be deleted yet`,
+        description: `${count(used, "position uses", "positions use")} it. Give ${used === 1 ? "it" : "them"} another classification first${c.isActive ? ", or switch this one off so it leaves the lists." : "."}`,
+        confirmLabel: c.isActive ? "Switch it off" : "OK",
+      });
+      if (off && c.isActive) change.run(() => setJobClassificationActive({ id: c.id, active: false }));
+      return;
+    }
+    const ok = await confirm({
+      title: `Delete "${c.name}"?`,
+      description: "It is removed from the list for good. The change is kept in the audit trail.",
+      confirmLabel: "Delete",
+      tone: "destructive",
+    });
+    if (ok) change.run(() => deleteJobClassification(c.id));
+  };
   const children = useMemo(() => {
     const ids = new Set(w.departments.map((d) => d.id));
     const map = new Map<string | null, Workspace["departments"]>();
@@ -81,8 +105,9 @@ export function StructureWorkspace({ workspace: w, canEdit, focus, openPosition,
       </section>
       <section className="space-y-2">
         <div className="flex items-center gap-2"><h2 className="font-semibold text-heading">Job classifications</h2>{canEdit ? <Button type="button" size="sm" variant="outline" className="ml-auto" onClick={() => { change.clear(); setKlass({ id: null, code: "", name: "", grade: "", managementLevel: "" }); }}><Plus />Add</Button> : null}</div>
-        <p className="text-xs text-muted-foreground">The management level (1 is the top) is how an equivalent manager is found when an officer is away.</p>
-        {w.classifications.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">{w.classifications.map((c) => <li key={c.id} className="flex items-center gap-2 px-3 py-2"><span className="min-w-0 flex-1"><span className="block font-medium">{c.name}</span><span className="text-xs text-muted-foreground">{[c.code, c.grade, c.managementLevel ? `Level ${c.managementLevel}` : "No level", count(w.positions.filter((p) => p.classificationId === c.id).length, "position", "positions")].filter(Boolean).join(" · ")}</span></span>{canEdit ? <Button type="button" size="icon-sm" variant="ghost" aria-label={`Edit ${c.name}`} onClick={() => { change.clear(); setKlass({ id: c.id, code: c.code, name: c.name, grade: c.grade ?? "", managementLevel: c.managementLevel ? String(c.managementLevel) : "" }); }}><Pencil /></Button> : null}</li>)}</ul> : <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">None yet.</p>}
+        <p className="text-xs text-muted-foreground">The management level (1 is the top) is how an equivalent manager is found when an officer is away. Switched off: it leaves the lists, and positions that have it keep it.</p>
+        {change.error && !klass ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}
+        {w.classifications.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">{w.classifications.map((c) => <li key={c.id} className="flex items-center gap-2 px-3 py-2"><span className="min-w-0 flex-1"><span className="block font-medium">{c.name}</span><span className="text-xs text-muted-foreground">{[c.code, c.grade, c.managementLevel ? `Level ${c.managementLevel}` : "No level", count(w.positions.filter((p) => p.classificationId === c.id).length, "position", "positions")].filter(Boolean).join(" · ")}</span></span>{!c.isActive ? <Badge variant="secondary">Switched off</Badge> : null}{canEdit ? <OverflowMenu label={`Actions for ${c.name}`} items={[{ key: "edit", label: "Edit", onSelect: () => { change.clear(); setKlass({ id: c.id, code: c.code, name: c.name, grade: c.grade ?? "", managementLevel: c.managementLevel ? String(c.managementLevel) : "" }); } }, { key: "active", label: c.isActive ? "Switch off" : "Switch on", disabled: change.pending, onSelect: () => change.run(() => setJobClassificationActive({ id: c.id, active: !c.isActive })) }, ...(deletionAllowed ? [{ key: "delete", label: "Delete", destructive: true, separatorBefore: true, disabled: change.pending, onSelect: () => void removeClass(c) }] : [])]} /> : null}</li>)}</ul> : <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">None yet.</p>}
       </section>
 
       <Drawer open={klass != null} onOpenChange={(o) => { if (!o) setKlass(null); }} title={klass?.id ? "Edit classification" : "Add classification"} footer={<><Button type="button" variant="outline" onClick={() => setKlass(null)}>Cancel</Button><Button type="button" disabled={change.pending || !klass?.code.trim() || !klass.name.trim()} onClick={() => klass && change.run(() => saveJobClassification({ ...klass, managementLevel: klass.managementLevel ? Number(klass.managementLevel) : null }), () => setKlass(null))}>Save</Button></>}>
@@ -94,6 +119,7 @@ export function StructureWorkspace({ workspace: w, canEdit, focus, openPosition,
           </div>
         ) : null}
       </Drawer>
+      {confirmDialog}
     </div>
   );
 }

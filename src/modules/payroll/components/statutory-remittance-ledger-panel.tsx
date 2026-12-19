@@ -1,8 +1,8 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect } from "react";
-import { Check, ClipboardList, Landmark } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { Check, ClipboardList, Landmark, Pencil, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,10 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import {
+  correctStatutoryRemittancePaidFiled,
   markStatutoryRemittancePaidFiled,
   markStatutoryRemittancePrepared,
   type RemittanceLedgerFormState,
+  undoStatutoryRemittancePaidFiled,
 } from "@/src/modules/payroll/actions/manage-statutory-remittance-ledger";
 import type { StatutoryRemittanceLedger } from "@/src/modules/payroll/data/get-statutory-remittance-ledger";
 import {
@@ -127,6 +130,162 @@ function MarkPaidFiledForm({ entry }: { entry: RemittanceLedgerEntryView }) {
   );
 }
 
+/** Correct the reference/date of a paid/filed remittance, or undo the mark. */
+function CorrectPaidFiledPanel({ entry }: { entry: RemittanceLedgerEntryView }) {
+  const [open, setOpen] = useState(false);
+  const confirmSubmit = useConfirmSubmit();
+
+  // These forms close on success, so toast from the action result.
+  const [correctState, correctAction, correctPending] = useActionState(
+    async (previous: RemittanceLedgerFormState, formData: FormData) => {
+      const result = await correctStatutoryRemittancePaidFiled(previous, formData);
+      if (result.status === "success") {
+        toast.success(result.message);
+        setOpen(false);
+      } else if (result.status === "error") {
+        toast.error(result.message);
+      }
+      return result;
+    },
+    initialState,
+  );
+  const [undoState, undoAction, undoPending] = useActionState(
+    async (previous: RemittanceLedgerFormState, formData: FormData) => {
+      const result = await undoStatutoryRemittancePaidFiled(previous, formData);
+      if (result.status === "success") {
+        toast.success(result.message);
+        setOpen(false);
+      } else if (result.status === "error") {
+        toast.error(result.message);
+      }
+      return result;
+    },
+    initialState,
+  );
+
+  if (!entry.id) {
+    return null;
+  }
+
+  if (!open) {
+    return (
+      <div className="mt-3">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => setOpen(true)}
+        >
+          <Pencil />
+          Correct or undo
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 grid gap-4 rounded-md border border-border/70 bg-muted/30 p-3">
+      <form action={correctAction} className="grid gap-2 sm:grid-cols-2">
+        <input type="hidden" name="entryId" value={entry.id} />
+        <p className="text-sm font-medium sm:col-span-2">Correct the details</p>
+        <label className="grid gap-1 text-xs">
+          <span className="text-muted-foreground">
+            {entry.filingBody} reference
+          </span>
+          <Input
+            name="reference"
+            required
+            defaultValue={entry.reference ?? ""}
+          />
+        </label>
+        <label className="grid gap-1 text-xs">
+          <span className="text-muted-foreground">Paid / filed on</span>
+          <Input
+            type="date"
+            name="paidFiledOn"
+            required
+            defaultValue={
+              entry.paidFiledAt ? entry.paidFiledAt.slice(0, 10) : todayIsoDate()
+            }
+          />
+        </label>
+        <label className="grid gap-1 text-xs">
+          <span className="text-muted-foreground">Note (optional)</span>
+          <Input name="notes" defaultValue={entry.notes ?? ""} />
+        </label>
+        <label className="grid gap-1 text-xs">
+          <span className="text-muted-foreground">Why are you correcting it?</span>
+          <Input
+            name="reason"
+            required
+            placeholder="For example: reference was mistyped"
+          />
+        </label>
+        {correctState.fieldErrors ? (
+          <p className="text-xs text-destructive sm:col-span-2">
+            {Object.values(correctState.fieldErrors).join(" ")}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <Button type="submit" size="sm" disabled={correctPending}>
+            <Check />
+            {correctPending ? "Saving…" : "Save correction"}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setOpen(false)}
+          >
+            Cancel
+          </Button>
+        </div>
+      </form>
+
+      <form
+        action={undoAction}
+        onSubmit={confirmSubmit.handler({
+          title: `Undo "paid / filed" for ${entry.filingBody}?`,
+          description:
+            "It goes back to Prepared. The reference is kept so you can mark it paid again later. This is recorded in the audit log.",
+          confirmLabel: "Undo paid / filed",
+          tone: "destructive",
+        })}
+        className="grid gap-2 border-t border-border/60 pt-3 sm:grid-cols-[1fr_auto]"
+      >
+        <input type="hidden" name="entryId" value={entry.id} />
+        <label className="grid gap-1 text-xs">
+          <span className="text-muted-foreground">
+            Marked paid by mistake? Why are you undoing it?
+          </span>
+          <Input
+            name="reason"
+            required
+            placeholder="For example: payment was not sent yet"
+          />
+        </label>
+        <div className="flex items-end">
+          <Button
+            type="submit"
+            size="sm"
+            variant="outline"
+            disabled={undoPending}
+          >
+            <Undo2 />
+            {undoPending ? "Saving…" : "Undo paid / filed"}
+          </Button>
+        </div>
+        {undoState.fieldErrors?.reason ? (
+          <p className="text-xs text-destructive sm:col-span-2">
+            {undoState.fieldErrors.reason}
+          </p>
+        ) : null}
+      </form>
+      {confirmSubmit.dialog}
+    </div>
+  );
+}
+
 export function StatutoryRemittanceLedgerPanel({
   ledger,
   canManage,
@@ -227,6 +386,9 @@ export function StatutoryRemittanceLedgerPanel({
                 </div>
               ) : null}
               {showPaidFiled ? <MarkPaidFiledForm entry={entry} /> : null}
+              {canManage && entry.id && entry.status === "PAID_FILED" ? (
+                <CorrectPaidFiledPanel entry={entry} />
+              ) : null}
             </div>
           );
         })}

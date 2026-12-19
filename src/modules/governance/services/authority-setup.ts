@@ -93,6 +93,53 @@ export async function addContextType(actor: Actor, input: { name: string; parent
   });
 }
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Plain reasons, with counts, why a relationship type cannot be deleted. */
+async function contextTypeBlockers(tx: Tx, organizationId: string, code: string): Promise<string[]> {
+  const [rules, children, authorities, cover] = await Promise.all([
+    tx.governanceRule.count({ where: { organizationId, contextCode: code, endedAt: null } }),
+    tx.relationshipType.count({ where: { organizationId, parentCode: code } }),
+    tx.signingAuthority.count({ where: { organizationId, revokedAt: null, requestTypes: { has: code }, OR: [{ effectiveTo: null }, { effectiveTo: { gte: today() } }] } }),
+    tx.workflowDelegation.count({ where: { organizationId, revokedAt: null, requestTypes: { has: code } } }),
+  ]);
+  const out: string[] = [];
+  if (rules) out.push(`${plural(rules, "rule in force uses", "rules in force use")} it. End them first.`);
+  if (children) out.push(`${plural(children, "other type falls", "other types fall")} back to it. Delete or change those first.`);
+  if (authorities) out.push(`${plural(authorities, "signing authority covers", "signing authorities cover")} it.`);
+  if (cover) out.push(`${plural(cover, "temporary cover arrangement covers", "temporary cover arrangements cover")} it.`);
+  return out;
+}
+
+/** The name and description only; the code stays, so rules keep pointing at it. */
+export async function renameContextType(actor: Actor, input: { code: string; name: string; description?: string | null }): Promise<Result> {
+  const name = input.name.trim().slice(0, 80);
+  if (!name) return refuse("Give the type a name.");
+  return changing(actor.organizationId, async (tx) => {
+    const row = await tx.relationshipType.findFirst({ where: { organizationId: actor.organizationId, code: input.code } });
+    if (!row) return refuse("Built-in types keep their names. Only types added here can be renamed.");
+    if (row.isSystem) return refuse("Built-in types keep their names.");
+    if (await tx.relationshipType.findFirst({ where: { organizationId: actor.organizationId, id: { not: row.id }, name: { equals: name, mode: "insensitive" } } })) return refuse("Another type has this name.");
+    const description = input.description === undefined ? row.description : input.description?.trim() || null;
+    await tx.relationshipType.update({ where: { id: row.id }, data: { name, description } });
+    await audit(tx, actor, { action: "UPDATE", entityType: "RelationshipType", entityId: row.id, description: `Renamed the type "${row.name}" to "${name}".`, before: { name: row.name, description: row.description }, after: { name, description } });
+    return { ok: true, message: "Renamed." };
+  });
+}
+
+/** Only a type added here, and only while nothing uses it. */
+export async function deleteContextType(actor: Actor, code: string): Promise<Result> {
+  return changing(actor.organizationId, async (tx) => {
+    const row = await tx.relationshipType.findFirst({ where: { organizationId: actor.organizationId, code } });
+    if (!row || row.isSystem) return refuse("Built-in types cannot be deleted.");
+    const blockers = await contextTypeBlockers(tx, actor.organizationId, code);
+    if (blockers.length) return refuse(`"${row.name}" can't be deleted. ${blockers.join(" ")}`);
+    await tx.relationshipType.delete({ where: { id: row.id } });
+    await audit(tx, actor, { action: "DELETE", entityType: "RelationshipType", entityId: row.id, description: `Deleted the type "${row.name}".`, before: row });
+    return { ok: true, message: `"${row.name}" deleted.` };
+  });
+}
+
 // ---------------------------------------------------------------- signing authorities
 
 export type AuthorityInput = { name: string; holderType: "POSITION" | "USER" | "GROUP"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays?: number | null; maxAmount?: number | null; canDelegate?: boolean; effectiveFrom: Date; effectiveTo?: Date | null; reason?: string | null };
@@ -134,6 +181,31 @@ export async function revokeAuthority(actor: Actor, id: string, reason: string):
   });
 }
 
+/**
+ * Delete a signing authority given in error, as if it was never given.
+ * Refused once anything used it: temporary cover passed on from it, or a
+ * request routed to or signed under it. Revoke it then.
+ */
+export async function deleteAuthorityInError(actor: Actor, id: string, reason: string): Promise<Result> {
+  if (reason.trim().length < 3) return refuse("Say briefly why it was given in error.");
+  return changing(actor.organizationId, async (tx) => {
+    const row = await tx.signingAuthority.findFirst({ where: { id, organizationId: actor.organizationId } });
+    if (!row) return refuse("That authority has already been removed.");
+    const [cover, tasks, decisions] = await Promise.all([
+      tx.workflowDelegation.count({ where: { sourceAuthorityId: row.id } }),
+      tx.workflowTask.count({ where: { authorityReference: row.reference, instance: { organizationId: actor.organizationId } } }),
+      tx.workflowDecision.count({ where: { authorityReference: row.reference, instance: { organizationId: actor.organizationId } } }),
+    ]);
+    const blockers: string[] = [];
+    if (cover) blockers.push(`${plural(cover, "temporary cover arrangement was", "temporary cover arrangements were")} passed on from it.`);
+    if (tasks + decisions) blockers.push(`${plural(tasks + decisions, "request step was", "request steps were")} routed to or signed under it.`);
+    if (blockers.length) return refuse(`${row.reference} can't be removed. ${blockers.join(" ")} Revoke it instead; it stays on file.`);
+    await tx.signingAuthority.delete({ where: { id: row.id } });
+    await audit(tx, actor, { action: "DELETE", entityType: "SigningAuthority", entityId: row.id, description: `Removed signing authority ${row.reference}, given in error: ${reason.trim()}`, before: row, after: { reason: reason.trim() } });
+    return { ok: true, message: `${row.reference} removed.` };
+  });
+}
+
 // ---------------------------------------------------------------- groups
 
 async function groupCode(tx: Tx, organizationId: string): Promise<string> {
@@ -160,6 +232,50 @@ export async function saveGroup(actor: Actor, input: { id?: string | null; name:
     for (const m of wanted.values()) await tx.authorityGroupMember.create({ data: { groupId: group.id, positionId: m.positionId || null, userId: m.positionId ? null : m.userId, isChair: Boolean(m.isChair), effectiveFrom: today(), createdByUserId: actor.userId } });
     await audit(tx, actor, { action: before ? "UPDATE" : "CREATE", entityType: "AuthorityGroup", entityId: group.id, description: `${before ? "Changed" : "Created"} the group "${name}".`, before: before?.members, after: input.members });
     return { ok: true, message: "Group saved.", groupId: group.id };
+  });
+}
+
+/** Plain reasons, with counts, why a group cannot be deleted. */
+export async function groupBlockers(tx: Tx, organizationId: string, groupId: string): Promise<string[]> {
+  const needle = `"${groupId}"`;
+  const [authorities, templates, drafts] = await Promise.all([
+    tx.signingAuthority.count({ where: { organizationId, holderType: "GROUP", holderId: groupId, revokedAt: null, OR: [{ effectiveTo: null }, { effectiveTo: { gte: today() } }] } }),
+    tx.workflowTemplate.findMany({ where: { organizationId, isActive: true, definitionId: { not: null } }, select: { definitionId: true } }),
+    tx.approvalPolicyVersion.findMany({ where: { organizationId, status: { in: ["DRAFT", "SCHEDULED"] }, processKey: { startsWith: "template:" } }, select: { config: true } }),
+  ]);
+  const definitions = templates.length
+    ? await tx.workflowDefinition.findMany({ where: { id: { in: templates.map((t) => t.definitionId!) } }, select: { graph: true } })
+    : [];
+  const workflows = definitions.filter((d) => JSON.stringify(d.graph ?? null).includes(needle)).length + drafts.filter((d) => JSON.stringify(d.config ?? null).includes(needle)).length;
+  const out: string[] = [];
+  if (authorities) out.push(`${plural(authorities, "signing authority is", "signing authorities are")} held by it. Revoke them first.`);
+  if (workflows) out.push(`${plural(workflows, "workflow (published or draft) has", "workflows (published or draft) have")} a step for it. Change those steps first.`);
+  return out;
+}
+
+/** Switched off: it signs nothing and leaves the pickers. History stays. */
+export async function setGroupActive(actor: Actor, input: { id: string; active: boolean }): Promise<Result> {
+  return changing(actor.organizationId, async (tx) => {
+    const row = await tx.authorityGroup.findFirst({ where: { id: input.id, organizationId: actor.organizationId } });
+    if (!row) return refuse("That group was not found.");
+    if (row.isActive === input.active) return { ok: true, message: input.active ? "It is already on." : "It is already off." };
+    await tx.authorityGroup.update({ where: { id: row.id }, data: { isActive: input.active } });
+    await audit(tx, actor, { action: input.active ? "ACTIVATE" : "DEACTIVATE", entityType: "AuthorityGroup", entityId: row.id, description: `Switched ${input.active ? "on" : "off"} the group "${row.name}".`, before: { isActive: row.isActive }, after: { isActive: input.active } });
+    return { ok: true, message: input.active ? `"${row.name}" is on again.` : `"${row.name}" is switched off. Its workflow steps find nobody until it is back on.` };
+  });
+}
+
+/** Only while nothing uses it; otherwise switch it off. */
+export async function deleteGroup(actor: Actor, id: string): Promise<Result> {
+  return changing(actor.organizationId, async (tx) => {
+    const row = await tx.authorityGroup.findFirst({ where: { id, organizationId: actor.organizationId } });
+    if (!row) return refuse("That group was not found.");
+    const blockers = await groupBlockers(tx, actor.organizationId, row.id);
+    if (blockers.length) return refuse(`"${row.name}" can't be deleted. ${blockers.join(" ")}`);
+    const members = await tx.authorityGroupMember.findMany({ where: { groupId: row.id } });
+    await tx.authorityGroup.delete({ where: { id: row.id } });
+    await audit(tx, actor, { action: "DELETE", entityType: "AuthorityGroup", entityId: row.id, description: `Deleted the group "${row.name}".`, before: { ...row, members } });
+    return { ok: true, message: `"${row.name}" deleted.` };
   });
 }
 

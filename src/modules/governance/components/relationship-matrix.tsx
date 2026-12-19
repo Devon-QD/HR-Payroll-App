@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Copy, Network, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Copy, ListTree, Network, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,9 @@ import { cn } from "@/lib/utils";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { Modal } from "@/src/components/app/overlays/modal";
 import { todayIsoDate } from "@/src/lib/today";
-import { addRelationshipType, copyRelationships, previewRoute, resetRelationships, saveRelationships } from "@/src/modules/governance/actions/workspace";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
+import { addRelationshipType, copyRelationships, deleteRelationshipType, previewRoute, renameRelationshipType, resetRelationships, saveRelationships } from "@/src/modules/governance/actions/workspace";
 import { ImpactDialog } from "@/src/modules/governance/components/impact-dialog";
 import { RouteSteps } from "@/src/modules/governance/components/route-steps";
 import { useChange } from "@/src/modules/governance/components/use-change";
@@ -37,6 +39,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
   const [review, setReview] = useState<ProposedChange | null>(null);
   const [copying, setCopying] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [types, setTypes] = useState(false);
   const change = useChange();
 
   const title = (id: string | null) => w.positions.find((p) => p.id === id);
@@ -58,7 +61,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
   const toggle = (id: string) => setPicked((s) => { const next = new Set(s); if (!next.delete(id)) next.add(id); return next; });
   const person = cell ? people.find((p) => p.id === cell.employeeId) : undefined;
   const current = cell ? w.matrix[cell.employeeId]?.[cell.code] : undefined;
-  const choices = (type: ScopeType) => type === "DEPARTMENT" ? w.departments.map((d) => ({ id: d.id, name: d.name })) : type === "POSITION" ? w.positions.filter((p) => p.isActive).map((p) => ({ id: p.id, name: `${p.title}${p.code ? ` (${p.code})` : ""}` })) : type === "CLASSIFICATION" ? w.classifications.map((c) => ({ id: c.id, name: c.name })) : type === "LOCATION" ? w.locations : people.map((p) => ({ id: p.id, name: p.name }));
+  const choices = (type: ScopeType) => type === "DEPARTMENT" ? w.departments.map((d) => ({ id: d.id, name: d.name })) : type === "POSITION" ? w.positions.filter((p) => p.isActive).map((p) => ({ id: p.id, name: `${p.title}${p.code ? ` (${p.code})` : ""}` })) : type === "CLASSIFICATION" ? w.classifications.filter((c) => c.isActive).map((c) => ({ id: c.id, name: c.name })) : type === "LOCATION" ? w.locations : people.map((p) => ({ id: p.id, name: p.name }));
 
   return (
     <div className="space-y-4" data-testid="relationship-matrix">
@@ -77,6 +80,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
             {picked.size ? <Button type="button" size="sm" onClick={() => edit([...picked], "leave.vacation")}><Pencil />Set officer for {picked.size}</Button> : null}
             <Button type="button" size="sm" variant="outline" onClick={() => edit([w.departments[0]?.id ?? ""], "leave", "DEPARTMENT")}><Plus />Add rule</Button>
             <Button type="button" size="sm" variant="outline" onClick={() => setAdding(true)}><Plus />Add type</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => { change.clear(); setTypes(true); }}><ListTree />Types</Button>
           </div>
         ) : null}
       </div>
@@ -196,6 +200,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
       </Drawer>
       {review && editing ? <ImpactDialog title={`${context(editing.contextCode)}: review the effect`} summary={`For ${editing.scopeType === "EMPLOYEE" ? `${editing.scopeIds.length} ${editing.scopeIds.length === 1 ? "person" : "people"}` : editing.scopeType === "ORGANIZATION" ? "the whole organisation" : choices(editing.scopeType).find((c) => c.id === editing.scopeIds[0])?.name}, from ${editing.from}.`} change={review} pending={change.pending} error={change.error} onClose={() => { setReview(null); change.clear(); }} onConfirm={() => change.run(() => saveRelationships({ contextCode: editing.contextCode, scopeType: editing.scopeType, scopeIds: scopeIds(editing), ...officerOf(editing.officer), mandatory: editing.mandatory, from: editing.from, to: editing.to || null, reason: editing.reason }), () => { setReview(null); setEditing(null); setPicked(new Set()); })} /> : null}
       {copying ? <CopyDialog people={people} from={copying} pending={change.pending} error={change.error} onClose={() => { setCopying(null); change.clear(); }} onCopy={(ids) => change.run(() => copyRelationships({ fromEmployeeId: copying, toEmployeeIds: ids, from: todayIsoDate() }), () => setCopying(null))} /> : null}
+      {types ? <TypesDialog workspace={w} rules={rules} onClose={() => { setTypes(false); change.clear(); }} /> : null}
       {adding ? <AddTypeDialog contexts={w.contexts} pending={change.pending} error={change.error} onClose={() => { setAdding(false); change.clear(); }} onAdd={(v) => change.run(() => addRelationshipType(v), () => setAdding(false))} /> : null}
     </div>
   );
@@ -230,6 +235,71 @@ function AddTypeDialog({ contexts, pending, error, onClose, onAdd }: { contexts:
         <div><label htmlFor="type-name" className="block font-medium">Name</label><Input id="type-name" className="mt-1.5" value={v.name} onChange={(e) => set({ ...v, name: e.target.value })} /></div>
         <div><label htmlFor="type-parent" className="block font-medium">When nobody is set, use</label><select id="type-parent" className="mt-1.5 w-full" value={v.parentCode} onChange={(e) => set({ ...v, parentCode: e.target.value })}><option value="">Nothing (leave it blank)</option>{contexts.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
       </div>
+    </Modal>
+  );
+}
+
+/** The relationship types: built-in ones are fixed; ones added here can be renamed or deleted. */
+function TypesDialog({ workspace: w, rules, onClose }: { workspace: Workspace; rules: RuleRow[]; onClose: () => void }) {
+  const change = useChange();
+  const deletionAllowed = useRecordDeletionAllowed();
+  const [confirm, confirmDialog] = useConfirm();
+  const [renaming, setRenaming] = useState<{ code: string; name: string; description: string } | null>(null);
+  const custom = new Set(w.customTypes.map((t) => t.code));
+  const nameOf = (code: string | null) => (code ? w.contexts.find((c) => c.code === code)?.name ?? code : null);
+  const remove = async (t: Workspace["customTypes"][number]) => {
+    const used = rules.filter((r) => r.context === t.name).length;
+    const children = w.customTypes.filter((c) => c.parentCode === t.code).length;
+    const ok = await confirm({
+      title: `Delete "${t.name}"?`,
+      description: used || children
+        ? `It is still used (${[used ? `${used} ${used === 1 ? "rule" : "rules"} in force` : null, children ? `${children} ${children === 1 ? "type falls" : "types fall"} back to it` : null].filter(Boolean).join(", ")}). Nothing will be deleted until those are ended or changed.`
+        : "It is removed for good. The change is kept in the audit trail.",
+      confirmLabel: "Delete",
+      tone: "destructive",
+    });
+    if (ok) change.run(() => deleteRelationshipType(t.code));
+  };
+  return (
+    <Modal open onOpenChange={(o) => { if (!o) onClose(); }} size="md" title="Relationship types" description="Built-in types are fixed. Types added here can be renamed, or deleted while nothing uses them." footer={<Button type="button" variant="outline" onClick={onClose}>Close</Button>}>
+      <div className="space-y-3 text-sm">
+        {change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}
+        <ul className="max-h-[50dvh] divide-y divide-border overflow-auto rounded-lg border border-border">
+          {w.contexts.map((c) => {
+            const t = custom.has(c.code) ? w.customTypes.find((x) => x.code === c.code)! : null;
+            return (
+              <li key={c.code} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                {renaming?.code === c.code ? (
+                  <div className="w-full space-y-2">
+                    <label htmlFor="type-rename" className="block font-medium">New name</label>
+                    <Input id="type-rename" value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
+                    <label htmlFor="type-about" className="block font-medium">What it is for (optional)</label>
+                    <Input id="type-about" value={renaming.description} onChange={(e) => setRenaming({ ...renaming, description: e.target.value })} />
+                    <div className="flex gap-2">
+                      <Button type="button" size="sm" disabled={change.pending || !renaming.name.trim()} onClick={() => change.run(() => renameRelationshipType(renaming), () => setRenaming(null))}>{change.pending ? "Saving…" : "Save name"}</Button>
+                      <Button type="button" size="sm" variant="outline" onClick={() => setRenaming(null)}>Cancel</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{c.name}</span>
+                      <span className="text-xs text-muted-foreground">{t ? (nameOf(c.parentCode) ? `Added here · when nobody is set, uses ${nameOf(c.parentCode)}` : "Added here") : "Built in"}</span>
+                    </span>
+                    {t ? (
+                      <>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => { change.clear(); setRenaming({ code: t.code, name: t.name, description: t.description ?? "" }); }}><Pencil />Rename</Button>
+                        {deletionAllowed ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => void remove(t)}><Trash2 />Delete</Button> : null}
+                      </>
+                    ) : null}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {confirmDialog}
     </Modal>
   );
 }

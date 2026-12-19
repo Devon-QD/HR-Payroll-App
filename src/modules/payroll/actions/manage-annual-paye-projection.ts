@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getEmployeeTaxYearPage } from "@/src/modules/payroll/data/get-employee-tax-year-page";
 import { projectionToPersistedFields } from "@/src/modules/payroll/data/get-employee-month-payroll-history";
 import {
@@ -469,4 +470,112 @@ export async function applyAnnualPayeProjectionToPayroll(
         error instanceof Error ? error.message : "Unable to apply projection.",
     };
   }
+}
+
+/** Statuses a saved projection can be discarded from (never approved or history). */
+const DISCARDABLE_PROJECTION_STATUSES = [
+  "DRAFT",
+  "CALCULATED",
+  "REVIEW_REQUIRED",
+] as const;
+
+/**
+ * Discard a saved projection that was never approved (draft, calculated or
+ * waiting for review). It changed nothing in pay, so it is removed; the audit
+ * log keeps its figures. Approved and superseded versions stay as history.
+ */
+export async function discardAnnualPayeProjection(
+  _previousState: ProjectionActionState,
+  formData: FormData,
+): Promise<ProjectionActionState> {
+  // Same people who can save a projection version can discard one.
+  const actor = await requireActor(
+    "payroll.tax_projection.preview",
+    "payroll.tax_projection.view",
+    "payroll.setup",
+    "payroll.manage",
+  );
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const projectionId = textValue(formData, "projectionId");
+  if (!projectionId) {
+    return { status: "error", message: "Missing projection reference." };
+  }
+
+  const organizationId = await resolveActorOrganizationId({
+    actorUserId: actor.actor.userId,
+  });
+  if (!organizationId) {
+    return { status: "error", message: "No organisation for this session." };
+  }
+
+  const row = await prisma.employeeAnnualPayrollProjection.findFirst({
+    where: { id: projectionId, organizationId },
+    select: {
+      id: true,
+      organizationId: true,
+      employeeId: true,
+      taxYear: true,
+      version: true,
+      status: true,
+      remainingTaxLiability: true,
+      recommendedPayePerPeriod: true,
+      generatedByUserId: true,
+    },
+  });
+  if (!row) {
+    return { status: "error", message: "That projection is not on the list any more." };
+  }
+  if (
+    !(DISCARDABLE_PROJECTION_STATUSES as readonly string[]).includes(row.status)
+  ) {
+    return {
+      status: "error",
+      message:
+        "Only a projection that has not been approved can be discarded. Approved ones stay as history.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+
+  const removed = await prisma.$transaction(async (transaction) => {
+    const result = await transaction.employeeAnnualPayrollProjection.deleteMany({
+      where: { id: row.id, status: { in: [...DISCARDABLE_PROJECTION_STATUSES] } },
+    });
+    if (result.count === 1) {
+      await recordAuditEvent(transaction, {
+        userId: actor.actor.userId,
+        organizationId: row.organizationId,
+        moduleKey: "payroll",
+        action: "DELETE",
+        entityType: "EmployeeAnnualPayrollProjection",
+        entityId: row.id,
+        description: `Discarded annual PAYE projection v${row.version} for tax year ${row.taxYear}.`,
+        oldValues: {
+          employeeId: row.employeeId,
+          taxYear: row.taxYear,
+          version: row.version,
+          status: row.status,
+          remainingTaxLiability: row.remainingTaxLiability.toString(),
+          recommendedPayePerPeriod:
+            row.recommendedPayePerPeriod?.toString() ?? null,
+          generatedByUserId: row.generatedByUserId,
+        },
+        ...metadata,
+      });
+    }
+    return result.count;
+  });
+
+  if (removed !== 1) {
+    return {
+      status: "error",
+      message: "This projection was approved in the meantime, so it stays.",
+    };
+  }
+
+  revalidateEmployeeTaxPaths(row.employeeId, row.taxYear);
+  return { status: "success", message: `Projection v${row.version} discarded.` };
 }

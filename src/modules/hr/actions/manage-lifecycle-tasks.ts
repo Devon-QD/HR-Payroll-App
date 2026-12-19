@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 
 import type { LifecycleKind } from "@/src/core/lifecycle/requirement-catalogue";
+import { assertRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { todayIsoDate } from "@/src/lib/today";
 import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -81,6 +82,26 @@ export async function addLifecycleTask(kind: LifecycleKind, caseId: string, task
     // What it is tied to may already be in place.
     if (result.ok) await tasks.reconcileCase(kind, id).catch((error) => console.error("[lifecycle] not brought up to date yet:", error));
     return result;
+  });
+}
+
+/** Change a task that was added by hand to this case (template tasks are waive-only). */
+export async function editLifecycleTask(kind: LifecycleKind, taskId: string, task: TemplateTaskInput): Promise<Result> {
+  return withActor(async (actor) => {
+    const id = text(taskId, 60);
+    if (!isKind(kind) || !id) return { ok: false, message: "That task was not found." };
+    return tasks.editTask(kind, actor, { taskId: id, task: cleanTask(task) });
+  });
+}
+
+/** Delete a task that was added by hand by mistake (template tasks are waive-only). */
+export async function deleteLifecycleTask(kind: LifecycleKind, taskId: string): Promise<Result> {
+  return withActor(async (actor) => {
+    const id = text(taskId, 60);
+    if (!isKind(kind) || !id) return { ok: false, message: "That task was not found." };
+    const allowed = await assertRecordDeletionAllowed(actor.organizationId);
+    if (!allowed.ok) return { ok: false, message: allowed.message };
+    return tasks.deleteTask(kind, actor, id);
   });
 }
 

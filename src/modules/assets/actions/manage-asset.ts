@@ -1459,7 +1459,7 @@ export async function updateAssetAssignment(
 /**
  * Guided disposal / lost / stolen — closes open custody, sets terminal status,
  * writes ASSET_DISPOSED audit. Assignment history is preserved (returnedAt set).
- * Assign already refuses RETIRED/LOST/STOLEN without a reactivation path.
+ * Assign refuses RETIRED/LOST/STOLEN; reinstateAsset (below) brings one back.
  */
 export async function disposeAsset(
   _previousState: AssetFormState,
@@ -1638,3 +1638,120 @@ export async function disposeAsset(
   redirect(`/assets/${assetId}`);
 }
 
+
+const REINSTATE_STATUSES = ["AVAILABLE", "AWAITING_CHECK"] as const;
+type ReinstateStatus = (typeof REINSTATE_STATUSES)[number];
+
+/**
+ * Undo a disposal: a lost or stolen asset that was found, or one retired by
+ * mistake, goes back into stock (available, or waiting for a check). Same
+ * permission as marking it disposed. Nothing is deleted: custody history and
+ * the disposal stay on the record, and an ASSET_REINSTATED event is added.
+ * Paired items that went with it come back with it.
+ */
+export async function reinstateAsset(
+  _previousState: AssetFormState,
+  formData: FormData,
+): Promise<AssetFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireAssetActor("approve_disposal");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const assetId = textValue(formData, "assetId");
+  const reason = nullableText(formData, "reason");
+  const nextStatusRaw = textValue(formData, "nextStatus") || "AVAILABLE";
+  if (!assetId) {
+    return { status: "error", message: "Asset id is required." };
+  }
+  if (!reason || reason.length < 3) {
+    return {
+      status: "error",
+      message: "Say why the asset is back, for example “Found in the store room”.",
+    };
+  }
+  if (!(REINSTATE_STATUSES as readonly string[]).includes(nextStatusRaw)) {
+    return { status: "error", message: "Choose Available or Waiting for a check." };
+  }
+  const nextStatus = nextStatusRaw as ReinstateStatus;
+
+  const organizationId = await resolveOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const asset = await prisma.asset.findFirst({
+    where: scopedAssetWhere(actor.access, "approve_disposal", assetId, organizationId),
+  });
+  if (!asset) {
+    return { status: "error", message: ASSET_NOT_FOUND };
+  }
+  if (!isAssetDisposalStatus(asset.status)) {
+    return { status: "error", message: "This asset is not retired, lost or stolen, so there is nothing to reinstate." };
+  }
+  if (asset.parentAssetId) {
+    return {
+      status: "error",
+      message: "This asset is paired under another one. Reinstate that one and this comes back with it.",
+    };
+  }
+  if (!(await kitChildrenInScope(actor.access, "approve_disposal", assetId, organizationId))) {
+    return { status: "error", message: KIT_OUT_OF_SCOPE_MESSAGE };
+  }
+
+  const previousStatus = asset.status;
+  const audit = await getAuditRequestMetadata(formData);
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await lockAssetCustody(tx, asset);
+      const children = (await listChildAssets(tx, assetId, organizationId)).filter(
+        (child) => child.status === previousStatus,
+      );
+
+      for (const target of [asset.id, ...children.map((child) => child.id)]) {
+        await tx.asset.update({
+          where: { id: target },
+          data: { status: nextStatus, assignedEmployeeId: null },
+        });
+      }
+
+      await tx.auditEvent.create({
+        data: {
+          userId: actor.actor.userId,
+          organizationId,
+          moduleKey: "assets",
+          action: "ASSET_REINSTATED",
+          entityType: "Asset",
+          entityId: assetId,
+          description: `Reinstated ${asset.assetNumber} (was ${previousStatus.toLowerCase()}, now ${
+            nextStatus === "AVAILABLE" ? "available" : "waiting for a check"
+          })${
+            children.length
+              ? ` with ${children.length} paired item${children.length === 1 ? "" : "s"}`
+              : ""
+          }: ${reason}`,
+          oldValues: { status: previousStatus },
+          newValues: {
+            status: nextStatus,
+            reason,
+            childAssetIds: children.map((child) => child.id),
+          },
+          ...audit,
+        },
+      });
+    });
+  } catch (error) {
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
+    throw error;
+  }
+
+  revalidateAssetPaths(assetId, null);
+  redirect(`/assets/${assetId}`);
+}

@@ -71,6 +71,7 @@ function organisation(): Workspace {
     positions: [seat("chair", null, ["chairperson"], true), seat("gm", "chair", ["gm"]), seat("lead-a", "gm", ["ava"]), seat("lead-b", "gm", ["cal"]), seat("one", "lead-a", ["ben"]), seat("two", "lead-b", ["dee"]), seat("spare", "lead-a", []), seat("three", "spare", ["eve"])],
     departments: [{ id: "d", name: "d", parentId: null, managerPositionId: "gm", minimumOnDuty: null }], locations: [], classifications: [],
     contexts: [{ code: "administrative", name: "Administrative", parentCode: null }, { code: "leave", name: "All leave", parentCode: null }],
+    customTypes: [],
     matrix: Object.fromEntries(Object.entries(line).map(([id, to]) => [id, { administrative: cell(to), leave: cell(to) }])),
     coverages: [{ id: "c", kind: "DELEGATION", reference: null, fromUserId: "u-gm", toUserId: "u-ava", from: "2026-12-01", to: null, live: true }],
     groups: [{ id: "g", name: "g", isActive: true, members: [] }], users: [{ id: "u-gm", name: "gm", employeeId: "gm" }],

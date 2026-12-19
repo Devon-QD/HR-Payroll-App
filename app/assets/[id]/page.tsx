@@ -124,6 +124,7 @@ export default async function AssetDetailPage({
         asset={asset}
         documents={documents}
         canManage={canManage}
+        canReinstate={access.canOn("approve_disposal", asset)}
         options={options}
         pairableChildren={pairableChildren}
         initialSection={initialSection}

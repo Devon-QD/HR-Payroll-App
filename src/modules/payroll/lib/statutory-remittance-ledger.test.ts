@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildRemittanceLedgerViews,
+  canCorrectRemittancePaidFiled,
   canMarkRemittancePaidFiled,
   canMarkRemittancePrepared,
   isRemittanceAgencySatisfied,
@@ -78,6 +79,10 @@ describe("status transitions", () => {
     expect(canMarkRemittancePaidFiled("DUE")).toBe(true);
     expect(canMarkRemittancePaidFiled("PREPARED")).toBe(true);
     expect(canMarkRemittancePaidFiled("PAID_FILED")).toBe(false);
+    // Paid / filed can be corrected or undone; earlier steps cannot.
+    expect(canCorrectRemittancePaidFiled("PAID_FILED")).toBe(true);
+    expect(canCorrectRemittancePaidFiled("PREPARED")).toBe(false);
+    expect(canCorrectRemittancePaidFiled("DUE")).toBe(false);
   });
 });
 

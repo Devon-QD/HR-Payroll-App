@@ -105,7 +105,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   }
 
   const open = openId ? positions.get(openId) : undefined;
-  const record = (id: string | null | undefined) => departments.flatMap((d) => d.positions.map((p) => ({ ...p, departmentName: d.name }))).find((p) => p.id === id);
+  const record = (id: string | null | undefined) => departments.flatMap((d) => d.positions.map((p) => ({ ...p, departmentId: d.id, departmentName: d.name }))).find((p) => p.id === id);
   const editing = record(positionForm?.positionId);
   const assigning = record(assignId);
   const pathPosition = pathTarget ? positions.get(pathTarget.positionId) : undefined;

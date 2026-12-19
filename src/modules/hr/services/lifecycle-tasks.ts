@@ -439,3 +439,85 @@ export async function reconcileOpenCases(): Promise<{ cases: number; settled: nu
   }
   return total;
 }
+
+/** Why a task that came with the checklist can only be waived, not changed or deleted. */
+export const TEMPLATE_TASK_FIXED_REASON = "This task came with the checklist, so it can't be changed or deleted here. Waive it if it is not needed, or change it in the template.";
+
+const auditEntityType = (kind: LifecycleKind) => (kind === "onboarding" ? "EmployeeOnboardingTask" : "EmployeeOffboardingTask");
+
+/**
+ * Tasks somebody added by hand to one case (addTask): they have no built-in
+ * code and their creation was recorded with the person who added them.
+ * Template tasks and tasks the system added have neither.
+ */
+export async function handAddedTaskIds(client: Tx | typeof prisma, kind: LifecycleKind, taskIds: string[]): Promise<Set<string>> {
+  if (taskIds.length === 0) return new Set();
+  const rows = await client.auditEvent.findMany({
+    where: { entityType: auditEntityType(kind), entityId: { in: taskIds }, action: "CREATE", userId: { not: null } },
+    select: { entityId: true },
+  });
+  return new Set(rows.flatMap((row) => (row.entityId ? [row.entityId] : [])));
+}
+
+/** Change a task that was added by hand, while it is still to do. */
+export function editTask(kind: LifecycleKind, actor: LifecycleActor, input: { taskId: string; task: Omit<TemplateTaskInput, "taskKey" | "code" | "dependsOn"> }): Promise<TaskResult> {
+  return changeTask(kind, actor, input.taskId, async (tx, current, row) => {
+    if (!isOpen(current.status)) return "This task is already settled. Reopen it first if it needs changing.";
+    if (current.submittedAt) return "This is waiting for someone to check it, so it can't be changed now.";
+    if (row.employeeId === actor.employeeId) return OWN_CASE;
+    if (current.code || !(await handAddedTaskIds(tx, kind, [current.id])).has(current.id)) return TEMPLATE_TASK_FIXED_REASON;
+    const task: TemplateTaskInput = { ...input.task, label: input.task.label.trim(), taskKey: current.taskKey ?? current.id, code: null, dependsOn: current.dependsOn };
+    delete task.onlyWhen;
+    const problems = validateTask(kind, task);
+    if (problems.length) return problems.join(" ");
+    const owner = await ownerProblem(tx, actor.organizationId, [task]);
+    if (owner) return owner;
+    const dueChanged = task.dueAnchor !== current.dueAnchor || (task.dueAnchor ? task.dueOffsetDays : null) !== (current.dueAnchor ? current.dueOffsetDays : null);
+    const ownerChanged = task.ownerKind !== current.ownerKind || task.ownerId !== current.ownerId;
+    const data: Prisma.EmployeeOnboardingTaskUncheckedUpdateInput = {
+      label: task.label, instructions: task.instructions, mandatory: task.mandatory, neededBy: task.neededBy,
+      ownerKind: task.ownerKind, ownerId: task.ownerId, requirementKeys: task.requirementKeys, needsCheck: task.needsCheck, waivable: task.waivable,
+      dueAnchor: task.dueAnchor, dueOffsetDays: task.dueAnchor ? task.dueOffsetDays : null,
+      // A date set by hand stays unless the due time itself was changed.
+      ...(dueChanged ? { dueAt: anchoredDueAt(task, row) } : {}),
+      // Given to a department or role: it waits for one of them to take it.
+      ...(ownerChanged ? { assigneeUserId: task.ownerKind ? null : (current.assigneeUserId ?? actor.userId) } : {}),
+    };
+    const renamed = task.label !== current.label;
+    return {
+      data, action: "UPDATE",
+      description: renamed ? `Changed "${current.label}" to "${task.label}".` : `Changed "${task.label}".`,
+      message: "Task saved.",
+    };
+  });
+}
+
+/**
+ * Delete a task that was added by hand by mistake. It must not be done or
+ * waiting for a check; a waived one can go. The audit log keeps a copy.
+ */
+export async function deleteTask(kind: LifecycleKind, actor: LifecycleActor, taskId: string): Promise<TaskResult> {
+  return prisma.$transaction(async (tx) => {
+    const table = taskTable(tx, kind);
+    const found = await table.findFirst({ where: { id: taskId, case: { organizationId: actor.organizationId } }, select: { caseId: true } });
+    if (!found) return refuse("That task was not found.");
+    await lockCase(tx, found.caseId);
+    const [task, row] = [await table.findUniqueOrThrow({ where: { id: taskId } }), await readCase(tx, kind, found.caseId)];
+    if (!row || !caseIsOpen(row.status)) return refuse(CLOSED_MESSAGE);
+    if (row.employeeId === actor.employeeId) return refuse(OWN_CASE);
+    if (task.code || !(await handAddedTaskIds(tx, kind, [task.id])).has(task.id)) return refuse(TEMPLATE_TASK_FIXED_REASON);
+    if (task.status === "COMPLETED") return refuse("This task is done, so it stays on the record.");
+    if (task.submittedAt) return refuse("This is waiting for someone to check it, so it can't be deleted now.");
+    const waitedOnBy = task.taskKey ? await table.count({ where: { caseId: row.id, dependsOn: { has: task.taskKey } } }) : 0;
+    if (waitedOnBy > 0) return refuse("Another task waits for this one, so it can't be deleted.");
+    await table.delete({ where: { id: task.id } });
+    const caseStatus = await recomputeCase(tx, kind, row.id);
+    const plain = (v: object) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonObject;
+    await auditTask(tx, kind, {
+      actor, organizationId: row.organizationId, taskId: task.id, action: "DELETE",
+      description: `Deleted "${task.label}" from this case (added by mistake).`,
+      before: plain(task), after: { caseStatus },
+    });
+    return { ok: true, message: "Task deleted." };
+  });
+}

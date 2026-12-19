@@ -2,7 +2,7 @@
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { useActionState, useEffect } from "react";
-import { Check, Save, X } from "lucide-react";
+import { Check, Save, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import {
   decideEarningTreatmentOverride,
   requestEarningTreatmentOverride,
+  withdrawEarningTreatmentOverride,
   type EarningTreatmentOverrideFormState,
 } from "@/src/modules/payroll/actions/manage-earning-treatment-overrides";
 import type { EarningTreatmentOverrideRow } from "@/src/modules/payroll/data/get-earning-treatment-overrides";
@@ -50,13 +52,30 @@ export function EmployeeEarningTreatmentOverridesPanel({
   overrides,
   componentOptions,
   canManage,
+  currentUserId,
+  canWithdrawAny = false,
 }: {
   employeeId: string;
   taxYear: number;
   overrides: EarningTreatmentOverrideRow[];
   componentOptions: Array<{ id: string; code: string; name: string }>;
   canManage: boolean;
+  /** Signed-in person: may withdraw their own pending requests. */
+  currentUserId?: string;
+  /** Payroll managers may withdraw anyone's pending request. */
+  canWithdrawAny?: boolean;
 }) {
+  const confirmWithdraw = useConfirmSubmit();
+  // The withdrawn row vanishes on success, so toast from the result.
+  const [, withdrawAction, withdrawPending] = useActionState(
+    async (previous: EarningTreatmentOverrideFormState, formData: FormData) => {
+      const result = await withdrawEarningTreatmentOverride(previous, formData);
+      if (result.status === "success") toast.success(result.message);
+      else if (result.status === "error") toast.error(result.message);
+      return result;
+    },
+    idle,
+  );
   const [requestState, requestAction, requestPending] = useActionState(
     requestEarningTreatmentOverride,
     idle,
@@ -186,7 +205,7 @@ export function EmployeeEarningTreatmentOverridesPanel({
                 <th className="px-3 py-2 font-medium">Component</th>
                 <th className="px-3 py-2 font-medium">Treatment</th>
                 <th className="px-3 py-2 font-medium">Status</th>
-                <th className="px-3 py-2 font-medium">Decide</th>
+                <th className="px-3 py-2 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -242,6 +261,32 @@ export function EmployeeEarningTreatmentOverridesPanel({
                         </form>
                       </div>
                     ) : null}
+                    {(row.status === "PENDING_APPROVAL" || row.status === "DRAFT") &&
+                    (canWithdrawAny ||
+                      (currentUserId && row.enteredByUserId === currentUserId)) ? (
+                      <form
+                        action={withdrawAction}
+                        onSubmit={confirmWithdraw.handler({
+                          title: "Withdraw this override?",
+                          description:
+                            "It has not been approved yet, so nothing changes in pay. It is removed from the list; the audit log keeps a record.",
+                          confirmLabel: "Withdraw",
+                          tone: "destructive",
+                        })}
+                        className="mt-1"
+                      >
+                        <input type="hidden" name="overrideId" value={row.id} />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="ghost"
+                          disabled={withdrawPending}
+                        >
+                          <Undo2 className="size-4" />
+                          Withdraw
+                        </Button>
+                      </form>
+                    ) : null}
                   </td>
                 </tr>
               ))}
@@ -249,6 +294,7 @@ export function EmployeeEarningTreatmentOverridesPanel({
           </table>
         </div>
       )}
+      {confirmWithdraw.dialog}
     </section>
   );
 }

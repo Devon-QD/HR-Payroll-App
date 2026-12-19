@@ -93,6 +93,26 @@ export async function addRelationshipType(input: { name: string; parentCode: str
   return result;
 }
 
+/** Types added here only: built-in types keep their names. */
+export async function renameRelationshipType(input: { code: string; name: string; description?: string | null }): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const result = await setup.renameContextType(gate.actor, { code: text(input.code, 200), name: text(input.name, 80), description: input.description === undefined ? undefined : text(input.description) });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+/** Only while no rule, type, authority or cover uses it. */
+export async function deleteRelationshipType(code: string): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return refuse(deletion.message);
+  const result = await setup.deleteContextType(gate.actor, text(code, 200));
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
 /** Read only: what would change. Shown before any chart or matrix edit is saved. */
 export async function reviewImpact(change: ProposedChange): Promise<Impact> {
   const gate = await actorFor("governance.manage", "people.manage");
@@ -152,11 +172,41 @@ export async function endAuthority(input: { id: string; reason: string }): Promi
   return result;
 }
 
+/** Given in error: deleted as if never given (refused once it has been used). */
+export async function removeAuthorityInError(input: { id: string; reason: string }): Promise<Result> {
+  const gate = await actorFor("governance.authority.manage");
+  if (!gate.ok) return gate;
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return refuse(deletion.message);
+  const result = await setup.deleteAuthorityInError(gate.actor, text(input.id), text(input.reason));
+  if (result.ok) await settle(gate.actor.organizationId, "Signing authority changed.");
+  return result;
+}
+
 export async function saveAuthorityGroup(input: { id: string | null; name: string; description: string; members: { positionId: string | null; userId: string | null; isChair: boolean }[] }): Promise<Result> {
   const gate = await actorFor("governance.authority.manage");
   if (!gate.ok) return gate;
   const result = await setup.saveGroup(gate.actor, { id: input.id, name: text(input.name, 120), description: text(input.description), members: (Array.isArray(input.members) ? input.members : []).slice(0, 100) });
   if (result.ok) await settle(gate.actor.organizationId, "An approval group changed.");
+  return result;
+}
+
+export async function setAuthorityGroupActive(input: { id: string; active: boolean }): Promise<Result> {
+  const gate = await actorFor("governance.authority.manage");
+  if (!gate.ok) return gate;
+  const result = await setup.setGroupActive(gate.actor, { id: text(input.id), active: input.active === true });
+  if (result.ok) await settle(gate.actor.organizationId, "An approval group changed.");
+  return result;
+}
+
+/** Only while no signing authority or workflow step uses it. */
+export async function deleteAuthorityGroup(id: string): Promise<Result> {
+  const gate = await actorFor("governance.authority.manage");
+  if (!gate.ok) return gate;
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return refuse(deletion.message);
+  const result = await setup.deleteGroup(gate.actor, text(id));
+  if (result.ok) await settle(gate.actor.organizationId, "An approval group was deleted.");
   return result;
 }
 
@@ -232,6 +282,15 @@ async function structureChange(run: (actor: Actor) => Promise<Result>): Promise<
 export async function saveJobClassification(input: { id: string | null; code: string; name: string; grade: string; managementLevel: number | null }): Promise<Result> {
   return structureChange((actor) => structure.saveClassification(actor, { id: input.id, code: text(input.code, 30), name: text(input.name, 120), grade: text(input.grade, 60), managementLevel: amount(input.managementLevel) }));
 }
+export async function setJobClassificationActive(input: { id: string; active: boolean }): Promise<Result> {
+  return structureChange((actor) => structure.setClassificationActive(actor, { id: text(input.id), active: input.active === true }));
+}
+/** Only while no position or rule uses it; otherwise switch it off. */
+export async function deleteJobClassification(id: string): Promise<Result> {
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return refuse(deletion.message);
+  return structureChange((actor) => structure.deleteClassification(actor, text(id)));
+}
 export async function setPositionDetails(input: { positionIds: string[]; classificationId?: string | null; locationId?: string | null }): Promise<Result> {
   return structureChange((actor) => structure.classifyPositions(actor, { positionIds: list(input.positionIds), classificationId: input.classificationId, locationId: input.locationId }));
 }
@@ -242,6 +301,13 @@ export async function addExtraPosition(input: { employeeId: string; positionId: 
 }
 export async function endExtraPosition(input: { employeeId: string; positionId: string }): Promise<Result> {
   return structureChange((actor) => structure.endSecondarySeat(actor, { employeeId: text(input.employeeId), positionId: text(input.positionId) }));
+}
+
+/** Added in error: removed as if never added (refused once it has been used). */
+export async function removeExtraPosition(input: { employeeId: string; positionId: string; reason: string }): Promise<Result> {
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return refuse(deletion.message);
+  return structureChange((actor) => structure.removeSecondarySeat(actor, { employeeId: text(input.employeeId), positionId: text(input.positionId), reason: text(input.reason) }));
 }
 
 // ---------------------------------------------------------------- Workflow Studio

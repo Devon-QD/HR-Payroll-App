@@ -31,8 +31,11 @@ export type Workspace = {
   positions: WorkspacePosition[];
   departments: { id: string; name: string; parentId: string | null; managerPositionId: string | null; minimumOnDuty: number | null }[];
   locations: { id: string; name: string }[];
-  classifications: { id: string; code: string; name: string; grade: string | null; managementLevel: number | null }[];
+  /** Switched-off ones too (isActive false): pickers offer only the ones on. */
+  classifications: { id: string; code: string; name: string; grade: string | null; managementLevel: number | null; isActive: boolean }[];
   contexts: WorkspaceContext[];
+  /** Types added in this organisation (not built in): these can be renamed or deleted. */
+  customTypes: { code: string; name: string; description: string | null; parentCode: string | null }[];
   /** matrix[employeeId][contextCode] */
   matrix: Record<string, Record<string, MatrixCell>>;
   coverages: { id: string; kind: string; reference: string | null; fromUserId: string; toUserId: string; from: string; to: string | null; live: boolean }[];
@@ -77,11 +80,12 @@ export function findProblems(org: OrgSnapshot, at: Date): Workspace["problems"] 
 
 export async function loadWorkspace(organizationId: string, asOf?: Date): Promise<Workspace> {
   const at = dayFrom(dayNumber(asOf ?? new Date()));
-  const [org, classifications, minimums, stamps] = await Promise.all([
+  const [org, classifications, minimums, stamps, customTypes] = await Promise.all([
     loadOrgSnapshot(organizationId, { asOf: at, history: asOf != null }),
-    prisma.jobClassification.findMany({ where: { organizationId, isActive: true }, orderBy: [{ managementLevel: "asc" }, { name: "asc" }] }),
+    prisma.jobClassification.findMany({ where: { organizationId }, orderBy: [{ isActive: "desc" }, { managementLevel: "asc" }, { name: "asc" }] }),
     prisma.department.findMany({ where: { organizationId }, select: { id: true, minimumOnDuty: true } }),
     prisma.position.findMany({ where: { department: { organizationId } }, select: { id: true, updatedAt: true } }),
+    prisma.relationshipType.findMany({ where: { organizationId, isSystem: false, isActive: true }, orderBy: { name: "asc" }, select: { code: true, name: true, description: true, parentCode: true } }),
   ]);
   // Looking back: a rule ended later was still in force on that day.
   if (asOf) {
@@ -98,8 +102,9 @@ export async function loadWorkspace(organizationId: string, asOf?: Date): Promis
     positions: [...org.positions.values()].sort((a, b) => a.title.localeCompare(b.title) || (a.code ?? "").localeCompare(b.code ?? "")).map((p) => ({ id: p.id, title: p.title, code: p.code, departmentId: p.departmentId, reportsToPositionId: p.reportsToPositionId, isActive: p.isActive, isGovernance: p.isGovernance, classificationId: p.classificationId, managementLevel: p.managementLevel, locationId: p.locationId, holderIds: p.holderIds, isHead: heads.has(p.id), updatedAt: stamps.find((s) => s.id === p.id)?.updatedAt.toISOString() ?? "" })),
     departments: [...org.departments.values()].sort((a, b) => a.name.localeCompare(b.name)).map((d) => ({ id: d.id, name: d.name, parentId: d.parentId, managerPositionId: d.managerPositionId ?? null, minimumOnDuty: minimums.find((m) => m.id === d.id)?.minimumOnDuty ?? null })),
     locations: [...org.locations.values()].map((l) => ({ id: l.id, name: l.name })),
-    classifications: classifications.map((c) => ({ id: c.id, code: c.code, name: c.name, grade: c.grade, managementLevel: c.managementLevel })),
+    classifications: classifications.map((c) => ({ id: c.id, code: c.code, name: c.name, grade: c.grade, managementLevel: c.managementLevel, isActive: c.isActive })),
     contexts: [...org.contexts.values()],
+    customTypes,
     matrix,
     coverages: org.coverages.map((c) => ({ id: c.id, kind: c.kind, reference: c.reference, fromUserId: c.fromUserId, toUserId: c.toUserId, from: isoDay(c.startsOn)!, to: isoDay(c.endsOn), live: !c.revokedAt && inDates(at, c.startsOn, c.endsOn) })),
     groups: [...org.groups.values()].map((g) => ({ id: g.id, name: g.name, isActive: g.isActive, members: g.members.filter((m) => !m.endedAt && inDates(at, m.from, m.to)).map((m) => ({ positionId: m.positionId, userId: m.userId })) })),

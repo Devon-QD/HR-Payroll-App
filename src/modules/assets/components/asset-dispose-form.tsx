@@ -9,6 +9,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import { Textarea } from "@/components/ui/textarea";
 import {
   disposeAsset,
+  reinstateAsset,
   type AssetFormState,
 } from "@/src/modules/assets/actions/manage-asset";
 import { ASSET_DISPOSAL_STATUSES } from "@/src/modules/assets/lib/asset-loan";
@@ -138,8 +139,8 @@ export function AssetDisposeForm({
           className="mt-1"
         />
         <span>
-          I confirm this status change. Disposed assets cannot be assigned
-          without a separate reactivation path.
+          I confirm this status change. A disposed asset can&apos;t be issued
+          until someone reinstates it.
         </span>
       </label>
       {state.status === "error" ? (
@@ -159,6 +160,76 @@ export function AssetDisposeForm({
             Cancel
           </Button>
         ) : null}
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Bring a retired, lost or stolen asset back into stock with a reason.
+ * History stays; a "Reinstated" line is added to it.
+ */
+export function AssetReinstateForm({
+  assetId,
+  currentStatus,
+  pairedChildCount = 0,
+  onCancel,
+}: {
+  assetId: string;
+  currentStatus: string;
+  pairedChildCount?: number;
+  onCancel?: () => void;
+}) {
+  const [state, formAction, pending] = useActionState(reinstateAsset, initialState);
+
+  useEffect(() => {
+    if (state.status === "error") {
+      toast.error(state.message);
+    }
+  }, [state]);
+
+  return (
+    <form action={formAction} className="grid gap-3" data-testid="asset-reinstate-form">
+      <input type="hidden" name="assetId" value={assetId} />
+      <p className="text-xs text-muted-foreground">
+        This asset is marked {labelAssetEnum(currentStatus).toLowerCase()}. Reinstating puts it back in
+        stock. Its custody history and the earlier disposal stay on the record.
+        {pairedChildCount > 0
+          ? ` ${pairedChildCount} paired item${pairedChildCount === 1 ? "" : "s"} will come back with it.`
+          : ""}
+      </p>
+      <label className="grid gap-1.5 text-sm">
+        <span className="font-medium">Put it back as</span>
+        <select
+          name="nextStatus"
+          required
+          defaultValue="AVAILABLE"
+          className="h-9 rounded-md border border-input bg-transparent px-3"
+        >
+          <option value="AVAILABLE">Available to issue</option>
+          <option value="AWAITING_CHECK">Waiting for a check first</option>
+        </select>
+      </label>
+      <label className="grid gap-1.5 text-sm">
+        <span className="font-medium">Why is it back?</span>
+        <Textarea
+          name="reason"
+          rows={3}
+          required
+          minLength={3}
+          placeholder="e.g. Found in the store room · marked retired by mistake"
+        />
+      </label>
+      {state.status === "error" ? (
+        <p className="text-sm text-destructive">{state.message}</p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Reinstate asset"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => onCancel?.()} disabled={pending}>
+          Cancel
+        </Button>
       </div>
     </form>
   );

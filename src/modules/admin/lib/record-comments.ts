@@ -50,6 +50,15 @@ export function canRemove(
   return comment.authorUserId === viewer.userId || manages(comment.entity, viewer);
 }
 
+/** Only the author edits their own note, while they may still write in that thread. */
+export function canEdit(
+  comment: { entity: CommentEntity; entityId: string; visibility: CommentVisibility; authorUserId: string; deletedAt: Date | string | null },
+  viewer: CommentViewer,
+): boolean {
+  if (comment.deletedAt || comment.authorUserId !== viewer.userId) return false;
+  return canWrite(comment.entity, comment.entityId, comment.visibility, viewer);
+}
+
 export function validateCommentBody(body: string): { ok: true; value: string } | { ok: false; message: string } {
   const value = body.replace(/\r\n/g, "\n").trim();
   if (!value) return { ok: false, message: "Write something first." };

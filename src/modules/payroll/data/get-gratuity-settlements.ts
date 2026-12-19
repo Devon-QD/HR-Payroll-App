@@ -221,6 +221,8 @@ export type GratuitySettlementListItem = {
   payRunId: string | null;
   payslipId: string | null;
   taxRemittanceStatus: string | null;
+  taxRemittanceReference: string | null;
+  taxRemittedAt: string | null;
   paidAt: string | null;
   approvedAt: string | null;
   scheduledAt: string | null;
@@ -260,6 +262,8 @@ function mapSettlementRow(input: {
     payRunId: string | null;
     payslipId: string | null;
     taxRemittanceStatus: string;
+    taxRemittanceReference?: string | null;
+    taxRemittedAt?: Date | null;
     paidAt: Date | null;
     approvedAt: Date | null;
     scheduledAt: Date | null;
@@ -327,6 +331,10 @@ function mapSettlementRow(input: {
     payRunId: settlement?.payRunId ?? null,
     payslipId: settlement?.payslipId ?? null,
     taxRemittanceStatus: settlement?.taxRemittanceStatus ?? null,
+    taxRemittanceReference: settlement?.taxRemittanceReference ?? null,
+    taxRemittedAt: settlement?.taxRemittedAt
+      ? settlement.taxRemittedAt.toISOString()
+      : null,
     paidAt: settlement?.paidAt ? settlement.paidAt.toISOString() : null,
     approvedAt: settlement?.approvedAt
       ? settlement.approvedAt.toISOString()

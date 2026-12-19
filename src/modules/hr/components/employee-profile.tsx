@@ -18,6 +18,8 @@ import {
 } from "@/src/components/record/detail";
 import { ageFromDateOfBirth } from "@/src/lib/age";
 import { formatDisplayDate } from "@/src/lib/format";
+import { EmployeeAssignmentCorrection } from "@/src/modules/hr/components/employee-assignment-correction";
+import type { AssignmentCorrection } from "@/src/modules/hr/data/get-assignment-correction";
 import { EmployeeLeaveWorkflowPulseField } from "@/src/modules/hr/components/employee-leave-workflow-pulse-field";
 import { IdentityReveal } from "@/src/modules/hr/components/identity-reveal";
 import type { EmployeeProfileRecord } from "@/src/modules/hr/data/get-employee-form-data";
@@ -49,6 +51,8 @@ type EmployeeOverviewProps = {
   leaveWorkflowAssignment?: EmployeeLeaveWorkflowAssignment | null;
   /** HR-only: planned moves and extra positions still running. */
   jobChanges?: JobChangeLine[];
+  /** HR-only: correct or remove the position record made in error. */
+  assignmentCorrection?: AssignmentCorrection | null;
   /** Where pay lives for this viewer (footnote), e.g. "Contracts and Payslips". */
   payTabsLabel?: string | null;
   /** The to-do line above already names what is missing. */
@@ -111,11 +115,13 @@ function EmploymentCard({
   canManage,
   leaveWorkflowAssignment,
   jobChanges,
+  assignmentCorrection,
 }: {
   employee: EmployeeProfileRecord;
   canManage: boolean;
   leaveWorkflowAssignment: EmployeeLeaveWorkflowAssignment | null;
   jobChanges: JobChangeLine[];
+  assignmentCorrection: AssignmentCorrection | null;
 }) {
   const contract = employee.currentContract;
   const fullEmployee = isFullEmployee(employee.workforceCategory);
@@ -215,6 +221,9 @@ function EmploymentCard({
           />
         ) : null}
       </DetailList>
+      {canManage && fullEmployee && assignmentCorrection ? (
+        <EmployeeAssignmentCorrection employeeId={employee.id} correction={assignmentCorrection} />
+      ) : null}
       {contract ? (
         <SpanBar
           start={contract.startDate}
@@ -243,6 +252,7 @@ export function EmployeeProfile({
   isSelfService = false,
   leaveWorkflowAssignment = null,
   jobChanges = [],
+  assignmentCorrection = null,
   payTabsLabel = null,
   missingShownAbove = false,
   hasHistoryTab = false,
@@ -278,6 +288,7 @@ export function EmployeeProfile({
           canManage={manage}
           leaveWorkflowAssignment={leaveWorkflowAssignment}
           jobChanges={jobChanges}
+          assignmentCorrection={assignmentCorrection}
         />
       ) : null}
 

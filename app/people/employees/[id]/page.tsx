@@ -34,6 +34,7 @@ import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-sect
 import { listJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
+import { getAssignmentCorrection } from "@/src/modules/hr/data/get-assignment-correction";
 import { canAccessReport, findReportDefinition } from "@/src/modules/reports/lib/report-definitions";
 import { getEmployeeLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import { resolveEmployeeProfileAccess } from "@/src/modules/hr/data/require-people-access";
@@ -122,6 +123,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   const [
     [leaveYouCanTake, leaveBalances, leaveEntitlement, leaveYearUsage],
     jobChanges,
+    assignmentCorrection,
     toDos,
     comments,
     [linkedContracts, linkedPayItems],
@@ -137,6 +139,9 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
     access.canManage && organizationId
       ? listJobChanges(organizationId, id).then((changes) => changes.filter((change) => change.open))
       : Promise.resolve([]),
+    access.canManage && organizationId && loadedEmployee.workforceCategory !== "BOARD"
+      ? getAssignmentCorrection(organizationId, id)
+      : Promise.resolve(null),
     access.canManage && organizationId
       ? getPersonToDos(organizationId, loadedEmployee, access.capabilities)
       : Promise.resolve(null),
@@ -309,6 +314,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         missingShownAbove={toDos != null}
         leaveWorkflowAssignment={leaveWorkflowAssignment}
         jobChanges={jobChanges}
+        assignmentCorrection={assignmentCorrection}
         payTabsLabel={payTabs.length > 0 ? payTabs.join(" and ") : null}
         hasHistoryTab={employee.workforceCategory !== "BOARD"}
         fieldAccess={fieldAccess}

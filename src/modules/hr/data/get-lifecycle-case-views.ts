@@ -5,8 +5,9 @@ import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { userNames } from "@/src/lib/user-names";
 import { isLifecycleTaskOverdue, lifecycleTaskProgress } from "@/src/modules/hr/lib/lifecycle-progress";
 import { resolveOffboardingTaskAction, resolveOnboardingTaskAction, type LifecycleTaskAction } from "@/src/modules/hr/lib/lifecycle-task-actions";
-import { isMilestone, requirementState, waitingFor } from "@/src/modules/hr/lib/lifecycle-task-rules";
+import { isMilestone, requirementState, waitingFor, type DueAnchor, type NeededBy, type OwnerKind, type TemplateTaskInput } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { getEmployeeLifecycleCases } from "@/src/modules/hr/services/employee-lifecycle-cases";
+import { handAddedTaskIds, TEMPLATE_TASK_FIXED_REASON } from "@/src/modules/hr/services/lifecycle-tasks";
 
 export type OwnerOptions = { departments: { id: string; name: string }[]; roles: { id: string; name: string }[] };
 
@@ -42,6 +43,14 @@ export type LifecycleTaskView = {
   canCheck: boolean;
   canWaive: boolean;
   canReopen: boolean;
+  /** Added by hand to this case (not from the template): can be changed and deleted. */
+  handAdded: boolean;
+  /** The task as it was set up, for the Edit form (hand-added tasks still to do). */
+  editFields: TemplateTaskInput | null;
+  /** A hand-added task that is not done or waiting for a check. */
+  canDelete: boolean;
+  /** Why it can only be waived (template tasks). */
+  fixedReason: string | null;
   steps: DidStep[];
   action: LifecycleTaskAction | null;
 };
@@ -77,9 +86,11 @@ export async function getLifecycleCaseViews(input: {
     ...all.offboarding.filter((c) => c.status === "OPEN" || c.status === "CLEARED").map((c) => ({ ...c, kind: "offboarding" as const, type: c.reasonCode as string | null, date: c.lastWorkingDate })),
   ].filter((c) => c.organizationId === input.organizationId);
   const tasks = rows.flatMap((c) => c.tasks);
-  const [names, templates] = await Promise.all([
+  const [names, templates, handOnboarding, handOffboarding] = await Promise.all([
     userNames(tasks.flatMap((t) => [t.completedByUserId, t.submittedByUserId, t.deferredByUserId, t.waivedByUserId])),
     prisma.employeeLifecycleTemplate.findMany({ where: { organizationId: input.organizationId, id: { in: rows.flatMap((c) => c.templateId ?? []) } }, select: { id: true, name: true } }),
+    handAddedTaskIds(prisma, "onboarding", rows.filter((c) => c.kind === "onboarding").flatMap((c) => c.tasks.filter((t) => !t.code).map((t) => t.id))),
+    handAddedTaskIds(prisma, "offboarding", rows.filter((c) => c.kind === "offboarding").flatMap((c) => c.tasks.filter((t) => !t.code).map((t) => t.id))),
   ]);
   const ownCase = input.viewer.employeeId === input.employeeId;
   const ownerName = (kind: string | null, id: string | null) =>
@@ -101,6 +112,8 @@ export async function getLifecycleCaseViews(input: {
         const live = t.requirementKeys.length ? requirementState(t.requirementKeys, facts) : null;
         const built = t.code ? (row.kind === "onboarding" ? resolveOnboardingTaskAction : resolveOffboardingTaskAction)(t.code, input.employeeId, input.contracts) : null;
         const place = t.requirementKeys.map((key) => facts.find((f) => f.key === key)).find((f) => f?.href && f.state !== "MET");
+        const handAdded = !t.code && (row.kind === "onboarding" ? handOnboarding : handOffboarding).has(t.id);
+        const changeable = handAdded && !ownCase && t.submittedAt == null;
         return {
           id: t.id, code: t.code, label: t.label, instructions: t.instructions, status: t.status, open,
           mandatory: t.mandatory, milestone: isMilestone(row.kind, t),
@@ -120,6 +133,17 @@ export async function getLifecycleCaseViews(input: {
             // Each item has its own exception instead.
             && !(row.kind === "offboarding" && t.requirementKeys.includes("assets:return") && live?.state === "UNSETTLED"),
           canReopen: !open && (!t.code || t.waivedAt != null),
+          handAdded,
+          editFields: changeable && open
+            ? {
+                taskKey: t.taskKey ?? t.id, code: null, label: t.label, instructions: t.instructions, mandatory: t.mandatory,
+                neededBy: (t.neededBy ?? "COMPLETION") as NeededBy, ownerKind: t.ownerKind as OwnerKind | null, ownerId: t.ownerId,
+                requirementKeys: t.requirementKeys, dependsOn: [], needsCheck: t.needsCheck, waivable: t.waivable,
+                dueAnchor: t.dueAnchor as DueAnchor | null, dueOffsetDays: t.dueAnchor ? t.dueOffsetDays : null,
+              }
+            : null,
+          canDelete: changeable && t.status !== "COMPLETED",
+          fixedReason: handAdded ? null : TEMPLATE_TASK_FIXED_REASON,
           steps: didSteps(names, [
             { action: "Put off", userId: open ? t.deferredByUserId : null, at: open ? t.deferredAt : null },
             { action: "Done", userId: t.submittedByUserId, at: t.settledBySystem ? null : t.submittedAt },

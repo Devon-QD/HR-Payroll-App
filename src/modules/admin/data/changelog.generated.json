@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.212.0",
+    "title": "Fix any mistake",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Cases can be edited.** \"Edit case\" in the case header fixes the summary, details, category, severity, incident date and (before an outcome) the person. Entries on the timeline can be edited by their author and show \"(Edited …)\". Earlier wording is kept on an HR-only line of the case timeline.",
+                "children": []
+              },
+              {
+                "text": "**Lost, stolen or disposed assets can be reinstated.** A Reinstate button beside the status asks for a reason; the asset's history stays.",
+                "children": []
+              },
+              {
+                "text": "**Joining and leaving checklists:** tasks you added yourself can be edited or deleted from the task's ⋯ menu. Built-in tasks can still be waived.",
+                "children": []
+              },
+              {
+                "text": "**Verification campaigns can be edited** (name and notes while open; scope while still a draft).",
+                "children": []
+              },
+              {
+                "text": "**Statutory payments marked Paid or Filed can be corrected or undone**, with a reason. The same goes for gratuity tax marked as remitted.",
+                "children": []
+              },
+              {
+                "text": "**Unused rate versions can be deleted:** NIS classes, NIS Class Z, NIS eligibility, Health Surcharge and Gratuity policy. A version used by posted pay runs shows why it can't be deleted: add a new version instead.",
+                "children": []
+              },
+              {
+                "text": "**Withdraw a pending request:** tax-year adjustments and earning overrides can be withdrawn while waiting for approval. A draft annual PAYE projection can be discarded.",
+                "children": []
+              },
+              {
+                "text": "**Draft pay runs:** lines you added can be edited; removing a line now asks first.",
+                "children": []
+              },
+              {
+                "text": "**Positions can move to another department** from their edit form. The people in them move with them.",
+                "children": []
+              },
+              {
+                "text": "**A person's position can be corrected** (\"Correct this position\") or removed when it was added in error, from the Employment card.",
+                "children": []
+              },
+              {
+                "text": "**Governance lists:** job classifications and approval groups can be switched off or deleted when unused; relationship types can be renamed, and ones you added can be deleted.",
+                "children": []
+              },
+              {
+                "text": "**Removed when added in error:** job description files, acting appointments, extra positions and signing authorities. When something already depends on them, the window says why and what to do instead.",
+                "children": []
+              },
+              {
+                "text": "**Your own notes on records can be edited.** Help desk replies and registry updates can't be changed once sent; the boxes now say so and suggest adding another.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
     "version": "v0.211.0",
     "title": "Safety checks and safer deletes",
     "sections": [
@@ -52,7 +123,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.210.1",

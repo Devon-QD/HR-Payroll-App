@@ -13,6 +13,7 @@ export function forOrganisationPage(w: Workspace, seesGovernance: boolean): Work
     ...w,
     people: people.map((p) => ({ ...p, userId: null, canSignIn: true })),
     contexts: w.contexts.filter((c) => c.code === "administrative"),
+    customTypes: [],
     matrix: Object.fromEntries(people.flatMap((p) => { const cell = w.matrix[p.id]?.administrative; return cell ? [[p.id, { administrative: cell }]] : []; })),
     coverages: [], groups: [], users: [],
     problems: w.problems.filter((p) => p.kind !== "RULES"),

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { RateVersionDeleteSection } from "@/src/modules/payroll/components/rate-version-delete-section";
+import { getSessionRateVersionUsage } from "@/src/modules/payroll/data/rate-version-usage";
 import { NisClassZRateForm } from "@/src/modules/payroll/components/nis-class-z-manager";
 import { getNisClassZRatesForVersion } from "@/src/modules/payroll/data/get-nis-class-z-rates";
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
@@ -35,16 +37,25 @@ export default async function EditClassZSchedulePage({
   }
 
   const first = rates[0];
+  const usage = await getSessionRateVersionUsage("nisClassZ", first.effectiveFrom);
 
   return (
-    <NisClassZRateForm
-      rates={rates}
-      effectiveFrom={first.effectiveFrom}
-      effectiveTo={first.effectiveTo}
-      versionLabel={first.versionLabel}
-      isActive={first.isActive}
-      canManage
-      openPayRuns={openPayRuns}
-    />
+    <>
+      <NisClassZRateForm
+        rates={rates}
+        effectiveFrom={first.effectiveFrom}
+        effectiveTo={first.effectiveTo}
+        versionLabel={first.versionLabel}
+        isActive={first.isActive}
+        canManage
+        openPayRuns={openPayRuns}
+      />
+      <RateVersionDeleteSection
+        kind="nisClassZ"
+        versionKey={first.effectiveFrom}
+        label={usage.version?.label ?? `NIS Class Z rates from ${first.effectiveFrom}`}
+        blockedReason={usage.blockedReason}
+      />
+    </>
   );
 }

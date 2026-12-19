@@ -213,6 +213,8 @@ type PositionDialogProps = {
     systemRoleCode: string | null;
     isActive: boolean;
     updatedAt: string;
+    /** Edit only: lets the position move to another department. */
+    departmentId?: string;
     departmentName: string;
   } | null;
   onSuccess?: (
@@ -256,8 +258,6 @@ function PositionDialogForm({
     }
   }, [state, onSuccess, position?.id]);
 
-  const activeDepartments = departments.filter((department) => department.isActive);
-
   return (
     <form ref={formRef} id={formId} action={formAction} className="space-y-4">
       {position ? (
@@ -276,23 +276,34 @@ function PositionDialogForm({
         </div>
       ) : null}
 
-      {!position ? (
+      {!position || position.departmentId ? (
         <div>
           <FieldLabel htmlFor={`${formId}-departmentId`}>Department</FieldLabel>
           <select
             id={`${formId}-departmentId`}
             name="departmentId"
-            defaultValue={defaultDepartmentId ?? ""}
+            defaultValue={position?.departmentId ?? defaultDepartmentId ?? ""}
             className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
             required
           >
             <option value="">Select department</option>
-            {activeDepartments.map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
+            {departments
+              .filter(
+                (department) =>
+                  department.isActive || department.id === position?.departmentId,
+              )
+              .map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
           </select>
+          {position ? (
+            <FieldHint>
+              Choosing another department moves the position. The people in it
+              move with it; their past records stay as they were.
+            </FieldHint>
+          ) : null}
         </div>
       ) : (
         <div>
@@ -461,7 +472,7 @@ export function PositionStructureDialog({
           </DialogTitle>
           <DialogDescription>
             {position
-              ? "Update the title, code, and access role."
+              ? "Update the department, title, code, and access role."
               : "Create a position within a department, then set who it reports to."}
           </DialogDescription>
         </DialogHeader>

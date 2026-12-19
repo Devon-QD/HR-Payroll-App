@@ -144,7 +144,7 @@ export function DeskComposer({
           </button>
         </div>
         <span className="text-xs text-muted-foreground">
-          {note ? `Only the ${deskShort} desk sees this. ${requesterFirstName} never does.` : `${requesterFirstName} will see this reply.`}
+          {note ? `Only the ${deskShort} desk sees this. ${requesterFirstName} never does.` : `${requesterFirstName} will see this reply. Once sent it can't be changed; send another to correct it.`}
         </span>
       </div>
       <label htmlFor={`composer-${ticketId}`} className="sr-only">
@@ -163,7 +163,7 @@ export function DeskComposer({
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         {note ? (
-          <span />
+          <span className="text-xs text-muted-foreground">Notes can&apos;t be changed once added, so the history stays true. To correct one, add another.</span>
         ) : (
           <label className="inline-flex items-center gap-2 text-sm text-foreground">
             <input type="checkbox" name="waitOnStaff" className="size-4 accent-[var(--primary)]" />
@@ -432,7 +432,8 @@ export function RequesterActions({
         onKeyDown={enterSends}
         data-testid="requester-composer-body"
       />
-      <div className="mt-2 flex justify-end">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground">Sent replies can&apos;t be changed, because the desk has already been told. To correct one, send another.</span>
         <Button type="submit" disabled={replyPending}>
           <Send />
           {replyPending ? "Sending…" : "Send"}

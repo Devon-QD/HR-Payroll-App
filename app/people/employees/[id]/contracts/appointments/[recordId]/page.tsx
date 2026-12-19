@@ -13,6 +13,8 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { personInitials } from "@/src/lib/person-initials";
 import { todayIsoDate } from "@/src/lib/today";
 import { ConcurrentAppointmentClose } from "@/src/modules/employment-config/components/concurrent-appointment-close";
+import { ConcurrentAppointmentRemove } from "@/src/modules/employment-config/components/concurrent-appointment-remove";
+import { concurrentAppointmentRemovalBlockers } from "@/src/modules/employment-config/data/appointment-removal";
 import {
   EmploymentMilestoneList,
   EmploymentOverviewSections,
@@ -52,6 +54,14 @@ export default async function ConcurrentAppointmentPage({
   const isActive = appointment.status === "ACTIVE";
   const seat = isActive && appointment.positionId && access.capabilities.can("people.manage") ? await getActingSeat(await requireSessionOrganizationId(), id, { positionId: appointment.positionId, from: appointment.startDate, to: appointment.endDate }) : null;
   const employeeHref = access.isSelfService ? "/me" : `/people/employees/${id}`;
+  const toDate = (value: string | null) => (value ? new Date(`${value}T00:00:00.000Z`) : null);
+  const removalBlockers = access.canManage
+    ? await concurrentAppointmentRemovalBlockers({
+        organizationId: await requireSessionOrganizationId(),
+        employeeId: id,
+        record: { id: appointment.id, positionId: appointment.positionId, startDate: toDate(appointment.startDate), endDate: toDate(appointment.endDate) },
+      })
+    : [];
 
   const band = (
     <RecordBand
@@ -166,6 +176,17 @@ export default async function ConcurrentAppointmentPage({
                 minDate={appointment.startDate}
               />
             </CalmCard>
+          ) : null}
+
+          {access.canManage ? (
+            <div className="flex justify-end">
+              <ConcurrentAppointmentRemove
+                employeeId={id}
+                recordId={appointment.id}
+                reference={appointment.internalReference}
+                blockers={removalBlockers}
+              />
+            </div>
           ) : null}
         </RecordShell>
       </PageShell>

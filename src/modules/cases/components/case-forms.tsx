@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FolderPlus, MessageSquarePlus, Trash2 } from "lucide-react";
+import { FolderPlus, MessageSquarePlus, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,10 +15,12 @@ import {
   assignCaseHandler,
   deleteCase,
   decideCaseAppeal,
+  editCaseEntry,
   moveCaseStage,
   notifyCaseEmployee,
   openCase,
   recordCaseOutcome,
+  updateCaseDetails,
   type CaseFormState,
 } from "@/src/modules/cases/actions/manage-cases";
 import type { StaffOption } from "@/src/modules/cases/data/get-cases";
@@ -55,11 +57,27 @@ function useCaseAction(action: (p: CaseFormState, f: FormData) => Promise<CaseFo
   );
 }
 
-function PersonSelect({ name, staff, label, required, exclude, hint }: { name: string; staff: StaffOption[]; label: string; required?: boolean; exclude?: string | null; hint?: string }) {
+function PersonSelect({
+  name,
+  staff,
+  label,
+  required,
+  exclude,
+  hint,
+  defaultValue = "",
+}: {
+  name: string;
+  staff: StaffOption[];
+  label: string;
+  required?: boolean;
+  exclude?: string | null;
+  hint?: string;
+  defaultValue?: string;
+}) {
   return (
     <label className={LABEL}>
       {label}
-      <select name={name} required={required} defaultValue="" className={SELECT}>
+      <select name={name} required={required} defaultValue={defaultValue} className={SELECT}>
         <option value="" disabled={required}>
           {required ? "Choose a person" : "Nobody in particular"}
         </option>
@@ -459,5 +477,184 @@ export function DeleteCaseForm({ caseId, caseNumber }: { caseId: string; caseNum
         </Button>
       </div>
     </form>
+  );
+}
+
+/** HR: correct the details of an open case (the change is noted on the timeline). */
+export function EditCaseDrawer({
+  caseId,
+  type,
+  staff,
+  today,
+  viewerEmployeeId,
+  canChangePerson,
+  current,
+}: {
+  caseId: string;
+  type: CaseType;
+  staff: StaffOption[];
+  today: string;
+  viewerEmployeeId: string | null;
+  canChangePerson: boolean;
+  current: {
+    employeeId: string;
+    employeeName: string;
+    respondentEmployeeId: string | null;
+    category: string;
+    severity: string | null;
+    summary: string;
+    details: string;
+    incidentDate: string | null;
+  };
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [run, pending] = useToastFormAction(updateCaseDetails, idle, () => {
+    setOpen(false);
+    router.refresh();
+  });
+  const categories = CATEGORIES_BY_TYPE[type];
+  return (
+    <Drawer
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button type="button" variant="outline" size="sm" data-testid="edit-case">
+          <Pencil />
+          Edit case
+        </Button>
+      }
+      title="Edit case"
+      description="Fix a mistake in the case details. The earlier details are kept on the timeline (HR only)."
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" form={`edit-case-form-${caseId}`} disabled={pending} data-testid="save-case-edit">
+            {pending ? "Saving…" : "Save changes"}
+          </Button>
+        </>
+      }
+    >
+      <form id={`edit-case-form-${caseId}`} onSubmit={run} className="space-y-4">
+        <input type="hidden" name="caseId" value={caseId} />
+        {canChangePerson ? (
+          <PersonSelect
+            name="employeeId"
+            staff={staff}
+            required
+            exclude={viewerEmployeeId}
+            defaultValue={current.employeeId}
+            label={type === "DISCIPLINARY" ? "Employee" : "Raised by"}
+          />
+        ) : (
+          <div className="text-sm">
+            <span className="font-medium">{type === "DISCIPLINARY" ? "Employee" : "Raised by"}:</span> {current.employeeName}
+            <span className={HINT}>The person can&apos;t be changed once the case has an outcome, they have been told, or it came from their own request.</span>
+          </div>
+        )}
+        {type === "GRIEVANCE" ? (
+          <PersonSelect
+            name="respondentEmployeeId"
+            staff={staff}
+            exclude={viewerEmployeeId}
+            defaultValue={current.respondentEmployeeId ?? ""}
+            label="About (optional)"
+            hint="They never see the grievance."
+          />
+        ) : null}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className={LABEL}>
+            Category
+            <select name="category" required defaultValue={categories.includes(current.category) ? current.category : ""} className={SELECT}>
+              <option value="" disabled>
+                Choose
+              </option>
+              {categories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          {type === "DISCIPLINARY" ? (
+            <label className={LABEL}>
+              How serious
+              <select name="severity" required defaultValue={current.severity ?? ""} className={SELECT}>
+                <option value="" disabled>
+                  Choose
+                </option>
+                {Object.entries(SEVERITY_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <label className={LABEL}>
+            When it happened
+            <Input type="date" name="incidentDate" max={today} defaultValue={current.incidentDate ?? ""} className="mt-1.5" />
+          </label>
+        </div>
+        <label className={LABEL}>
+          Summary
+          <Input name="summary" required minLength={3} maxLength={160} defaultValue={current.summary} className="mt-1.5" />
+        </label>
+        <label className={LABEL}>
+          What happened
+          <Textarea name="details" required minLength={10} rows={6} defaultValue={current.details} className="mt-1.5" />
+        </label>
+      </form>
+    </Drawer>
+  );
+}
+
+/** A timeline entry's text, with "Edit" for whoever may correct it. */
+export function CaseEntryBody({
+  caseId,
+  entryId,
+  body,
+  canEdit,
+  editedLabel,
+}: {
+  caseId: string;
+  entryId: string;
+  body: string;
+  canEdit: boolean;
+  /** e.g. "Edited 19 Dec 2026"; null when never edited. */
+  editedLabel: string | null;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [run, pending] = useCaseAction(editCaseEntry, () => setEditing(false));
+  if (editing) {
+    return (
+      <form onSubmit={run} className="mt-1 space-y-2" data-testid="case-entry-edit-form">
+        <input type="hidden" name="caseId" value={caseId} />
+        <input type="hidden" name="entryId" value={entryId} />
+        <Textarea name="body" rows={3} defaultValue={body} aria-label="Entry text" autoFocus />
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" disabled={pending}>
+            {pending ? "Saving…" : "Save"}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    );
+  }
+  return (
+    <div className="mt-1 flex items-start gap-2">
+      <p className="min-w-0 flex-1 whitespace-pre-line text-sm">
+        {body}
+        {editedLabel ? <span className="ml-1.5 text-xs text-muted-foreground">({editedLabel})</span> : null}
+      </p>
+      {canEdit ? (
+        <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 px-2 text-xs" onClick={() => setEditing(true)} data-testid="case-entry-edit">
+          <Pencil className="size-3.5" />
+          Edit
+        </Button>
+      ) : null}
+    </div>
   );
 }

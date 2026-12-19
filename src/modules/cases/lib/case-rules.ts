@@ -223,3 +223,60 @@ export function validateNewCase(input: NewCaseInput): string[] {
   }
   return problems;
 }
+
+/** Why a closed case's details can't be changed (cases can't be reopened). */
+export const CLOSED_CASE_EDIT_REASON =
+  "This case is closed and closed cases can't be reopened, so its details stay as they were. Add a note to the timeline to record a correction.";
+
+/** HR may correct the case details (summary, category, …) while the case is open. */
+export function canEditCaseDetails(stage: CaseStage): boolean {
+  return isOpen(stage);
+}
+
+/**
+ * The person a case is about (or who raised the grievance) can be changed only
+ * before an outcome, before a disciplinary employee has been told, and when
+ * the case did not come from that person's own help request.
+ */
+export function canChangeCasePerson(input: {
+  type: CaseType;
+  stage: CaseStage;
+  employeeNotifiedAt: string | null;
+  sourceTicketId: string | null;
+}): boolean {
+  if (!canRecordOutcome(input.stage) || input.sourceTicketId) return false;
+  return input.type === "GRIEVANCE" || !input.employeeNotifiedAt;
+}
+
+/** Entries people write themselves; stage, outcome and appeal lines mirror the case and are not edited. */
+export const EDITABLE_ENTRY_KINDS: CaseEntryKind[] = ["NOTE", "MEETING", "DOCUMENT", "EMPLOYEE"];
+
+/**
+ * Who may correct a timeline entry's text: its author, or an HR case manager
+ * for HR entries (never the employee's own words). The employee can correct
+ * their own messages only while the case is open.
+ */
+export function canEditCaseEntry(
+  entry: { kind: CaseEntryKind; authorUserId: string | null },
+  viewer: { userId: string; role: "manager" | "employee" },
+  stage: CaseStage,
+): boolean {
+  if (!EDITABLE_ENTRY_KINDS.includes(entry.kind)) return false;
+  const isAuthor = Boolean(entry.authorUserId) && entry.authorUserId === viewer.userId;
+  if (viewer.role === "employee") return isAuthor && entry.kind === "EMPLOYEE" && isOpen(stage);
+  return isAuthor || entry.kind !== "EMPLOYEE";
+}
+
+export type CaseDetailsInput = {
+  category: string;
+  severity: string;
+  summary: string;
+  details: string;
+  incidentDate: string;
+  today: string;
+};
+
+/** Checks for an edit of an existing case (the type stays as opened). */
+export function validateCaseDetails(type: CaseType, input: CaseDetailsInput): string[] {
+  return validateNewCase({ ...input, type, employeeId: "kept" });
+}
