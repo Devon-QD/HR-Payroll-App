@@ -87,6 +87,7 @@ export function MovementForm({
   showCost,
   initialItemId,
   initialLocationId,
+  initialAssetId,
 }: {
   kind: MovementKind;
   options: MovementOptions;
@@ -95,6 +96,7 @@ export function MovementForm({
   showCost: boolean;
   initialItemId?: string | null;
   initialLocationId?: string | null;
+  initialAssetId?: string | null;
 }) {
   const [state, formAction, pending] = useInventoryAction(postMovement);
   const byId = useMemo(() => new Map(options.items.map((i) => [i.id, i])), [options.items]);
@@ -123,7 +125,8 @@ export function MovementForm({
   });
   const [lines, setLines] = useState<Line[]>(() => (startItem ? [makeLine(0, startItem, startItem.baseUnit.id, firstFrom)] : []));
   const [search, setSearch] = useState("");
-  const [recipientType, setRecipientType] = useState<RecipientType | "">(kind === "issue" ? "EMPLOYEE" : "");
+  const startAsset = initialAssetId && options.assets.some((a) => a.id === initialAssetId) ? initialAssetId : "";
+  const [recipientType, setRecipientType] = useState<RecipientType | "">(kind === "issue" ? (startAsset ? "ASSET" : "EMPLOYEE") : "");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const suggestions = useMemo(() => (search.trim() ? options.items.filter((i) => matches(i, search.trim())).slice(0, 8) : []), [options.items, search]);
@@ -275,7 +278,7 @@ export function MovementForm({
                     {recipientType === "EMPLOYEE" ? "Person" : recipientType === "DEPARTMENT" ? "Department" : recipientType === "ASSET" ? "Asset" : recipientType === "LOCATION" ? "Place" : "Name"}
                   </label>
                   {recipients ? (
-                    <select id="mv-recipient" name="recipientId" key={recipientType} defaultValue="" className={selectClass}>
+                    <select id="mv-recipient" name="recipientId" key={recipientType} defaultValue={recipientType === "ASSET" ? startAsset : ""} className={selectClass}>
                       <option value="">Choose…</option>
                       {recipients.map((r) => (
                         <option key={r.id} value={r.id}>

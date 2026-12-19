@@ -159,6 +159,7 @@ export function AssetDetailView({
   hasClassifications = false,
   comments = null,
   references = null,
+  consumables = null,
   canDelete = false,
 }: {
   asset: AssetDetail;
@@ -185,6 +186,8 @@ export function AssetDetailView({
   comments?: React.ReactNode;
   /** Registry references linked to this asset. */
   references?: React.ReactNode;
+  /** Inventory items that fit this asset (toner for a printer), shown in the summary column. */
+  consumables?: React.ReactNode;
   /** Asset administrators can delete the record permanently. */
   canDelete?: boolean;
 }) {
@@ -817,6 +820,8 @@ export function AssetDetailView({
                   </ul>
                 </CalmCard>
               ) : null}
+
+              {consumables}
             </aside>
 
             {references ? <div className="min-w-0 lg:col-start-1">{references}</div> : null}

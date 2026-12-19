@@ -9,6 +9,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { createStoredFileRecord } from "@/src/modules/hr/lib/create-stored-file-record";
 import { requireInventoryActor, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
 import { checked, fail, FormError, quantity, required, text, wholeNumber, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
+import { modelLabel, normalizeModel } from "@/src/modules/inventory/lib/fits";
 import { levelsError } from "@/src/modules/inventory/lib/levels";
 import { toMilli } from "@/src/modules/inventory/lib/quantity";
 import { parseFieldValue } from "@/src/modules/inventory/lib/starters";
@@ -438,6 +439,69 @@ export async function removeItemSupplier(_prev: InventoryFormState, formData: Fo
     return { status: "success", message: "Supplier removed from this item." };
   } catch (error) {
     return fail(error, "The supplier could not be removed.");
+  }
+}
+
+// ─── Machines an item fits ──────────────────────────────────────────────────
+
+export async function addItemFit(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
+  const actor = await gate("inventory.items.manage");
+  if (refused(actor)) return actor;
+  try {
+    const itemId = required(formData, "itemId", "an item");
+    const item = await prisma.inventoryItem.findFirst({ where: { id: itemId, organizationId: actor.organizationId }, select: { name: true } });
+    if (!item) return { status: "error", message: "That item was not found." };
+    const kind = String(formData.get("kind") ?? "asset");
+    const existing = await prisma.inventoryCompatibility.findMany({ where: { itemId }, select: { assetId: true, manufacturer: true, modelName: true } });
+
+    let data: { assetId: string | null; manufacturer: string | null; modelName: string | null };
+    let label: string;
+    if (kind === "model") {
+      const modelName = text(formData, "modelName", 120);
+      if (!modelName) throw new FormError("Enter or choose a model.", "modelName");
+      const manufacturer = text(formData, "manufacturer", 120);
+      data = { assetId: null, manufacturer, modelName };
+      label = `every ${modelLabel(manufacturer, modelName)}`;
+      if (existing.some((r) => !r.assetId && normalizeModel(r.modelName) === normalizeModel(modelName) && normalizeModel(r.manufacturer) === normalizeModel(manufacturer))) {
+        throw new FormError("That model is already listed.", "modelName");
+      }
+    } else {
+      const assetId = required(formData, "assetId", "an asset");
+      const asset = await prisma.asset.findFirst({ where: { id: assetId, organizationId: actor.organizationId, archivedAt: null }, select: { assetNumber: true } });
+      if (!asset) throw new FormError("Choose an asset from the list.", "assetId");
+      if (existing.some((r) => r.assetId === assetId)) throw new FormError("That asset is already listed.", "assetId");
+      data = { assetId, manufacturer: null, modelName: null };
+      label = asset.assetNumber;
+    }
+    await prisma.$transaction(async (tx) => {
+      await tx.inventoryCompatibility.create({ data: { organizationId: actor.organizationId, itemId, ...data } });
+      await auditItem(tx, formData, actor, itemId, "INVENTORY_ITEM_FIT_ADDED", `${item.name} fits ${label}.`, data);
+    });
+    refresh(itemId);
+    if (data.assetId) revalidatePath(`/assets/${data.assetId}`);
+    return { status: "success", message: "Added." };
+  } catch (error) {
+    return fail(error, "That could not be added.");
+  }
+}
+
+export async function removeItemFit(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
+  const actor = await gate("inventory.items.manage");
+  if (refused(actor)) return actor;
+  try {
+    const id = required(formData, "id", "a machine");
+    const rule = await prisma.inventoryCompatibility.findFirst({ where: { id, organizationId: actor.organizationId }, include: { asset: { select: { assetNumber: true } } } });
+    if (!rule) return { status: "error", message: "That was already removed." };
+    const label = rule.asset ? rule.asset.assetNumber : `every ${modelLabel(rule.manufacturer, rule.modelName)}`;
+    await prisma.$transaction(async (tx) => {
+      await tx.inventoryCompatibility.delete({ where: { id } });
+      await auditItem(tx, formData, actor, rule.itemId, "INVENTORY_ITEM_FIT_REMOVED", `No longer listed as fitting ${label}.`);
+    });
+    refresh(rule.itemId);
+    if (rule.assetId) revalidatePath(`/assets/${rule.assetId}`);
+    return { status: "success", message: "Removed." };
+  } catch (error) {
+    return fail(error, "That could not be removed.");
   }
 }
 

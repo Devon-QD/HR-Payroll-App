@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { FileText, History, Package, Pencil } from "lucide-react";
+import { FileText, History, Package, Pencil, Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
@@ -15,9 +15,11 @@ import {
   DeleteItemButton,
   MergeItemForm,
   ItemFileUpload,
+  ItemFitForm,
   ItemSupplierForm,
   PackUnitForm,
   RemoveDocumentButton,
+  RemoveItemFitButton,
   RemoveItemSupplierButton,
   RemovePackButton,
 } from "@/src/modules/inventory/components/item-panels";
@@ -25,6 +27,7 @@ import { ItemThumb, LevelBar, LevelLegend, money, STATUS_CHIP_TONE, StockStatusB
 import { LevelsForm } from "@/src/modules/inventory/components/settings-forms";
 import { MovementList } from "@/src/modules/inventory/components/movement-list";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
+import { getFitOptions, listItemFits } from "@/src/modules/inventory/data/get-fits";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getItemHistory, listMergeCandidates, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, STOCK_STATUS_LABELS } from "@/src/modules/inventory/lib/levels";
@@ -43,11 +46,13 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
   const canLevels = access.can("inventory.thresholds.manage");
   const canCost = access.can("inventory.cost.view");
   const canMerge = canEdit && access.can("inventory.adjust") && item.status !== "ARCHIVED";
-  const [history, units, suppliers, mergeCandidates] = await Promise.all([
+  const [history, units, suppliers, mergeCandidates, fits, fitOptions] = await Promise.all([
     access.can("inventory.audit.view") ? getItemHistory(access.organizationId, item.id) : Promise.resolve(null),
     canEdit ? listUnits(access.organizationId) : Promise.resolve([]),
     canEdit ? listSuppliers(access.organizationId) : Promise.resolve([]),
     canMerge ? listMergeCandidates(access.organizationId, item.id, item.baseUnitId) : Promise.resolve([]),
+    listItemFits(access.organizationId, item.id),
+    canEdit && item.status !== "ARCHIVED" ? getFitOptions(access.organizationId) : Promise.resolve(null),
   ]);
   const unit = { name: item.baseUnit.name, plural: item.baseUnit.plural };
   const archived = item.status === "ARCHIVED";
@@ -227,6 +232,30 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
                 ) : null}
               </details>
             ) : null}
+          </CalmCard>
+
+          <CalmCard title="Fits these machines" icon={Printer}>
+            {fits.length === 0 ? <p className="mb-3 text-sm text-muted-foreground">No machines listed. Add the printer (or other asset) this is for, so it shows on that asset&apos;s page.</p> : null}
+            <ul className="mb-3 divide-y divide-border text-sm">
+              {fits.map((f) => (
+                <li key={f.id} className="flex items-start justify-between gap-2 py-2">
+                  <div className="min-w-0">
+                    {f.assetId ? (
+                      <Link href={`/assets/${f.assetId}`} className="font-medium text-primary hover:underline">
+                        {f.label}
+                      </Link>
+                    ) : (
+                      <p className="font-medium">{f.label}</p>
+                    )}
+                    {f.kind === "model" ? (
+                      <p className="text-xs text-muted-foreground">{f.assetCount === 1 ? "1 asset in the register" : `${f.assetCount} assets in the register`}</p>
+                    ) : null}
+                  </div>
+                  {canEdit ? <RemoveItemFitButton id={f.id} name={f.label} /> : null}
+                </li>
+              ))}
+            </ul>
+            {fitOptions ? <ItemFitForm itemId={item.id} options={fitOptions} /> : null}
           </CalmCard>
 
           <CalmCard title="Packs">
