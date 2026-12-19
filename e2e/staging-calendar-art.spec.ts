@@ -63,7 +63,7 @@ test("upload and remove a picture in Settings", async ({ page }) => {
   await expect(page.getByTestId("calendar-art-form")).toBeVisible();
   await expect(tile).toContainText("Drawn picture");
 
-  await page.getByLabel("Picture for December").setInputFiles({ name: "december.png", mimeType: "image/png", buffer: PNG });
+  await page.getByLabel("Picture for December", { exact: true }).setInputFiles({ name: "december.png", mimeType: "image/png", buffer: PNG });
   await expect(page.getByText("Saved the picture for December.")).toBeVisible({ timeout: 20_000 });
   await expect(tile).toContainText("Your picture");
 
