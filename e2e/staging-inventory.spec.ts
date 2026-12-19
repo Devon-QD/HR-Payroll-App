@@ -237,18 +237,30 @@ test("correct, record damage, reverse it, count and approve a stocktake, merge a
   await page.waitForURL((url) => url.href !== damagedUrl && /\/assets\/inventory\/movements\/[^/?]+$/.test(url.pathname), { timeout: 30_000 });
   await expect(page.getByRole("link", { name: damagedNumber, exact: true })).toBeVisible();
   await page.goto(damagedUrl);
-  await expect(page.getByText(/^Reversed by DMG-/).first()).toBeVisible();
+  await expect(page.getByText(/^Reversed by REV-\d{4}-\d+$/).first()).toBeVisible();
   await page.goto(item.url);
   await expect(page.getByText("9 each available")).toBeVisible();
 
   // A stocktake of every place: everything as expected except this item, one short.
+  // First cancel any count an earlier run left open (one open count per place).
   await page.goto("/assets/inventory/stocktakes");
+  for (let guard = 0; guard < 5; guard += 1) {
+    const open = page.getByRole("row").filter({ hasText: /Counting|Waiting for approval/ }).getByRole("link", { name: /^Open CNT-/ });
+    if (!(await open.count())) break;
+    await page.goto((await open.first().getAttribute("href"))!);
+    await page.getByRole("button", { name: "Cancel the count" }).click();
+    await page.getByLabel("Why it is being cancelled").fill("Left open by an earlier e2e run");
+    await page.getByRole("button", { name: "Cancel the count" }).click();
+    await expect(page.getByText("Count cancelled. Stock was not changed.")).toBeVisible({ timeout: 30_000 });
+    await page.goto("/assets/inventory/stocktakes");
+  }
   await page.locator("#count-title").fill(`E2E count ${stamp}`);
   await page.getByRole("button", { name: "Start the count" }).click();
   await page.waitForURL(/\/assets\/inventory\/stocktakes\/[^/?]+$/, { timeout: 30_000 });
   const countUrl = page.url();
   const sheet = page.getByTestId("count-sheet");
   const rows = sheet.getByTestId("count-line");
+  await expect(rows.first()).toBeVisible({ timeout: 30_000 });
   const total = await rows.count();
   expect(total).toBeGreaterThan(0);
   for (let i = 0; i < total; i += 1) {
