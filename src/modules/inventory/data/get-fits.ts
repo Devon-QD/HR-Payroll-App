@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { categoryChain, listCategories, listPolicies } from "@/src/modules/inventory/data/get-inventory";
 import { distinctModels, modelLabel, ruleFitsAsset } from "@/src/modules/inventory/lib/fits";
+import { averageDaysBetween, consumableSpend, type ConsumableSpend } from "@/src/modules/inventory/lib/cost-of-ownership";
 import { resolveLevels, stockStatus, type StockStatus } from "@/src/modules/inventory/lib/levels";
 
 const num0 = (v: { toString(): string } | null | undefined): number => (v === null || v === undefined ? 0 : Number(v.toString()));
@@ -68,6 +69,8 @@ export type AssetConsumableRow = {
   via: string;
   lastIssuedAt: Date | null;
   issuedQuantity: number;
+  /** Average days between issues to this asset (two issues on). */
+  everyDays: number | null;
 };
 
 /** The stock items that fit one asset, with stock and what this asset has been given. */
@@ -115,6 +118,20 @@ export async function listAssetConsumables(organizationId: string, asset: { id: 
       via: own ? "This asset" : `Every ${modelLabel(model?.manufacturer ?? null, model?.modelName ?? null)}`,
       lastIssuedAt: mine.reduce<Date | null>((d, l) => (!d || l.transaction.occurredAt > d ? l.transaction.occurredAt : d), null),
       issuedQuantity: mine.reduce((n, l) => n + num0(l.quantity), 0),
+      everyDays: averageDaysBetween(mine.map((l) => l.transaction.occurredAt)),
     };
   });
+}
+
+/**
+ * What has been given to one asset from stock, at the cost recorded on each
+ * issue: every item, also ones no longer listed as fitting it. Issues that
+ * were reversed (and the reversals) are left out.
+ */
+export async function getAssetConsumableSpend(organizationId: string, assetId: string): Promise<ConsumableSpend> {
+  const lines = await prisma.inventoryTransactionLine.findMany({
+    where: { transaction: { organizationId, recipientAssetId: assetId, type: "ISSUE", status: "POSTED", reversesId: null, reversedBy: { is: null } } },
+    select: { quantity: true, unitCost: true, transaction: { select: { occurredAt: true } } },
+  });
+  return consumableSpend(lines.map((l) => ({ quantity: num0(l.quantity), unitCost: l.unitCost === null ? null : num0(l.unitCost), at: l.transaction.occurredAt })));
 }

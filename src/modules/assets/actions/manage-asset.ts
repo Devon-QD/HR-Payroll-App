@@ -12,6 +12,7 @@ import {
   CLASSIFICATION_KINDS,
   type ClassificationKind,
 } from "@/src/modules/assets/lib/asset-classification-lists";
+import { supplierIdFor } from "@/src/modules/inventory/services/supplier-link";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { refreshExits } from "@/src/modules/hr/services/refresh-exits";
 import { receiveWhileLeaving } from "@/src/modules/assets/services/exit-assets";
@@ -762,6 +763,7 @@ export async function createAsset(
           organizationId,
           assetNumber,
           ...validation.values,
+          supplierId: await supplierIdFor(tx, organizationId, validation.values.supplierName),
           categoryDefinitionId: resolved.categoryDefinitionId,
           responsibleDepartmentId: department.departmentId,
           ...classification.values,
@@ -937,19 +939,20 @@ export async function updateAsset(
 
   try {
     await prisma.$transaction(async (tx) => {
+      const supplierId = await supplierIdFor(tx, existing.organizationId, validation.values.supplierName);
       if (expectedUpdatedAt) {
         const claimed = await tx.asset.updateMany({
           where: {
             id,
             updatedAt: expectedUpdatedAt,
           },
-          data: updateData,
+          data: { ...updateData, supplierId },
         });
         assertClaimed(claimed, STALE_EDIT_MESSAGE);
       } else {
         await tx.asset.update({
           where: { id },
-          data: updateData,
+          data: { ...updateData, supplierId },
         });
       }
 

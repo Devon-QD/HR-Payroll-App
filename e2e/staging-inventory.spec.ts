@@ -346,6 +346,13 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await issue.getByRole("button", { name: "Issue 1 item" }).click();
   await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
 
+  // The printer's card now counts what its consumables cost (the admin sees stock costs).
+  await page.goto(`/assets/${assetId}`);
+  const cost = page.getByTestId("asset-ownership-cost");
+  await expect(cost).toBeVisible({ timeout: 30_000 });
+  await expect(cost).toContainText("Consumables to date");
+  await expect(cost).toContainText(/issues? since/);
+
   // Tidy up: archive it (an archived item leaves the printer's card).
   await page.goto(itemUrl);
   await page.getByRole("button", { name: "Archive" }).click();

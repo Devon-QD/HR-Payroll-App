@@ -89,7 +89,7 @@ export async function listSuppliers(organizationId: string) {
       leadTimeDays: true,
       notes: true,
       isActive: true,
-      _count: { select: { items: true } },
+      _count: { select: { items: true, assets: true } },
     },
   });
 }

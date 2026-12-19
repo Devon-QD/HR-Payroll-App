@@ -106,6 +106,7 @@ export function AssetForm({
   departments = [],
   classificationOptions = [],
   categoryDefaults = {},
+  supplierNames = [],
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
@@ -121,6 +122,8 @@ export function AssetForm({
   classificationOptions?: ClassificationOption[];
   /** Each category's preselected values for a new asset. */
   categoryDefaults?: Record<string, CategoryClassificationDefaults>;
+  /** The shared supplier register's names, suggested as you type. */
+  supplierNames?: string[];
 }) {
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
@@ -518,7 +521,13 @@ export function AssetForm({
             <AdvancedOnly mode={mode}>
               <label className="grid gap-1.5 text-sm">
                 <span className="font-medium">Supplier</span>
-                <Input name="supplierName" defaultValue={asset?.supplierName ?? ""} placeholder="Vendor / reseller name" />
+                <Input name="supplierName" defaultValue={asset?.supplierName ?? ""} placeholder="Vendor / reseller name" list="asset-supplier-names" autoComplete="off" />
+                <datalist id="asset-supplier-names">
+                  {supplierNames.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
+                <span className="text-xs text-muted-foreground">Saved to the supplier register shared with stock; a new name is added there.</span>
               </label>
             </AdvancedOnly>
 

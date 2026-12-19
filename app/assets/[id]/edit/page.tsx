@@ -1,3 +1,4 @@
+import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -41,10 +42,11 @@ export default async function EditAssetPage({
   if (!asset) {
     notFound();
   }
-  const [categories, departments, classificationOptions] = await Promise.all([
+  const [categories, departments, classificationOptions, supplierNames] = await Promise.all([
     getRegistrationCategories(access.organizationId, asset.categoryDefinitionId),
     getDepartmentOptions(access.organizationId, asset.responsibleDepartmentId),
     loadClassificationOptions(access.organizationId),
+    listSupplierNames(access.organizationId),
   ]);
 
   return (
@@ -57,6 +59,7 @@ export default async function EditAssetPage({
         categories={categories}
         departments={departments}
         classificationOptions={classificationOptions}
+        supplierNames={supplierNames}
       />
     </>
   );

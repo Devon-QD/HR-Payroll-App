@@ -3426,6 +3426,7 @@ export const AssetScalarFieldEnum = {
   currencyCode: 'currencyCode',
   warrantyEndsOn: 'warrantyEndsOn',
   supplierName: 'supplierName',
+  supplierId: 'supplierId',
   supplierRef: 'supplierRef',
   notes: 'notes',
   assignedEmployeeId: 'assignedEmployeeId',

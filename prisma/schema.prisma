@@ -6458,8 +6458,11 @@ model Asset {
   purchaseCost         Decimal?       @db.Decimal(14, 2)
   currencyCode         String         @default("TTD")
   warrantyEndsOn       DateTime?      @db.Date
-  /// Soft supplier label (no Supplier FK yet). Used with warrantyEndsOn for reminders.
+  /// Supplier as typed. Used with warrantyEndsOn for reminders. Kept as entered;
+  /// `supplierId` links it to the shared supplier register (v0.198.0).
   supplierName         String?
+  /// The shared supplier (Inventory's supplier register). Optional.
+  supplierId           String?
   /// PO / invoice / vendor ticket reference for warranty claims.
   supplierRef          String?
   notes                String?
@@ -6523,6 +6526,8 @@ model Asset {
 
   inventoryCompatibility InventoryCompatibility[] @relation("InventoryCompatibility")
   inventoryIssuedTo      InventoryTransaction[]   @relation("InventoryRecipientAsset")
+  supplier             InventorySupplier? @relation("AssetSupplier", fields: [supplierId], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
   @@unique([organizationId, serialNumberKey])
@@ -6542,6 +6547,7 @@ model Asset {
   @@index([usageClassificationId])
   @@index([mobilityClassificationId])
   @@index([ownershipClassificationId])
+  @@index([supplierId])
   @@map("assets")
   @@schema("assets")
 }
@@ -10146,6 +10152,7 @@ model InventorySupplier {
 
   items        InventoryItemSupplier[]
   transactions InventoryTransaction[]
+  assets       Asset[]                 @relation("AssetSupplier")
 
   @@unique([organizationId, name])
   @@map("suppliers")

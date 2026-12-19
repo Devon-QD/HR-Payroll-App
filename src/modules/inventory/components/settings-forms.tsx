@@ -242,7 +242,7 @@ export function SupplierForm({ supplier, onDone }: { supplier?: SupplierRow; onD
   );
 }
 
-export function SupplierRowEditor({ supplier, itemCount }: { supplier: SupplierRow; itemCount: number }) {
+export function SupplierRowEditor({ supplier, itemCount, assetCount = 0 }: { supplier: SupplierRow; itemCount: number; assetCount?: number }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border-b border-border py-3 last:border-0">
@@ -253,7 +253,7 @@ export function SupplierRowEditor({ supplier, itemCount }: { supplier: SupplierR
             {supplier.isActive ? null : <span className="ml-2 text-xs text-muted-foreground">(not used)</span>}
           </p>
           <p className="text-xs text-muted-foreground">
-            {[supplier.contactName, supplier.phone, supplier.email, supplier.leadTimeDays !== null ? `${supplier.leadTimeDays} days to deliver` : null, `${itemCount} item${itemCount === 1 ? "" : "s"}`]
+            {[supplier.contactName, supplier.phone, supplier.email, supplier.leadTimeDays !== null ? `${supplier.leadTimeDays} days to deliver` : null, `${itemCount} item${itemCount === 1 ? "" : "s"}`, assetCount ? `${assetCount} asset${assetCount === 1 ? "" : "s"}` : null]
               .filter(Boolean)
               .join(" · ")}
           </p>

@@ -106,3 +106,12 @@ test("ask for stock, see it wait for a decision, and withdraw it", async ({ page
   const menu = page.locator('[data-slot="context-nav"]').filter({ visible: true });
   await expect(menu.getByRole("group", { name: "Inventory", exact: true }).getByRole("link", { name: "Stock requests", exact: true })).toBeVisible();
 });
+
+test("assets share the supplier register: the asset form suggests its names", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets/inventory/settings/suppliers");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Assets share this list/)).toBeVisible();
+  await page.goto("/assets/new");
+  await expect(page.locator("datalist#asset-supplier-names")).toHaveCount(1, { timeout: 30_000 });
+});

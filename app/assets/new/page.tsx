@@ -1,3 +1,4 @@
+import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -34,7 +35,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
   if (!capabilities) redirect("/login");
   if (!capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit)) notFound();
 
-  const [locations, categories, departments, classificationOptions, categoryDefaults, draft] = await Promise.all([
+  const [locations, categories, departments, classificationOptions, categoryDefaults, draft, supplierNames] = await Promise.all([
     getAssetLocations(),
     organizationId ? getRegistrationCategories(organizationId) : Promise.resolve([]),
     organizationId ? getDepartmentOptions(organizationId) : Promise.resolve([]),
@@ -43,6 +44,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
     params.draft && organizationId
       ? getReturnedDraftForEdit(organizationId, "ASSET", params.draft, capabilities.userId)
       : Promise.resolve(null),
+    organizationId ? listSupplierNames(organizationId) : Promise.resolve([]),
   ]);
 
   return (
@@ -54,6 +56,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
         classificationOptions={classificationOptions}
         categoryDefaults={categoryDefaults}
         draftId={draft?.id}
+        supplierNames={supplierNames}
       />
       {draft ? <DraftPrefill formTestId="asset-form" payload={draft.payload} /> : null}
     </>

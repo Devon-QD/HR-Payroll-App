@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.198.0",
+    "title": "Resources: cost of ownership and one supplier list (R3, part 1)",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Cost of ownership on the asset page.** The Consumables card on an asset (a printer, say) now shows, for people with **View stock costs**:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Consumables to date**: everything given to this asset from stock, at the cost recorded on each issue. Every item counts, also ones no longer listed as fitting it. Reversed issues are left out.",
+                "children": []
+              },
+              {
+                "text": "**Purchase** and **Cost of ownership** (purchase plus consumables), when the purchase cost is recorded. A cost confirmed as zero counts as zero.",
+                "children": []
+              },
+              {
+                "text": "How many issues since when. Issues with no recorded cost are counted and left out of the total, and the card says so.",
+                "children": []
+              },
+              {
+                "text": "Each fitting item also says how often it is given, for example \"about every 6 weeks\", from two issues on.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**One supplier list for assets and stock.** The supplier typed on an asset is now linked to the supplier register (Resources → Stock settings → Suppliers)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Typing a supplier on an asset suggests the names already in the register. Saving links the asset to that supplier, matching names whatever the case or spacing; a new name is added to the register.",
+                "children": []
+              },
+              {
+                "text": "The register lists how many assets each supplier has, and a supplier that assets use cannot be deleted (switch it off instead).",
+                "children": []
+              },
+              {
+                "text": "The supplier text on each asset is kept exactly as typed; warranty reminders still use it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.197.0",
     "title": "Resources: stock requests (R2, part 2)",
     "sections": [

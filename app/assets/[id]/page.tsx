@@ -21,7 +21,7 @@ import { getRecordComments } from "@/src/modules/admin/data/get-record-comments"
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { AssetConsumablesCard } from "@/src/modules/inventory/components/asset-consumables-card";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
-import { listAssetConsumables } from "@/src/modules/inventory/data/get-fits";
+import { getAssetConsumableSpend, listAssetConsumables } from "@/src/modules/inventory/data/get-fits";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
@@ -86,7 +86,12 @@ export default async function AssetDetailPage({
     loadAssetHistory(access.organizationId, asset.id),
     loadClassificationOptions(access.organizationId),
     getInventoryAccess().then(async (inv) =>
-      inv && inv.organizationId === access.organizationId ? { access: inv, rows: await listAssetConsumables(inv.organizationId, asset) } : null,
+      inv && inv.organizationId === access.organizationId ? {
+            access: inv,
+            rows: await listAssetConsumables(inv.organizationId, asset),
+            spend: inv.can("inventory.cost.view") ? await getAssetConsumableSpend(inv.organizationId, asset.id) : null,
+          }
+        : null,
     ),
   ]);
   const responsibleDepartment = asset.responsibleDepartmentId
@@ -130,6 +135,11 @@ export default async function AssetDetailPage({
               rows={inventory.rows}
               canIssue={inventory.access.can("inventory.issue")}
               canManage={inventory.access.can("inventory.items.manage")}
+              spend={inventory.spend}
+              purchase={{
+                amount: asset.purchaseCostCertainty === "CONFIRMED_ZERO" ? 0 : asset.purchaseCost !== null ? Number(asset.purchaseCost.toString()) : null,
+                currency: asset.currencyCode,
+              }}
             />
           ) : null
         }

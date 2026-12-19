@@ -236,10 +236,14 @@ export async function deleteSupplier(_prev: InventoryFormState, formData: FormDa
     const id = required(formData, "id", "a supplier");
     const supplier = await prisma.inventorySupplier.findFirst({
       where: { id, organizationId: actor.organizationId },
-      select: { name: true, _count: { select: { transactions: true } } },
+      select: { name: true, _count: { select: { transactions: true, assets: true } } },
     });
     if (!supplier) return { status: "error", message: "That supplier was not found." };
     if (supplier._count.transactions) return { status: "error", message: `${supplier.name} is on recorded deliveries. Switch it off instead.` };
+    if (supplier._count.assets) {
+      const n = supplier._count.assets;
+      return { status: "error", message: `${supplier.name} is the supplier of ${n} asset${n === 1 ? "" : "s"}. Switch it off instead.` };
+    }
     await prisma.inventorySupplier.delete({ where: { id } });
     await audit(formData, actor, "INVENTORY_SUPPLIER_DELETED", "InventorySupplier", id, `Deleted supplier ${supplier.name}.`);
     refresh();
