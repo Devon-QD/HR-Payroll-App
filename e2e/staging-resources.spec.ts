@@ -119,9 +119,11 @@ test("assets share the supplier register: the asset form suggests its names", as
 test("set an available asset aside for someone joining, see it on their joining tab, then stop", async ({ page }) => {
   await signIn(page);
   await page.goto("/assets?status=AVAILABLE");
-  const first = page.locator('a[href^="/assets/c"]').filter({ visible: true }).first();
+  const first = page.locator('a[href^="/assets?"][href*="asset="]').filter({ visible: true }).first();
+  await first.waitFor({ timeout: 30_000 }).catch(() => undefined);
   test.skip((await first.count()) === 0, "no available asset on this copy");
-  await page.goto((await first.getAttribute("href"))!.split("?")[0]);
+  const assetId = new URL((await first.getAttribute("href"))!, "https://x").searchParams.get("asset");
+  await page.goto(`/assets/${assetId}`);
   const form = page.getByTestId("asset-set-aside-form");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
   test.skip((await form.count()) === 0, "nobody with an open joining case, or the asset is part of a kit");
