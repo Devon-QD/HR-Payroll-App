@@ -24,7 +24,7 @@ export default async function StockConsumptionPrintPage({ searchParams }: { sear
   const data = await getStockConsumptionReport(parseSpendingPeriod(params.period), parseConsumptionBy(params.by));
   const byItem = data.by === "item";
   return (
-    <ReportPrintPage title="Stock consumption" metaLines={[spendingRangeLabel(data), byItem ? "By item" : "By who received it", `${data.totals.issues} issues${data.showsCost ? `, ${spendingMoney(data.totals.value, "TTD")}` : ""}`]}>
+    <ReportPrintPage title="Stock consumption" metaLines={[spendingRangeLabel(data, "All time"), byItem ? "By item" : "By who received it", `${data.totals.issues} issues${data.showsCost ? `, ${spendingMoney(data.totals.value, "TTD")}` : ""}`]}>
       <ReportPrintSection>
         {data.rows.length === 0 ? (
           <ReportPrintEmptyState message="No stock was given out in this period." />

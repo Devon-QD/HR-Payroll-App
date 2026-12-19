@@ -24,7 +24,7 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
       filters={
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Showing <span className="font-medium text-foreground">{spendingRangeLabel(data)}</span>, by {byItem ? "item" : "who received it"}.
+            Showing <span className="font-medium text-foreground">{spendingRangeLabel(data, "All time")}</span>, by {byItem ? "item" : "who received it"}.
           </p>
           <div className="flex flex-wrap gap-2">
             {SPENDING_PERIODS.map((p) => (

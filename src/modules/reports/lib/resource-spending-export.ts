@@ -2,8 +2,8 @@ import type { ResourceSpendingReport } from "@/src/modules/reports/data/get-reso
 import { SPENDING_PERIOD_LABELS } from "@/src/modules/reports/lib/resource-spending";
 import type { ReportExportTable } from "@/src/modules/reports/lib/report-export-table";
 
-export function spendingRangeLabel(data: Pick<ResourceSpendingReport, "period" | "range">): string {
-  return data.range.from && data.range.to ? `${SPENDING_PERIOD_LABELS[data.period]} (${data.range.from} to ${data.range.to})` : SPENDING_PERIOD_LABELS[data.period];
+export function spendingRangeLabel(data: Pick<ResourceSpendingReport, "period" | "range">, allTime = SPENDING_PERIOD_LABELS.all): string {
+  return data.range.from && data.range.to ? `${SPENDING_PERIOD_LABELS[data.period]} (${data.range.from} to ${data.range.to})` : allTime;
 }
 
 export function buildResourceSpendingExportTable(data: ResourceSpendingReport): ReportExportTable {
@@ -28,6 +28,7 @@ export function buildResourceSpendingExportTable(data: ResourceSpendingReport): 
       money("Total", "total"),
     ],
     rows: data.rows.map((r) => ({ assetNumber: r.assetNumber, label: r.label, department: r.department ?? "", acquisition: r.acquisition, maintenance: r.maintenance, consumables: r.consumables ?? undefined, total: r.total })),
-    totalsRow: { assetNumber: "Total", acquisition: data.totals.acquisition, maintenance: data.totals.maintenance, consumables: data.totals.consumables ?? undefined, total: data.totals.total },
+    // No totals row on an empty table: the CSV and Excel then match line for line.
+    totalsRow: data.rows.length === 0 ? undefined : { assetNumber: "Total", acquisition: data.totals.acquisition, maintenance: data.totals.maintenance, consumables: data.totals.consumables ?? undefined, total: data.totals.total },
   };
 }

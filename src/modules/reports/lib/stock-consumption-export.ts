@@ -9,7 +9,7 @@ export function buildStockConsumptionExportTable(data: StockConsumptionReport): 
     sheetName: "Consumption",
     emptyMessage: "No stock was given out in this period.",
     metadata: [
-      { label: "Period", value: spendingRangeLabel(data) },
+      { label: "Period", value: spendingRangeLabel(data, "All time") },
       { label: "Grouped by", value: byItem ? "Item" : "Who received it" },
       { label: "Issues", value: String(data.totals.issues) },
       ...(data.showsCost ? [] : [{ label: "Value", value: "Not shown: needs View stock costs" }]),
@@ -22,6 +22,6 @@ export function buildStockConsumptionExportTable(data: StockConsumptionReport): 
       ...(data.showsCost ? [{ header: "Value", key: "value", kind: "currency" as const, width: 14 }] : []),
     ],
     rows: data.rows.map((r) => ({ label: r.label, detail: r.detail ?? "", quantity: r.quantity ?? undefined, unit: r.unit ?? "", issues: r.issues, value: r.value ?? undefined })),
-    totalsRow: { label: "Total", value: data.totals.value ?? undefined },
+    totalsRow: data.rows.length === 0 ? undefined : { label: "Total", value: data.totals.value ?? undefined },
   };
 }
