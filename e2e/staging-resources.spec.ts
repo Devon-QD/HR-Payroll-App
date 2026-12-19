@@ -191,3 +191,27 @@ test("maintenance: schedule it, record work against it, see it move on, then del
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(schedule).toHaveCount(0, { timeout: 20_000 });
 });
+
+test("same model: the asset page lists its twins and adds another with the model's details filled in", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets");
+  const first = page.locator('a[href^="/assets?"][href*="asset="]').filter({ visible: true }).first();
+  await first.waitFor({ timeout: 30_000 }).catch(() => undefined);
+  test.skip((await first.count()) === 0, "no asset on this copy");
+  const assetId = new URL((await first.getAttribute("href"))!, "https://x").searchParams.get("asset");
+  await page.goto(`/assets/${assetId}`);
+  await expect(page.getByRole("heading", { name: "Custody" })).toBeVisible({ timeout: 30_000 });
+  const card = page.getByTestId("same-model");
+  test.skip((await card.count()) === 0, "this asset has no model recorded");
+  await expect(card).toBeVisible();
+  // When there are twins, this one is listed among them.
+  if ((await card.getByTestId("same-model-row").count()) > 0) await expect(card).toContainText("(this one)");
+
+  await card.getByTestId("add-same-model").click();
+  await expect(page).toHaveURL(new RegExp(`/assets/new\\?like=${assetId}`), { timeout: 30_000 });
+  await expect(page.getByTestId("asset-like-note")).toBeVisible({ timeout: 30_000 });
+  const form = page.getByTestId("asset-form");
+  // The model is copied; the serial number is this machine's own, so it starts empty.
+  await expect(form.locator('[name="modelName"]')).not.toHaveValue("", { timeout: 10_000 });
+  await expect(form.locator('[name="serialNumber"]')).toHaveValue("");
+});

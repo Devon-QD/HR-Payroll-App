@@ -159,7 +159,9 @@ export function AssetDetailView({
   hasClassifications = false,
   comments = null,
   references = null,
-  consumables = null,
+  stock = null,
+  maintenance = null,
+  sideCards = null,
   canDelete = false,
 }: {
   asset: AssetDetail;
@@ -186,8 +188,12 @@ export function AssetDetailView({
   comments?: React.ReactNode;
   /** Registry references linked to this asset. */
   references?: React.ReactNode;
-  /** Inventory items that fit this asset (toner for a printer), shown in the summary column. */
-  consumables?: React.ReactNode;
+  /** Stock used by this asset (consumables and cost of ownership): first on the left, beside Custody. */
+  stock?: React.ReactNode;
+  /** Maintenance: in the left column under Details. */
+  maintenance?: React.ReactNode;
+  /** Further working cards at the foot of the right column (set aside, same model). */
+  sideCards?: React.ReactNode;
   /** Asset administrators can delete the record permanently. */
   canDelete?: boolean;
 }) {
@@ -584,8 +590,10 @@ export function AssetDetailView({
             </section>
           ) : null}
 
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
-            <div className="min-w-0 space-y-4">
+          {/* Layout B: stock first on the left beside Custody; the rest of the working cards follow on the right. */}
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            {stock ? <div className="min-w-0 lg:col-start-1 lg:row-start-1">{stock}</div> : null}
+            <div className="min-w-0 space-y-4 lg:col-start-1">
               {isSelfService ? (
                 <EssAssetActionsPanel
                   assetId={asset.id}
@@ -642,6 +650,8 @@ export function AssetDetailView({
                 </CalmCard>
               </div>
 
+              {maintenance}
+
               {categoryDisplay && categoryDisplay.values.length > 0 ? (
                 <div data-testid="asset-specifications">
                   <CalmCard icon={Cpu} title="Technical specifications">
@@ -666,26 +676,7 @@ export function AssetDetailView({
             </div>
 
             {/* Second in the DOM, so on phones custody and identifiers come before the notes. */}
-            <aside className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:row-span-2" aria-label="Asset summary">
-              <IdentifiersCard
-                rows={[
-                  { label: "Asset number", value: asset.assetNumber, copyLabel: "Copy asset number" },
-                  { label: "Asset tag", value: asset.assetTag, copyLabel: "Copy asset tag" },
-                  { label: "Serial number", value: asset.serialNumber, copyLabel: "Copy serial" },
-                ]}
-                footer={
-                  isSelfService ? null : (
-                    <Link
-                      href={`/assets/${asset.id}/label/print`}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 hover:underline"
-                    >
-                      <Printer className="size-3.5" aria-hidden />
-                      Print label
-                    </Link>
-                  )
-                }
-              />
-
+            <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-4" aria-label="Asset summary">
               <CalmCard
                 icon={UserRound}
                 title="Custody"
@@ -783,6 +774,25 @@ export function AssetDetailView({
                 ) : null}
               </CalmCard>
 
+              <IdentifiersCard
+                rows={[
+                  { label: "Asset number", value: asset.assetNumber, copyLabel: "Copy asset number" },
+                  { label: "Asset tag", value: asset.assetTag, copyLabel: "Copy asset tag" },
+                  { label: "Serial number", value: asset.serialNumber, copyLabel: "Copy serial" },
+                ]}
+                footer={
+                  isSelfService ? null : (
+                    <Link
+                      href={`/assets/${asset.id}/label/print`}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 hover:underline"
+                    >
+                      <Printer className="size-3.5" aria-hidden />
+                      Print label
+                    </Link>
+                  )
+                }
+              />
+
               {kitCount > 0 ? (
                 <CalmCard
                   icon={Link2}
@@ -821,7 +831,7 @@ export function AssetDetailView({
                 </CalmCard>
               ) : null}
 
-              {consumables}
+              {sideCards}
             </aside>
 
             {references ? <div className="min-w-0 lg:col-start-1">{references}</div> : null}

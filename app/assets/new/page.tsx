@@ -7,6 +7,8 @@ import { getReturnedDraftForEdit } from "@/src/modules/admin/data/get-record-dra
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
 import { AssetForm } from "@/src/modules/assets/components/asset-form";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { getModelTemplate } from "@/src/modules/assets/data/get-same-model";
 import { getAssetLocations } from "@/src/modules/assets/data/get-assets";
 import { getRegistrationCategories } from "@/src/modules/assets/data/get-asset-categories";
 import {
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** Asset managers and intake clerks enter new assets as drafts; a second person approves. */
-export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
+export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string }> }) {
   const [enabled, capabilities, organizationId, params] = await Promise.all([
     isFeatureEnabled("assets"),
     getUserCapabilities(),
@@ -46,6 +48,9 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
       : Promise.resolve(null),
     organizationId ? listSupplierNames(organizationId) : Promise.resolve([]),
   ]);
+  // "Add another of this model": the shared details of the machine named, scoped to what this person may see.
+  const access = !draft && params.like ? await getAssetAccess() : null;
+  const like = access && params.like ? await getModelTemplate(access, params.like) : null;
 
   return (
     <>
@@ -57,8 +62,16 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
         categoryDefaults={categoryDefaults}
         draftId={draft?.id}
         supplierNames={supplierNames}
+        notice={
+          like ? (
+            <p className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground" data-testid="asset-like-note">
+              Filled in from another <span className="font-medium text-foreground">{like.label}</span>. Add this one&apos;s serial number, and where it goes or who gets it.
+            </p>
+          ) : null
+        }
       />
       {draft ? <DraftPrefill formTestId="asset-form" payload={draft.payload} /> : null}
+      {like ? <DraftPrefill formTestId="asset-form" payload={like.payload} /> : null}
     </>
   );
 }

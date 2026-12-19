@@ -1,5 +1,100 @@
 [
   {
+    "version": "v0.203.0",
+    "title": "Same model, and a new asset page layout",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "The owner asked to be able to add a second printer of a model already on the register without typing it all again, and to compare who uses more toner."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Add another of this model.** A button on the asset page opens New asset with the model's shared details filled in:",
+                "children": [
+                  {
+                    "text": "category and type, make and model;",
+                    "children": []
+                  },
+                  {
+                    "text": "description, supplier, responsible department and price;",
+                    "children": []
+                  },
+                  {
+                    "text": "the category's specifications. Serial number, tag, device name, dates, custody and notes start blank, because each machine has its own. The usual duplicate serial check and review step apply.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Same model card** on the asset page. It lists every machine of the model the viewer may see, this one included, heaviest stock user first. Each line shows:",
+                "children": [
+                  {
+                    "text": "the serial number;",
+                    "children": []
+                  },
+                  {
+                    "text": "who has it or where it is;",
+                    "children": []
+                  },
+                  {
+                    "text": "how many times stock was issued to it, and its value for people with View stock costs. Models match the way toner fits do: case, spacing and punctuation don't matter.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Toner set for one printer only.** When another machine of the model is on the register, the card asks whether to make the item fit every machine of the model. People with Manage items can do it in one click. If the model was already listed for the item, the one-printer line is dropped instead. The change is audited.",
+                "children": []
+              },
+              {
+                "text": "**Stock consumption, by who received it.** Asset rows now show the model, and who has the machine or where it is. The holder is shown only to people who may see every asset.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Asset page layout (layout B, chosen by the owner)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Stock used (consumables and cost of ownership) now opens the page on the left, beside Custody.",
+                "children": []
+              },
+              {
+                "text": "Maintenance sits under Details.",
+                "children": []
+              },
+              {
+                "text": "Purchase and warranty, Set aside, the identifiers and label, Paired items and Same model follow down the right.",
+                "children": []
+              },
+              {
+                "text": "The right column no longer stays fixed while scrolling: it is now as long as the page.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "No existing records change. Toner fits change only when someone presses the button."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.202.0",
     "title": "Resources: quick actions, palette, and two fixes (R6)",
     "sections": [

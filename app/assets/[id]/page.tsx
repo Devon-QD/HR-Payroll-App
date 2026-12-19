@@ -28,6 +28,9 @@ import { getAssetSetAside, listStarters } from "@/src/modules/assets/data/get-se
 import { AssetConsumablesCard } from "@/src/modules/inventory/components/asset-consumables-card";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getAssetConsumableSpend, listAssetConsumables } from "@/src/modules/inventory/data/get-fits";
+import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
+import { SameModelCard } from "@/src/modules/assets/components/same-model-card";
+import { listSameModel } from "@/src/modules/assets/data/get-same-model";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
@@ -104,6 +107,9 @@ export default async function AssetDetailPage({
     getAssetMaintenance(access.organizationId, asset.id, asset.currencyCode, todayIsoDate()),
     canManage ? listSupplierNames(access.organizationId) : Promise.resolve([]),
   ]);
+  // Every machine of this model, where each is and the stock issued to it.
+  const sameModel = await listSameModel(access, asset, inventory ? { showsCost: inventory.access.can("inventory.cost.view") } : null);
+  const canAddAssets = access.capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
         id: asset.responsibleDepartmentId,
@@ -138,17 +144,8 @@ export default async function AssetDetailPage({
             returnTo={`/assets/${asset.id}`}
           />
         }
-        consumables={
-          <>
-          <AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={canManage} suppliers={supplierNames} today={todayIsoDate()} />
-          <AssetSetAsideCard
-            assetId={asset.id}
-            keptFor={keptFor}
-            starters={starters}
-            available={asset.status === "AVAILABLE" && !asset.parentAssetId}
-            canAssign={access.canOn("assign", asset)}
-          />
-          {inventory ? (
+        stock={
+          inventory ? (
             <AssetConsumablesCard
               assetId={asset.id}
               rows={inventory.rows}
@@ -161,7 +158,19 @@ export default async function AssetDetailPage({
                 currency: asset.currencyCode,
               }}
             />
-          ) : null}
+          ) : null
+        }
+        maintenance={<AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={canManage} suppliers={supplierNames} today={todayIsoDate()} />}
+        sideCards={
+          <>
+            <AssetSetAsideCard
+              assetId={asset.id}
+              keptFor={keptFor}
+              starters={starters}
+              available={asset.status === "AVAILABLE" && !asset.parentAssetId}
+              canAssign={access.canOn("assign", asset)}
+            />
+            <SameModelCard assetId={asset.id} view={sameModel} canAdd={canAddAssets} canManageFits={Boolean(inventory?.access.can("inventory.items.manage"))} currency={asset.currencyCode} />
           </>
         }
         canDelete={canDeleteAssets(access.capabilities) && access.canOn("approve_disposal", asset)}

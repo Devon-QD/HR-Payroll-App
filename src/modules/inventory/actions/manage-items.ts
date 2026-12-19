@@ -9,7 +9,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { createStoredFileRecord } from "@/src/modules/hr/lib/create-stored-file-record";
 import { requireInventoryActor, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
 import { checked, fail, FormError, quantity, required, text, wholeNumber, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
-import { modelLabel, normalizeModel } from "@/src/modules/inventory/lib/fits";
+import { modelLabel, ruleFitsAsset, normalizeModel } from "@/src/modules/inventory/lib/fits";
 import { levelsError } from "@/src/modules/inventory/lib/levels";
 import { toMilli } from "@/src/modules/inventory/lib/quantity";
 import { parseFieldValue } from "@/src/modules/inventory/lib/starters";
@@ -502,6 +502,40 @@ export async function removeItemFit(_prev: InventoryFormState, formData: FormDat
     return { status: "success", message: "Removed." };
   } catch (error) {
     return fail(error, "That could not be removed.");
+  }
+}
+
+/**
+ * A stock item set to fit one machine, widened to every machine of that model
+ * (asked when a second one of the model is on the register). If the model is
+ * already listed for the item, the one-machine line is simply dropped.
+ */
+export async function widenItemFit(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
+  const actor = await gate("inventory.items.manage");
+  if (refused(actor)) return actor;
+  try {
+    const id = required(formData, "id", "a fit");
+    const rule = await prisma.inventoryCompatibility.findFirst({
+      where: { id, organizationId: actor.organizationId, assetId: { not: null } },
+      include: { asset: { select: { assetNumber: true, manufacturer: true, modelName: true } }, item: { select: { name: true } } },
+    });
+    if (!rule?.asset) return { status: "error", message: "That has already changed. Refresh the page." };
+    const modelName = rule.asset.modelName?.trim();
+    if (!modelName) return { status: "error", message: `${rule.asset.assetNumber} has no model recorded.` };
+    const manufacturer = rule.asset.manufacturer?.trim() || null;
+    const label = modelLabel(manufacturer, modelName);
+    const others = await prisma.inventoryCompatibility.findMany({ where: { itemId: rule.itemId, assetId: null }, select: { manufacturer: true, modelName: true } });
+    const listed = others.some((r) => ruleFitsAsset({ assetId: null, manufacturer: r.manufacturer, modelName: r.modelName }, { id: "", manufacturer, modelName }));
+    await prisma.$transaction(async (tx) => {
+      if (listed) await tx.inventoryCompatibility.delete({ where: { id } });
+      else await tx.inventoryCompatibility.update({ where: { id }, data: { assetId: null, manufacturer, modelName } });
+      await auditItem(tx, formData, actor, rule.itemId, "INVENTORY_ITEM_FIT_WIDENED", `${rule.item.name} now fits every ${label}, not only ${rule.asset!.assetNumber}.`, { manufacturer, modelName }, { assetId: rule.assetId });
+    });
+    refresh(rule.itemId);
+    revalidatePath("/assets", "layout");
+    return { status: "success", message: `${rule.item.name} now fits every ${label}.` };
+  } catch (error) {
+    return fail(error, "That could not be changed.");
   }
 }
 

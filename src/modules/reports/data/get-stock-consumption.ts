@@ -4,12 +4,25 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { spendingRange, type SpendingPeriod } from "@/src/modules/reports/lib/resource-spending";
 
 const num = (v: { toString(): string } | null | undefined) => (v === null || v === undefined ? 0 : Number(v.toString()));
 const cents = (n: number) => Math.round(n * 100) / 100;
 const who = (e: { firstName: string; lastName: string; preferredName: string | null }) => `${e.preferredName?.trim() || e.firstName} ${e.lastName}`.trim();
+
+/** "HP LaserJet Pro 4301 · with Ann Lee" or "· at Finance, 2nd floor": where the machine is now. */
+function assetDetail(showWhere: boolean, a: {
+  manufacturer: string | null;
+  modelName: string | null;
+  location: { name: string } | null;
+  assignments: { employee: { firstName: string; lastName: string; preferredName: string | null } | null; location: { name: string } | null }[];
+}): string {
+  const open = showWhere ? a.assignments[0] : undefined;
+  const where = !showWhere ? null : open?.employee ? `with ${who(open.employee)}` : open?.location ? `at ${open.location.name}` : a.location ? `at ${a.location.name}` : null;
+  return ["Asset", [a.manufacturer, a.modelName].filter(Boolean).join(" ") || null, where].filter(Boolean).join(" · ");
+}
 
 export type ConsumptionBy = "item" | "recipient";
 export const parseConsumptionBy = (v: string | null | undefined): ConsumptionBy => (v === "recipient" ? "recipient" : "item");
@@ -31,6 +44,8 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
   if (!access) redirect("/reports");
   const range = spendingRange(period, todayIsoDate());
   const showsCost = access.can("inventory.cost.view");
+  // Who holds a machine is asset information: only for people who may see every asset.
+  const showWhere = Boolean((await getAssetAccess())?.canEverywhere("view"));
   const lines = await prisma.inventoryTransactionLine.findMany({
     where: {
       transaction: {
@@ -54,7 +69,16 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
           recipientEmployee: { select: { id: true, firstName: true, lastName: true, preferredName: true } },
           recipientDepartment: { select: { id: true, name: true } },
           recipientLocation: { select: { id: true, name: true } },
-          recipientAsset: { select: { id: true, assetNumber: true } },
+          recipientAsset: {
+            select: {
+              id: true,
+              assetNumber: true,
+              manufacturer: true,
+              modelName: true,
+              location: { select: { name: true } },
+              assignments: { where: { returnedAt: null }, take: 1, select: { employee: { select: { firstName: true, lastName: true, preferredName: true } }, location: { select: { name: true } } } },
+            },
+          },
         },
       },
     },
@@ -71,7 +95,7 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
           : t.recipientDepartment
             ? [`d:${t.recipientDepartment.id}`, t.recipientDepartment.name, "Department"]
             : t.recipientAsset
-              ? [`a:${t.recipientAsset.id}`, t.recipientAsset.assetNumber, "Asset"]
+              ? [`a:${t.recipientAsset.id}`, t.recipientAsset.assetNumber, assetDetail(showWhere, t.recipientAsset)]
               : t.recipientLocation
                 ? [`l:${t.recipientLocation.id}`, t.recipientLocation.name, "Place"]
                 : [`t:${t.recipientText ?? ""}`, t.recipientText ?? "Not recorded", t.recipientType === "PROJECT" ? "Project or event" : "Other"];

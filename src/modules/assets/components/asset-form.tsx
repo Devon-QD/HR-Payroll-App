@@ -107,6 +107,7 @@ export function AssetForm({
   classificationOptions = [],
   categoryDefaults = {},
   supplierNames = [],
+  notice = null,
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
@@ -124,6 +125,8 @@ export function AssetForm({
   categoryDefaults?: Record<string, CategoryClassificationDefaults>;
   /** The shared supplier register's names, suggested as you type. */
   supplierNames?: string[];
+  /** A line under the title, such as "Filled in from another HP LaserJet". */
+  notice?: React.ReactNode;
 }) {
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
@@ -222,6 +225,8 @@ export function AssetForm({
           </FormPageActions>
         }
       />
+
+      {notice}
 
       {state.status === "error" ? (
         <div
