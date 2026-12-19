@@ -317,6 +317,26 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     permissions: ASSETS_VIEW_CAPABILITIES,
   },
   {
+    id: "resource-spending",
+    title: "Resource spending",
+    description:
+      "What each asset cost in a period: purchase, maintenance and consumables. All time gives the cost of ownership.",
+    href: "/reports/assets/spending",
+    category: "assets",
+    icon: Wallet,
+    permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
+    id: "stock-consumption",
+    title: "Stock consumption",
+    description:
+      "Stock given out in a period, by item or by who received it: people, departments, assets and places, with value.",
+    href: "/reports/assets/consumption",
+    category: "assets",
+    icon: PackageOpen,
+    permissions: ["inventory.view"],
+  },
+  {
     id: "audit-export",
     title: "Audit trail export",
     description:

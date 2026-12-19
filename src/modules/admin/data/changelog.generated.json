@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.201.0",
+    "title": "Resources: spending and consumption reports (R5)",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Two new reports under Reports → Assets. Each has the same period choice (this year, last year, the last 12 months, all time), **Download Excel** in the shared style, and a print page."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Resource spending** (for people who see assets). What each asset cost in the period:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "its purchase, counted when it was bought in the period. All time counts every recorded purchase, dated or not, and a cost confirmed as zero counts as zero;",
+                "children": []
+              },
+              {
+                "text": "its maintenance;",
+                "children": []
+              },
+              {
+                "text": "the stock given to it, for people with View stock costs.",
+                "children": []
+              },
+              {
+                "text": "Rows are the assets with any spending, largest first. Each shows its department and opens the asset.",
+                "children": []
+              },
+              {
+                "text": "Totals for each kind, plus a line for stock given to people, departments, places and projects rather than to an asset.",
+                "children": []
+              },
+              {
+                "text": "**All time** is each asset's cost of ownership. Only assets the viewer may see are counted.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Stock consumption** (for people who see stock). Stock given out in the period, **by item** (quantity, number of issues, value) or **by who received it** (people, departments, assets, places and projects)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Reversed issues are left out. Value is at the cost recorded on each issue, and only people with View stock costs see it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "This completes R5 of the Resources plan. The asset register, warranty, unassigned and outstanding returns reports are unchanged."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.200.0",
     "title": "Resources: asset maintenance (R4)",
     "sections": [
