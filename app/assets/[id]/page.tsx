@@ -19,6 +19,9 @@ import { RegistryReferencesCard } from "@/src/modules/registry/components/regist
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { AssetConsumablesCard } from "@/src/modules/inventory/components/asset-consumables-card";
+import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import { listAssetConsumables } from "@/src/modules/inventory/data/get-fits";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
@@ -73,7 +76,7 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
-  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions, inventory] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
@@ -82,6 +85,9 @@ export default async function AssetDetailPage({
     loadAssetVerificationEntries(access.organizationId, asset.id),
     loadAssetHistory(access.organizationId, asset.id),
     loadClassificationOptions(access.organizationId),
+    getInventoryAccess().then(async (inv) =>
+      inv && inv.organizationId === access.organizationId ? { access: inv, rows: await listAssetConsumables(inv.organizationId, asset) } : null,
+    ),
   ]);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
@@ -116,6 +122,16 @@ export default async function AssetDetailPage({
             target={{ type: "ASSET", id: asset.id, label: asset.assetNumber }}
             returnTo={`/assets/${asset.id}`}
           />
+        }
+        consumables={
+          inventory ? (
+            <AssetConsumablesCard
+              assetId={asset.id}
+              rows={inventory.rows}
+              canIssue={inventory.access.can("inventory.issue")}
+              canManage={inventory.access.can("inventory.items.manage")}
+            />
+          ) : null
         }
         canDelete={canDeleteAssets(access.capabilities) && access.canOn("approve_disposal", asset)}
       />

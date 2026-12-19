@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
+  addItemFit,
   deleteItem,
+  removeItemFit,
   mergeItem,
   removeItemDocument,
   removeItemSupplier,
@@ -194,6 +196,113 @@ export function ItemSupplierForm({ itemId, suppliers }: { itemId: string; suppli
 
 export function RemoveItemSupplierButton({ id, name }: { id: string; name: string }) {
   return <ConfirmDeleteButton action={removeItemSupplier} fields={{ id }} label={`Remove ${name}`} confirmText={`Stop listing ${name} as a supplier of this item?`} iconOnly />;
+}
+
+// ─── Machines it fits ───────────────────────────────────────────────────────
+
+type FitOptions = { assets: { id: string; label: string }[]; models: { manufacturer: string | null; modelName: string; label: string }[] };
+
+export function ItemFitForm({ itemId, options }: { itemId: string; options: FitOptions }) {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<"asset" | "model">("asset");
+  const [model, setModel] = useState<string>("");
+  const [state, formAction, pending] = useInventoryAction(addItemFit, () => setOpen(false));
+  if (!open) {
+    return (
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
+        Add a machine
+      </Button>
+    );
+  }
+  const chosen = model && model !== "other" ? options.models[Number(model)] : null;
+  return (
+    <form action={formAction} className="space-y-2">
+      <input type="hidden" name="itemId" value={itemId} />
+      <input type="hidden" name="kind" value={kind} />
+      <div className="flex flex-wrap gap-3 text-sm" role="radiogroup" aria-label="Fits">
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="fitKind" checked={kind === "asset"} onChange={() => setKind("asset")} />
+          One asset
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="fitKind" checked={kind === "model"} onChange={() => setKind("model")} />
+          Every asset of a model
+        </label>
+      </div>
+      {kind === "asset" ? (
+        <div>
+          <label className={labelClass} htmlFor={`fit-asset-${itemId}`}>
+            Asset
+          </label>
+          <select id={`fit-asset-${itemId}`} name="assetId" required defaultValue="" className={selectClass}>
+            <option value="" disabled>
+              Choose…
+            </option>
+            {options.assets.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.label}
+              </option>
+            ))}
+          </select>
+          <FieldError state={state} name="assetId" />
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <div>
+            <label className={labelClass} htmlFor={`fit-model-${itemId}`}>
+              Model
+            </label>
+            <select id={`fit-model-${itemId}`} value={model} onChange={(e) => setModel(e.target.value)} required className={selectClass}>
+              <option value="" disabled>
+                Choose…
+              </option>
+              {options.models.map((m, i) => (
+                <option key={`${m.manufacturer}|${m.modelName}`} value={String(i)}>
+                  {m.label}
+                </option>
+              ))}
+              <option value="other">Another model…</option>
+            </select>
+          </div>
+          {chosen ? (
+            <>
+              <input type="hidden" name="manufacturer" value={chosen.manufacturer ?? ""} />
+              <input type="hidden" name="modelName" value={chosen.modelName} />
+            </>
+          ) : model === "other" ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div>
+                <label className={labelClass} htmlFor={`fit-maker-${itemId}`}>
+                  Manufacturer
+                </label>
+                <Input id={`fit-maker-${itemId}`} name="manufacturer" placeholder="e.g. HP" />
+              </div>
+              <div>
+                <label className={labelClass} htmlFor={`fit-name-${itemId}`}>
+                  Model
+                </label>
+                <Input id={`fit-name-${itemId}`} name="modelName" required placeholder="As written on the asset" />
+              </div>
+            </div>
+          ) : null}
+          <FieldError state={state} name="modelName" />
+          <p className="text-xs text-muted-foreground">Assets added later with this model pick it up too.</p>
+        </div>
+      )}
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Adding…" : "Add"}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function RemoveItemFitButton({ id, name }: { id: string; name: string }) {
+  return <ConfirmDeleteButton action={removeItemFit} fields={{ id }} label={`Remove ${name}`} confirmText={`Stop listing this item as fitting ${name}?`} iconOnly />;
 }
 
 // ─── Files ──────────────────────────────────────────────────────────────────

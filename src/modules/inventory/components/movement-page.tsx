@@ -50,7 +50,7 @@ export function canRecord(access: InventoryAccess, kind: MovementKind): boolean 
   return access.can("inventory.adjust");
 }
 
-export async function MovementPage({ kind, searchParams }: { kind: MovementKind; searchParams: Promise<{ item?: string; location?: string }> }) {
+export async function MovementPage({ kind, searchParams }: { kind: MovementKind; searchParams: Promise<{ item?: string; location?: string; asset?: string }> }) {
   const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
   if (!canRecord(access, kind)) notFound();
   const options = await getMovementOptions(access.organizationId, kind);
@@ -80,6 +80,7 @@ export async function MovementPage({ kind, searchParams }: { kind: MovementKind;
           showCost={access.can("inventory.cost.view")}
           initialItemId={params.item ?? null}
           initialLocationId={params.location ?? null}
+          initialAssetId={kind === "issue" ? (params.asset ?? null) : null}
         />
       </div>
     </PageShell>
