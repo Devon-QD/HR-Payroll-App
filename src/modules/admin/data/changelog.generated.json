@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.204.0",
+    "title": "Deploy printers from store, and Issue by place",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Built in the \"Toner stock and printer connection\" session for the 10 HP LaserJet Pro MFP 4302fdn printers: they are received with serial numbers through Bulk receive, then handed out and given toner."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Same model card.** Shows how many of the model are in store, deployed, and in repair or being checked, plus where the in-store ones are. People with assign access get **Deploy from store**.",
+                "children": []
+              },
+              {
+                "text": "**Deploy from store** (`/assets/deploy`, also in the Assets add menu and Ctrl+K).",
+                "children": [
+                  {
+                    "text": "Without a model chosen, it lists the models that have machines on the shelf.",
+                    "children": []
+                  },
+                  {
+                    "text": "For a model, it lists that model's available, unpaired machines in your assign scope. Tick each one to hand out and choose a person or place for it, and optionally the department that looks after it. One date and note cover them all.",
+                    "children": []
+                  },
+                  {
+                    "text": "Each machine goes through the same checks as assigning it on its own page. A refused machine doesn't stop the rest, and the result says which ones went.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Issue stock to an asset.**",
+                "children": [
+                  {
+                    "text": "There is a new **At** filter to pick machines by place.",
+                    "children": []
+                  },
+                  {
+                    "text": "Machine labels show the model and who has it or where it is.",
+                    "children": []
+                  },
+                  {
+                    "text": "The stock that fits the chosen machine is one click to add.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.203.0",
     "title": "Same model, and a new asset page layout",
     "sections": [

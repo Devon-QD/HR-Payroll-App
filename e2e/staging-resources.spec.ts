@@ -215,3 +215,14 @@ test("same model: the asset page lists its twins and adds another with the model
   await expect(form.locator('[name="modelName"]')).not.toHaveValue("", { timeout: 10_000 });
   await expect(form.locator('[name="serialNumber"]')).toHaveValue("");
 });
+
+test("Deploy from store opens, and a model with machines on the shelf lists them to hand out", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets/deploy");
+  await expect(page.getByRole("heading", { level: 1, name: "Deploy from store" })).toBeVisible({ timeout: 30_000 });
+  const models = page.getByTestId("deploy-models").getByRole("link");
+  test.skip((await models.count()) === 0, "nothing in store on this copy");
+  await models.first().click();
+  await expect(page).toHaveURL(/\/assets\/deploy\?like=/, { timeout: 30_000 });
+  await expect(page.getByTestId("deploy-form").getByTestId("deploy-row").first()).toBeVisible({ timeout: 30_000 });
+});
