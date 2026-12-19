@@ -8,7 +8,7 @@ import { Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { useDeleteRunner } from "@/src/components/app/collection/delete-menu-item";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { deleteTemplateAction, saveTemplateAction, type TemplateState } from "@/src/modules/registry/actions/registry-template-actions";
 import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
@@ -29,11 +29,9 @@ export function TemplateForm({
   const [, action, pending] = useToastAction(saveTemplateAction, IDLE, (result) => {
     if (result.status === "success") router.push("/settings/registry/templates");
   });
-  const [, remove, removing] = useToastAction(deleteTemplateAction, IDLE, (result) => {
-    if (result.status === "success") router.push("/settings/registry/templates");
-  });
+  // The one shared Delete window (v0.215.0).
+  const [runDelete, deleteDialog, removing] = useDeleteRunner();
   const used = placeholdersIn(body);
-  const confirmDelete = useConfirmSubmit();
   // Settings → Security switches: no Delete while deleting is off.
   const deletionAllowed = useRecordDeletionAllowed();
 
@@ -124,22 +122,30 @@ export function TemplateForm({
         </Button>
       </form>
       {value.id && deletionAllowed ? (
-        <form
-          action={remove}
-          onSubmit={confirmDelete.handler({
-            title: `Delete the template “${value.name}”?`,
-            description: "This can't be undone.",
-            confirmLabel: "Delete template",
-            tone: "destructive",
-          })}
-        >
-          <input type="hidden" name="id" value={value.id} />
-          <Button type="submit" variant="ghost" disabled={removing}>
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            disabled={removing}
+            onClick={() =>
+              void runDelete({
+                noun: "template",
+                name: value.name,
+                redirectTo: "/settings/registry/templates",
+                onConfirm: () => {
+                  const formData = new FormData();
+                  formData.set("id", value.id);
+                  return deleteTemplateAction(IDLE, formData);
+                },
+              })
+            }
+          >
             <Trash2 />
-            Delete template
+            {removing ? "Deleting…" : "Delete template"}
           </Button>
-          {confirmDelete.dialog}
-        </form>
+          {deleteDialog}
+        </>
       ) : null}
     </div>
   );

@@ -7,7 +7,7 @@ import { getPayrollComponentDefinitions } from "@/src/modules/payroll/data/get-p
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Recurring Components",
+  title: "Recurring components",
 };
 
 export const dynamic = "force-dynamic";

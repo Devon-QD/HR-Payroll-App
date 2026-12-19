@@ -2,12 +2,12 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import {
   addOrganizationHolidays,
@@ -45,7 +45,6 @@ export function WhosOutHolidays({
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(initialYear);
   const [pending, startTransition] = useTransition();
-  const [confirm, confirmDialog] = useConfirm();
 
   const existing = useMemo(() => holidaysInYear(records, year), [records, year]);
   const preset = useMemo(() => ttPublicHolidays(year), [year]);
@@ -82,25 +81,10 @@ export function WhosOutHolidays({
     });
   }
 
-  async function remove(id: string, name: string, everyYear: boolean) {
-    const ok = await confirm({
-      title: everyYear ? `Remove the holiday “${name}” from every year?` : `Remove the holiday “${name}”?`,
-      description: "Leave will count the day as a working day again. You can add the holiday back later.",
-      confirmLabel: "Remove holiday",
-      tone: "destructive",
-    });
-    if (!ok) return;
+  async function remove(id: string) {
     const form = new FormData();
     form.set("id", id);
-    startTransition(async () => {
-      const result = await deactivateOrganizationHoliday({ status: "idle", message: "" }, form);
-      if (result.status === "success") {
-        toast.success(`${name} removed.`);
-        router.refresh();
-      } else {
-        toast.error(result.message);
-      }
-    });
+    return deactivateOrganizationHoliday({ status: "idle", message: "" }, form);
   }
 
   return (
@@ -273,23 +257,26 @@ export function WhosOutHolidays({
                       </span>
                     ) : null}
                   </span>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    disabled={pending}
-                    aria-label={h.isRecurring ? `Remove ${h.name} from every year` : `Remove ${h.name}`}
-                    title={h.isRecurring ? "Removes it from every year" : "Remove"}
-                    onClick={() => void remove(h.id, h.name, h.isRecurring)}
-                  >
-                    <Trash2 />
-                  </Button>
+                  {/* Taken off the calendar, not destroyed: "Remove" (v0.215.0 word list). */}
+                  <RowDeleteMenu
+                    label={`More for ${h.name}`}
+                    verb="Remove"
+                    noun="holiday"
+                    name={h.name}
+                    title={h.isRecurring ? `Remove the holiday “${h.name}” from every year?` : undefined}
+                    detail="Leave will count the day as a working day again. You can add the holiday back later."
+                    successMessage={`${h.name} removed.`}
+                    onConfirm={async () => {
+                      const result = await remove(h.id);
+                      return result.status === "success" ? { ok: true, message: `${h.name} removed.` } : result;
+                    }}
+                  />
                 </li>
               ))}
             </ul>
           )}
         </section>
       </div>
-      {confirmDialog}
     </Drawer>
   );
 }

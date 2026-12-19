@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { startTransition, useActionState, useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { CreateModal } from "@/src/components/create-modal";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
@@ -16,7 +18,7 @@ import {
   type OrganizationHolidayFormState,
 } from "@/src/modules/hr/actions/manage-organization-holiday";
 import type { OrganizationHolidayRecord } from "@/src/modules/hr/data/get-organization-holidays";
-import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
+import { previewRecordRemoval, removeRecord } from "@/src/modules/admin/actions/remove-record";
 
 const createInitial: OrganizationHolidayFormState = {
   status: "idle",
@@ -179,24 +181,27 @@ export function OrganizationHolidaysWorkspace({
                     {holiday.isRecurring ? " · recurring yearly" : ""}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => setEditing(holiday)}>
-                  <Pencil />
-                  Edit
-                </Button>
-                <RemoveRecordButton kind="organizationHoliday" id={holiday.id} name={holiday.name} />
-                <form action={deactivateAction}>
-                  <input type="hidden" name="id" value={holiday.id} />
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    size="sm"
+                {/* One ⋯ menu per row: Edit first, Delete last (v0.215.0). */}
+                <RowDeleteMenu
+                  label={`More for ${holiday.name}`}
+                  testId="remove-organizationHoliday"
+                  hasOtherItems
+                  name={holiday.name}
+                  loadPreview={() => previewRecordRemoval("organizationHoliday", holiday.id)}
+                  onConfirm={() => removeRecord("organizationHoliday", holiday.id)}
+                >
+                  <DropdownMenuItem onClick={() => setEditing(holiday)}>Edit</DropdownMenuItem>
+                  <DropdownMenuItem
                     disabled={deactivatePending}
+                    onClick={() => {
+                      const form = new FormData();
+                      form.set("id", holiday.id);
+                      startTransition(() => deactivateAction(form));
+                    }}
                   >
                     Deactivate
-                  </Button>
-                </form>
-                </div>
+                  </DropdownMenuItem>
+                </RowDeleteMenu>
               </div>
             ))}
           </div>

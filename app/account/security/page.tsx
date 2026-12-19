@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
+import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -48,13 +50,13 @@ export default async function AccountSecurityPage({
     : 0;
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-10">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Security</h1>
-        <p className="text-sm text-muted-foreground">
-          Two-step verification protects your account with a code from an
-          authenticator app on your phone.
-        </p>
+    <PageShell className="max-w-3xl">
+      <div className="space-y-3">
+        <PageHeader
+          title="Security"
+          icon={ShieldCheck}
+          description="Two-step verification protects your account with a code from an authenticator app on your phone."
+        />
         {capabilities?.can("administration.view") ? (
           <p className="text-sm">
             <Link
@@ -145,6 +147,6 @@ export default async function AccountSecurityPage({
           <MfaEnrolmentPanel continueHref={continueHref} />
         )}
       </section>
-    </div>
+    </PageShell>
   );
 }

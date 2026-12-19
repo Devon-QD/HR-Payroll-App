@@ -15,6 +15,7 @@ import type { Td4CertificateOverview } from "@/src/modules/payroll/data/get-td4-
 import { TD4_CERTIFICATE_STATUS_LABEL } from "@/src/modules/payroll/lib/td4-certificates";
 import { Badge } from "@/components/ui/badge";
 import { blocksTd4, type Td4Issue } from "@/src/modules/payroll/lib/td4";
+import { CalmCard } from "@/src/components/record/detail";
 
 function IssueLink({ issue }: { issue: Td4Issue }) {
   if (!issue.href) return null;
@@ -161,8 +162,7 @@ export function Td4AnnualReturnView({
           </p>
         </section>
 
-        <section className="space-y-3 rounded-xl border border-border bg-card p-5">
-          <h2 className="text-sm font-semibold text-heading">Files and certificates</h2>
+        <CalmCard title="Files and certificates" className="space-y-3">
           <div className="flex flex-wrap gap-2">
               <a className={buttonVariants({ size: "sm" })} href={`/reports/payroll/td4/etax?year=${year}`} data-testid="td4-etax-download">
                 <Download className="size-4" aria-hidden /> e-Tax upload file (CSV)
@@ -187,7 +187,7 @@ export function Td4AnnualReturnView({
             </li>
             <li>The statements printed here show the same figures for checking with each employee; they are not the IRD form.</li>
           </ul>
-        </section>
+        </CalmCard>
 
         <section>
           <div className="overflow-x-auto">

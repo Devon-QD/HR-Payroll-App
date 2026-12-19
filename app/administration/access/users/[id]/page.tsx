@@ -27,7 +27,7 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
-  title: "User Account",
+  title: "User account",
 };
 
 export const dynamic = "force-dynamic";

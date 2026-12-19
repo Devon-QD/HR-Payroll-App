@@ -62,7 +62,7 @@ import { isEmploymentContractCleanupEligible } from "@/src/modules/hr/lib/expire
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 
 export const metadata: Metadata = {
-  title: "Employment Contract",
+  title: "Employment contract",
 };
 
 export const dynamic = "force-dynamic";

@@ -35,7 +35,7 @@ import { BoardMemberRecordFrame } from "@/src/modules/payroll/components/board-m
 import { getBoardMemberRecord } from "@/src/modules/payroll/data/get-board-members";
 
 export const metadata: Metadata = {
-  title: "Payroll Setup",
+  title: "Payroll setup",
 };
 
 export const dynamic = "force-dynamic";

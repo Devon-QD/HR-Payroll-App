@@ -29,7 +29,7 @@ import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Performance Appraisal",
+  title: "Performance appraisal",
 };
 
 export const dynamic = "force-dynamic";
@@ -112,7 +112,7 @@ export default async function PerformanceAppraisalPage({
 
         <section>
           <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
-            Appraisal Workflow
+            Appraisal workflow
           </h2>
 
           <div className="flex flex-wrap gap-2">
@@ -312,7 +312,7 @@ export default async function PerformanceAppraisalPage({
 
         <section>
           <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
-            Overall Comments and Development
+            Overall comments and development
           </h2>
 
           <div className="grid gap-6 md:grid-cols-2">

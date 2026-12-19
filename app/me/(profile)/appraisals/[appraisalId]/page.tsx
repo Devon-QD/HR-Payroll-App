@@ -17,10 +17,11 @@ import {
 } from "@/src/modules/hr/lib/appraisal-acl";
 import { isFullEmployee } from "@/src/modules/hr/lib/workforce-category";
 import { getEmployeeById } from "@/src/modules/hr/data/get-employee-form-data";
+import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
-  title: "My Appraisal",
+  title: "My appraisal",
 };
 
 export const dynamic = "force-dynamic";
@@ -89,9 +90,8 @@ export default async function MyAppraisalDetailPage({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight">
-                {appraisal.title}
-              </h1>
+              {/* The record band above holds the page's h1 (the person). */}
+              <h2 className={UI_TYPOGRAPHY.entityTitle}>{appraisal.title}</h2>
               <Badge
                 variant={
                   appraisal.status === "COMPLETED"

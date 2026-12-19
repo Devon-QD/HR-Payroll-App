@@ -9,6 +9,7 @@ import { LeaveCalendarVisibilityForm } from "@/src/modules/hr/components/leave-c
 import { loadLeaveCalendarVisibility } from "@/src/modules/hr/data/get-leave-calendar";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { CalmCard } from "@/src/components/record/detail";
 
 export const metadata: Metadata = { title: "Who sees whose leave" };
 export const dynamic = "force-dynamic";
@@ -105,8 +106,7 @@ export default async function LeaveCalendarVisibilityPage() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5" data-testid="whos-out-visibility-roles">
-        <h2 className="text-sm font-semibold text-heading">Roles that see everyone</h2>
+      <CalmCard title="Roles that see everyone" className="space-y-3" data-testid="whos-out-visibility-roles">
         <ul className="grid gap-1 text-sm sm:grid-cols-2">
           {roles.map((role) => (
             <li key={role.name} className="flex justify-between gap-3 rounded-md bg-muted/50 px-3 py-1.5">
@@ -117,10 +117,9 @@ export default async function LeaveCalendarVisibilityPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </CalmCard>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5" data-testid="whos-out-visibility-gaps">
-        <h2 className="text-sm font-semibold text-heading">Reporting line check</h2>
+      <CalmCard title="Reporting line check" className="space-y-3" data-testid="whos-out-visibility-gaps">
         <p className="text-sm text-muted-foreground">
           Managers see the people below them through each position&apos;s &ldquo;reports to&rdquo;. People
           below a gap are seen only by HR and those who see everyone.{" "}
@@ -154,7 +153,7 @@ export default async function LeaveCalendarVisibilityPage() {
             )}
           </div>
         </div>
-      </section>
+      </CalmCard>
     </SettingsSectionChrome>
   );
 }

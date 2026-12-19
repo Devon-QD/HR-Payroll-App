@@ -37,7 +37,8 @@ import {
   canHrIssueCorrespondence,
   canHrSupersedeCorrespondence,
 } from "@/src/modules/hr/lib/correspondence-visibility";
-import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
+import { RemoveRecordMenuItem } from "@/src/modules/admin/components/remove-record-button";
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 
 function label(value: string): string {
   return value
@@ -87,6 +88,8 @@ export function CorrespondenceDetailView({
 }: CorrespondenceDetailViewProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
 
   function runAction(
     action: (formData: FormData) => Promise<CorrespondenceActionResult>,
@@ -223,25 +226,27 @@ export function CorrespondenceDetailView({
     </Button>
   ) : null;
 
-  const canRemove = canManage && !isSelfService;
+  const canRemove = canManage && !isSelfService && deletionAllowed;
   const headerActions = isManagerView
     ? undefined
     : primaryAction || overflowItems.length > 0 || canRemove ? (
         <PageActionsEnd>
           {primaryAction}
-          {canRemove ? (
-            <RemoveRecordButton
-              kind="employeeCorrespondence"
-              id={detail.id}
-              name={detail.title}
-              size="default"
-              redirectTo={`/people/employees/${detail.employee.id}/documents`}
-            />
-          ) : null}
+          {/* Delete is the last item of the ⋯ menu (v0.215.0). */}
           <OverflowMenu
             label="Correspondence actions"
             items={overflowItems}
-          />
+          >
+            {canRemove ? (
+              <RemoveRecordMenuItem
+                kind="employeeCorrespondence"
+                id={detail.id}
+                name={detail.title}
+                separated={overflowItems.length > 0}
+                redirectTo={`/people/employees/${detail.employee.id}/documents`}
+              />
+            ) : null}
+          </OverflowMenu>
         </PageActionsEnd>
       ) : undefined;
 

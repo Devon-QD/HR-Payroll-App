@@ -6,7 +6,7 @@ import { getCorrespondenceDetail } from "@/src/modules/hr/data/get-employee-corr
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "My Document",
+  title: "My document",
 };
 
 export const dynamic = "force-dynamic";

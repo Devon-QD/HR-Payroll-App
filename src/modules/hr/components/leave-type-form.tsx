@@ -183,13 +183,13 @@ export function LeaveTypeForm({
                 : "/people/leave/types"
             }
           >
-            {leaveType ? (
-              <RemoveRecordButton kind="leaveType" id={leaveType.id} name={leaveType.name} size="default" redirectTo="/people/leave/types" />
-            ) : null}
             <Button type="submit" disabled={pending}>
               <Save />
               {pending ? "Saving…" : "Save"}
             </Button>
+            {leaveType ? (
+              <RemoveRecordButton kind="leaveType" id={leaveType.id} name={leaveType.name} iconOnly menuLabel="More for this leave type" redirectTo="/people/leave/types" />
+            ) : null}
           </FormPageActions>
         }
       >

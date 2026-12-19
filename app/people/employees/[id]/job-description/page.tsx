@@ -10,7 +10,7 @@ import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Employee Job Description",
+  title: "Employee job description",
 };
 
 export const dynamic = "force-dynamic";

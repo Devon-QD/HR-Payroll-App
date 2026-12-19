@@ -31,8 +31,9 @@ async function signIn(browser: Browser): Promise<Page> {
   return page;
 }
 
+/** The one shared Delete window (v0.215.0): its button says "Delete". */
 async function confirmDelete(page: Page) {
-  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
 }
 
 function day(offset: number): string {
@@ -50,13 +51,15 @@ test("holidays: add, edit and delete", async ({ browser }) => {
   await page.locator("#holidayDate").fill("2031-03-03");
   await page.getByRole("button", { name: "Add holiday" }).last().click();
   await expect(page.getByText("Holiday added.").first()).toBeVisible({ timeout: SETTLE });
-  const row = page.locator("div.flex", { hasText: name }).filter({ has: page.getByRole("button", { name: "Edit" }) }).last();
-  await row.getByRole("button", { name: "Edit" }).click();
+  // Each row's ⋯ menu holds Edit first and Delete last (v0.215.0).
+  await page.getByRole("button", { name: `More for ${name}` }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
   await page.locator("#edit-name").fill(`${name} edited`);
   await page.getByRole("button", { name: "Save holiday" }).click();
   await expect(page.getByText("Holiday saved.").first()).toBeVisible({ timeout: SETTLE });
   await expect(page.getByText(`${name} edited`).first()).toBeVisible();
-  await page.getByRole("button", { name: `Delete ${name} edited` }).click();
+  await page.getByRole("button", { name: `More for ${name} edited` }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await confirmDelete(page);
   await expect(page.getByText(`Deleted “${name} edited”.`).first()).toBeVisible({ timeout: SETTLE });
   await page.reload();
@@ -71,7 +74,9 @@ test("registry categories: add and delete", async ({ browser }) => {
   await add.getByRole("textbox", { name: "Category" }).fill(name);
   await add.getByRole("button", { name: "Add" }).click();
   await expect(page.locator(`input[value="${name}"]`)).toHaveCount(1, { timeout: SETTLE });
-  await page.getByRole("button", { name: `Delete ${name}` }).click();
+  // List rows: Delete is in the row's ⋯ menu (v0.215.0).
+  await page.getByRole("button", { name: `More for ${name}` }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await confirmDelete(page);
   await expect(page.getByText(`Deleted “${name}”.`).first()).toBeVisible({ timeout: SETTLE });
   await page.reload();

@@ -152,8 +152,10 @@ test("overtime rules: read, try, add a version with a set amount, then delete it
   await expect(added).toContainText("Upcoming", { timeout: SETTLE });
   await expect(added).toContainText("the first 4 hours at TTD 45.00 an hour");
 
-  await added.getByRole("button", { name: /Delete the rules from/ }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  // Edit and Delete are in the version's ⋯ menu (v0.215.0).
+  await added.getByRole("button", { name: /More for the rules from/ }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByTestId("overtime-version").filter({ hasText: "E2E agreement" })).toHaveCount(0, { timeout: SETTLE });
 });
 

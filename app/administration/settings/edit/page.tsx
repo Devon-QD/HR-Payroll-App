@@ -7,7 +7,7 @@ import { getDomainSettings } from "@/src/modules/admin/data/get-domain-settings"
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "Edit Advanced Settings",
+  title: "Edit advanced settings",
 };
 
 export const dynamic = "force-dynamic";

@@ -6,7 +6,7 @@ import { getNumberingSequences } from "@/src/modules/admin/data/get-numbering-se
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "Edit Numbering Sequences",
+  title: "Edit numbering sequences",
 };
 
 export const dynamic = "force-dynamic";

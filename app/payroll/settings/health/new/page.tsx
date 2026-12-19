@@ -7,7 +7,7 @@ import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-p
 import { getOpenPayRunsForRateChange } from "@/src/modules/payroll/data/get-open-pay-runs-for-rate-change";
 
 export const metadata: Metadata = {
-  title: "New Health Surcharge Config",
+  title: "New Health Surcharge config",
 };
 
 export const dynamic = "force-dynamic";

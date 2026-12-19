@@ -9,7 +9,7 @@ import type { HealthProblem } from "@/src/modules/admin/lib/system-health";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "System Health",
+  title: "System health",
 };
 
 export const dynamic = "force-dynamic";

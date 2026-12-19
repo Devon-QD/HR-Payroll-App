@@ -72,7 +72,7 @@ export function PositionAssignmentForm({
       />
 
       <PeoplePageHeader
-        title="Assign Employee"
+        title="Assign employee"
         description={`${data.position.title} · ${data.position.departmentName}`}
         actions={
           <FormPageActions

@@ -7,7 +7,7 @@ import { getStatutoryWhatIfOptions } from "@/src/modules/payroll/data/run-statut
 import { PAYROLL_SALARY_VISIBILITY_CAPABILITIES } from "@/src/modules/payroll/lib/statutory-what-if-request";
 
 export const metadata: Metadata = {
-  title: "Statutory What-if",
+  title: "Statutory what-if",
 };
 
 export const dynamic = "force-dynamic";

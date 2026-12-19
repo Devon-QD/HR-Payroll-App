@@ -12,7 +12,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { todayIsoDate } from "@/src/lib/today";
 
 export const metadata: Metadata = {
-  title: "Allowance Category",
+  title: "Allowance category",
 };
 
 export const dynamic = "force-dynamic";

@@ -198,7 +198,7 @@ test("a reference can be deleted; deleting the latest hands its number back", as
   await page.waitForURL(/\/registry\/[^/]+$/);
   await visible(page, "remove-registryRecord").first().click();
   await expect(page.getByText(/the latest number, so the next reference will use it again/).first()).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await page.waitForURL(/\/registry$/, { timeout: 20_000 });
   await page.goto(`/registry?view=all&query=${encodeURIComponent(`Mistake to delete ${RUN}`)}`);
   await expect(page.getByText(latest).filter({ visible: true })).toHaveCount(0);

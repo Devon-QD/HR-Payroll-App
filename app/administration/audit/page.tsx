@@ -10,7 +10,7 @@ import { canExportAuditTrail } from "@/src/modules/auth/lib/capability-check";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "Audit Trail",
+  title: "Audit trail",
 };
 
 export const dynamic = "force-dynamic";

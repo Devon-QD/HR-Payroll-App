@@ -7,7 +7,7 @@ import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "Edit Letter Template",
+  title: "Edit letter template",
 };
 
 export const dynamic = "force-dynamic";

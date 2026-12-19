@@ -6,7 +6,7 @@ import { getLeaveTypeDetail } from "@/src/modules/hr/data/get-leave-types";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "Edit Leave Type",
+  title: "Edit leave type",
 };
 
 export const dynamic = "force-dynamic";

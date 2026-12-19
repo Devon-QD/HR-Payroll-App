@@ -5,7 +5,7 @@ import { AllowanceCategoryForm } from "@/src/modules/admin/components/allowance-
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "New Allowance Category",
+  title: "New allowance category",
 };
 
 export default async function NewAllowanceCategoryPage() {

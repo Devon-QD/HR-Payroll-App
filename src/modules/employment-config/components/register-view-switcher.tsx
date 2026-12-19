@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { useDeleteRunner } from "@/src/components/app/collection/delete-menu-item";
 import { FieldLabel } from "@/src/components/ui/field";
 import {
   deletePersonalRegisterView,
@@ -49,8 +49,9 @@ export function RegisterViewSwitcher({
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>(currentColumns);
   const [, saveAction, saving] = useToastAction(savePersonalRegisterView);
-  const [, deleteAction, deleting] = useToastAction(deletePersonalRegisterView);
-  const confirmDelete = useConfirmSubmit();
+  // The one shared Delete window (v0.215.0). A personal view, not a record:
+  // the deleting switch does not hide it.
+  const [runDelete, deleteDialog, deleting] = useDeleteRunner();
   const active = views.find((view) => view.active);
   const labelOf = new Map(columns.map((column) => [column.key, column.label]));
 
@@ -101,22 +102,30 @@ export function RegisterViewSwitcher({
         </Button>
       ) : null}
       {active?.scope === "user" ? (
-        <form
-          action={deleteAction}
-          onSubmit={confirmDelete.handler({
-            title: `Delete your view “${active.name}”?`,
-            description: "Only the view goes; no contract or person changes. This can't be undone.",
-            confirmLabel: "Delete view",
-            tone: "destructive",
-          })}
-        >
-          <input type="hidden" name="viewId" value={active.id} />
-          <Button type="submit" variant="ghost" size="sm" disabled={deleting}>
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            disabled={deleting}
+            onClick={() =>
+              void runDelete({
+                title: `Delete your view “${active.name}”?`,
+                detail: "Only the view goes; no contract or person changes.",
+                onConfirm: () => {
+                  const formData = new FormData();
+                  formData.set("viewId", active.id);
+                  return deletePersonalRegisterView(initialState, formData);
+                },
+              })
+            }
+          >
             <Trash2 />
             Delete “{active.name}”
           </Button>
-          {confirmDelete.dialog}
-        </form>
+          {deleteDialog}
+        </>
       ) : null}
 
       {open ? (

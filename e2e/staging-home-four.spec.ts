@@ -145,7 +145,10 @@ test("a leave plan is saved for later, opened again and deleted", async ({ brows
   await expect(planner.getByTestId("leave-planner-save")).toHaveText(/Update saved plan/);
   await shot(page, "saved-plan");
 
-  await planner.getByRole("button", { name: /Delete the saved plan/ }).last().click();
+  // Delete is in the saved plan's ⋯ menu, then the shared Delete window (v0.215.0).
+  await planner.getByRole("button", { name: /More for the saved plan/ }).last().click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("Saved plan deleted.")).toBeVisible();
   await expect(rows).toHaveCount(before - 1);
 });

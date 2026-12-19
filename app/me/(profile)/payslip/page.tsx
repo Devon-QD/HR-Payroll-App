@@ -26,7 +26,7 @@ import {
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "My Payslip",
+  title: "My payslip",
 };
 
 export const dynamic = "force-dynamic";

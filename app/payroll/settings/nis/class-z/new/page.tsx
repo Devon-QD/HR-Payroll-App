@@ -12,7 +12,7 @@ import {
 import { getOpenPayRunsForRateChange } from "@/src/modules/payroll/data/get-open-pay-runs-for-rate-change";
 
 export const metadata: Metadata = {
-  title: "New Class Z Rate Schedule",
+  title: "New Class Z rate schedule",
 };
 
 export const dynamic = "force-dynamic";

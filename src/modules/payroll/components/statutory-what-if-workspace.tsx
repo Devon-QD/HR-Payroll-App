@@ -175,7 +175,7 @@ export function StatutoryWhatIfWorkspace({
 
   return (
     <SettingsSectionChrome
-      title="Statutory What-if"
+      title="Statutory what-if"
       description="Try a draft PAYE configuration or a different NIS / Health Surcharge schedule against a pay period. Calculated in memory with the live payroll code — nothing is saved and no payslips change."
       icon={Calculator}
       actions={

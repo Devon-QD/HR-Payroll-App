@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Bookmark, Columns3, Trash2, Users } from "lucide-react";
+import { Bookmark, Columns3, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { Modal } from "@/src/components/app/overlays/modal";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { deleteRegisterViewAction, saveRegisterViewAction, type ViewState } from "@/src/modules/registry/actions/registry-view-actions";
@@ -19,26 +19,21 @@ import type { SavedRegisterView } from "@/src/modules/registry/services/registry
 const IDLE: ViewState = { status: "idle", message: "" };
 
 function DeleteView({ id, name, shared }: { id: string; name: string; shared: boolean }) {
-  const [, action, pending] = useToastAction(deleteRegisterViewAction, IDLE);
-  const confirmDelete = useConfirmSubmit();
+  // The row's ⋯ menu → the one shared Delete window (v0.215.0).
   return (
-    <form
-      action={action}
-      onSubmit={confirmDelete.handler({
-        title: `Delete the saved view “${name}”?`,
-        description: shared
-          ? "It goes for everyone it is shared with. No references change. This can't be undone."
-          : "No references change. This can't be undone.",
-        confirmLabel: "Delete view",
-        tone: "destructive",
-      })}
-    >
-      <input type="hidden" name="id" value={id} />
-      <Button type="submit" size="icon-sm" variant="ghost" disabled={pending} aria-label={`Delete the view ${name}`}>
-        <Trash2 />
-      </Button>
-      {confirmDelete.dialog}
-    </form>
+    <RowDeleteMenu
+      label={`More for the view ${name}`}
+      noun="saved view"
+      name={name}
+      detail={shared ? "It goes for everyone it is shared with. No references change." : "No references change."}
+      // A personal preference, not a record: not affected by the deleting switch.
+      ignoreDeletionSwitch
+      onConfirm={() => {
+        const formData = new FormData();
+        formData.set("id", id);
+        return deleteRegisterViewAction(IDLE, formData);
+      }}
+    />
   );
 }
 

@@ -9,7 +9,7 @@ import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-p
 import { getOpenPayRunsForRateChange } from "@/src/modules/payroll/data/get-open-pay-runs-for-rate-change";
 
 export const metadata: Metadata = {
-  title: "Edit NIS Class Schedule",
+  title: "Edit NIS class schedule",
 };
 
 export const dynamic = "force-dynamic";

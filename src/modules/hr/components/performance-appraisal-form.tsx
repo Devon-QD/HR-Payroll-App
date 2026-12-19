@@ -66,7 +66,7 @@ export function PerformanceAppraisalForm({
       <input type="hidden" name="employeeId" value={data.employee.id} />
 
       <PeoplePageHeader
-        title="New Performance Appraisal"
+        title="New performance appraisal"
         description={`${data.employee.firstName} ${data.employee.lastName} · ${data.employee.employeeNumber}`}
         actions={
           <FormPageActions

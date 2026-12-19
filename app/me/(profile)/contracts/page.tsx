@@ -16,7 +16,7 @@ import { contractStatusLabel } from "@/src/modules/hr/lib/contract-lifecycle";
 import { expectedSignature } from "@/src/modules/signoff/lib/sign-off";
 
 export const metadata: Metadata = {
-  title: "My Contracts",
+  title: "My contracts",
 };
 
 export const dynamic = "force-dynamic";

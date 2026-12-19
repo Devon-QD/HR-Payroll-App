@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
 
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Hint } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { DeleteMenuHost } from "@/src/components/app/collection/delete-menu-item";
 
 export type RowAction = {
   key: string;
@@ -25,19 +26,27 @@ export type RowAction = {
   separated?: boolean;
 };
 
-/** Per-row "…" menu. Items are links so it works from server components. */
+/**
+ * Per-row "…" menu. Items are links so it works from server components.
+ * Put a <DeleteMenuItem> or <RemoveRecordMenuItem> in `children`: it goes
+ * last, in red, below a divider (the one delete pattern, v0.215.0).
+ */
 export function RowActionsMenu({
   actions,
   label,
   className,
+  children,
 }: {
   actions: RowAction[];
   label: string;
   className?: string;
+  /** Client items after the links — Delete goes here, last. */
+  children?: ReactNode;
 }) {
-  if (actions.length === 0) return null;
+  if (actions.length === 0 && !children) return null;
 
   return (
+    <DeleteMenuHost>
     <DropdownMenu>
       <Hint label={label}>
         <DropdownMenuTrigger
@@ -68,7 +77,9 @@ export function RowActionsMenu({
             </DropdownMenuItem>
           </Fragment>
         ))}
+        {children}
       </DropdownMenuContent>
     </DropdownMenu>
+    </DeleteMenuHost>
   );
 }

@@ -9,7 +9,7 @@ import { TT_NIS_2027_CLASSES } from "@/src/modules/payroll/lib/nis-seed-data";
 import { getOpenPayRunsForRateChange } from "@/src/modules/payroll/data/get-open-pay-runs-for-rate-change";
 
 export const metadata: Metadata = {
-  title: "New NIS Class Schedule",
+  title: "New NIS class schedule",
 };
 
 export const dynamic = "force-dynamic";

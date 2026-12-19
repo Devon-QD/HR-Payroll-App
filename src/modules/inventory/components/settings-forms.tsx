@@ -5,7 +5,11 @@ import { useState } from "react";
 import { Sparkles, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import {
+  RowDeleteMenu,
+  useDeleteRunner,
+  type DeleteRequest,
+} from "@/src/components/app/collection/delete-menu-item";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -24,7 +28,7 @@ import {
   setDefaultStockLocation,
 } from "@/src/modules/inventory/actions/manage-settings";
 import { fieldError, useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
-import type { InventoryFormState } from "@/src/modules/inventory/lib/form-types";
+import { IDLE, type InventoryFormState } from "@/src/modules/inventory/lib/form-types";
 import { FIELD_TYPE_LABELS, FIELD_TYPES } from "@/src/modules/inventory/lib/starters";
 
 export const selectClass =
@@ -37,7 +41,11 @@ export function FieldError({ state, name }: { state: InventoryFormState; name: s
   return message ? <p className="mt-1 text-xs text-destructive">{message}</p> : null;
 }
 
-/** A small delete (or remove) button that asks first. */
+/**
+ * Delete (or Remove) the shared way (v0.215.0). `iconOnly` (list rows): a ⋯
+ * menu with the red item in it. Otherwise one red text button. Both open
+ * the one shared window; `confirmText` is its question.
+ */
 export function ConfirmDeleteButton({
   action,
   fields,
@@ -54,21 +62,45 @@ export function ConfirmDeleteButton({
   /** A permanent delete: hidden while deleting is switched off (Settings → Security switches). */
   deletesRecord?: boolean;
 }) {
-  const [, formAction, pending] = useInventoryAction(action);
-  const confirmSubmit = useConfirmSubmit();
+  const [run, dialog, busy] = useDeleteRunner();
   const deletionAllowed = useRecordDeletionAllowed();
   if (deletesRecord && !deletionAllowed) return null;
+  const verb = label.startsWith("Delete") ? "Delete" : "Remove";
+  // "Delete Pens" → "Pens", for the ⋯ button's name.
+  const subject = label.replace(/^(Delete|Remove)\s+/, "");
+  const request: DeleteRequest = {
+    verb,
+    title: confirmText,
+    onConfirm: () => {
+      const formData = new FormData();
+      for (const [k, v] of Object.entries(fields)) formData.set(k, v);
+      return action(IDLE, formData);
+    },
+  };
+  if (iconOnly) {
+    return (
+      <RowDeleteMenu
+        {...request}
+        label={subject && subject !== label ? `More for ${subject}` : label}
+        ignoreDeletionSwitch={!deletesRecord}
+      />
+    );
+  }
   return (
-    <form action={formAction} onSubmit={confirmSubmit.handler({ title: confirmText, tone: "destructive", confirmLabel: label.startsWith("Delete") ? "Delete" : "Remove" })}>
-      {confirmSubmit.dialog}
-      {Object.entries(fields).map(([k, v]) => (
-        <input key={k} type="hidden" name={k} value={v} />
-      ))}
-      <Button type="submit" variant="ghost" size={iconOnly ? "icon-sm" : "sm"} disabled={pending} aria-label={iconOnly ? `${label}` : undefined} title={label}>
-        <Trash2 data-icon={iconOnly ? undefined : "inline-start"} />
-        {iconOnly ? null : label}
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+        disabled={busy}
+        onClick={() => void run(request)}
+      >
+        <Trash2 data-icon="inline-start" />
+        {busy ? (verb === "Delete" ? "Deleting…" : "Removing…") : label}
       </Button>
-    </form>
+      {dialog}
+    </>
   );
 }
 
@@ -324,7 +356,7 @@ export function StockLocationActions({ locationId, name, isDefault }: { location
       <ConfirmDeleteButton
         action={removeStockLocation}
         fields={{ locationId }}
-        label={`Stop holding stock at ${name}`}
+        label={`Remove ${name}`}
         confirmText={`Stop holding stock at ${name}? The location itself stays in Assets → Locations.`}
         iconOnly
       />

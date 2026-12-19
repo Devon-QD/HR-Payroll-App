@@ -8,7 +8,7 @@ import { getGratuityPolicy } from "@/src/modules/payroll/data/get-gratuity-polic
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Edit Gratuity Policy",
+  title: "Edit gratuity policy",
 };
 
 export const dynamic = "force-dynamic";

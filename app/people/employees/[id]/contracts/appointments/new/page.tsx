@@ -7,7 +7,7 @@ import { getScopedEmployee } from "@/src/modules/employment-config/data/get-scop
 import { requireContractManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "New Acting Appointment",
+  title: "New acting appointment",
 };
 
 export const dynamic = "force-dynamic";

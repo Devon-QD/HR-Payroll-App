@@ -22,7 +22,7 @@ import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-
 import { viewerAccessFor } from "@/src/modules/employment-config/data/load-employment-config";
 
 export const metadata: Metadata = {
-  title: "Employment Contracts",
+  title: "Employment contracts",
 };
 
 export const dynamic = "force-dynamic";

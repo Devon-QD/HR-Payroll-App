@@ -50,7 +50,7 @@ import {
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
-  title: "Employee Overview",
+  title: "Employee overview",
 };
 
 export const dynamic = "force-dynamic";

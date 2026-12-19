@@ -4,7 +4,7 @@ import { CorrespondenceTemplateForm } from "@/src/modules/hr/components/correspo
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "New Letter Template",
+  title: "New letter template",
 };
 
 export const dynamic = "force-dynamic";

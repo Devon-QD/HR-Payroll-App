@@ -13,7 +13,7 @@ import { leaveFormDates } from "@/src/modules/hr/lib/leave-form-dates";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 
 export const metadata: Metadata = {
-  title: "Request Leave",
+  title: "Request leave",
 };
 
 export const dynamic = "force-dynamic";

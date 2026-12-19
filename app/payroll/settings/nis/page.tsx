@@ -11,7 +11,7 @@ import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-pay
 import { RateChangeResultToast } from "@/src/modules/payroll/components/rate-change-confirm";
 
 export const metadata: Metadata = {
-  title: "NIS Earnings Classes",
+  title: "NIS earnings classes",
 };
 
 export const dynamic = "force-dynamic";

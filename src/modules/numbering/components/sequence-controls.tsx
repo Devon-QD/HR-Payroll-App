@@ -5,6 +5,7 @@ import { ListChecks, PauseCircle, PlayCircle, Send, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useDeleteRunner } from "@/src/components/app/collection/delete-menu-item";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import {
   checkPublishAction,
@@ -26,7 +27,8 @@ export function PublishDraftPanel({ sequenceId, canDiscard }: { sequenceId: stri
   const [, publish, publishing] = useToastAction(publishDraftAction, IDLE, (result) => {
     if (result.status === "success") setCheck(null);
   });
-  const [, discard, discarding] = useToastAction(discardDraftAction, IDLE);
+  // Asks first, in the one shared window (v0.215.0).
+  const [runDelete, deleteDialog, discarding] = useDeleteRunner();
 
   function runCheck() {
     setChecking(true);
@@ -44,13 +46,32 @@ export function PublishDraftPanel({ sequenceId, canDiscard }: { sequenceId: stri
           {checking ? "Checking…" : "Check before publishing"}
         </Button>
         {canDiscard ? (
-          <form action={discard}>
-            <input type="hidden" name="sequenceId" value={sequenceId} />
-            <Button type="submit" variant="ghost" size="sm" disabled={discarding}>
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              disabled={discarding}
+              onClick={() =>
+                void runDelete({
+                  title: "Delete the draft changes?",
+                  detail: "The numbering in use stays as it is. Only the unpublished draft goes.",
+                  confirmLabel: "Delete draft",
+                  // A draft of a setting, not a record: not affected by the deleting switch.
+                  onConfirm: () => {
+                    const formData = new FormData();
+                    formData.set("sequenceId", sequenceId);
+                    return discardDraftAction(IDLE, formData);
+                  },
+                })
+              }
+            >
               <Trash2 />
-              Discard draft
+              {discarding ? "Deleting…" : "Delete draft"}
             </Button>
-          </form>
+            {deleteDialog}
+          </>
         ) : null}
       </div>
       {check ? (

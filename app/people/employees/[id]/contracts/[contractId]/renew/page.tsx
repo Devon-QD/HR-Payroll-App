@@ -19,7 +19,7 @@ import {
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Renew Employment Contract",
+  title: "Renew employment contract",
 };
 
 export const dynamic = "force-dynamic";

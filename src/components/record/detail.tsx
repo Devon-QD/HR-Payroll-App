@@ -34,6 +34,7 @@ export function CalmCard({
   className,
   id,
   headingLevel = 2,
+  "data-testid": testId,
 }: {
   icon?: LucideIcon;
   title: ReactNode;
@@ -45,10 +46,17 @@ export function CalmCard({
   className?: string;
   id?: string;
   headingLevel?: 2 | 3;
+  /** Kept from hand-built cards that tests find by id. */
+  "data-testid"?: string;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <section id={id} className={cn("nx-calm-card", className)} data-slot="calm-card">
+    <section
+      id={id}
+      className={cn("nx-calm-card", className)}
+      data-slot="calm-card"
+      data-testid={testId}
+    >
       <div className="nx-calm-card-head">
         {Icon ? <Icon aria-hidden className="nx-calm-card-icon" /> : null}
         <Heading className="nx-calm-card-title">{title}</Heading>

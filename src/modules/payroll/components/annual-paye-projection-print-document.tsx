@@ -117,7 +117,7 @@ export function AnnualPayeProjectionPrintDocument({
               {organizationName ? `${organizationName} · Payroll` : "Payroll"}
             </p>
             <h1 className="mt-1 text-lg font-bold tracking-tight">
-              Employee Annual PAYE Projection
+              Employee annual PAYE projection
             </h1>
             <p className="mt-0.5 text-sm text-neutral-600">
               Tax year {taxYear}

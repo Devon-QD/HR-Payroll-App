@@ -4,7 +4,7 @@ import { LeaveTypeForm } from "@/src/modules/hr/components/leave-type-form";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "New Leave Type",
+  title: "New leave type",
 };
 
 export const dynamic = "force-dynamic";

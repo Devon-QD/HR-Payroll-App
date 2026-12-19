@@ -8,7 +8,7 @@ import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-o
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Enter Appraisal Ratings",
+  title: "Enter appraisal ratings",
 };
 
 export const dynamic = "force-dynamic";

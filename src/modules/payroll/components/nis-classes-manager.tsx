@@ -456,7 +456,7 @@ export function NisClassesDirectory({
 
   return (
     <SettingsSectionChrome
-        title="NIS Earnings Classes"
+        title="NIS earnings classes"
         description="Trinidad & Tobago National Insurance — fixed weekly contributions by earnings class (not a flat salary percentage)."
         actions={
           <div className="flex flex-wrap gap-2">

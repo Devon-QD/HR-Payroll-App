@@ -44,7 +44,7 @@ function correspondenceStatusBadgeVariant(status: string): BadgeVariant {
 }
 
 export const metadata: Metadata = {
-  title: "Documents Search",
+  title: "Documents search",
 };
 
 export const dynamic = "force-dynamic";

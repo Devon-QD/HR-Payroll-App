@@ -306,7 +306,7 @@ export function EditCategoryForm({
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Save category"}
         </Button>
-        <RemoveRecordButton kind="assetCategory" id={category.id} name={category.name} />
+        <RemoveRecordButton kind="assetCategory" id={category.id} name={category.name} iconOnly />
       </div>
     </form>
   );

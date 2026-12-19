@@ -6,7 +6,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { DeleteMenuItem } from "@/src/components/app/collection/delete-menu-item";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
@@ -154,7 +154,6 @@ export function QualificationForm({
       ? createEmployeeQualificationDocument
       : updateEmployeeQualificationDocument;
   const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
-  const confirmSubmit = useConfirmSubmit();
   const deletionAllowed = useRecordDeletionAllowed();
   const [formKey, setFormKey] = useState(0);
   const [documentType, setDocumentType] = useState(
@@ -397,6 +396,23 @@ export function QualificationForm({
                     },
                   ]}
                 />
+              ) : initial && deletionAllowed ? (
+                // Delete is the last item of the record's ⋯ menu (v0.215.0).
+                <OverflowMenu label="Qualification actions" items={[]} testId="qualification-actions">
+                  <DeleteMenuItem
+                    separated={false}
+                    noun="qualification"
+                    name={initial.programme ?? initial.customTypeLabel ?? undefined}
+                    removes={initial.hasAttachment ? ["All its subjects and grades", "Its attached file"] : ["All its subjects and grades"]}
+                    testId="delete-qualification"
+                    onConfirm={() => {
+                      const formData = new FormData();
+                      formData.set("employeeId", employee.id);
+                      formData.set("documentId", initial.id);
+                      return deleteEmployeeQualificationDocument(formData);
+                    }}
+                  />
+                </OverflowMenu>
               ) : null}
             </FormPageActions>
           }
@@ -908,28 +924,6 @@ export function QualificationForm({
         ) : null}
       </form>
 
-      {mode === "edit" && initial && deletionAllowed ? (
-        <form
-          action={async (formData) => {
-            const result = await deleteEmployeeQualificationDocument(formData);
-            if (!result.ok) toast.error(result.message);
-          }}
-          className="mt-8 border-t border-border pt-6"
-          onSubmit={confirmSubmit.handler({
-            title: "Remove this qualification document and all subjects?",
-            confirmLabel: "Delete qualification",
-            tone: "destructive",
-          })}
-        >
-          <input type="hidden" name="employeeId" value={employee.id} />
-          <input type="hidden" name="documentId" value={initial.id} />
-          <Button type="submit" variant="destructive">
-            <Trash2 />
-            Delete qualification
-          </Button>
-          {confirmSubmit.dialog}
-        </form>
-      ) : null}
     </PageShell>
   );
 }

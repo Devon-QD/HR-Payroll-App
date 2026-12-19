@@ -228,7 +228,7 @@ export function NumberingSequencesForm({
     <form onSubmit={formAction}>
 
       <SettingsSectionChrome
-        title="Numbering Sequences"
+        title="Numbering sequences"
         description="Manage prefixes, suffixes, number lengths, starting values and reset rules for system-generated references."
         actions={
           <FormPageActions cancelHref="/administration/numbering-sequences">

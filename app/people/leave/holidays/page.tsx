@@ -6,7 +6,7 @@ import { getOrganizationHolidays } from "@/src/modules/hr/data/get-organization-
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "Organization Holidays",
+  title: "Organization holidays",
 };
 
 export const dynamic = "force-dynamic";

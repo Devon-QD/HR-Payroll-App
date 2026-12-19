@@ -127,7 +127,7 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
             />
           ) : null}
           {viewer.canDelete && !record.legalHold ? (
-            <RemoveRecordButton kind="registryRecord" id={record.id} name={record.subject} label="Delete permanently" />
+            <RemoveRecordButton kind="registryRecord" id={record.id} name={record.subject} />
           ) : null}
     </>
   );

@@ -18,7 +18,7 @@ import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Performance Appraisals",
+  title: "Performance appraisals",
 };
 
 export const dynamic = "force-dynamic";

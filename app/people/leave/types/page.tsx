@@ -30,7 +30,7 @@ function categoryLabel(category: string): string {
 }
 
 export const metadata: Metadata = {
-  title: "Leave Types",
+  title: "Leave types",
 };
 
 export const dynamic = "force-dynamic";

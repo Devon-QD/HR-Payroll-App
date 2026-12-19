@@ -14,7 +14,7 @@ import { leaveFormDates } from "@/src/modules/hr/lib/leave-form-dates";
 import { isLeaveOnBehalfTargetAllowed } from "@/src/modules/hr/lib/leave-request-mode";
 
 export const metadata: Metadata = {
-  title: "Request Leave for Employee",
+  title: "Request leave for employee",
 };
 
 export const dynamic = "force-dynamic";

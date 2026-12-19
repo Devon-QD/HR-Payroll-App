@@ -83,7 +83,7 @@ export function CloseEmploymentContractForm({
       <input type="hidden" name="updatedAt" value={contract.updatedAt} />
 
       <PeoplePageHeader
-        title="Close Employment Contract"
+        title="Close employment contract"
         description={`${contract.employee.firstName} ${contract.employee.lastName} · ${contract.employee.employeeNumber}`}
         actions={
           <FormPageActions

@@ -13,7 +13,6 @@ import {
   matchNavItemPrefix,
   navigationConfig,
 } from "@/src/config/navigation.config";
-import { UI_SURFACE } from "@/src/config/ui-typography";
 import { resolvePeopleSectionIcon } from "@/src/modules/hr/lib/people-section-nav";
 
 type PeoplePageHeaderProps = {
@@ -93,24 +92,22 @@ export function PeoplePageHeader({
         resolveSidebarNavIcon(pathname) ??
         undefined);
 
+  // Rendered straight through PageHeader (no extra wrapper) so title size,
+  // spacing, actions and the Help link match every other page exactly.
   return (
-    <div
-      className={cn(UI_SURFACE.pageHeaderBand, titleAccentClassName, className)}
-    >
-      <PageHeader
-        title={title}
-        description={description}
-        code={code}
-        section={section}
-        status={status}
-        icon={resolvedIcon}
-        badge={badge}
-        avatar={avatar}
-        titleAccentClassName={titleAccentClassName}
-        facts={facts}
-        actions={actions}
-        helpHref={helpHref}
-      />
-    </div>
+    <PageHeader
+      title={title}
+      description={description}
+      code={code}
+      section={section}
+      status={status}
+      icon={resolvedIcon}
+      badge={badge}
+      avatar={avatar}
+      facts={facts}
+      actions={actions}
+      helpHref={helpHref}
+      className={cn(titleAccentClassName, className)}
+    />
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Download, FileText, Trash2, Upload } from "lucide-react";
+import { Download, FileText, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { FieldError } from "@/src/components/ui/field";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
-import { RemoveInErrorDialog } from "@/src/components/app/overlays/remove-in-error-dialog";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { removePositionJobDescription, uploadPositionJobDescription, type JobDescriptionUploadState } from "@/src/modules/hr/actions/upload-position-job-description";
 import type { JobDescriptionFileView } from "@/src/modules/hr/data/get-position-job-description-files";
@@ -69,37 +69,25 @@ export function JobDescriptionUploadForm({ positionId, compact = false }: { posi
   );
 }
 
-/** Remove a version uploaded in error, with a reason (HR, when deleting is allowed). */
+/**
+ * Delete a version uploaded in error, with a reason (HR, when deleting is
+ * allowed): the row's ⋯ menu → the one shared Delete window (v0.215.0).
+ */
 function RemoveJobDescriptionButton({ file, earlierCount }: { file: JobDescriptionFileView; earlierCount: number }) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
   return (
-    <>
-      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`Remove version ${file.versionNumber}`}>
-        <Trash2 />
-        Remove
-      </Button>
-      <RemoveInErrorDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={`Remove version ${file.versionNumber}?`}
-        description={
-          file.isCurrent
-            ? earlierCount > 0
-              ? `${file.fileName} is deleted. The version before it becomes current again.`
-              : `${file.fileName} is deleted. The position will have no job description until a new one is uploaded.`
-            : `${file.fileName} is deleted from the earlier versions.`
-        }
-        onRemove={async (reason) => {
-          const result = await removePositionJobDescription({ fileId: file.id, reason });
-          if (result.ok) {
-            toast.success(result.message);
-            router.refresh();
-          }
-          return result;
-        }}
-      />
-    </>
+    <RowDeleteMenu
+      label={`More for version ${file.versionNumber}`}
+      title={`Delete version ${file.versionNumber} (${file.fileName})?`}
+      detail={
+        file.isCurrent
+          ? earlierCount > 0
+            ? "The version before it becomes current again."
+            : "The position will have no job description until a new one is uploaded."
+          : "It is deleted from the earlier versions."
+      }
+      requireReason={{ label: "What was the mistake?", placeholder: "For example: uploaded to the wrong position" }}
+      onConfirm={({ reason }) => removePositionJobDescription({ fileId: file.id, reason })}
+    />
   );
 }
 

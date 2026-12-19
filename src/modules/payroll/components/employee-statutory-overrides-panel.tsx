@@ -1,15 +1,14 @@
 "use client";
 
-import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import type { DidStep } from "@/src/lib/who-did-what";
 import { useActionState, useEffect } from "react";
-import { Check, Save, Trash2, X } from "lucide-react";
+import { Check, Save, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionHeading } from "@/src/components/ui/section-heading";
@@ -383,62 +382,31 @@ function DeleteOverrideForm({
   status: string;
   canDelete: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
-    deleteStatutoryOverride,
-    decideInitial,
-  );
-  const confirmSubmit = useConfirmSubmit();
-  // Settings → Security switches: no Delete while deleting is off.
-  const deletionAllowed = useRecordDeletionAllowed();
-
-  useEffect(() => {
-    if (state.status === "success" && state.message) {
-      toast.success(state.message);
-    } else if (state.status === "error" && state.message) {
-      toast.error(state.message);
-    }
-  }, [state]);
-
-  if (!canDelete || !deletionAllowed) {
+  if (!canDelete) {
     return null;
   }
 
   const isApplied = status === "APPROVED" || status === "APPLIED";
 
+  // The row's ⋯ menu → the one shared Delete window (v0.215.0). Hidden while
+  // deleting is switched off.
   return (
-    <form
-      action={formAction}
-      className="mt-2"
-      onSubmit={confirmSubmit.handler(
-        isApplied
-          ? {
-              title: `Delete the ${status.replaceAll("_", " ").toLowerCase()} override for ${periodEnd}?`,
-              description:
-                "Open pay runs will recalculate without these amounts.",
-              confirmLabel: "Delete override",
-              tone: "destructive",
-            }
-          : {
-              title: `Delete the override request for ${periodEnd}?`,
-              description: "This cannot be undone.",
-              confirmLabel: "Delete request",
-              tone: "destructive",
-            },
-      )}
-    >
-      <input type="hidden" name="overrideId" value={overrideId} />
-      <Button
-        type="submit"
-        size="sm"
-        variant="outline"
-        disabled={pending}
-        className="text-destructive hover:text-destructive"
-      >
-        <Trash2 className="size-4" />
-        {pending ? "Deleting…" : "Delete"}
-      </Button>
-      {confirmSubmit.dialog}
-    </form>
+    <div className="mt-2">
+      <RowDeleteMenu
+        label={`More for the override for ${periodEnd}`}
+        title={
+          isApplied
+            ? `Delete the ${status.replaceAll("_", " ").toLowerCase()} override for ${periodEnd}?`
+            : `Delete the override request for ${periodEnd}?`
+        }
+        detail={isApplied ? "Open pay runs will recalculate without these amounts." : undefined}
+        onConfirm={() => {
+          const formData = new FormData();
+          formData.set("overrideId", overrideId);
+          return deleteStatutoryOverride(decideInitial, formData);
+        }}
+      />
+    </div>
   );
 }
 

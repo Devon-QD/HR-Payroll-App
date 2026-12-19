@@ -9,7 +9,7 @@ import { getDepartmentStructureOptions } from "@/src/modules/hr/lib/department-s
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
-  title: "Edit Department",
+  title: "Edit department",
 };
 
 export const dynamic = "force-dynamic";

@@ -8,7 +8,7 @@ import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-p
 import { DEFAULT_NIS_ELIGIBILITY } from "@/src/modules/payroll/lib/nis-eligibility";
 
 export const metadata: Metadata = {
-  title: "New NIS Eligibility Thresholds",
+  title: "New NIS eligibility thresholds",
 };
 
 export const dynamic = "force-dynamic";

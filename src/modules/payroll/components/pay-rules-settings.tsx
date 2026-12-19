@@ -1,13 +1,13 @@
 "use client";
 
-import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ConfirmDialog } from "@/src/components/app/overlays/confirm-dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
@@ -188,9 +188,6 @@ function deductionLimitText(version: PayRulesVersion): string {
 export function PayRulesSettings({ versions, saved, canManage }: { versions: PayRulesVersion[]; saved: boolean; canManage: boolean }) {
   const change = useChange();
   const [editing, setEditing] = useState<{ originalFrom: string | null; draft: Draft } | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
-  // Settings → Security switches: no Delete while deleting is off.
-  const deletionAllowed = useRecordDeletionAllowed();
   const today = todayIsoDate();
   const inForce = payRulesOn(versions, today).from;
 
@@ -235,17 +232,18 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               {version.from === inForce ? <Badge variant="secondary">In force</Badge> : null}
               {version.source ? <span className="text-sm text-muted-foreground">{version.source}</span> : null}
               {canManage && !editing ? (
-                <span className="ml-auto flex gap-1">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditing({ originalFrom: version.from, draft: toDraft(version, version.from) })}>
-                    <Pencil />
-                    Edit
-                  </Button>
-                  {versions.length > 1 && deletionAllowed ? (
-                    <Button type="button" variant="ghost" size="sm" aria-label={`Delete the rules from ${formatDisplayDate(version.from)}`} onClick={() => setDeleting(version.from)}>
-                      <Trash2 />
-                    </Button>
-                  ) : null}
-                </span>
+                // One ⋯ menu: Edit first, Delete last → the shared Delete window (v0.215.0).
+                <RowDeleteMenu
+                  className="ml-auto"
+                  label={`More for the rules from ${formatDisplayDate(version.from)}`}
+                  hasOtherItems
+                  blockedReason={versions.length > 1 ? null : "The only rules in use — add newer rules first"}
+                  title="Delete these pay rules?"
+                  detail={`The rules from ${formatDisplayDate(version.from)} are removed. Pay from then on uses the rules before them. Posted pay is not changed.`}
+                  onConfirm={() => deletePayRulesVersion({ from: version.from })}
+                >
+                  <DropdownMenuItem onClick={() => setEditing({ originalFrom: version.from, draft: toDraft(version, version.from) })}>Edit</DropdownMenuItem>
+                </RowDeleteMenu>
               ) : null}
             </div>
             <dl className="mt-2 grid gap-1 text-sm sm:grid-cols-[14rem_1fr]">
@@ -301,24 +299,6 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
 
       <TryHourlyRate versions={versions} />
 
-      <ConfirmDialog
-        open={deleting !== null}
-        onOpenChange={(open) => (open ? null : setDeleting(null))}
-        title="Delete these pay rules?"
-        description={
-          deleting
-            ? `The rules from ${formatDisplayDate(deleting)} are removed. Pay from then on uses the rules before them. Posted pay is not changed.`
-            : undefined
-        }
-        confirmLabel="Delete"
-        tone="destructive"
-        pending={change.pending}
-        onConfirm={() => {
-          const from = deleting;
-          if (!from) return;
-          change.run(() => deletePayRulesVersion({ from }), () => setDeleting(null));
-        }}
-      />
     </SettingsSectionChrome>
   );
 }

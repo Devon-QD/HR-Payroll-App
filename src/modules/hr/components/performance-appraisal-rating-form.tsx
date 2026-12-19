@@ -116,7 +116,7 @@ export function PerformanceAppraisalRatingForm({
       <input type="hidden" name="criteriaJson" value={JSON.stringify(rows)} />
 
       <PeoplePageHeader
-        title="Enter Appraisal Ratings"
+        title="Enter appraisal ratings"
         description={`${appraisal.employee.firstName} ${appraisal.employee.lastName} · ${appraisal.title}`}
         actions={
           <FormPageActions

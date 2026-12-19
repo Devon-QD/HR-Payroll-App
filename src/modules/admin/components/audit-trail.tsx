@@ -119,7 +119,7 @@ export function AuditTrail({
 
   return (
     <SettingsSectionChrome
-        title="Audit Trail"
+        title="Audit trail"
         description="Review immutable records of administrative and system activity across the platform."
         actions={
           canExport && data.total > 0 ? (

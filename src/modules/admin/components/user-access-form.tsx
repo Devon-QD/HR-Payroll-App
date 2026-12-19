@@ -115,9 +115,6 @@ export function UserAccessForm({
         description={`Account, status, and role assignments for ${user.firstName} ${user.lastName}.`}
         actions={
           <FormPageActions cancelHref={userDetailHref}>
-            {user.employeeId ? null : (
-              <RemoveRecordButton kind="user" id={user.id} name={`${user.firstName} ${user.lastName}`} size="default" redirectTo="/administration/access" />
-            )}
             <Button
               type="submit"
               form="user-access-account-form"
@@ -126,6 +123,10 @@ export function UserAccessForm({
               <Save />
               {userPending ? "Saving…" : "Save account"}
             </Button>
+            {/* Delete is last, in the ⋯ menu (v0.215.0). */}
+            {user.employeeId ? null : (
+              <RemoveRecordButton kind="user" id={user.id} name={`${user.firstName} ${user.lastName}`} iconOnly menuLabel="More for this sign-in" redirectTo="/administration/access" />
+            )}
           </FormPageActions>
         }
       >

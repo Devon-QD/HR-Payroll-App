@@ -8,7 +8,7 @@ import { canHrEditCorrespondence } from "@/src/modules/hr/lib/correspondence-vis
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Edit Correspondence",
+  title: "Edit correspondence",
 };
 
 export const dynamic = "force-dynamic";

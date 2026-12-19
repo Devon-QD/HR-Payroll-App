@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Copy, ListTree, Network, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Copy, ListTree, Network, Pencil, Plus, RotateCcw } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { Modal } from "@/src/components/app/overlays/modal";
 import { todayIsoDate } from "@/src/lib/today";
-import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
-import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { addRelationshipType, copyRelationships, deleteRelationshipType, previewRoute, renameRelationshipType, resetRelationships, saveRelationships } from "@/src/modules/governance/actions/workspace";
 import { ImpactDialog } from "@/src/modules/governance/components/impact-dialog";
 import { RouteSteps } from "@/src/modules/governance/components/route-steps";
@@ -242,23 +242,18 @@ function AddTypeDialog({ contexts, pending, error, onClose, onAdd }: { contexts:
 /** The relationship types: built-in ones are fixed; ones added here can be renamed or deleted. */
 function TypesDialog({ workspace: w, rules, onClose }: { workspace: Workspace; rules: RuleRow[]; onClose: () => void }) {
   const change = useChange();
-  const deletionAllowed = useRecordDeletionAllowed();
-  const [confirm, confirmDialog] = useConfirm();
   const [renaming, setRenaming] = useState<{ code: string; name: string; description: string } | null>(null);
   const custom = new Set(w.customTypes.map((t) => t.code));
   const nameOf = (code: string | null) => (code ? w.contexts.find((c) => c.code === code)?.name ?? code : null);
-  const remove = async (t: Workspace["customTypes"][number]) => {
+  // Why a type cannot go yet, known before anyone clicks (v0.215.0).
+  const blockedReason = (t: Workspace["customTypes"][number]) => {
     const used = rules.filter((r) => r.context === t.name).length;
     const children = w.customTypes.filter((c) => c.parentCode === t.code).length;
-    const ok = await confirm({
-      title: `Delete "${t.name}"?`,
-      description: used || children
-        ? `It is still used (${[used ? `${used} ${used === 1 ? "rule" : "rules"} in force` : null, children ? `${children} ${children === 1 ? "type falls" : "types fall"} back to it` : null].filter(Boolean).join(", ")}). Nothing will be deleted until those are ended or changed.`
-        : "It is removed for good. The change is kept in the audit trail.",
-      confirmLabel: "Delete",
-      tone: "destructive",
-    });
-    if (ok) change.run(() => deleteRelationshipType(t.code));
+    const parts = [
+      used ? `Used by ${used} ${used === 1 ? "rule" : "rules"} in force` : null,
+      children ? `${children} ${children === 1 ? "type falls" : "types fall"} back to it` : null,
+    ].filter(Boolean);
+    return parts.length ? parts.join("; ") : null;
   };
   return (
     <Modal open onOpenChange={(o) => { if (!o) onClose(); }} size="md" title="Relationship types" description="Built-in types are fixed. Types added here can be renamed, or deleted while nothing uses them." footer={<Button type="button" variant="outline" onClick={onClose}>Close</Button>}>
@@ -287,10 +282,18 @@ function TypesDialog({ workspace: w, rules, onClose }: { workspace: Workspace; r
                       <span className="text-xs text-muted-foreground">{t ? (nameOf(c.parentCode) ? `Added here · when nobody is set, uses ${nameOf(c.parentCode)}` : "Added here") : "Built in"}</span>
                     </span>
                     {t ? (
-                      <>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => { change.clear(); setRenaming({ code: t.code, name: t.name, description: t.description ?? "" }); }}><Pencil />Rename</Button>
-                        {deletionAllowed ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => void remove(t)}><Trash2 />Delete</Button> : null}
-                      </>
+                      // One ⋯ menu: Rename first, Delete last → the shared Delete window (v0.215.0).
+                      <RowDeleteMenu
+                        label={`More for ${t.name}`}
+                        hasOtherItems
+                        noun="relationship type"
+                        name={t.name}
+                        blockedReason={blockedReason(t)}
+                        detail="The change is kept in the audit trail."
+                        onConfirm={() => deleteRelationshipType(t.code)}
+                      >
+                        <DropdownMenuItem onClick={() => { change.clear(); setRenaming({ code: t.code, name: t.name, description: t.description ?? "" }); }}>Rename</DropdownMenuItem>
+                      </RowDeleteMenu>
                     ) : null}
                   </>
                 )}
@@ -299,7 +302,6 @@ function TypesDialog({ workspace: w, rules, onClose }: { workspace: Workspace; r
           })}
         </ul>
       </div>
-      {confirmDialog}
     </Modal>
   );
 }

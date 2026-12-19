@@ -8,7 +8,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export const metadata: Metadata = {
-  title: "Access Review",
+  title: "Access review",
 };
 
 export const dynamic = "force-dynamic";

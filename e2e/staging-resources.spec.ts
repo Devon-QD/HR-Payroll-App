@@ -184,11 +184,14 @@ test("maintenance: schedule it, record work against it, see it move on, then del
   await expect(card).toContainText("Maintenance to date");
 
   // Tidy up.
-  await card.getByTestId("maintenance-visit").filter({ hasText: `${name} done` }).getByRole("button", { name: /^Delete / }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  // Edit and Delete are in each row's ⋯ menu, then the shared Delete window (v0.215.0).
+  await card.getByTestId("maintenance-visit").filter({ hasText: `${name} done` }).getByRole("button", { name: /^More for / }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(card.getByTestId("maintenance-visit").filter({ hasText: `${name} done` })).toHaveCount(0, { timeout: 20_000 });
-  await schedule.getByRole("button", { name: /^Delete / }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await schedule.getByRole("button", { name: /^More for / }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(schedule).toHaveCount(0, { timeout: 20_000 });
 });
 

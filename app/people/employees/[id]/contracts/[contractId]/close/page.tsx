@@ -8,7 +8,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { requireContractManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "Close Employment Contract",
+  title: "Close employment contract",
 };
 
 export const dynamic = "force-dynamic";

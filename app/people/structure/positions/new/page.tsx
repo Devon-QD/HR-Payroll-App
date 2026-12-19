@@ -5,7 +5,7 @@ import { getPeopleStructure } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "New Position",
+  title: "New position",
 };
 
 export const dynamic = "force-dynamic";

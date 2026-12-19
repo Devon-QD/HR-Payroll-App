@@ -31,7 +31,7 @@ import {
 } from "@/src/modules/payroll/lib/statutory-as-of";
 
 export const metadata: Metadata = {
-  title: "Employee Annual PAYE Projection",
+  title: "Employee annual PAYE projection",
 };
 
 export const dynamic = "force-dynamic";

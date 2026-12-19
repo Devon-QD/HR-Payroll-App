@@ -22,7 +22,8 @@ import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-
 import { useRateChangeConfirm } from "@/src/modules/payroll/components/rate-change-confirm";
 import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
 
-import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
+import { RemoveRecordMenuItem } from "@/src/modules/admin/components/remove-record-button";
+import { RowActionsMenu } from "@/src/components/app/collection/row-actions-menu";
 
 const initialState: PayeTaxFormState = {
   status: "idle",
@@ -497,22 +498,18 @@ export function PayeTaxDirectory({
 
               {canManage ? (
                 <div className="flex items-center justify-end gap-2">
-                  <Button
-                    nativeButton={false}
-                    variant="outline"
-                    size="sm"
-                    render={
-                      <Link href={`/payroll/settings/paye/${config.id}/edit`} />
-                    }
+                  {/* One ⋯ menu: Edit first, Delete last (v0.215.0). */}
+                  <RowActionsMenu
+                    label={`More for ${config.versionLabel?.trim() || `PAYE from ${config.effectiveFrom}`}`}
+                    actions={[{ key: "edit", label: "Edit", href: `/payroll/settings/paye/${config.id}/edit` }]}
                   >
-                    Edit
-                  </Button>
-                  <RemoveRecordButton
-                    kind="payeTaxConfig"
-                    id={config.id}
-                    name={config.versionLabel?.trim() || `PAYE from ${config.effectiveFrom}`}
-                    redirectTo="/payroll/settings/paye"
-                  />
+                    <RemoveRecordMenuItem
+                      kind="payeTaxConfig"
+                      id={config.id}
+                      name={config.versionLabel?.trim() || `PAYE from ${config.effectiveFrom}`}
+                      redirectTo="/payroll/settings/paye"
+                    />
+                  </RowActionsMenu>
                 </div>
               ) : null}
             </div>

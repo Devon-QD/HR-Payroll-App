@@ -10,7 +10,7 @@ import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
-  title: "Edit Position",
+  title: "Edit position",
 };
 
 export const dynamic = "force-dynamic";

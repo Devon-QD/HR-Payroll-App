@@ -12,7 +12,7 @@ import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "Letter Templates",
+  title: "Letter templates",
 };
 
 export const dynamic = "force-dynamic";

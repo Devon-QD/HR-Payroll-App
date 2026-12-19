@@ -8,7 +8,7 @@ import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-
 import { isFullEmployee } from "@/src/modules/hr/lib/workforce-category";
 
 export const metadata: Metadata = {
-  title: "My Job Description",
+  title: "My job description",
 };
 
 export const dynamic = "force-dynamic";

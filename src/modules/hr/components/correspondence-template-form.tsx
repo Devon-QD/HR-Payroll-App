@@ -77,13 +77,13 @@ export function CorrespondenceTemplateForm({
           description="Use {{employeeName}}, {{position}}, {{date}}, {{employeeNumber}}, {{nisNumber}}, and {{birNumber}} placeholders."
           actions={
             <FormPageActions cancelHref={cancelHref}>
-              {mode === "edit" && initial ? (
-                <RemoveRecordButton kind="correspondenceTemplate" id={initial.id} name={initial.name} size="default" redirectTo={cancelHref} />
-              ) : null}
               <Button type="submit" disabled={pending}>
                 <Save />
                 {pending ? "Saving…" : "Save template"}
               </Button>
+              {mode === "edit" && initial ? (
+                <RemoveRecordButton kind="correspondenceTemplate" id={initial.id} name={initial.name} iconOnly menuLabel="More for this template" redirectTo={cancelHref} />
+              ) : null}
             </FormPageActions>
           }
         />

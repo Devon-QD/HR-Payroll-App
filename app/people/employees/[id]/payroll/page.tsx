@@ -4,7 +4,7 @@ import EmployeePayrollPage from "@/app/payroll/employees/[id]/page";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
-  title: "Payroll Setup",
+  title: "Payroll setup",
 };
 
 export const dynamic = "force-dynamic";

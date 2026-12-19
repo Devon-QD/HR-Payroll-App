@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import { PageHeader } from "@/src/components/layout/page-header";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { resolveMeSectionIcon } from "@/src/modules/hr/lib/me-section-nav";
 
 type MePageHeaderProps = {
@@ -70,12 +70,9 @@ export function MePageHeader({
       icon={resolvedIcon}
       badge={badge}
       avatar={avatar}
-      titleAccentClassName={titleAccentClassName}
-      className={className}
+      className={cn(titleAccentClassName, className)}
       helpHref={helpHref}
-      actions={
-        actions ? <PageActionsEnd>{actions}</PageActionsEnd> : undefined
-      }
+      actions={actions}
     />
   );
 }

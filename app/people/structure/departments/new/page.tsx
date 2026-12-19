@@ -6,7 +6,7 @@ import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-
 import { getDepartmentStructureOptions } from "@/src/modules/hr/lib/department-structure";
 
 export const metadata: Metadata = {
-  title: "New Department",
+  title: "New department",
 };
 
 export default async function NewDepartmentPage() {

@@ -1,12 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { useDeleteRunner } from "@/src/components/app/collection/delete-menu-item";
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { deleteRateVersion } from "@/src/modules/payroll/actions/manage-rate-version-deletes";
 
@@ -27,31 +24,18 @@ export function RateVersionDeleteSection({
   label: string;
   blockedReason: string | null;
 }) {
-  const router = useRouter();
-  const [confirm, dialog] = useConfirm();
-  const [pending, startTransition] = useTransition();
+  const [runDelete, dialog, pending] = useDeleteRunner();
   const deletionAllowed = useRecordDeletionAllowed();
 
   if (!deletionAllowed) return null;
 
-  async function run() {
-    const ok = await confirm({
-      title: `Delete “${label}”?`,
-      description:
-        "Use this when the version was saved by mistake. It is removed permanently and open pay runs from that date are worked out again with the rates still in force. The audit log keeps a record.",
-      confirmLabel: "Delete version",
-      tone: "destructive",
-    });
-    if (!ok) return;
-    startTransition(async () => {
-      const result = await deleteRateVersion({ kind, key: versionKey });
-      if (!result.ok) {
-        toast.error(result.message);
-        return;
-      }
-      toast.success(result.message);
-      if (result.redirectTo) router.replace(result.redirectTo);
-      router.refresh();
+  function run() {
+    // The one shared Delete window (v0.215.0).
+    void runDelete({
+      name: label,
+      detail:
+        "Use this when the version was saved by mistake. Open pay runs from that date are worked out again with the rates still in force. The audit log keeps a record.",
+      onConfirm: () => deleteRateVersion({ kind, key: versionKey }),
     });
   }
 
@@ -67,12 +51,12 @@ export function RateVersionDeleteSection({
       </p>
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
-        className="mt-3"
+        className="mt-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
         disabled={Boolean(blockedReason) || pending}
         title={blockedReason ?? undefined}
-        onClick={() => void run()}
+        onClick={run}
       >
         <Trash2 />
         {pending ? "Deleting…" : "Delete version"}

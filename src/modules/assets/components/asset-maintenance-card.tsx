@@ -1,15 +1,15 @@
 "use client";
 
-import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useState } from "react";
-import { CalendarClock, Pencil, Plus, Trash2, Wrench } from "lucide-react";
+import { CalendarClock, Plus, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import {
@@ -205,20 +205,41 @@ function ScheduleForm({ assetId, schedule, today, onClose }: { assetId: string; 
   );
 }
 
-function DeleteButton({ id, action, label, description, deletesRecord = false }: { id: string; action: Action; label: string; description: string; deletesRecord?: boolean }) {
-  const [, formAction, pending] = useToastAction(action);
-  const confirm = useConfirmSubmit();
-  // Settings → Security switches: recorded work can't be deleted while deleting is off.
-  const deletionAllowed = useRecordDeletionAllowed();
-  if (deletesRecord && !deletionAllowed) return null;
+/** A row's ⋯ menu: Edit first, Delete last → the one shared Delete window (v0.215.0). */
+function RowMenu({
+  id,
+  action,
+  name,
+  noun,
+  description,
+  onEdit,
+  deletesRecord = false,
+}: {
+  id: string;
+  action: Action;
+  name: string;
+  noun: string;
+  description: string;
+  onEdit: () => void;
+  /** Recorded work: hidden while deleting is switched off (Settings → Security switches). */
+  deletesRecord?: boolean;
+}) {
   return (
-    <form action={formAction} onSubmit={confirm.handler({ title: label, description, confirmLabel: "Delete", tone: "destructive" })}>
-      {confirm.dialog}
-      <input type="hidden" name="id" value={id} />
-      <Button type="submit" variant="ghost" size="icon-sm" aria-label={label} disabled={pending}>
-        <Trash2 />
-      </Button>
-    </form>
+    <RowDeleteMenu
+      label={`More for ${name}`}
+      hasOtherItems
+      noun={noun}
+      name={name}
+      detail={description}
+      ignoreDeletionSwitch={!deletesRecord}
+      onConfirm={() => {
+        const formData = new FormData();
+        formData.set("id", id);
+        return action(idle, formData);
+      }}
+    >
+      <DropdownMenuItem onClick={onEdit}>Edit</DropdownMenuItem>
+    </RowDeleteMenu>
   );
 }
 
@@ -252,12 +273,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
                   <span className="flex shrink-0 items-center gap-1">
                     {s.isActive ? <Badge variant={TONE[s.due.state]}>{s.due.label}</Badge> : <Badge variant="secondary">Off</Badge>}
                     {canEdit ? (
-                      <>
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={`Edit ${s.title}`} onClick={() => setOpen(`s:${s.id}`)}>
-                          <Pencil />
-                        </Button>
-                        <DeleteButton id={s.id} action={deleteMaintenanceSchedule} label={`Delete ${s.title}?`} description="The schedule goes; work already recorded is kept." />
-                      </>
+                      <RowMenu id={s.id} action={deleteMaintenanceSchedule} noun="schedule" name={s.title} onEdit={() => setOpen(`s:${s.id}`)} description="The schedule goes; work already recorded is kept." />
                     ) : null}
                   </span>
                 </li>
@@ -306,12 +322,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
                     <span className="flex shrink-0 items-center gap-1">
                       {v.cost !== null ? <span className="tabular-nums">{money(v.cost, view.currency)}</span> : null}
                       {canEdit ? (
-                        <>
-                          <Button type="button" variant="ghost" size="icon-sm" aria-label={`Edit ${v.title}`} onClick={() => setOpen(`v:${v.id}`)}>
-                            <Pencil />
-                          </Button>
-                          <DeleteButton deletesRecord id={v.id} action={deleteMaintenance} label={`Delete ${v.title}?`} description="The record and its cost are removed. A schedule it counted for keeps its next due date." />
-                        </>
+                        <RowMenu deletesRecord id={v.id} action={deleteMaintenance} noun="work record" name={v.title} onEdit={() => setOpen(`v:${v.id}`)} description="The record and its cost are removed. A schedule it counted for keeps its next due date." />
                       ) : null}
                     </span>
                   </li>

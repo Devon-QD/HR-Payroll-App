@@ -1,15 +1,15 @@
 "use client";
 
-import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useMemo, useState, useTransition } from "react";
-import { Pencil, Save, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
-import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
@@ -222,33 +222,6 @@ function KeepForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
 function OverrideItem({ row }: { row: LeaveOverrideRow }) {
   const [editing, setEditing] = useState(false);
   const [editState, onEdit, editPending] = useOverrideAction(updateLeaveOverrideText);
-  const [confirm, confirmDialog] = useConfirm();
-  const [deletePending, startDelete] = useTransition();
-  const deletionAllowed = useRecordDeletionAllowed();
-
-  async function onDelete() {
-    const ok = await confirm({
-      title: "Delete this override?",
-      description:
-        row.kind === "MOVE_TO_CONTRACT"
-          ? "The moved days go back where they came from."
-          : row.kind === "KEEP_AT_CONTRACT_END"
-            ? "These days are warned about again, and can be lost at the end of the contract."
-            : "The waiting period applies again.",
-      confirmLabel: "Delete",
-      tone: "destructive",
-    });
-    if (!ok) return;
-    startDelete(async () => {
-      const formData = new FormData();
-      formData.set("overrideId", row.id);
-      // Toast from the result: this row leaves the page when it succeeds.
-      const result = await deleteLeaveOverride(idle, formData);
-      if (result.status === "error") toast.error(result.message);
-      if (result.status === "success") toast.success(result.message);
-    });
-  }
-
   return (
     <li className="space-y-2 px-4 py-3" data-testid="leave-override-row">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -288,18 +261,26 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
             {row.recordedByName ? ` by ${row.recordedByName}` : ""}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={() => setEditing((on) => !on)}>
-            <Pencil />
-            Edit
-          </Button>
-          {deletionAllowed ? (
-            <Button type="button" size="sm" variant="outline" disabled={deletePending} onClick={() => void onDelete()}>
-              <Trash2 />
-              {deletePending ? "Deleting…" : "Delete"}
-            </Button>
-          ) : null}
-        </div>
+        {/* One ⋯ menu: Edit first, Delete last → the shared Delete window (v0.215.0). */}
+        <RowDeleteMenu
+          label="More for this override"
+          hasOtherItems
+          title="Delete this override?"
+          detail={
+            row.kind === "MOVE_TO_CONTRACT"
+              ? "The moved days go back where they came from."
+              : row.kind === "KEEP_AT_CONTRACT_END"
+                ? "These days are warned about again, and can be lost at the end of the contract."
+                : "The waiting period applies again."
+          }
+          onConfirm={() => {
+            const formData = new FormData();
+            formData.set("overrideId", row.id);
+            return deleteLeaveOverride(idle, formData);
+          }}
+        >
+          <DropdownMenuItem onClick={() => setEditing((on) => !on)}>{editing ? "Close edit" : "Edit"}</DropdownMenuItem>
+        </RowDeleteMenu>
       </div>
       {editing ? (
         <form onSubmit={onEdit} className="grid gap-3 border-t border-border pt-3">
@@ -313,7 +294,6 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
           </div>
         </form>
       ) : null}
-      {confirmDialog}
     </li>
   );
 }

@@ -120,13 +120,13 @@ export function AllowanceCategoryForm({
                 : "/administration/allowances"
             }
           >
-            {category ? (
-              <RemoveRecordButton kind="allowanceCategory" id={category.id} name={category.name} size="default" redirectTo="/administration/allowances" />
-            ) : null}
             <Button type="submit" disabled={pending}>
               <Save />
               {pending ? "Saving…" : "Save category"}
             </Button>
+            {category ? (
+              <RemoveRecordButton kind="allowanceCategory" id={category.id} name={category.name} iconOnly menuLabel="More for this category" redirectTo="/administration/allowances" />
+            ) : null}
           </FormPageActions>
         }
       >

@@ -1,20 +1,67 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import {
+  DeleteMenuItem,
+  RowDeleteMenu,
+  useDeleteRunner,
+  type DeleteRequest,
+} from "@/src/components/app/collection/delete-menu-item";
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { previewRecordRemoval, removeRecord } from "@/src/modules/admin/actions/remove-record";
 import type { RemovableKind } from "@/src/modules/admin/lib/removable-kinds";
 
+type RemoveRecordProps = {
+  kind: RemovableKind;
+  id: string;
+  /** For the window and the accessible label: "Delete Christmas Day". */
+  name?: string;
+  /** Overrides where to go afterwards (default: the kind's own, else stay). */
+  redirectTo?: string;
+  onRemoved?: () => void;
+};
+
+/** The shared delete request for a removable kind (see lib/removable-kinds.ts). */
+function removeRecordRequest({ kind, id, name, redirectTo, onRemoved }: RemoveRecordProps): DeleteRequest {
+  return {
+    name,
+    // Asks the server what would go with it (or why it cannot go) first.
+    loadPreview: () => previewRecordRemoval(kind, id),
+    onConfirm: async () => {
+      const result = await removeRecord(kind, id);
+      return redirectTo && result.status === "success" ? { ...result, redirectTo } : result;
+    },
+    onDone: onRemoved,
+  };
+}
+
+/**
+ * Permanent delete for a record people added, inside a ⋯ menu (Delete last,
+ * in red). Use in RowActionsMenu / OverflowMenu children.
+ */
+export function RemoveRecordMenuItem(props: RemoveRecordProps & { label?: string; separated?: boolean }) {
+  const { label, separated, ...rest } = props;
+  return (
+    <DeleteMenuItem
+      {...removeRecordRequest(rest)}
+      label={label}
+      separated={separated}
+      testId={`remove-${rest.kind}`}
+    />
+  );
+}
+
 /**
  * Permanent delete for a record people added (see lib/removable-kinds.ts).
- * Asks the server what would go with it (or why it cannot go), confirms,
- * deletes, and toasts from the result (the row may vanish on refresh).
+ * Uses the one shared Delete window: it names the item, lists what goes
+ * with it, or explains why it cannot go — before anything is deleted.
+ *
+ * - `iconOnly` (list rows, or a form's header next to Save): a ⋯ menu with
+ *   Delete in it, like every other row.
+ * - otherwise (foot of an edit form, a dialog): one red text "Delete" button.
+ *
  * Renders nothing while deleting is switched off (Settings → Security switches).
  */
 export function RemoveRecordButton({
@@ -26,91 +73,45 @@ export function RemoveRecordButton({
   size = "sm",
   redirectTo,
   onRemoved,
-}: {
-  kind: RemovableKind;
-  id: string;
-  /** For the accessible label: "Delete Christmas Day". */
-  name?: string;
+  menuLabel,
+}: RemoveRecordProps & {
   label?: string;
   iconOnly?: boolean;
+  /** Name of the ⋯ button when `iconOnly` (default "More for {name}"). */
+  menuLabel?: string;
   size?: "xs" | "sm" | "default";
-  /** Overrides where to go afterwards (default: the kind's own, else stay). */
-  redirectTo?: string;
-  onRemoved?: () => void;
 }) {
-  const router = useRouter();
-  const [confirm, dialog] = useConfirm();
-  const [pending, startTransition] = useTransition();
-  const [checking, setChecking] = useState(false);
+  const [run, dialog, busy] = useDeleteRunner();
   const deletionAllowed = useRecordDeletionAllowed();
-
-  async function run() {
-    setChecking(true);
-    let preview: Awaited<ReturnType<typeof previewRecordRemoval>>;
-    try {
-      preview = await previewRecordRemoval(kind, id);
-    } finally {
-      setChecking(false);
-    }
-    if (!preview.ok) {
-      toast.error(preview.message);
-      return;
-    }
-    const ok = await confirm({
-      title: `Delete ${preview.noun} “${preview.name}”?`,
-      description: (
-        <span className="block space-y-2">
-          <span className="block">This deletes it permanently. It cannot be undone; the audit log keeps a record that it was deleted.</span>
-          {preview.removes.length ? (
-            <span className="block">
-              Also removed:
-              <span className="mt-1 block list-disc space-y-0.5 pl-5">
-                {preview.removes.map((item) => (
-                  <span key={item} className="list-item">
-                    {item}
-                  </span>
-                ))}
-              </span>
-            </span>
-          ) : null}
-        </span>
-      ),
-      confirmLabel: "Delete permanently",
-      tone: "destructive",
-    });
-    if (!ok) return;
-    startTransition(async () => {
-      const result = await removeRecord(kind, id);
-      if (result.status === "success") {
-        toast.success(result.message);
-        onRemoved?.();
-        const target = redirectTo ?? result.redirectTo;
-        if (target) router.push(target);
-        router.refresh();
-      } else {
-        toast.error(result.message);
-      }
-    });
-  }
+  const request = removeRecordRequest({ kind, id, name, redirectTo, onRemoved });
 
   if (!deletionAllowed) return null;
-  const busy = pending || checking;
+
+  if (iconOnly) {
+    return (
+      <RowDeleteMenu
+        {...request}
+        label={menuLabel ?? (name ? `More for ${name}` : "More actions")}
+        testId={`remove-${kind}`}
+      />
+    );
+  }
+
   return (
     <>
       <Button
         type="button"
-        variant={iconOnly ? "ghost" : "outline"}
-        size={iconOnly ? (size === "xs" ? "icon-xs" : "icon-sm") : size}
-        className="text-destructive hover:text-destructive"
+        variant="ghost"
+        size={size}
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
         disabled={busy}
-        onClick={run}
+        onClick={() => void run(request)}
         aria-label={name ? `Delete ${name}` : label}
-        title={iconOnly ? (name ? `Delete ${name}` : label) : undefined}
         data-testid={`remove-${kind}`}
         data-remove-id={id}
       >
         <Trash2 />
-        {iconOnly ? null : busy ? "Deleting…" : label}
+        {busy ? "Deleting…" : label}
       </Button>
       {dialog}
     </>

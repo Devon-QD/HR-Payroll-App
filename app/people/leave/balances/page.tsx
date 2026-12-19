@@ -58,7 +58,7 @@ import {
 } from "@/src/modules/hr/lib/contract-year-leave-display";
 
 export const metadata: Metadata = {
-  title: "Leave Balances",
+  title: "Leave balances",
 };
 
 export const dynamic = "force-dynamic";
@@ -841,7 +841,7 @@ export default async function LeaveBalancesPage({
   return (
     <PageShell size="lg">
       <PeoplePageHeader
-        title="Leave Balances"
+        title="Leave balances"
         description="Search by name for contract-year entitlement, taken, and available leave. Vacation use-or-lose alerts open this same employee breakdown."
       />
 

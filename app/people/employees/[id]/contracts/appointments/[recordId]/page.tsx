@@ -32,7 +32,7 @@ import { canViewProfilePhoto, getProfilePhotoSrc } from "@/src/modules/hr/data/p
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
-  title: "Acting Appointment",
+  title: "Acting appointment",
 };
 
 export const dynamic = "force-dynamic";

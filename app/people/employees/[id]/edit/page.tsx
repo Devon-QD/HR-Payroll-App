@@ -10,7 +10,7 @@ import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Edit Employee",
+  title: "Edit employee",
 };
 
 export const dynamic = "force-dynamic";

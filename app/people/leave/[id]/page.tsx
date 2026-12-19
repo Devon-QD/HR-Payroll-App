@@ -34,7 +34,7 @@ import { getLeaveCorrectionLinks } from "@/src/modules/workflow/data/get-leave-c
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 
 export const metadata: Metadata = {
-  title: "Leave Request",
+  title: "Leave request",
 };
 
 export const dynamic = "force-dynamic";

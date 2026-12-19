@@ -6,7 +6,7 @@ import { getAllowanceCategoryById } from "@/src/modules/admin/data/get-allowance
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "Edit Allowance Category",
+  title: "Edit allowance category",
 };
 
 export const dynamic = "force-dynamic";

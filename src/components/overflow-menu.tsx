@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { DeleteMenuHost } from "@/src/components/app/collection/delete-menu-item";
 
 export type OverflowMenuItem = {
   key: string;
@@ -29,23 +30,28 @@ type OverflowMenuProps = {
   testId?: string;
   /** Optional custom trigger; defaults to ⋮ icon button. */
   trigger?: ReactNode;
+  /** Client items after `items` — put <DeleteMenuItem> here so Delete is last. */
+  children?: ReactNode;
 };
 
 /**
  * Shared ⋮ overflow menu — square edges, ghost trigger.
  * Use `href` for navigation items; `onSelect` for in-place actions.
- * Mark irreversible actions with `destructive`.
+ * Mark irreversible actions with `destructive`. For deletes, pass a
+ * <DeleteMenuItem> as a child: it opens the shared Delete window.
  */
 export function OverflowMenu({
   label,
   items,
   testId,
   trigger,
+  children,
 }: OverflowMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  if (items.length === 0) return null;
+  if (items.length === 0 && !children) return null;
 
   return (
+    <DeleteMenuHost>
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger
         render={
@@ -98,7 +104,9 @@ export function OverflowMenu({
             )}
           </div>
         ))}
+        {children}
       </DropdownMenuContent>
     </DropdownMenu>
+    </DeleteMenuHost>
   );
 }

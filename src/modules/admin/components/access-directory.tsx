@@ -219,7 +219,7 @@ export function AccessDirectory({
 
   return (
     <SettingsSectionChrome
-        title="Users and Roles"
+        title="Users and roles"
         description="Manage platform accounts and security role assignments."
         actions={
           <PageActionsEnd>

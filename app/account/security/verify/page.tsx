@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { KeyRound } from "lucide-react";
 
+import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
 import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { StepUpForm } from "@/src/modules/auth/components/mfa-forms";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -34,23 +36,18 @@ export default async function StepUpVerifyPage({ searchParams }: VerifyPageProps
   }
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-6 px-4 py-10">
-      <div className="space-y-1">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">
-          <KeyRound className="size-5" aria-hidden />
-          Confirm it&apos;s you
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          This action handles sensitive data (bank details, payments or access
-          rights). Enter a code from your authenticator app to continue.
-        </p>
-      </div>
+    <PageShell className="max-w-xl">
+      <PageHeader
+        title="Confirm it's you"
+        icon={KeyRound}
+        description="This action handles sensitive data (bank details, payments or access rights). Enter a code from your authenticator app to continue."
+      />
       <StepUpForm next={next} />
       <p className="text-xs text-muted-foreground">
         <Link href={next} className="underline underline-offset-4">
           Cancel
         </Link>
       </p>
-    </div>
+    </PageShell>
   );
 }

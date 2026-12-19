@@ -1,16 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "@/src/components/app/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Save, Trash2, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  confirmCopy,
-  useConfirmSubmit,
-} from "@/src/components/app/overlays/confirm-dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -70,11 +68,6 @@ export function EmployeePriorEmploymentForm({
     initialState,
     { resetOnSuccess: true },
   );
-  const [archiveState, archiveAction, archivePending] = useActionState(
-    archivePriorEmploymentYtd,
-    initialState,
-  );
-  const confirmSubmit = useConfirmSubmit();
   const [editingRecord, setEditingRecord] =
     useState<PriorEmploymentYtdSetup | null>(null);
   const prior = setup.priorEmployment;
@@ -109,14 +102,6 @@ export function EmployeePriorEmploymentForm({
     }
   }, [saveState, router]);
 
-  useEffect(() => {
-    if (archiveState.status === "success" && archiveState.message) {
-      toast.success(archiveState.message);
-      router.refresh();
-    } else if (archiveState.status === "error" && archiveState.message) {
-      toast.error(archiveState.message);
-    }
-  }, [archiveState, router]);
 
   // Drop edit mode when the target row disappears after delete/revalidation
   // (adjust state during render — avoids a third useEffect).
@@ -275,51 +260,32 @@ export function EmployeePriorEmploymentForm({
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={savePending || archivePending}
-                      onClick={() => beginEdit(record)}
-                    >
-                      <Pencil className="size-4" />
-                      Edit
-                    </Button>
-                    <form
-                      action={archiveAction}
-                      onSubmit={(event) => {
-                        confirmSubmit.handler({
-                          ...confirmCopy(
-                            `Delete prior employment for ${record.employerName}?\n\nIt will no longer count toward YTD totals. The record is archived and purged after retention.`,
-                          ),
-                          confirmLabel: "Delete",
-                          tone: "destructive",
-                        })(event);
-                        // Held until confirmed; runs on the confirmed submit.
-                        if (event.defaultPrevented) {
-                          return;
-                        }
-                        if (editingRecord?.id === record.id) {
+                    {/* One ⋯ menu: Edit first, Remove last → the shared window (v0.215.0).
+                        It is archived (taken off the totals), so the word is "Remove". */}
+                    <RowDeleteMenu
+                      label={`More for ${record.employerName}`}
+                      hasOtherItems
+                      verb="Remove"
+                      title={`Remove prior employment for ${record.employerName}?`}
+                      detail="It will no longer count toward YTD totals. The record is archived and purged after retention."
+                      onConfirm={async () => {
+                        const formData = new FormData();
+                        formData.set("employeeId", setup.employee.id);
+                        formData.set("recordId", record.id);
+                        const result = await archivePriorEmploymentYtd(initialState, formData);
+                        if (result.status === "success" && editingRecord?.id === record.id) {
                           setEditingRecord(null);
                         }
+                        return result;
                       }}
                     >
-                      <input
-                        type="hidden"
-                        name="employeeId"
-                        value={setup.employee.id}
-                      />
-                      <input type="hidden" name="recordId" value={record.id} />
-                      <Button
-                        type="submit"
-                        variant="destructive"
-                        size="sm"
-                        disabled={archivePending}
+                      <DropdownMenuItem
+                        disabled={savePending}
+                        onClick={() => beginEdit(record)}
                       >
-                        <Trash2 className="size-4" />
-                        {archivePending ? "Deleting…" : "Delete"}
-                      </Button>
-                    </form>
+                        Edit
+                      </DropdownMenuItem>
+                    </RowDeleteMenu>
                   </div>
                 </div>
                 <div className="grid gap-2 md:grid-cols-3">
@@ -891,7 +857,6 @@ export function EmployeePriorEmploymentForm({
           </Button>
         </form>
       </div>
-      {confirmSubmit.dialog}
     </PageShell>
   );
 }

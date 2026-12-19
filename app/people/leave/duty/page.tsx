@@ -11,6 +11,7 @@ import { listDutyForms, type DutyListRow } from "@/src/modules/hr/data/get-duty-
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { DUTY_DEFAULTS, DUTY_STATUS_LABEL, DUTY_TITLE } from "@/src/modules/hr/lib/duty-sign-off";
 import { loadDutySettings } from "@/src/modules/hr/services/duty-sign-offs";
+import { CalmCard } from "@/src/components/record/detail";
 
 export const metadata: Metadata = { title: "Duty forms" };
 export const dynamic = "force-dynamic";
@@ -44,19 +45,16 @@ export default async function DutySettingsPage() {
           their supervisor confirms the day.
         </>
       }>
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5" data-testid="duty-open">
-        <h2 className="text-sm font-semibold text-heading">Open</h2>
+      <CalmCard title="Open" className="space-y-3" data-testid="duty-open">
         <Forms rows={forms.open} empty="Nothing is waiting." />
-      </section>
-      <section className="space-y-4 rounded-xl border border-border bg-card p-5">
-        <h2 className="text-sm font-semibold text-heading">When a form is needed</h2>
+      </CalmCard>
+      <CalmCard title="When a form is needed" className="space-y-4">
         <DutyRulesForm key={JSON.stringify(rules)} current={{ on: rules.on, vacation: rules.vacation, otherLeaveDays: rules.otherLeaveDays, contracts: rules.contracts, popup: rules.popup }} canChange={viewer.can("leave.manage")} />
         {settings ? <p className="text-sm text-muted-foreground">Anyone due at work before {formatDisplayDate(settings.from)} is not asked.</p> : null}
-      </section>
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5">
-        <h2 className="text-sm font-semibold text-heading">Latest finished</h2>
+      </CalmCard>
+      <CalmCard title="Latest finished" className="space-y-3">
         <Forms rows={forms.finished} empty="None yet." />
-      </section>
+      </CalmCard>
     </SettingsSectionChrome>
   );
 }

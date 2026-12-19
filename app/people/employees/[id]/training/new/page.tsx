@@ -8,7 +8,7 @@ import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
-  title: "Add Training",
+  title: "Add training",
 };
 
 export const dynamic = "force-dynamic";

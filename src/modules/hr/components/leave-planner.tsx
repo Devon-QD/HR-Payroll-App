@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlertTriangle, Bookmark, CalendarRange, Loader2, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, Bookmark, CalendarRange, Loader2, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import {
   createLeaveRequest,
@@ -276,13 +277,13 @@ export function LeavePlanner({
     });
   }
 
-  function removeDraft(id: string) {
-    startSaving(async () => {
-      const result = await deleteLeavePlanDraft(id);
+  async function removeDraft(id: string) {
+    const result = await deleteLeavePlanDraft(id);
+    if (result.ok) {
       setDrafts((rows) => (rows ?? []).filter((row) => row.id !== id));
       if (draftId === id) setDraftId(null);
-      if (result.ok) toast.success("Saved plan deleted.");
-    });
+    }
+    return result.ok ? { ok: true, message: "Saved plan deleted." } : result;
   }
 
   return (
@@ -514,7 +515,6 @@ export function LeavePlanner({
 function SavedPlans({
   drafts,
   openId,
-  busy,
   onOpen,
   onDelete,
 }: {
@@ -522,7 +522,7 @@ function SavedPlans({
   openId: string | null;
   busy: boolean;
   onOpen: (draft: LeavePlanDraft) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => Promise<{ ok: boolean; message?: string }>;
 }) {
   return (
     <div className="grid gap-1.5" data-testid="leave-planner-saved">
@@ -550,15 +550,18 @@ function SavedPlans({
                 {openId === draft.id ? " · open now" : ""}
               </span>
             </button>
-            <button
-              type="button"
-              onClick={() => onDelete(draft.id)}
-              disabled={busy}
-              aria-label={`Delete the saved plan for ${fmt(draft.startDate)}`}
-              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <Trash2 className="size-3.5" aria-hidden />
-            </button>
+            {/* The row's ⋯ menu → the one shared Delete window (v0.215.0). */}
+            <RowDeleteMenu
+              label={`More for the saved plan for ${fmt(draft.startDate)}`}
+              className="size-7"
+              noun="saved plan"
+              name={draft.startDate === draft.endDate ? fmt(draft.startDate) : `${fmt(draft.startDate)} – ${fmt(draft.endDate)}`}
+              detail="Only the plan goes. No leave is booked or cancelled."
+              // The person's own draft, not a record: not affected by the deleting switch.
+              ignoreDeletionSwitch
+              refresh={false}
+              onConfirm={() => onDelete(draft.id)}
+            />
           </li>
         ))}
       </ul>

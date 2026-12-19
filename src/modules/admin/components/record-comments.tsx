@@ -1,6 +1,5 @@
 "use client";
 
-import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useEffect, useRef, useState } from "react";
 import { Bell, MessageSquareText, Paperclip, Search, X } from "lucide-react";
 import { toast } from "sonner";
@@ -12,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
-import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import { addRecordComment, type CommentFormState, removeRecordComment, updateRecordComment } from "@/src/modules/admin/actions/record-comments";
 import type { RecordCommentsData } from "@/src/modules/admin/data/get-record-comments";
@@ -20,38 +20,39 @@ import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: CommentFormState = { status: "idle", message: "" };
 
-function RemoveButton({ id, authorName }: { id: string; authorName: string }) {
-  const [run, pending] = useToastAction(removeRecordComment, idle);
-  const [confirm, confirmDialog] = useConfirm();
-  // Settings → Security switches: no Delete while deleting is off.
-  const deletionAllowed = useRecordDeletionAllowed();
-  if (!deletionAllowed) return null;
-  async function onRemove() {
-    const ok = await confirm({
-      title: `Delete the note by ${authorName}?`,
-      description: "The note's text is cleared for good. This can't be undone.",
-      confirmLabel: "Delete note",
-      tone: "destructive",
-    });
-    if (!ok) return;
-    const formData = new FormData();
-    formData.set("commentId", id);
-    run(formData);
-  }
+/**
+ * A note's ⋯ menu: Edit first, Delete last (v0.215.0). Delete is hidden while
+ * deleting is switched off; it opens the one shared Delete window.
+ */
+function NoteMenu({
+  id,
+  authorName,
+  canEdit,
+  canRemove,
+  onEdit,
+}: {
+  id: string;
+  authorName: string;
+  canEdit: boolean;
+  canRemove: boolean;
+  onEdit: () => void;
+}) {
   return (
-    <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        disabled={pending}
-        className="h-6 px-2 text-xs"
-        onClick={() => void onRemove()}
-      >
-        Delete
-      </Button>
-      {confirmDialog}
-    </>
+    <RowDeleteMenu
+      label={`More for the note by ${authorName}`}
+      className="size-6"
+      showDelete={canRemove}
+      hasOtherItems={canEdit}
+      title={`Delete the note by ${authorName}?`}
+      detail="The note's text is cleared for good."
+      onConfirm={() => {
+        const formData = new FormData();
+        formData.set("commentId", id);
+        return removeRecordComment(idle, formData);
+      }}
+    >
+      {canEdit ? <DropdownMenuItem onClick={onEdit}>Edit</DropdownMenuItem> : null}
+    </RowDeleteMenu>
   );
 }
 
@@ -246,12 +247,13 @@ export function RecordComments({
                   {comment.editedAt ? <span title={`Edited ${formatDisplayDate(comment.editedAt)}`}>(edited)</span> : null}
                   {comment.canEdit || comment.canRemove ? (
                     <span className="ml-auto flex items-center gap-1">
-                      {comment.canEdit && editing !== comment.id ? (
-                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setEditing(comment.id)}>
-                          Edit
-                        </Button>
-                      ) : null}
-                      {comment.canRemove ? <RemoveButton id={comment.id} authorName={comment.authorName} /> : null}
+                      <NoteMenu
+                        id={comment.id}
+                        authorName={comment.authorName}
+                        canEdit={comment.canEdit && editing !== comment.id}
+                        canRemove={comment.canRemove}
+                        onEdit={() => setEditing(comment.id)}
+                      />
                     </span>
                   ) : null}
                 </div>

@@ -9,7 +9,7 @@ import {
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Gratuity Policy",
+  title: "Gratuity policy",
 };
 
 export const dynamic = "force-dynamic";

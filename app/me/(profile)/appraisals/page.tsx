@@ -15,7 +15,7 @@ import { isFullEmployee } from "@/src/modules/hr/lib/workforce-category";
 import { getEmployeeById } from "@/src/modules/hr/data/get-employee-form-data";
 
 export const metadata: Metadata = {
-  title: "My Appraisals",
+  title: "My appraisals",
 };
 
 export const dynamic = "force-dynamic";

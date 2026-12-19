@@ -1,13 +1,13 @@
 "use client";
 
-import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ConfirmDialog } from "@/src/components/app/overlays/confirm-dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
@@ -89,9 +89,6 @@ const money = (value: number) => formatMoney(value, { currency: "TTD" });
 export function OvertimeSettings({ versions, saved, canManage }: { versions: OvertimeVersion[]; saved: boolean; canManage: boolean }) {
   const change = useChange();
   const [editing, setEditing] = useState<{ originalFrom: string | null; draft: Draft } | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
-  // Settings → Security switches: no Delete while deleting is off.
-  const deletionAllowed = useRecordDeletionAllowed();
   const today = todayIsoDate();
   const inForce = overtimeVersionOn(versions, today)?.from ?? null;
   const newest = [...versions].reverse();
@@ -146,17 +143,17 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
               {version.from === inForce ? <Badge variant="success">In force</Badge> : version.from > today ? <Badge variant="info">Upcoming</Badge> : null}
               {version.source ? <span className="text-sm text-muted-foreground">{version.source}</span> : null}
               {canManage && !editing ? (
-                <span className="ml-auto flex gap-1">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditing({ originalFrom: version.from, draft: toDraft(version, version.from) })}>
-                    <Pencil />
-                    Edit
-                  </Button>
-                  {deletionAllowed ? (
-                    <Button type="button" variant="ghost" size="sm" aria-label={`Delete the rules from ${formatDisplayDate(version.from)}`} onClick={() => setDeleting(version.from)}>
-                      <Trash2 />
-                    </Button>
-                  ) : null}
-                </span>
+                // One ⋯ menu: Edit first, Delete last → the shared Delete window (v0.215.0).
+                <RowDeleteMenu
+                  className="ml-auto"
+                  label={`More for the rules from ${formatDisplayDate(version.from)}`}
+                  hasOtherItems
+                  title="Delete these overtime rules?"
+                  detail={`The rules from ${formatDisplayDate(version.from)} are removed. Days from then on use the rules before them, or no overtime if there are none. Posted pay is not changed.`}
+                  onConfirm={() => deleteOvertimeVersion({ from: version.from })}
+                >
+                  <DropdownMenuItem onClick={() => setEditing({ originalFrom: version.from, draft: toDraft(version, version.from) })}>Edit</DropdownMenuItem>
+                </RowDeleteMenu>
               ) : null}
             </div>
             <p className="mt-2 text-sm" data-testid="overtime-holiday-pay">
@@ -195,24 +192,6 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
 
       <TryOvertime versions={versions} />
 
-      <ConfirmDialog
-        open={deleting !== null}
-        onOpenChange={(open) => (open ? null : setDeleting(null))}
-        title="Delete these overtime rules?"
-        description={
-          deleting
-            ? `The rules from ${formatDisplayDate(deleting)} are removed. Days from then on use the rules before them, or no overtime if there are none. Posted pay is not changed.`
-            : undefined
-        }
-        confirmLabel="Delete"
-        tone="destructive"
-        pending={change.pending}
-        onConfirm={() => {
-          const from = deleting;
-          if (!from) return;
-          change.run(() => deleteOvertimeVersion({ from }), () => setDeleting(null));
-        }}
-      />
     </SettingsSectionChrome>
   );
 }

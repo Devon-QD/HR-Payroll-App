@@ -38,7 +38,7 @@ import { myNotices } from "@/src/modules/governance/data/absence-notices";
 import { noticesOn } from "@/src/modules/governance/services/absence-notice";
 
 export const metadata: Metadata = {
-  title: "My Leave Requests",
+  title: "My leave requests",
 };
 
 export const dynamic = "force-dynamic";
