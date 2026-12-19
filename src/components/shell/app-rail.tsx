@@ -78,7 +78,7 @@ function RailItem({
       <span className="ec-rail-icon" aria-hidden>
         <Icon />
       </span>
-      <span className="ec-rail-label" aria-hidden>
+      <span className="ec-rail-label" data-long={app.label.length > 8 ? "" : undefined} aria-hidden>
         {app.label}
       </span>
       {count > 0 ? (

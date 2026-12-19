@@ -366,6 +366,11 @@
 .ec-rail-item[data-active] .ec-rail-icon {
   color: var(--app-accent);
 }
+/* Nine-letter names (Resources) fit the rail without an ellipsis. */
+.ec-rail-label[data-long] {
+  font-size: 0.625rem;
+  letter-spacing: -0.015em;
+}
 .ec-rail-item[aria-current="page"] .ec-rail-label,
 .ec-rail-item[data-active] .ec-rail-label {
   font-weight: 600;
