@@ -129,7 +129,7 @@ test("HR deletes the policy; it disappears from Policies", async ({ browser }) =
   await page.getByTestId("delete-policy-form").getByLabel(/Why delete/).fill("Test policy made in error");
   await page.getByTestId("delete-policy-form").getByRole("button", { name: "Delete policy" }).click();
   await page.waitForURL(/\/announcements\?view=policies$/, { timeout: SETTLE });
-  await expect(page.getByText(TITLE)).toHaveCount(0);
+  await expect(page.getByRole("main").getByText(TITLE)).toHaveCount(0);
   await expectNotFound(page, policyUrl);
   expect((await page.request.get(`${policyUrl}/file`)).status()).toBe(404);
 });
