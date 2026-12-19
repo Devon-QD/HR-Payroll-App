@@ -1,9 +1,11 @@
+import Link from "@/src/components/app/link";
 import { formatDisplayDate } from "@/src/lib/format";
 import { money } from "@/src/modules/inventory/components/inventory-ui";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 
 export type MovementRow = {
   id: string;
+  transactionId: string;
   number: string;
   label: string;
   occurredAt: Date;
@@ -28,7 +30,9 @@ export function MovementList({ rows, unit, showCost = false, compact = false }: 
           <li key={m.id} className="flex items-start justify-between gap-3 py-2">
             <div className="min-w-0">
               <p className="font-medium">
-                {m.label}
+                <Link href={`/assets/inventory/movements/${m.transactionId}`} className="hover:underline">
+                  {m.label}
+                </Link>
                 {m.toWhom ? <span className="font-normal"> to {m.toWhom}</span> : null}
               </p>
               <p className="truncate text-xs text-muted-foreground">

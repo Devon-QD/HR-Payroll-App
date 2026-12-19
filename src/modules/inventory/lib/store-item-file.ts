@@ -40,3 +40,10 @@ export async function storeInventoryItemFile({
     ...(photo ? { allowedMimeTypes: PHOTO_TYPES, maxBytes: 8 * 1024 * 1024 } : {}),
   });
 }
+
+/** A delivery note, invoice or other paper for one movement, under uploads/inventory-file/<org>/movements/. */
+export async function storeInventoryMovementFile({ organizationId, file }: { organizationId: string; file: File }): Promise<StoredFileMeta> {
+  const fileName = safeStoredFileName(file.name || "attachment");
+  const storageKey = path.posix.join(STORAGE_PREFIX, safeStoredFileName(organizationId), "movements", `${Date.now()}-${fileName}`);
+  return storeUploadedFile({ storageKey, file, resolveAbsolutePath: resolveInventoryFileAbsolutePath, maxBytes: 15 * 1024 * 1024 });
+}

@@ -1,0 +1,523 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { Plus, ScanBarcode, Trash2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import Link from "@/src/components/app/link";
+import { CalmCard } from "@/src/components/record/detail";
+import { postMovement } from "@/src/modules/inventory/actions/post-movements";
+import { StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
+import { FieldError, hintClass, labelClass, selectClass } from "@/src/modules/inventory/components/settings-forms";
+import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
+import type { MovementItemOption, MovementOptions } from "@/src/modules/inventory/data/get-movements";
+import { quantityLabel, stockStatus, STATUS_ORDER } from "@/src/modules/inventory/lib/levels";
+import { RECIPIENT_LABELS, RECIPIENT_TYPES, type MovementKind, type RecipientType } from "@/src/modules/inventory/lib/movements";
+
+type Line = {
+  key: number;
+  itemId: string;
+  unitId: string;
+  quantity: string;
+  unitCost: string;
+  batchNumber: string;
+  expiresOn: string;
+  batchId: string;
+};
+
+const VERB: Record<MovementKind, string> = { receive: "Receive", issue: "Issue", transfer: "Move", return: "Take back" };
+
+function matches(item: MovementItemOption, q: string): boolean {
+  const needle = q.toLowerCase();
+  return [item.name, item.sku, item.barcode, item.brand, item.model, item.categoryPath, ...item.packs.map((p) => p.barcode)]
+    .filter((v): v is string => Boolean(v))
+    .some((v) => v.toLowerCase().includes(needle));
+}
+
+function factorOf(item: MovementItemOption, unitId: string): number {
+  if (unitId === item.baseUnit.id) return 1;
+  return item.packs.find((p) => p.unitId === unitId)?.factor ?? 1;
+}
+
+function availableAt(item: MovementItemOption, locationId: string, batchId?: string): number {
+  return item.stock.filter((s) => s.locationId === locationId && (batchId === undefined || (s.batchId ?? "") === batchId)).reduce((n, s) => n + s.available, 0);
+}
+
+/** First-expiring batch with stock at the location (first expiry, first out). */
+function firstBatch(item: MovementItemOption, locationId: string): string {
+  for (const b of item.batches) if (availableAt(item, locationId, b.id) > 0) return b.id;
+  return "";
+}
+
+/**
+ * Receive, issue, move or take back stock: scan or search to add lines,
+ * choose the places and who it is for, and see what is left before posting.
+ */
+export function MovementForm({
+  kind,
+  options,
+  formKey,
+  today,
+  showCost,
+  initialItemId,
+  initialLocationId,
+}: {
+  kind: MovementKind;
+  options: MovementOptions;
+  formKey: string;
+  today: string;
+  showCost: boolean;
+  initialItemId?: string | null;
+  initialLocationId?: string | null;
+}) {
+  const [state, formAction, pending] = useInventoryAction(postMovement);
+  const byId = useMemo(() => new Map(options.items.map((i) => [i.id, i])), [options.items]);
+  const defaultLocation = options.locations.find((l) => l.id === initialLocationId)?.id ?? options.locations.find((l) => l.isDefault)?.id ?? options.locations[0]?.id ?? "";
+  const startItem = initialItemId ? byId.get(initialItemId) : undefined;
+  const firstFrom =
+    startItem && (kind === "issue" || kind === "transfer") && availableAt(startItem, defaultLocation) <= 0
+      ? (startItem.stock.find((s) => s.available > 0)?.locationId ?? defaultLocation)
+      : defaultLocation;
+  const [from, setFrom] = useState(firstFrom);
+  const [to, setTo] = useState(kind === "transfer" ? (options.locations.find((l) => l.id !== firstFrom)?.id ?? "") : defaultLocation);
+  const nextKey = useRef(1);
+  const makeLine = (key: number, item: MovementItemOption, unitId: string, location: string): Line => ({
+    key,
+    itemId: item.id,
+    unitId,
+    quantity: "1",
+    unitCost: "",
+    batchNumber: "",
+    expiresOn: "",
+    batchId: item.tracksBatches && (kind === "issue" || kind === "transfer") ? firstBatch(item, location) : "",
+  });
+  const [lines, setLines] = useState<Line[]>(() => (startItem ? [makeLine(0, startItem, startItem.baseUnit.id, firstFrom)] : []));
+  const [search, setSearch] = useState("");
+  const [recipientType, setRecipientType] = useState<RecipientType | "">(kind === "issue" ? "EMPLOYEE" : "");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const suggestions = useMemo(() => (search.trim() ? options.items.filter((i) => matches(i, search.trim())).slice(0, 8) : []), [options.items, search]);
+
+  function add(item: MovementItemOption, unitId = item.baseUnit.id) {
+    setLines((current) => {
+      const same = current.find((l) => l.itemId === item.id && l.unitId === unitId && !l.batchNumber);
+      if (same) return current.map((l) => (l === same ? { ...l, quantity: String((Number(l.quantity) || 0) + 1) } : l));
+      return [...current, makeLine(nextKey.current++, item, unitId, from)];
+    });
+    setSearch("");
+    searchRef.current?.focus();
+  }
+
+  function pickFromSearch() {
+    const q = search.trim().toLowerCase();
+    if (!q) return;
+    for (const item of options.items) {
+      if (item.barcode?.toLowerCase() === q || item.sku.toLowerCase() === q) return add(item);
+      const pack = item.packs.find((p) => p.barcode?.toLowerCase() === q);
+      if (pack) return add(item, pack.unitId);
+    }
+    if (suggestions[0]) add(suggestions[0]);
+  }
+
+  const update = (key: number, patch: Partial<Line>) => setLines((current) => current.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  const remove = (key: number) => setLines((current) => current.filter((l) => l.key !== key));
+
+  function changeFrom(value: string) {
+    setFrom(value);
+    setLines((current) => current.map((l) => {
+      const item = byId.get(l.itemId);
+      return item?.tracksBatches ? { ...l, batchId: firstBatch(item, value) } : l;
+    }));
+  }
+
+  const payload = JSON.stringify(
+    lines.map((l) => ({
+      itemId: l.itemId,
+      unitId: l.unitId,
+      quantity: l.quantity,
+      unitCost: l.unitCost || null,
+      batchNumber: l.batchNumber || null,
+      expiresOn: l.expiresOn || null,
+      batchId: l.batchId || null,
+    })),
+  );
+  const shortLines = lines.filter((l) => {
+    if (kind !== "issue" && kind !== "transfer") return false;
+    const item = byId.get(l.itemId);
+    if (!item) return false;
+    return (Number(l.quantity) || 0) * factorOf(item, l.unitId) > availableAt(item, from, item.tracksBatches ? l.batchId : undefined);
+  });
+  const recipients =
+    recipientType === "EMPLOYEE" ? options.employees : recipientType === "DEPARTMENT" ? options.departments : recipientType === "ASSET" ? options.assets : recipientType === "LOCATION" ? options.places : null;
+
+  if (options.locations.length === 0) {
+    return (
+      <CalmCard title="No stock locations yet">
+        <p className="text-sm text-muted-foreground">
+          Choose the store rooms, shelves or bins that hold stock first, in{" "}
+          <Link href="/assets/inventory/settings/stock-locations" className="text-primary hover:underline">
+            Inventory settings
+          </Link>
+          .
+        </p>
+      </CalmCard>
+    );
+  }
+
+  return (
+    <form action={formAction} className="space-y-4" data-testid={`movement-form-${kind}`}>
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="formKey" value={formKey} />
+      <input type="hidden" name="lines" value={payload} />
+
+      <CalmCard title={kind === "receive" ? "Delivery" : kind === "issue" ? "From and to" : kind === "transfer" ? "From and to" : "Coming back"}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {kind === "issue" || kind === "transfer" ? (
+            <div>
+              <label htmlFor="mv-from" className={labelClass}>
+                {kind === "issue" ? "Issue from" : "Move from"}
+              </label>
+              <select id="mv-from" name="fromLocationId" value={from} onChange={(e) => changeFrom(e.target.value)} className={selectClass}>
+                {options.locations.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.path}
+                  </option>
+                ))}
+              </select>
+              <FieldError state={state} name="fromLocationId" />
+            </div>
+          ) : null}
+          {kind !== "issue" ? (
+            <div>
+              <label htmlFor="mv-to" className={labelClass}>
+                {kind === "receive" ? "Put into" : kind === "transfer" ? "Move to" : "Put back into"}
+              </label>
+              <select id="mv-to" name="toLocationId" value={to} onChange={(e) => setTo(e.target.value)} className={selectClass}>
+                {kind === "transfer" ? <option value="">Choose…</option> : null}
+                {options.locations
+                  .filter((l) => kind !== "transfer" || l.id !== from)
+                  .map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.path}
+                    </option>
+                  ))}
+              </select>
+              <FieldError state={state} name="toLocationId" />
+            </div>
+          ) : null}
+
+          {kind === "issue" || kind === "return" ? (
+            <>
+              <div>
+                <label htmlFor="mv-recipient-type" className={labelClass}>
+                  {kind === "issue" ? "For" : "From"}
+                </label>
+                <select
+                  id="mv-recipient-type"
+                  name="recipientType"
+                  value={recipientType}
+                  onChange={(e) => setRecipientType(e.target.value as RecipientType | "")}
+                  className={selectClass}
+                >
+                  {kind === "return" ? <option value="">Not recorded</option> : null}
+                  {RECIPIENT_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {RECIPIENT_LABELS[t]}
+                    </option>
+                  ))}
+                </select>
+                <FieldError state={state} name="recipientType" />
+              </div>
+              {recipientType ? (
+                <div>
+                  <label htmlFor="mv-recipient" className={labelClass}>
+                    {recipientType === "EMPLOYEE" ? "Person" : recipientType === "DEPARTMENT" ? "Department" : recipientType === "ASSET" ? "Asset" : recipientType === "LOCATION" ? "Place" : "Name"}
+                  </label>
+                  {recipients ? (
+                    <select id="mv-recipient" name="recipientId" key={recipientType} defaultValue="" className={selectClass}>
+                      <option value="">Choose…</option>
+                      {recipients.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Input id="mv-recipient" name="recipientText" placeholder={recipientType === "PROJECT" ? "e.g. Staff training day" : "Who or what"} />
+                  )}
+                  <FieldError state={state} name="recipientId" />
+                  <FieldError state={state} name="recipientText" />
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
+          {kind === "receive" ? (
+            <>
+              <div>
+                <label htmlFor="mv-supplier" className={labelClass}>
+                  Supplier
+                </label>
+                <select id="mv-supplier" name="supplierId" defaultValue={startItem?.preferredSupplierId ?? ""} className={selectClass}>
+                  <option value="">Not recorded</option>
+                  {options.suppliers.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                {options.suppliers.length === 0 ? (
+                  <p className={hintClass}>
+                    <Link href="/assets/inventory/settings/suppliers" className="underline">
+                      Add suppliers
+                    </Link>{" "}
+                    in settings.
+                  </p>
+                ) : null}
+              </div>
+              <div>
+                <label htmlFor="mv-reference" className={labelClass}>
+                  Delivery note or invoice number
+                </label>
+                <Input id="mv-reference" name="reference" placeholder="optional" />
+              </div>
+            </>
+          ) : null}
+
+          <div>
+            <label htmlFor="mv-date" className={labelClass}>
+              {kind === "receive" ? "Received on" : kind === "issue" ? "Issued on" : kind === "transfer" ? "Moved on" : "Came back on"}
+            </label>
+            <Input id="mv-date" name="occurredOn" type="date" defaultValue={today} max={today} />
+            <FieldError state={state} name="occurredOn" />
+          </div>
+          <div className={kind === "receive" ? "" : "sm:col-span-2"}>
+            <label htmlFor="mv-reason" className={labelClass}>
+              {kind === "return" ? "Why it came back" : kind === "issue" ? "What it's for" : "Reason"}
+            </label>
+            <Input
+              id="mv-reason"
+              name="reason"
+              required={kind === "return"}
+              placeholder={kind === "return" ? "e.g. Not needed, wrong item" : kind === "issue" ? "optional, e.g. Printer in Finance ran out" : "optional"}
+            />
+            <FieldError state={state} name="reason" />
+          </div>
+        </div>
+      </CalmCard>
+
+      <CalmCard title="Items" meta={lines.length ? <span className="text-xs text-muted-foreground">{lines.length} line{lines.length === 1 ? "" : "s"}</span> : null}>
+        <div className="relative">
+          <label htmlFor="mv-search" className="sr-only">
+            Scan a barcode or search for an item
+          </label>
+          <ScanBarcode className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
+          <Input
+            id="mv-search"
+            ref={searchRef}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                pickFromSearch();
+              }
+            }}
+            autoFocus={!startItem}
+            autoComplete="off"
+            className="pl-9"
+            placeholder="Scan a barcode, or type a name, code or model, then Enter"
+          />
+          {suggestions.length ? (
+            <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-border bg-popover shadow-lg" role="listbox" aria-label="Matching items">
+              {suggestions.map((item) => {
+                const here = kind === "issue" || kind === "transfer" ? availableAt(item, from) : null;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      onClick={() => add(item)}
+                      className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-muted"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{item.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{[item.sku, item.categoryPath].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      {here !== null ? <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{quantityLabel(here, item.baseUnit)} here</span> : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : search.trim() ? (
+            <p className={hintClass}>No item matches. Press Enter for an exact barcode or code.</p>
+          ) : null}
+        </div>
+        <FieldError state={state} name="lines" />
+
+        {lines.length === 0 ? (
+          <p className="mt-4 rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">Scan or search above to add the first item.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-border">
+            {lines.map((line) => {
+              const item = byId.get(line.itemId);
+              if (!item) return null;
+              const factor = factorOf(item, line.unitId);
+              const qty = (Number(line.quantity) || 0) * factor;
+              const here = kind === "issue" || kind === "transfer" ? availableAt(item, from, item.tracksBatches ? line.batchId : undefined) : null;
+              const total = item.stock.reduce((n, s) => n + s.available, 0);
+              const after = kind === "issue" ? total - qty : kind === "receive" || kind === "return" ? total + qty : total;
+              const before = stockStatus(total, item.levels);
+              const next = stockStatus(after, item.levels);
+              const worse = kind === "issue" && STATUS_ORDER.indexOf(next) < STATUS_ORDER.indexOf(before);
+              const short = here !== null && qty > here;
+              return (
+                <li key={line.key} className="grid gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto]" data-testid="movement-line">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{item.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {item.sku}
+                      {here !== null ? ` · ${quantityLabel(here, item.baseUnit)} available here` : ` · ${quantityLabel(total, item.baseUnit)} in stock`}
+                    </p>
+                    {qty > 0 ? (
+                      <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                        {factor !== 1 ? <span className="text-muted-foreground">= {quantityLabel(qty, item.baseUnit)}.</span> : null}
+                        {short ? (
+                          <span className="font-medium text-destructive">Only {quantityLabel(Math.max(here ?? 0, 0), item.baseUnit)} here.</span>
+                        ) : kind !== "transfer" ? (
+                          <>
+                            <span className="text-muted-foreground">Afterwards {quantityLabel(after, item.baseUnit)} in stock</span>
+                            {worse || kind !== "issue" ? <StockStatusBadge status={next} /> : null}
+                          </>
+                        ) : null}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="w-24">
+                      <label className="mb-1 block text-xs text-muted-foreground" htmlFor={`mv-qty-${line.key}`}>
+                        Quantity
+                      </label>
+                      <Input
+                        id={`mv-qty-${line.key}`}
+                        inputMode="decimal"
+                        value={line.quantity}
+                        onChange={(e) => update(line.key, { quantity: e.target.value })}
+                        aria-label={`Quantity of ${item.name}`}
+                        aria-invalid={short || undefined}
+                      />
+                    </div>
+                    <div className="w-32">
+                      <label className="mb-1 block text-xs text-muted-foreground" htmlFor={`mv-unit-${line.key}`}>
+                        Unit
+                      </label>
+                      <select id={`mv-unit-${line.key}`} value={line.unitId} onChange={(e) => update(line.key, { unitId: e.target.value })} className={selectClass}>
+                        <option value={item.baseUnit.id}>{item.baseUnit.name}</option>
+                        {item.packs.map((p) => (
+                          <option key={p.unitId} value={p.unitId}>
+                            {p.name} of {p.factor}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {kind === "receive" && showCost ? (
+                      <div className="w-28">
+                        <label className="mb-1 block text-xs text-muted-foreground" htmlFor={`mv-cost-${line.key}`}>
+                          Cost per {(item.packs.find((p) => p.unitId === line.unitId)?.name ?? item.baseUnit.name).toLowerCase()}
+                        </label>
+                        <Input id={`mv-cost-${line.key}`} inputMode="decimal" value={line.unitCost} onChange={(e) => update(line.key, { unitCost: e.target.value })} placeholder="optional" />
+                      </div>
+                    ) : null}
+                    {kind === "receive" && (item.tracksBatches || item.tracksExpiry) ? (
+                      <>
+                        <div className="w-28">
+                          <label className="mb-1 block text-xs text-muted-foreground" htmlFor={`mv-batch-${line.key}`}>
+                            Batch or lot
+                          </label>
+                          <Input id={`mv-batch-${line.key}`} value={line.batchNumber} onChange={(e) => update(line.key, { batchNumber: e.target.value })} />
+                        </div>
+                        {item.tracksExpiry ? (
+                          <div className="w-36">
+                            <label className="mb-1 block text-xs text-muted-foreground" htmlFor={`mv-exp-${line.key}`}>
+                              Expires
+                            </label>
+                            <Input id={`mv-exp-${line.key}`} type="date" value={line.expiresOn} onChange={(e) => update(line.key, { expiresOn: e.target.value })} />
+                          </div>
+                        ) : null}
+                      </>
+                    ) : null}
+                    {kind !== "receive" && item.tracksBatches ? (
+                      <div className="w-40">
+                        <label className="mb-1 block text-xs text-muted-foreground" htmlFor={`mv-bid-${line.key}`}>
+                          Batch
+                        </label>
+                        <select id={`mv-bid-${line.key}`} value={line.batchId} onChange={(e) => update(line.key, { batchId: e.target.value })} className={selectClass}>
+                          <option value="">Choose…</option>
+                          {item.batches
+                            .filter((b) => kind === "return" || availableAt(item, from, b.id) > 0)
+                            .map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.batchNumber}
+                                {b.expiresOn ? ` · exp. ${b.expiresOn}` : ""}
+                                {kind !== "return" ? ` · ${availableAt(item, from, b.id)}` : ""}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    ) : null}
+                    <Button type="button" variant="ghost" size="icon" onClick={() => remove(line.key)} aria-label={`Remove ${item.name}`}>
+                      <Trash2 />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </CalmCard>
+
+      <CalmCard title={kind === "receive" ? "Notes and papers" : "Notes"}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className={kind === "receive" ? "" : "sm:col-span-2"}>
+            <label htmlFor="mv-notes" className={labelClass}>
+              Notes
+            </label>
+            <Textarea id="mv-notes" name="notes" rows={2} />
+          </div>
+          {kind === "receive" ? (
+            <div>
+              <label htmlFor="mv-file" className={labelClass}>
+                Attach the delivery note or invoice
+              </label>
+              <div className="flex gap-2">
+                <Input id="mv-file" name="file" type="file" className="min-w-0 flex-1" />
+                <select name="documentKind" defaultValue="DELIVERY_NOTE" aria-label="Kind of paper" className={`${selectClass} w-40`}>
+                  <option value="DELIVERY_NOTE">Delivery note</option>
+                  <option value="INVOICE">Invoice</option>
+                  <option value="PURCHASE_ORDER">Purchase order</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <FieldError state={state} name="file" />
+            </div>
+          ) : null}
+        </div>
+      </CalmCard>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={pending || lines.length === 0 || shortLines.length > 0}>
+          <Plus data-icon="inline-start" />
+          {pending ? "Saving…" : `${VERB[kind]} ${lines.length === 1 ? "1 item" : `${lines.length} items`}`}
+        </Button>
+        <Button variant="ghost" nativeButton={false} render={<Link href="/assets/inventory" />}>
+          Cancel
+        </Button>
+        {shortLines.length ? <p className="text-sm text-destructive">Not enough stock on {shortLines.length === 1 ? "one line" : `${shortLines.length} lines`}.</p> : null}
+      </div>
+    </form>
+  );
+}

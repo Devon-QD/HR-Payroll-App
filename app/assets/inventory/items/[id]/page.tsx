@@ -23,6 +23,7 @@ import {
 import { ItemThumb, LevelBar, LevelLegend, money, STATUS_CHIP_TONE, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
 import { LevelsForm } from "@/src/modules/inventory/components/settings-forms";
 import { MovementList } from "@/src/modules/inventory/components/movement-list";
+import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getItemHistory, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, STOCK_STATUS_LABELS } from "@/src/modules/inventory/lib/levels";
@@ -67,18 +68,21 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
           </>
         }
         actions={
-          canEdit ? (
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
+            {archived ? null : <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive", "transfer", "return"]} />}
+            {canEdit ? (
+            <>
               {archived ? null : (
-                <Button nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}/edit`} />}>
+                <Button variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}/edit`} />}>
                   <Pencil data-icon="inline-start" />
                   Edit
                 </Button>
               )}
               <ArchiveItemButton id={item.id} name={item.name} archived={archived} />
               {!detail.hasMovements && access.can("inventory.delete") ? <DeleteItemButton id={item.id} name={item.name} /> : null}
-            </div>
-          ) : null
+            </>
+            ) : null}
+          </div>
         }
       />
 
@@ -86,7 +90,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
         <div className="min-w-0 space-y-4">
           <CalmCard title="Stock" meta={<StockStatusBadge status={detail.status} />}>
             {detail.stock.length === 0 ? (
-              <p className="text-sm text-muted-foreground">None in stock.{detail.hasMovements ? "" : " Stock is added when it is received (next update) or as opening stock on a new item."}</p>
+              <p className="text-sm text-muted-foreground">None in stock.{detail.hasMovements ? "" : " Receive a delivery to add some."}</p>
             ) : (
               <div className="space-y-3">
                 {detail.stock.map((s) => (
@@ -117,7 +121,17 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
             )}
           </CalmCard>
 
-          <CalmCard title="Movements" icon={History}>
+          <CalmCard
+            title="Movements"
+            icon={History}
+            meta={
+              detail.hasMovements ? (
+                <Link href={`/assets/inventory/movements?item=${item.id}`} className="text-xs text-primary hover:underline">
+                  All movements
+                </Link>
+              ) : null
+            }
+          >
             <MovementList rows={detail.movements} unit={unit} showCost={canCost} />
           </CalmCard>
 

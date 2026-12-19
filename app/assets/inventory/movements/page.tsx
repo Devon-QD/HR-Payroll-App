@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import { Download } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import Link from "@/src/components/app/link";
+import { DataTable } from "@/src/components/app/collection";
+import { EmptyState } from "@/src/components/app/states/states";
+import { formatDisplayDate } from "@/src/lib/format";
+import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
+import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
+import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
+import { listMovements, MOVEMENT_TYPE_FILTERS } from "@/src/modules/inventory/data/get-movements";
+
+export const metadata: Metadata = { title: "Stock movements" };
+export const dynamic = "force-dynamic";
+
+type Search = Promise<{ type?: string; q?: string; from?: string; to?: string; item?: string }>;
+
+const inputClass = "h-9 rounded-md border border-input bg-card px-3 text-sm";
+
+export default async function InventoryMovementsPage({ searchParams }: { searchParams: Search }) {
+  const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
+  const filters = { type: params.type, q: params.q, from: params.from, to: params.to, item: params.item };
+  const { rows, total } = await listMovements(access.organizationId, filters);
+  const query = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1])));
+  const filtered = query.size > 0;
+
+  return (
+    <InventoryFrame
+      access={access}
+      current="movements"
+      description="Every delivery, issue, move and return, newest first. Each one has its own note to print."
+      actions={<MovementButtons access={access} />}
+    >
+      <form className="flex flex-wrap items-center gap-2" action="/assets/inventory/movements" role="search">
+        {params.item ? <input type="hidden" name="item" value={params.item} /> : null}
+        <input name="q" defaultValue={params.q ?? ""} placeholder="Search number, item, person, supplier or reference" aria-label="Search movements" className={`${inputClass} min-w-64 flex-1 sm:max-w-sm`} />
+        <select name="type" defaultValue={params.type ?? ""} aria-label="Kind of movement" className={inputClass}>
+          <option value="">All kinds</option>
+          {MOVEMENT_TYPE_FILTERS.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+        <label className="flex items-center gap-1 text-sm text-muted-foreground">
+          From
+          <input type="date" name="from" defaultValue={params.from ?? ""} className={inputClass} />
+        </label>
+        <label className="flex items-center gap-1 text-sm text-muted-foreground">
+          to
+          <input type="date" name="to" defaultValue={params.to ?? ""} className={inputClass} />
+        </label>
+        <Button type="submit" variant="outline">
+          Show
+        </Button>
+        {filtered ? (
+          <Button variant="ghost" nativeButton={false} render={<Link href="/assets/inventory/movements" />}>
+            Clear
+          </Button>
+        ) : null}
+        {access.can("inventory.export") ? (
+          <Button
+            variant="outline"
+            className="ml-auto"
+            nativeButton={false}
+            render={<Link href={`/assets/inventory/movements/export?${new URLSearchParams([...query, ["format", "xlsx"]]).toString()}`} />}
+          >
+            <Download data-icon="inline-start" />
+            Download Excel
+          </Button>
+        ) : null}
+      </form>
+
+      <DataTable
+        caption="Stock movements"
+        rows={rows}
+        getRowId={(row) => row.id}
+        rowHref={(row) => `/assets/inventory/movements/${row.id}`}
+        rowLabel={(row) => `Open ${row.number}`}
+        empty={<EmptyState variant="dashed" description={filtered ? "Nothing matches. Change the search or filters." : "No movements yet. Receive or issue stock to start."} />}
+        columns={[
+          {
+            id: "number",
+            header: "Movement",
+            cell: (row) => (
+              <span className="flex flex-col">
+                <span className="font-medium text-foreground">
+                  {row.label}
+                  {row.reversed ? <span className="ml-1 text-xs font-normal text-muted-foreground">(reversed)</span> : null}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {row.number} · {formatDisplayDate(row.occurredAt)}
+                </span>
+              </span>
+            ),
+          },
+          { id: "items", header: "Items", cell: (row) => <span className="line-clamp-2">{row.summary}</span> },
+          { id: "where", header: "Where", hideBelow: "lg", cell: (row) => row.where ?? "—" },
+          { id: "party", header: "Supplier or for", hideBelow: "md", cell: (row) => row.party ?? "—" },
+          { id: "by", header: "Recorded by", hideBelow: "xl", cell: (row) => row.by || "—" },
+        ]}
+      />
+      {total > rows.length ? (
+        <p className="text-xs text-muted-foreground">
+          Showing the newest {rows.length} of {total}. Narrow the dates or search{access.can("inventory.export") ? ", or download them all to Excel" : ""}.
+        </p>
+      ) : null}
+    </InventoryFrame>
+  );
+}

@@ -92,3 +92,95 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   await page.goto(`/assets/inventory?archived=1&q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("link", { name: `Show ${name}` }).first()).toBeVisible();
 });
+
+test("receive, issue, refuse an over-issue, take back, move, print and download", async ({ page }) => {
+  await signIn(page);
+  const name = `E2E paper ${Date.now().toString(36)}`;
+
+  // An item with no stock yet (setup is left by the first test, or already there).
+  await page.goto("/assets/inventory/items/new");
+  await page.locator("#item-name").fill(name);
+  await page.locator("#item-category").selectOption({ index: 1 });
+  await page.getByLabel("Reorder at").fill("3");
+  await page.getByRole("button", { name: "Add item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/items\/(?!new)[^/?]+$/, { timeout: 30_000 });
+  const itemUrl = page.url();
+  const itemId = itemUrl.split("/").pop()!;
+
+  // Receive 10 at 100 each, with a delivery note number.
+  await page.getByRole("link", { name: "Receive" }).first().click();
+  await page.waitForURL(/\/assets\/inventory\/receive\?item=/);
+  const receive = page.getByTestId("movement-form-receive");
+  await receive.getByLabel(`Quantity of ${name}`).fill("10");
+  const cost = receive.locator("#mv-cost-0");
+  if (await cost.count()) await cost.fill("100");
+  await receive.locator("#mv-reference").fill("DN-E2E-1");
+  await receive.getByRole("button", { name: "Receive 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /^GRN-\d{4}-\d+$/ })).toBeVisible();
+  await expect(page.getByText("DN-E2E-1")).toBeVisible();
+
+  // Its goods received note prints with lines to sign.
+  await page.getByRole("link", { name: /Print or save goods received note/ }).click();
+  const note = page.getByTestId("inventory-print-document");
+  await expect(note.getByRole("heading", { name: "Goods received note" })).toBeVisible();
+  await expect(note.getByText(name)).toBeVisible();
+  await expect(note.getByText(/Checked by: name, signature and date/)).toBeVisible();
+
+  // Issue 8 to a person: it warns that stock drops to the reorder level.
+  await page.goto(`/assets/inventory/issue?item=${itemId}`);
+  const issue = page.getByTestId("movement-form-issue");
+  await issue.locator("#mv-recipient").selectOption({ index: 1 });
+  await issue.getByLabel(`Quantity of ${name}`).fill("8");
+  await expect(issue.getByText("Afterwards 2 each in stock")).toBeVisible();
+  await issue.locator("#mv-reason").fill("E2E issue");
+  await issue.getByRole("button", { name: "Issue 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /^ISS-\d{4}-\d+$/ })).toBeVisible();
+
+  // Asking for more than is there is stopped before posting.
+  await page.goto(`/assets/inventory/issue?item=${itemId}`);
+  const over = page.getByTestId("movement-form-issue");
+  await over.getByLabel(`Quantity of ${name}`).fill("5");
+  await expect(over.getByText("Only 2 each here.")).toBeVisible();
+  await expect(over.getByRole("button", { name: "Issue 1 item" })).toBeDisabled();
+
+  // One comes back unused.
+  await page.goto(`/assets/inventory/return?item=${itemId}`);
+  const back = page.getByTestId("movement-form-return");
+  await back.getByLabel(`Quantity of ${name}`).fill("1");
+  await back.locator("#mv-reason").fill("Not needed");
+  await back.getByRole("button", { name: "Take back 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /^RTN-\d{4}-\d+$/ })).toBeVisible();
+
+  // Move one, when there is a second place that holds stock.
+  await page.goto(`/assets/inventory/transfer?item=${itemId}`);
+  const move = page.getByTestId("movement-form-transfer");
+  if ((await move.locator("#mv-to option").count()) > 1) {
+    await move.locator("#mv-to").selectOption({ index: 1 });
+    await move.getByLabel(`Quantity of ${name}`).fill("1");
+    await move.getByRole("button", { name: "Move 1 item" }).click();
+    await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: /^TRF-\d{4}-\d+$/ })).toBeVisible();
+  }
+
+  // 10 − 8 + 1 = 3 in all, wherever it is.
+  await page.goto(itemUrl);
+  await expect(page.getByText("3 each available")).toBeVisible();
+
+  // The Movements tab lists them, and they download to Excel.
+  await page.goto(`/assets/inventory/movements?q=${encodeURIComponent(name)}`);
+  await expect(page.getByRole("link", { name: /^Open GRN-/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Open ISS-/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Open RTN-/ }).first()).toBeVisible();
+  const excel = await page.request.get(`/assets/inventory/movements/export?q=${encodeURIComponent(name)}&format=xlsx`);
+  expect(excel.status()).toBe(200);
+  expect(excel.headers()["content-type"]).toContain("spreadsheetml");
+
+  // Tidy up: archive it.
+  await page.goto(itemUrl);
+  await page.getByRole("button", { name: "Archive" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
+});

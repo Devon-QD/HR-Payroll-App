@@ -22,7 +22,7 @@ const DOWNLOAD_PATHS: readonly RegExp[] = [
   /^\/people\/employees\/[^/]+\/employment-records\/[^/]+\/files\/[^/]+$/,
   /^\/people\/structure\/positions\/[^/]+\/job-description\/[^/]+$/,
   /^\/cases\/[^/]+\/files\/[^/]+$/,
-  /^\/assets\/inventory\/items\/[^/]+\/files\/[^/]+$/,
+  /^\/assets\/inventory\/(items|movements)\/[^/]+\/files\/[^/]+$/,
   /^\/change-requests\/[^/]+\/document$/,
   /^\/expenses\/[^/]+\/receipt$/,
   /^\/settings\/backups\/(download\/[^/]+|restore\/upload)$/,

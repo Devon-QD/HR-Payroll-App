@@ -86,11 +86,13 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   "stock-locations": "Stock locations",
   levels: "Stock levels",
   fields: "Custom fields",
+  movements: "Movements",
 };
 
 /** When an opaque id follows this segment, use this label for the id crumb. */
 const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   items: "Item",
+  movements: "Movement",
   allowances: "Allowance",
   appraisals: "Appraisal",
   assets: "Asset",
@@ -159,6 +161,10 @@ const HIDDEN_SEGMENTS = new Set([
 
 /** Full-path labels that override the generic segment label. */
 const PATH_LABELS: Record<string, string> = {
+  "/assets/inventory/receive": "Receive stock",
+  "/assets/inventory/issue": "Issue stock",
+  "/assets/inventory/transfer": "Move stock",
+  "/assets/inventory/return": "Take back stock",
   "/administration/settings": "Advanced settings",
   "/governance/people": "People and access",
   "/governance/settings": "Approval policy",

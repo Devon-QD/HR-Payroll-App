@@ -1,0 +1,380 @@
+import "server-only";
+
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { locationPathLabel } from "@/src/modules/assets/lib/location-tree";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { categoryChain, listCategories, listLocationTree, listPolicies, listStockLocations, listSuppliers } from "@/src/modules/inventory/data/get-inventory";
+import { isTransactionType, TRANSACTION_LABELS, TRANSACTION_TYPES, type TransactionType } from "@/src/modules/inventory/lib/ledger-rules";
+import { resolveLevels, type Levels } from "@/src/modules/inventory/lib/levels";
+import type { MovementKind } from "@/src/modules/inventory/lib/movements";
+
+const num = (v: { toString(): string } | null | undefined): number | null => (v === null || v === undefined ? null : Number(v.toString()));
+const num0 = (v: { toString(): string } | null | undefined): number => num(v) ?? 0;
+
+// ─── Form options ───────────────────────────────────────────────────────────
+
+export type MovementItemOption = {
+  id: string;
+  name: string;
+  sku: string;
+  barcode: string | null;
+  brand: string | null;
+  model: string | null;
+  categoryPath: string;
+  tracksBatches: boolean;
+  tracksExpiry: boolean;
+  baseUnit: { id: string; name: string; plural: string | null; allowsFraction: boolean };
+  /** Pack sizes: one of these = `factor` base units. */
+  packs: { unitId: string; name: string; plural: string | null; factor: number; barcode: string | null }[];
+  /** By location and batch: available = on hand − reserved. */
+  stock: { locationId: string; batchId: string | null; onHand: number; available: number }[];
+  batches: { id: string; batchNumber: string; expiresOn: string | null }[];
+  levels: Levels | null;
+  preferredSupplierId: string | null;
+};
+
+export type MovementOptions = {
+  items: MovementItemOption[];
+  locations: { id: string; path: string; isDefault: boolean }[];
+  suppliers: { id: string; name: string }[];
+  employees: { id: string; label: string }[];
+  departments: { id: string; label: string }[];
+  assets: { id: string; label: string }[];
+  places: { id: string; label: string }[];
+};
+
+/** Everything the receive / issue / move / take-back forms choose from. */
+export async function getMovementOptions(organizationId: string, kind: MovementKind): Promise<MovementOptions> {
+  const wantsRecipients = kind === "issue" || kind === "return";
+  const [items, categories, policies, stockLocations, suppliers, employees, departments, assets, tree] = await Promise.all([
+    prisma.inventoryItem.findMany({
+      where: { organizationId, status: "ACTIVE" },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        sku: true,
+        barcode: true,
+        brand: true,
+        model: true,
+        categoryId: true,
+        tracksBatches: true,
+        tracksExpiry: true,
+        baseUnit: { select: { id: true, name: true, plural: true, allowsFraction: true } },
+        units: { orderBy: { factor: "asc" }, select: { unitId: true, factor: true, barcode: true, unit: { select: { name: true, plural: true } } } },
+        balances: { where: { OR: [{ onHand: { not: 0 } }, { reserved: { not: 0 } }] }, select: { locationId: true, batchId: true, onHand: true, reserved: true } },
+        batches: { orderBy: [{ expiresOn: "asc" }, { batchNumber: "asc" }], select: { id: true, batchNumber: true, expiresOn: true } },
+        suppliers: { where: { isPreferred: true }, take: 1, select: { supplierId: true } },
+      },
+    }),
+    listCategories(organizationId),
+    listPolicies(organizationId),
+    listStockLocations(organizationId),
+    kind === "receive" ? listSuppliers(organizationId) : Promise.resolve([]),
+    wantsRecipients
+      ? prisma.employee.findMany({
+          where: { organizationId, deletedAt: null, employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] }, ...staffOnlyEmployeeWhere() },
+          orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+          select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true },
+        })
+      : Promise.resolve([]),
+    wantsRecipients ? prisma.department.findMany({ where: { organizationId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : Promise.resolve([]),
+    wantsRecipients
+      ? prisma.asset.findMany({ where: { organizationId, archivedAt: null }, orderBy: { assetNumber: "asc" }, take: 2000, select: { id: true, assetNumber: true, description: true } })
+      : Promise.resolve([]),
+    wantsRecipients ? listLocationTree(organizationId) : Promise.resolve([]),
+  ]);
+  const catPath = new Map(categories.map((c) => [c.id, c.path]));
+  return {
+    items: items.map((i) => ({
+      id: i.id,
+      name: i.name,
+      sku: i.sku,
+      barcode: i.barcode,
+      brand: i.brand,
+      model: i.model,
+      categoryPath: catPath.get(i.categoryId) ?? "",
+      tracksBatches: i.tracksBatches,
+      tracksExpiry: i.tracksExpiry,
+      baseUnit: i.baseUnit,
+      packs: i.units.map((u) => ({ unitId: u.unitId, name: u.unit.name, plural: u.unit.plural, factor: num0(u.factor), barcode: u.barcode })),
+      stock: i.balances.map((b) => ({ locationId: b.locationId, batchId: b.batchId, onHand: num0(b.onHand), available: num0(b.onHand) - num0(b.reserved) })),
+      batches: i.batches.map((b) => ({ id: b.id, batchNumber: b.batchNumber, expiresOn: b.expiresOn ? b.expiresOn.toISOString().slice(0, 10) : null })),
+      levels: resolveLevels(policies, { id: i.id, categoryChain: categoryChain(i.categoryId, categories) })?.levels ?? null,
+      preferredSupplierId: i.suppliers[0]?.supplierId ?? null,
+    })),
+    locations: stockLocations.filter((l) => l.holdsStock).map((l) => ({ id: l.locationId, path: l.path, isDefault: l.isDefault })),
+    suppliers: suppliers.filter((s) => s.isActive).map((s) => ({ id: s.id, name: s.name })),
+    employees: employees.map((e) => ({ id: e.id, label: `${e.preferredName || e.firstName} ${e.lastName} (${e.employeeNumber})` })),
+    departments: departments.map((d) => ({ id: d.id, label: d.name })),
+    assets: assets.map((a) => ({ id: a.id, label: [a.assetNumber, a.description].filter(Boolean).join(" · ") })),
+    places: tree.map((l) => ({ id: l.id, label: locationPathLabel(l.id, tree) })).sort((a, b) => a.label.localeCompare(b.label)),
+  };
+}
+
+async function userNames(ids: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return new Map();
+  const users = await prisma.user.findMany({ where: { id: { in: unique } }, select: { id: true, firstName: true, lastName: true } });
+  return new Map(users.map((u) => [u.id, `${u.firstName} ${u.lastName}`.trim()]));
+}
+
+// ─── History ────────────────────────────────────────────────────────────────
+
+export type MovementFilters = { type?: string; q?: string; from?: string; to?: string; item?: string };
+
+const RECIPIENT_SELECT = {
+  recipientType: true,
+  recipientText: true,
+  recipientEmployee: { select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true } },
+  recipientDepartment: { select: { id: true, name: true } },
+  recipientAsset: { select: { id: true, assetNumber: true, description: true } },
+  recipientLocation: { select: { id: true, name: true } },
+} satisfies Prisma.InventoryTransactionSelect;
+
+type RecipientFields = Prisma.InventoryTransactionGetPayload<{ select: typeof RECIPIENT_SELECT }>;
+
+export function recipientLabel(t: RecipientFields): string | null {
+  if (t.recipientEmployee) return `${t.recipientEmployee.preferredName || t.recipientEmployee.firstName} ${t.recipientEmployee.lastName}`;
+  if (t.recipientDepartment) return t.recipientDepartment.name;
+  if (t.recipientAsset) return [t.recipientAsset.assetNumber, t.recipientAsset.description].filter(Boolean).join(" · ");
+  if (t.recipientLocation) return t.recipientLocation.name;
+  return t.recipientText;
+}
+
+function movementWhere(organizationId: string, f: MovementFilters): Prisma.InventoryTransactionWhereInput {
+  const where: Prisma.InventoryTransactionWhereInput = { organizationId, status: { in: ["POSTED", "REVERSED"] } };
+  if (f.type && isTransactionType(f.type)) where.type = f.type;
+  const range: Prisma.DateTimeFilter = {};
+  if (f.from && /^\d{4}-\d{2}-\d{2}$/.test(f.from)) range.gte = new Date(`${f.from}T00:00:00-04:00`);
+  if (f.to && /^\d{4}-\d{2}-\d{2}$/.test(f.to)) range.lt = new Date(new Date(`${f.to}T00:00:00-04:00`).getTime() + 24 * 3600 * 1000);
+  if (range.gte || range.lt) where.occurredAt = range;
+  if (f.item) where.lines = { some: { itemId: f.item } };
+  const q = f.q?.trim();
+  if (q) {
+    where.OR = [
+      { number: { contains: q, mode: "insensitive" } },
+      { reference: { contains: q, mode: "insensitive" } },
+      { recipientText: { contains: q, mode: "insensitive" } },
+      { lines: { some: { item: { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } } } },
+      { recipientEmployee: { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }] } },
+      { recipientDepartment: { name: { contains: q, mode: "insensitive" } } },
+      { supplier: { name: { contains: q, mode: "insensitive" } } },
+    ];
+  }
+  return where;
+}
+
+export type MovementListRow = {
+  id: string;
+  number: string;
+  type: string;
+  label: string;
+  occurredAt: Date;
+  summary: string;
+  lineCount: number;
+  where: string | null;
+  party: string | null;
+  by: string;
+  reversed: boolean;
+  isReversal: boolean;
+};
+
+/** Posted movements, newest first (one row per movement). */
+export async function listMovements(organizationId: string, filters: MovementFilters, take = 200): Promise<{ rows: MovementListRow[]; total: number }> {
+  const where = movementWhere(organizationId, filters);
+  const [rows, total, tree] = await Promise.all([
+    prisma.inventoryTransaction.findMany({
+      where,
+      orderBy: [{ occurredAt: "desc" }, { number: "desc" }],
+      take,
+      select: {
+        id: true,
+        number: true,
+        type: true,
+        status: true,
+        occurredAt: true,
+        reversesId: true,
+        supplier: { select: { name: true } },
+        createdByUserId: true,
+        ...RECIPIENT_SELECT,
+        lines: {
+          orderBy: { lineNo: "asc" },
+          select: { quantity: true, fromLocationId: true, toLocationId: true, item: { select: { name: true, baseUnit: { select: { name: true, plural: true } } } } },
+        },
+      },
+    }),
+    prisma.inventoryTransaction.count({ where }),
+    listLocationTree(organizationId),
+  ]);
+  const place = (id: string | null) => (id ? locationPathLabel(id, tree) : null);
+  const names = await userNames(rows.map((t) => t.createdByUserId));
+  return {
+    total,
+    rows: rows.map((t) => {
+      const first = t.lines[0];
+      const more = t.lines.length - 1;
+      const summary = first ? `${first.item.name} × ${num0(first.quantity).toLocaleString("en-TT", { maximumFractionDigits: 3 })}${more > 0 ? `, and ${more} more` : ""}` : "";
+      const from = place(first?.fromLocationId ?? null);
+      const to = place(first?.toLocationId ?? null);
+      return {
+        id: t.id,
+        number: t.number,
+        type: t.type,
+        label: t.reversesId ? "Reversal" : isTransactionType(t.type) ? TRANSACTION_LABELS[t.type] : t.type,
+        occurredAt: t.occurredAt,
+        summary,
+        lineCount: t.lines.length,
+        where: from && to ? `${from} → ${to}` : (to ?? from),
+        party: t.supplier?.name ?? recipientLabel(t),
+        by: names.get(t.createdByUserId) ?? "",
+        reversed: t.status === "REVERSED",
+        isReversal: Boolean(t.reversesId),
+      };
+    }),
+  };
+}
+
+export const MOVEMENT_TYPE_FILTERS: { value: TransactionType; label: string }[] = TRANSACTION_TYPES.filter((t) => t !== "RESERVE" && t !== "RELEASE").map((t) => ({
+  value: t,
+  label: TRANSACTION_LABELS[t],
+}));
+
+/** One row per line, for the Excel download. */
+export async function listMovementLines(organizationId: string, filters: MovementFilters, take = 20000) {
+  const [rows, tree] = await Promise.all([
+    prisma.inventoryTransactionLine.findMany({
+      where: { transaction: movementWhere(organizationId, filters) },
+      orderBy: [{ transaction: { occurredAt: "desc" } }, { transaction: { number: "desc" } }, { lineNo: "asc" }],
+      take,
+      select: {
+        quantity: true,
+        enteredQuantity: true,
+        unitCost: true,
+        fromLocationId: true,
+        toLocationId: true,
+        enteredUnit: { select: { name: true } },
+        batch: { select: { batchNumber: true } },
+        item: { select: { name: true, sku: true, baseUnit: { select: { name: true } } } },
+        transaction: {
+          select: {
+            number: true,
+            type: true,
+            occurredAt: true,
+            reversesId: true,
+            reference: true,
+            reason: true,
+            supplier: { select: { name: true } },
+            createdByUserId: true,
+            ...RECIPIENT_SELECT,
+          },
+        },
+      },
+    }),
+    listLocationTree(organizationId),
+  ]);
+  const place = (id: string | null) => (id ? locationPathLabel(id, tree) : "");
+  const names = await userNames(rows.map((l) => l.transaction.createdByUserId));
+  return rows.map((l) => {
+    const t = l.transaction;
+    const quantity = num0(l.quantity);
+    const unitCost = num(l.unitCost);
+    return {
+      date: t.occurredAt,
+      number: t.number,
+      type: t.reversesId ? "Reversal" : isTransactionType(t.type) ? TRANSACTION_LABELS[t.type] : t.type,
+      item: l.item.name,
+      sku: l.item.sku,
+      quantity,
+      unit: l.item.baseUnit.name,
+      entered: `${num0(l.enteredQuantity).toLocaleString("en-TT", { maximumFractionDigits: 3 })} ${l.enteredUnit?.name ?? ""}`.trim(),
+      batch: l.batch?.batchNumber ?? "",
+      from: place(l.fromLocationId),
+      to: place(l.toLocationId),
+      party: t.supplier?.name ?? recipientLabel(t) ?? "",
+      reference: t.reference ?? "",
+      reason: t.reason ?? "",
+      unitCost,
+      value: unitCost === null ? null : Math.round(unitCost * quantity * 100) / 100,
+      by: names.get(t.createdByUserId) ?? "",
+    };
+  });
+}
+
+// ─── One movement ───────────────────────────────────────────────────────────
+
+export async function getMovement(organizationId: string, id: string) {
+  const [t, tree] = await Promise.all([
+    prisma.inventoryTransaction.findFirst({
+      where: { id, organizationId, status: { in: ["POSTED", "REVERSED"] } },
+      select: {
+        id: true,
+        number: true,
+        type: true,
+        status: true,
+        occurredAt: true,
+        postedAt: true,
+        reason: true,
+        reference: true,
+        notes: true,
+        supplier: { select: { id: true, name: true, contactName: true, phone: true } },
+        createdByUserId: true,
+        reverses: { select: { id: true, number: true } },
+        reversedBy: { select: { id: true, number: true } },
+        ...RECIPIENT_SELECT,
+        lines: {
+          orderBy: { lineNo: "asc" },
+          select: {
+            id: true,
+            lineNo: true,
+            quantity: true,
+            enteredQuantity: true,
+            unitCost: true,
+            fromLocationId: true,
+            toLocationId: true,
+            enteredUnit: { select: { name: true, plural: true } },
+            batch: { select: { batchNumber: true, expiresOn: true } },
+            item: { select: { id: true, name: true, sku: true, baseUnit: { select: { name: true, plural: true } } } },
+          },
+        },
+        documents: { orderBy: { createdAt: "asc" }, select: { id: true, kind: true, storedFileId: true, storedFile: { select: { fileName: true } } } },
+      },
+    }),
+    listLocationTree(organizationId),
+  ]);
+  if (!t) return null;
+  const names = await userNames([t.createdByUserId]);
+  const place = (lid: string | null) => (lid ? locationPathLabel(lid, tree) : null);
+  const lines = t.lines.map((l) => {
+    const quantity = num0(l.quantity);
+    const unitCost = num(l.unitCost);
+    return {
+      id: l.id,
+      item: l.item,
+      quantity,
+      entered: num0(l.enteredQuantity),
+      enteredUnit: l.enteredUnit,
+      isPack: Boolean(l.enteredUnit && l.enteredUnit.name !== l.item.baseUnit.name),
+      batch: l.batch ? { number: l.batch.batchNumber, expiresOn: l.batch.expiresOn } : null,
+      from: place(l.fromLocationId),
+      to: place(l.toLocationId),
+      unitCost,
+      value: unitCost === null ? null : Math.round(unitCost * quantity * 100) / 100,
+    };
+  });
+  const type = isTransactionType(t.type) ? t.type : null;
+  const totalValue = lines.every((l) => l.value === null) ? null : lines.reduce((n, l) => n + (l.value ?? 0), 0);
+  return {
+    ...t,
+    typeLabel: t.reverses ? "Reversal" : type ? TRANSACTION_LABELS[type] : t.type,
+    recipient: recipientLabel(t),
+    by: names.get(t.createdByUserId) ?? null,
+    lines,
+    from: lines[0]?.from ?? null,
+    to: lines[0]?.to ?? null,
+    totalValue,
+  };
+}
+
+export type MovementDetail = NonNullable<Awaited<ReturnType<typeof getMovement>>>;

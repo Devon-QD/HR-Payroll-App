@@ -45,6 +45,9 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/assets/services/notify-asset-loan-overdue.ts": "Background job notifying organisation-wide permission holders.",
   "src/modules/assets/services/notify-asset-warranty-expiry.ts": "Background job notifying organisation-wide permission holders.",
   "src/modules/assets/services/notify-board-asset-returns.ts": "Background job notifying organisation-wide permission holders.",
+  "src/modules/inventory/data/get-movements.ts":
+    "Inventory issue form: lists asset numbers and descriptions only, so stock (toner, parts) can be issued to any of the organisation's machines; gated by inventory.issue.",
+  "src/modules/inventory/actions/post-movements.ts": "Existence check (by id, in the organisation) for an issue's recipient asset; gated by inventory.issue.",
   "src/modules/reports/data/get-organisation-overview.ts":
     "Organisation overview shown to executives and organisation-wide asset permission holders only.",
 };

@@ -11,6 +11,8 @@ import { AssetRegisterWorkspace } from "@/src/modules/assets/components/asset-re
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
 import { ItemThumb, LevelBar, LevelLegend, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
 import { MovementList } from "@/src/modules/inventory/components/movement-list";
+import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
+import { IssueShortcut } from "@/src/modules/inventory/components/issue-shortcut";
 import { StarterSetupButton } from "@/src/modules/inventory/components/settings-forms";
 import { requireInventoryPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getRegister, listUnits } from "@/src/modules/inventory/data/get-inventory";
@@ -49,12 +51,16 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
       current="stock"
       description="Everything you keep in stock, how much is on hand and where, and what is running low."
       actions={
-        canAdd ? (
-          <Button nativeButton={false} render={<Link href="/assets/inventory/items/new" />}>
-            <PackagePlus data-icon="inline-start" />
-            Add item
-          </Button>
-        ) : null
+        <>
+          <MovementButtons access={access} kinds={["issue", "receive"]} />
+          {canAdd ? (
+            <Button variant="outline" nativeButton={false} render={<Link href="/assets/inventory/items/new" />}>
+              <PackagePlus data-icon="inline-start" />
+              Add item
+            </Button>
+          ) : null}
+          <IssueShortcut enabled={access.can("inventory.issue")} />
+        </>
       }
     >
       <GettingStarted access={access} hasCategories={categories.length > 0} hasUnits={units.length > 0} hasLocations={locations.length > 0} hasItems={counts.all > 0 || archived} />
@@ -256,7 +262,10 @@ function Inspection({ detail, closeHref, access }: { detail: NonNullable<Awaited
         </div>
 
         <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-          <Button size="sm" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}`} />}>
+          {item.status === "ACTIVE" ? <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive", "transfer"]} size="sm" /> : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}`} />}>
             Open item
           </Button>
           {access.can("inventory.items.manage") && item.status === "ACTIVE" ? (
