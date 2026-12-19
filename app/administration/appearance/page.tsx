@@ -4,8 +4,6 @@ import { Palette } from "lucide-react";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { AppearanceForm } from "@/src/modules/appearance/components/appearance-form";
 import { AreaColoursForm } from "@/src/modules/appearance/components/area-colours-form";
-import { CalendarArtForm } from "@/src/modules/appearance/components/calendar-art-form";
-import { getCalendarArt } from "@/src/modules/appearance/data/get-calendar-art";
 import { HomeHeaderImageForm } from "@/src/modules/appearance/components/home-header-image-form";
 import { getHomeHeaderImage } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
@@ -23,13 +21,12 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Appearance: organisation colour theme and area colours (administration.view). */
 export default async function AppearancePage() {
-  const [theme, areaColours, capabilities, homeImage, motionMode, calendarArt] = await Promise.all([
+  const [theme, areaColours, capabilities, homeImage, motionMode] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),
     getUserCapabilities(),
     getHomeHeaderImage(),
     getMotionMode(),
-    getCalendarArt(),
   ]);
 
   const canEdit = Boolean(
@@ -42,7 +39,7 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Branding & sign-in page"
-      description="Home header image, calendar pictures, colour theme, area colours and animations. The sign-in page uses your colour theme. Everyone sees the same."
+      description="Home header image, colour theme, area colours and animations. The sign-in page uses your colour theme. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
@@ -51,7 +48,6 @@ export default async function AppearancePage() {
             domain_settings (organization.logo), unused; OrgLogoForm and
             /brand-logo are kept so it can come back without data loss. */}
         <HomeHeaderImageForm image={homeImage} canEdit={canEdit} />
-        <CalendarArtForm index={calendarArt} canEdit={canEdit} />
         <AppearanceForm theme={theme} canEdit={canEdit} />
         <AreaColoursForm
           settings={areaColours}

@@ -14,7 +14,6 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "organization.logo": APPEARANCE,
   "ui.area_colours": APPEARANCE,
   "ui.brand_accent": APPEARANCE,
-  "ui.calendar_art": APPEARANCE,
   // Read-only now: the starting choice for people who have not picked their own in Customise Home.
   "ui.home_alert_rotation": APPEARANCE,
   "ui.login_backdrop": APPEARANCE,
@@ -56,10 +55,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
 
 /** The page that changes this setting, or null when it has none. */
 export function settingOwner(settingCode: string): SettingOwner | null {
-  if (Object.hasOwn(SETTING_OWNERS, settingCode)) return SETTING_OWNERS[settingCode]!;
-  // One stored picture per calendar slot (ui.calendar_art.month-12 and so on).
-  if (settingCode.startsWith("ui.calendar_art.")) return APPEARANCE;
-  return null;
+  return Object.hasOwn(SETTING_OWNERS, settingCode) ? SETTING_OWNERS[settingCode]! : null;
 }
 
 /** Still stored from an earlier version, but nothing reads it now. */

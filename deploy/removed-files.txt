@@ -25,6 +25,7 @@ app/assets/consumables/setup/levels/page.tsx
 app/assets/consumables/setup/page.tsx
 app/assets/consumables/setup/stores/page.tsx
 app/assets/consumables/setup/suppliers/page.tsx
+app/calendar-art/route.ts
 app/design/shell-mock/page.tsx
 app/desk/loading.tsx
 app/desk/page.tsx
@@ -106,12 +107,18 @@ src/modules/admin/data/get-business-units.ts
 src/modules/admin/data/get-feature-controls.ts
 src/modules/admin/data/get-locations.ts
 src/modules/admin/data/get-organization-reporting-lines.ts
+src/modules/appearance/actions/calendar-art.ts
 src/modules/appearance/actions/login-layout.ts
 src/modules/appearance/actions/save-alert-rotation.ts
 src/modules/appearance/components/alert-rotation-form.tsx
+src/modules/appearance/components/calendar-art-form.tsx
+src/modules/appearance/components/calendar-art-scene.tsx
 src/modules/appearance/components/login-backdrop-form.tsx
 src/modules/appearance/components/login-layout-form.tsx
 src/modules/appearance/data/get-alert-rotation.ts
+src/modules/appearance/data/get-calendar-art.ts
+src/modules/appearance/lib/calendar-art.test.ts
+src/modules/appearance/lib/calendar-art.ts
 src/modules/appearance/lib/login-layout.test.ts
 src/modules/appearance/lib/login-layout.ts
 src/modules/assets/components/asset-register-aside.tsx
