@@ -259,7 +259,7 @@ function DefinitionForm({
           id="code"
           name="code"
           defaultValue={definition?.code ?? ""}
-          placeholder="LOAN-STAFF"
+          placeholder="e.g. LOAN-STAFF"
           required
         />
         {state.fieldErrors?.code ? (
@@ -274,7 +274,7 @@ function DefinitionForm({
           id="name"
           name="name"
           defaultValue={definition?.name ?? ""}
-          placeholder="Staff loan repayment"
+          placeholder="e.g. Staff loan repayment"
           required
         />
       </div>
@@ -323,7 +323,7 @@ function DefinitionForm({
           id="defaultAmount"
           name="defaultAmount"
           defaultValue={definition?.defaultAmount ?? ""}
-          placeholder="0.00"
+          placeholder="e.g. 0.00"
           inputMode="decimal"
         />
       </div>

@@ -1,7 +1,7 @@
 /**
- * Animations: the organisation decides whether the app animates for
- * everyone ("on", the default) or follows each device's reduce-motion
- * setting ("device"). Anyone can still turn animations off for themselves
+ * Animations: the organisation decides whether the app follows each
+ * device's reduce-motion setting ("device", the default) or animates for
+ * everyone ("on"). An organisation that saved "on" keeps it. Anyone can still turn animations off for themselves
  * on this browser (account menu; a cookie, like density).
  *
  * The root layout renders `data-motion-mode` (site) and, when the person
@@ -14,7 +14,7 @@ export const MOTION_SETTING_CODE = "ui.motion";
 
 export const MOTION_MODES = ["on", "device"] as const;
 export type MotionMode = (typeof MOTION_MODES)[number];
-export const DEFAULT_MOTION_MODE: MotionMode = "on";
+export const DEFAULT_MOTION_MODE: MotionMode = "device";
 
 export const MOTION_MODE_LABELS: Record<MotionMode, string> = {
   on: "On for everyone",
@@ -23,7 +23,7 @@ export const MOTION_MODE_LABELS: Record<MotionMode, string> = {
 
 export function parseMotionSetting(value: unknown): MotionMode {
   const mode = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>).mode : value;
-  return mode === "device" ? "device" : DEFAULT_MOTION_MODE;
+  return mode === "on" || mode === "device" ? mode : DEFAULT_MOTION_MODE;
 }
 
 /** Personal choice on this browser. */

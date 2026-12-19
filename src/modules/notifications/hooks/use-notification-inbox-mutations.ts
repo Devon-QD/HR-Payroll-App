@@ -93,7 +93,7 @@ export function useNotificationInboxMutations() {
         const result = await setNotificationsArchived([notificationId], archived);
         if (result.status === "error") throw new Error(result.message);
         toast.success(archived ? "Archived." : "Moved back to Notifications.");
-      }, archived ? "Could not archive." : "Could not unarchive.");
+      }, archived ? "Could not archive." : "Could not restore.");
     },
     [run],
   );

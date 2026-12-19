@@ -72,7 +72,7 @@ export default async function StockRequestPage({ params }: { params: Promise<{ i
               header: "Waiting",
               align: "end",
               hideBelow: "md",
-              cell: (l) => (r.status === "APPROVED" && l.waiting > 0 ? <span className="text-warning">{l.waitingLabel} ({l.availableNow} free now)</span> : "—"),
+              cell: (l) => (r.status === "APPROVED" && l.waiting > 0 ? <span className="text-warning-ink">{l.waitingLabel} ({l.availableNow} free now)</span> : "—"),
             },
           ]}
         />

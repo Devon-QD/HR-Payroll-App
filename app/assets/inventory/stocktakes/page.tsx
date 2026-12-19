@@ -17,7 +17,7 @@ import { STOCKTAKE_STATUS_LABELS } from "@/src/modules/inventory/lib/stocktakes"
 export const metadata: Metadata = { title: "Stocktakes" };
 export const dynamic = "force-dynamic";
 
-const TONE = { COUNTING: "info", SUBMITTED: "warning", APPROVED: "success", CANCELLED: "secondary" } as const;
+const TONE = { COUNTING: "info", SUBMITTED: "info", APPROVED: "success", CANCELLED: "secondary" } as const;
 
 export default async function InventoryStocktakesPage() {
   const access = await requireInventoryPage();
@@ -51,7 +51,12 @@ export default async function InventoryStocktakesPage() {
         getRowId={(r) => r.id}
         rowHref={(r) => `/assets/inventory/stocktakes/${r.id}`}
         rowLabel={(r) => `Open ${r.number}`}
-        empty={<EmptyState variant="dashed" description="No counts yet." />}
+        empty={
+          <EmptyState
+            variant="dashed"
+            description={canCount ? "No counts yet. Use Start a count above to count the shelves." : "No counts yet."}
+          />
+        }
         columns={[
           {
             id: "count",

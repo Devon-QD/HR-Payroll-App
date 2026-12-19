@@ -3,8 +3,9 @@ import { expect, test, type Browser, type Page } from "playwright/test";
 /**
  * Animations setting on STAGING (5 Dec 2026). The browser here asks for
  * reduced motion, like a Windows PC with "Animation effects" off. The site
- * default ("On for everyone") still animates; "Follow each device" doesn't;
- * a person can turn animations off for themselves. Puts the default back.
+ * default is "Follow each device" (no animation here); "On for everyone"
+ * animates even here; a person can turn animations off for themselves.
+ * Puts the default (follow each device) back.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -32,14 +33,13 @@ const tokenMs = (page: Page) =>
     return Math.round(raw.endsWith("ms") ? value : value * 1000);
   });
 
-test("animations play on a reduce-motion PC by default; the site and each person can turn them off", async ({ browser }) => {
+test("animations follow the device by default; the site can force them on and each person can turn them off", async ({ browser }) => {
   const page = await signIn(browser);
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
 
-  // Default: on for everyone, even here.
   await page.goto("/administration/appearance");
   await expect(page.getByTestId("motion-form")).toBeVisible({ timeout: SETTLE });
-  // Production may have changed the setting since the default; start this copy from "on for everyone".
+  // Start this copy from "on for everyone" (the default now follows the device).
   if (!(await page.getByTestId("motion-mode-on").isChecked())) {
     await page.getByTestId("motion-mode-on").check();
     await page.getByTestId("motion-save").click();
@@ -77,4 +77,13 @@ test("animations play on a reduce-motion PC by default; the site and each person
   await page.getByRole("button", { name: /^Account menu for/ }).filter({ visible: true }).first().click();
   await page.getByTestId("motion-default").click();
   expect(await reduced(page)).toBe(false);
+  await page.keyboard.press("Escape");
+
+  // Put the default back: follow each device.
+  await page.goto("/administration/appearance");
+  await page.getByTestId("motion-mode-device").check();
+  await page.getByTestId("motion-save").click();
+  await expect(page.getByText("Animations: follow each device.").first()).toBeVisible({ timeout: SETTLE });
+  await page.reload();
+  expect(await reduced(page)).toBe(true);
 });

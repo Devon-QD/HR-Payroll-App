@@ -23,14 +23,14 @@ const idle: CommentFormState = { status: "idle", message: "" };
 function RemoveButton({ id, authorName }: { id: string; authorName: string }) {
   const [run, pending] = useToastAction(removeRecordComment, idle);
   const [confirm, confirmDialog] = useConfirm();
-  // Settings → Security switches: no Remove while deleting is off.
+  // Settings → Security switches: no Delete while deleting is off.
   const deletionAllowed = useRecordDeletionAllowed();
   if (!deletionAllowed) return null;
   async function onRemove() {
     const ok = await confirm({
-      title: `Remove the note by ${authorName}?`,
+      title: `Delete the note by ${authorName}?`,
       description: "The note's text is cleared for good. This can't be undone.",
-      confirmLabel: "Remove note",
+      confirmLabel: "Delete note",
       tone: "destructive",
     });
     if (!ok) return;
@@ -48,7 +48,7 @@ function RemoveButton({ id, authorName }: { id: string; authorName: string }) {
         className="h-6 px-2 text-xs"
         onClick={() => void onRemove()}
       >
-        Remove
+        Delete
       </Button>
       {confirmDialog}
     </>
@@ -256,7 +256,7 @@ export function RecordComments({
                   ) : null}
                 </div>
                 {comment.removed ? (
-                  <p className="mt-1 italic text-muted-foreground">Note removed.</p>
+                  <p className="mt-1 italic text-muted-foreground">Note deleted.</p>
                 ) : editing === comment.id ? (
                   <EditNote id={comment.id} body={comment.body ?? ""} onDone={() => setEditing(null)} />
                 ) : (

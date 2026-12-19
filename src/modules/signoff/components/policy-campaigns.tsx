@@ -81,7 +81,7 @@ export function CampaignDrawer({ policies, options, people, today }: { policies:
       }
     >
       <div className="space-y-4">
-        <label className="block text-sm font-medium">Name<Input value={form.name} maxLength={160} onChange={(e) => edit({ name: e.target.value })} placeholder="Yearly policies 2027" className="mt-1.5" /></label>
+        <label className="block text-sm font-medium">Name<Input value={form.name} maxLength={160} onChange={(e) => edit({ name: e.target.value })} placeholder="e.g. Yearly policies 2027" className="mt-1.5" /></label>
         <Ticks label="Policies" options={policies.map((p) => ({ id: p.id, name: p.title }))} ticked={form.policyIds} onChange={(policyIds) => edit({ policyIds })} />
         <label className="block text-sm font-medium">
           Who to ask

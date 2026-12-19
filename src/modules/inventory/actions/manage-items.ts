@@ -267,7 +267,7 @@ export async function updateItem(_prev: InventoryFormState, formData: FormData):
   }
 }
 
-// ─── Archive, reactivate, delete ────────────────────────────────────────────
+// ─── Archive, restore, delete ───────────────────────────────────────────────
 
 export async function setItemArchived(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const actor = await gate("inventory.items.manage");
@@ -284,7 +284,7 @@ export async function setItemArchived(_prev: InventoryFormState, formData: FormD
     }
     await prisma.$transaction(async (tx) => {
       await tx.inventoryItem.update({ where: { id }, data: archive ? { status: "ARCHIVED", archivedAt: new Date() } : { status: "ACTIVE", archivedAt: null } });
-      await auditItem(tx, formData, actor, id, archive ? "INVENTORY_ITEM_ARCHIVED" : "INVENTORY_ITEM_REACTIVATED", `${archive ? "Archived" : "Reactivated"} ${item.name}.`);
+      await auditItem(tx, formData, actor, id, archive ? "INVENTORY_ITEM_ARCHIVED" : "INVENTORY_ITEM_REACTIVATED", `${archive ? "Archived" : "Restored"} ${item.name}.`);
     });
     refresh(id);
     return { status: "success", message: archive ? `${item.name} archived. Its history stays, and any stock left can still be moved out or written off.` : `${item.name} is back in use.` };

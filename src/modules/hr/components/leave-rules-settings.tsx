@@ -321,7 +321,7 @@ function UseOrLose({ settings }: { settings: LeaveForfeitureSettings }) {
           name="notifyHrRoleCodes"
           defaultValue={settings.notifyHrRoleCodes.join(", ")}
           className="mt-2 w-full max-w-md rounded-md border border-input bg-background px-3 py-2 text-sm"
-          placeholder="HR_OFFICER"
+          placeholder="e.g. HR_OFFICER"
         />
         <p className="mt-1 text-xs text-muted-foreground">Comma-separated access role codes (defaults to HR_OFFICER).</p>
       </div>

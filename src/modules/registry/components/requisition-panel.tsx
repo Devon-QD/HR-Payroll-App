@@ -46,13 +46,14 @@ export type RequisitionView = {
   canChange: boolean;
 };
 
-const STATUS_TONE: Record<RequisitionStatus, "default" | "secondary" | "success" | "destructive" | "outline" | "warning"> = {
-  DRAFT: "outline",
-  SUBMITTED: "secondary",
+// Shared status colours (src/lib/status-tone.ts).
+const STATUS_TONE: Record<RequisitionStatus, "default" | "secondary" | "success" | "destructive" | "outline" | "warning" | "info"> = {
+  DRAFT: "secondary",
+  SUBMITTED: "info",
   APPROVED: "success",
   REJECTED: "destructive",
   RETURNED: "warning",
-  CANCELLED: "outline",
+  CANCELLED: "secondary",
 };
 
 type Row = { description: string; quantity: string; unit: string; unitPrice: string };
@@ -99,7 +100,7 @@ function LinesEditor({ view }: { view: RequisitionView }) {
                   <Input value={row.quantity} onChange={(e) => set(index, "quantity", e.target.value)} inputMode="decimal" aria-label={`Line ${index + 1}: quantity`} />
                 </td>
                 <td className="py-1 pr-2">
-                  <Input value={row.unit} onChange={(e) => set(index, "unit", e.target.value)} maxLength={30} placeholder="each" aria-label={`Line ${index + 1}: unit`} />
+                  <Input value={row.unit} onChange={(e) => set(index, "unit", e.target.value)} maxLength={30} placeholder="e.g. each" aria-label={`Line ${index + 1}: unit`} />
                 </td>
                 <td className="py-1 pr-2">
                   <Input value={row.unitPrice} onChange={(e) => set(index, "unitPrice", e.target.value)} inputMode="decimal" aria-label={`Line ${index + 1}: unit price`} />
@@ -186,7 +187,7 @@ function CancelDialog({ recordId }: { recordId: string }) {
             </p>
           ) : null}
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Keep it</DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Go back</DialogClose>
             <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? "Cancelling…" : "Cancel requisition"}
             </Button>

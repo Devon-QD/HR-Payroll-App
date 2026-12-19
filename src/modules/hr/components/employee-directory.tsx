@@ -472,6 +472,8 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
       </Link>
     ),
   };
+  // No staff at all yet (not a search that found nobody): say how to add the first.
+  const noStaffYet = view !== "former" && view !== "attention" && data.summary.current === 0 && !filters.query;
   const emptyState = (
     <HubEmptyState
       message={
@@ -479,7 +481,17 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
           ? "No former staff match. People who leave or retire are listed here."
           : view === "attention"
             ? "Nothing needs attention. Open items from joining and leaving, probation, documents and contracts show here."
-            : "No people found. Adjust the search or filters."
+            : noStaffYet
+              ? "No people yet. Add the first with New person."
+              : "No people found. Adjust the search or filters."
+      }
+      action={
+        noStaffYet ? (
+          <Button nativeButton={false} render={<Link href="/people/employees/new" />}>
+            <Plus />
+            New person
+          </Button>
+        ) : undefined
       }
     />
   );

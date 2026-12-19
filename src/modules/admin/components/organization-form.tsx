@@ -234,7 +234,7 @@ export function OrganizationForm({
                 id="website"
                 name="website"
                 type="url"
-                placeholder="https://example.com"
+                placeholder="e.g. https://example.com"
                 defaultValue={organization.website ?? ""}
                 className="mt-2"
                 aria-invalid={Boolean(state.errors?.website)}

@@ -131,7 +131,7 @@ export function ChangeRequestQueue({
               <li key={row.id} className="space-y-1 py-3">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-medium">{row.employee.name}</span>
-                  <Badge variant={row.status === "APPROVED" ? "default" : "outline"}>{STATUS_LABEL[row.status]}</Badge>
+                  <Badge variant={row.status === "APPROVED" ? "success" : "outline"}>{STATUS_LABEL[row.status]}</Badge>
                 </div>
                 <WhoDidWhat steps={row.people} />
                 <ChangeLines row={row} />

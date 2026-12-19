@@ -74,8 +74,12 @@
   /* Neutral wash for chips, skeletons, hover rows (mock-up --neutral-bg). */
   --muted: #eef1f5;
   --muted-foreground: #434c5d;
-  --accent: #ffc21a;
-  --accent-foreground: #1b2635;
+  /*
+   * Placeholder text: lighter than real values (#434c5d help text, 8.6:1) so
+   * an empty field never looks filled in, yet still readable: 4.76:1 on the
+   * white field.
+   */
+  --placeholder: #6b7385;
   /*
    * Semantic status colours — identical in every organisation theme so a
    * green "Approved" or red "Overdue" never changes meaning with the palette.
@@ -109,10 +113,14 @@
   /* Insights charts: validated categorical pair (dataviz validator, light). */
   --viz-1: #2a78d6;
   --viz-2: #eb6834;
-  /* Leave types (leave register): three more slots, validated with the pair above. */
-  --viz-3: #00b894;
-  --viz-4: #f2a600;
-  --viz-5: #ee7fac;
+  /*
+   * Leave types (leave register): three more slots. Same hues, one step
+   * darker (v0.213.0) so each clears 3:1 against the card and the canvas
+   * (was 2.54 / 2.05 / 2.54 on white; now 3.27 / 3.25 / 3.28).
+   */
+  --viz-3: #00a182;
+  --viz-4: #bf8300;
+  --viz-5: #e95b95;
   --chart-2: #2563eb;
   --chart-3: #16a34a;
   --chart-4: #ffc21a;
@@ -154,15 +162,7 @@
     0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
   --sidebar-ring: var(--palette-primary);
 
-  /* Status / health */
-  --status-not-started: #94a3b8;
-  --status-in-progress: #2563eb;
-  --status-under-review: #7c3aed;
-  --status-on-hold: #f59e0b;
-  --status-at-risk: #f26b1d;
-  --status-delayed: #dc2626;
-  --status-complete: #16a34a;
-  --status-cancelled: #475569;
+  /* Health (progress fills, "on track" ticks). */
   --health-on-track: #166534;
   --health-at-risk: #9a3412;
   --health-delayed: #b91c1c;
@@ -491,8 +491,8 @@ html:has([data-print-document]) body {
     --secondary-foreground: #1b2635;
     --muted: #313237;
     --muted-foreground: #a9adb5;
-    --accent: #ffc21a;
-    --accent-foreground: #1b2635;
+    /* Placeholder: dimmer than help text, 5.08:1 on the card, 4.69 on popovers. */
+    --placeholder: #9297a0;
 
     --destructive: #ff7b72;
     --destructive-foreground: #1d0b09;
@@ -545,14 +545,6 @@ html:has([data-print-document]) body {
     --sidebar-active-ink: var(--heading);
     --sidebar-active-shadow: none;
 
-    --status-not-started: #8b95a5;
-    --status-in-progress: #6ea0ff;
-    --status-under-review: #a78bfa;
-    --status-on-hold: #f5b544;
-    --status-at-risk: #fb8b4b;
-    --status-delayed: #f87171;
-    --status-complete: #4ade80;
-    --status-cancelled: #94a3b8;
     --health-on-track: #4ade80;
     --health-at-risk: #fdba74;
     --health-delayed: #fca5a5;
@@ -680,9 +672,8 @@ html:has([data-print-document]) body {
   --color-paper-rule: var(--paper-rule);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
@@ -697,14 +688,6 @@ html:has([data-print-document]) body {
   --color-card: var(--card);
   --color-canvas: var(--canvas);
   --color-brand: var(--brand);
-  --color-status-not-started: var(--status-not-started);
-  --color-status-in-progress: var(--status-in-progress);
-  --color-status-under-review: var(--status-under-review);
-  --color-status-on-hold: var(--status-on-hold);
-  --color-status-at-risk: var(--status-at-risk);
-  --color-status-delayed: var(--status-delayed);
-  --color-status-complete: var(--status-complete);
-  --color-status-cancelled: var(--status-cancelled);
   --color-health-on-track: var(--health-on-track);
   --color-health-at-risk: var(--health-at-risk);
   --color-health-delayed: var(--health-delayed);
@@ -733,6 +716,31 @@ html:has([data-print-document]) body {
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /*
+   * Keyboard focus (readability pass, v0.213.0): every link, button, tab,
+   * summary and field shows a solid 2px ring in the theme's action colour at
+   * full strength, set 2px away so it never hides the text. --ring clears
+   * 3:1 against the canvas, card and tint in every theme and area colour,
+   * light (lowest: Harbour 4.57 on its tint) and dark (lowest 5.7). Only for
+   * keyboard focus (:focus-visible), never on a mouse click. Controls with
+   * their own ring (Button, Input, Textarea) set outline-none and keep it.
+   */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* On a coloured band the ring takes the band's own text colour. */
+  :where(.nx-record-band, .nx-spot-band) :focus-visible {
+    outline-color: var(--primary-foreground);
+  }
+  :where(.wo-band) :focus-visible {
+    outline-color: var(--wo-band-ink, #ffffff);
+  }
+  /* Bare fields (no Input component) get the same lighter placeholder. */
+  ::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
   }
   html {
     @apply font-sans;
@@ -2339,10 +2347,14 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 
 /* Compact layout (account menu → Layout): every rem-based size tightens
-   together. Print keeps the normal size. */
+   together. Larger text does the opposite (18px base) for people who find
+   small text hard to read. Print keeps the normal size. */
 @media screen {
   html[data-density="compact"] {
     font-size: 87.5%;
+  }
+  html[data-density="large"] {
+    font-size: 112.5%;
   }
 }
 
@@ -2489,14 +2501,10 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 /*
  * Step circles (pay run progress, close checklist): finished steps pop in one
- * after another and then breathe, a soft ring that swells and fades in turn;
- * the current step breathes a little stronger. Set --i for the ripple order.
+ * after another and then stay still; only the current step breathes, a soft
+ * ring that swells and fades. Set --i for the pop-in order.
  */
 @keyframes nx-step-pop { from { transform: scale(0.6); opacity: 0; } }
-@keyframes nx-step-breathe {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 30%, transparent); }
-  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--dot) 0%, transparent); }
-}
 @keyframes nx-step-glow {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 45%, transparent); }
   50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--dot) 0%, transparent); }
@@ -2504,16 +2512,15 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 .nx-step-dot { --dot: var(--muted-foreground); }
 .nx-step-dot[data-state="complete"] {
   --dot: var(--success);
-  animation:
-    nx-step-pop 450ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards,
-    nx-step-breathe 3.6s ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 350ms + 700ms);
+  /* Finished steps pop in once, then stay still: only the current step moves. */
+  animation: nx-step-pop 450ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
 }
+/* The current step is the action colour, not amber: amber means "check this". */
 .nx-step-dot[data-state="current"] {
-  --dot: var(--warning);
+  --dot: var(--primary);
   animation: nx-step-glow 2.4s ease-in-out 600ms infinite;
 }
-.nx-step-dot[data-state="current"][data-tone="primary"] { --dot: var(--primary); }
 [data-reduce-motion] .nx-step-dot { animation: none !important; }
 @media print { .nx-step-dot { animation: none; } }
 /* A chart still below the fold waits at its start, then grows in when seen. */

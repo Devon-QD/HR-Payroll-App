@@ -112,7 +112,16 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
                 ))}
               </nav>
             </div>
-            <CaseList cases={shown} showEmployee empty="No cases here." testId="cases-all" />
+            <CaseList
+              cases={shown}
+              showEmployee
+              empty={
+                page.cases.length === 0
+                  ? "No cases yet. Use Open a case at the top of the page to start one."
+                  : "No cases here. Pick another filter above to see the rest."
+              }
+              testId="cases-all"
+            />
           </PageSection>
         </>
       ) : null}

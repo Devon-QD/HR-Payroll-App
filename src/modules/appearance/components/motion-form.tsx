@@ -55,7 +55,7 @@ export function MotionForm({ mode, canEdit }: { mode: MotionMode; canEdit: boole
               />
               <span>
                 <span className="font-medium text-heading">{MOTION_MODE_LABELS[option]}</span>
-                {option === "on" ? <span className="ml-1 text-xs text-muted-foreground">(default)</span> : null}
+                {option === "device" ? <span className="ml-1 text-xs text-muted-foreground">(default)</span> : null}
                 <span className="mt-0.5 block text-xs text-muted-foreground">{HINTS[option]}</span>
               </span>
             </label>

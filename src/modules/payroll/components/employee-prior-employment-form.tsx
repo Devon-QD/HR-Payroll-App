@@ -662,7 +662,7 @@ export function EmployeePriorEmploymentForm({
                     onChange={(event) =>
                       setNonTaxableAllowancesYtd(event.target.value)
                     }
-                    placeholder="0.00"
+                    placeholder="e.g. 0.00"
                   />
                   <FieldHint>
                     {PRIOR_PAYSLIP_FIELD_HINTS.nonTaxableAllowancesYtd}

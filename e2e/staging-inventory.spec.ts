@@ -92,7 +92,7 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   // Archive it (it has movements, so it can't be deleted); it moves to Archived items.
   await page.getByRole("button", { name: "Archive" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Restore" })).toBeVisible({ timeout: 20_000 });
   await page.goto(`/assets/inventory?archived=1&q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("link", { name: `Show ${name}` }).first()).toBeVisible();
 });
@@ -186,7 +186,7 @@ test("receive, issue, refuse an over-issue, take back, move, print and download"
   await page.goto(itemUrl);
   await page.getByRole("button", { name: "Archive" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Restore" })).toBeVisible({ timeout: 20_000 });
 });
 
 test("correct, record damage, reverse it, count and approve a stocktake, merge a duplicate", async ({ page }) => {
@@ -304,7 +304,7 @@ test("correct, record damage, reverse it, count and approve a stocktake, merge a
   await page.goto(item.url);
   await page.getByRole("button", { name: "Archive" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Restore" })).toBeVisible({ timeout: 20_000 });
 });
 
 test("toner fits a printer: it shows on the printer's page and issues to it", async ({ page }) => {
@@ -357,5 +357,5 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await page.goto(itemUrl);
   await page.getByRole("button", { name: "Archive" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Restore" })).toBeVisible({ timeout: 20_000 });
 });

@@ -14,12 +14,13 @@ import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-
 import { CancelExpenseButton, DeleteExpenseButton, ExpenseDecisionForm } from "@/src/modules/expenses/components/expense-claim-actions";
 import { ExpenseClaimDrawer } from "@/src/modules/expenses/components/expense-claim-form";
 import { getExpenseClaim, getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
+import { TONE_BADGE_VARIANT } from "@/src/lib/status-tone";
 import { canEmployeeEdit, EXPENSE_STATUS_LABEL, EXPENSE_STATUS_TONE } from "@/src/modules/expenses/lib/expense-claims";
 
 export const metadata: Metadata = { title: "Expense claim" };
 export const dynamic = "force-dynamic";
 
-const BADGE = { warning: "warning", info: "info", success: "success", danger: "destructive", neutral: "secondary" } as const;
+const BADGE = TONE_BADGE_VARIANT;
 
 export default async function ExpenseClaimPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

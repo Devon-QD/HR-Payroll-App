@@ -300,7 +300,7 @@ export function RecordDraftQueue({
                 ) : (
                   <span className="font-medium">{row.title}</span>
                 )}
-                <Badge variant={row.status === "APPROVED" ? "default" : "outline"}>
+                <Badge variant={row.status === "APPROVED" ? "success" : "outline"}>
                   {row.status === "APPROVED" ? "Approved" : "Discarded"}
                 </Badge>
                 <span className="text-xs text-muted-foreground">

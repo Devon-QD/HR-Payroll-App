@@ -41,7 +41,8 @@ const DEFAULT_STEP_LABEL: Record<AssigneeKind, string | null> = {
   POSITION: null,
   CAPABILITY: "HR verification",
 };
-const STATUS_BADGE = { DRAFT: "warning", SCHEDULED: "info", ACTIVE: "success", SUPERSEDED: "secondary", DISCARDED: "outline" } as const;
+// Shared status colours (src/lib/status-tone.ts): Draft grey, Scheduled blue, Active green.
+const STATUS_BADGE = { DRAFT: "secondary", SCHEDULED: "info", ACTIVE: "success", SUPERSEDED: "secondary", DISCARDED: "outline" } as const;
 
 function StepEditor({
   step,

@@ -53,7 +53,7 @@ export function Td4CertificatesPanel({
       </div>
       {counts.staleDrafts > 0 || counts.changedAfterApproval > 0 ? (
         <p className="flex items-start gap-2 text-sm text-warning-ink">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden />
           <span>
             {counts.staleDrafts > 0 ? `${counts.staleDrafts} draft(s) no longer match the TD4; generate drafts again. ` : ""}
             {counts.changedAfterApproval > 0 ? `${counts.changedAfterApproval} approved or issued certificate(s) no longer match the TD4; amend them from the employee's TD4 page.` : ""}
@@ -88,7 +88,7 @@ export function Td4CertificatesPanel({
         </p>
         {filing.amendedReturnNeeded ? (
           <p className="flex items-center gap-2 text-sm font-medium text-warning-ink" data-testid="td4-amended-return">
-            <AlertTriangle className="size-4 text-warning" aria-hidden /> An amended certificate was issued after filing: file an amended return with the IRD.
+            <AlertTriangle className="size-4 text-warning-ink" aria-hidden /> An amended certificate was issued after filing: file an amended return with the IRD.
           </p>
         ) : null}
         <Td4FilingForm year={year} filing={filing} canChange={canPrepare} />

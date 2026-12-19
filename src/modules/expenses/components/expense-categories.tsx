@@ -59,7 +59,7 @@ function CategoryDrawer({ category }: { category?: ExpenseCategoryRow }) {
         {category ? <input type="hidden" name="id" value={category.id} /> : null}
         <label className="block text-sm font-medium">
           Name
-          <Input name="name" required defaultValue={category?.name} className="mt-1.5" placeholder="Fuel" />
+          <Input name="name" required defaultValue={category?.name} className="mt-1.5" placeholder="e.g. Fuel" />
         </label>
         <label className="block text-sm font-medium">
           Limit per claim <span className="font-normal text-muted-foreground">(empty for no limit)</span>

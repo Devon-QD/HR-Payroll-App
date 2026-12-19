@@ -14,7 +14,7 @@ export function MySetUpCard({ data }: { data: MySetUp }) {
       <ul className="divide-y divide-border" data-testid="my-set-up">
         {data.items.map((item) => (
           <li key={item.id} className="flex items-start gap-3 py-2.5 text-sm">
-            {item.done ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" aria-label="Done" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-label="To do" />}
+            {item.done ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" aria-label="Done" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-label="To do" />}
             <div className="min-w-0 flex-1">
               <p className="font-medium">{item.label}</p>
               {item.detail ? <p className="text-muted-foreground">{item.detail}</p> : null}

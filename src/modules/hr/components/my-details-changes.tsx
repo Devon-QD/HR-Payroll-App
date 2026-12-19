@@ -460,7 +460,7 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="font-medium">{row.kind === "BANK" ? "Bank account" : "Personal details"}</span>
-                    <Badge variant={row.status === "PENDING" ? "secondary" : row.status === "APPROVED" ? "default" : "outline"}>
+                    <Badge variant={row.status === "PENDING" ? "info" : row.status === "APPROVED" ? "success" : "outline"}>
                       {STATUS_LABEL[row.status]}
                     </Badge>
                     <span className="text-xs text-muted-foreground">

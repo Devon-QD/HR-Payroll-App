@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/src/components/app/overlays/confirm-dialog";
 
 /**
  * The bar shown while picking several items in a list (Messages,
- * Notifications): Archive or Unarchive, and Delete behind a confirmation.
+ * Notifications): Archive or Restore, and Delete behind a confirmation.
  */
 export function BulkBar({
   count,
@@ -26,7 +26,7 @@ export function BulkBar({
 }: {
   count: number;
   total: number;
-  /** In the Archived view the action is Unarchive. */
+  /** In the Archived view the action is Restore. */
   archivedView: boolean;
   pending: boolean;
   onSelectAll: () => void;
@@ -56,7 +56,7 @@ export function BulkBar({
       <span className="ml-auto flex items-center gap-1.5">
         <Button type="button" size="sm" variant="outline" disabled={count === 0 || pending} onClick={onArchive} data-testid={archivedView ? "bulk-unarchive" : "bulk-archive"}>
           {archivedView ? <ArchiveRestore /> : <Archive />}
-          {archivedView ? "Unarchive" : "Archive"}
+          {archivedView ? "Restore" : "Archive"}
         </Button>
         <Button type="button" size="sm" variant="outline" className="text-destructive" disabled={count === 0 || pending} onClick={() => setConfirming(true)} data-testid="bulk-delete">
           <Trash2 />

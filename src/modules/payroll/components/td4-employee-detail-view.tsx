@@ -134,7 +134,7 @@ export function Td4EmployeeDetailView({ detail }: { detail: Td4EmployeeDetail })
           ) : (
             <div className="space-y-1">
               <p className="flex items-center gap-2 font-medium text-warning-ink">
-                <AlertTriangle className="size-4 text-warning" aria-hidden /> {blocking.length} {blocking.length === 1 ? "thing" : "things"} to fix
+                <AlertTriangle className="size-4 text-warning-ink" aria-hidden /> {blocking.length} {blocking.length === 1 ? "thing" : "things"} to fix
               </p>
               <ul className="list-disc pl-5 text-muted-foreground">
                 {blocking.map((issue) => (

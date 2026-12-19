@@ -1,3 +1,4 @@
+import { STATUS_TONE, TONE_BADGE_VARIANT, type ToneBadgeVariant } from "@/src/lib/status-tone";
 import type { Milli } from "@/src/modules/inventory/lib/quantity";
 
 /** Stock requests: statuses and the rules for holding stock back. Pure. */
@@ -15,15 +16,16 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   CLOSED: "Closed",
 };
 
-/** Badge colour for each status. */
-export const REQUEST_STATUS_TONE: Record<RequestStatus, "warning" | "info" | "success" | "destructive" | "secondary"> = {
-  PENDING: "warning",
-  APPROVED: "info",
-  ISSUED: "success",
-  REJECTED: "destructive",
-  RETURNED: "warning",
-  CANCELLED: "secondary",
-  CLOSED: "secondary",
+/** Badge colour for each status: shared words follow src/lib/status-tone.ts. */
+export const REQUEST_STATUS_TONE: Record<RequestStatus, ToneBadgeVariant> = {
+  PENDING: TONE_BADGE_VARIANT[STATUS_TONE.PENDING],
+  APPROVED: TONE_BADGE_VARIANT[STATUS_TONE.APPROVED],
+  ISSUED: TONE_BADGE_VARIANT[STATUS_TONE.ISSUED],
+  REJECTED: TONE_BADGE_VARIANT[STATUS_TONE.REJECTED],
+  // Sent back to the requester to fix: needs their attention.
+  RETURNED: TONE_BADGE_VARIANT.warning,
+  CANCELLED: TONE_BADGE_VARIANT[STATUS_TONE.CANCELLED],
+  CLOSED: TONE_BADGE_VARIANT[STATUS_TONE.CLOSED],
 };
 
 /** Still open: stock may be held for it or given out. */

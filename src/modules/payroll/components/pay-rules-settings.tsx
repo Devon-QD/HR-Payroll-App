@@ -353,7 +353,7 @@ function PayRulesEditor({
         </div>
         <div className="grid gap-1.5">
           <label className={LABEL} htmlFor="pr-source">Source (optional)</label>
-          <Input id="pr-source" value={draft.source} onChange={(event) => setDraft({ ...draft, source: event.target.value })} placeholder="Collective agreement, company policy" />
+          <Input id="pr-source" value={draft.source} onChange={(event) => setDraft({ ...draft, source: event.target.value })} placeholder="e.g. Collective agreement, company policy" />
         </div>
       </div>
 

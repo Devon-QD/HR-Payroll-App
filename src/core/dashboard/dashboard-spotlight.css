@@ -521,29 +521,6 @@
 .nx-spot-tile-hint[data-tone="warning"] { color: var(--warning-ink); }
 .nx-spot-tile-hint[data-tone="danger"] { color: var(--destructive); }
 
-/* Coming up: a slow upward scroll that loops; pauses on hover or focus. */
-.nx-coming-up-window {
-  height: 15rem;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-}
-
-.nx-coming-up-track[data-scroll] {
-  animation: nx-coming-up-scroll var(--coming-up-duration, 30s) linear infinite;
-}
-
-.nx-coming-up-window:hover .nx-coming-up-track,
-.nx-coming-up-window:focus-within .nx-coming-up-track {
-  animation-play-state: paused;
-}
-
-@keyframes nx-coming-up-scroll {
-  to {
-    transform: translateY(-50%);
-  }
-}
-
 /* Days-left badge on Needs you rows. */
 .nx-days-badge {
   display: inline-flex;
@@ -605,46 +582,21 @@
   background: var(--tint);
 }
 
-/* Reduce motion: no movement, instant swaps, a static Coming up list. */
-:root[data-reduce-motion] :is(.nx-spot-pane, .nx-spot-tile, .nx-spot-bar, .nx-spot-link svg),
-:root[data-reduce-motion] .nx-coming-up-track {
+/* Reduce motion: no movement, instant swaps. (Coming up is a still list.) */
+:root[data-reduce-motion] :is(.nx-spot-pane, .nx-spot-tile, .nx-spot-bar, .nx-spot-link svg) {
   transition: none !important;
   animation: none !important;
   transform: none !important;
-}
-
-:root[data-reduce-motion] .nx-coming-up-window {
-  overflow-y: auto;
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nx-spot-pane,
   .nx-spot-tile,
   .nx-spot-bar,
-  .nx-spot-link svg,
-  .nx-coming-up-track {
+  .nx-spot-link svg {
     transition: none !important;
     animation: none !important;
     transform: none !important;
-  }
-
-  .nx-coming-up-window {
-    overflow-y: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-
-/* The looping copy exists only for the scroll; a still list shows it once. */
-:root[data-reduce-motion] .nx-coming-up-copy {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nx-coming-up-copy {
-    display: none;
   }
 }
 

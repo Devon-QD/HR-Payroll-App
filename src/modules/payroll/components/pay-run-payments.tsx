@@ -67,7 +67,8 @@ const idle: PayrollPaymentActionState = { status: "idle", message: "" };
 
 function statusBadgeVariant(
   status: string,
-): "default" | "secondary" | "outline" | "success" | "warning" | "destructive" {
+): "default" | "secondary" | "outline" | "success" | "warning" | "destructive" | "info" {
+  // Shared status colours (src/lib/status-tone.ts) for the common words.
   switch (status) {
     case "READY":
     case "APPROVED":
@@ -76,15 +77,17 @@ function statusBadgeVariant(
     case "PAID":
     case "RESOLVED":
       return "success";
-    case "PAYMENT_SETUP_REQUIRED":
     case "PENDING_APPROVAL":
-    case "DRAFT":
     case "PENDING":
+      return "info";
+    case "DRAFT":
+    case "CANCELLED":
+      return "secondary";
+    case "PAYMENT_SETUP_REQUIRED":
     case "RETURNED":
-    case "REJECTED":
       return "warning";
     case "PAYMENT_SETUP_ERROR":
-    case "CANCELLED":
+    case "REJECTED":
     case "FAILED":
       return "destructive";
     case "NOT_CONFIGURED":
@@ -605,7 +608,7 @@ export function PayRunPaymentsView({
                       <Badge
                         variant={statusBadgeVariant(payment.paymentStatus)}
                       >
-                        {payment.paymentStatus}
+                        {humanizeEnum(payment.paymentStatus)}
                       </Badge>
                     </td>
                     <td className="py-2.5 pr-4">{payment.netPayLabel}</td>
@@ -862,7 +865,7 @@ export function AchPaymentBatchDetailView({
                 title: "Cancel this payment batch?",
                 description: "The payments go back to ready, so they can be put in a new batch.",
                 confirmLabel: "Cancel batch",
-                cancelLabel: "Keep batch",
+                cancelLabel: "Go back",
                 tone: "destructive",
                 reason: { name: "reason", label: "Why is it being cancelled?", required: true },
               }}

@@ -90,7 +90,7 @@ export function DeleteExpenseButton({ claimId, claimNumber }: { claimId: string;
       <input type="hidden" name="id" value={claimId} />
       <label className="block text-sm font-medium">
         Why delete {claimNumber}?
-        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="Entered twice by mistake" />
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="e.g. Entered twice by mistake" />
         <span className="mt-1 block text-xs font-normal text-muted-foreground">It disappears from every list. The record is kept in the audit trail.</span>
       </label>
       <div className="flex gap-2">
@@ -98,7 +98,7 @@ export function DeleteExpenseButton({ claimId, claimNumber }: { claimId: string;
           {pending ? "Deleting…" : "Delete claim"}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </Button>
       </div>
     </form>

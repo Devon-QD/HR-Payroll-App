@@ -59,7 +59,7 @@ export function LifecycleDocumentsCard({ employeeId, documents, equipment, mayIs
                 <div className="mt-2 flex flex-wrap items-end gap-2">
                   <div className="min-w-0 flex-1 basis-52"><FieldLabel htmlFor={`cancel-${d.id}`}>Why is it cancelled?</FieldLabel><Input id={`cancel-${d.id}`} className="mt-1.5" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
                   <Button type="button" variant="destructive" disabled={reason.trim().length < 3 || change.pending} onClick={() => change.run(() => cancelLifecycleDocument(d.id, reason), () => setCancelling(null))}>Cancel the document</Button>
-                  <Button type="button" variant="ghost" onClick={() => setCancelling(null)}>Keep it</Button>
+                  <Button type="button" variant="ghost" onClick={() => setCancelling(null)}>Go back</Button>
                 </div>
               ) : null}
             </li>

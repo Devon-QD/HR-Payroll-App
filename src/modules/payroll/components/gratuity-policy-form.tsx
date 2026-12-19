@@ -183,7 +183,7 @@ export function GratuityPolicyForm({
                 id="sourceReference"
                 name="sourceReference"
                 defaultValue={isCopy ? "" : (policy?.sourceReference ?? "")}
-                placeholder="IRD / MoF circular"
+                placeholder="e.g. IRD / MoF circular"
                 disabled={!canManage}
               />
             </div>

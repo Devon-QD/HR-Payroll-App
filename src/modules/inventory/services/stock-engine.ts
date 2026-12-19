@@ -358,7 +358,7 @@ async function resolveLines(tx: Tx, input: PostStockInput, isReversal: boolean):
     const item = byId.get(line.itemId);
     if (!item) throw new InventoryRefusal("An item was not found. Reload the page.");
     if (item.status !== "ACTIVE" && !isReversal && !CLEAR_OUT.includes(input.type)) {
-      throw new InventoryRefusal(`${item.name} is archived. Reactivate it first.`);
+      throw new InventoryRefusal(`${item.name} is archived. Restore it first.`);
     }
     for (const loc of [line.fromLocationId, line.toLocationId]) {
       if (loc && !stockLocations.has(loc)) throw new InventoryRefusal(`A location on the ${item.name} line doesn't hold stock. Choose a stock location.`);

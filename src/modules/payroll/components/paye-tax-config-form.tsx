@@ -190,7 +190,7 @@ export function PayeTaxConfigForm({
               id="sourceReference"
               name="sourceReference"
               defaultValue={sourceId ? "" : (config?.sourceReference ?? "")}
-              placeholder="Gazette / circular / advisor memo"
+              placeholder="e.g. Gazette / circular / advisor memo"
               disabled={!canManage}
             />
           </div>

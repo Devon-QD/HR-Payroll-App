@@ -35,7 +35,7 @@ export function ArchiveItemButton({ id, name, archived }: { id: string; name: st
       {archived ? null : <input type="hidden" name="archive" value="on" />}
       <Button type="submit" variant="outline" disabled={pending}>
         {archived ? <ArchiveRestore data-icon="inline-start" /> : <Archive data-icon="inline-start" />}
-        {archived ? "Reactivate" : "Archive"}
+        {archived ? "Restore" : "Archive"}
       </Button>
     </form>
   );

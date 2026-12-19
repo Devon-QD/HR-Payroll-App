@@ -102,7 +102,7 @@ function Standing({ view, canManage }: { view: PersonPayView; canManage: boolean
         </>
       ) : open ? (
         <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); change.run(() => savePayrollStanding({ employeeId: view.employeeId, paidHere: false, note }), () => { setOpen(false); setNote(""); }); }}>
-          <Labelled label="Why are they not paid here?"><Input className="w-72 max-w-full" required maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Paid by head office" /></Labelled>
+          <Labelled label="Why are they not paid here?"><Input className="w-72 max-w-full" required maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} placeholder="e.g. Paid by head office" /></Labelled>
           <Button type="submit" size="sm" disabled={change.pending}>{change.pending ? "Saving…" : "Save"}</Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => { setOpen(false); change.clear(); }}>Cancel</Button>
         </form>

@@ -215,7 +215,7 @@ export async function removeRecordComment(_previous: CommentFormState, formData:
     );
   }
   for (const path of recordPaths(comment.entity, comment.entityId)) revalidatePath(path);
-  return { status: "success", message: "Note removed." };
+  return { status: "success", message: "Note deleted." };
 }
 
 /** The author corrects their own note. It shows as edited; the audit trail notes the change. */

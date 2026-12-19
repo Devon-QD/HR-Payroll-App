@@ -127,7 +127,7 @@ function AddAchBankForm() {
             required
             inputMode="numeric"
             pattern="[0-9]{9}"
-            placeholder="010100013"
+            placeholder="e.g. 010100013"
           />
         </label>
         <label className="grid gap-1 text-xs">

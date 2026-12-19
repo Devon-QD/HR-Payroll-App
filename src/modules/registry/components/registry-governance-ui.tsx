@@ -274,7 +274,7 @@ function CancelActionDialog({ action }: { action: ActionView }) {
           </label>
           <FormError state={state} />
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Keep it</DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Go back</DialogClose>
             <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? "Cancelling…" : "Cancel action"}
             </Button>

@@ -113,7 +113,7 @@ function TaskItem({ kind, employeeId, task, owners }: { kind: LifecycleCaseView[
           {task.waitsFor.length ? <p className="text-xs text-muted-foreground">Waiting for: {task.waitsFor.join(", ")}</p> : null}
           {task.open && task.live?.state === "UNSETTLED" ? <p className="text-xs text-muted-foreground">{task.live.reasons.join(" ")}</p> : null}
           {task.open && task.live?.state === "SETTLED" && !task.awaitingCheck ? <p className="text-xs text-muted-foreground">Already in place. This closes by itself within 15 minutes.</p> : null}
-          {!task.open && task.live?.state === "UNSETTLED" && !task.waivedReason ? <p className="text-xs text-warning">Not in place now: {task.live.reasons.join(" ")}</p> : null}
+          {!task.open && task.live?.state === "UNSETTLED" && !task.waivedReason ? <p className="text-xs text-warning-ink">Not in place now: {task.live.reasons.join(" ")}</p> : null}
           {task.deferred ? <p className="text-xs text-muted-foreground">Put off until {formatDisplayDate(task.deferred.until)}: {task.deferred.reason}</p> : null}
           {task.waivedReason ? <p className="text-xs text-muted-foreground">Reason: {task.waivedReason}</p> : null}
           {task.notes ? <p className="text-xs text-muted-foreground">{task.notes}</p> : null}

@@ -400,6 +400,7 @@ export function AssetRegisterDirectory({
   selectedId = null,
   filterOptions,
   bulk = null,
+  empty,
 }: {
   data: AssetRegisterData;
   filters: {
@@ -438,6 +439,8 @@ export function AssetRegisterDirectory({
   selectedId?: string | null;
   /** Register only: tick rows to print their labels or export them. */
   bulk?: { canExport: boolean; canDelete: boolean } | null;
+  /** Shown instead of "No assets match these filters." (for example the first-asset prompt). */
+  empty?: ReactNode;
 }) {
   const [picked] = useRegisterColumns();
   // The register offers the Columns menu.
@@ -633,7 +636,7 @@ export function AssetRegisterDirectory({
           // rather than spill past it; the sticky header is for the full register.
           // Docked preview: the list scrolls sideways inside its own column instead.
           stickyHeader={showFilters && !selectedId}
-          empty={<HubEmptyState message="No assets match these filters." />}
+          empty={empty ?? <HubEmptyState message="No assets match these filters." />}
           columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters, narrow: Boolean(selectedId) })}
           // While one asset is open beside the list, the tick boxes give way so all four columns fit.
           selection={

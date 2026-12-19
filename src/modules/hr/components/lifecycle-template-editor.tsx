@@ -141,7 +141,7 @@ export function LifecycleTemplateEditor({ template, steps, matches, owners, cond
               <>
                 <span className="text-sm">Stop using this template?</span>
                 <Button type="button" variant="destructive" onClick={() => change.run(() => retireLifecycleTemplate(template.id!), (r) => { if (r.ok) router.replace("/people/lifecycle/templates"); })}>Stop using it</Button>
-                <Button type="button" variant="ghost" onClick={() => setRetiring(false)}>Keep it</Button>
+                <Button type="button" variant="ghost" onClick={() => setRetiring(false)}>Cancel</Button>
               </>
             ) : <Button type="button" variant="ghost" onClick={() => setRetiring(true)}>Stop using</Button>
           ) : null}

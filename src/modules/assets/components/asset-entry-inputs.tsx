@@ -228,7 +228,7 @@ export function CostField({
             inputMode="decimal"
             value={cost}
             onChange={(event) => setCost(event.target.value)}
-            placeholder="0.00"
+            placeholder="e.g. 0.00"
           />
         ) : (
           <div className="flex h-9 items-center rounded-md border border-dashed border-border px-3 text-muted-foreground">

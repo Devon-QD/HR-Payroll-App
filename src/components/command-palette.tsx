@@ -866,7 +866,7 @@ export function CommandPalette() {
           value={query}
           onValueChange={setQuery}
           placeholder="Search apps, people, assets, pay runs, settings…"
-          className="w-full border-b border-border bg-transparent px-4 py-3 text-sm outline-none placeholder:text-muted-foreground"
+          className="w-full border-b border-border bg-transparent px-4 py-3 text-sm outline-none placeholder:text-placeholder"
         />
         <Command.List className="max-h-80 overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-sm text-muted-foreground">

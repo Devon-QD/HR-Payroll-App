@@ -93,9 +93,8 @@ function runKindLabel(kind: PayRunListItem["runKind"]) {
 function statusMetaClass(status: PayRunListItem["status"]): string {
   switch (status) {
     case "DRAFT":
-      return "font-semibold text-warning-ink";
+      return "font-semibold text-muted-foreground";
     case "APPROVED":
-      return "font-semibold text-info";
     case "POSTED":
     case "RECONCILED":
       return "font-semibold text-success";
@@ -231,7 +230,7 @@ export function PayRunsDirectory({
   const emptyMessage = hasActiveFilters
     ? "No pay runs match these filters."
     : canManage
-      ? "No pay runs yet. Create a monthly period run for employees or board members."
+      ? "No pay runs yet. Start one with New period: a monthly run for employees or board members."
       : "No pay runs yet.";
 
   return (
@@ -290,7 +289,19 @@ export function PayRunsDirectory({
               payeeGroup: filters.payeeGroup ?? undefined,
             },
           }}
-          empty={<HubEmptyState message={emptyMessage} />}
+          empty={
+            <HubEmptyState
+              message={emptyMessage}
+              action={
+                canManage && !hasActiveFilters ? (
+                  <Button nativeButton={false} render={<Link href="/payroll/runs/new" />}>
+                    <Plus />
+                    New period
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
           columns={[
             {
               id: "run",

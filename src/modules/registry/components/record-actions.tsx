@@ -66,9 +66,9 @@ export function CancelReferenceDialog({ recordId, reference }: { recordId: strin
             </p>
           ) : null}
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Keep it</DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>Go back</DialogClose>
             <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Saving…" : "Confirm"}
+              {pending ? "Saving…" : "Cancel or void"}
             </Button>
           </DialogFooter>
         </form>

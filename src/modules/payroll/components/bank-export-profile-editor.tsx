@@ -163,7 +163,7 @@ export function BankExportProfileEditor({
                   </label>
                   <Input
                     value={fcb.companyAchId ?? ""}
-                    placeholder="265001"
+                    placeholder="e.g. 265001"
                     onChange={(event) =>
                       setFcb((current) => ({
                         ...current,
@@ -210,7 +210,7 @@ export function BankExportProfileEditor({
                   </label>
                   <Input
                     value={fcb.entryDescription ?? ""}
-                    placeholder="Salary"
+                    placeholder="e.g. Salary"
                     required
                     onChange={(event) =>
                       setFcb((current) => ({
@@ -226,7 +226,7 @@ export function BankExportProfileEditor({
                   </label>
                   <Input
                     value={fcb.globalAddenda ?? ""}
-                    placeholder="Payroll"
+                    placeholder="e.g. Payroll"
                     required
                     onChange={(event) =>
                       setFcb((current) => ({
@@ -276,7 +276,7 @@ export function BankExportProfileEditor({
                   </label>
                   <Input
                     value={fcb.balanceAccountMasked ?? ""}
-                    placeholder="xxx5620 - TTD"
+                    placeholder="e.g. xxx5620 - TTD"
                     required
                     onChange={(event) =>
                       setFcb((current) => ({
@@ -292,7 +292,7 @@ export function BankExportProfileEditor({
                   </label>
                   <Input
                     value={fcb.odfiRoutingNumber ?? ""}
-                    placeholder="010100013"
+                    placeholder="e.g. 010100013"
                     onChange={(event) =>
                       setFcb((current) => ({
                         ...current,

@@ -72,7 +72,7 @@ export function DeletePersonPanel({
               minLength={3}
               rows={2}
               className="mt-1.5"
-              placeholder="Added twice by mistake"
+              placeholder="e.g. Added twice by mistake"
             />
             <span className="mt-1 block text-xs font-normal text-muted-foreground">
               They disappear everywhere and can no longer sign in. Their number is not given out

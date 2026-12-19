@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { parseMotionPreference, parseMotionSetting, shouldReduceMotion } from "@/src/lib/theme/motion";
 
 describe("animations setting", () => {
-  it("is on for everyone unless the site chose to follow devices", () => {
-    expect(parseMotionSetting(null)).toBe("on");
+  it("follows each device unless the site chose on for everyone", () => {
+    expect(parseMotionSetting(null)).toBe("device");
     expect(parseMotionSetting({ mode: "device" })).toBe("device");
-    expect(parseMotionSetting({ mode: "nonsense" })).toBe("on");
+    expect(parseMotionSetting({ mode: "on" })).toBe("on");
+    expect(parseMotionSetting("on")).toBe("on");
+    expect(parseMotionSetting({ mode: "nonsense" })).toBe("device");
     expect(parseMotionSetting("device")).toBe("device");
   });
 

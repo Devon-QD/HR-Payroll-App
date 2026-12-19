@@ -13,7 +13,7 @@ import { deleteRequestForMe, setMessagesArchived } from "@/src/modules/communica
 import { useLiveItem, useMessagesLive } from "@/src/modules/communication/unified/components/live";
 
 /**
- * Archive (or unarchive) the open conversation or my own request, for me
+ * Archive (or restore) the open conversation or my own request, for me
  * only. Archived items wait under the Archived filter; anything new brings
  * them back.
  */
@@ -22,7 +22,7 @@ export function ArchiveItemButton({ type, id, size = "sm" }: { type: "direct" | 
   const { refreshList, archived } = useMessagesLive();
   const [pending, setPending] = useState(false);
   const isArchived = archived.has(`${type === "direct" ? "d" : "r"}:${id}`);
-  const label = isArchived ? "Unarchive" : "Archive";
+  const label = isArchived ? "Restore" : "Archive";
   return (
     <Button
       type="button"

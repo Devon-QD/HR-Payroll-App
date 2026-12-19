@@ -1679,7 +1679,7 @@ function MinimumWageExemptField({ defaultExempt, defaultReason, error }: { defau
       {exempt ? (
         <div className="grid max-w-xl gap-1.5">
           <FieldLabel htmlFor="minimumWageExemptReason">Why</FieldLabel>
-          <Input id="minimumWageExemptReason" name="minimumWageExemptReason" defaultValue={defaultReason} placeholder="Apprentice under the apprenticeship scheme" />
+          <Input id="minimumWageExemptReason" name="minimumWageExemptReason" defaultValue={defaultReason} placeholder="e.g. Apprentice under the apprenticeship scheme" />
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </div>
       ) : null}

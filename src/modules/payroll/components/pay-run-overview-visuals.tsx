@@ -100,7 +100,7 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
 
 /**
  * Progress across the top of a pay run: one circle per step, joined by lines
- * (the close checklist's look). Finished circles breathe; the next one glows.
+ * (the close checklist's look). Finished circles stay still; the next one glows.
  */
 export function PayRunProgress({
   className,

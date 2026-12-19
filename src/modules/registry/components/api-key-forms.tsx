@@ -79,7 +79,7 @@ export function RevokeApiKeyForm({ id, name }: { id: string; name: string }) {
         {pending ? "Revoking…" : "Revoke this key"}
       </Button>
       <Button type="button" size="sm" variant="ghost" onClick={() => setSure(false)}>
-        Keep it
+        Cancel
       </Button>
     </form>
   );

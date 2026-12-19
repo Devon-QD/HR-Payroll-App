@@ -262,7 +262,7 @@ function OvertimeEditor({
         </div>
         <div className="grid gap-1.5">
           <label className={LABEL} htmlFor="ot-source">Source (optional)</label>
-          <Input id="ot-source" value={draft.source} placeholder="Minimum Wages Order, or your agreement" onChange={(event) => setDraft({ ...draft, source: event.target.value })} />
+          <Input id="ot-source" value={draft.source} placeholder="e.g. Minimum Wages Order, or your agreement" onChange={(event) => setDraft({ ...draft, source: event.target.value })} />
         </div>
       </div>
       <fieldset>

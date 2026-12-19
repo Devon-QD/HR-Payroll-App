@@ -76,7 +76,7 @@ export function RegisterBulkActions({
               <option value="approval">Approval status</option>
               <option value="implementation">Implementation status</option>
               <option value="department">Department</option>
-              {canArchive ? <option value={archivedView ? "unarchive" : "archive"}>{archivedView ? "Restore from archive" : "Archive"}</option> : null}
+              {canArchive ? <option value={archivedView ? "unarchive" : "archive"}>{archivedView ? "Restore" : "Archive"}</option> : null}
               {canDelete ? <option value="recycle">Move to recycle bin</option> : null}
             </select>
           </label>

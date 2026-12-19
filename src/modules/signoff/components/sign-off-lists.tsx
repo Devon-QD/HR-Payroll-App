@@ -249,7 +249,7 @@ export function DeletePolicyButton({ policyId, title, signed }: { policyId: stri
       <input type="hidden" name="id" value={policyId} />
       <label className="block text-sm font-medium">
         Why delete {title}?
-        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="Uploaded the wrong document" />
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="e.g. Uploaded the wrong document" />
         <span className="mt-1 block text-xs font-normal text-muted-foreground">
           It disappears from Policies and nobody is asked to do it.
           {signed ? ` The ${signed} ${signed === 1 ? "record" : "records"} already given ${signed === 1 ? "is" : "are"} kept in the audit trail.` : ""} To keep it listed but stop asking, use Archive instead.
@@ -260,7 +260,7 @@ export function DeletePolicyButton({ policyId, title, signed }: { policyId: stri
           {pending ? "Deleting…" : "Delete policy"}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </Button>
       </div>
     </form>

@@ -134,7 +134,7 @@ export function PolicyDetailsDrawer({
         {policy ? <input type="hidden" name="id" value={policy.id} /> : null}
         <label className="block text-sm font-medium">
           Title
-          <Input name="title" required minLength={3} maxLength={160} defaultValue={policy?.title} className="mt-1.5" placeholder="Code of conduct" />
+          <Input name="title" required minLength={3} maxLength={160} defaultValue={policy?.title} className="mt-1.5" placeholder="e.g. Code of conduct" />
         </label>
         <label className="block text-sm font-medium">
           Summary <span className="font-normal text-muted-foreground">(optional)</span>
@@ -144,7 +144,7 @@ export function PolicyDetailsDrawer({
             maxLength={1000}
             defaultValue={policy?.summary ?? ""}
             className="mt-1.5"
-            placeholder="How we treat each other, conflicts of interest and gifts."
+            placeholder="e.g. How we treat each other, conflicts of interest and gifts."
           />
         </label>
         <AudiencePicker options={options} kind={policy?.audienceKind ?? "ALL"} ids={policy?.audienceIds ?? []} />
@@ -243,7 +243,7 @@ export function NewVersionDrawer({ policyId, nextVersion, current, doneCount }: 
         </label>
         <label className="block text-sm font-medium">
           What changed
-          <Textarea name="changeNote" required minLength={3} rows={2} className="mt-1.5" placeholder="New section on working from home." />
+          <Textarea name="changeNote" required minLength={3} rows={2} className="mt-1.5" placeholder="e.g. New section on working from home." />
         </label>
         <PolicyRulesFields current={current} />
         <fieldset className="space-y-2 text-sm">

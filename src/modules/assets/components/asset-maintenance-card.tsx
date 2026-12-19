@@ -109,7 +109,7 @@ function VisitForm({ assetId, visit, schedules, suppliers, today, onClose }: { a
           <label htmlFor={`mt-ref-${key}`} className={labelClass}>
             Reference (optional)
           </label>
-          <Input id={`mt-ref-${key}`} name="reference" defaultValue={visit?.reference ?? ""} placeholder="Job card, invoice" />
+          <Input id={`mt-ref-${key}`} name="reference" defaultValue={visit?.reference ?? ""} placeholder="e.g. Job card, invoice" />
         </div>
         {!visit && schedules.some((s) => s.isActive) ? (
           <div>

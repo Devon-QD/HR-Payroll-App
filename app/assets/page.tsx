@@ -16,6 +16,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageAlert } from "@/src/components/ui/page-alert";
@@ -288,6 +289,21 @@ export default async function AssetsPage({
             previewQuery={keep.toString()}
             selectedId={preview?.id ?? null}
             bulk={{ canExport: access.can("export"), canDelete: canDeleteAssets(access.capabilities) }}
+            empty={
+              summary.totalCount === 0 && !params.query ? (
+                <HubEmptyState
+                  message={canManage ? "No assets yet. Add the first with New asset." : "No assets have been added yet."}
+                  action={
+                    canManage ? (
+                      <Button nativeButton={false} render={<Link href="/assets/new" />}>
+                        <Plus />
+                        New asset
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : undefined
+            }
           />
         }
         preview={

@@ -19,7 +19,7 @@ import { STOCKTAKE_STATUS_LABELS } from "@/src/modules/inventory/lib/stocktakes"
 export const metadata: Metadata = { title: "Stocktake" };
 export const dynamic = "force-dynamic";
 
-const TONE = { COUNTING: "neutral", SUBMITTED: "warning", APPROVED: "success", CANCELLED: "neutral" } as const;
+const TONE = { COUNTING: "neutral", SUBMITTED: "neutral", APPROVED: "success", CANCELLED: "neutral" } as const;
 
 export default async function InventoryStocktakePage({ params }: { params: Promise<{ id: string }> }) {
   const [access, { id }] = await Promise.all([requireInventoryPage(), params]);

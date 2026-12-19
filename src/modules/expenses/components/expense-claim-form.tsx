@@ -102,7 +102,7 @@ export function ExpenseClaimDrawer({
                 className="mt-1.5"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
+                placeholder="e.g. 0.00"
               />
             </label>
             <label className="block text-sm font-medium">
@@ -117,7 +117,7 @@ export function ExpenseClaimDrawer({
           ) : null}
           <label className="block text-sm font-medium">
             What was it for?
-            <Textarea name="description" required minLength={3} rows={2} defaultValue={draft?.description} className="mt-1.5" placeholder="Fuel for the site visit to Scarborough" />
+            <Textarea name="description" required minLength={3} rows={2} defaultValue={draft?.description} className="mt-1.5" placeholder="e.g. Fuel for the site visit to Scarborough" />
           </label>
           <label className="block text-sm font-medium">
             Receipt {needsReceipt ? <span className="text-destructive">(required)</span> : <span className="font-normal text-muted-foreground">(optional)</span>}

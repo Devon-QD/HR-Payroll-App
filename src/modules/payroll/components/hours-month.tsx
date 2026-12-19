@@ -13,7 +13,7 @@ import { TIME_SHEET_STATUS_LABEL } from "@/src/modules/payroll/lib/time-sheet-ru
 const STATUS_TONE = {
   NONE: "outline",
   DRAFT: "secondary",
-  SUBMITTED: "default",
+  SUBMITTED: "info",
   APPROVED: "success",
 } as const;
 

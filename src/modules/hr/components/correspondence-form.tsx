@@ -287,7 +287,7 @@ export function CorrespondenceForm({
               id="subType"
               name="subType"
               defaultValue={initial?.subType ?? ""}
-              placeholder="FIRST_WARNING, FINAL_WARNING…"
+              placeholder="e.g. FIRST_WARNING, FINAL_WARNING…"
             />
           </div>
 
@@ -317,7 +317,7 @@ export function CorrespondenceForm({
               name="title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Letter of recommendation, written warning…"
+              placeholder="e.g. Letter of recommendation, written warning…"
               required
             />
             {state.fieldErrors?.title ? (

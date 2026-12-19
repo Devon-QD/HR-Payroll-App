@@ -407,7 +407,7 @@ export function LeaveTypeForm({
               id="colour"
               name="colour"
               defaultValue={leaveType?.colour ?? ""}
-              placeholder="#2563eb"
+              placeholder="e.g. #2563eb"
             />
           </div>
         </div>

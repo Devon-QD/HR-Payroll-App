@@ -351,7 +351,7 @@ function PositionDialogForm({
               : ""
           }
           className="mt-2"
-          placeholder="ICT Officer"
+          placeholder="e.g. ICT Officer"
         />
         <FieldHint>
           The role in this department, such as ICT Officer. Leave this blank

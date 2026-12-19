@@ -106,7 +106,7 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
           </p>
           <WhoDidWhat className="mt-1" steps={detail.steps} waiting={detail.status === "SUBMITTED" ? ["Not approved yet"] : []} />
         </div>
-        <Badge variant={detail.status === "APPROVED" ? "success" : detail.status === "SUBMITTED" ? "default" : "secondary"} data-testid="time-sheet-status">
+        <Badge variant={detail.status === "APPROVED" ? "success" : detail.status === "SUBMITTED" ? "info" : "secondary"} data-testid="time-sheet-status">
           {TIME_SHEET_STATUS_LABEL[detail.status]}
         </Badge>
       </div>

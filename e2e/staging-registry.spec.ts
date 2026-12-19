@@ -131,7 +131,7 @@ test("a cancelled reference stays in the register and its number is not reused",
   await page.waitForURL(/\/registry\/[^/]+$/);
   await page.getByRole("button", { name: "Cancel or void" }).first().click();
   await page.locator('textarea[name="reason"]').first().fill("Withdrawn during the staging check");
-  await page.getByRole("button", { name: "Confirm" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel or void" }).click();
   await expect(page.getByText(/cancelled\. The number will not be reissued\./).first()).toBeVisible({ timeout: 15_000 });
 
   await page.goto(`/registry?view=cancelled&query=${encodeURIComponent(issued[0]!)}`);

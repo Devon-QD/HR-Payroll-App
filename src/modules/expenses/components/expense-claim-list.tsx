@@ -1,26 +1,39 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Paperclip } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import type { ExpenseClaimRow } from "@/src/modules/expenses/data/get-expenses";
+import { TONE_BADGE_VARIANT } from "@/src/lib/status-tone";
 import { EXPENSE_STATUS_LABEL, EXPENSE_STATUS_TONE } from "@/src/modules/expenses/lib/expense-claims";
 
-const BADGE = { warning: "warning", info: "info", success: "success", danger: "destructive", neutral: "secondary" } as const;
+const BADGE = TONE_BADGE_VARIANT;
 
 /** A compact list of claims; each row opens the claim. */
 export function ExpenseClaimList({
   claims,
   showEmployee,
   empty,
+  emptyAction,
   testId,
 }: {
   claims: ExpenseClaimRow[];
   showEmployee: boolean;
   empty: string;
+  /** The next step under the empty message (a link or button). */
+  emptyAction?: ReactNode;
   testId?: string;
 }) {
-  if (!claims.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
+  if (!claims.length) {
+    if (!emptyAction) return <p className="text-sm text-muted-foreground">{empty}</p>;
+    return (
+      <div className="space-y-2">
+        <p className="text-sm text-muted-foreground">{empty}</p>
+        {emptyAction}
+      </div>
+    );
+  }
   return (
     <ul className="divide-y divide-border rounded-lg border border-border" data-testid={testId}>
       {claims.map((claim) => (

@@ -37,7 +37,7 @@ export function SystemEmailTestForm() {
       <Input
         name="recipientEmail"
         type="email"
-        placeholder="test-recipient@company.com"
+        placeholder="e.g. test-recipient@company.com"
         required
       />
 

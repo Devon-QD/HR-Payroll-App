@@ -205,7 +205,7 @@ function ConversationPane({
           </p>
         </div>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="conversation-lock">
-          <Lock className="size-3.5 text-warning" aria-hidden />
+          <Lock className="size-3.5 text-warning-ink" aria-hidden />
           {c.lockLine}
         </p>
         <div className="flex items-center gap-1">

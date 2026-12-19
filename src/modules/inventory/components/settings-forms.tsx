@@ -153,21 +153,21 @@ export function UnitForm({ unit }: { unit?: { id: string; code: string; name: st
         <label className={labelClass} htmlFor={`unit-code-${id}`}>
           Code
         </label>
-        <Input id={`unit-code-${id}`} name="code" defaultValue={unit?.code} placeholder="BOX" required maxLength={12} />
+        <Input id={`unit-code-${id}`} name="code" defaultValue={unit?.code} placeholder="e.g. BOX" required maxLength={12} />
         <FieldError state={state} name="code" />
       </div>
       <div>
         <label className={labelClass} htmlFor={`unit-name-${id}`}>
           {unit ? "Name" : "New unit"}
         </label>
-        <Input id={`unit-name-${id}`} name="name" defaultValue={unit?.name} placeholder="Box" required />
+        <Input id={`unit-name-${id}`} name="name" defaultValue={unit?.name} placeholder="e.g. Box" required />
         <FieldError state={state} name="name" />
       </div>
       <div>
         <label className={labelClass} htmlFor={`unit-plural-${id}`}>
           Plural
         </label>
-        <Input id={`unit-plural-${id}`} name="plural" defaultValue={unit?.plural ?? ""} placeholder="Boxes" />
+        <Input id={`unit-plural-${id}`} name="plural" defaultValue={unit?.plural ?? ""} placeholder="e.g. Boxes" />
       </div>
       <label className="flex h-9 items-center gap-2 text-sm" title="Allow amounts like 2.5 (litres, metres)">
         <input type="checkbox" name="allowsFraction" defaultChecked={unit?.allowsFraction} /> Decimals
@@ -372,7 +372,7 @@ export function FieldDefinitionForm({
         <label className={labelClass} htmlFor={`fld-unit-${id}`}>
           Unit shown after it
         </label>
-        <Input id={`fld-unit-${id}`} name="unit" defaultValue={field?.unit ?? ""} placeholder="pages" />
+        <Input id={`fld-unit-${id}`} name="unit" defaultValue={field?.unit ?? ""} placeholder="e.g. pages" />
       </div>
       <div className="sm:col-span-2">
         <label className={labelClass} htmlFor={`fld-cat-${id}`}>

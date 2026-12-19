@@ -190,7 +190,7 @@ export function NewCaseDrawer({ staff, today, viewerEmployeeId }: { staff: Staff
         ) : null}
         <label className={LABEL}>
           Summary
-          <Input name="summary" required minLength={3} maxLength={160} className="mt-1.5" placeholder="Late to site three times in December" />
+          <Input name="summary" required minLength={3} maxLength={160} className="mt-1.5" placeholder="e.g. Late to site three times in December" />
         </label>
         <label className={LABEL}>
           What happened
@@ -465,7 +465,7 @@ export function DeleteCaseForm({ caseId, caseNumber }: { caseId: string; caseNum
       <input type="hidden" name="caseId" value={caseId} />
       <label className={LABEL}>
         Why delete {caseNumber}?
-        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="Opened for testing" />
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="e.g. Opened for testing" />
         <span className={HINT}>It disappears for everyone, including the employee. The record is kept in the audit trail.</span>
       </label>
       <div className="flex gap-2">
@@ -473,7 +473,7 @@ export function DeleteCaseForm({ caseId, caseNumber }: { caseId: string; caseNum
           {pending ? "Deleting…" : "Delete case"}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </Button>
       </div>
     </form>

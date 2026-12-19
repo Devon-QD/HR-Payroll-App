@@ -1,6 +1,7 @@
 import type { VariantProps } from "class-variance-authority";
 
 import { badgeVariants } from "@/components/ui/badge";
+import { sharedStatusBadgeVariant } from "@/src/lib/status-tone";
 import type { Severity } from "@/src/types/severity";
 
 type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
@@ -17,13 +18,15 @@ type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
  * - secondary / ghost / link: low-emphasis toolbar and icon actions
  *
  * Badges render as soft pills (tinted wash + coloured text). Semantic
- * tones are identical in every organisation theme.
- * - success: Active / Approved / Completed / Posted / Issued
- * - warning: Pending / Submitted / Draft / Expiring soon / On leave
+ * tones are identical in every organisation theme. Shared status words come
+ * from one map, src/lib/status-tone.ts; the helpers below only add the
+ * words that belong to their own module.
+ * - success: Active / Approved / Paid / Completed / Posted / Issued
+ * - info: Submitted / Pending / Waiting / In review (waiting on someone)
+ * - warning: Needs attention / Due soon / Expiring / On leave / Returned
  *   (text uses warning-ink so amber stays readable on the canvas)
- * - info: In-progress states that are neither draft nor complete (pay run Approved)
- * - destructive: Rejected / Cancelled / Failed / Terminated / Overdue / Missing
- * - secondary: Inactive / Archived / Closed / neutral meta
+ * - destructive: Rejected / Failed / Terminated / Overdue / Missing
+ * - secondary: Draft / Cancelled / Withdrawn / Inactive / Archived / Closed
  * - outline: Supplementary labels (category, kind, IDs) — white pill, hairline border
  * - default: primary-colored words when no semantic match (rare)
  *
@@ -49,53 +52,42 @@ export const UI_COLOR_CONVENTIONS = {
     link: "Inline text navigation",
   },
   badge: {
-    success: "Active, approved, completed, posted, issued",
-    warning: "Pending, submitted, draft, awaiting decision, on leave, expiring",
-    info: "Approved or in progress, not yet posted",
-    destructive: "Rejected, cancelled, terminated, failed, overdue, missing",
+    success: "Active, approved, paid, completed, posted, issued",
+    warning: "Needs attention, due soon, expiring, on leave, returned for changes",
+    info: "Submitted, pending, waiting, in review",
+    destructive: "Rejected, terminated, failed, overdue, missing",
     default: "Primary emphasis when no semantic match",
-    secondary: "Inactive, archived, closed, superseded, excluded, withdrawn",
+    secondary: "Draft, cancelled, withdrawn, inactive, archived, closed, superseded, excluded",
     outline: "Supplementary metadata labels (not lifecycle status)",
   },
 } as const;
 
+/** Shared words first (src/lib/status-tone.ts), then the module's own. */
+function shared(status: string): BadgeVariant | null {
+  return sharedStatusBadgeVariant(status);
+}
+
 export function leaveStatusBadgeVariant(status: string): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
-    case "APPROVED":
-    case "RECEIVED":
-    case "ACKNOWLEDGED":
-      return "success";
-    case "REJECTED":
-    case "CANCELLED":
-      return "destructive";
-    case "PENDING_APPROVAL":
-    case "AWAITING_ACKNOWLEDGEMENT":
-    case "SUBMITTED":
-    case "MANAGER_APPROVED":
-    case "PENDING":
-      return "warning";
-    case "WITHDRAWN":
-    case "SKIPPED":
-    case "WAITING":
-      return "secondary";
     case "RETURNED":
-      return "info";
+      return "warning";
     default:
       return "outline";
   }
 }
 
 export function employmentStatusBadgeVariant(status: string): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
-    case "ACTIVE":
-      return "success";
     case "ON_LEAVE":
       return "warning";
     case "TERMINATED":
     case "SUSPENDED":
       return "destructive";
     case "RETIRED":
-    case "INACTIVE":
       return "secondary";
     default:
       return "outline";
@@ -103,11 +95,9 @@ export function employmentStatusBadgeVariant(status: string): BadgeVariant {
 }
 
 export function jobDescriptionStatusBadgeVariant(status: string): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
-    case "ACTIVE":
-      return "success";
-    case "DRAFT":
-      return "warning";
     case "RETIRED":
       return "secondary";
     default:
@@ -139,11 +129,9 @@ export function activeStateBadgeVariant(isActive: boolean): BadgeVariant {
 
 /** ACTIVE / INACTIVE style domain statuses (org, BU, location, etc.). */
 export function recordStatusBadgeVariant(status: string): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
-    case "ACTIVE":
-      return "success";
-    case "INACTIVE":
-    case "ARCHIVED":
     case "RETIRED":
       return "secondary";
     case "SUSPENDED":
@@ -154,7 +142,6 @@ export function recordStatusBadgeVariant(status: string): BadgeVariant {
   }
 }
 
-/** Employment contract lifecycle (ACTIVE, DRAFT, SUPERSEDED, …). */
 /** Contract monitoring expiry column: red ≤30d, yellow ≤90d, green otherwise. */
 export function contractExpiryBadgeVariant(
   category:
@@ -177,20 +164,17 @@ export function contractExpiryBadgeVariant(
   }
 }
 
+/** Employment contract lifecycle (ACTIVE, DRAFT, SUPERSEDED, …). */
 export function employmentContractStatusBadgeVariant(
   status: string,
 ): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
-    case "ACTIVE":
-      return "success";
-    case "DRAFT":
     case "EXPIRED":
       return "warning";
     case "TERMINATED":
-    case "CANCELLED":
       return "destructive";
-    case "SUPERSEDED":
-      return "secondary";
     default:
       return "outline";
   }
@@ -198,24 +182,15 @@ export function employmentContractStatusBadgeVariant(
 
 /** Employee correspondence lifecycle. */
 export function correspondenceStatusBadgeVariant(status: string): BadgeVariant {
-  switch (status) {
-    case "ISSUED":
-    case "ACKNOWLEDGED":
-      return "success";
-    case "DRAFT":
-      return "warning";
-    case "ARCHIVED":
-    case "SUPERSEDED":
-      return "secondary";
-    default:
-      return "outline";
-  }
+  return shared(status) ?? "outline";
 }
 
 /** Correspondence employee-response thread status. */
 export function correspondenceResponseStatusBadgeVariant(
   status: string,
 ): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
     case "OPEN":
       return "warning";
@@ -228,14 +203,9 @@ export function correspondenceResponseStatusBadgeVariant(
 
 /** Employee file checklist item status. */
 export function checklistItemStatusBadgeVariant(status: string): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
-    case "UPLOADED":
-    case "SIGNED":
-      return "success";
-    case "PENDING":
-      return "warning";
-    case "NOT_APPLICABLE":
-      return "secondary";
     case "MISSING":
       return "destructive";
     default:
@@ -245,26 +215,12 @@ export function checklistItemStatusBadgeVariant(status: string): BadgeVariant {
 
 /** Pay run DRAFT / APPROVED / POSTED / RECONCILED / CLOSED (and related). */
 export function payRunStatusBadgeVariant(status: string): BadgeVariant {
-  switch (status) {
-    case "POSTED":
-    case "RECONCILED":
-    case "COMPLETED":
-      return "success";
-    case "CLOSED":
-      return "secondary";
-    case "APPROVED":
-      return "info";
-    case "DRAFT":
-      return "warning";
-    case "FAILED":
-    case "CANCELLED":
-      return "destructive";
-    default:
-      return "outline";
-  }
+  return shared(status) ?? "outline";
 }
 
 export function assetStatusBadgeVariant(status: string): BadgeVariant {
+  const tone = shared(status);
+  if (tone) return tone;
   switch (status) {
     case "AVAILABLE":
       return "success";
@@ -285,14 +241,5 @@ export function assetStatusBadgeVariant(status: string): BadgeVariant {
 
 /** Payslip membership within a pay run. */
 export function payslipStatusBadgeVariant(status: string): BadgeVariant {
-  switch (status) {
-    case "POSTED":
-      return "success";
-    case "DRAFT":
-      return "warning";
-    case "EXCLUDED":
-      return "secondary";
-    default:
-      return "outline";
-  }
+  return shared(status) ?? "outline";
 }

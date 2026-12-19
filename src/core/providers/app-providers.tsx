@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 import { Toaster } from "@/components/ui/sonner";
+import { installToastDurations, TOAST_DURATIONS } from "@/src/core/toast";
 import { AuditClientMetadataBinder } from "@/src/components/audit/audit-client-metadata-binder";
 import { AppShell } from "@/src/components/layout/app-shell";
 import { ApplicationChromeProvider } from "@/src/core/providers/application-chrome-provider";
@@ -18,6 +19,9 @@ import { NotificationProvider } from "@/src/modules/notifications";
 import { isPrintDocumentRoute } from "@/src/lib/is-print-document-route";
 import type { ShellServerNav } from "@/src/config/app-modules";
 import type { NavMode } from "@/src/lib/shell/shell-preferences";
+
+// Errors stay until closed, warnings 10s (see TOAST_DURATIONS).
+installToastDurations();
 
 function isShellLessRoute(pathname: string) {
   return (
@@ -78,7 +82,12 @@ export function AppProviders({
               {gate}
             </>
           )}
-          <Toaster position="top-right" richColors closeButton />
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            duration={TOAST_DURATIONS.success}
+          />
         </NotificationProvider>
       </ApplicationChromeProvider>
     </AuthProvider>

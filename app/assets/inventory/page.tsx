@@ -146,7 +146,15 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
               empty={
                 <EmptyState
                   variant="dashed"
-                  description={counts.all === 0 ? (archived ? "No archived items." : canAdd ? "No items yet. Add the first one." : "No items have been added yet.") : "Nothing matches. Change the search or filters."}
+                  description={counts.all === 0 ? (archived ? "No archived items." : canAdd ? "No items yet. Add the first with Add item." : "No items have been added yet.") : "Nothing matches. Change the search or filters."}
+                  action={
+                    counts.all === 0 && !archived && canAdd ? (
+                      <Button nativeButton={false} render={<Link href="/assets/inventory/items/new" />}>
+                        <PackagePlus data-icon="inline-start" />
+                        Add item
+                      </Button>
+                    ) : undefined
+                  }
                 />
               }
               columns={[

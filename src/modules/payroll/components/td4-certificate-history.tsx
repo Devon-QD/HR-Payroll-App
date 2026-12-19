@@ -62,7 +62,7 @@ export function Td4CertificateHistory({
                   {version.version} · {version.certificateType}
                 </td>
                 <td className="py-2 pr-3">
-                  <Badge variant={version.status === "ISSUED" ? "success" : version.status === "APPROVED" ? "info" : "secondary"}>{TD4_CERTIFICATE_STATUS_LABEL[version.status]}</Badge>
+                  <Badge variant={version.status === "ISSUED" || version.status === "APPROVED" ? "success" : "secondary"}>{TD4_CERTIFICATE_STATUS_LABEL[version.status]}</Badge>
                 </td>
                 <td className="py-2 pr-3 text-xs text-muted-foreground">
                   <WhoDidWhat stacked steps={version.people} />

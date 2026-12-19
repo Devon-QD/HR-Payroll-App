@@ -295,8 +295,16 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
                 : filters.query
                 ? "Nothing matches that search. Try part of the number or a word from the subject."
                 : viewer.canGenerate
-                  ? "No references here yet. Generate one to start the register."
+                  ? "No references here yet. Start the register with Generate reference."
                   : "No references here yet."
+            }
+            action={
+              !bin && !filters.query && !filters.status && total === 0 && viewer.canGenerate ? (
+                <Button nativeButton={false} render={<Link href="/registry/new" />}>
+                  <Hash />
+                  Generate reference
+                </Button>
+              ) : undefined
             }
           />
         }

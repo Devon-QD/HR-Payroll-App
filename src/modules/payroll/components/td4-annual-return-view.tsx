@@ -77,7 +77,7 @@ export function Td4AnnualReturnView({
           ) : (
             <div className="space-y-2 text-sm">
               <p className="flex items-center gap-2 font-medium text-warning-foreground">
-                <AlertTriangle className="size-4 text-warning" aria-hidden />
+                <AlertTriangle className="size-4 text-warning-ink" aria-hidden />
                 {blocking.length} {blocking.length === 1 ? "thing" : "things"} to fix before filing
               </p>
               <ul className="list-disc space-y-1 pl-5 text-muted-foreground" data-testid="td4-issues">
@@ -225,7 +225,7 @@ export function Td4AnnualReturnView({
                         const cert = certificates?.byEmployee[record.employeeId];
                         if (!cert) return <span className="text-xs text-muted-foreground">{TD4_CERTIFICATE_STATUS_LABEL.NONE}</span>;
                         return (
-                          <Badge variant={cert.status === "ISSUED" ? "success" : cert.status === "APPROVED" ? "info" : "secondary"}>
+                          <Badge variant={cert.status === "ISSUED" || cert.status === "APPROVED" ? "success" : "secondary"}>
                             {TD4_CERTIFICATE_STATUS_LABEL[cert.status]}
                             {cert.version > 1 ? ` v${cert.version}` : ""}
                             {cert.matchesLive ? "" : " · changed"}

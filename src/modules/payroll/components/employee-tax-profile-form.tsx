@@ -245,7 +245,7 @@ export function EmployeeTaxProfileForm({
               id="td1ChangeReason"
               name="td1ChangeReason"
               required
-              placeholder="Declaration received, BIR approval, correction"
+              placeholder="e.g. Declaration received, BIR approval, correction"
             />
             {state.fieldErrors?.td1ChangeReason ? (
               <p className="text-xs text-destructive">
@@ -435,7 +435,7 @@ export function EmployeeTaxProfileForm({
               min={0}
               step={0.01}
               defaultValue={tax.td1OtherApprovedAnnual ?? ""}
-              placeholder="Pension, annuity, tax-savings, etc."
+              placeholder="e.g. Pension, annuity, tax-savings, etc."
             />
             {state.fieldErrors?.td1OtherApprovedAnnual ? (
               <p className="text-xs text-destructive">

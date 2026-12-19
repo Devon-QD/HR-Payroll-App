@@ -33,7 +33,6 @@ const DARK_VARIANT = /(?<=[\s"'`])dark:[^\s"'`]+/g;
  */
 const RAW_PALETTE_ALLOWANCE: Record<string, number> = {
   // categorical maps
-  "src/config/page-accents.ts": 52,
   "src/modules/hr/lib/workforce-category.ts": 12,
   // print documents
   "src/modules/payroll/components/annual-paye-projection-print-document.tsx": 17,

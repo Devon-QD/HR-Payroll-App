@@ -40,7 +40,21 @@ export default async function PayrollExpensesPage() {
       </PageSection>
       <PageSection aria-labelledby="expenses-recent" className="space-y-3">
         <SectionHeading id="expenses-recent">All recent claims</SectionHeading>
-        <ExpenseClaimList claims={page.recent} showEmployee empty="No claims yet." />
+        <ExpenseClaimList
+          claims={page.recent}
+          showEmployee
+          empty="No claims yet. Staff make claims from My profile → Expenses, and they show here."
+          emptyAction={
+            page.isStaff ? (
+              <Link
+                href="/me/expenses?new=claim"
+                className="inline-flex text-sm font-medium text-primary underline-offset-2 hover:underline"
+              >
+                Make a claim yourself
+              </Link>
+            ) : undefined
+          }
+        />
       </PageSection>
       <p className="text-sm text-muted-foreground">
         What people can claim for, and the limits, are in{" "}

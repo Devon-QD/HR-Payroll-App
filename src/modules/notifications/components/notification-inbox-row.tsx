@@ -35,7 +35,7 @@ function mapSeverity(severity: string): Severity {
 
 type NotificationInboxRowProps = {
   notification: UserNotificationRecord;
-  /** Shown under Archived (the menu offers Unarchive). */
+  /** Shown under Archived (the menu offers Restore). */
   archived?: boolean;
   /** While picking several: the row toggles its tick instead of opening. */
   pick?: { checked: boolean; onToggle: () => void } | null;
@@ -102,7 +102,7 @@ export function NotificationInboxRow({
 
   items.push({
     key: archived ? "unarchive" : "archive",
-    label: archived ? "Unarchive" : "Archive",
+    label: archived ? "Restore" : "Archive",
     disabled: pending,
     separatorBefore: true,
     onSelect: () => {

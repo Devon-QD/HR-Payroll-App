@@ -88,11 +88,11 @@ export function MinimumWageSettings({ rates, saved, canManage }: { rates: Minimu
           </div>
           <div className="grid gap-1.5">
             <label className="text-sm font-medium" htmlFor="mw-hourly">Per hour</label>
-            <Input id="mw-hourly" inputMode="decimal" value={hourly} onChange={(event) => setHourly(event.target.value)} placeholder="20.50" required />
+            <Input id="mw-hourly" inputMode="decimal" value={hourly} onChange={(event) => setHourly(event.target.value)} placeholder="e.g. 20.50" required />
           </div>
           <div className="grid gap-1.5">
             <label className="text-sm font-medium" htmlFor="mw-source">Source (optional)</label>
-            <Input id="mw-source" value={source} onChange={(event) => setSource(event.target.value)} placeholder="Minimum Wages Order" />
+            <Input id="mw-source" value={source} onChange={(event) => setSource(event.target.value)} placeholder="e.g. Minimum Wages Order" />
           </div>
           <Button type="submit" disabled={change.pending}>
             Save rate

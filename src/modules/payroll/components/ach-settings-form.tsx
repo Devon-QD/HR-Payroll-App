@@ -119,7 +119,7 @@ export function AchSettingsForm({
         <Input
           name="odfiRoutingNumber"
           defaultValue={settings.odfiRoutingNumber}
-          placeholder="010100013"
+          placeholder="e.g. 010100013"
           disabled={!canManage}
           required
         />

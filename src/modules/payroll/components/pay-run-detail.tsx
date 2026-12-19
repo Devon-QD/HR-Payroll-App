@@ -1006,7 +1006,7 @@ function AddAdjustmentPanel({
             step="0.01"
             min="0.01"
             className="h-9 rounded-md border border-input bg-background px-2"
-            placeholder="0.00"
+            placeholder="e.g. 0.00"
             required
             aria-invalid={Boolean(state.fieldErrors?.amount)}
           />
@@ -1164,7 +1164,7 @@ function SalaryAdjustmentPanel({
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             className="h-9 rounded-md border border-input bg-background px-2"
-            placeholder="0.00"
+            placeholder="e.g. 0.00"
             required
             aria-invalid={Boolean(state.fieldErrors?.amount)}
           />
@@ -1332,7 +1332,7 @@ function AdvancedLineItemsForm({
           type="number"
           step="0.01"
           className="h-9 rounded-md border border-input bg-background px-2"
-          placeholder="0.00"
+          placeholder="e.g. 0.00"
           required
         />
       </label>
@@ -1682,7 +1682,7 @@ export function PayRunPayslipRow({
               {!slip.isExcluded && slip.payrollWarnings.length > 0 ? (
                 <>
                   <span aria-hidden="true"> · </span>
-                  <span className="text-warning">
+                  <span className="text-warning-ink">
                     {slip.payrollWarnings.length === 1
                       ? slip.payrollWarnings[0]
                       : `${slip.payrollWarnings.length} warnings`}

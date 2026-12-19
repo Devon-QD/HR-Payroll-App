@@ -272,7 +272,7 @@ function DeskDeleteRequest({ ticketId }: { ticketId: string }) {
       <input type="hidden" name="ticketId" value={ticketId} />
       <label className="block text-xs font-medium text-muted-foreground">
         Why delete it?
-        <Textarea name="reason" required minLength={3} rows={2} className="mt-1" placeholder="Raised for testing" />
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1" placeholder="e.g. Raised for testing" />
       </label>
       <p className="text-xs text-muted-foreground">It disappears for everyone, including the requester. The record is kept in the audit trail.</p>
       <div className="flex gap-2">
@@ -280,7 +280,7 @@ function DeskDeleteRequest({ ticketId }: { ticketId: string }) {
           {pending ? "Deleting…" : "Delete request"}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </Button>
       </div>
     </form>

@@ -17,7 +17,7 @@ function metadata(data: LeaveRegisterReport): ReportExportMetadataLine[] {
 }
 
 /** Leave type colours for Excel: the light-mode --viz-1..5 (app/globals.css). */
-const SLOT_HEX = ["#2a78d6", "#eb6834", "#00b894", "#f2a600", "#ee7fac"];
+const SLOT_HEX = ["#2a78d6", "#eb6834", "#00a182", "#bf8300", "#e95b95"];
 
 function typeHex(type: { slot: number } | undefined): string {
   return type && type.slot >= 0 ? SLOT_HEX[type.slot]! : "#8a94a6";

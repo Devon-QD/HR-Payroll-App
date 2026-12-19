@@ -5,6 +5,8 @@
  * so no PAYE, NIS or Health Surcharge is taken; posting the run pays it.
  */
 
+import { STATUS_TONE, type StatusTone } from "@/src/lib/status-tone";
+
 export const EXPENSE_STATUSES = [
   "SUBMITTED",
   "RETURNED",
@@ -28,16 +30,18 @@ export const EXPENSE_STATUS_LABEL: Record<ExpenseStatus, string> = {
   DELETED: "Deleted",
 };
 
-export type ExpenseTone = "warning" | "info" | "success" | "danger" | "neutral";
+export type ExpenseTone = StatusTone;
 
+/** Badge tone per status: shared words follow src/lib/status-tone.ts. */
 export const EXPENSE_STATUS_TONE: Record<ExpenseStatus, ExpenseTone> = {
-  SUBMITTED: "warning",
+  SUBMITTED: STATUS_TONE.SUBMITTED,
+  // Back with the employee to fix: needs their attention.
   RETURNED: "warning",
-  APPROVED: "info",
-  REJECTED: "danger",
-  CANCELLED: "neutral",
+  APPROVED: STATUS_TONE.APPROVED,
+  REJECTED: STATUS_TONE.REJECTED,
+  CANCELLED: STATUS_TONE.CANCELLED,
   IN_PAY_RUN: "info",
-  PAID: "success",
+  PAID: STATUS_TONE.PAID,
   DELETED: "neutral",
 };
 

@@ -109,7 +109,7 @@ export function NisMonthlyReturnView({ data }: { data: NisMonthlyReturn }) {
         {employerMissing || data.invalidNisNumbers.length > 0 ? (
           <section className="space-y-1.5 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm" data-testid="nis-return-issues">
             <p className="flex items-center gap-2 font-medium">
-              <AlertTriangle className="size-4 text-warning" aria-hidden /> Check before submitting
+              <AlertTriangle className="size-4 text-warning-ink" aria-hidden /> Check before submitting
             </p>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
               {employerMissing ? (

@@ -658,7 +658,7 @@ export function QualificationForm({
               type="number"
               min={1900}
               max={2100}
-              placeholder="2018"
+              placeholder="e.g. 2018"
               value={year}
               onChange={(event) => setYear(event.target.value)}
             />
@@ -839,7 +839,7 @@ export function QualificationForm({
                             subjectOrName: event.target.value,
                           })
                         }
-                        placeholder="Mathematics"
+                        placeholder="e.g. Mathematics"
                         required
                       />
                     </div>
@@ -866,7 +866,7 @@ export function QualificationForm({
                               gradeOrResult: event.target.value,
                             })
                           }
-                          placeholder="I"
+                          placeholder="e.g. I"
                         />
                       )}
                     </div>
@@ -879,7 +879,7 @@ export function QualificationForm({
                           onChange={(event) =>
                             updateEntry(row.rowId, { level: event.target.value })
                           }
-                          placeholder="Unit 1"
+                          placeholder="e.g. Unit 1"
                         />
                         {entries.length > 1 ? (
                           <Button

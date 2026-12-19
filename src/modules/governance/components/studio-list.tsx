@@ -46,7 +46,7 @@ export function StudioList({ templates, canEdit, canPublish, inUse }: { template
         {draft ? (
           <div className="space-y-4 text-sm">
             {change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}
-            <div><label htmlFor="wf-name" className="block font-medium">Name</label><Input id="wf-name" className="mt-1.5" placeholder="Vacation leave, clerical staff" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></div>
+            <div><label htmlFor="wf-name" className="block font-medium">Name</label><Input id="wf-name" className="mt-1.5" placeholder="e.g. Vacation leave, clerical staff" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></div>
             <div><label htmlFor="wf-about" className="block font-medium">Description (optional)</label><Input id="wf-about" className="mt-1.5" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></div>
             <fieldset className="space-y-2"><legend className="font-medium">Start from</legend>{STARTERS.map((s) => <label key={s.id} className={cn("flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3", draft.starter === s.id && "border-primary bg-tint")}><input type="radio" name="starter" className="mt-0.5" checked={draft.starter === s.id} onChange={() => setDraft({ ...draft, starter: s.id })} /><span><span className="font-medium">{s.name}</span><span className="block text-muted-foreground">{s.about}</span></span></label>)}</fieldset>
           </div>

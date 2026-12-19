@@ -236,7 +236,7 @@ export default async function PeopleDocumentsSearchPage({
             id="subType"
             name="subType"
             defaultValue={filters.subType ?? ""}
-            placeholder="FIRST_WARNING…"
+            placeholder="e.g. FIRST_WARNING…"
           />
         </div>
         <div className="space-y-2">

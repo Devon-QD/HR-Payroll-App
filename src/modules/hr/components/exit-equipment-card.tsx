@@ -52,7 +52,7 @@ function Item({ item, view }: { item: ExitItemView; view: ExitView }) {
     <li className="space-y-1.5 py-3" data-testid="exit-asset" data-state={item.state}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 basis-56 items-start gap-3 text-sm">
-          {item.outstanding ? <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" /> : <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />}
+          {item.outstanding ? <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-ink" /> : <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />}
           <div className="min-w-0 space-y-0.5">
             <p className="flex flex-wrap items-center gap-2">
               <Link href={`/assets/${item.assetId}`} className="font-medium underline-offset-2 hover:underline">{item.number}</Link>

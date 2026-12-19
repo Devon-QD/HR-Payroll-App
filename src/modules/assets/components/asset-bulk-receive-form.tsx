@@ -199,7 +199,7 @@ export function AssetBulkReceiveForm({
           <Input
             name="purchaseCost"
             inputMode="decimal"
-            placeholder="0.00"
+            placeholder="e.g. 0.00"
           />
         </label>
 

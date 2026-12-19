@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { CircleCheck, ClipboardList, Plus, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -174,6 +175,7 @@ function RequestList({
   title,
   description,
   emptyMessage,
+  emptyAction,
   requests,
   showEmployee = false,
   anchorId,
@@ -184,6 +186,8 @@ function RequestList({
   title: string;
   description?: string;
   emptyMessage: string;
+  /** The next step under the empty message (for example a link to add one). */
+  emptyAction?: ReactNode;
   requests: LeaveWorkspaceData["allRequests"];
   showEmployee?: boolean;
   anchorId?: string;
@@ -231,7 +235,7 @@ function RequestList({
         url={listUrl}
         sort={paged ? { field: sortField, order: sortOrder } : undefined}
         columns={requestColumns({ showEmployee, canDelete, sortable: paged })}
-        empty={<HubEmptyState message={emptyMessage} />}
+        empty={<HubEmptyState message={emptyMessage} action={emptyAction} />}
       />
 
       {paged && pageData.totalPages > 1 ? (
@@ -690,7 +694,19 @@ export function LeaveWorkspace({
           <RequestList
             title="All leave requests"
             description="Every employee leave request in the organization, including your own."
-            emptyMessage="No leave requests have been submitted yet."
+            emptyMessage={
+              data.canManageLeave
+                ? "No leave requests yet. Add one for an employee with Request leave for employee."
+                : "No leave requests have been submitted yet."
+            }
+            emptyAction={
+              data.canManageLeave ? (
+                <Button nativeButton={false} render={<Link href="/people/leave/new" />}>
+                  <Plus />
+                  Request leave for employee
+                </Button>
+              ) : undefined
+            }
             requests={data.allRequests}
             showEmployee
             canDelete={data.canManageLeave}

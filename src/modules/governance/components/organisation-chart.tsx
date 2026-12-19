@@ -308,7 +308,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
                 <text x={12} y={compact ? 25 : 24} className="fill-foreground text-[13px] font-semibold">{cut(n.title, compact ? 21 : 27)}</text>
                 {compact ? null : <text x={12} y={42} className="fill-muted-foreground text-xs">{cut(n.subtitle, 30)}</text>}
                 {compact ? null : <text x={12} y={58} className={cn("text-[11px]", tags.some((t) => t === "away" || t === "vacant" || t === "noAccount") ? "fill-warning-ink" : "fill-primary")}>{cut(tags.map((t) => TAG_TEXT[t]).join(" · "), 34)}</text>}
-                {compact && tags.some((t) => t === "away" || t === "vacant") ? <circle cx={size.nodeWidth - 12} cy={12} r={4} className="fill-warning" /> : null}
+                {compact && tags.some((t) => t === "away" || t === "vacant") ? <circle cx={size.nodeWidth - 12} cy={12} r={4} className="fill-warning-ink" /> : null}
                 {n.children > 0 ? (
                   <g data-screen-only transform={horizontal ? `translate(${size.nodeWidth} ${size.nodeHeight / 2})` : `translate(${size.nodeWidth / 2} ${size.nodeHeight})`} role="button" tabIndex={0} aria-label={`${n.collapsed ? "Show" : "Hide"} ${n.children} under ${n.title}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => toggle(n.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggle(n.id); } }}>
                     <circle r={11} className="fill-card stroke-border-strong" /><text y={4} textAnchor="middle" className="fill-muted-foreground text-[11px]">{n.collapsed ? n.children : "−"}</text>

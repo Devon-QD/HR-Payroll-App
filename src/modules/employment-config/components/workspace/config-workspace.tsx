@@ -629,7 +629,7 @@ function ModelsPanel(editor: EditorProps) {
             </div>
             <div>
               <FieldLabel htmlFor="new-model-code">Code</FieldLabel>
-              <Input id="new-model-code" name="code" required maxLength={40} className="mt-2 font-mono uppercase" placeholder="SECONDMENT" pattern="[A-Za-z][A-Za-z0-9_]{1,39}" />
+              <Input id="new-model-code" name="code" required maxLength={40} className="mt-2 font-mono uppercase" placeholder="e.g. SECONDMENT" pattern="[A-Za-z][A-Za-z0-9_]{1,39}" />
               <FieldHint>Permanent identifier.</FieldHint>
             </div>
             <div>
