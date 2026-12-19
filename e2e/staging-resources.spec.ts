@@ -27,8 +27,8 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
 
   // Quick actions for the everyday jobs (the admin may do all of them).
   const quick = page.getByTestId("overview-quick-actions");
-  for (const label of ["Register an asset", "Receive stock", "Issue stock", "Stock requests", "Spending report"]) {
-    await expect(quick.getByRole("link", { name: label, exact: true })).toBeVisible();
+  for (const label of ["Register an asset", "Receive stock", "Issue stock", "Ask for stock", "Stock requests", "Spending report"]) {
+    await expect(quick.getByRole("button", { name: label, exact: true })).toBeVisible();
   }
 
   // One menu, grouped by engine, every existing page still in it.
