@@ -6,6 +6,7 @@ import { locationPathLabel } from "@/src/modules/assets/lib/location-tree";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { categoryChain, listCategories, listLocationTree, listPolicies, listStockLocations, listSuppliers } from "@/src/modules/inventory/data/get-inventory";
 import { isTransactionType, TRANSACTION_LABELS, TRANSACTION_TYPES, type TransactionType } from "@/src/modules/inventory/lib/ledger-rules";
+import { modelLabel, ruleFitsAsset } from "@/src/modules/inventory/lib/fits";
 import { resolveLevels, type Levels } from "@/src/modules/inventory/lib/levels";
 import type { MovementKind } from "@/src/modules/inventory/lib/movements";
 
@@ -40,14 +41,15 @@ export type MovementOptions = {
   suppliers: { id: string; name: string }[];
   employees: { id: string; label: string }[];
   departments: { id: string; label: string }[];
-  assets: { id: string; label: string }[];
+  /** Machines, with where each one is and the stock items that fit it, so Issue can narrow by place. */
+  assets: { id: string; label: string; placeId: string | null; place: string | null; fits: string[] }[];
   places: { id: string; label: string }[];
 };
 
 /** Everything the receive / issue / move / take-back forms choose from. */
 export async function getMovementOptions(organizationId: string, kind: MovementKind): Promise<MovementOptions> {
   const wantsRecipients = kind === "issue" || kind === "return";
-  const [items, categories, policies, stockLocations, suppliers, employees, departments, assets, tree] = await Promise.all([
+  const [items, categories, policies, stockLocations, suppliers, employees, departments, assets, tree, fitRules] = await Promise.all([
     prisma.inventoryItem.findMany({
       where: { organizationId, status: "ACTIVE" },
       orderBy: { name: "asc" },
@@ -81,9 +83,25 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
       : Promise.resolve([]),
     wantsRecipients ? prisma.department.findMany({ where: { organizationId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : Promise.resolve([]),
     wantsRecipients
-      ? prisma.asset.findMany({ where: { organizationId, archivedAt: null }, orderBy: { assetNumber: "asc" }, take: 2000, select: { id: true, assetNumber: true, description: true } })
+      ? prisma.asset.findMany({
+          where: { organizationId, archivedAt: null },
+          orderBy: { assetNumber: "asc" },
+          take: 2000,
+          select: {
+            id: true,
+            assetNumber: true,
+            description: true,
+            manufacturer: true,
+            modelName: true,
+            locationId: true,
+            assignedEmployee: { select: { firstName: true, lastName: true, preferredName: true } },
+          },
+        })
       : Promise.resolve([]),
     wantsRecipients ? listLocationTree(organizationId) : Promise.resolve([]),
+    kind === "issue"
+      ? prisma.inventoryCompatibility.findMany({ where: { organizationId, item: { status: "ACTIVE" } }, select: { itemId: true, assetId: true, manufacturer: true, modelName: true } })
+      : Promise.resolve([]),
   ]);
   const catPath = new Map(categories.map((c) => [c.id, c.path]));
   return {
@@ -108,7 +126,17 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
     suppliers: suppliers.filter((s) => s.isActive).map((s) => ({ id: s.id, name: s.name })),
     employees: employees.map((e) => ({ id: e.id, label: `${e.preferredName || e.firstName} ${e.lastName} (${e.employeeNumber})` })),
     departments: departments.map((d) => ({ id: d.id, label: d.name })),
-    assets: assets.map((a) => ({ id: a.id, label: [a.assetNumber, a.description].filter(Boolean).join(" · ") })),
+    assets: assets.map((a) => {
+      const place = a.locationId && tree.some((l) => l.id === a.locationId) ? locationPathLabel(a.locationId, tree) : null;
+      const holder = a.assignedEmployee ? `${a.assignedEmployee.preferredName?.trim() || a.assignedEmployee.firstName} ${a.assignedEmployee.lastName}` : null;
+      return {
+        id: a.id,
+        label: [a.assetNumber, modelLabel(a.manufacturer, a.modelName) || a.description, holder ?? place].filter(Boolean).join(" · "),
+        placeId: a.locationId,
+        place,
+        fits: [...new Set(fitRules.filter((r) => ruleFitsAsset(r, a)).map((r) => r.itemId))],
+      };
+    }),
     places: tree.map((l) => ({ id: l.id, label: locationPathLabel(l.id, tree) })).sort((a, b) => a.label.localeCompare(b.label)),
   };
 }

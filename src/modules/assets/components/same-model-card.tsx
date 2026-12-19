@@ -1,4 +1,4 @@
-import { Copy, Layers } from "lucide-react";
+import { Copy, Layers, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
@@ -6,12 +6,28 @@ import { CalmCard } from "@/src/components/record/detail";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { WidenFitButton } from "@/src/modules/assets/components/widen-fit-button";
 import type { SameModelView } from "@/src/modules/assets/data/get-same-model";
+import { modelStockLine } from "@/src/modules/assets/lib/model-stock";
 
 /**
  * On an asset's page: every machine of the same model, where each one is and
  * the stock issued to it (heaviest first), plus "Add another of this model".
  */
-export function SameModelCard({ assetId, view, canAdd, canManageFits, currency }: { assetId: string; view: SameModelView; canAdd: boolean; canManageFits: boolean; currency: string }) {
+export function SameModelCard({
+  assetId,
+  view,
+  canAdd,
+  canManageFits,
+  canDeploy = false,
+  currency,
+}: {
+  assetId: string;
+  view: SameModelView;
+  canAdd: boolean;
+  canManageFits: boolean;
+  /** Assign access: offers Deploy when some are on the shelf. */
+  canDeploy?: boolean;
+  currency: string;
+}) {
   if (!view) return null;
   const others = view.rows.filter((r) => !r.isThis).length;
   if (others === 0 && !canAdd) return null;
@@ -29,6 +45,22 @@ export function SameModelCard({ assetId, view, canAdd, canManageFits, currency }
       meta={others > 0 ? <span className="text-xs text-muted-foreground">{others + 1} in all</span> : undefined}
     >
       <div className="space-y-3 text-sm" data-testid="same-model">
+        {others > 0 ? (
+          <div className="space-y-1.5 rounded-lg bg-muted/50 px-3 py-2.5" data-testid="model-stock">
+            <p className="font-medium tabular-nums">{modelStockLine(view.counts)}</p>
+            {view.counts.storePlaces.length > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                In store: {view.counts.storePlaces.map((p) => `${p.place} ${p.count}`).join(" · ")}
+              </p>
+            ) : null}
+            {canDeploy && view.counts.inStore > 0 ? (
+              <Button nativeButton={false} size="sm" render={<Link href={`/assets/deploy?like=${assetId}`} />} data-testid="deploy-model">
+                <Send aria-hidden />
+                Deploy from store
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
         {others === 0 ? (
           <p className="text-muted-foreground">
             This is the only <span className="font-medium text-foreground">{view.label}</span>. When you buy another, add it from here: the model&apos;s details are filled in and you add its serial number.
