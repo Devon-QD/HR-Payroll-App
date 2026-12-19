@@ -28,6 +28,7 @@ import {
   qualificationDocumentTypeDisplayLabel,
   qualificationUsesSubjectEntries,
 } from "@/src/modules/hr/lib/qualification-document-labels";
+import type { DeleteEntryKind } from "@/src/modules/hr/lib/employee-file-delete";
 import type { StoredFileVersionEntry } from "@/src/modules/hr/lib/stored-file-version-chain";
 
 export type CvTagTone = "danger" | "warning" | "neutral";
@@ -58,6 +59,8 @@ export type CvRowActions = {
   signed?: { clear: boolean };
   newLetter?: string;
   versions?: { ref: CvVersionsRef; versions: StoredFileVersionEntry[] };
+  /** HR only: take this entry (or the slot's own file) off the file. */
+  delete?: { kind: DeleteEntryKind; id: string; what: string };
 };
 
 export type CvRow = {
@@ -257,6 +260,9 @@ function qualificationRow(item: QualificationDocumentListItem, input: CvInput): 
         input.canManage && item.versions.length > 1
           ? { ref: { kind: "qualification", id: item.id }, versions: item.versions }
           : undefined,
+      delete: input.canManage
+        ? { kind: "qualification", id: item.id, what: "this qualification and its certificate" }
+        : undefined,
     },
   };
 }
@@ -289,6 +295,9 @@ function credentialRow(item: CredentialListItem, input: CvInput): CvRow {
         input.canManage && item.versions.length > 1
           ? { ref: { kind: "credential", id: item.id }, versions: item.versions }
           : undefined,
+      delete: input.canManage
+        ? { kind: "credential", id: item.id, what: "this credential and its copy" }
+        : undefined,
     },
   };
 }
@@ -320,6 +329,9 @@ function trainingRow(item: TrainingListItem, input: CvInput): CvRow {
         input.canManage && item.versions.length > 1
           ? { ref: { kind: "training", id: item.id }, versions: item.versions }
           : undefined,
+      delete: input.canManage
+        ? { kind: "training", id: item.id, what: "this training record and its certificate" }
+        : undefined,
     },
   };
 }
@@ -419,6 +431,24 @@ function checklistRow(item: CvChecklistItem, input: CvInput): CvRow {
               ? { ref: { kind: "credential", id: item.credentialId }, versions: item.versions }
               : undefined
           : undefined,
+      delete: !manage
+        ? undefined
+        : item.sourceKind === "credential" && item.credentialId
+          ? {
+              kind: "credential",
+              id: item.credentialId,
+              what: "this document and its details; the slot shows as missing again",
+            }
+          : item.sourceKind === "attachment" && item.downloadHref
+            ? {
+                kind: "slotFile",
+                id: item.itemType,
+                what:
+                  item.itemType === "ASSUMPTION_OF_DUTY"
+                    ? "the uploaded signed form; it shows as not signed again"
+                    : "the uploaded file; the slot shows as missing again",
+              }
+            : undefined,
     },
   };
 }

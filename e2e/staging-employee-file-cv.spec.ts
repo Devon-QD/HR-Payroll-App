@@ -83,6 +83,29 @@ test("HR sees a clean CV-style file with actions behind ⋯", async ({ page }) =
   await page.keyboard.press("Escape");
 });
 
+test("HR deletes a record that was added in error, with a reason", async ({ page }) => {
+  await signIn(page, HR);
+  const name = `E2E licence ${Date.now()}`;
+  await page.goto(`/people/employees/${EMPLOYEE_ID}/credentials/new`);
+  await page.locator("#name").fill(name);
+  await page.locator("#referenceNumber").fill("E2E-123");
+  await page.getByRole("button", { name: "Save" }).first().click();
+  await page.waitForURL(/\/documents/, { timeout: SETTLE });
+
+  const row = page.locator('[data-testid^="cv-credential-"]', { hasText: name });
+  await expect(row).toBeVisible({ timeout: SETTLE });
+  await expect(row).toContainText("No. E2E-123");
+  await row.locator('[data-testid$="-menu"]').click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  const form = page.getByTestId("cv-delete-form");
+  await expect(form).toBeVisible();
+  await form.getByLabel("Uploaded in error").check();
+  await shot(page, "employee-file-cv-delete");
+  await form.getByRole("button", { name: "Delete" }).click();
+  await expect(form).toHaveCount(0, { timeout: SETTLE });
+  await expect(page.locator('[data-testid^="cv-credential-"]', { hasText: name })).toHaveCount(0, { timeout: SETTLE });
+});
+
 test("Settings lists the employee file documents", async ({ page }) => {
   await signIn(page, HR);
   await page.goto("/settings/employment#employee-file-documents");

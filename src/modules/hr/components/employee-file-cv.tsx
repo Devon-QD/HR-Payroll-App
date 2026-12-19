@@ -49,6 +49,11 @@ import {
   TrainingAttachmentVersionHistory,
 } from "@/src/modules/hr/components/employee-file-attachment-version-history";
 import { EmployeeFileDocumentPreview } from "@/src/modules/hr/components/employee-file-document-row";
+import {
+  deleteEmployeeFileEntry,
+  type DeleteEntryState,
+} from "@/src/modules/hr/actions/delete-employee-file-entry";
+import { DELETE_REASONS } from "@/src/modules/hr/lib/employee-file-delete";
 import type {
   CvRow,
   CvRowActions,
@@ -188,11 +193,83 @@ function VersionsDialog({
   );
 }
 
+function DeleteDialog({
+  employeeId,
+  target,
+  title,
+  onClose,
+}: {
+  employeeId: string;
+  target: NonNullable<CvRowActions["delete"]>;
+  title: string;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [reason, setReason] = useState<string>("");
+  const [run, pending] = useToastAction<DeleteEntryState>(
+    deleteEmployeeFileEntry,
+    { status: "idle", message: "" },
+    () => {
+      onClose();
+      router.refresh();
+    },
+  );
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Delete {title}?</DialogTitle>
+          <DialogDescription>
+            This takes {target.what} off the employee file. Earlier copies stay in storage for the audit trail.
+          </DialogDescription>
+        </DialogHeader>
+        <form action={run} className="space-y-4" data-testid="cv-delete-form">
+          <input type="hidden" name="employeeId" value={employeeId} />
+          <input type="hidden" name="kind" value={target.kind} />
+          <input type="hidden" name="id" value={target.id} />
+          <fieldset className="space-y-2">
+            <legend className="mb-1 text-sm font-medium">Why</legend>
+            {DELETE_REASONS.map((option) => (
+              <label key={option.value} className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="reason"
+                  value={option.value}
+                  checked={reason === option.value}
+                  onChange={() => setReason(option.value)}
+                  required
+                  className="size-4"
+                />
+                {option.label}
+              </label>
+            ))}
+          </fieldset>
+          <Input
+            name="reasonNote"
+            placeholder={reason === "OTHER" ? "Say why" : "Note (optional)"}
+            required={reason === "OTHER"}
+            maxLength={200}
+            aria-label="Note"
+          />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="destructive" disabled={pending}>
+              {pending ? "Deleting…" : "Delete"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ---------------------------------------------------------------- row
 
 function CvRowView({ employeeId, row }: { employeeId: string; row: CvRow }) {
   const router = useRouter();
-  const [dialog, setDialog] = useState<"view" | "upload" | "versions" | null>(null);
+  const [dialog, setDialog] = useState<"view" | "upload" | "versions" | "delete" | null>(null);
   const [runNa, naPending] = useToastAction(setChecklistItemNotApplicable, idle, () =>
     router.refresh(),
   );
@@ -252,6 +329,15 @@ function CvRowView({ employeeId, row }: { employeeId: string; row: CvRow }) {
           itemType: a.notApplicable!.itemType,
           notApplicable: a.notApplicable!.set ? "1" : "0",
         }),
+    });
+
+  if (a.delete)
+    items.push({
+      key: "delete",
+      label: "Delete",
+      destructive: true,
+      separatorBefore: !a.notApplicable,
+      onSelect: () => setDialog("delete"),
     });
 
   const opensViewer = Boolean(a.view);
@@ -334,6 +420,14 @@ function CvRowView({ employeeId, row }: { employeeId: string; row: CvRow }) {
         <UploadDialog
           employeeId={employeeId}
           upload={a.upload}
+          title={row.title}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog === "delete" && a.delete ? (
+        <DeleteDialog
+          employeeId={employeeId}
+          target={a.delete}
           title={row.title}
           onClose={() => setDialog(null)}
         />

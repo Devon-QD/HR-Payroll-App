@@ -212,7 +212,29 @@ describe("employee file as a CV", () => {
       signed: undefined,
       newLetter: undefined,
       versions: undefined,
+      delete: undefined,
     });
+  });
+
+  it("lets HR delete records, filed documents and uploaded slot files", () => {
+    const sections = buildEmployeeFileCv(
+      input({
+        qualifications: [qualification("q1", {})],
+        credentials: [credential("lic")],
+        checklist: [
+          slot({ itemType: "COPY_OF_ID", status: "UPLOADED", sourceKind: "credential", credentialId: "id-copy", downloadHref: "/c/id-copy" }),
+          slot({ itemType: "BIRTH_CERTIFICATE" }),
+          slot({ itemType: "RESUME", status: "UPLOADED", sourceKind: "attachment", downloadHref: "/f/resume" }),
+        ],
+      }),
+    );
+    const rows = sections.flatMap((section) => section.rows);
+    const target = (key: string) => rows.find((row) => row.key === key)!.actions.delete;
+    expect(target("qualification:q1")).toMatchObject({ kind: "qualification", id: "q1" });
+    expect(target("credential:lic")).toMatchObject({ kind: "credential", id: "lic" });
+    expect(target("checklist:COPY_OF_ID")).toMatchObject({ kind: "credential", id: "id-copy" });
+    expect(target("checklist:RESUME")).toMatchObject({ kind: "slotFile", id: "RESUME" });
+    expect(target("checklist:BIRTH_CERTIFICATE")).toBeUndefined();
   });
 
   it("shows an empty education line with an Add action when no qualification is filed", () => {
