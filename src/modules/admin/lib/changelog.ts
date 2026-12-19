@@ -135,7 +135,8 @@ export function parseReleaseNote(markdown: string): {
 } | null {
   const lines = markdown.split("\n");
   const titleLine = lines.find((line) => line.startsWith("# "));
-  const match = titleLine ? /^#\s+(v\d+\.\d+\.\d+)\s*(?:[—–-]\s*(.*))?$/.exec(titleLine) : null;
+  // "# v1.2.0 — Title" or "# v1.2.0: Title".
+  const match = titleLine ? /^#\s+(v\d+\.\d+\.\d+)\s*(?:[—–:-]\s*(.*))?$/.exec(titleLine) : null;
   if (!match) return null;
   const sections: ChangelogSection[] = [];
   let current: { heading: string; lines: string[] } | null = null;

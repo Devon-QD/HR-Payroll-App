@@ -58,6 +58,12 @@ describe("changelog", () => {
     expect(paragraph).toEqual({ type: "paragraph", text: "A closing paragraph." });
   });
 
+  it("reads a title after a colon as well as a dash", () => {
+    const note = parseReleaseNote(NOTE.replace(/^# v1\.2\.0 [—–-] /m, "# v1.2.0: "))!;
+    expect(note.version).toBe("v1.2.0");
+    expect(note.title).toBe("Better things");
+  });
+
   it("lists live versions newest first; the running candidate shows too", () => {
     const rows = parseDeploymentLog(LOG);
     expect([...rows.entries()]).toEqual([

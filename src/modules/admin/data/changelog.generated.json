@@ -1,5 +1,151 @@
 [
   {
+    "version": "v0.210.1",
+    "title": "Calendar pictures removed, and What's new lists every installed version again",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The Who's Out calendar is back to how it was before v0.209.0.** The month picture, the pictures on holiday cards and the \"Everyone's in\" picture are gone, and so is the Calendar pictures card in Settings → Branding & sign-in page. (This is v0.210.0, which goes live with this release.)",
+                "children": []
+              },
+              {
+                "text": "**Settings → What's new shows every version you have installed.** It had stopped at v0.205.0. It now lists v0.206.0 (the employee file reads like a CV), v0.207.0 (HR deletes file entries), v0.208.0 (employees add their own credentials and ID), and v0.209.0 (calendar pictures).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
+    "version": "v0.210.0",
+    "title": "Calendar pictures removed",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The Who's Out calendar is back to how it was before v0.209.0.** The month picture above the calendar, the pictures on holiday cards and the \"Everyone's in\" picture are gone, and so is the Calendar pictures card in Settings → Branding & sign-in page. Holidays show on the calendar as before.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
+    "version": "v0.209.0",
+    "title": "Pictures on the Who's Out calendar",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A picture for each month.** A slim picture sits above the Who's Out calendar and changes with the month: Carnival bunting in February, poui blossoms in March and April, rain in the wet season, deyas in October, Christmas lights in December. It names the month's public holidays; click one to open its card.",
+                "children": []
+              },
+              {
+                "text": "**Holiday cards.** Click a public holiday's name on the calendar to see its card, with its own picture, the date, and who is off that day. Each Trinidad and Tobago public holiday has one, plus Carnival and a general picture for any other day off. The pictures show places and objects only, never people.",
+                "children": []
+              },
+              {
+                "text": "**Everyone's in.** On a day nobody is on leave, \"On leave now\" shows a calm picture instead of a blank line.",
+                "children": []
+              },
+              {
+                "text": "**Use your own pictures.** Settings → Branding & sign-in page → **Calendar pictures**. Every picture starts as a drawing. An administrator can upload their own over any month or holiday, for example one made in Higgsfield, and remove it to bring the drawing back. One switch turns all calendar pictures off.",
+                "children": []
+              },
+              {
+                "text": "The calendar grid itself is unchanged: names, leave bars and weekends read as before.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
+    "version": "v0.208.0",
+    "title": "Employees add their own credentials and ID, and delete what they added",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Employees add their own credentials and licences.** On My file, the ⋯ menu offers **Add credential or licence**. The form takes what it is, who issued it, the number, the dates and a copy (required). It goes straight onto their file, and HR sees it there.",
+                "children": []
+              },
+              {
+                "text": "**Employees upload their own ID.** The Identification row (and the Work permit row, for non-nationals) offers **Upload file** in its ⋯ menu:",
+                "children": [
+                  {
+                    "text": "when the slot is empty, or",
+                    "children": []
+                  },
+                  {
+                    "text": "to replace a copy the employee uploaded themselves. An ID copy that HR filed stays HR's.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Employees delete what they added.** Delete appears in the ⋯ menu on:",
+                "children": [
+                  {
+                    "text": "a credential or ID copy they added;",
+                    "children": []
+                  },
+                  {
+                    "text": "a request they sent to HR. Everything HR filed (qualifications, training, letters, HR's own copies) stays out of their reach.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**HR can delete sent-in requests.** Each request in \"File update requests\" now has Delete, with the same reason prompt as other HR deletes.",
+                "children": []
+              },
+              {
+                "text": "From now on, every credential records who added it. Credentials from before this release count as HR's.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.207.0",
     "title": "HR can delete entries from the employee file",
     "sections": [
@@ -61,7 +207,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.206.0",
@@ -139,7 +285,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.205.0",
