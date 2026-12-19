@@ -1,5 +1,68 @@
 [
   {
+    "version": "v0.213.0",
+    "title": "Easier to read",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Larger text.** Your account menu → Layout now has \"Larger text — easier to read\". It makes all text about an eighth bigger on that browser.",
+                "children": []
+              },
+              {
+                "text": "**Messages stay long enough to read.** Error messages stay until you close them. Warnings stay 10 seconds, other messages 6.",
+                "children": []
+              },
+              {
+                "text": "**Colours mean the same thing everywhere.** Green is done or approved, blue is waiting or submitted, amber needs attention, red is a problem, grey is draft or cancelled. Every badge still shows its word.",
+                "children": []
+              },
+              {
+                "text": "**Warning text is darker** so it can be read on white.",
+                "children": []
+              },
+              {
+                "text": "**Empty boxes look empty.** Hints inside boxes are lighter, and examples start with \"e.g.\" so they aren't mistaken for real values.",
+                "children": []
+              },
+              {
+                "text": "**Keyboard users see where they are.** A clear outline shows which button or link is selected when you use Tab.",
+                "children": []
+              },
+              {
+                "text": "**Steps:** the current step is shown in your theme colour, not amber, and finished steps stay still.",
+                "children": []
+              },
+              {
+                "text": "**Charts** use slightly darker colours that are easier to tell apart.",
+                "children": []
+              },
+              {
+                "text": "**Animations follow your device.** If your computer or phone is set to reduce motion, the app does too. Organisations that chose \"On for everyone\" keep it.",
+                "children": []
+              },
+              {
+                "text": "**The same words for the same actions:** Delete (gone for good), Remove (taken off a list), Restore (brought back), Cancel (close the window).",
+                "children": []
+              },
+              {
+                "text": "**Empty lists say what to do next.** For example, People with no one yet offers New person; Assets offers New asset; Pay runs offers New period.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
     "version": "v0.212.0",
     "title": "Fix any mistake",
     "sections": [
@@ -68,7 +131,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.211.0",
