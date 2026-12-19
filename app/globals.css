@@ -2516,6 +2516,15 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 .nx-step-dot[data-state="current"][data-tone="primary"] { --dot: var(--primary); }
 [data-reduce-motion] .nx-step-dot { animation: none !important; }
 @media print { .nx-step-dot { animation: none; } }
+/* A chart still below the fold waits at its start, then grows in when seen. */
+[data-viz-wait] :is(.nx-viz-grow-y, .nx-viz-grow-x, .nx-viz-fade) { animation-name: none; }
+[data-viz-wait] .nx-viz-grow-y { transform: scaleY(0); }
+[data-viz-wait] .nx-viz-grow-x { transform: scaleX(0); }
+[data-viz-wait] .nx-viz-fade { opacity: 0; }
+@media print {
+  [data-viz-wait] :is(.nx-viz-grow-y, .nx-viz-grow-x) { transform: none; }
+  [data-viz-wait] .nx-viz-fade { opacity: 1; }
+}
 /* No waiting on a delay either: finished at once. */
 [data-reduce-motion] :is(.nx-viz-grow-y, .nx-viz-grow-x, .nx-viz-draw, .nx-viz-fade, .nx-viz-halo) {
   animation: none !important;

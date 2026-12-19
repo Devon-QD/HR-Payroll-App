@@ -57,6 +57,7 @@ export default async function InsightsPrintPage({ searchParams }: { searchParams
               months={data.months}
               series={[{ name: "Headcount", values: data.people.headcountByMonth }]}
               reference={{ name: "A year earlier", values: previous.people.headcountByMonth }}
+              colors={["blue"]}
             />
           </section>
           <section className="rounded-xl border border-border bg-card p-4">
@@ -67,6 +68,7 @@ export default async function InsightsPrintPage({ searchParams }: { searchParams
                 { name: "Starters", values: data.people.startersByMonth },
                 { name: "Leavers", values: data.people.leaversByMonth },
               ]}
+              colors={["teal", "orange"]}
             />
           </section>
         </div>

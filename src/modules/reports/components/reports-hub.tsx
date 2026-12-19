@@ -97,7 +97,7 @@ export function ReportsHub({
               <a href="/reports/insights" className="font-medium text-primary underline-offset-2 hover:underline" data-testid="insights-link">
                 People and payroll insights
               </a>{" "}
-              — 12-month trends: headcount, starters and leavers, turnover, leave, payroll cost and expenses, and what ends soon.
+              — 12-month trends: headcount, starters and leavers, turnover, leave, payroll cost and expenses, and what ends soon. Assets and stock have their own insights beside it.
             </p>
           ) : null}
           {capabilities.canAny("reports.view", "administration.view") ? (

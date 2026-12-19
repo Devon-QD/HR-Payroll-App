@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/src/components/layout/page-header";
@@ -8,11 +8,13 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { BarList, MonthColumns } from "@/src/modules/reports/components/insights-charts";
-import { Headlines, KpiBand, KpiTile, PeriodTabs, Scorecard } from "@/src/modules/reports/components/insights-panels";
+import { Headlines, KpiBand, KpiTile, PeriodTabs, Scorecard, SectionTabs } from "@/src/modules/reports/components/insights-panels";
 import { ReportPrintLink } from "@/src/modules/reports/components/report-layout";
 import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
 import type { Insights } from "@/src/modules/reports/data/get-insights";
+import { canSeeResourceInsights } from "@/src/modules/reports/data/get-resource-insights";
 import { getInsightsForViewer } from "@/src/modules/reports/data/get-viewer-reports";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { requireReportsHubAccess } from "@/src/modules/reports/data/require-reports-access";
 import { monthEnd } from "@/src/modules/reports/lib/insights-math";
 import {
@@ -85,8 +87,15 @@ function headlineFigures(figures: KeyFigure[]): KeyFigure[] {
 export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const capabilities = await requireReportsHubAccess();
   const period = parseInsightPeriod((await searchParams).period);
-  const view = await getInsightsForViewer(capabilities, period);
-  if (!view) notFound();
+  const [view, showResources] = await Promise.all([
+    getInsightsForViewer(capabilities, period),
+    isFeatureEnabled("assets").then((on) => on && canSeeResourceInsights()),
+  ]);
+  if (!view) {
+    // Asset and stock people without people reports land on their own insights.
+    if (showResources) redirect(`/reports/insights/resources${period === "12m" ? "" : `?period=${period}`}`);
+    notFound();
+  }
   const { current: data, previous } = view;
   const p = data.people;
   const figures = keyFigures(data, previous);
@@ -109,6 +118,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
         }
       />
       <div className="space-y-5" data-testid="insights">
+        {showResources ? <SectionTabs section="people" period={period} /> : null}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <PeriodTabs period={period} basePath={BASE} />
           <p className="text-sm text-muted-foreground" data-testid="insights-period">
@@ -161,6 +171,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
               months={data.months}
               series={[{ name: "Headcount", values: p.headcountByMonth }]}
               reference={{ name: "A year earlier", values: previous.people.headcountByMonth }}
+              colors={["blue"]}
             />
           </Panel>
           <Panel testId="insights-starters-leavers">
@@ -172,11 +183,12 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
                 { name: "Starters", values: p.startersByMonth },
                 { name: "Leavers", values: p.leaversByMonth },
               ]}
+              colors={["teal", "orange"]}
               monthHrefs={links.startersLeaversMonths}
             />
           </Panel>
           <Panel>
-            <BarList title="Staff by department" rows={p.byDepartment} empty="No staff yet." />
+            <BarList title="Staff by department" rows={p.byDepartment} color="blue" empty="No staff yet." />
           </Panel>
           <Panel testId="insights-leave">
             <MonthColumns
@@ -186,10 +198,11 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
               series={[{ name: "Days", values: data.leave.daysByMonth }]}
               reference={{ name: "A year earlier", values: previous.leave.daysByMonth }}
               valueFormat="days"
+              colors={["pink"]}
               monthHrefs={links.leaveMonths}
             />
             <div className="mt-4">
-              <BarList title="By leave type" rows={data.leave.byType} valueFormat="days" unit=" days" empty="No leave taken yet." />
+              <BarList title="By leave type" rows={data.leave.byType} valueFormat="days" color="pink" unit=" days" empty="No leave taken yet." />
             </div>
           </Panel>
           {data.payroll ? (
@@ -202,11 +215,12 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
                     { name: "Gross", values: data.payroll.grossByMonth },
                     { name: "Net", values: data.payroll.netByMonth },
                   ]}
+                  colors={["blue", "teal"]}
                   valueFormat="money"
                 />
               </Panel>
               <Panel>
-                <BarList title="Gross pay by department" rows={data.payroll.byDepartment} valueFormat="money" empty="No posted pay runs yet." />
+                <BarList title="Gross pay by department" rows={data.payroll.byDepartment} valueFormat="money" color="teal" empty="No posted pay runs yet." />
               </Panel>
             </>
           ) : null}
@@ -218,9 +232,10 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
                 series={[{ name: "Paid", values: data.expenses.paidByMonth }]}
                 reference={previous.expenses ? { name: "A year earlier", values: previous.expenses.paidByMonth } : undefined}
                 valueFormat="money"
+                colors={["amber"]}
               />
               <div className="mt-4">
-                <BarList title="By category" rows={data.expenses.byCategory} valueFormat="money" empty="No expense claims paid yet." />
+                <BarList title="By category" rows={data.expenses.byCategory} valueFormat="money" color="amber" empty="No expense claims paid yet." />
               </div>
             </Panel>
           ) : null}

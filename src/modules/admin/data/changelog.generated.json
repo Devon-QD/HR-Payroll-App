@@ -1,5 +1,61 @@
 [
   {
+    "version": "v0.205.0",
+    "title": "Assets and stock insights, and livelier charts",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Assets and stock insights** (`/reports/insights/resources`). Insights now has two sides, **People and payroll** and **Assets and stock**, with tabs at the top that keep the chosen period. It is also listed under Reports → Assets.",
+                "children": [
+                  {
+                    "text": "Headline tiles and a scorecard, each beside the same months a year earlier: assets in service, assets in use, assets added, asset spending (purchases plus maintenance), maintenance cost and jobs, maintenance due, warranties ending in 90 days, stock given out (at cost for people who may see stock costs, otherwise how many times), stock received, stock requests, and items to restock. Figures about today's register say \"As of today\" instead of comparing.",
+                    "children": []
+                  },
+                  {
+                    "text": "What stands out: up to three plain sentences, such as how much of the register is in use, what assets cost and how much of it was maintenance, the item given out most, and anything out of stock.",
+                    "children": []
+                  },
+                  {
+                    "text": "Charts: asset spending by month (purchases and maintenance), assets added, maintenance jobs, stock given out and received, stock requests; assets by type, status and department; the assets that cost the most; top items given out; stock by department and by who received it.",
+                    "children": []
+                  },
+                  {
+                    "text": "Each figure leads to the report behind it: asset register, unassigned assets, resource spending, warranty expiry, stock consumption, the stock register filtered to items needing attention, and stock requests.",
+                    "children": []
+                  },
+                  {
+                    "text": "Its own **Print summary** and **Download Excel** (key figures, monthly trends, and one sheet per breakdown).",
+                    "children": []
+                  },
+                  {
+                    "text": "Access: assets as far as the viewer's asset access reaches (the same scope as the asset reports); stock with stock access; stock values only with View stock costs. Someone with asset or stock access but no people reports goes straight to this side.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Charts have their own colours.** Each chart on both Insights pages takes its own colour from the validated chart palette (for example headcount blue, starters teal and leavers orange, leave pink, expenses amber), so measures are easy to tell apart.",
+                "children": []
+              },
+              {
+                "text": "**Charts grow in when you reach them.** Bars and lists already grew in when the page opened; charts further down had finished before anyone scrolled to them. Now each chart waits until it comes into view. Reduced motion turns it off, and printing shows finished charts.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.204.0",
     "title": "Deploy printers from store, and Issue by place",
     "sections": [

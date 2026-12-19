@@ -2,12 +2,59 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { monthLabel, type MonthKey } from "@/src/modules/reports/lib/insights-math";
 
-/** Validated categorical pair (light/dark via theme tokens). */
-const SERIES_COLOR = ["var(--viz-1)", "var(--viz-2)"] as const;
+/**
+ * The validated chart palette (light/dark via theme tokens). Each chart on a
+ * page takes its own slot, so the eye can tell the measures apart; a chart
+ * with two series takes two.
+ */
+export const VIZ = {
+  blue: "var(--viz-1)",
+  orange: "var(--viz-2)",
+  teal: "var(--viz-3)",
+  amber: "var(--viz-4)",
+  pink: "var(--viz-5)",
+} as const;
+export type VizColor = keyof typeof VIZ;
+const DEFAULT_COLORS = [VIZ.blue, VIZ.orange] as const;
+
+/**
+ * Charts grow in when they come into view, not when the page loads, so the
+ * ones further down are not already finished by the time someone scrolls to
+ * them. Until then the marks wait at their start (data-viz-wait). Nothing
+ * waits with reduced motion, in print, or without JavaScript.
+ */
+function useGrowInView<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [waiting, setWaiting] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const reduce =
+      document.documentElement.hasAttribute("data-reduce-motion") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const box = node.getBoundingClientRect();
+    // Already on screen: its load animation is running; leave it.
+    if (box.top < window.innerHeight && box.bottom > 0) return;
+    setWaiting(true);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setWaiting(false);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, waitProps: waiting ? { "data-viz-wait": "" } : {} };
+}
 /** The year-earlier line: recessive ink, dashed, never a third hue. */
 const REFERENCE_COLOR = "var(--muted-foreground)";
 
@@ -78,10 +125,13 @@ export function MonthColumns({
   reference,
   monthHrefs,
   note,
+  colors,
 }: {
   title: string;
   months: MonthKey[];
   series: Series[];
+  /** This chart's palette slots, one per series (blue, then orange, by default). */
+  colors?: VizColor[];
   valueFormat?: ValueFormat;
   testId?: string;
   /** One-series charts: the same months a year earlier, as a dashed line. */
@@ -93,6 +143,8 @@ export function MonthColumns({
 }) {
   const format = FORMATTERS[valueFormat];
   const router = useRouter();
+  const { ref: viewRef, waitProps } = useGrowInView<HTMLElement>();
+  const seriesColor = series.map((_, i) => (colors?.[i] ? VIZ[colors[i]!] : DEFAULT_COLORS[i] ?? VIZ.blue));
   const [active, setActive] = useState<number | null>(null);
   const ref = series.length === 1 && reference && reference.values.some((v) => v > 0) ? reference : null;
   const width = 640;
@@ -119,7 +171,7 @@ export function MonthColumns({
   }
 
   return (
-    <figure className="space-y-2" data-testid={testId}>
+    <figure ref={viewRef} {...waitProps} className="space-y-2" data-testid={testId}>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-heading">{title}</span>
@@ -129,7 +181,7 @@ export function MonthColumns({
           <span className="flex gap-3 text-xs text-muted-foreground" aria-hidden>
             {series.map((s, i) => (
               <span key={s.name} className="flex items-center gap-1.5">
-                <span className="inline-block size-2.5 rounded-sm" style={{ background: SERIES_COLOR[i] }} />
+                <span className="inline-block size-2.5 rounded-sm" style={{ background: seriesColor[i] }} />
                 {s.name}
               </span>
             ))}
@@ -167,7 +219,7 @@ export function MonthColumns({
                   const top = pad.top + plotH - h;
                   // Rounded data end, square at the baseline.
                   const d = h <= 0 ? "" : `M${x},${pad.top + plotH} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${pad.top + plotH} Z`;
-                  return d ? <path key={s.name} d={d} fill={SERIES_COLOR[si]} opacity={active === null || active === i ? 1 : 0.55} className="nx-viz-grow-y" style={{ "--i": i } as CSSProperties} /> : null;
+                  return d ? <path key={s.name} d={d} fill={seriesColor[si]} opacity={active === null || active === i ? 1 : 0.55} className="nx-viz-grow-y" style={{ "--i": i } as CSSProperties} /> : null;
                 })}
                 <text x={x0 + band / 2} y={height - 6} textAnchor="middle" fontSize={10} fill="var(--muted-foreground)">
                   {monthLabel(m, i === 0)}
@@ -240,7 +292,7 @@ export function MonthColumns({
             <p className="text-muted-foreground">{monthLabel(months[active]!, true)}</p>
             {series.map((s, i) => (
               <p key={s.name} className="flex items-center gap-1.5">
-                <span className="inline-block h-0.5 w-3" style={{ background: SERIES_COLOR[i] }} aria-hidden />
+                <span className="inline-block h-0.5 w-3" style={{ background: seriesColor[i] }} aria-hidden />
                 <span className="font-semibold text-heading tabular-nums">{format(s.values[active] ?? 0)}</span>
                 <span className="text-muted-foreground">{s.name}</span>
               </p>
@@ -269,9 +321,12 @@ export function BarList({
   unit = "",
   empty,
   testId,
+  color = "blue",
 }: {
   title: string;
   rows: { label: string; value: number; href?: string }[];
+  /** This list's palette slot. */
+  color?: VizColor;
   valueFormat?: ValueFormat;
   /** Suffix after each value, e.g. " days". */
   unit?: string;
@@ -280,8 +335,9 @@ export function BarList({
 }) {
   const format = (v: number) => `${FORMATTERS[valueFormat](v)}${unit}`;
   const max = Math.max(1, ...rows.map((r) => r.value));
+  const { ref: viewRef, waitProps } = useGrowInView<HTMLElement>();
   return (
-    <figure className="space-y-2" data-testid={testId}>
+    <figure ref={viewRef} {...waitProps} className="space-y-2" data-testid={testId}>
       <figcaption className="text-sm font-semibold text-heading">{title}</figcaption>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
@@ -297,7 +353,7 @@ export function BarList({
                 <span className="truncate text-muted-foreground">{row.label}</span>
               )}
               <span className="h-3">
-                <span className="nx-viz-grow-x block h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: SERIES_COLOR[0], "--i": index } as CSSProperties} />
+                <span className="nx-viz-grow-x block h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: VIZ[color], "--i": index } as CSSProperties} />
               </span>
               <span className="tabular-nums font-medium text-heading">{format(row.value)}</span>
             </li>

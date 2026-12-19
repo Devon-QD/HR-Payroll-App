@@ -26,8 +26,8 @@ const TONE_CLASS: Record<FigureChange["tone"], string> = {
 };
 
 /** Up, down or level, by icon and words, never colour alone. */
-export function ChangeBadge({ change, className }: { change: FigureChange | null; className?: string }) {
-  if (!change) return <span className={cn("text-xs text-muted-foreground", className)}>No year-earlier figure</span>;
+export function ChangeBadge({ change, className, today }: { change: FigureChange | null; className?: string; today?: boolean }) {
+  if (!change) return <span className={cn("text-xs text-muted-foreground", className)}>{today ? "As of today" : "No year-earlier figure"}</span>;
   const Icon = change.direction === "up" ? ArrowUpRight : change.direction === "down" ? ArrowDownRight : Minus;
   return (
     <span
@@ -89,7 +89,7 @@ export function KpiTile({ figure, href, index = 0 }: { figure: KeyFigure; href?:
         {formatFigure(figure.value, figure.format)}
       </span>
       <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        <ChangeBadge change={change} />
+        <ChangeBadge change={change} today={figure.today} />
         {change ? <span className="text-xs text-muted-foreground">vs a year earlier</span> : null}
       </span>
       <span className="mt-3 block">
@@ -124,6 +124,41 @@ export function KpiBand({ children }: { children: React.ReactNode }) {
     >
       {children}
     </section>
+  );
+}
+
+export type InsightsSection = "people" | "resources";
+
+const SECTIONS: ReadonlyArray<{ id: InsightsSection; label: string; href: string }> = [
+  { id: "people", label: "People and payroll", href: "/reports/insights" },
+  { id: "resources", label: "Assets and stock", href: "/reports/insights/resources" },
+];
+
+/**
+ * Which insights: People and payroll, or Assets and stock. Keeps the chosen
+ * period. Shown only when the viewer may open both.
+ */
+export function SectionTabs({ section, period }: { section: InsightsSection; period: InsightPeriod }) {
+  const query = period === "12m" ? "" : `?period=${period}`;
+  return (
+    <nav aria-label="Insights" className="flex gap-1 border-b border-border text-sm" data-testid="insights-sections">
+      {SECTIONS.map((option) => {
+        const current = option.id === section;
+        return (
+          <Link
+            key={option.id}
+            href={`${option.href}${query}`}
+            aria-current={current ? "page" : undefined}
+            className={cn(
+              "-mb-px border-b-2 px-3 py-2 font-medium transition-colors",
+              current ? "border-primary text-heading" : "border-transparent text-muted-foreground hover:border-border hover:text-heading",
+            )}
+          >
+            {option.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -245,7 +280,7 @@ export function Scorecard({
                   <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-heading">{formatFigure(figure.value, figure.format)}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">{formatFigure(figure.previous, figure.format)}</td>
                   <td className="px-5 py-2.5 text-right">
-                    <ChangeBadge change={figureChange(figure)} className="justify-end" />
+                    <ChangeBadge change={figureChange(figure)} today={figure.today} className="justify-end" />
                   </td>
                 </tr>
               );

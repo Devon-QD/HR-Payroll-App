@@ -226,3 +226,30 @@ test("Deploy from store opens, and a model with machines on the shelf lists them
   await expect(page).toHaveURL(/\/assets\/deploy\?like=/, { timeout: 30_000 });
   await expect(page.getByTestId("deploy-form").getByTestId("deploy-row").first()).toBeVisible({ timeout: 30_000 });
 });
+
+test("Insights has an Assets and stock side with its own charts, print summary and Excel", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/reports/insights");
+  const sections = page.getByTestId("insights-sections");
+  await expect(sections).toBeVisible({ timeout: 30_000 });
+  await sections.getByRole("link", { name: "Assets and stock" }).click();
+  await expect(page).toHaveURL(/\/reports\/insights\/resources$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "Assets and stock insights" })).toBeVisible({ timeout: 30_000 });
+  const insights = page.getByTestId("resource-insights");
+  await expect(insights.locator("[data-testid^='insights-kpi-']")).toHaveCount(4);
+  await expect(insights.getByTestId("insights-kpi-assets-in-service")).toContainText(/Assets in service\s*[\d,]+/);
+  await expect(insights.getByTestId("resource-insights-spend")).toBeVisible();
+  await expect(insights.getByTestId("resource-insights-stock")).toBeVisible();
+
+  // The period carries over between the two sides.
+  await page.getByRole("navigation", { name: "Period" }).getByRole("link", { name: "Last year" }).click();
+  await expect(page).toHaveURL(/resources\?period=last-year/, { timeout: 30_000 });
+  await expect(sections.getByRole("link", { name: "People and payroll" })).toHaveAttribute("href", "/reports/insights?period=last-year");
+
+  await page.goto("/reports/insights/resources/print");
+  await expect(page.getByTestId("resource-insights-print")).toBeVisible({ timeout: 30_000 });
+
+  const xlsx = await page.request.get("/reports/insights/resources/export?format=xlsx");
+  expect(xlsx.status()).toBe(200);
+  expect(xlsx.headers()["content-type"]).toContain("spreadsheetml");
+});

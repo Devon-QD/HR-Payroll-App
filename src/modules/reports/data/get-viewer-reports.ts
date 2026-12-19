@@ -22,8 +22,11 @@ import { todayIsoDate } from "@/src/lib/today";
 const isExecutive = (viewer: UserCapabilities) =>
   viewer.roleCodes.some((code) => code === "EXECUTIVE" || code === "FINANCE_MANAGER");
 
+/** People and payroll insights: reports viewers and administrators. */
+export const canSeePeopleInsights = (viewer: UserCapabilities) => viewer.canAny("reports.view", "administration.view");
+
 async function organizationFor(viewer: UserCapabilities): Promise<string | null> {
-  if (!viewer.canAny("reports.view", "administration.view")) return null;
+  if (!canSeePeopleInsights(viewer)) return null;
   return getSessionOrganizationId();
 }
 

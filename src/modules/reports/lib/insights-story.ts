@@ -89,6 +89,8 @@ export type KeyFigure = {
   definition: string;
   /** Monthly values behind it, for a small trend line. */
   trend?: number[];
+  /** A figure about today only (no history is kept), so there is no year-earlier figure. */
+  today?: boolean;
 };
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);

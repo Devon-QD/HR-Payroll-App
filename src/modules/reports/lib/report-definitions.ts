@@ -9,6 +9,7 @@ import {
   FileWarning,
   Landmark,
   ListChecks,
+  LineChart,
   Package,
   PackageOpen,
   Palmtree,
@@ -315,6 +316,16 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     category: "assets",
     icon: Undo2,
     permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
+    id: "resource-insights",
+    title: "Assets and stock insights",
+    description:
+      "Trends with charts: assets in service and in use, spending and maintenance, stock given out, requests and what needs restocking, against a year earlier.",
+    href: "/reports/insights/resources",
+    category: "assets",
+    icon: LineChart,
+    permissions: [...ASSETS_VIEW_CAPABILITIES, "inventory.view"],
   },
   {
     id: "resource-spending",

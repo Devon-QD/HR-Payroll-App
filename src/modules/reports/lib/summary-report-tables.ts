@@ -15,7 +15,7 @@ import type {
   ReportExportTable,
 } from "@/src/modules/reports/lib/report-export-table";
 
-const monthName = (key: string) =>
+export const monthName = (key: string) =>
   new Date(`${key}-01T12:00:00.000Z`).toLocaleDateString("en-GB", {
     month: "long",
     year: "numeric",
@@ -23,7 +23,7 @@ const monthName = (key: string) =>
   });
 
 /** A label and a figure per row, with a total. */
-function breakdown(input: {
+export function breakdown(input: {
   title: string;
   sheetName: string;
   label: string;
