@@ -53,7 +53,7 @@ Owner's brief (2026-12-19): unify Assets and Inventory as one **Resources** modu
   - resource expenditure split into acquisition, maintenance and consumables;
   - cost of ownership.
   - Excel and PDF in the shared style.
-- **R6 — Polish** (inventory phase 8):
+- **R6 — Polish** (inventory phase 8; released as v0.202.0: quick actions and palette; gallery, drafts and the restore drill are covered by existing features, see its notes):
   - a gallery view for both registers;
   - quick actions;
   - keyboard and phone layouts;

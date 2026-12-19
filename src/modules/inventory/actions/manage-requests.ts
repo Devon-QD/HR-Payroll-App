@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { fail, FormError, text, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
@@ -14,12 +14,18 @@ import { closeRequest, createRequest, decideRequest, issueRequest, reserveForReq
 const DENIED: InventoryFormState = { status: "error", message: "You do not have permission to do that." };
 const page = (id: string) => `/assets/inventory/requests/${id}`;
 
-/** The signed-in person, when they hold one of the permissions (checked on the server, every time). */
+/**
+ * The signed-in person, when they hold one of the permissions (checked on the
+ * server, every time). requireActor runs the full session check first,
+ * including the must-change-password gate.
+ */
 async function actorFor(formData: FormData, ...permissions: string[]) {
   if (!(await isFeatureEnabled("assets"))) return null;
-  const [capabilities, organizationId] = await Promise.all([getUserCapabilities(), getSessionOrganizationId()]);
-  if (!capabilities || !organizationId) return null;
-  if (permissions.length > 0 && !capabilities.canAny(...permissions)) return null;
+  const gate = await requireActor(...permissions);
+  if (!gate.ok) return null;
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) return null;
+  const capabilities = gate.actor;
   return { actor: { organizationId, userId: capabilities.userId, audit: await getAuditRequestMetadata(formData) }, capabilities };
 }
 

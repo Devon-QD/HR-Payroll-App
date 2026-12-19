@@ -225,7 +225,7 @@ export const REPORT_CATEGORY_PERMISSIONS = {
     "people.directory.view",
     "people.manage",
   ],
-  assets: ["reports.view", "assets.view", "assets.manage"],
+  assets: ["reports.view", "assets.view", "assets.manage", "inventory.view"],
   administration: ["reports.view", "administration.view"],
 } as const;
 

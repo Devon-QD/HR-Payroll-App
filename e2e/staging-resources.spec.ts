@@ -25,6 +25,12 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   await page.goto("/assets/overview");
   await expect(page.getByRole("heading", { level: 1, name: "Resources" })).toBeVisible({ timeout: 30_000 });
 
+  // Quick actions for the everyday jobs (the admin may do all of them).
+  const quick = page.getByTestId("overview-quick-actions");
+  for (const label of ["Register an asset", "Receive stock", "Issue stock", "Stock requests", "Spending report"]) {
+    await expect(quick.getByRole("link", { name: label, exact: true })).toBeVisible();
+  }
+
   // One menu, grouped by engine, every existing page still in it.
   const menu = page.locator('[data-slot="context-nav"]').filter({ visible: true });
   for (const [group, links] of [

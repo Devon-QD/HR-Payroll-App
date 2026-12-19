@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AlertTriangle, Boxes, CalendarClock, ChevronRight, LayoutDashboard, Layers, PackageOpen, PackageX, TrendingDown, UserRound, UserRoundMinus, Wrench } from "lucide-react";
@@ -55,9 +56,28 @@ export default async function ResourceOverviewPage() {
       ]
     : [];
 
+  // The everyday jobs, one click from the overview (only those this person may do).
+  const quick = [
+    capabilities.can("assets.manage") ? { href: "/assets/new", label: "Register an asset" } : null,
+    capabilities.can("inventory.receive") ? { href: "/assets/inventory/receive", label: "Receive stock" } : null,
+    capabilities.can("inventory.issue") ? { href: "/assets/inventory/issue", label: "Issue stock" } : null,
+    capabilities.can("inventory.request") && capabilities.employeeId ? { href: "/assets/inventory/requests/new", label: "Ask for stock" } : null,
+    hasStock ? { href: "/assets/inventory/requests", label: "Stock requests" } : null,
+    hasAssets ? { href: "/reports/assets/spending", label: "Spending report" } : null,
+  ].filter((q): q is { href: string; label: string } => q !== null);
+
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader title="Resources" description="Assets and stock in one place: what you have, and what needs someone." icon={LayoutDashboard} />
+      {quick.length > 0 ? (
+        <nav aria-label="Quick actions" className="mb-4 flex flex-wrap gap-2" data-testid="overview-quick-actions">
+          {quick.map((q, i) => (
+            <Button key={q.href} size="sm" variant={i === 0 ? "default" : "outline"} nativeButton={false} render={<Link href={q.href} />}>
+              {q.label}
+            </Button>
+          ))}
+        </nav>
+      ) : null}
       {hasAssets && assetAccess ? <AssetSectionTabs access={assetAccess} current="overview" /> : null}
 
       <div className="grid gap-5" data-testid="resource-overview">

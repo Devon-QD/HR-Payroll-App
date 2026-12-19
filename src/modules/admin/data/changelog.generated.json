@@ -1,5 +1,26 @@
 [
   {
+    "version": "v0.202.0",
+    "title": "Resources: quick actions, palette, and two fixes (R6)",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Quick actions on the Resource Overview.** One row of buttons for the everyday jobs, showing only what the person may do: Register an asset, Receive stock, Issue stock, Ask for stock, Stock requests, Spending report."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Ctrl+K.** The command palette also finds **Ask for stock**, the **Resource spending report** and the **Stock consumption report**. Every Resources menu page was already in it."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.201.0",
     "title": "Resources: spending and consumption reports (R5)",
     "sections": [
