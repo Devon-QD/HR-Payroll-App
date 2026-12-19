@@ -44,7 +44,7 @@
                 "children": []
               },
               {
-                "text": "**Add credential or licence works again.** The ⋯ item used to send you straight back to the file. It now opens the form, which includes the new Number field.",
+                "text": "**Add credential or licence works again.** The ⋯ item used to send you straight back to the file. It now opens the form (at a new address, `credentials/add`), which includes the new Number field.",
                 "children": []
               },
               {

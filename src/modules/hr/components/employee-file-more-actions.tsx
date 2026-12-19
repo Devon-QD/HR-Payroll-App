@@ -33,7 +33,7 @@ export function EmployeeFileMoreActions({
         {
           key: "credential",
           label: "Add credential or licence",
-          href: `${base}/credentials/new`,
+          href: `${base}/credentials/add`,
         },
         {
           key: "training",

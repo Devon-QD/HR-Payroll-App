@@ -86,7 +86,7 @@ test("HR sees a clean CV-style file with actions behind ⋯", async ({ page }) =
 test("HR deletes a record that was added in error, with a reason", async ({ page }) => {
   await signIn(page, HR);
   const name = `E2E licence ${Date.now()}`;
-  await page.goto(`/people/employees/${EMPLOYEE_ID}/credentials/new`);
+  await page.goto(`/people/employees/${EMPLOYEE_ID}/credentials/add`);
   await page.locator("#name").fill(name);
   await page.locator("#referenceNumber").fill("E2E-123");
   await page.getByRole("button", { name: "Save" }).first().click();
