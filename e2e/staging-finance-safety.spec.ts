@@ -108,8 +108,11 @@ test("a contract says how its rate is paid: month, day or hour", async ({ page }
   const basis = page.getByTestId("contract-pay-basis");
   await expect(basis).toBeVisible({ timeout: SETTLE });
   await expect(basis.locator("option")).toHaveText(["By the month (salary)", "By the day", "By the hour"]);
-  await basis.selectOption("HOURLY");
-  await expect(page.getByText("Rate per hour", { exact: true })).toBeVisible();
+  // The form answers once the page has finished loading: pick again until it does.
+  await expect(async () => {
+    await basis.selectOption("HOURLY");
+    await expect(page.getByText("Rate per hour", { exact: true })).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: SETTLE });
   await expect(page.getByLabel("Hours in a normal day")).toBeVisible();
   // The monthly figure is not carried into the hourly rate.
   await expect(page.locator("#baseSalary")).toHaveValue("");
