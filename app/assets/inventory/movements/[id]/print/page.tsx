@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
-import { money } from "@/src/modules/inventory/components/inventory-ui";
+import { money, movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { InventoryPrintToolbar } from "@/src/modules/inventory/components/print-toolbar";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
 import { getMovement } from "@/src/modules/inventory/data/get-movements";
@@ -38,7 +38,7 @@ export default async function InventoryMovementPrintPage({ params }: { params: P
 
   const rows: [string, string][] = [
     ["Number", m.number],
-    ["Date", formatDisplayDate(m.occurredAt)],
+    ["Date", movementDay(m.occurredAt)],
     ...(m.supplier ? ([["Supplier", [m.supplier.name, m.supplier.contactName, m.supplier.phone].filter(Boolean).join(" · ")]] as [string, string][]) : []),
     ...(m.reference ? ([["Delivery note or invoice", m.reference]] as [string, string][]) : []),
     ...(m.recipient ? ([[m.type === "RETURN" ? "Returned by" : "Issued to", m.recipient]] as [string, string][]) : []),

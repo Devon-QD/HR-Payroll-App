@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
 import { DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
-import { formatDisplayDate } from "@/src/lib/format";
+import { movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
@@ -90,7 +90,7 @@ export default async function InventoryMovementsPage({ searchParams }: { searchP
                   {row.reversed ? <span className="ml-1 text-xs font-normal text-muted-foreground">(reversed)</span> : null}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {row.number} · {formatDisplayDate(row.occurredAt)}
+                  {row.number} · {movementDay(row.occurredAt)}
                 </span>
               </span>
             ),

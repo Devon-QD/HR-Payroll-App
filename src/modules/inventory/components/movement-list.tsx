@@ -1,6 +1,5 @@
 import Link from "@/src/components/app/link";
-import { formatDisplayDate } from "@/src/lib/format";
-import { money } from "@/src/modules/inventory/components/inventory-ui";
+import { money, movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 
 export type MovementRow = {
@@ -36,7 +35,7 @@ export function MovementList({ rows, unit, showCost = false, compact = false }: 
                 {m.toWhom ? <span className="font-normal"> to {m.toWhom}</span> : null}
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {[formatDisplayDate(m.occurredAt), m.number, compact ? null : where, compact ? null : m.reason].filter(Boolean).join(" · ")}
+                {[movementDay(m.occurredAt), m.number, compact ? null : where, compact ? null : m.reason].filter(Boolean).join(" · ")}
               </p>
             </div>
             <div className="shrink-0 text-right tabular-nums">

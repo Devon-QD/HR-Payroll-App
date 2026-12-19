@@ -108,7 +108,7 @@ test("receive, issue, refuse an over-issue, take back, move, print and download"
   const itemId = itemUrl.split("/").pop()!;
 
   // Receive 10 at 100 each, with a delivery note number.
-  await page.getByRole("link", { name: "Receive" }).first().click();
+  await page.getByRole("button", { name: "Receive", exact: true }).first().click();
   await page.waitForURL(/\/assets\/inventory\/receive\?item=/);
   const receive = page.getByTestId("movement-form-receive");
   await receive.getByLabel(`Quantity of ${name}`).fill("10");
@@ -121,7 +121,7 @@ test("receive, issue, refuse an over-issue, take back, move, print and download"
   await expect(page.getByText("DN-E2E-1")).toBeVisible();
 
   // Its goods received note prints with lines to sign.
-  await page.getByRole("link", { name: /Print or save goods received note/ }).click();
+  await page.getByRole("button", { name: /Print or save goods received note/ }).click();
   const note = page.getByTestId("inventory-print-document");
   await expect(note.getByRole("heading", { name: "Goods received note" })).toBeVisible();
   await expect(note.getByText(name)).toBeVisible();

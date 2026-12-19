@@ -2,11 +2,11 @@ import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-acces
 import { listMovementLines } from "@/src/modules/inventory/data/get-movements";
 import { respondWithReportExport } from "@/src/modules/reports/lib/export-response";
 import type { ReportExportColumn } from "@/src/modules/reports/lib/report-export-table";
-import { todayIsoDate } from "@/src/lib/today";
+import { APP_TIME_ZONE, todayIsoDate } from "@/src/lib/today";
 
 export const dynamic = "force-dynamic";
 
-const TT_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port_of_Spain" });
+const TT_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE });
 
 /** Stock movements, one row per line, in the shared report style. */
 export async function GET(request: Request) {

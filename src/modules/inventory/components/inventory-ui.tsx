@@ -2,7 +2,8 @@ import { Package } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { formatMoney } from "@/src/lib/format";
+import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { isoDateInTimeZone } from "@/src/lib/today";
 import { levelBar, STOCK_STATUS_LABELS, type Levels, type StockStatus } from "@/src/modules/inventory/lib/levels";
 
 const STATUS_VARIANT: Record<StockStatus, "destructive" | "warning" | "info" | "success" | "secondary"> = {
@@ -102,4 +103,9 @@ export function ItemThumb({ itemId, photoFileId, name, size = "md" }: { itemId: 
 export function money(value: number | null | undefined): string {
   if (value === null || value === undefined) return "—";
   return formatMoney(value, { fallback: "—" });
+}
+
+/** The day a movement happened, in the app's time zone (an 8 pm entry in Trinidad is still that day). */
+export function movementDay(at: Date): string {
+  return formatDisplayDate(isoDateInTimeZone(at));
 }

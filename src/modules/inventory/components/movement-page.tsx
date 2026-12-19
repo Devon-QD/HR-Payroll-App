@@ -1,3 +1,4 @@
+import { APP_TIME_ZONE } from "@/src/lib/today";
 import { randomUUID } from "node:crypto";
 
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ export async function MovementPage({ kind, searchParams }: { kind: MovementKind;
   const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
   if (!canRecord(access, kind)) notFound();
   const options = await getMovementOptions(access.organizationId, kind);
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port_of_Spain" }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
   return (
     <PageShell size="lg">
       <PageHeader title={KIND_TITLE[kind]} description={DESCRIPTION[kind]} icon={ICON[kind]} />

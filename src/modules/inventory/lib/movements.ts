@@ -3,6 +3,7 @@
  * what each posts, how their form lines are read, and the weighted average
  * cost. Pure, so the client forms and the server share it.
  */
+import { APP_TIME_ZONE } from "@/src/lib/today";
 import type { TransactionType } from "@/src/modules/inventory/lib/ledger-rules";
 
 export const MOVEMENT_KINDS = ["receive", "issue", "transfer", "return"] as const;
@@ -175,7 +176,7 @@ export function lineSign(fromLocationId: string | null, toLocationId: string | n
 
 /** "2026-12-18" (today) → now; an earlier day → noon Trinidad time that day. Refuses the future and over a year back. */
 export function movementDate(value: string | null, now = new Date()): { ok: true; date: Date } | { ok: false; message: string } {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port_of_Spain" }).format(now);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(now);
   if (!value || value === today) return { ok: true, date: now };
   if (!DATE.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) return { ok: false, message: "Enter a valid date." };
   if (value > today) return { ok: false, message: "The date can't be in the future." };

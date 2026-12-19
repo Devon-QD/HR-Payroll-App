@@ -10,7 +10,7 @@ import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
-import { money } from "@/src/modules/inventory/components/inventory-ui";
+import { money, movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
 import { getMovement } from "@/src/modules/inventory/data/get-movements";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
@@ -39,7 +39,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
         eyebrow={m.typeLabel}
         title={m.number}
         icon={<Icon />}
-        subtitle={[formatDisplayDate(m.occurredAt), m.recipient ? `for ${m.recipient}` : null, m.supplier ? `from ${m.supplier.name}` : null].filter(Boolean).join(" · ")}
+        subtitle={[movementDay(m.occurredAt), m.recipient ? `for ${m.recipient}` : null, m.supplier ? `from ${m.supplier.name}` : null].filter(Boolean).join(" · ")}
         chips={
           <>
             <RecordBandChip label={`${m.lines.length} line${m.lines.length === 1 ? "" : "s"}`} />
@@ -119,7 +119,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
         <div className="space-y-4">
           <CalmCard title="Details">
             <DetailList columns={1}>
-              <DetailItem label="Date" value={formatDisplayDate(m.occurredAt)} />
+              <DetailItem label="Date" value={movementDay(m.occurredAt)} />
               {m.supplier ? <DetailItem label="Supplier" value={m.supplier.name} /> : null}
               {m.recipient ? <DetailItem label={m.type === "RETURN" ? "From" : "For"} value={m.recipient} /> : null}
               {m.reference ? <DetailItem label="Delivery note or invoice" value={m.reference} /> : null}
