@@ -16,8 +16,8 @@ export function AskHrFileUpdate() {
             Ask HR to update
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            You cannot edit these records yourself. Send a request if something
-            is missing or out of date.
+            You can add credentials and your ID yourself from the ⋯ menu. For
+            anything else that is missing or out of date, send HR a request.
           </p>
         </div>
         <Button
