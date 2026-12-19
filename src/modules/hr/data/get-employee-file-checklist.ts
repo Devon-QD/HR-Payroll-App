@@ -29,6 +29,7 @@ export type EmployeeFileChecklistView = {
         issueDate: string | null;
         expiryDate: string | null;
         expiryStatus: "EXPIRED" | "EXPIRING" | "OK";
+        addedByUserId: string | null;
       } | null;
       fileName: string | null;
       linkedHref: string | null;
@@ -190,6 +191,7 @@ export async function getEmployeeFileChecklist(
           storedFileId: true,
           employeeVisible: true,
           referenceNumber: true,
+          addedByUserId: true,
           issueDate: true,
           expiryDate: true,
         },
@@ -309,6 +311,7 @@ export async function getEmployeeFileChecklist(
             expiryDate:
               credential.expiryDate?.toISOString().slice(0, 10) ?? null,
             expiryStatus: getExpiryStatus(credential.expiryDate),
+            addedByUserId: credential.addedByUserId,
           }
         : null,
       fileName:

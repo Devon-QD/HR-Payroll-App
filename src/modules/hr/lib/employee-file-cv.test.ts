@@ -48,6 +48,7 @@ function credential(id: string, overrides: Partial<CredentialListItem> = {}): Cr
     name: id,
     issuer: null,
     referenceNumber: null,
+    addedByUserId: null,
     issueDate: null,
     expiryDate: null,
     employeeVisible: true,
@@ -214,6 +215,52 @@ describe("employee file as a CV", () => {
       versions: undefined,
       delete: undefined,
     });
+  });
+
+  it("lets an employee upload their own ID and delete only what they added", () => {
+    const sections = buildEmployeeFileCv(
+      input({
+        canManage: false,
+        selfService: true,
+        selfUserId: "me",
+        credentials: [
+          credential("mine", { addedByUserId: "me" }),
+          credential("hr", { addedByUserId: "hr-user" }),
+          credential("old", { addedByUserId: null }),
+        ],
+        checklist: [
+          slot({ itemType: "COPY_OF_ID" }),
+          slot({ itemType: "WORK_PERMIT", status: "UPLOADED", sourceKind: "credential", credentialId: "permit", downloadHref: "/c/permit", details: { referenceNumber: null, issueDate: null, expiryDate: null, expiryStatus: "OK", addedByUserId: "me" } }),
+          slot({ itemType: "BIRTH_CERTIFICATE" }),
+        ],
+      }),
+    );
+    const rows = sections.flatMap((section) => section.rows);
+    const actions = (key: string) => rows.find((row) => row.key === key)!.actions;
+    expect(actions("credential:mine").delete).toMatchObject({ kind: "credential", id: "mine", self: true });
+    expect(actions("credential:hr").delete).toBeUndefined();
+    expect(actions("credential:old").delete).toBeUndefined();
+    expect(actions("credential:mine").edit).toBeUndefined();
+    expect(actions("checklist:COPY_OF_ID").upload).toEqual({ kind: "credential", itemType: "COPY_OF_ID", replace: false });
+    expect(actions("checklist:WORK_PERMIT").upload).toMatchObject({ replace: true });
+    expect(actions("checklist:WORK_PERMIT").delete).toMatchObject({ id: "permit", self: true });
+    expect(actions("checklist:BIRTH_CERTIFICATE").upload).toBeUndefined();
+  });
+
+  it("keeps an ID copy HR filed out of the employee's reach", () => {
+    const rows = buildEmployeeFileCv(
+      input({
+        canManage: false,
+        selfService: true,
+        selfUserId: "me",
+        checklist: [
+          slot({ itemType: "COPY_OF_ID", status: "UPLOADED", sourceKind: "credential", credentialId: "id1", downloadHref: "/c/id1", details: { referenceNumber: null, issueDate: null, expiryDate: null, expiryStatus: "OK", addedByUserId: null } }),
+        ],
+      }),
+    ).flatMap((section) => section.rows);
+    const id = rows.find((row) => row.key === "checklist:COPY_OF_ID")!.actions;
+    expect(id.upload).toBeUndefined();
+    expect(id.delete).toBeUndefined();
   });
 
   it("lets HR delete records, filed documents and uploaded slot files", () => {

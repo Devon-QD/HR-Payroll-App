@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { HubAttentionStrip } from "@/src/components/layout/hub-ui";
+import { MyFileActions } from "@/src/modules/hr/components/my-file-actions";
 import { AskHrFileUpdate } from "@/src/modules/hr/components/ask-hr-file-update";
 import { EmployeeFileCv } from "@/src/modules/hr/components/employee-file-cv";
 import { EmployeeFileUpdateRequestsList } from "@/src/modules/hr/components/employee-file-update-requests";
@@ -118,6 +119,7 @@ export default async function MyDocumentsPage() {
     employeeId: list.employee.id,
     canManage: false,
     selfService: true,
+    selfUserId: capabilities.userId,
     facet: "all",
     idType: profile.idType,
     career: [],
@@ -154,6 +156,7 @@ export default async function MyDocumentsPage() {
         facet="all"
         facets={[]}
         baseHref="/me/documents"
+        headerAction={<MyFileActions />}
         emptyMessage="Nothing has been added to your file yet."
       />
 
@@ -163,6 +166,7 @@ export default async function MyDocumentsPage() {
           requests={updateRequests}
           employeeId={list.employee.id}
           heading="Your requests"
+          selfUserId={capabilities.userId}
         />
       </section>
     </>

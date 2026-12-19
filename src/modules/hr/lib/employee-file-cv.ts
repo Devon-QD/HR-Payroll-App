@@ -28,7 +28,10 @@ import {
   qualificationDocumentTypeDisplayLabel,
   qualificationUsesSubjectEntries,
 } from "@/src/modules/hr/lib/qualification-document-labels";
-import type { DeleteEntryKind } from "@/src/modules/hr/lib/employee-file-delete";
+import {
+  SELF_UPLOAD_CHECKLIST_ITEM_TYPES,
+  type DeleteEntryKind,
+} from "@/src/modules/hr/lib/employee-file-delete";
 import type { StoredFileVersionEntry } from "@/src/modules/hr/lib/stored-file-version-chain";
 
 export type CvTagTone = "danger" | "warning" | "neutral";
@@ -60,7 +63,7 @@ export type CvRowActions = {
   newLetter?: string;
   versions?: { ref: CvVersionsRef; versions: StoredFileVersionEntry[] };
   /** HR only: take this entry (or the slot's own file) off the file. */
-  delete?: { kind: DeleteEntryKind; id: string; what: string };
+  delete?: { kind: DeleteEntryKind; id: string; what: string; self?: boolean };
 };
 
 export type CvRow = {
@@ -112,6 +115,7 @@ export type CvChecklistItem = {
     issueDate: string | null;
     expiryDate: string | null;
     expiryStatus: "EXPIRED" | "EXPIRING" | "OK";
+    addedByUserId?: string | null;
   } | null;
   versions: StoredFileVersionEntry[];
 };
@@ -131,6 +135,8 @@ export type CvInput = {
   canManage: boolean;
   /** Employee self-service: links go to their own pages. */
   selfService?: boolean;
+  /** Self-service: the signed-in user, who may delete what they added. */
+  selfUserId?: string | null;
   facet: EmployeeFileFacet;
   idType: string | null;
   career: CvCareerLine[];
@@ -267,6 +273,10 @@ function qualificationRow(item: QualificationDocumentListItem, input: CvInput): 
   };
 }
 
+function addedBySelf(input: CvInput, addedByUserId: string | null | undefined): boolean {
+  return Boolean(input.selfService && input.selfUserId && addedByUserId === input.selfUserId);
+}
+
 function credentialRow(item: CredentialListItem, input: CvInput): CvRow {
   return {
     key: `credential:${item.id}`,
@@ -297,7 +307,9 @@ function credentialRow(item: CredentialListItem, input: CvInput): CvRow {
           : undefined,
       delete: input.canManage
         ? { kind: "credential", id: item.id, what: "this credential and its copy" }
-        : undefined,
+        : addedBySelf(input, item.addedByUserId)
+          ? { kind: "credential", id: item.id, what: "this credential and its copy", self: true }
+          : undefined,
     },
   };
 }
@@ -376,6 +388,16 @@ function checklistRow(item: CvChecklistItem, input: CvInput): CvRow {
       : null,
   ]);
   const manage = input.canManage;
+  // Employees fill their own ID slots while empty or holding their own copy.
+  const ownCopy =
+    item.sourceKind === "credential" && Boolean(item.credentialId) &&
+    addedBySelf(input, details?.addedByUserId);
+  const selfUpload =
+    !manage &&
+    Boolean(input.selfService) &&
+    SELF_UPLOAD_CHECKLIST_ITEM_TYPES.includes(item.itemType) &&
+    item.status !== "NOT_APPLICABLE" &&
+    (!item.credentialId || ownCopy);
   const satisfied = item.status === "UPLOADED" || item.status === "SIGNED";
   const notApplicable = item.status === "NOT_APPLICABLE";
   const letterOpen =
@@ -407,7 +429,9 @@ function checklistRow(item: CvChecklistItem, input: CvInput): CvRow {
           ? { kind: "credential", itemType: item.itemType, replace: satisfied }
           : manage && !notApplicable && supportsDirectAttachment(item.itemType)
             ? { kind: "direct", itemType: item.itemType, replace: Boolean(item.downloadHref) }
-            : undefined,
+            : selfUpload
+              ? { kind: "credential", itemType: item.itemType, replace: ownCopy }
+              : undefined,
       notApplicable:
         manage && item.allowsNotApplicable
           ? { itemType: item.itemType, set: !item.notApplicable }
@@ -432,7 +456,14 @@ function checklistRow(item: CvChecklistItem, input: CvInput): CvRow {
               : undefined
           : undefined,
       delete: !manage
-        ? undefined
+        ? ownCopy && item.credentialId
+          ? {
+              kind: "credential",
+              id: item.credentialId,
+              what: "the copy you uploaded; it shows as missing again",
+              self: true,
+            }
+          : undefined
         : item.sourceKind === "credential" && item.credentialId
           ? {
               kind: "credential",

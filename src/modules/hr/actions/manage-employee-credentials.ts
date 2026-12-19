@@ -127,6 +127,7 @@ export async function createEmployeeCredential(
           issueDate,
           expiryDate,
           employeeVisible,
+          addedByUserId: actor.actor.userId,
         },
         select: { id: true },
       });

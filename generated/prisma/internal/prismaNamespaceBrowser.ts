@@ -1318,6 +1318,7 @@ export const EmployeeCredentialScalarFieldEnum = {
   issueDate: 'issueDate',
   expiryDate: 'expiryDate',
   employeeVisible: 'employeeVisible',
+  addedByUserId: 'addedByUserId',
   fileName: 'fileName',
   storageKey: 'storageKey',
   mimeType: 'mimeType',

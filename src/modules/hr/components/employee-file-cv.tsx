@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentType } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   Award,
@@ -54,6 +54,7 @@ import {
   type DeleteEntryState,
 } from "@/src/modules/hr/actions/delete-employee-file-entry";
 import { DELETE_REASONS } from "@/src/modules/hr/lib/employee-file-delete";
+import { deleteMyFileEntry } from "@/src/modules/hr/actions/my-employee-file";
 import type {
   CvRow,
   CvRowActions,
@@ -193,7 +194,7 @@ function VersionsDialog({
   );
 }
 
-function DeleteDialog({
+export function DeleteDialog({
   employeeId,
   target,
   title,
@@ -207,7 +208,7 @@ function DeleteDialog({
   const router = useRouter();
   const [reason, setReason] = useState<string>("");
   const [run, pending] = useToastAction<DeleteEntryState>(
-    deleteEmployeeFileEntry,
+    target.self ? deleteMyFileEntry : deleteEmployeeFileEntry,
     { status: "idle", message: "" },
     () => {
       onClose();
@@ -220,13 +221,17 @@ function DeleteDialog({
         <DialogHeader>
           <DialogTitle>Delete {title}?</DialogTitle>
           <DialogDescription>
-            This takes {target.what} off the employee file. Earlier copies stay in storage for the audit trail.
+            {target.self
+              ? `This takes ${target.what} off your file.`
+              : `This takes ${target.what} off the employee file. Earlier copies stay in storage for the audit trail.`}
           </DialogDescription>
         </DialogHeader>
         <form action={run} className="space-y-4" data-testid="cv-delete-form">
           <input type="hidden" name="employeeId" value={employeeId} />
           <input type="hidden" name="kind" value={target.kind} />
           <input type="hidden" name="id" value={target.id} />
+          {target.self ? null : (
+          <>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Why</legend>
             {DELETE_REASONS.map((option) => (
@@ -251,6 +256,8 @@ function DeleteDialog({
             maxLength={200}
             aria-label="Note"
           />
+          </>
+          )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
@@ -542,8 +549,11 @@ export function EmployeeFileCv({
   facets,
   baseHref,
   emptyMessage,
+  headerAction,
 }: {
   employeeId: string;
+  /** e.g. the employee's own ⋯ menu beside the summary. */
+  headerAction?: ReactNode;
   sections: CvSection[];
   /** "3 of 5 required on file · 2 missing" */
   summary: string | null;
@@ -570,9 +580,12 @@ export function EmployeeFileCv({
           {summary && attention.length > 0 ? <span aria-hidden>·</span> : null}
           <AttentionLink items={attention} />
         </p>
-        {facets.length > 1 ? (
-          <FacetMenu baseHref={baseHref} facet={facet} facets={facets} />
-        ) : null}
+        <div className="flex items-center gap-2">
+          {facets.length > 1 ? (
+            <FacetMenu baseHref={baseHref} facet={facet} facets={facets} />
+          ) : null}
+          {headerAction}
+        </div>
       </div>
 
       {sections.length === 0 ? (

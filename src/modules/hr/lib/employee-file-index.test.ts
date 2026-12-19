@@ -73,6 +73,7 @@ describe("employee file facet matchers", () => {
       name: "Licence",
       issuer: null,
       referenceNumber: null,
+      addedByUserId: null,
       issueDate: null,
       expiryDate: "2026-12-01",
       employeeVisible: false,

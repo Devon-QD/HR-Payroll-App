@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "playwright/test";
 
 /**
- * The employee file laid out like a CV. Read-only against STAGING: dialogs
- * are opened and closed, nothing is uploaded or saved.
+ * The employee file laid out like a CV, on STAGING. The add-then-delete
+ * tests create one record each and delete it again.
  *
  *   1. HR sees the sections in CV order with one quiet summary line, and no
  *      file inputs or action buttons on the page itself.
@@ -131,9 +131,42 @@ test("the employee sees their own file with view and download only", async ({ pa
     const content = page.locator('[data-testid$="-menu-content"]').first();
     const labels = await content.getByRole("menuitem").allTextContents();
     for (const label of labels) {
-      expect(["View", "Download", "Open letter"]).toContain(label.trim());
+      expect(["View", "Download", "Open letter", "Upload file", "Replace file", "Delete"]).toContain(
+        label.trim(),
+      );
     }
     await page.keyboard.press("Escape");
   }
   await shot(page, "employee-file-cv-self");
+});
+
+test("the employee adds a licence to their own file and deletes it", async ({ page }) => {
+  test.skip(!EMPLOYEE, "needs E2E_EMPLOYEE_EMAIL");
+  await signIn(page, EMPLOYEE);
+  await page.goto("/me/documents");
+  await expect(page.getByTestId("employee-file-cv")).toBeVisible({ timeout: SETTLE });
+  const name = `E2E own licence ${Date.now()}`;
+  await page.getByTestId("my-file-actions").click();
+  await page.getByRole("menuitem", { name: "Add credential or licence" }).click();
+  const form = page.getByTestId("my-credential-form");
+  await form.getByLabel("What it is").fill(name);
+  await form.getByLabel("Number (optional)").fill("OWN-42");
+  await form.getByLabel("Copy").setInputFiles({
+    name: "licence.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"),
+  });
+  await shot(page, "employee-file-cv-self-add");
+  await form.getByRole("button", { name: "Add to my file" }).click();
+  await expect(form).toHaveCount(0, { timeout: SETTLE });
+
+  const row = page.locator('[data-testid^="cv-credential-"]', { hasText: name });
+  await expect(row).toBeVisible({ timeout: SETTLE });
+  await expect(row).toContainText("No. OWN-42");
+  await row.locator('[data-testid$="-menu"]').click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  const confirm = page.getByTestId("cv-delete-form");
+  await expect(confirm.getByLabel("Uploaded in error")).toHaveCount(0);
+  await confirm.getByRole("button", { name: "Delete" }).click();
+  await expect(page.locator('[data-testid^="cv-credential-"]', { hasText: name })).toHaveCount(0, { timeout: SETTLE });
 });

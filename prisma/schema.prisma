@@ -2570,6 +2570,8 @@ model EmployeeCredential {
   issueDate       DateTime? @db.Date
   expiryDate      DateTime? @db.Date
   employeeVisible Boolean   @default(true)
+  /// Who added it. Employees may delete what they added themselves.
+  addedByUserId   String?
   fileName        String?
   storageKey      String?
   mimeType        String?

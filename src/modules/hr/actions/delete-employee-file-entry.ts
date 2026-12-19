@@ -114,6 +114,18 @@ export async function deleteEmployeeFileEntry(
       });
       legacyKey = row.storedFileId ? null : row.storageKey;
       deleted = row.courseName;
+    } else if (kind === "request") {
+      const row = await prisma.employeeFileUpdateRequest.findFirst({
+        where: { id, employeeId },
+        select: { id: true, title: true, storageKey: true, storedFileId: true },
+      });
+      if (!row) return { status: "error", message: "Request not found." };
+      await prisma.$transaction(async (tx) => {
+        await tx.employeeFileUpdateRequest.delete({ where: { id: row.id } });
+        await recordAuditEvent(tx, audit("EmployeeFileUpdateRequest", row.id, `the sent-in request “${row.title}”`));
+      });
+      legacyKey = row.storedFileId ? null : row.storageKey;
+      deleted = row.title;
     } else if (kind === "slotFile") {
       const itemType = id as EmployeeFileChecklistItemType;
       if (!EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES.includes(itemType)) {

@@ -17,6 +17,8 @@ export type CredentialListItem = {
   name: string;
   issuer: string | null;
   referenceNumber: string | null;
+  /** Who added it; employees may delete their own. */
+  addedByUserId: string | null;
   issueDate: string | null;
   expiryDate: string | null;
   employeeVisible: boolean;
@@ -114,6 +116,7 @@ export async function getEmployeeFileExtras(
         name: true,
         issuer: true,
         referenceNumber: true,
+        addedByUserId: true,
         issueDate: true,
         expiryDate: true,
         employeeVisible: true,
@@ -187,6 +190,7 @@ export async function getEmployeeFileExtras(
       name: item.name,
       issuer: item.issuer,
       referenceNumber: item.referenceNumber,
+      addedByUserId: item.addedByUserId,
       issueDate: formatDate(item.issueDate),
       expiryDate: formatDate(item.expiryDate),
       employeeVisible: item.employeeVisible,

@@ -5,6 +5,8 @@ import { refresh, revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
+import { SELF_UPLOAD_CHECKLIST_ITEM_TYPES } from "@/src/modules/hr/lib/employee-file-delete";
 import {
   type EmployeeFileChecklistItemType,
   EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES,
@@ -89,6 +91,51 @@ async function requireManageEmployee(
   }
 
   return { ok: true as const, userId: actor.actor.userId, employee };
+}
+
+/**
+ * The employee uploading to one of their own ID slots. Allowed only while
+ * the slot is empty or holds a copy they added themselves.
+ */
+async function requireSelfIdUpload(
+  employeeId: string,
+  itemType: EmployeeFileChecklistItemType,
+) {
+  if (!SELF_UPLOAD_CHECKLIST_ITEM_TYPES.includes(itemType)) return null;
+  const capabilities = await requireAuthenticatedCapabilities();
+  if (
+    !capabilities.employeeId ||
+    capabilities.employeeId !== employeeId ||
+    !capabilities.can("people.profile.view_own")
+  ) {
+    return null;
+  }
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: {
+      id: true,
+      organizationId: true,
+      firstName: true,
+      lastName: true,
+      employeeNumber: true,
+      fileFrozenAt: true,
+    },
+  });
+  if (!employee) return { ok: false as const, message: "Employee not found." };
+  if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
+    return { ok: false as const, message: EMPLOYEE_FILE_FROZEN_MESSAGE };
+  }
+  const slot = await prisma.employeeFileChecklistItem.findUnique({
+    where: { employeeId_itemType: { employeeId, itemType } },
+    select: { credential: { select: { addedByUserId: true } } },
+  });
+  if (slot?.credential && slot.credential.addedByUserId !== capabilities.userId) {
+    return {
+      ok: false as const,
+      message: "HR has already filed this. Ask HR to change it.",
+    };
+  }
+  return { ok: true as const, userId: capabilities.userId, employee, self: true };
 }
 
 async function upsertChecklistRow(input: {
@@ -236,9 +283,9 @@ export async function uploadChecklistCredentialDocument(
     return { status: "error", message: "Choose a file to upload." };
   }
 
-  const access = await requireManageEmployee(employeeId, {
-    allowIntakeSubmit: true,
-  });
+  const access =
+    (await requireSelfIdUpload(employeeId, itemType)) ??
+    (await requireManageEmployee(employeeId, { allowIntakeSubmit: true }));
   if (!access.ok) {
     return { status: "error", message: access.message };
   }
@@ -321,6 +368,7 @@ export async function uploadChecklistCredentialDocument(
             employeeId: access.employee.id,
             name: credentialName,
             employeeVisible: true,
+            addedByUserId: access.userId,
           },
           select: { id: true },
         });

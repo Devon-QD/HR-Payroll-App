@@ -13,6 +13,7 @@ export type EmployeeFileUpdateRequestItem = {
   createdAt: string;
   resolvedAt: string | null;
   requestedByName: string | null;
+  requestedByUserId: string;
   resolvedByName: string | null;
   fileName: string | null;
   hasAttachment: boolean;
@@ -37,6 +38,7 @@ export async function getEmployeeFileUpdateRequests(
       requestType: true,
       createdAt: true,
       resolvedAt: true,
+      requestedByUserId: true,
       fileName: true,
       storageKey: true,
       requestedBy: { select: { firstName: true, lastName: true } },
@@ -55,6 +57,7 @@ export async function getEmployeeFileUpdateRequests(
       requestType: row.requestType,
       createdAt: formatDateTime(row.createdAt),
       resolvedAt: row.resolvedAt ? formatDateTime(row.resolvedAt) : null,
+      requestedByUserId: row.requestedByUserId,
       requestedByName: row.requestedBy
         ? `${row.requestedBy.firstName} ${row.requestedBy.lastName}`
         : null,

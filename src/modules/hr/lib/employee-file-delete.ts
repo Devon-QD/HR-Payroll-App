@@ -1,6 +1,6 @@
 /** Deleting an entry from an employee file: what can be deleted and why. Client-safe. */
 
-export type DeleteEntryKind = "qualification" | "credential" | "training" | "slotFile";
+export type DeleteEntryKind = "qualification" | "credential" | "training" | "slotFile" | "request";
 
 export const DELETE_REASONS = [
   { value: "EXPIRED", label: "Expired" },
@@ -23,3 +23,6 @@ export function readDeleteReason(
   }
   return { ok: true, label: trimmed ? `${reason.label}: ${trimmed}` : reason.label };
 }
+
+/** Required-document slots an employee may fill themselves: their ID documents. */
+export const SELF_UPLOAD_CHECKLIST_ITEM_TYPES: readonly string[] = ["COPY_OF_ID", "WORK_PERMIT"];

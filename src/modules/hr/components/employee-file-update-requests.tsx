@@ -15,6 +15,7 @@ import {
   type FileUpdateRequestActionState,
 } from "@/src/modules/hr/actions/manage-employee-file-update-requests";
 import { EmployeeFileDocumentPreview } from "@/src/modules/hr/components/employee-file-document-row";
+import { DeleteDialog } from "@/src/modules/hr/components/employee-file-cv";
 import type { EmployeeFileUpdateRequestItem } from "@/src/modules/hr/data/get-employee-file-update-requests";
 
 const initialState: FileUpdateRequestActionState = {
@@ -152,11 +153,14 @@ export function EmployeeFileUpdateRequestsList({
   canManage = false,
   employeeId,
   heading = "File update requests",
+  selfUserId = null,
 }: {
   requests: EmployeeFileUpdateRequestItem[];
   canManage?: boolean;
   employeeId: string;
   heading?: string;
+  /** Self-service: the employee may delete requests they sent. */
+  selfUserId?: string | null;
 }) {
   if (requests.length === 0) {
     return null;
@@ -177,6 +181,7 @@ export function EmployeeFileUpdateRequestsList({
             request={request}
             canManage={canManage}
             employeeId={employeeId}
+            canDeleteOwn={Boolean(selfUserId) && request.requestedByUserId === selfUserId}
           />
         ))}
       </div>
@@ -188,11 +193,14 @@ function UpdateRequestRow({
   request,
   canManage,
   employeeId,
+  canDeleteOwn,
 }: {
   request: EmployeeFileUpdateRequestItem;
   canManage: boolean;
   employeeId: string;
+  canDeleteOwn: boolean;
 }) {
+  const [deleting, setDeleting] = useState(false);
   const [state, action, pending] = useActionState(
     resolveQualificationUpdateRequest,
     initialState,
@@ -201,7 +209,10 @@ function UpdateRequestRow({
   useActionToast(state);
 
   return (
-    <article className="flex items-center justify-between gap-3 py-2">
+    <article
+      className="flex items-center justify-between gap-3 py-2"
+      data-testid={`file-request-${request.id}`}
+    >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {request.downloadHref ? (
@@ -249,6 +260,15 @@ function UpdateRequestRow({
             </Link>
           </>
         ) : null}
+        {canManage || canDeleteOwn ? (
+          <button
+            type="button"
+            onClick={() => setDeleting(true)}
+            className="text-xs font-medium text-destructive underline underline-offset-2"
+          >
+            Delete
+          </button>
+        ) : null}
         {canManage && request.status === "OPEN" ? (
           <form action={action}>
             <input type="hidden" name="requestId" value={request.id} />
@@ -259,6 +279,19 @@ function UpdateRequestRow({
           </form>
         ) : null}
       </div>
+      {deleting ? (
+        <DeleteDialog
+          employeeId={employeeId}
+          title={request.title}
+          target={{
+            kind: "request",
+            id: request.id,
+            what: request.hasAttachment ? "this request and its attached file" : "this request",
+            self: !canManage,
+          }}
+          onClose={() => setDeleting(false)}
+        />
+      ) : null}
       <EmployeeFileDocumentPreview
         open={previewOpen}
         onOpenChange={setPreviewOpen}

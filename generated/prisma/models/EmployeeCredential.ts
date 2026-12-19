@@ -44,6 +44,7 @@ export type EmployeeCredentialMinAggregateOutputType = {
   issueDate: Date | null
   expiryDate: Date | null
   employeeVisible: boolean | null
+  addedByUserId: string | null
   fileName: string | null
   storageKey: string | null
   mimeType: string | null
@@ -63,6 +64,7 @@ export type EmployeeCredentialMaxAggregateOutputType = {
   issueDate: Date | null
   expiryDate: Date | null
   employeeVisible: boolean | null
+  addedByUserId: string | null
   fileName: string | null
   storageKey: string | null
   mimeType: string | null
@@ -82,6 +84,7 @@ export type EmployeeCredentialCountAggregateOutputType = {
   issueDate: number
   expiryDate: number
   employeeVisible: number
+  addedByUserId: number
   fileName: number
   storageKey: number
   mimeType: number
@@ -111,6 +114,7 @@ export type EmployeeCredentialMinAggregateInputType = {
   issueDate?: true
   expiryDate?: true
   employeeVisible?: true
+  addedByUserId?: true
   fileName?: true
   storageKey?: true
   mimeType?: true
@@ -130,6 +134,7 @@ export type EmployeeCredentialMaxAggregateInputType = {
   issueDate?: true
   expiryDate?: true
   employeeVisible?: true
+  addedByUserId?: true
   fileName?: true
   storageKey?: true
   mimeType?: true
@@ -149,6 +154,7 @@ export type EmployeeCredentialCountAggregateInputType = {
   issueDate?: true
   expiryDate?: true
   employeeVisible?: true
+  addedByUserId?: true
   fileName?: true
   storageKey?: true
   mimeType?: true
@@ -255,6 +261,7 @@ export type EmployeeCredentialGroupByOutputType = {
   issueDate: Date | null
   expiryDate: Date | null
   employeeVisible: boolean
+  addedByUserId: string | null
   fileName: string | null
   storageKey: string | null
   mimeType: string | null
@@ -297,6 +304,7 @@ export type EmployeeCredentialWhereInput = {
   issueDate?: Prisma.DateTimeNullableFilter<"EmployeeCredential"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"EmployeeCredential"> | Date | string | null
   employeeVisible?: Prisma.BoolFilter<"EmployeeCredential"> | boolean
+  addedByUserId?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   fileName?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   storageKey?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
@@ -320,6 +328,7 @@ export type EmployeeCredentialOrderByWithRelationInput = {
   issueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
+  addedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   fileName?: Prisma.SortOrderInput | Prisma.SortOrder
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -346,6 +355,7 @@ export type EmployeeCredentialWhereUniqueInput = Prisma.AtLeast<{
   issueDate?: Prisma.DateTimeNullableFilter<"EmployeeCredential"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"EmployeeCredential"> | Date | string | null
   employeeVisible?: Prisma.BoolFilter<"EmployeeCredential"> | boolean
+  addedByUserId?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   fileName?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   storageKey?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
@@ -369,6 +379,7 @@ export type EmployeeCredentialOrderByWithAggregationInput = {
   issueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
+  addedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   fileName?: Prisma.SortOrderInput | Prisma.SortOrder
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -396,6 +407,7 @@ export type EmployeeCredentialScalarWhereWithAggregatesInput = {
   issueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeCredential"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeCredential"> | Date | string | null
   employeeVisible?: Prisma.BoolWithAggregatesFilter<"EmployeeCredential"> | boolean
+  addedByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeCredential"> | string | null
   fileName?: Prisma.StringNullableWithAggregatesFilter<"EmployeeCredential"> | string | null
   storageKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableWithAggregatesFilter<"EmployeeCredential"> | string | null
@@ -413,6 +425,7 @@ export type EmployeeCredentialCreateInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -435,6 +448,7 @@ export type EmployeeCredentialUncheckedCreateInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -453,6 +467,7 @@ export type EmployeeCredentialUpdateInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -475,6 +490,7 @@ export type EmployeeCredentialUncheckedUpdateInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -495,6 +511,7 @@ export type EmployeeCredentialCreateManyInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -512,6 +529,7 @@ export type EmployeeCredentialUpdateManyMutationInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -530,6 +548,7 @@ export type EmployeeCredentialUncheckedUpdateManyInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -559,6 +578,7 @@ export type EmployeeCredentialCountOrderByAggregateInput = {
   issueDate?: Prisma.SortOrder
   expiryDate?: Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
+  addedByUserId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -582,6 +602,7 @@ export type EmployeeCredentialMaxOrderByAggregateInput = {
   issueDate?: Prisma.SortOrder
   expiryDate?: Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
+  addedByUserId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -601,6 +622,7 @@ export type EmployeeCredentialMinOrderByAggregateInput = {
   issueDate?: Prisma.SortOrder
   expiryDate?: Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
+  addedByUserId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -769,6 +791,7 @@ export type EmployeeCredentialCreateWithoutOrganizationInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -789,6 +812,7 @@ export type EmployeeCredentialUncheckedCreateWithoutOrganizationInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -838,6 +862,7 @@ export type EmployeeCredentialScalarWhereInput = {
   issueDate?: Prisma.DateTimeNullableFilter<"EmployeeCredential"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"EmployeeCredential"> | Date | string | null
   employeeVisible?: Prisma.BoolFilter<"EmployeeCredential"> | boolean
+  addedByUserId?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   fileName?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   storageKey?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
@@ -855,6 +880,7 @@ export type EmployeeCredentialCreateWithoutEmployeeInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -875,6 +901,7 @@ export type EmployeeCredentialUncheckedCreateWithoutEmployeeInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -919,6 +946,7 @@ export type EmployeeCredentialCreateWithoutChecklistLinksInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -940,6 +968,7 @@ export type EmployeeCredentialUncheckedCreateWithoutChecklistLinksInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -973,6 +1002,7 @@ export type EmployeeCredentialUpdateWithoutChecklistLinksInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -994,6 +1024,7 @@ export type EmployeeCredentialUncheckedUpdateWithoutChecklistLinksInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1011,6 +1042,7 @@ export type EmployeeCredentialCreateWithoutStoredFileInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -1032,6 +1064,7 @@ export type EmployeeCredentialUncheckedCreateWithoutStoredFileInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -1076,6 +1109,7 @@ export type EmployeeCredentialCreateManyOrganizationInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -1093,6 +1127,7 @@ export type EmployeeCredentialUpdateWithoutOrganizationInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1113,6 +1148,7 @@ export type EmployeeCredentialUncheckedUpdateWithoutOrganizationInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1132,6 +1168,7 @@ export type EmployeeCredentialUncheckedUpdateManyWithoutOrganizationInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1150,6 +1187,7 @@ export type EmployeeCredentialCreateManyEmployeeInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -1167,6 +1205,7 @@ export type EmployeeCredentialUpdateWithoutEmployeeInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1187,6 +1226,7 @@ export type EmployeeCredentialUncheckedUpdateWithoutEmployeeInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1206,6 +1246,7 @@ export type EmployeeCredentialUncheckedUpdateManyWithoutEmployeeInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1225,6 +1266,7 @@ export type EmployeeCredentialCreateManyStoredFileInput = {
   issueDate?: Date | string | null
   expiryDate?: Date | string | null
   employeeVisible?: boolean
+  addedByUserId?: string | null
   fileName?: string | null
   storageKey?: string | null
   mimeType?: string | null
@@ -1241,6 +1283,7 @@ export type EmployeeCredentialUpdateWithoutStoredFileInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1262,6 +1305,7 @@ export type EmployeeCredentialUncheckedUpdateWithoutStoredFileInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1281,6 +1325,7 @@ export type EmployeeCredentialUncheckedUpdateManyWithoutStoredFileInput = {
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  addedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1330,6 +1375,7 @@ export type EmployeeCredentialSelect<ExtArgs extends runtime.Types.Extensions.In
   issueDate?: boolean
   expiryDate?: boolean
   employeeVisible?: boolean
+  addedByUserId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -1354,6 +1400,7 @@ export type EmployeeCredentialSelectCreateManyAndReturn<ExtArgs extends runtime.
   issueDate?: boolean
   expiryDate?: boolean
   employeeVisible?: boolean
+  addedByUserId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -1376,6 +1423,7 @@ export type EmployeeCredentialSelectUpdateManyAndReturn<ExtArgs extends runtime.
   issueDate?: boolean
   expiryDate?: boolean
   employeeVisible?: boolean
+  addedByUserId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -1398,6 +1446,7 @@ export type EmployeeCredentialSelectScalar = {
   issueDate?: boolean
   expiryDate?: boolean
   employeeVisible?: boolean
+  addedByUserId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -1407,7 +1456,7 @@ export type EmployeeCredentialSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EmployeeCredentialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "name" | "issuer" | "referenceNumber" | "issueDate" | "expiryDate" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeCredential"]>
+export type EmployeeCredentialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "name" | "issuer" | "referenceNumber" | "issueDate" | "expiryDate" | "employeeVisible" | "addedByUserId" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeCredential"]>
 export type EmployeeCredentialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -1447,6 +1496,10 @@ export type $EmployeeCredentialPayload<ExtArgs extends runtime.Types.Extensions.
     issueDate: Date | null
     expiryDate: Date | null
     employeeVisible: boolean
+    /**
+     * Who added it. Employees may delete what they added themselves.
+     */
+    addedByUserId: string | null
     fileName: string | null
     storageKey: string | null
     mimeType: string | null
@@ -1893,6 +1946,7 @@ export interface EmployeeCredentialFieldRefs {
   readonly issueDate: Prisma.FieldRef<"EmployeeCredential", 'DateTime'>
   readonly expiryDate: Prisma.FieldRef<"EmployeeCredential", 'DateTime'>
   readonly employeeVisible: Prisma.FieldRef<"EmployeeCredential", 'Boolean'>
+  readonly addedByUserId: Prisma.FieldRef<"EmployeeCredential", 'String'>
   readonly fileName: Prisma.FieldRef<"EmployeeCredential", 'String'>
   readonly storageKey: Prisma.FieldRef<"EmployeeCredential", 'String'>
   readonly mimeType: Prisma.FieldRef<"EmployeeCredential", 'String'>
