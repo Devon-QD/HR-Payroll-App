@@ -1,5 +1,70 @@
 [
   {
+    "version": "v0.194.0",
+    "title": "Inventory: stock items know the machines they fit",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Fits these machines.** A stock item's page has a new **Fits these machines** card. Add either:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**one asset** from the register (for example, the HP LaserJet in Accounts); or",
+                "children": []
+              },
+              {
+                "text": "**every asset of a model** (for example, every HP LaserJet Pro 4301), which also covers printers of that model added later.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Model names match whatever the spelling or spacing. Entries can be removed, and each addition and removal is recorded in the item's history."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Consumables on the asset page.** A printer's page (any asset's page) has a **Consumables** card listing the stock items that fit it. Each one shows:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "how many are available, with its stock status;",
+                "children": []
+              },
+              {
+                "text": "whether it fits this asset or every asset of its model;",
+                "children": []
+              },
+              {
+                "text": "when one was last issued to this asset, and how many in all. Only issues that stand are counted: a reversed issue and its reversal are left out.",
+                "children": []
+              },
+              {
+                "text": "**Issue to this asset**, which opens Issue with the asset already chosen as the recipient.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Fitting and actual use are kept apart: listing toner against a printer does not mean any was issued to it."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.193.0",
     "title": "People: the quick view in the new layout",
     "sections": [

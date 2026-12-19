@@ -1,6 +1,6 @@
 {
   "name": "q-nxus",
-  "version": "0.193.0",
+  "version": "0.194.0",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3100",

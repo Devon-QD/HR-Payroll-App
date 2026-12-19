@@ -51,7 +51,10 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   // A new toner with levels and 5 on the shelf.
   await page.goto("/assets/inventory/items/new");
   await page.locator("#item-name").fill(name);
-  await page.locator("#item-category").selectOption({ label: "Printer supplies › Toner" });
+  // Production's own categories come with each staging copy: prefer one for toner, else the first.
+  const toner = page.locator("#item-category option", { hasText: "Toner" });
+  if (await toner.count()) await page.locator("#item-category").selectOption((await toner.first().getAttribute("value"))!);
+  else await page.locator("#item-category").selectOption({ index: 1 });
   await page.locator("#item-brand").fill("HP");
   await page.locator("#item-model").fill("CF258A");
   await page.getByLabel("Reorder at").fill("3");
@@ -327,7 +330,7 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   const printer = select.locator("option", { hasText: "HP LaserJet" });
   const assetId = (await printer.count()) ? await printer.first().getAttribute("value") : await select.locator("option").nth(1).getAttribute("value");
   await select.selectOption(assetId!);
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await select.locator("xpath=ancestor::form").getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText("Added.").first()).toBeVisible({ timeout: 20_000 });
 
   // The printer's page lists it, and Issue to this asset fills in the printer.
