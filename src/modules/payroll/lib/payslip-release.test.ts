@@ -31,7 +31,7 @@ describe("buildPayslipSecureUrl", () => {
 
   it("rejects empty payslip ids", () => {
     expect(() => buildPayslipSecureUrl("  ", "https://x.test")).toThrow(
-      /required/i,
+      /went wrong opening this payslip/i,
     );
   });
 });

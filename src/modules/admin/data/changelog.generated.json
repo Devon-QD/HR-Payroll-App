@@ -1,5 +1,60 @@
 [
   {
+    "version": "v0.214.0",
+    "title": "Plain words and help where you need it",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**What does PAYE mean?** Words like PAYE, NIS, TD1, TD4, ACH, Health Surcharge, Bradford score and Class Z have a dotted underline where you first meet them. Point at one or tap it to read what it means.",
+                "children": []
+              },
+              {
+                "text": "**Words we use.** Guides has a new A to Z list of these words.",
+                "children": []
+              },
+              {
+                "text": "**Help on every page.** Each page header has a Help link that opens the guide for that page.",
+                "children": []
+              },
+              {
+                "text": "**Clearer messages.** About 950 messages now say what happened and what to do, in plain words. For example, \"Pay run not found.\" now reads \"We couldn't find this pay run. It may have been deleted — refresh the page.\"",
+                "children": []
+              },
+              {
+                "text": "**No more vague errors.** Some actions on letters, appraisals and qualifications used to fail with a general error. They now say what went wrong.",
+                "children": []
+              },
+              {
+                "text": "**Friendly error screens.** If something goes wrong in Registry, Appraisals, Cases, Messages, Announcements, Expenses, Account, Setup or What's new, you see \"Something went wrong\" with Try again, instead of a blank page.",
+                "children": []
+              },
+              {
+                "text": "**A warning before you're signed out.** After a long pause, a window counts down two minutes with \"Stay signed in\" and \"Sign out now\".",
+                "children": []
+              },
+              {
+                "text": "**Don't lose your typing.** Long forms (people, contracts, payroll set-up, leave requests, cases, appraisals, assets, registry, letters, policies) ask before you leave with unsaved changes.",
+                "children": []
+              },
+              {
+                "text": "**Icon buttons say what they do** when you point at them, and the smallest ones are a little bigger.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
     "version": "v0.213.0",
     "title": "Easier to read",
     "sections": [
@@ -60,7 +115,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.212.0",

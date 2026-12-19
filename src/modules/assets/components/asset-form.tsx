@@ -136,7 +136,7 @@ export function AssetForm({
   const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
   // A successful save redirects; refused saves keep the warning. A draft sent
   // for review returns success and stays: that clears the warning too.
-  const unsavedDialog = useUnsavedFormWarning(formElement, state.status === "success" ? state : null);
+  const unsavedDialog = useUnsavedFormWarning(formElement, (state.status as string) === "success" ? state : null);
   const [assetType, setAssetType] = useState<AssetTypeValue>(
     asset?.assetType ?? "LAPTOP",
   );
