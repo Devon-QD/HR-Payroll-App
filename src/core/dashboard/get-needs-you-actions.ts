@@ -42,6 +42,9 @@ export function listFields(fields: string[]): string {
   return `${fields.slice(0, 2).join(", ")} and ${fields.length - 2} more`;
 }
 
+/** Stock items listed one by one in Needs you; any more share one row. */
+const STOCK_ROWS = 4;
+
 function daysFromToday(isoDate: string, today: string): number {
   return Math.round(
     (Date.parse(isoDate.slice(0, 10)) - Date.parse(today)) / 86_400_000,
@@ -213,6 +216,34 @@ export async function getNeedsYouActions(
         category: "assets",
       });
     }
+  }
+
+  // Stock to order, one row per item (the worst first), the rest together.
+  // Worked out from the ledger on each load, so receiving stock clears it.
+  const stockAlerts = dashboard.canViewStock ? (dashboard.stockAlerts ?? []) : [];
+  for (const alert of stockAlerts.slice(0, STOCK_ROWS)) {
+    actions.push({
+      id: `stock-${alert.itemId}`,
+      title: alert.title,
+      shortTitle: alert.name,
+      reason: alert.message,
+      href: dashboard.canReceiveStock ? `/assets/inventory/receive?item=${alert.itemId}` : `/assets/inventory?item=${alert.itemId}`,
+      urgency: alert.level === "reorder" ? "medium" : "high",
+      category: "assets",
+      actionLabel: dashboard.canReceiveStock ? "Receive" : "Open",
+    });
+  }
+  if (stockAlerts.length > STOCK_ROWS) {
+    const more = stockAlerts.length - STOCK_ROWS;
+    actions.push({
+      id: "stock-more",
+      title: `${more} more stock item${more === 1 ? "" : "s"} to reorder`,
+      reason: "At or below their reorder points",
+      href: "/assets/inventory?status=attention",
+      urgency: "medium",
+      category: "assets",
+      actionLabel: "Open",
+    });
   }
 
   const { personal: personalChanges, bank: bankChanges } = dashboard.changeRequestsWaiting ?? { personal: 0, bank: 0 };
@@ -469,22 +500,28 @@ export async function getNeedsYouActions(
     });
   }
 
-  if (dashboard.canViewAssets) {
+  {
     const { warrantyWithin90Count, inRepairCount, overdueLoanCount } =
       dashboard.assetAttention;
-    const assetCount =
-      warrantyWithin90Count + inRepairCount + overdueLoanCount;
-    if (assetCount > 0) {
+    const assetCount = dashboard.canViewAssets
+      ? warrantyWithin90Count + inRepairCount + overdueLoanCount
+      : 0;
+    const stockCount = stockAlerts.length;
+    if (assetCount + stockCount > 0) {
       categories.push({
         id: "assets",
-        label: "Assets",
-        count: assetCount,
+        label: "Resources",
+        count: assetCount + stockCount,
         href:
-          overdueLoanCount > 0
-            ? "/assets?loan=overdue"
-            : warrantyWithin90Count > 0
-              ? "/assets?warranty=90"
-              : "/assets?status=IN_REPAIR",
+          assetCount > 0 && stockCount > 0
+            ? "/assets/overview"
+            : stockCount > 0
+              ? "/assets/inventory?status=attention"
+              : overdueLoanCount > 0
+                ? "/assets?loan=overdue"
+                : warrantyWithin90Count > 0
+                  ? "/assets?warranty=90"
+                  : "/assets?status=IN_REPAIR",
       });
     }
   }

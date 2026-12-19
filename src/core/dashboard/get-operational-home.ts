@@ -23,6 +23,7 @@ import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacati
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { todayIsoDate } from "@/src/lib/today";
+import { loadHomeStockAlerts, type HomeStockAlert } from "@/src/modules/inventory/data/get-stock-alerts";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { FIELD_LABELS } from "@/src/modules/hr/lib/employee-change-request";
@@ -109,6 +110,11 @@ export type OperationalHomeDashboard = {
   canViewLifecycle: boolean;
   /** Real register counts when `canViewAssets`; otherwise zeros. */
   assetAttention: AssetAttentionMetrics;
+  /** Assets feature on + inventory.view: stock at its reorder point, critical or out (worst first). */
+  canViewStock?: boolean;
+  /** inventory.receive: stock alerts open Receive stock instead of the item. */
+  canReceiveStock?: boolean;
+  stockAlerts?: HomeStockAlert[];
   vacationForfeitureWarning: VacationForfeitureWarning | null;
   /** Employees' change requests waiting for this viewer (HR: personal; payroll: bank). */
   changeRequestsWaiting: { personal: number; bank: number };
@@ -336,6 +342,8 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   const canDecideBankChanges = capabilities.canAny("payroll.bank_accounts.update", "payroll.manage");
   let vacationForfeitureWarning: OperationalHomeDashboard["vacationForfeitureWarning"] =
     null;
+  const canViewStock = assetsFeatureEnabled && capabilities.can("inventory.view");
+  let stockAlerts: HomeStockAlert[] = [];
   let assetAttention: AssetAttentionMetrics = {
     availableCount: 0,
     assignedCount: 0,
@@ -350,6 +358,10 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         return;
       }
       assetAttention = await getAssetAttentionMetrics();
+    })(),
+    (async () => {
+      if (!canViewStock || !organizationId) return;
+      stockAlerts = await loadHomeStockAlerts(organizationId);
     })(),
     (async () => {
       // No permission check: being named as the approver is enough to decide,
@@ -621,6 +633,9 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     canViewAssets,
     canViewLifecycle,
     assetAttention,
+    canViewStock,
+    canReceiveStock: canViewStock && capabilities.can("inventory.receive"),
+    stockAlerts,
     currentlyOnLeaveCount,
     pendingLeaveCount,
     absenceNotices: absenceNotices.map(({ id, employeeId, employeeName, from, reason }) => ({ id, employeeId, employeeName, from, reason })),

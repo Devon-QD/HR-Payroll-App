@@ -60,3 +60,18 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   await page.goto("/assets/inventory");
   await expect(page.getByRole("heading", { level: 1, name: "Inventory" })).toBeVisible({ timeout: 30_000 });
 });
+
+test("stock to reorder reaches Home's Needs you, with one Resources count for assets and stock", async ({ page }) => {
+  await signIn(page);
+  // Staging carries production's stock; make sure one item is out, so the alert has something to show.
+  await page.goto("/assets/inventory?status=attention");
+  const needing = page.locator('a[href^="/assets/inventory/items/"]').filter({ visible: true });
+  test.skip((await needing.count()) === 0, "no stock at or below its reorder point on this copy");
+
+  await page.goto("/");
+  const chip = page.getByRole("link", { name: /^Resources \d+$/ }).first();
+  await expect(chip).toBeVisible({ timeout: 30_000 });
+  expect(await chip.getAttribute("href")).toMatch(/^\/assets\/(overview|inventory\?status=attention)$/);
+  await chip.click();
+  await expect(page).toHaveURL(/\/assets\/(overview|inventory\?status=attention)$/);
+});

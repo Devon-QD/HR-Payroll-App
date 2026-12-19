@@ -194,3 +194,37 @@ describe("Needs you: contracts ending", () => {
     expect(contracts[0]!.reason).toMatch(/renew it or let it end/);
   });
 });
+
+describe("stock to reorder", () => {
+  const alert = (n: number, level: "out" | "critical" | "reorder" = "reorder") => ({
+    itemId: `item-${n}`,
+    name: `Toner ${n}`,
+    level,
+    title: `Time to reorder: Toner ${n}`,
+    message: "1 each available · reorder at 3.",
+  });
+
+  it("lists each item for people who see stock, opening Receive stock when they may receive", async () => {
+    const result = await getNeedsYouActions(dashboard({ canViewStock: true, canReceiveStock: true, stockAlerts: [alert(1, "out"), alert(2)] }));
+    const stock = result.actions.filter((a) => a.id.startsWith("stock-"));
+    expect(stock.map((a) => [a.id, a.href, a.urgency, a.actionLabel])).toEqual([
+      ["stock-item-1", "/assets/inventory/receive?item=item-1", "high", "Receive"],
+      ["stock-item-2", "/assets/inventory/receive?item=item-2", "medium", "Receive"],
+    ]);
+    expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ label: "Resources", count: 2, href: "/assets/inventory?status=attention" });
+  });
+
+  it("keeps the list short: four items, then one row for the rest", async () => {
+    const result = await getNeedsYouActions(dashboard({ canViewStock: true, stockAlerts: [1, 2, 3, 4, 5, 6].map((n) => alert(n)) }));
+    const stock = result.actions.filter((a) => a.id.startsWith("stock-"));
+    expect(stock.map((a) => a.id)).toEqual(["stock-item-1", "stock-item-2", "stock-item-3", "stock-item-4", "stock-more"]);
+    expect(stock[0]!.href).toBe("/assets/inventory?item=item-1");
+    expect(stock.at(-1)!.title).toBe("2 more stock items to reorder");
+  });
+
+  it("shows nothing to people without stock access", async () => {
+    const result = await getNeedsYouActions(dashboard({ canViewStock: false, stockAlerts: [alert(1)] }));
+    expect(result.actions.some((a) => a.id.startsWith("stock-"))).toBe(false);
+    expect(result.categories.some((c) => c.id === "assets")).toBe(false);
+  });
+});

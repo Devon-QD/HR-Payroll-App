@@ -1,5 +1,78 @@
 [
   {
+    "version": "v0.196.0",
+    "title": "Resources: stock alerts (R2, part 1)",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Bell and email when stock needs ordering.** When an item reaches its reorder point, its critical level or zero, whoever restocks is told by bell and email. That means people with **Receive stock** (or, if nobody has that, **Manage items**)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The message says how many are available, the reorder point and about how many to order, for example \"1 each available · reorder at 3 · order about 11 each.\"",
+                "children": []
+              },
+              {
+                "text": "It opens Receive stock with the item already chosen.",
+                "children": []
+              },
+              {
+                "text": "**One alert per item and level.** The job runs every 15 minutes but never repeats itself. A worse level alerts at once (reorder, then critical, then out).",
+                "children": []
+              },
+              {
+                "text": "**Receiving stock ends it.** Once stock comes in (a receipt, return, opening stock or correction in), the condition is over. If the item drops again later, it alerts again. Earlier alerts stay in the bell's history.",
+                "children": []
+              },
+              {
+                "text": "An item whose stock levels have alerts switched off never alerts. \"Getting low\" (the early warning) stays a register status and never alerts.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Home's Needs you.** For people who can see stock:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each item to reorder appears in Needs you, the worst first. A \"Receive\" action opens Receive stock for people who may receive; others open the item.",
+                "children": []
+              },
+              {
+                "text": "Four items are listed one by one; any more share one row (\"2 more stock items to reorder\").",
+                "children": []
+              },
+              {
+                "text": "Rows are worked out from the ledger on each load, so they go as soon as stock arrives.",
+                "children": []
+              },
+              {
+                "text": "They take turns with the asset reminders. The Customise Home switch is now called **Asset and stock reminders**.",
+                "children": []
+              },
+              {
+                "text": "The Needs attention count for assets is now **Resources**, and includes stock. It opens the Resource Overview when both kinds need attention.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.195.0",
     "title": "Resources: one module for assets and stock (R1)",
     "sections": [
