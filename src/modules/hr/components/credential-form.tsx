@@ -66,7 +66,7 @@ export function CredentialForm({
 
       <PageShell>
         <PeoplePageHeader
-          title={mode === "create" ? "Add credential" : "Edit credential"}
+          title={mode === "create" ? "Add credential or licence" : "Edit credential or licence"}
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
           actions={
             <FormPageActions cancelHref={cancelHref}>
