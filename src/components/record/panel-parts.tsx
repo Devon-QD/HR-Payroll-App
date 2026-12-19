@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, CircleAlert, Info } from "lucide-react";
+import { AlertTriangle, ChevronRight, CircleAlert, Info } from "lucide-react";
 
 import Link from "@/src/components/app/link";
 import { cn } from "@/lib/utils";
@@ -42,22 +42,58 @@ const CALLOUT = {
   info: { box: "border-border bg-tint text-foreground", icon: Info },
 } as const;
 
-/** A one-line notice that says what is wrong and why. */
-export function PanelCallout({ tone = "warning", children }: { tone?: keyof typeof CALLOUT; children: ReactNode }) {
+/**
+ * A notice that says what is wrong and why. With `title` it reads as a
+ * heading and a detail line; with `href` the whole notice opens that page.
+ */
+export function PanelCallout({
+  tone = "warning",
+  title,
+  href,
+  testId,
+  children,
+}: {
+  tone?: keyof typeof CALLOUT;
+  title?: ReactNode;
+  href?: string;
+  testId?: string;
+  children?: ReactNode;
+}) {
   const { box, icon: Icon } = CALLOUT[tone];
-  return (
-    <div className={cn("flex items-start gap-2 rounded-lg border px-3 py-2 text-sm", box)} role="status">
+  const body = (
+    <>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 flex-1">
+        {title ? <p className="font-medium">{title}</p> : null}
+        {children ? <div className={title ? "text-xs" : undefined}>{children}</div> : null}
+      </div>
+      {href ? <ChevronRight className="mt-0.5 size-4 shrink-0" aria-hidden /> : null}
+    </>
+  );
+  const className = cn("flex items-start gap-2 rounded-lg border px-3 py-2 text-sm", box, href && "transition-opacity hover:opacity-85");
+  return href ? (
+    <Link href={href} className={className} data-testid={testId}>
+      {body}
+    </Link>
+  ) : (
+    <div className={className} role="status" data-testid={testId}>
+      {body}
     </div>
   );
 }
 
-/** A small titled block inside the panel ("Storage location", "Recent movement"). */
-export function PanelSection({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+/** A small titled block inside the panel ("Storage location", "Recent movement"); `href` makes the title open that page. */
+export function PanelSection({ title, href, testId, children, className }: { title: string; href?: string; testId?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("border-t border-border pt-3", className)}>
-      <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">{title}</h3>
+    <section className={cn("border-t border-border pt-3", className)} data-testid={testId}>
+      {href ? (
+        <Link href={href} className="group mb-1.5 flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground hover:text-primary">
+          <h3>{title}</h3>
+          <ChevronRight className="size-3.5 opacity-60 group-hover:opacity-100" aria-hidden />
+        </Link>
+      ) : (
+        <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">{title}</h3>
+      )}
       {children}
     </section>
   );

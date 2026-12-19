@@ -61,6 +61,6 @@ test("Return or move: move to someone else, then return to stock, staying on the
 
   await expect(page).toHaveURL(new RegExp(`/assets\\?(.*&)?asset=${assetId}`), { timeout: 20_000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(custody).toContainText("Not assigned");
+  await expect(custody).toContainText("In stock");
   await expect(panel.getByRole("button", { name: "Assign" })).toBeVisible();
 });

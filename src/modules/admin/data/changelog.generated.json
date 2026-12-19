@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.192.0",
+    "title": "Asset register: the side panel in the new layout",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "The panel that opens beside the asset register now uses the same layout as Inventory's (v0.191.0), built from the same shared parts. Nothing about how assets work has changed."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One card instead of several.** Sections are separated by thin lines, so the panel reads top to bottom.",
+                "children": []
+              },
+              {
+                "text": "**Who has it is the headline.** The holder's photo (or initials) and name are shown large, with the location underneath. With no holder, it reads **In stock** or **Unassigned**, the same words the list uses. Before, it said \"Not assigned\".",
+                "children": []
+              },
+              {
+                "text": "**Notices.** Loan overdue, warranty ended or ending soon, and verification pending use the shared notice style and still open the right part of the record.",
+                "children": []
+              },
+              {
+                "text": "**Details and activity.** Asset details and Recent activity keep their links to the record. The activity is the shared timeline.",
+                "children": []
+              },
+              {
+                "text": "**Actions at the bottom:** Return or move, Open record, QR label, and a pencil to edit. QR label and Edit moved down from the top of the panel.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.191.0",
     "title": "Inventory: a clearer stock list and side panel",
     "sections": [
