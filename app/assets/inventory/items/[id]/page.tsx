@@ -13,6 +13,7 @@ import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import {
   ArchiveItemButton,
   DeleteItemButton,
+  MergeItemForm,
   ItemFileUpload,
   ItemSupplierForm,
   PackUnitForm,
@@ -25,7 +26,7 @@ import { LevelsForm } from "@/src/modules/inventory/components/settings-forms";
 import { MovementList } from "@/src/modules/inventory/components/movement-list";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
-import { getItemDetail, getItemHistory, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
+import { getItemDetail, getItemHistory, listMergeCandidates, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, STOCK_STATUS_LABELS } from "@/src/modules/inventory/lib/levels";
 
 export const metadata: Metadata = { title: "Inventory item" };
@@ -41,10 +42,12 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
   const canEdit = access.can("inventory.items.manage");
   const canLevels = access.can("inventory.thresholds.manage");
   const canCost = access.can("inventory.cost.view");
-  const [history, units, suppliers] = await Promise.all([
+  const canMerge = canEdit && access.can("inventory.adjust") && item.status !== "ARCHIVED";
+  const [history, units, suppliers, mergeCandidates] = await Promise.all([
     access.can("inventory.audit.view") ? getItemHistory(access.organizationId, item.id) : Promise.resolve(null),
     canEdit ? listUnits(access.organizationId) : Promise.resolve([]),
     canEdit ? listSuppliers(access.organizationId) : Promise.resolve([]),
+    canMerge ? listMergeCandidates(access.organizationId, item.id, item.baseUnitId) : Promise.resolve([]),
   ]);
   const unit = { name: item.baseUnit.name, plural: item.baseUnit.plural };
   const archived = item.status === "ARCHIVED";
@@ -69,7 +72,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {archived ? null : <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive", "transfer", "return"]} />}
+            {archived ? null : <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive", "transfer", "return", "adjust"]} />}
             {canEdit ? (
             <>
               {archived ? null : (
@@ -267,6 +270,12 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
             </ul>
             {canEdit ? <ItemSupplierForm itemId={item.id} suppliers={suppliers.filter((s) => s.isActive && !item.suppliers.some((x) => x.supplierId === s.id))} /> : null}
           </CalmCard>
+
+          {canMerge ? (
+            <CalmCard title="Duplicate of another item?">
+              <MergeItemForm id={item.id} name={item.name} candidates={mergeCandidates} />
+            </CalmCard>
+          ) : null}
 
           {history ? (
             <CalmCard title="Record history">

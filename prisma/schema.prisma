@@ -1281,6 +1281,7 @@ model Location {
 
   inventorySetting   InventoryLocationSetting?  @relation("InventoryLocationSetting")
   inventoryBalances  InventoryBalance[]         @relation("InventoryBalance")
+  inventoryStocktakeLines InventoryStocktakeLine[] @relation("InventoryStocktakeLine")
   inventoryIssuedTo  InventoryTransaction[]     @relation("InventoryRecipientLocation")
   inventoryLinesFrom InventoryTransactionLine[] @relation("InventoryLineFrom")
   inventoryLinesTo   InventoryTransactionLine[] @relation("InventoryLineTo")
@@ -10077,6 +10078,7 @@ model InventoryItem {
   compatibility         InventoryCompatibility[]
   batches               InventoryBatch[]
   balances              InventoryBalance[]
+  stocktakeLines        InventoryStocktakeLine[]
   lines                 InventoryTransactionLine[]
   policies              InventoryReorderPolicy[]
 
@@ -10212,6 +10214,7 @@ model InventoryBatch {
 
   item     InventoryItem              @relation(fields: [itemId], references: [id], onDelete: Cascade)
   balances InventoryBalance[]
+  stocktakeLines InventoryStocktakeLine[]
   lines    InventoryTransactionLine[]
 
   @@unique([itemId, batchNumber])
@@ -10285,6 +10288,7 @@ model InventoryTransaction {
   lines               InventoryTransactionLine[]
   documents           InventoryTransactionDocument[]
 
+  stocktake           InventoryStocktake?
   @@unique([organizationId, number])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, occurredAt])
@@ -10385,5 +10389,74 @@ model InventorySequence {
 
   @@id([organizationId, kind, year])
   @@map("sequences")
+  @@schema("inventory")
+}
+
+/// A stock count: the expected quantities are frozen when it starts, people
+/// count, someone with stocktake.approve accepts the differences, and one
+/// STOCKTAKE movement sets the stock to what was counted.
+model InventoryStocktake {
+  id                String    @id @default(cuid())
+  organizationId    String
+  /// CNT-2027-00001
+  number            String
+  title             String
+  /// COUNTING, SUBMITTED, APPROVED or CANCELLED.
+  status            String    @default("COUNTING")
+  /// Counters don't see the expected quantity.
+  blind             Boolean   @default(false)
+  /// Empty: every stock location.
+  locationIds       String[]  @default([])
+  /// Empty: every category (a category includes its subcategories).
+  categoryIds       String[]  @default([])
+  notes             String?
+  startedAt         DateTime  @default(now())
+  startedByUserId   String
+  submittedAt       DateTime?
+  submittedByUserId String?
+  decidedAt         DateTime?
+  decidedByUserId   String?
+  decisionNote      String?
+  transactionId     String?   @unique
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  transaction InventoryTransaction?    @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  lines       InventoryStocktakeLine[]
+
+  @@unique([organizationId, number])
+  @@index([organizationId, status])
+  @@map("stocktakes")
+  @@schema("inventory")
+}
+
+model InventoryStocktakeLine {
+  id               String    @id @default(cuid())
+  stocktakeId      String
+  itemId           String
+  locationId       String
+  batchId          String?
+  /// On hand when the count started (or when the line was refreshed).
+  expected         Decimal   @db.Decimal(14, 3)
+  counted          Decimal?  @db.Decimal(14, 3)
+  countedAt        DateTime?
+  countedByUserId  String?
+  /// Why the count differs: MISCOUNT, DAMAGED, LOST, UNRECORDED_ISSUE, UNRECORDED_RECEIPT or OTHER.
+  reason           String?
+  note             String?
+  /// Found during the count, not on the list when it started.
+  addedDuringCount Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  stocktake InventoryStocktake @relation(fields: [stocktakeId], references: [id], onDelete: Cascade)
+  item      InventoryItem      @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  location  Location           @relation("InventoryStocktakeLine", fields: [locationId], references: [id], onDelete: Restrict)
+  batch     InventoryBatch?    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@unique([stocktakeId, itemId, locationId, batchId])
+  @@index([itemId])
+  @@index([locationId])
+  @@map("stocktake_lines")
   @@schema("inventory")
 }

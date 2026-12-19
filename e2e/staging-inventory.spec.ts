@@ -184,3 +184,109 @@ test("receive, issue, refuse an over-issue, take back, move, print and download"
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
 });
+
+test("correct, record damage, reverse it, count and approve a stocktake, merge a duplicate", async ({ page }) => {
+  await signIn(page);
+  const stamp = Date.now().toString(36);
+  const name = `E2E ink ${stamp}`;
+  const dupName = `E2E ink dup ${stamp}`;
+
+  async function newItemWithStock(itemName: string, qty: string) {
+    await page.goto("/assets/inventory/items/new");
+    await page.locator("#item-name").fill(itemName);
+    await page.locator("#item-category").selectOption({ index: 1 });
+    await page.getByRole("button", { name: "Add item" }).click();
+    await page.waitForURL(/\/assets\/inventory\/items\/(?!new)[^/?]+$/, { timeout: 30_000 });
+    const url = page.url();
+    const id = url.split("/").pop()!;
+    await page.goto(`/assets/inventory/receive?item=${id}`);
+    const receive = page.getByTestId("movement-form-receive");
+    await receive.getByLabel(`Quantity of ${itemName}`).fill(qty);
+    const cost = receive.locator("#mv-cost-0");
+    if (await cost.count()) await cost.fill("50");
+    await receive.getByRole("button", { name: "Receive 1 item" }).click();
+    await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+    return { url, id };
+  }
+
+  const item = await newItemWithStock(name, "10");
+
+  // A count difference: one fewer than recorded.
+  await page.goto(`/assets/inventory/correct?kind=adjust&item=${item.id}`);
+  const correct = page.getByTestId("movement-form-adjust");
+  await correct.locator("#mv-direction").selectOption("remove");
+  await correct.getByLabel(`Quantity of ${name}`).fill("1");
+  await correct.locator("#mv-reason").fill("Counted 9 on the shelf");
+  await correct.getByRole("button", { name: "Correct 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /^ADJ-\d{4}-\d+$/ })).toBeVisible();
+
+  // Damaged stock, recorded by mistake and reversed.
+  await page.goto(`/assets/inventory/correct?kind=damaged&item=${item.id}`);
+  const damaged = page.getByTestId("movement-form-damaged");
+  await damaged.getByLabel(`Quantity of ${name}`).fill("1");
+  await damaged.locator("#mv-reason").fill("Cartridge leaked");
+  await damaged.getByRole("button", { name: "Record 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+  const damagedNumber = (await page.getByRole("heading", { name: /^DMG-\d{4}-\d+$/ }).textContent())!.trim();
+  const damagedUrl = page.url();
+  await page.getByRole("button", { name: "Reverse", exact: true }).click();
+  await page.locator("#reverse-reason").fill("Wrong cartridge");
+  await page.getByTestId("reverse-movement").getByRole("button", { name: "Reverse", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Reverse", exact: true }).click();
+  await page.waitForURL((url) => url.href !== damagedUrl && /\/assets\/inventory\/movements\/[^/?]+$/.test(url.pathname), { timeout: 30_000 });
+  await expect(page.getByRole("link", { name: damagedNumber, exact: true })).toBeVisible();
+  await page.goto(damagedUrl);
+  await expect(page.getByText(/^Reversed by DMG-/).first()).toBeVisible();
+  await page.goto(item.url);
+  await expect(page.getByText("9 each available")).toBeVisible();
+
+  // A stocktake of every place: everything as expected except this item, one short.
+  await page.goto("/assets/inventory/stocktakes");
+  await page.locator("#count-title").fill(`E2E count ${stamp}`);
+  await page.getByRole("button", { name: "Start the count" }).click();
+  await page.waitForURL(/\/assets\/inventory\/stocktakes\/[^/?]+$/, { timeout: 30_000 });
+  const countUrl = page.url();
+  const sheet = page.getByTestId("count-sheet");
+  const rows = sheet.getByTestId("count-line");
+  const total = await rows.count();
+  expect(total).toBeGreaterThan(0);
+  for (let i = 0; i < total; i += 1) {
+    const row = rows.nth(i);
+    const expected = Number.parseFloat(((await row.locator("td").nth(2).textContent()) ?? "0").replace(/,/g, "")) || 0;
+    const mine = ((await row.locator("td").first().textContent()) ?? "").includes(name);
+    await row.locator("input").first().fill(String(mine ? expected - 1 : expected));
+    if (mine) await row.locator("select").selectOption("LOST");
+  }
+  await sheet.getByRole("button", { name: "Save and send for approval" }).click();
+  await expect(page.getByText("Ready for approval")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.getByText("Stock was set to the count by")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: /^STK-\d{4}-\d+$/ })).toBeVisible();
+  const sheetPdf = await page.request.get(`${countUrl}/print`);
+  expect(sheetPdf.status()).toBe(200);
+  const countExcel = await page.request.get(`${countUrl}/export?format=xlsx`);
+  expect(countExcel.headers()["content-type"]).toContain("spreadsheetml");
+  await page.goto(item.url);
+  await expect(page.getByText("8 each available")).toBeVisible();
+
+  // A duplicate with 2 in stock merges into it: 8 + 2 = 10.
+  const dup = await newItemWithStock(dupName, "2");
+  await page.goto(dup.url);
+  const merge = page.getByTestId("merge-item");
+  const keepValue = await merge.locator("#merge-target option", { hasText: `${name} (` }).first().getAttribute("value");
+  await merge.locator("#merge-target").selectOption(keepValue!);
+  await merge.getByRole("button", { name: "Merge into it" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Merge", exact: true }).click();
+  await page.waitForURL(item.url, { timeout: 30_000 });
+  await expect(page.getByText("10 each available")).toBeVisible();
+  await page.goto(dup.url);
+  await expect(page.getByText(`Merged into ${name}`)).toBeVisible();
+
+  // Tidy up: archive it.
+  await page.goto(item.url);
+  await page.getByRole("button", { name: "Archive" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
+});

@@ -152,6 +152,7 @@ const ENTITY_LABELS: Record<string, string> = {
   InventoryReorderPolicy: "Stock levels",
   InventoryFieldDefinition: "Inventory custom field",
   InventoryTransaction: "Stock movement",
+  InventoryStocktake: "Stocktake",
   Employee: "Employee",
   EmploymentContract: "Employment contract",
   EmployeeAssignment: "Employee assignment",

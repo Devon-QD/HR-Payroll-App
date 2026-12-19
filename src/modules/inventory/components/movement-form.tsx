@@ -14,7 +14,15 @@ import { FieldError, hintClass, labelClass, selectClass } from "@/src/modules/in
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
 import type { MovementItemOption, MovementOptions } from "@/src/modules/inventory/data/get-movements";
 import { quantityLabel, stockStatus, STATUS_ORDER } from "@/src/modules/inventory/lib/levels";
-import { RECIPIENT_LABELS, RECIPIENT_TYPES, type MovementKind, type RecipientType } from "@/src/modules/inventory/lib/movements";
+import {
+  CORRECTION_KINDS,
+  kindPutsTo,
+  kindTakesFrom,
+  RECIPIENT_LABELS,
+  RECIPIENT_TYPES,
+  type MovementKind,
+  type RecipientType,
+} from "@/src/modules/inventory/lib/movements";
 
 type Line = {
   key: number;
@@ -27,7 +35,23 @@ type Line = {
   batchId: string;
 };
 
-const VERB: Record<MovementKind, string> = { receive: "Receive", issue: "Issue", transfer: "Move", return: "Take back" };
+const VERB: Record<MovementKind, string> = {
+  receive: "Receive",
+  issue: "Issue",
+  transfer: "Move",
+  return: "Take back",
+  adjust: "Correct",
+  damaged: "Record",
+  expired: "Record",
+  writeoff: "Write off",
+};
+
+const REASON_HINT: Partial<Record<MovementKind, string>> = {
+  adjust: "e.g. Counted 12 on the shelf, the system said 10",
+  damaged: "e.g. Box crushed in storage",
+  expired: "e.g. Past its use-by date",
+  writeoff: "e.g. Lost, cannot be found",
+};
 
 function matches(item: MovementItemOption, q: string): boolean {
   const needle = q.toLowerCase();
@@ -76,8 +100,12 @@ export function MovementForm({
   const byId = useMemo(() => new Map(options.items.map((i) => [i.id, i])), [options.items]);
   const defaultLocation = options.locations.find((l) => l.id === initialLocationId)?.id ?? options.locations.find((l) => l.isDefault)?.id ?? options.locations[0]?.id ?? "";
   const startItem = initialItemId ? byId.get(initialItemId) : undefined;
+  const [direction, setDirection] = useState<"add" | "remove">("remove");
+  const takes = kindTakesFrom(kind, direction);
+  const puts = kindPutsTo(kind, direction);
+  const correction = CORRECTION_KINDS.includes(kind);
   const firstFrom =
-    startItem && (kind === "issue" || kind === "transfer") && availableAt(startItem, defaultLocation) <= 0
+    startItem && kindTakesFrom(kind) && availableAt(startItem, defaultLocation) <= 0
       ? (startItem.stock.find((s) => s.available > 0)?.locationId ?? defaultLocation)
       : defaultLocation;
   const [from, setFrom] = useState(firstFrom);
@@ -91,7 +119,7 @@ export function MovementForm({
     unitCost: "",
     batchNumber: "",
     expiresOn: "",
-    batchId: item.tracksBatches && (kind === "issue" || kind === "transfer") ? firstBatch(item, location) : "",
+    batchId: item.tracksBatches && kindTakesFrom(kind, direction) ? firstBatch(item, location) : "",
   });
   const [lines, setLines] = useState<Line[]>(() => (startItem ? [makeLine(0, startItem, startItem.baseUnit.id, firstFrom)] : []));
   const [search, setSearch] = useState("");
@@ -144,7 +172,7 @@ export function MovementForm({
     })),
   );
   const shortLines = lines.filter((l) => {
-    if (kind !== "issue" && kind !== "transfer") return false;
+    if (!takes) return false;
     const item = byId.get(l.itemId);
     if (!item) return false;
     return (Number(l.quantity) || 0) * factorOf(item, l.unitId) > availableAt(item, from, item.tracksBatches ? l.batchId : undefined);
@@ -172,12 +200,23 @@ export function MovementForm({
       <input type="hidden" name="formKey" value={formKey} />
       <input type="hidden" name="lines" value={payload} />
 
-      <CalmCard title={kind === "receive" ? "Delivery" : kind === "issue" ? "From and to" : kind === "transfer" ? "From and to" : "Coming back"}>
+      <CalmCard title={kind === "receive" ? "Delivery" : kind === "issue" || kind === "transfer" ? "From and to" : kind === "return" ? "Coming back" : "Where and why"}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {kind === "issue" || kind === "transfer" ? (
+          {kind === "adjust" ? (
+            <div>
+              <label htmlFor="mv-direction" className={labelClass}>
+                Correction
+              </label>
+              <select id="mv-direction" name="direction" value={direction} onChange={(e) => setDirection(e.target.value === "add" ? "add" : "remove")} className={selectClass}>
+                <option value="remove">Fewer than recorded: take away</option>
+                <option value="add">More than recorded: add</option>
+              </select>
+            </div>
+          ) : null}
+          {takes ? (
             <div>
               <label htmlFor="mv-from" className={labelClass}>
-                {kind === "issue" ? "Issue from" : "Move from"}
+                {kind === "issue" ? "Issue from" : kind === "transfer" ? "Move from" : "At"}
               </label>
               <select id="mv-from" name="fromLocationId" value={from} onChange={(e) => changeFrom(e.target.value)} className={selectClass}>
                 {options.locations.map((l) => (
@@ -189,10 +228,10 @@ export function MovementForm({
               <FieldError state={state} name="fromLocationId" />
             </div>
           ) : null}
-          {kind !== "issue" ? (
+          {puts ? (
             <div>
               <label htmlFor="mv-to" className={labelClass}>
-                {kind === "receive" ? "Put into" : kind === "transfer" ? "Move to" : "Put back into"}
+                {kind === "receive" ? "Put into" : kind === "transfer" ? "Move to" : kind === "adjust" ? "At" : "Put back into"}
               </label>
               <select id="mv-to" name="toLocationId" value={to} onChange={(e) => setTo(e.target.value)} className={selectClass}>
                 {kind === "transfer" ? <option value="">Choose…</option> : null}
@@ -288,7 +327,7 @@ export function MovementForm({
 
           <div>
             <label htmlFor="mv-date" className={labelClass}>
-              {kind === "receive" ? "Received on" : kind === "issue" ? "Issued on" : kind === "transfer" ? "Moved on" : "Came back on"}
+              {kind === "receive" ? "Received on" : kind === "issue" ? "Issued on" : kind === "transfer" ? "Moved on" : kind === "return" ? "Came back on" : "Date"}
             </label>
             <Input id="mv-date" name="occurredOn" type="date" defaultValue={today} max={today} />
             <FieldError state={state} name="occurredOn" />
@@ -300,8 +339,8 @@ export function MovementForm({
             <Input
               id="mv-reason"
               name="reason"
-              required={kind === "return"}
-              placeholder={kind === "return" ? "e.g. Not needed, wrong item" : kind === "issue" ? "optional, e.g. Printer in Finance ran out" : "optional"}
+              required={kind === "return" || correction}
+              placeholder={kind === "return" ? "e.g. Not needed, wrong item" : kind === "issue" ? "optional, e.g. Printer in Finance ran out" : (REASON_HINT[kind] ?? "optional")}
             />
             <FieldError state={state} name="reason" />
           </div>
@@ -333,7 +372,7 @@ export function MovementForm({
           {suggestions.length ? (
             <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-border bg-popover shadow-lg" role="listbox" aria-label="Matching items">
               {suggestions.map((item) => {
-                const here = kind === "issue" || kind === "transfer" ? availableAt(item, from) : null;
+                const here = takes ? availableAt(item, from) : null;
                 return (
                   <li key={item.id}>
                     <button
@@ -368,12 +407,12 @@ export function MovementForm({
               if (!item) return null;
               const factor = factorOf(item, line.unitId);
               const qty = (Number(line.quantity) || 0) * factor;
-              const here = kind === "issue" || kind === "transfer" ? availableAt(item, from, item.tracksBatches ? line.batchId : undefined) : null;
+              const here = takes ? availableAt(item, from, item.tracksBatches ? line.batchId : undefined) : null;
               const total = item.stock.reduce((n, s) => n + s.available, 0);
-              const after = kind === "issue" ? total - qty : kind === "receive" || kind === "return" ? total + qty : total;
+              const after = kind === "transfer" ? total : takes ? total - qty : total + qty;
               const before = stockStatus(total, item.levels);
               const next = stockStatus(after, item.levels);
-              const worse = kind === "issue" && STATUS_ORDER.indexOf(next) < STATUS_ORDER.indexOf(before);
+              const worse = takes && kind !== "transfer" && STATUS_ORDER.indexOf(next) < STATUS_ORDER.indexOf(before);
               const short = here !== null && qty > here;
               return (
                 <li key={line.key} className="grid gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto]" data-testid="movement-line">
@@ -391,7 +430,7 @@ export function MovementForm({
                         ) : kind !== "transfer" ? (
                           <>
                             <span className="text-muted-foreground">Afterwards {quantityLabel(after, item.baseUnit)} in stock</span>
-                            {worse || kind !== "issue" ? <StockStatusBadge status={next} /> : null}
+                            {worse || !takes ? <StockStatusBadge status={next} /> : null}
                           </>
                         ) : null}
                       </p>
@@ -458,12 +497,12 @@ export function MovementForm({
                         <select id={`mv-bid-${line.key}`} value={line.batchId} onChange={(e) => update(line.key, { batchId: e.target.value })} className={selectClass}>
                           <option value="">Choose…</option>
                           {item.batches
-                            .filter((b) => kind === "return" || availableAt(item, from, b.id) > 0)
+                            .filter((b) => !takes || availableAt(item, from, b.id) > 0)
                             .map((b) => (
                               <option key={b.id} value={b.id}>
                                 {b.batchNumber}
                                 {b.expiresOn ? ` · exp. ${b.expiresOn}` : ""}
-                                {kind !== "return" ? ` · ${availableAt(item, from, b.id)}` : ""}
+                                {takes ? ` · ${availableAt(item, from, b.id)}` : ""}
                               </option>
                             ))}
                         </select>

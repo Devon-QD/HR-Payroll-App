@@ -59,7 +59,7 @@ export default async function InventoryMovementPrintPage({ params }: { params: P
           </div>
           <p className="text-right font-mono text-base font-semibold">{m.number}</p>
         </header>
-        {m.status === "REVERSED" ? <p className="font-medium text-destructive">This movement was reversed{m.reversedBy ? ` by ${m.reversedBy.number}` : ""}.</p> : null}
+        {m.reversedBy ? <p className="font-medium text-destructive">This movement was reversed by {m.reversedBy.number}.</p> : null}
 
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2">
           {rows.map(([label, value]) => (

@@ -307,6 +307,7 @@ export type LocationWhereInput = {
   registryRecords?: Prisma.RegistryRecordListRelationFilter
   inventorySetting?: Prisma.XOR<Prisma.InventoryLocationSettingNullableScalarRelationFilter, Prisma.InventoryLocationSettingWhereInput> | null
   inventoryBalances?: Prisma.InventoryBalanceListRelationFilter
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineListRelationFilter
   inventoryIssuedTo?: Prisma.InventoryTransactionListRelationFilter
   inventoryLinesFrom?: Prisma.InventoryTransactionLineListRelationFilter
   inventoryLinesTo?: Prisma.InventoryTransactionLineListRelationFilter
@@ -346,6 +347,7 @@ export type LocationOrderByWithRelationInput = {
   registryRecords?: Prisma.RegistryRecordOrderByRelationAggregateInput
   inventorySetting?: Prisma.InventoryLocationSettingOrderByWithRelationInput
   inventoryBalances?: Prisma.InventoryBalanceOrderByRelationAggregateInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineOrderByRelationAggregateInput
   inventoryIssuedTo?: Prisma.InventoryTransactionOrderByRelationAggregateInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineOrderByRelationAggregateInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineOrderByRelationAggregateInput
@@ -389,6 +391,7 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   registryRecords?: Prisma.RegistryRecordListRelationFilter
   inventorySetting?: Prisma.XOR<Prisma.InventoryLocationSettingNullableScalarRelationFilter, Prisma.InventoryLocationSettingWhereInput> | null
   inventoryBalances?: Prisma.InventoryBalanceListRelationFilter
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineListRelationFilter
   inventoryIssuedTo?: Prisma.InventoryTransactionListRelationFilter
   inventoryLinesFrom?: Prisma.InventoryTransactionLineListRelationFilter
   inventoryLinesTo?: Prisma.InventoryTransactionLineListRelationFilter
@@ -476,6 +479,7 @@ export type LocationCreateInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -513,6 +517,7 @@ export type LocationUncheckedCreateInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -550,6 +555,7 @@ export type LocationUpdateInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -587,6 +593,7 @@ export type LocationUncheckedUpdateInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -1060,6 +1067,20 @@ export type LocationUpdateOneWithoutInventoryPoliciesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutInventoryPoliciesInput, Prisma.LocationUpdateWithoutInventoryPoliciesInput>, Prisma.LocationUncheckedUpdateWithoutInventoryPoliciesInput>
 }
 
+export type LocationCreateNestedOneWithoutInventoryStocktakeLinesInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutInventoryStocktakeLinesInput, Prisma.LocationUncheckedCreateWithoutInventoryStocktakeLinesInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutInventoryStocktakeLinesInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationUpdateOneRequiredWithoutInventoryStocktakeLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutInventoryStocktakeLinesInput, Prisma.LocationUncheckedCreateWithoutInventoryStocktakeLinesInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutInventoryStocktakeLinesInput
+  upsert?: Prisma.LocationUpsertWithoutInventoryStocktakeLinesInput
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutInventoryStocktakeLinesInput, Prisma.LocationUpdateWithoutInventoryStocktakeLinesInput>, Prisma.LocationUncheckedUpdateWithoutInventoryStocktakeLinesInput>
+}
+
 export type LocationCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -1090,6 +1111,7 @@ export type LocationCreateWithoutOrganizationInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -1126,6 +1148,7 @@ export type LocationUncheckedCreateWithoutOrganizationInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -1213,6 +1236,7 @@ export type LocationCreateWithoutChildrenInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -1249,6 +1273,7 @@ export type LocationUncheckedCreateWithoutChildrenInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -1290,6 +1315,7 @@ export type LocationCreateWithoutParentInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -1326,6 +1352,7 @@ export type LocationUncheckedCreateWithoutParentInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -1383,6 +1410,7 @@ export type LocationUpdateWithoutChildrenInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -1419,6 +1447,7 @@ export type LocationUncheckedUpdateWithoutChildrenInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -1471,6 +1500,7 @@ export type LocationCreateWithoutPositionsInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -1507,6 +1537,7 @@ export type LocationUncheckedCreateWithoutPositionsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -1559,6 +1590,7 @@ export type LocationUpdateWithoutPositionsInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -1595,6 +1627,7 @@ export type LocationUncheckedUpdateWithoutPositionsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -1631,6 +1664,7 @@ export type LocationCreateWithoutAssetsInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -1667,6 +1701,7 @@ export type LocationUncheckedCreateWithoutAssetsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -1719,6 +1754,7 @@ export type LocationUpdateWithoutAssetsInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -1755,6 +1791,7 @@ export type LocationUncheckedUpdateWithoutAssetsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -1791,6 +1828,7 @@ export type LocationCreateWithoutAssetAssignmentsInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -1827,6 +1865,7 @@ export type LocationUncheckedCreateWithoutAssetAssignmentsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -1879,6 +1918,7 @@ export type LocationUpdateWithoutAssetAssignmentsInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -1915,6 +1955,7 @@ export type LocationUncheckedUpdateWithoutAssetAssignmentsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -1951,6 +1992,7 @@ export type LocationCreateWithoutNamesInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -1987,6 +2029,7 @@ export type LocationUncheckedCreateWithoutNamesInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -2039,6 +2082,7 @@ export type LocationUpdateWithoutNamesInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -2075,6 +2119,7 @@ export type LocationUncheckedUpdateWithoutNamesInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -2111,6 +2156,7 @@ export type LocationCreateWithoutAliasesInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -2147,6 +2193,7 @@ export type LocationUncheckedCreateWithoutAliasesInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -2199,6 +2246,7 @@ export type LocationUpdateWithoutAliasesInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -2235,6 +2283,7 @@ export type LocationUncheckedUpdateWithoutAliasesInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -2271,6 +2320,7 @@ export type LocationCreateWithoutRedirectsFromInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -2307,6 +2357,7 @@ export type LocationUncheckedCreateWithoutRedirectsFromInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -2348,6 +2399,7 @@ export type LocationCreateWithoutRedirectsToInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -2384,6 +2436,7 @@ export type LocationUncheckedCreateWithoutRedirectsToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -2436,6 +2489,7 @@ export type LocationUpdateWithoutRedirectsFromInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -2472,6 +2526,7 @@ export type LocationUncheckedUpdateWithoutRedirectsFromInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -2519,6 +2574,7 @@ export type LocationUpdateWithoutRedirectsToInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -2555,6 +2611,7 @@ export type LocationUncheckedUpdateWithoutRedirectsToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -2591,6 +2648,7 @@ export type LocationCreateWithoutRegistryRecordsInput = {
   positions?: Prisma.PositionCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -2627,6 +2685,7 @@ export type LocationUncheckedCreateWithoutRegistryRecordsInput = {
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -2679,6 +2738,7 @@ export type LocationUpdateWithoutRegistryRecordsInput = {
   positions?: Prisma.PositionUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -2715,6 +2775,7 @@ export type LocationUncheckedUpdateWithoutRegistryRecordsInput = {
   positions?: Prisma.PositionUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -2751,6 +2812,7 @@ export type LocationCreateWithoutInventorySettingInput = {
   positions?: Prisma.PositionCreateNestedManyWithoutLocationInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -2787,6 +2849,7 @@ export type LocationUncheckedCreateWithoutInventorySettingInput = {
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutLocationInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -2839,6 +2902,7 @@ export type LocationUpdateWithoutInventorySettingInput = {
   positions?: Prisma.PositionUpdateManyWithoutLocationNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -2875,6 +2939,7 @@ export type LocationUncheckedUpdateWithoutInventorySettingInput = {
   positions?: Prisma.PositionUncheckedUpdateManyWithoutLocationNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -2911,6 +2976,7 @@ export type LocationCreateWithoutInventoryBalancesInput = {
   positions?: Prisma.PositionCreateNestedManyWithoutLocationInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -2947,6 +3013,7 @@ export type LocationUncheckedCreateWithoutInventoryBalancesInput = {
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutLocationInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -2999,6 +3066,7 @@ export type LocationUpdateWithoutInventoryBalancesInput = {
   positions?: Prisma.PositionUpdateManyWithoutLocationNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -3035,6 +3103,7 @@ export type LocationUncheckedUpdateWithoutInventoryBalancesInput = {
   positions?: Prisma.PositionUncheckedUpdateManyWithoutLocationNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -3072,6 +3141,7 @@ export type LocationCreateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutLocationInput
@@ -3108,6 +3178,7 @@ export type LocationUncheckedCreateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutLocationInput
@@ -3160,6 +3231,7 @@ export type LocationUpdateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUpdateManyWithoutLocationNestedInput
@@ -3196,6 +3268,7 @@ export type LocationUncheckedUpdateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutLocationNestedInput
@@ -3232,6 +3305,7 @@ export type LocationCreateWithoutInventoryLinesFromInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutLocationInput
@@ -3268,6 +3342,7 @@ export type LocationUncheckedCreateWithoutInventoryLinesFromInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutLocationInput
@@ -3309,6 +3384,7 @@ export type LocationCreateWithoutInventoryLinesToInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutLocationInput
@@ -3345,6 +3421,7 @@ export type LocationUncheckedCreateWithoutInventoryLinesToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutLocationInput
@@ -3397,6 +3474,7 @@ export type LocationUpdateWithoutInventoryLinesFromInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUpdateManyWithoutLocationNestedInput
@@ -3433,6 +3511,7 @@ export type LocationUncheckedUpdateWithoutInventoryLinesFromInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutLocationNestedInput
@@ -3480,6 +3559,7 @@ export type LocationUpdateWithoutInventoryLinesToInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUpdateManyWithoutLocationNestedInput
@@ -3516,6 +3596,7 @@ export type LocationUncheckedUpdateWithoutInventoryLinesToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutLocationNestedInput
@@ -3552,6 +3633,7 @@ export type LocationCreateWithoutInventoryPoliciesInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
@@ -3588,6 +3670,7 @@ export type LocationUncheckedCreateWithoutInventoryPoliciesInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
@@ -3640,6 +3723,7 @@ export type LocationUpdateWithoutInventoryPoliciesInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -3676,9 +3760,174 @@ export type LocationUncheckedUpdateWithoutInventoryPoliciesInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
+}
+
+export type LocationCreateWithoutInventoryStocktakeLinesInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
+  positions?: Prisma.PositionCreateNestedManyWithoutLocationInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
+  inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
+  inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutLocationInput
+}
+
+export type LocationUncheckedCreateWithoutInventoryStocktakeLinesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutLocationInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
+  inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
+  inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutLocationInput
+}
+
+export type LocationCreateOrConnectWithoutInventoryStocktakeLinesInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutInventoryStocktakeLinesInput, Prisma.LocationUncheckedCreateWithoutInventoryStocktakeLinesInput>
+}
+
+export type LocationUpsertWithoutInventoryStocktakeLinesInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutInventoryStocktakeLinesInput, Prisma.LocationUncheckedUpdateWithoutInventoryStocktakeLinesInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutInventoryStocktakeLinesInput, Prisma.LocationUncheckedCreateWithoutInventoryStocktakeLinesInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutInventoryStocktakeLinesInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutInventoryStocktakeLinesInput, Prisma.LocationUncheckedUpdateWithoutInventoryStocktakeLinesInput>
+}
+
+export type LocationUpdateWithoutInventoryStocktakeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutLocationNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
+  inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
+  inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutInventoryStocktakeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutLocationNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
+  inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
+  inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateManyOrganizationInput = {
@@ -3732,6 +3981,7 @@ export type LocationUpdateWithoutOrganizationInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -3768,6 +4018,7 @@ export type LocationUncheckedUpdateWithoutOrganizationInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -3846,6 +4097,7 @@ export type LocationUpdateWithoutParentInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
@@ -3882,6 +4134,7 @@ export type LocationUncheckedUpdateWithoutParentInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
   inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
   inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
   inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
@@ -3925,6 +4178,7 @@ export type LocationCountOutputType = {
   positions: number
   registryRecords: number
   inventoryBalances: number
+  inventoryStocktakeLines: number
   inventoryIssuedTo: number
   inventoryLinesFrom: number
   inventoryLinesTo: number
@@ -3942,6 +4196,7 @@ export type LocationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   positions?: boolean | LocationCountOutputTypeCountPositionsArgs
   registryRecords?: boolean | LocationCountOutputTypeCountRegistryRecordsArgs
   inventoryBalances?: boolean | LocationCountOutputTypeCountInventoryBalancesArgs
+  inventoryStocktakeLines?: boolean | LocationCountOutputTypeCountInventoryStocktakeLinesArgs
   inventoryIssuedTo?: boolean | LocationCountOutputTypeCountInventoryIssuedToArgs
   inventoryLinesFrom?: boolean | LocationCountOutputTypeCountInventoryLinesFromArgs
   inventoryLinesTo?: boolean | LocationCountOutputTypeCountInventoryLinesToArgs
@@ -4031,6 +4286,13 @@ export type LocationCountOutputTypeCountInventoryBalancesArgs<ExtArgs extends ru
 /**
  * LocationCountOutputType without action
  */
+export type LocationCountOutputTypeCountInventoryStocktakeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryStocktakeLineWhereInput
+}
+
+/**
+ * LocationCountOutputType without action
+ */
 export type LocationCountOutputTypeCountInventoryIssuedToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InventoryTransactionWhereInput
 }
@@ -4090,6 +4352,7 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   registryRecords?: boolean | Prisma.Location$registryRecordsArgs<ExtArgs>
   inventorySetting?: boolean | Prisma.Location$inventorySettingArgs<ExtArgs>
   inventoryBalances?: boolean | Prisma.Location$inventoryBalancesArgs<ExtArgs>
+  inventoryStocktakeLines?: boolean | Prisma.Location$inventoryStocktakeLinesArgs<ExtArgs>
   inventoryIssuedTo?: boolean | Prisma.Location$inventoryIssuedToArgs<ExtArgs>
   inventoryLinesFrom?: boolean | Prisma.Location$inventoryLinesFromArgs<ExtArgs>
   inventoryLinesTo?: boolean | Prisma.Location$inventoryLinesToArgs<ExtArgs>
@@ -4182,6 +4445,7 @@ export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   registryRecords?: boolean | Prisma.Location$registryRecordsArgs<ExtArgs>
   inventorySetting?: boolean | Prisma.Location$inventorySettingArgs<ExtArgs>
   inventoryBalances?: boolean | Prisma.Location$inventoryBalancesArgs<ExtArgs>
+  inventoryStocktakeLines?: boolean | Prisma.Location$inventoryStocktakeLinesArgs<ExtArgs>
   inventoryIssuedTo?: boolean | Prisma.Location$inventoryIssuedToArgs<ExtArgs>
   inventoryLinesFrom?: boolean | Prisma.Location$inventoryLinesFromArgs<ExtArgs>
   inventoryLinesTo?: boolean | Prisma.Location$inventoryLinesToArgs<ExtArgs>
@@ -4213,6 +4477,7 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     registryRecords: Prisma.$RegistryRecordPayload<ExtArgs>[]
     inventorySetting: Prisma.$InventoryLocationSettingPayload<ExtArgs> | null
     inventoryBalances: Prisma.$InventoryBalancePayload<ExtArgs>[]
+    inventoryStocktakeLines: Prisma.$InventoryStocktakeLinePayload<ExtArgs>[]
     inventoryIssuedTo: Prisma.$InventoryTransactionPayload<ExtArgs>[]
     inventoryLinesFrom: Prisma.$InventoryTransactionLinePayload<ExtArgs>[]
     inventoryLinesTo: Prisma.$InventoryTransactionLinePayload<ExtArgs>[]
@@ -4651,6 +4916,7 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
   registryRecords<T extends Prisma.Location$registryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$registryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventorySetting<T extends Prisma.Location$inventorySettingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$inventorySettingArgs<ExtArgs>>): Prisma.Prisma__InventoryLocationSettingClient<runtime.Types.Result.GetResult<Prisma.$InventoryLocationSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inventoryBalances<T extends Prisma.Location$inventoryBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$inventoryBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inventoryStocktakeLines<T extends Prisma.Location$inventoryStocktakeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$inventoryStocktakeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryStocktakeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryIssuedTo<T extends Prisma.Location$inventoryIssuedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$inventoryIssuedToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryLinesFrom<T extends Prisma.Location$inventoryLinesFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$inventoryLinesFromArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryLinesTo<T extends Prisma.Location$inventoryLinesToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$inventoryLinesToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5379,6 +5645,30 @@ export type Location$inventoryBalancesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.InventoryBalanceScalarFieldEnum | Prisma.InventoryBalanceScalarFieldEnum[]
+}
+
+/**
+ * Location.inventoryStocktakeLines
+ */
+export type Location$inventoryStocktakeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryStocktakeLine
+   */
+  select?: Prisma.InventoryStocktakeLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryStocktakeLine
+   */
+  omit?: Prisma.InventoryStocktakeLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryStocktakeLineInclude<ExtArgs> | null
+  where?: Prisma.InventoryStocktakeLineWhereInput
+  orderBy?: Prisma.InventoryStocktakeLineOrderByWithRelationInput | Prisma.InventoryStocktakeLineOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryStocktakeLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryStocktakeLineScalarFieldEnum | Prisma.InventoryStocktakeLineScalarFieldEnum[]
 }
 
 /**

@@ -196,6 +196,7 @@ export async function listMovements(organizationId: string, filters: MovementFil
         status: true,
         occurredAt: true,
         reversesId: true,
+        reversedBy: { select: { id: true } },
         supplier: { select: { name: true } },
         createdByUserId: true,
         ...RECIPIENT_SELECT,
@@ -229,7 +230,7 @@ export async function listMovements(organizationId: string, filters: MovementFil
         where: from && to ? `${from} → ${to}` : (to ?? from),
         party: t.supplier?.name ?? recipientLabel(t),
         by: names.get(t.createdByUserId) ?? "",
-        reversed: t.status === "REVERSED",
+        reversed: Boolean(t.reversedBy),
         isReversal: Boolean(t.reversesId),
       };
     }),

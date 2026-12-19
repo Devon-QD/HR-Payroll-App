@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Archive, ArchiveRestore, Upload } from "lucide-react";
+import { Archive, ArchiveRestore, Merge, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
   deleteItem,
+  mergeItem,
   removeItemDocument,
   removeItemSupplier,
   removePackUnit,
@@ -40,6 +41,46 @@ export function ArchiveItemButton({ id, name, archived }: { id: string; name: st
 
 export function DeleteItemButton({ id, name }: { id: string; name: string }) {
   return <ConfirmDeleteButton action={deleteItem} fields={{ id }} label="Delete" confirmText={`Delete ${name} for good? This can't be undone.`} />;
+}
+
+export function MergeItemForm({ id, name, candidates }: { id: string; name: string; candidates: { id: string; label: string }[] }) {
+  const [targetId, setTargetId] = useState("");
+  const [state, formAction, pending] = useInventoryAction(mergeItem);
+  const confirmSubmit = useConfirmSubmit();
+  const target = candidates.find((c) => c.id === targetId);
+  if (candidates.length === 0) return <p className="text-sm text-muted-foreground">No other item is counted the same way.</p>;
+  return (
+    <form
+      action={formAction}
+      className="space-y-2"
+      data-testid="merge-item"
+      onSubmit={confirmSubmit.handler(() => ({
+        title: `Merge ${name} into ${target?.label ?? "the item to keep"}?`,
+        description: `Its stock moves across in one correction, its suppliers move over, and ${name} is archived as "merged". Its history stays. This can't be undone.`,
+        confirmLabel: "Merge",
+        tone: "destructive",
+      }))}
+    >
+      {confirmSubmit.dialog}
+      <input type="hidden" name="id" value={id} />
+      <label htmlFor="merge-target" className={labelClass}>
+        Keep this item instead
+      </label>
+      <select id="merge-target" name="targetId" value={targetId} onChange={(e) => setTargetId(e.target.value)} className={selectClass} required>
+        <option value="">Choose…</option>
+        {candidates.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+      <FieldError state={state} name="targetId" />
+      <Button type="submit" variant="outline" disabled={pending || !targetId}>
+        <Merge data-icon="inline-start" />
+        {pending ? "Merging…" : "Merge into it"}
+      </Button>
+    </form>
+  );
 }
 
 // ─── Pack sizes ─────────────────────────────────────────────────────────────

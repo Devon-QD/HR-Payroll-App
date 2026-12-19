@@ -326,6 +326,7 @@ export type InventoryItemWhereInput = {
   compatibility?: Prisma.InventoryCompatibilityListRelationFilter
   batches?: Prisma.InventoryBatchListRelationFilter
   balances?: Prisma.InventoryBalanceListRelationFilter
+  stocktakeLines?: Prisma.InventoryStocktakeLineListRelationFilter
   lines?: Prisma.InventoryTransactionLineListRelationFilter
   policies?: Prisma.InventoryReorderPolicyListRelationFilter
 }
@@ -365,6 +366,7 @@ export type InventoryItemOrderByWithRelationInput = {
   compatibility?: Prisma.InventoryCompatibilityOrderByRelationAggregateInput
   batches?: Prisma.InventoryBatchOrderByRelationAggregateInput
   balances?: Prisma.InventoryBalanceOrderByRelationAggregateInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineOrderByRelationAggregateInput
   lines?: Prisma.InventoryTransactionLineOrderByRelationAggregateInput
   policies?: Prisma.InventoryReorderPolicyOrderByRelationAggregateInput
 }
@@ -408,6 +410,7 @@ export type InventoryItemWhereUniqueInput = Prisma.AtLeast<{
   compatibility?: Prisma.InventoryCompatibilityListRelationFilter
   batches?: Prisma.InventoryBatchListRelationFilter
   balances?: Prisma.InventoryBalanceListRelationFilter
+  stocktakeLines?: Prisma.InventoryStocktakeLineListRelationFilter
   lines?: Prisma.InventoryTransactionLineListRelationFilter
   policies?: Prisma.InventoryReorderPolicyListRelationFilter
 }, "id" | "organizationId_sku">
@@ -498,6 +501,7 @@ export type InventoryItemCreateInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -532,6 +536,7 @@ export type InventoryItemUncheckedCreateInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -566,6 +571,7 @@ export type InventoryItemUpdateInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -600,6 +606,7 @@ export type InventoryItemUncheckedUpdateInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -1112,6 +1119,20 @@ export type InventoryItemUpdateOneWithoutPoliciesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutPoliciesInput, Prisma.InventoryItemUpdateWithoutPoliciesInput>, Prisma.InventoryItemUncheckedUpdateWithoutPoliciesInput>
 }
 
+export type InventoryItemCreateNestedOneWithoutStocktakeLinesInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutStocktakeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutStocktakeLinesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutStocktakeLinesInput
+  connect?: Prisma.InventoryItemWhereUniqueInput
+}
+
+export type InventoryItemUpdateOneRequiredWithoutStocktakeLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutStocktakeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutStocktakeLinesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutStocktakeLinesInput
+  upsert?: Prisma.InventoryItemUpsertWithoutStocktakeLinesInput
+  connect?: Prisma.InventoryItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutStocktakeLinesInput, Prisma.InventoryItemUpdateWithoutStocktakeLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutStocktakeLinesInput>
+}
+
 export type InventoryItemCreateWithoutResponsibleDepartmentInput = {
   id?: string
   organizationId: string
@@ -1141,6 +1162,7 @@ export type InventoryItemCreateWithoutResponsibleDepartmentInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1174,6 +1196,7 @@ export type InventoryItemUncheckedCreateWithoutResponsibleDepartmentInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -1261,6 +1284,7 @@ export type InventoryItemCreateWithoutPhotoFileInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1294,6 +1318,7 @@ export type InventoryItemUncheckedCreateWithoutPhotoFileInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -1353,6 +1378,7 @@ export type InventoryItemCreateWithoutCategoryInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1386,6 +1412,7 @@ export type InventoryItemUncheckedCreateWithoutCategoryInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -1445,6 +1472,7 @@ export type InventoryItemCreateWithoutBaseUnitInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1478,6 +1506,7 @@ export type InventoryItemUncheckedCreateWithoutBaseUnitInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -1537,6 +1566,7 @@ export type InventoryItemCreateWithoutMergedFromInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1570,6 +1600,7 @@ export type InventoryItemUncheckedCreateWithoutMergedFromInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -1608,6 +1639,7 @@ export type InventoryItemCreateWithoutMergedIntoInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1641,6 +1673,7 @@ export type InventoryItemUncheckedCreateWithoutMergedIntoInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -1695,6 +1728,7 @@ export type InventoryItemUpdateWithoutMergedFromInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -1728,6 +1762,7 @@ export type InventoryItemUncheckedUpdateWithoutMergedFromInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -1777,6 +1812,7 @@ export type InventoryItemCreateWithoutUnitsInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1810,6 +1846,7 @@ export type InventoryItemUncheckedCreateWithoutUnitsInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -1859,6 +1896,7 @@ export type InventoryItemUpdateWithoutUnitsInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -1892,6 +1930,7 @@ export type InventoryItemUncheckedUpdateWithoutUnitsInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -1925,6 +1964,7 @@ export type InventoryItemCreateWithoutDocumentsInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -1958,6 +1998,7 @@ export type InventoryItemUncheckedCreateWithoutDocumentsInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -2007,6 +2048,7 @@ export type InventoryItemUpdateWithoutDocumentsInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -2040,6 +2082,7 @@ export type InventoryItemUncheckedUpdateWithoutDocumentsInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -2073,6 +2116,7 @@ export type InventoryItemCreateWithoutSuppliersInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -2106,6 +2150,7 @@ export type InventoryItemUncheckedCreateWithoutSuppliersInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -2155,6 +2200,7 @@ export type InventoryItemUpdateWithoutSuppliersInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -2188,6 +2234,7 @@ export type InventoryItemUncheckedUpdateWithoutSuppliersInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -2221,6 +2268,7 @@ export type InventoryItemCreateWithoutCompatibilityInput = {
   suppliers?: Prisma.InventoryItemSupplierCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -2254,6 +2302,7 @@ export type InventoryItemUncheckedCreateWithoutCompatibilityInput = {
   suppliers?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -2303,6 +2352,7 @@ export type InventoryItemUpdateWithoutCompatibilityInput = {
   suppliers?: Prisma.InventoryItemSupplierUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -2336,6 +2386,7 @@ export type InventoryItemUncheckedUpdateWithoutCompatibilityInput = {
   suppliers?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -2369,6 +2420,7 @@ export type InventoryItemCreateWithoutBatchesInput = {
   suppliers?: Prisma.InventoryItemSupplierCreateNestedManyWithoutItemInput
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -2402,6 +2454,7 @@ export type InventoryItemUncheckedCreateWithoutBatchesInput = {
   suppliers?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutItemInput
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -2451,6 +2504,7 @@ export type InventoryItemUpdateWithoutBatchesInput = {
   suppliers?: Prisma.InventoryItemSupplierUpdateManyWithoutItemNestedInput
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -2484,6 +2538,7 @@ export type InventoryItemUncheckedUpdateWithoutBatchesInput = {
   suppliers?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutItemNestedInput
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -2517,6 +2572,7 @@ export type InventoryItemCreateWithoutBalancesInput = {
   suppliers?: Prisma.InventoryItemSupplierCreateNestedManyWithoutItemInput
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
@@ -2550,6 +2606,7 @@ export type InventoryItemUncheckedCreateWithoutBalancesInput = {
   suppliers?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutItemInput
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
@@ -2599,6 +2656,7 @@ export type InventoryItemUpdateWithoutBalancesInput = {
   suppliers?: Prisma.InventoryItemSupplierUpdateManyWithoutItemNestedInput
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -2632,6 +2690,7 @@ export type InventoryItemUncheckedUpdateWithoutBalancesInput = {
   suppliers?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutItemNestedInput
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -2666,6 +2725,7 @@ export type InventoryItemCreateWithoutLinesInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
 }
 
@@ -2699,6 +2759,7 @@ export type InventoryItemUncheckedCreateWithoutLinesInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
 }
 
@@ -2748,6 +2809,7 @@ export type InventoryItemUpdateWithoutLinesInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
 
@@ -2781,6 +2843,7 @@ export type InventoryItemUncheckedUpdateWithoutLinesInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
 
@@ -2814,6 +2877,7 @@ export type InventoryItemCreateWithoutPoliciesInput = {
   compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
 }
 
@@ -2847,6 +2911,7 @@ export type InventoryItemUncheckedCreateWithoutPoliciesInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
   batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutItemInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
 }
 
@@ -2896,6 +2961,7 @@ export type InventoryItemUpdateWithoutPoliciesInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
 }
 
@@ -2929,7 +2995,160 @@ export type InventoryItemUncheckedUpdateWithoutPoliciesInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type InventoryItemCreateWithoutStocktakeLinesInput = {
+  id?: string
+  organizationId: string
+  sku: string
+  name: string
+  description?: string | null
+  brand?: string | null
+  model?: string | null
+  barcode?: string | null
+  tracksBatches?: boolean
+  tracksExpiry?: boolean
+  status?: string
+  archivedAt?: Date | string | null
+  notes?: string | null
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category: Prisma.InventoryCategoryCreateNestedOneWithoutItemsInput
+  baseUnit: Prisma.InventoryUnitCreateNestedOneWithoutBaseForInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutInventoryItemsInput
+  photoFile?: Prisma.StoredFileCreateNestedOneWithoutInventoryItemPhotosInput
+  mergedInto?: Prisma.InventoryItemCreateNestedOneWithoutMergedFromInput
+  mergedFrom?: Prisma.InventoryItemCreateNestedManyWithoutMergedIntoInput
+  units?: Prisma.InventoryItemUnitCreateNestedManyWithoutItemInput
+  documents?: Prisma.InventoryItemDocumentCreateNestedManyWithoutItemInput
+  suppliers?: Prisma.InventoryItemSupplierCreateNestedManyWithoutItemInput
+  compatibility?: Prisma.InventoryCompatibilityCreateNestedManyWithoutItemInput
+  batches?: Prisma.InventoryBatchCreateNestedManyWithoutItemInput
+  balances?: Prisma.InventoryBalanceCreateNestedManyWithoutItemInput
+  lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutItemInput
+  policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutItemInput
+}
+
+export type InventoryItemUncheckedCreateWithoutStocktakeLinesInput = {
+  id?: string
+  organizationId: string
+  sku: string
+  name: string
+  description?: string | null
+  categoryId: string
+  brand?: string | null
+  model?: string | null
+  baseUnitId: string
+  barcode?: string | null
+  responsibleDepartmentId?: string | null
+  photoFileId?: string | null
+  tracksBatches?: boolean
+  tracksExpiry?: boolean
+  status?: string
+  archivedAt?: Date | string | null
+  mergedIntoId?: string | null
+  notes?: string | null
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  mergedFrom?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutMergedIntoInput
+  units?: Prisma.InventoryItemUnitUncheckedCreateNestedManyWithoutItemInput
+  documents?: Prisma.InventoryItemDocumentUncheckedCreateNestedManyWithoutItemInput
+  suppliers?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutItemInput
+  compatibility?: Prisma.InventoryCompatibilityUncheckedCreateNestedManyWithoutItemInput
+  batches?: Prisma.InventoryBatchUncheckedCreateNestedManyWithoutItemInput
+  balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutItemInput
+  lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutItemInput
+  policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type InventoryItemCreateOrConnectWithoutStocktakeLinesInput = {
+  where: Prisma.InventoryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutStocktakeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutStocktakeLinesInput>
+}
+
+export type InventoryItemUpsertWithoutStocktakeLinesInput = {
+  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutStocktakeLinesInput, Prisma.InventoryItemUncheckedUpdateWithoutStocktakeLinesInput>
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutStocktakeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutStocktakeLinesInput>
+  where?: Prisma.InventoryItemWhereInput
+}
+
+export type InventoryItemUpdateToOneWithWhereWithoutStocktakeLinesInput = {
+  where?: Prisma.InventoryItemWhereInput
+  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutStocktakeLinesInput, Prisma.InventoryItemUncheckedUpdateWithoutStocktakeLinesInput>
+}
+
+export type InventoryItemUpdateWithoutStocktakeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tracksBatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tracksExpiry?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.InventoryCategoryUpdateOneRequiredWithoutItemsNestedInput
+  baseUnit?: Prisma.InventoryUnitUpdateOneRequiredWithoutBaseForNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutInventoryItemsNestedInput
+  photoFile?: Prisma.StoredFileUpdateOneWithoutInventoryItemPhotosNestedInput
+  mergedInto?: Prisma.InventoryItemUpdateOneWithoutMergedFromNestedInput
+  mergedFrom?: Prisma.InventoryItemUpdateManyWithoutMergedIntoNestedInput
+  units?: Prisma.InventoryItemUnitUpdateManyWithoutItemNestedInput
+  documents?: Prisma.InventoryItemDocumentUpdateManyWithoutItemNestedInput
+  suppliers?: Prisma.InventoryItemSupplierUpdateManyWithoutItemNestedInput
+  compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
+  batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
+  balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
+  policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
+}
+
+export type InventoryItemUncheckedUpdateWithoutStocktakeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseUnitId?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tracksBatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tracksExpiry?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mergedIntoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  mergedFrom?: Prisma.InventoryItemUncheckedUpdateManyWithoutMergedIntoNestedInput
+  units?: Prisma.InventoryItemUnitUncheckedUpdateManyWithoutItemNestedInput
+  documents?: Prisma.InventoryItemDocumentUncheckedUpdateManyWithoutItemNestedInput
+  suppliers?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutItemNestedInput
+  compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
+  batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
+  balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
+  policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type InventoryItemCreateManyResponsibleDepartmentInput = {
@@ -2985,6 +3204,7 @@ export type InventoryItemUpdateWithoutResponsibleDepartmentInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -3018,6 +3238,7 @@ export type InventoryItemUncheckedUpdateWithoutResponsibleDepartmentInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -3099,6 +3320,7 @@ export type InventoryItemUpdateWithoutPhotoFileInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -3132,6 +3354,7 @@ export type InventoryItemUncheckedUpdateWithoutPhotoFileInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -3213,6 +3436,7 @@ export type InventoryItemUpdateWithoutCategoryInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -3246,6 +3470,7 @@ export type InventoryItemUncheckedUpdateWithoutCategoryInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -3327,6 +3552,7 @@ export type InventoryItemUpdateWithoutBaseUnitInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -3360,6 +3586,7 @@ export type InventoryItemUncheckedUpdateWithoutBaseUnitInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -3441,6 +3668,7 @@ export type InventoryItemUpdateWithoutMergedIntoInput = {
   compatibility?: Prisma.InventoryCompatibilityUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutItemNestedInput
 }
@@ -3474,6 +3702,7 @@ export type InventoryItemUncheckedUpdateWithoutMergedIntoInput = {
   compatibility?: Prisma.InventoryCompatibilityUncheckedUpdateManyWithoutItemNestedInput
   batches?: Prisma.InventoryBatchUncheckedUpdateManyWithoutItemNestedInput
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutItemNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutItemNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutItemNestedInput
   policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutItemNestedInput
 }
@@ -3515,6 +3744,7 @@ export type InventoryItemCountOutputType = {
   compatibility: number
   batches: number
   balances: number
+  stocktakeLines: number
   lines: number
   policies: number
 }
@@ -3527,6 +3757,7 @@ export type InventoryItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Ext
   compatibility?: boolean | InventoryItemCountOutputTypeCountCompatibilityArgs
   batches?: boolean | InventoryItemCountOutputTypeCountBatchesArgs
   balances?: boolean | InventoryItemCountOutputTypeCountBalancesArgs
+  stocktakeLines?: boolean | InventoryItemCountOutputTypeCountStocktakeLinesArgs
   lines?: boolean | InventoryItemCountOutputTypeCountLinesArgs
   policies?: boolean | InventoryItemCountOutputTypeCountPoliciesArgs
 }
@@ -3593,6 +3824,13 @@ export type InventoryItemCountOutputTypeCountBalancesArgs<ExtArgs extends runtim
 /**
  * InventoryItemCountOutputType without action
  */
+export type InventoryItemCountOutputTypeCountStocktakeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryStocktakeLineWhereInput
+}
+
+/**
+ * InventoryItemCountOutputType without action
+ */
 export type InventoryItemCountOutputTypeCountLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InventoryTransactionLineWhereInput
 }
@@ -3640,6 +3878,7 @@ export type InventoryItemSelect<ExtArgs extends runtime.Types.Extensions.Interna
   compatibility?: boolean | Prisma.InventoryItem$compatibilityArgs<ExtArgs>
   batches?: boolean | Prisma.InventoryItem$batchesArgs<ExtArgs>
   balances?: boolean | Prisma.InventoryItem$balancesArgs<ExtArgs>
+  stocktakeLines?: boolean | Prisma.InventoryItem$stocktakeLinesArgs<ExtArgs>
   lines?: boolean | Prisma.InventoryItem$linesArgs<ExtArgs>
   policies?: boolean | Prisma.InventoryItem$policiesArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryItemCountOutputTypeDefaultArgs<ExtArgs>
@@ -3744,6 +3983,7 @@ export type InventoryItemInclude<ExtArgs extends runtime.Types.Extensions.Intern
   compatibility?: boolean | Prisma.InventoryItem$compatibilityArgs<ExtArgs>
   batches?: boolean | Prisma.InventoryItem$batchesArgs<ExtArgs>
   balances?: boolean | Prisma.InventoryItem$balancesArgs<ExtArgs>
+  stocktakeLines?: boolean | Prisma.InventoryItem$stocktakeLinesArgs<ExtArgs>
   lines?: boolean | Prisma.InventoryItem$linesArgs<ExtArgs>
   policies?: boolean | Prisma.InventoryItem$policiesArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryItemCountOutputTypeDefaultArgs<ExtArgs>
@@ -3778,6 +4018,7 @@ export type $InventoryItemPayload<ExtArgs extends runtime.Types.Extensions.Inter
     compatibility: Prisma.$InventoryCompatibilityPayload<ExtArgs>[]
     batches: Prisma.$InventoryBatchPayload<ExtArgs>[]
     balances: Prisma.$InventoryBalancePayload<ExtArgs>[]
+    stocktakeLines: Prisma.$InventoryStocktakeLinePayload<ExtArgs>[]
     lines: Prisma.$InventoryTransactionLinePayload<ExtArgs>[]
     policies: Prisma.$InventoryReorderPolicyPayload<ExtArgs>[]
   }
@@ -4216,6 +4457,7 @@ export interface Prisma__InventoryItemClient<T, Null = never, ExtArgs extends ru
   compatibility<T extends Prisma.InventoryItem$compatibilityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$compatibilityArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryCompatibilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   batches<T extends Prisma.InventoryItem$batchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$batchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   balances<T extends Prisma.InventoryItem$balancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$balancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stocktakeLines<T extends Prisma.InventoryItem$stocktakeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$stocktakeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryStocktakeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lines<T extends Prisma.InventoryItem$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   policies<T extends Prisma.InventoryItem$policiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$policiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReorderPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -4892,6 +5134,30 @@ export type InventoryItem$balancesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.InventoryBalanceScalarFieldEnum | Prisma.InventoryBalanceScalarFieldEnum[]
+}
+
+/**
+ * InventoryItem.stocktakeLines
+ */
+export type InventoryItem$stocktakeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryStocktakeLine
+   */
+  select?: Prisma.InventoryStocktakeLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryStocktakeLine
+   */
+  omit?: Prisma.InventoryStocktakeLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryStocktakeLineInclude<ExtArgs> | null
+  where?: Prisma.InventoryStocktakeLineWhereInput
+  orderBy?: Prisma.InventoryStocktakeLineOrderByWithRelationInput | Prisma.InventoryStocktakeLineOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryStocktakeLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryStocktakeLineScalarFieldEnum | Prisma.InventoryStocktakeLineScalarFieldEnum[]
 }
 
 /**

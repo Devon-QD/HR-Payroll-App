@@ -1,4 +1,4 @@
-import { ArrowLeftRight, PackageCheck, PackageMinus, Undo2 } from "lucide-react";
+import { ArrowLeftRight, PackageCheck, PackageMinus, SlidersHorizontal, Undo2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
@@ -11,7 +11,10 @@ const BUTTONS: { kind: MovementKind; label: string; icon: typeof PackageCheck }[
   { kind: "receive", label: "Receive", icon: PackageCheck },
   { kind: "transfer", label: "Move", icon: ArrowLeftRight },
   { kind: "return", label: "Take back", icon: Undo2 },
+  { kind: "adjust", label: "Correct", icon: SlidersHorizontal },
 ];
+
+const HREF: Partial<Record<MovementKind, string>> = { adjust: "/assets/inventory/correct?kind=adjust" };
 
 /** Links to the movement forms the viewer may use, optionally for one item. */
 export function MovementButtons({
@@ -37,7 +40,7 @@ export function MovementButtons({
           size={size}
           variant={kind === primary ? "default" : "outline"}
           nativeButton={false}
-          render={<Link href={`/assets/inventory/${kind}${itemId ? `?item=${encodeURIComponent(itemId)}` : ""}`} />}
+          render={<Link href={withItem(HREF[kind] ?? `/assets/inventory/${kind}`, itemId)} />}
         >
           <Icon data-icon="inline-start" />
           {label}
@@ -45,4 +48,9 @@ export function MovementButtons({
       ))}
     </>
   );
+}
+
+function withItem(href: string, itemId?: string): string {
+  if (!itemId) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}item=${encodeURIComponent(itemId)}`;
 }

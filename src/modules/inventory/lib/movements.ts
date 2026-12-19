@@ -6,7 +6,7 @@
 import { APP_TIME_ZONE } from "@/src/lib/today";
 import type { TransactionType } from "@/src/modules/inventory/lib/ledger-rules";
 
-export const MOVEMENT_KINDS = ["receive", "issue", "transfer", "return"] as const;
+export const MOVEMENT_KINDS = ["receive", "issue", "transfer", "return", "adjust", "damaged", "expired", "writeoff"] as const;
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 
 export function isMovementKind(value: unknown): value is MovementKind {
@@ -18,13 +18,34 @@ export const KIND_TYPE: Record<MovementKind, TransactionType> = {
   issue: "ISSUE",
   transfer: "TRANSFER",
   return: "RETURN",
+  adjust: "ADJUSTMENT",
+  damaged: "DAMAGED",
+  expired: "EXPIRED",
+  writeoff: "WRITE_OFF",
 };
+
+/** Corrections: they need inventory.adjust and a reason. */
+export const CORRECTION_KINDS: readonly MovementKind[] = ["adjust", "damaged", "expired", "writeoff"];
+
+/** Where each kind takes stock from and puts it to ("adjust" goes either way, chosen on the form). */
+export function kindTakesFrom(kind: MovementKind, direction: "add" | "remove" = "remove"): boolean {
+  if (kind === "adjust") return direction === "remove";
+  return kind === "issue" || kind === "transfer" || kind === "damaged" || kind === "expired" || kind === "writeoff";
+}
+export function kindPutsTo(kind: MovementKind, direction: "add" | "remove" = "remove"): boolean {
+  if (kind === "adjust") return direction === "add";
+  return kind === "receive" || kind === "transfer" || kind === "return";
+}
 
 export const KIND_TITLE: Record<MovementKind, string> = {
   receive: "Receive stock",
   issue: "Issue stock",
   transfer: "Move stock",
   return: "Take back stock",
+  adjust: "Correct stock",
+  damaged: "Record damaged stock",
+  expired: "Record expired stock",
+  writeoff: "Write off stock",
 };
 
 /** The printable note for each movement type. */
@@ -34,6 +55,11 @@ export const DOCUMENT_TITLE: Partial<Record<TransactionType, string>> = {
   TRANSFER: "Transfer note",
   RETURN: "Return note",
   OPENING: "Opening stock",
+  ADJUSTMENT: "Stock correction",
+  DAMAGED: "Damaged stock note",
+  EXPIRED: "Expired stock note",
+  WRITE_OFF: "Write-off note",
+  STOCKTAKE: "Stocktake adjustment",
 };
 
 export const RECIPIENT_TYPES = ["EMPLOYEE", "DEPARTMENT", "ASSET", "LOCATION", "PROJECT", "OTHER"] as const;

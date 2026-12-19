@@ -9,7 +9,10 @@ import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { requireInventoryActor } from "@/src/modules/inventory/data/inventory-access";
 import { fail, FormError, text, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import {
+  CORRECTION_KINDS,
   isMovementKind,
+  kindPutsTo,
+  kindTakesFrom,
   isRecipientType,
   KIND_TYPE,
   movementDate,
@@ -19,7 +22,7 @@ import {
 } from "@/src/modules/inventory/lib/movements";
 import { storeInventoryMovementFile } from "@/src/modules/inventory/lib/store-item-file";
 import { averageCosts } from "@/src/modules/inventory/services/costing";
-import { InventoryRefusal, postStockInTx, type StockLineInput, type StockRecipient } from "@/src/modules/inventory/services/stock-engine";
+import { InventoryRefusal, postStockInTx, reverseStock, type StockLineInput, type StockRecipient } from "@/src/modules/inventory/services/stock-engine";
 
 const DOCUMENT_KINDS = new Set(["DELIVERY_NOTE", "INVOICE", "PURCHASE_ORDER", "OTHER"]);
 
@@ -28,6 +31,10 @@ const KIND_PERMISSIONS = {
   issue: ["inventory.issue"],
   transfer: ["inventory.transfer"],
   return: ["inventory.issue", "inventory.receive"],
+  adjust: ["inventory.adjust"],
+  damaged: ["inventory.adjust"],
+  expired: ["inventory.adjust"],
+  writeoff: ["inventory.adjust"],
 } as const;
 
 const DONE: Record<MovementKind, (n: string) => string> = {
@@ -35,6 +42,10 @@ const DONE: Record<MovementKind, (n: string) => string> = {
   issue: (n) => `Issued: ${n}.`,
   transfer: (n) => `Moved: ${n}.`,
   return: (n) => `Taken back: ${n}.`,
+  adjust: (n) => `Corrected: ${n}.`,
+  damaged: (n) => `Recorded as damaged: ${n}.`,
+  expired: (n) => `Recorded as expired: ${n}.`,
+  writeoff: (n) => `Written off: ${n}.`,
 };
 
 /**
@@ -60,10 +71,13 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
     if (!parsed.ok) throw new FormError(parsed.message, "lines");
     const when = movementDate(text(formData, "occurredOn", 10));
     if (!when.ok) throw new FormError(when.message, "occurredOn");
-    const fromLocationId = kind === "issue" || kind === "transfer" ? text(formData, "fromLocationId", 40) : null;
-    const toLocationId = kind === "receive" || kind === "transfer" || kind === "return" ? text(formData, "toLocationId", 40) : null;
-    if ((kind === "issue" || kind === "transfer") && !fromLocationId) throw new FormError("Choose where the stock comes from.", "fromLocationId");
-    if ((kind === "receive" || kind === "transfer" || kind === "return") && !toLocationId) throw new FormError("Choose where the stock goes.", "toLocationId");
+    const direction = formData.get("direction") === "add" ? "add" : "remove";
+    const takes = kindTakesFrom(kind, direction);
+    const puts = kindPutsTo(kind, direction);
+    const fromLocationId = takes ? text(formData, "fromLocationId", 40) : null;
+    const toLocationId = puts ? text(formData, "toLocationId", 40) : null;
+    if (takes && !fromLocationId) throw new FormError("Choose where the stock comes from.", "fromLocationId");
+    if (puts && !toLocationId) throw new FormError("Choose where the stock goes.", "toLocationId");
     if (kind === "transfer" && fromLocationId === toLocationId) throw new FormError("Choose two different places.", "toLocationId");
 
     const recipient = kind === "issue" || kind === "return" ? await readRecipient(formData, actor.organizationId, kind) : null;
@@ -75,6 +89,7 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
     const reason = text(formData, "reason", 300);
     const notes = text(formData, "notes", 1000);
     if (kind === "return" && !reason) throw new FormError("Say why it came back.", "reason");
+    if (CORRECTION_KINDS.includes(kind) && !reason) throw new FormError("Give the reason.", "reason");
 
     const file = formData.get("file");
     const upload = kind === "receive" && file instanceof File && file.size > 0 ? file : null;
@@ -219,3 +234,29 @@ async function findOrCreateBatch(
   return created.id;
 }
 
+
+/**
+ * Undo a posted movement by posting its mirror (the original stays as it
+ * was, linked to the reversal). Refused when the stock has since moved on.
+ */
+export async function reverseMovement(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
+  const gate = await requireInventoryActor("inventory.adjust");
+  if (!gate.ok) return { status: "error", message: gate.message };
+  try {
+    const transactionId = text(formData, "transactionId", 40);
+    if (!transactionId) throw new FormError("Reload the page and try again.");
+    const reason = text(formData, "reason", 300);
+    if (!reason) throw new FormError("Give the reason for reversing it.", "reason");
+    const result = await reverseStock({
+      organizationId: gate.organizationId,
+      actorUserId: gate.userId,
+      transactionId,
+      reason,
+      audit: await getAuditRequestMetadata(formData),
+    });
+    revalidatePath("/assets/inventory", "layout");
+    return { status: "success", message: `Reversed by ${result.number}.`, redirectTo: `/assets/inventory/movements/${result.transactionId}` };
+  } catch (error) {
+    return fail(error, "The movement could not be reversed. Try again.");
+  }
+}

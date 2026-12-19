@@ -304,7 +304,9 @@ export const ModelName = {
   InventoryTransactionLine: 'InventoryTransactionLine',
   InventoryTransactionDocument: 'InventoryTransactionDocument',
   InventoryReorderPolicy: 'InventoryReorderPolicy',
-  InventorySequence: 'InventorySequence'
+  InventorySequence: 'InventorySequence',
+  InventoryStocktake: 'InventoryStocktake',
+  InventoryStocktakeLine: 'InventoryStocktakeLine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -5700,6 +5702,51 @@ export const InventorySequenceScalarFieldEnum = {
 } as const
 
 export type InventorySequenceScalarFieldEnum = (typeof InventorySequenceScalarFieldEnum)[keyof typeof InventorySequenceScalarFieldEnum]
+
+
+export const InventoryStocktakeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  number: 'number',
+  title: 'title',
+  status: 'status',
+  blind: 'blind',
+  locationIds: 'locationIds',
+  categoryIds: 'categoryIds',
+  notes: 'notes',
+  startedAt: 'startedAt',
+  startedByUserId: 'startedByUserId',
+  submittedAt: 'submittedAt',
+  submittedByUserId: 'submittedByUserId',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  decisionNote: 'decisionNote',
+  transactionId: 'transactionId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryStocktakeScalarFieldEnum = (typeof InventoryStocktakeScalarFieldEnum)[keyof typeof InventoryStocktakeScalarFieldEnum]
+
+
+export const InventoryStocktakeLineScalarFieldEnum = {
+  id: 'id',
+  stocktakeId: 'stocktakeId',
+  itemId: 'itemId',
+  locationId: 'locationId',
+  batchId: 'batchId',
+  expected: 'expected',
+  counted: 'counted',
+  countedAt: 'countedAt',
+  countedByUserId: 'countedByUserId',
+  reason: 'reason',
+  note: 'note',
+  addedDuringCount: 'addedDuringCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryStocktakeLineScalarFieldEnum = (typeof InventoryStocktakeLineScalarFieldEnum)[keyof typeof InventoryStocktakeLineScalarFieldEnum]
 
 
 export const SortOrder = {

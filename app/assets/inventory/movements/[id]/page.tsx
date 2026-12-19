@@ -10,6 +10,7 @@ import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
+import { ReverseMovementForm } from "@/src/modules/inventory/components/reverse-movement";
 import { money, movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
 import { getMovement } from "@/src/modules/inventory/data/get-movements";
@@ -43,7 +44,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
         chips={
           <>
             <RecordBandChip label={`${m.lines.length} line${m.lines.length === 1 ? "" : "s"}`} />
-            {m.status === "REVERSED" ? <RecordBandChip label="Reversed" tone="warning" /> : null}
+            {m.reversedBy ? <RecordBandChip label={`Reversed by ${m.reversedBy.number}`} tone="warning" /> : null}
             {m.reverses ? <RecordBandChip label={`Reverses ${m.reverses.number}`} tone="warning" /> : null}
           </>
         }
@@ -148,6 +149,12 @@ export default async function InventoryMovementPage({ params }: { params: Promis
               ) : null}
             </DetailList>
           </CalmCard>
+          {access.can("inventory.adjust") && !m.reverses && !m.reversedBy && m.type !== "STOCKTAKE" ? (
+            <CalmCard title="Recorded by mistake?">
+              <p className="mb-3 text-sm text-muted-foreground">Reversing puts the stock back as it was. It is refused if the stock has since been used.</p>
+              <ReverseMovementForm transactionId={m.id} number={m.number} />
+            </CalmCard>
+          ) : null}
           {m.documents.length ? (
             <CalmCard title="Papers" icon={FileText}>
               <ul className="space-y-2 text-sm">

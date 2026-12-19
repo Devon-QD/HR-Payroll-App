@@ -450,3 +450,13 @@ export async function getItemHistory(organizationId: string, itemId: string) {
     select: { id: true, action: true, description: true, createdAt: true, user: { select: { firstName: true, lastName: true } } },
   });
 }
+
+/** Items a duplicate can be merged into: in use, counted in the same unit. */
+export async function listMergeCandidates(organizationId: string, itemId: string, baseUnitId: string) {
+  const items = await prisma.inventoryItem.findMany({
+    where: { organizationId, status: "ACTIVE", baseUnitId, id: { not: itemId } },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, sku: true },
+  });
+  return items.map((i) => ({ id: i.id, label: `${i.name} (${i.sku})` }));
+}

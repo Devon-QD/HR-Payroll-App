@@ -1491,3 +1491,15 @@ export type InventoryReorderPolicy = Prisma.InventoryReorderPolicyModel
  * Per-organisation document numbers (RCV, ISS, TRF …), one row per kind and year.
  */
 export type InventorySequence = Prisma.InventorySequenceModel
+/**
+ * Model InventoryStocktake
+ * A stock count: the expected quantities are frozen when it starts, people
+ * count, someone with stocktake.approve accepts the differences, and one
+ * STOCKTAKE movement sets the stock to what was counted.
+ */
+export type InventoryStocktake = Prisma.InventoryStocktakeModel
+/**
+ * Model InventoryStocktakeLine
+ * 
+ */
+export type InventoryStocktakeLine = Prisma.InventoryStocktakeLineModel

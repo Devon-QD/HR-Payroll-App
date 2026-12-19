@@ -13,6 +13,7 @@ import { levelsError } from "@/src/modules/inventory/lib/levels";
 import { toMilli } from "@/src/modules/inventory/lib/quantity";
 import { parseFieldValue } from "@/src/modules/inventory/lib/starters";
 import { storeInventoryItemFile } from "@/src/modules/inventory/lib/store-item-file";
+import { mergeItems } from "@/src/modules/inventory/services/merge-items";
 import { postStockInTx } from "@/src/modules/inventory/services/stock-engine";
 
 type Actor = { userId: string; organizationId: string };
@@ -312,6 +313,28 @@ export async function deleteItem(_prev: InventoryFormState, formData: FormData):
     return { status: "success", message: `Deleted ${item.name}.`, redirectTo: "/assets/inventory" };
   } catch (error) {
     return fail(error, "The item could not be deleted.");
+  }
+}
+
+/** Merge a duplicate into the item to keep (stock, suppliers); the duplicate is archived. */
+export async function mergeItem(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
+  const actor = await gate("inventory.items.manage");
+  if (refused(actor)) return actor;
+  const adjust = await requireInventoryActor("inventory.adjust");
+  if (!adjust.ok) return { status: "error", message: "Merging moves stock, so it needs permission to correct stock too." };
+  try {
+    const duplicateId = required(formData, "id", "an item");
+    const targetId = required(formData, "targetId", "the item to keep");
+    const result = await mergeItems({ organizationId: actor.organizationId, actorUserId: actor.userId, duplicateId, targetId, audit: await getAuditRequestMetadata(formData) });
+    refresh(duplicateId);
+    refresh(targetId);
+    return {
+      status: "success",
+      message: `Merged into ${result.targetName}${result.movementNumber ? `; stock moved by ${result.movementNumber}` : ""}.`,
+      redirectTo: `/assets/inventory/items/${targetId}`,
+    };
+  } catch (error) {
+    return fail(error, "The items could not be merged.");
   }
 }
 

@@ -93,6 +93,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
 const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   items: "Item",
   movements: "Movement",
+  stocktakes: "Stocktake",
   allowances: "Allowance",
   appraisals: "Appraisal",
   assets: "Asset",
@@ -165,6 +166,8 @@ const PATH_LABELS: Record<string, string> = {
   "/assets/inventory/issue": "Issue stock",
   "/assets/inventory/transfer": "Move stock",
   "/assets/inventory/return": "Take back stock",
+  "/assets/inventory/correct": "Correct stock",
+  "/assets/inventory/stocktakes": "Stocktakes",
   "/administration/settings": "Advanced settings",
   "/governance/people": "People and access",
   "/governance/settings": "Approval policy",

@@ -9,13 +9,16 @@ import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { inventoryNavAccess, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 
-export type InventoryTabKey = "stock" | "movements" | "settings";
+export type InventoryTabKey = "stock" | "movements" | "stocktakes" | "settings";
 
 /** Inventory's own tabs. More arrive with later phases (Overview, Requests, Stocktakes, Replenish). */
 export function inventoryTabs(access: InventoryAccess): { key: InventoryTabKey; label: string; href: string }[] {
   return [
     { key: "stock" as const, label: "Stock", href: "/assets/inventory" },
     { key: "movements" as const, label: "Movements", href: "/assets/inventory/movements" },
+    access.can("inventory.stocktake") || access.can("inventory.stocktake.approve")
+      ? { key: "stocktakes" as const, label: "Stocktakes", href: "/assets/inventory/stocktakes" }
+      : null,
     access.can("inventory.settings") || access.can("inventory.items.manage") || access.can("inventory.thresholds.manage")
       ? { key: "settings" as const, label: "Settings", href: "/assets/inventory/settings" }
       : null,
