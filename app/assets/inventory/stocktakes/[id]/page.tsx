@@ -72,7 +72,7 @@ export default async function InventoryStocktakePage({ params }: { params: Promi
 
       <div className="mt-4 space-y-4">
         {s.stale > 0 && (counting || s.status === "SUBMITTED") ? (
-          <div className="rounded-xl border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-ink" role="status">
+          <div className="rounded-xl border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning-ink" role="status">
             Stock moved on {s.stale} line{s.stale === 1 ? "" : "s"} since the count started (something was received, issued or moved). Count {s.stale === 1 ? "it" : "them"} again before approval.
           </div>
         ) : null}

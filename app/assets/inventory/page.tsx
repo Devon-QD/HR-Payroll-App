@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
-import { AlertTriangle, Archive, Boxes, PackagePlus, PackageX, TrendingDown, X } from "lucide-react";
+import { AlertTriangle, Archive, Boxes, PackagePlus, PackageX, Pencil, TrendingDown, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
-import { DataTable } from "@/src/components/app/collection";
+import { DataTable, type DataTableColumn } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
 import { CalmCard } from "@/src/components/record/detail";
+import { ActivityTimeline, PanelActions, PanelCallout, PanelFigure, PanelPhoto, PanelSection, SELECTED_ROW_CLASS } from "@/src/components/record/panel-parts";
 import { AssetCountFilters } from "@/src/modules/assets/components/asset-count-filters";
 import { AssetRegisterWorkspace } from "@/src/modules/assets/components/asset-register-workspace";
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
-import { ItemThumb, LevelBar, LevelLegend, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
-import { MovementList } from "@/src/modules/inventory/components/movement-list";
+import { ItemThumb, LevelBar, LevelLegend, movementDay, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { IssueShortcut } from "@/src/modules/inventory/components/issue-shortcut";
 import { StarterSetupButton } from "@/src/modules/inventory/components/settings-forms";
 import { requireInventoryPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
-import { getItemDetail, getRegister, listUnits } from "@/src/modules/inventory/data/get-inventory";
-import { quantityLabel } from "@/src/modules/inventory/lib/levels";
+import { getItemDetail, getRegister, listUnits, type RegisterRow } from "@/src/modules/inventory/data/get-inventory";
+import { quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
 
 export const metadata: Metadata = { title: "Inventory" };
 export const dynamic = "force-dynamic";
@@ -44,6 +44,20 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
   };
   const locationName = new Map(locations.map((l) => [l.locationId, l.path]));
   const filtered = Boolean(params.q || params.category || params.location || status);
+  // With an item open beside the list, its place shows in the panel instead.
+  const whereColumn: DataTableColumn<RegisterRow> = {
+    id: "where",
+    header: "Where",
+    hideBelow: "xl",
+    cell: (row) =>
+      row.locations.length === 0 ? (
+        <span className="text-muted-foreground">—</span>
+      ) : row.locations.length === 1 ? (
+        <span className="truncate">{locationName.get(row.locations[0].locationId) ?? "Elsewhere"}</span>
+      ) : (
+        `${row.locations.length} places`
+      ),
+  };
 
   return (
     <InventoryFrame
@@ -127,7 +141,8 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
               getRowId={(row) => row.id}
               rowHref={(row) => href({ item: row.id })}
               rowLabel={(row) => `Show ${row.name}`}
-              rowClassName={(row) => (row.id === params.item ? "bg-tint" : undefined)}
+              rowClassName={(row) => (row.id === params.item ? SELECTED_ROW_CLASS : undefined)}
+              minWidthClassName={picked ? "md:min-w-0" : undefined}
               empty={
                 <EmptyState
                   variant="dashed"
@@ -140,7 +155,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                   header: "Item",
                   cell: (row) => (
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <ItemThumb itemId={row.id} photoFileId={row.photoFileId} name={row.name} size="sm" />
+                      <ItemThumb itemId={row.id} photoFileId={row.photoFileId} name={row.name} />
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate font-medium text-foreground">{row.name}</span>
                         <span className="truncate text-xs text-muted-foreground">{[row.sku, row.categoryPath].filter(Boolean).join(" · ")}</span>
@@ -148,36 +163,28 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                     </span>
                   ),
                 },
-                {
-                  id: "where",
-                  header: "Where",
-                  hideBelow: "xl",
-                  cell: (row) =>
-                    row.locations.length === 0 ? (
-                      <span className="text-muted-foreground">—</span>
-                    ) : row.locations.length === 1 ? (
-                      <span className="truncate">{locationName.get(row.locations[0].locationId) ?? "Elsewhere"}</span>
-                    ) : (
-                      `${row.locations.length} places`
-                    ),
-                },
-                {
-                  id: "level",
-                  header: "Level",
-                  hideBelow: "md",
-                  cell: (row) => <LevelBar available={row.available} levels={row.levels} status={row.stock} className="max-w-36" />,
-                },
+                ...(picked ? [] : [whereColumn]),
                 {
                   id: "available",
                   header: "Available",
-                  align: "end",
-                  cellClassName: "tabular-nums whitespace-nowrap",
+                  cellClassName: "tabular-nums",
                   cell: (row) => (
-                    <span>
-                      <span className="font-semibold">{quantityLabel(row.available, row.unit)}</span>
-                      {row.reserved ? <span className="block text-xs text-muted-foreground">{row.reserved} reserved</span> : null}
+                    <span className="flex min-w-28 flex-col gap-1.5">
+                      <span className="whitespace-nowrap">
+                        <span className="font-semibold text-foreground">{quantityLabel(row.available, row.unit)}</span>
+                        {row.reserved ? <span className="text-xs text-muted-foreground"> · {row.reserved} reserved</span> : null}
+                      </span>
+                      <LevelBar available={row.available} levels={row.levels} status={row.stock} className="max-w-40" />
                     </span>
                   ),
+                },
+                {
+                  id: "reorder",
+                  header: "Reorder at",
+                  align: "end",
+                  hideBelow: "md",
+                  cellClassName: "tabular-nums",
+                  cell: (row) => (row.levels?.reorderAt !== null && row.levels?.reorderAt !== undefined ? row.levels.reorderAt.toLocaleString("en-TT") : <span className="text-muted-foreground">—</span>),
                 },
                 {
                   id: "status",
@@ -197,51 +204,47 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
 }
 
 function Inspection({ detail, closeHref, access }: { detail: NonNullable<Awaited<ReturnType<typeof getItemDetail>>>; closeHref: string; access: InventoryAccess }) {
-  const { item } = detail;
+  const { item, levels } = detail;
   const unit = { name: item.baseUnit.name, plural: item.baseUnit.plural };
+  const active = item.status === "ACTIVE";
+  const canEdit = access.can("inventory.items.manage") && active;
   return (
     <CalmCard
       title={
-        <span className="flex min-w-0 items-center gap-2.5">
-          <ItemThumb itemId={item.id} photoFileId={item.photoFileId} name={item.name} />
-          <span className="min-w-0">
-            <span className="block truncate">{item.name}</span>
-            <span className="block truncate text-xs font-normal text-muted-foreground">{[item.sku, item.categoryPath].join(" · ")}</span>
-          </span>
+        <span className="min-w-0">
+          <span className="block truncate text-lg">{item.name}</span>
+          <span className="block truncate text-xs font-normal text-muted-foreground">{[item.sku, item.categoryPath].join(" · ")}</span>
         </span>
       }
       meta={
-        <Link href={closeHref} aria-label="Close" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
-          <X className="size-4" />
-        </Link>
+        <span className="flex items-center gap-1.5">
+          <StockStatusBadge status={detail.status} />
+          <Link href={closeHref} aria-label="Close" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+            <X className="size-4" />
+          </Link>
+        </span>
       }
     >
       <div className="space-y-4" data-testid="inventory-inspection">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-2xl font-semibold tabular-nums">{quantityLabel(detail.available, unit)}</p>
-          <StockStatusBadge status={detail.status} />
-        </div>
-        <LevelBar available={detail.available} levels={detail.levels} status={detail.status} />
-        {detail.levels ? (
-          <p className="text-xs text-muted-foreground">
-            {[
-              detail.levels.earlyWarnAt !== null ? `Early warning ${detail.levels.earlyWarnAt}` : null,
-              detail.levels.reorderAt !== null ? `reorder at ${detail.levels.reorderAt}` : null,
-              detail.levels.criticalAt !== null ? `critical ${detail.levels.criticalAt}` : null,
-              detail.levels.maxLevel !== null ? `max ${detail.levels.maxLevel}` : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        ) : (
-          <p className="text-xs text-muted-foreground">No levels set.</p>
-        )}
-        {detail.suggested ? <p className="rounded-lg bg-warning-bg px-3 py-2 text-sm text-warning-ink">Reorder about {quantityLabel(detail.suggested, unit)}.</p> : null}
+        {item.photoFileId ? <PanelPhoto src={`/assets/inventory/items/${item.id}/files/${item.photoFileId}`} alt={`Photo of ${item.name}`} /> : null}
 
-        <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">By location</p>
+        <div className="space-y-2">
+          <PanelFigure value={detail.available.toLocaleString("en-TT", { maximumFractionDigits: 3 })} label={`${(detail.available === 1 ? unit.name : (unit.plural ?? unit.name)).toLowerCase()} available`} />
+          <LevelBar available={detail.available} levels={levels} status={detail.status} className="h-2.5" />
+          <p className="flex justify-between gap-2 text-xs text-muted-foreground">
+            <span>{levels?.reorderAt !== null && levels?.reorderAt !== undefined ? `Reorder at ${levels.reorderAt}` : levels ? "No reorder point" : "No levels set"}</span>
+            {levels?.maxLevel !== null && levels?.maxLevel !== undefined ? <span>Max {levels.maxLevel}</span> : null}
+          </p>
+          {detail.reserved ? <p className="text-xs text-muted-foreground">{quantityLabel(detail.onHand, unit)} on hand, {detail.reserved} reserved for requests.</p> : null}
+        </div>
+
+        <LevelCallout available={detail.available} status={detail.status} reorderAt={levels?.reorderAt ?? null} suggested={detail.suggested} unit={unit} />
+
+        <PanelSection title={detail.stock.length > 1 ? "Storage locations" : "Storage location"}>
           {detail.stock.length === 0 ? (
             <p className="text-sm text-muted-foreground">None in stock.</p>
+          ) : detail.stock.length === 1 ? (
+            <p className="text-sm font-medium">{detail.stock[0].path}</p>
           ) : (
             <ul className="space-y-1.5 text-sm">
               {detail.stock.map((s) => (
@@ -254,29 +257,63 @@ function Inspection({ detail, closeHref, access }: { detail: NonNullable<Awaited
               ))}
             </ul>
           )}
-        </div>
+        </PanelSection>
 
-        <div>
-          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Recent</p>
-          <MovementList rows={detail.movements.slice(0, 5)} unit={unit} compact showCost={false} />
-        </div>
+        <PanelSection title="Recent movement">
+          <ActivityTimeline
+            empty="No movements yet."
+            entries={detail.movements.slice(0, 4).map((m) => ({
+              id: m.id,
+              href: `/assets/inventory/movements/${m.transactionId}`,
+              title: (
+                <>
+                  {m.label} {m.quantity.toLocaleString("en-TT", { maximumFractionDigits: 3 })}
+                  {m.toWhom ? <span className="font-normal text-muted-foreground"> · {m.toWhom}</span> : null}
+                </>
+              ),
+              meta: `${movementDay(m.occurredAt)} · ${m.number}`,
+              tone: m.sign > 0 ? "in" : m.sign < 0 ? "out" : "neutral",
+            }))}
+          />
+          {detail.movements.length > 4 ? (
+            <Link href={`/assets/inventory/movements?item=${item.id}`} className="mt-2 inline-block text-xs text-primary hover:underline">
+              All movements
+            </Link>
+          ) : null}
+        </PanelSection>
 
-        <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-          {item.status === "ACTIVE" ? <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive", "transfer"]} size="sm" /> : null}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}`} />}>
+        <PanelActions>
+          {active ? <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive"]} /> : null}
+          <Button variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}`} />}>
             Open item
           </Button>
-          {access.can("inventory.items.manage") && item.status === "ACTIVE" ? (
-            <Button size="sm" variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}/edit`} />}>
-              Edit
+          {canEdit ? (
+            <Button variant="ghost" size="icon" aria-label={`Edit ${item.name}`} nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}/edit`} />} className="!flex-none">
+              <Pencil />
             </Button>
           ) : null}
-        </div>
+        </PanelActions>
       </div>
     </CalmCard>
   );
+}
+
+/** Says why stock needs attention, and how much to order. */
+function LevelCallout({ available, status, reorderAt, suggested, unit }: { available: number; status: StockStatus; reorderAt: number | null; suggested: number | null; unit: { name: string; plural: string | null } }) {
+  const order = suggested ? ` · order about ${quantityLabel(suggested, unit)}` : "";
+  if (status === "out") return <PanelCallout tone="danger">Out of stock{order}</PanelCallout>;
+  if ((status === "critical" || status === "reorder") && reorderAt !== null) {
+    const below = reorderAt - available;
+    return (
+      <PanelCallout tone={status === "critical" ? "danger" : "warning"}>
+        {below > 0 ? `${below.toLocaleString("en-TT", { maximumFractionDigits: 3 })} below the reorder point` : "At the reorder point"}
+        {order}
+      </PanelCallout>
+    );
+  }
+  if (status === "early") return <PanelCallout tone="info">Getting low; reorder soon.</PanelCallout>;
+  if (status === "over") return <PanelCallout tone="info">More than the maximum is in stock.</PanelCallout>;
+  return null;
 }
 
 function GettingStarted({ access, hasCategories, hasUnits, hasLocations, hasItems }: { access: InventoryAccess; hasCategories: boolean; hasUnits: boolean; hasLocations: boolean; hasItems: boolean }) {

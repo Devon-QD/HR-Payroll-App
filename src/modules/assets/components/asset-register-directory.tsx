@@ -1,5 +1,6 @@
 "use client";
 
+import { SELECTED_ROW_CLASS } from "@/src/components/record/panel-parts";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -623,7 +624,7 @@ export function AssetRegisterDirectory({
               : `${basePath}?${previewQuery ? `${previewQuery}&` : ""}asset=${encodeURIComponent(row.id)}`
           }
           rowClassName={(row) =>
-            row.id === selectedId ? "bg-primary/10 shadow-[inset_3px_0_0_var(--color-primary)]" : undefined
+            row.id === selectedId ? SELECTED_ROW_CLASS : undefined
           }
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
