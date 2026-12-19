@@ -303,3 +303,49 @@ test("correct, record damage, reverse it, count and approve a stocktake, merge a
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
 });
+
+test("toner fits a printer: it shows on the printer's page and issues to it", async ({ page }) => {
+  await signIn(page);
+  const name = `E2E HP 230A toner ${Date.now().toString(36)}`;
+  await page.goto("/assets/inventory/items/new");
+  await page.locator("#item-name").fill(name);
+  await page.locator("#item-category").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Add item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/items\/(?!new)[^/?]+$/, { timeout: 30_000 });
+  const itemUrl = page.url();
+  const itemId = itemUrl.split("/").pop()!;
+  await page.goto(`/assets/inventory/receive?item=${itemId}`);
+  const receive = page.getByTestId("movement-form-receive");
+  await receive.getByLabel(`Quantity of ${name}`).fill("3");
+  await receive.getByRole("button", { name: "Receive 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+
+  // It fits one printer (an HP LaserJet when staging has one).
+  await page.goto(itemUrl);
+  await page.getByRole("button", { name: "Add a machine" }).click();
+  const select = page.locator(`#fit-asset-${itemId}`);
+  const printer = select.locator("option", { hasText: "HP LaserJet" });
+  const assetId = (await printer.count()) ? await printer.first().getAttribute("value") : await select.locator("option").nth(1).getAttribute("value");
+  await select.selectOption(assetId!);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("Added.").first()).toBeVisible({ timeout: 20_000 });
+
+  // The printer's page lists it, and Issue to this asset fills in the printer.
+  await page.goto(`/assets/${assetId}`);
+  await expect(page.getByText("Consumables").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name }).first()).toBeVisible();
+  await page.getByRole("link", { name: "Issue to this asset" }).first().click();
+  await page.waitForURL(/\/assets\/inventory\/issue\?item=.+&asset=/, { timeout: 30_000 });
+  const issue = page.getByTestId("movement-form-issue");
+  await expect(issue.locator("#mv-recipient-type")).toHaveValue("ASSET");
+  await expect(issue.locator("#mv-recipient")).toHaveValue(assetId!);
+  await issue.getByLabel(`Quantity of ${name}`).fill("1");
+  await issue.getByRole("button", { name: "Issue 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+
+  // Tidy up: archive it (an archived item leaves the printer's card).
+  await page.goto(itemUrl);
+  await page.getByRole("button", { name: "Archive" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible({ timeout: 20_000 });
+});

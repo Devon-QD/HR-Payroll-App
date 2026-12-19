@@ -93,7 +93,8 @@ export async function listAssetConsumables(organizationId: string, asset: { id: 
     listPolicies(organizationId),
     listCategories(organizationId),
     prisma.inventoryTransactionLine.findMany({
-      where: { itemId: { in: itemIds }, transaction: { organizationId, recipientAssetId: asset.id, type: "ISSUE", status: "POSTED" } },
+      // Issues that stand: not a reversal, and not reversed since (a reversal is also an ISSUE to the same asset).
+      where: { itemId: { in: itemIds }, transaction: { organizationId, recipientAssetId: asset.id, type: "ISSUE", status: "POSTED", reversesId: null, reversedBy: { is: null } } },
       select: { itemId: true, quantity: true, transaction: { select: { occurredAt: true } } },
     }),
   ]);
