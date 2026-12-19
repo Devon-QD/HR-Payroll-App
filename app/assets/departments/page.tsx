@@ -123,7 +123,7 @@ export default async function AssetDepartmentsPage({
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Assets"
+        title="Resources"
         description="Custodians and asset officers by department."
         icon={Building2}
       />

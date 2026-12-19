@@ -1,5 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowLeftRight,
+  History,
+  PackageMinus,
   Banknote,
   Calculator,
   Clock,
@@ -144,6 +147,10 @@ export type ShellServerNav = {
     setup: { key: string; label: string; href: string }[];
     canSubmitDrafts: boolean;
     canFindByTag: boolean;
+    /** False when the viewer sees stock only, not the asset register. */
+    hasAssets?: boolean;
+    /** Inventory links the viewer's inventory.* permissions allow, or null without inventory.view. */
+    inventory?: { receive: boolean; issue: boolean; transfer: boolean; stocktake: boolean; settings: boolean } | null;
   } | null;
   me: { hasDirectReports: boolean; hasAppraisals: boolean };
 };
@@ -668,10 +675,10 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
   },
   {
     id: "assets",
-    name: "Assets",
-    label: "Assets",
+    name: "Resources",
+    label: "Resources",
     description:
-      "The asset register, custody, locations, departments and verification.",
+      "Assets and stock: the asset register, custody, inventory, locations and verification.",
     icon: Package,
     owns: { prefixes: ["/assets"] },
     placement: "main",
@@ -681,76 +688,61 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
     groups: (viewer) => {
       const nav = viewer.server.assets;
       if (!viewer.server.assetsEnabled || !nav) return [];
-      const sectionIcon: Record<string, LucideIcon> = {
-        register: Boxes,
-        inventory: PackageOpen,
-        locations: MapPin,
-        departments: Building2,
-        verification: PackageCheck,
-      };
-      const setupIcon: Record<string, LucideIcon> = {
-        groups: Tags,
-        lists: ListChecks,
-        access: ShieldCheck,
-        classify: Tags,
-      };
-      const main: ShellNavItem[] = nav.sections
-        .filter((section) => section.key !== "setup")
-        .map((section) => ({
-          id: `assets-${section.key}`,
-          label: section.label,
-          href: section.href,
-          icon: sectionIcon[section.key] ?? Package,
-        }));
-      const candidates: (ShellNavItem | null)[] = [
-        nav.canFindByTag
-          ? {
-              id: "assets-by-tag",
-              label: "Find by tag",
-              href: "/assets/by-tag",
-              icon: ScanLine,
-            }
-          : null,
-        nav.canSubmitDrafts
-          ? {
-              id: "assets-receive",
-              label: "Bulk receive",
-              href: "/assets/receive",
-              icon: PackagePlus,
-            }
-          : null,
-        nav.canSubmitDrafts
-          ? {
-              id: "assets-drafts",
-              label: "Drafts",
-              href: "/assets/drafts",
-              icon: FilePlus2,
-            }
-          : null,
-        {
-          id: "assets-reports",
-          label: "Asset reports",
-          href: "/reports?category=assets",
-          icon: ChartColumnBig,
+      const hasAssets = nav.hasAssets !== false;
+      const inv = nav.inventory ?? null;
+      const section = (key: string) => nav.sections.find((s) => s.key === key);
+      const link = (
+        id: string,
+        label: string,
+        href: string,
+        icon: LucideIcon,
+        extra: Partial<ShellNavItem> = {},
+      ): ShellNavItem => ({ id, label, href, icon, ...extra });
+      const pick = (items: (ShellNavItem | null | undefined | false)[]) =>
+        items.filter((item): item is ShellNavItem => Boolean(item));
+
+      // Two engines, one menu: assets are tracked one by one, stock by quantity.
+      const overview = pick([
+        link("assets-overview", "Overview", "/assets/overview", LayoutDashboard),
+      ]);
+      const verification = section("verification");
+      const assets = pick([
+        hasAssets && link("assets-register", "Asset register", "/assets", Boxes),
+        hasAssets && verification && link("assets-verification", "Verification", verification.href, PackageCheck),
+        hasAssets && nav.canSubmitDrafts && link("assets-receive", "Bulk receive", "/assets/receive", PackagePlus),
+        hasAssets && nav.canSubmitDrafts && link("assets-drafts", "Drafts", "/assets/drafts", FilePlus2),
+      ]);
+      const inventory = pick([
+        inv && link("assets-inventory", "Stock register", "/assets/inventory", PackageOpen),
+        inv?.receive && link("assets-inventory-receive", "Receive stock", "/assets/inventory/receive", PackagePlus),
+        inv?.issue && link("assets-inventory-issue", "Issue stock", "/assets/inventory/issue", PackageMinus),
+        inv?.stocktake && link("assets-inventory-stocktakes", "Stocktakes", "/assets/inventory/stocktakes", ClipboardCheck),
+      ]);
+      const operations = pick([
+        hasAssets && nav.canFindByTag && link("assets-by-tag", "Find by tag", "/assets/by-tag", ScanLine),
+        inv?.transfer && link("assets-inventory-transfer", "Move stock", "/assets/inventory/transfer", ArrowLeftRight),
+        inv && link("assets-inventory-movements", "Stock history", "/assets/inventory/movements", History),
+      ]);
+      const setupFirst = nav.setup[0];
+      const management = pick([
+        hasAssets && section("locations") && link("assets-locations", "Locations", "/assets/locations", MapPin),
+        hasAssets && section("departments") && link("assets-departments", "Departments", "/assets/departments", Building2),
+        link("assets-reports", "Reports", "/reports?category=assets", ChartColumnBig, {
           anyOf: REPORT_CATEGORY_PERMISSIONS.assets,
           match: ["/reports/assets"],
           query: { category: "assets" },
-        },
-      ];
-      const work = candidates.filter(
-        (item): item is ShellNavItem => item !== null,
-      );
-      const setup: ShellNavItem[] = nav.setup.map((link) => ({
-        id: `assets-setup-${link.key}`,
-        label: link.label,
-        href: link.href,
-        icon: setupIcon[link.key] ?? Settings,
-        exact: link.key === "groups",
-      }));
+        }),
+        inv?.settings && link("assets-inventory-settings", "Stock settings", "/assets/inventory/settings", Settings),
+        hasAssets && setupFirst && link("assets-setup", "Asset setup", setupFirst.href, Tags, {
+          match: ["/assets/setup", "/assets/access"],
+        }),
+      ]);
       return [
-        { id: "assets-main", label: "Register", items: main },
-        { id: "assets-work", label: "Work", items: work },
-        { id: "assets-setup", label: "Setup", items: setup },
+        { id: "assets-main", items: overview },
+        { id: "assets-assets", label: "Assets", items: assets },
+        { id: "assets-stock", label: "Inventory", items: inventory },
+        { id: "assets-work", label: "Operations", items: operations },
+        { id: "assets-setup", label: "Management", items: management },
       ];
     },
   },

@@ -107,7 +107,7 @@ export default async function LocationsPage({
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Assets"
+        title="Resources"
         description="Sites, buildings, floors and rooms. Renaming a room keeps its history and its QR label."
         icon={MapPin}
         actions={

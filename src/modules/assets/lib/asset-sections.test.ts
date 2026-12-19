@@ -14,12 +14,12 @@ const access = (allowed: string[]): AssetNavAccess => ({
 
 describe("asset sections", () => {
   it("everyone with asset access sees the register, locations and departments", () => {
-    expect(assetSections(access([])).map((s) => s.key)).toEqual(["register", "locations", "departments"]);
+    expect(assetSections(access([])).map((s) => s.key)).toEqual(["overview", "register", "locations", "departments"]);
   });
 
   it("verification and setup follow organisation-wide rights", () => {
     const keys = assetSections(access(["verify", "configure_categories"])).map((s) => s.key);
-    expect(keys).toEqual(["register", "locations", "departments", "verification", "setup"]);
+    expect(keys).toEqual(["overview", "register", "locations", "departments", "verification", "setup"]);
     // Whole-register viewers may open the campaigns too, as the page allows.
     expect(assetSections(access(["view"])).map((s) => s.key)).toContain("verification");
   });

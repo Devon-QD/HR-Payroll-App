@@ -293,7 +293,7 @@ export default async function AssetSetupPage({
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Assets"
+        title="Resources"
         description="Groups are the teams that look after kinds of assets. Categories decide the group and the details asked when an asset is registered."
         icon={Settings2}
         actions={

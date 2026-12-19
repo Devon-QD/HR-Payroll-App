@@ -53,14 +53,28 @@ export const getShellServerNav = cache(
     let assets: ShellServerNav["assets"] = null;
     if (assetsEnabled) {
       const access = await getAssetAccess().catch(() => null);
-      if (access?.can("view")) {
+      const hasAssets = Boolean(access?.can("view"));
+      const can = (code: string) => capabilities.permissions.includes(code);
+      const hasStock = can("inventory.view");
+      if (hasAssets || hasStock) {
+        const navAccess =
+          hasAssets && access ? access : { can: () => false, canEverywhere: () => false, capabilities };
         assets = {
-          sections: assetSections(access),
-          setup: assetSetupLinks(access),
-          canSubmitDrafts: capabilities.permissions.some((code) =>
-            DRAFT_PERMISSIONS.ASSET.submit.includes(code),
-          ),
-          canFindByTag: true,
+          sections: assetSections(navAccess),
+          setup: hasAssets && access ? assetSetupLinks(access) : [],
+          canSubmitDrafts:
+            hasAssets && capabilities.permissions.some((code) => DRAFT_PERMISSIONS.ASSET.submit.includes(code)),
+          canFindByTag: hasAssets,
+          hasAssets,
+          inventory: hasStock
+            ? {
+                receive: can("inventory.receive"),
+                issue: can("inventory.issue"),
+                transfer: can("inventory.transfer"),
+                stocktake: can("inventory.stocktake") || can("inventory.stocktake.approve"),
+                settings: can("inventory.settings"),
+              }
+            : null,
         };
       }
     }

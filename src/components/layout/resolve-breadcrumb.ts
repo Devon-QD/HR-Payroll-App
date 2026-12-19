@@ -162,6 +162,7 @@ const HIDDEN_SEGMENTS = new Set([
 
 /** Full-path labels that override the generic segment label. */
 const PATH_LABELS: Record<string, string> = {
+  "/assets/overview": "Overview",
   "/assets/inventory/receive": "Receive stock",
   "/assets/inventory/issue": "Issue stock",
   "/assets/inventory/transfer": "Move stock",

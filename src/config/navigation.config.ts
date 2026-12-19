@@ -197,13 +197,14 @@ export const navigationConfig: NavSection[] = [
         anyOf: ["payroll.view", "payroll.setup", "payroll.manage"],
       },
       {
-        title: "Assets",
+        title: "Resources",
         href: "/assets",
         icon: Package,
         module: "assets",
         // assets.scoped_view: client-only marker for users whose asset access
         // comes from scoped grants (see getScopedAssetNavPermissions).
-        anyOf: ["assets.view", "assets.manage", "assets.scoped_view"],
+        // inventory.view: stock without the asset register.
+        anyOf: ["assets.view", "assets.manage", "assets.scoped_view", "inventory.view"],
       },
       {
         title: "Reports",

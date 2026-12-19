@@ -43,7 +43,7 @@ export default async function AssetListsPage() {
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Assets"
+        title="Resources"
         description="How assets are used, how they move and how the organisation holds them. Each asset can carry one value from each list; a category can preselect them for new assets."
         icon={Settings2}
       />

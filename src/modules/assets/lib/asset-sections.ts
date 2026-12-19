@@ -1,10 +1,10 @@
 /**
- * The Assets module's own navigation: the tabs under the page title and the
+ * The Resources module's own navigation (it lives under /assets): the tabs under the page title and the
  * links inside Setup. Which ones show follows the viewer's asset access, so a
  * tab never leads to a page that would refuse them.
  */
 
-export type AssetSectionKey = "register" | "inventory" | "locations" | "departments" | "verification" | "setup";
+export type AssetSectionKey = "overview" | "register" | "inventory" | "locations" | "departments" | "verification" | "setup";
 export type AssetSetupKey = "groups" | "lists" | "access" | "classify";
 
 export type AssetNavLink<K extends string> = { key: K; label: string; href: string };
@@ -37,7 +37,8 @@ export function assetSetupLinks(access: AssetNavAccess): AssetNavLink<AssetSetup
 export function assetSections(access: AssetNavAccess): AssetNavLink<AssetSectionKey>[] {
   const setup = assetSetupLinks(access);
   return [
-    { key: "register" as const, label: "Register", href: "/assets" },
+    { key: "overview" as const, label: "Overview", href: "/assets/overview" },
+    { key: "register" as const, label: "Asset register", href: "/assets" },
     access.capabilities?.can("inventory.view")
       ? { key: "inventory" as const, label: "Inventory", href: "/assets/inventory" }
       : null,

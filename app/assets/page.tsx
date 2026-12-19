@@ -218,7 +218,7 @@ export default async function AssetsPage({
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Assets"
+        title="Asset register"
         description="Company equipment, who holds it and where it is."
         icon={Package}
         actions={
