@@ -1,19 +1,12 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { FileUp, PenLine } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { HubSectionNav } from "@/src/components/layout/hub-ui";
 import { PageAlert } from "@/src/components/ui/page-alert";
-import {
-  EmployeeFileAttentionList,
-  EmployeeFileStatusBand,
-} from "@/src/modules/hr/components/employee-file-attention";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { formatDisplayDate } from "@/src/lib/format";
 import { EmployeeFileBulkUpload } from "@/src/modules/hr/components/employee-file-bulk-upload";
-import { EmployeeFileChecklist } from "@/src/modules/hr/components/employee-file-checklist";
-import { EmployeeFileIndex } from "@/src/modules/hr/components/employee-file-index";
+import { EmployeeFileCv } from "@/src/modules/hr/components/employee-file-cv";
 import { EmployeeFileMoreActions } from "@/src/modules/hr/components/employee-file-more-actions";
 import { EmployeeFileUpdateRequestsList } from "@/src/modules/hr/components/employee-file-update-requests";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
@@ -23,9 +16,16 @@ import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-fil
 import { getEmployeeFileExtras } from "@/src/modules/hr/data/get-employee-file-extras";
 import { getEmployeeFileUpdateRequests } from "@/src/modules/hr/data/get-employee-file-update-requests";
 import { getEmployeeById } from "@/src/modules/hr/data/get-employee-form-data";
+import { listJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { resolveEmployeeCorrespondenceAccess } from "@/src/modules/hr/data/require-people-access";
 import { buildEmployeeFileAttention } from "@/src/modules/hr/lib/employee-file-attention";
 import {
+  buildEmployeeFileCv,
+  cvSummaryLine,
+  type CvCareerLine,
+} from "@/src/modules/hr/lib/employee-file-cv";
+import {
+  EMPLOYEE_FILE_FACETS,
   credentialMatchesFacet,
   letterMatchesFacet,
   parseEmployeeFileFacet,
@@ -90,7 +90,7 @@ export default async function EmployeeDocumentsPage({
           : undefined;
   const facet = parseEmployeeFileFacet(query.facet ?? facetFromLegacy);
 
-  const [list, extras, checklist, updateRequests] = await Promise.all([
+  const [list, extras, checklist, updateRequests, jobChanges] = await Promise.all([
     getEmployeeCorrespondenceList(id, {
       managerView: access.isManagerView,
       filters:
@@ -111,6 +111,11 @@ export default async function EmployeeDocumentsPage({
     access.canManage
       ? getEmployeeFileUpdateRequests(id)
       : Promise.resolve([]),
+    access.isManagerView
+      ? Promise.resolve([])
+      : getSessionOrganizationId().then((organizationId) =>
+          organizationId ? listJobChanges(organizationId, id) : [],
+        ),
   ]);
 
   if (!list) {
@@ -146,26 +151,56 @@ export default async function EmployeeDocumentsPage({
     trainingMatchesFacet(item, facet),
   );
 
-  const hasRecords =
-    qualifications.length > 0 ||
-    credentials.length > 0 ||
-    trainingRecords.length > 0;
-  const showRequired = Boolean(checklist || access.canManage);
-
-  const attentionOutsideChecklist = showRequiredChecklist(checklist, access.canManage)
-    ? attention.items.filter((item) => !item.key.startsWith("missing-"))
-    : attention.items;
-
-  const jumpItems = [
-    ...(attentionOutsideChecklist.length > 0
-      ? [{ href: "#needs-attention", label: "Needs attention" }]
-      : []),
-    ...(showRequired ? [{ href: "#required", label: "Required" }] : []),
-    ...(list.items.length > 0
-      ? [{ href: "#letters", label: "Letters" }]
-      : []),
-    ...(hasRecords ? [{ href: "#records", label: "Records" }] : []),
+  // Career with us: where they joined, then each move or acting role that
+  // took effect, newest first. Read from job changes; nothing is copied.
+  const career: CvCareerLine[] = [
+    ...jobChanges
+      .filter((change) => ["Done", "In effect", "Ended"].includes(change.status))
+      .map((change) => ({
+        key: change.id,
+        title: change.place,
+        detail: change.kind,
+        from: change.from,
+        to: change.to,
+        href: change.href,
+      })),
   ];
+  const hireDate = chrome.hireDate
+    ? chrome.hireDate.toISOString().slice(0, 10)
+    : null;
+  if (hireDate && career.length === 0 && chrome.positionTitle) {
+    career.push({
+      key: "current",
+      title: chrome.departmentName
+        ? `${chrome.positionTitle}, ${chrome.departmentName}`
+        : chrome.positionTitle,
+      detail: null,
+      from: hireDate,
+      to: null,
+      href: null,
+    });
+  }
+
+  const sections = buildEmployeeFileCv({
+    employeeId,
+    canManage: access.canManage,
+    facet,
+    idType: employee.idType ?? null,
+    career,
+    qualifications: filteredQualifications,
+    credentials: filteredCredentials,
+    trainingRecords: filteredTraining,
+    checklist: checklist?.items ?? [],
+    letters: filteredLetters,
+    letterHref: (letterId) =>
+      `/people/employees/${employeeId}/documents/${letterId}`,
+    formatDate: (iso) => formatDisplayDate(iso),
+  });
+
+  // Missing documents already show on their own row.
+  const attentionElsewhere = attention.items.filter(
+    (item) => !item.key.startsWith("missing-"),
+  );
 
   return (
     <EmployeeSectionChrome
@@ -175,23 +210,6 @@ export default async function EmployeeDocumentsPage({
       actions={
         access.canManage ? (
           <PageActionsEnd>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href={`${baseHref}#upload`} />}
-            >
-              <FileUp />
-              Upload
-            </Button>
-            <Button
-              nativeButton={false}
-              render={
-                <Link href={`/people/employees/${employeeId}/documents/new`} />
-              }
-            >
-              <PenLine />
-              New letter
-            </Button>
             <EmployeeFileMoreActions employeeId={employeeId} />
           </PageActionsEnd>
         ) : undefined
@@ -204,82 +222,51 @@ export default async function EmployeeDocumentsPage({
       ) : null}
 
       <div className="space-y-6">
-        <EmployeeFileStatusBand
-          attention={attention}
-          completeness={
+        {/* Legacy / Overview deep-links */}
+        <div id="required" className="sr-only" aria-hidden>
+          Required
+        </div>
+        <div id="checklist" className="sr-only" aria-hidden>
+          Checklist
+        </div>
+
+        {access.canManage && updateRequests.length > 0 ? (
+          <EmployeeFileUpdateRequestsList
+            requests={updateRequests}
+            canManage
+            employeeId={employeeId}
+            heading="Sent in by the employee, to review"
+          />
+        ) : null}
+
+        {access.canManage && checklist ? (
+          <EmployeeFileBulkUpload
+            employeeId={employeeId}
+            slots={checklist.packSlots}
+            packName={checklist.pack?.name ?? null}
+            openOnHash
+            showTrigger={false}
+          />
+        ) : null}
+
+        <EmployeeFileCv
+          employeeId={employeeId}
+          sections={sections}
+          summary={
             checklist
-              ? {
+              ? cvSummaryLine({
                   completeCount: checklist.completeCount,
                   totalCount: checklist.totalCount,
-                  percentComplete: checklist.percentComplete,
-                  isComplete: checklist.isComplete,
-                }
+                })
               : null
           }
-        />
-
-        <HubSectionNav items={jumpItems} />
-
-        {/* Missing required documents are listed (with Upload) under
-            Required below — show only the other attention items here. */}
-        {attentionOutsideChecklist.length > 0 ? (
-          <EmployeeFileAttentionList items={attentionOutsideChecklist} />
-        ) : null}
-
-        {showRequired ? (
-          <section
-            id="required"
-            className="scroll-mt-24 space-y-4 border-t border-border/60 pt-6"
-          >
-            {/* Legacy / Overview deep-links */}
-            <div id="checklist" className="sr-only" aria-hidden>
-              Checklist
-            </div>
-
-            {access.canManage ? (
-              <EmployeeFileUpdateRequestsList
-                requests={updateRequests}
-                canManage
-                employeeId={employeeId}
-                heading="Uploads to review"
-              />
-            ) : null}
-
-            {access.canManage && checklist ? (
-              <EmployeeFileBulkUpload
-                employeeId={employeeId}
-                slots={checklist.packSlots}
-                packName={checklist.pack?.name ?? null}
-                openOnHash
-                showTrigger={false}
-              />
-            ) : null}
-
-            {checklist ? (
-              <EmployeeFileChecklist
-                employeeId={employeeId}
-                checklist={checklist}
-                canManage={access.canManage}
-                readOnly={access.isManagerView}
-                heading={checklist.requiredLabel}
-                compact
-                showVisibilityBadge={access.canManage}
-              />
-            ) : null}
-          </section>
-        ) : null}
-
-        <EmployeeFileIndex
-          employeeId={employeeId}
-          baseHref={baseHref}
+          summaryComplete={Boolean(checklist?.isComplete)}
+          attention={attentionElsewhere}
           facet={facet}
-          letters={filteredLetters}
-          qualifications={filteredQualifications}
-          credentials={filteredCredentials}
-          trainingRecords={filteredTraining}
-          showConfidentialBadge={access.canManage}
-          canManage={access.canManage}
-          showFacetChips={access.canManage || access.isManagerView}
+          facets={EMPLOYEE_FILE_FACETS.filter((key) =>
+            key === "confidential" ? access.canManage : true,
+          ).filter(() => access.canManage || access.isManagerView)}
+          baseHref={baseHref}
           emptyMessage={
             access.isManagerView
               ? "No manager-visible letters or records match this filter."
@@ -289,8 +276,4 @@ export default async function EmployeeDocumentsPage({
       </div>
     </EmployeeSectionChrome>
   );
-}
-
-function showRequiredChecklist(checklist: unknown, canManage: boolean): boolean {
-  return Boolean(checklist || canManage);
 }

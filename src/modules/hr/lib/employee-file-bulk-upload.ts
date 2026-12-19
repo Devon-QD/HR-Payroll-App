@@ -4,10 +4,12 @@
 
 import {
   EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES,
+  STANDARD_CHECKLIST_ITEM_TYPES,
   type EmployeeFileChecklistItemType,
   type PackChecklistSlot,
   checklistItemLabel,
   supportsCredentialUpload,
+  supportsDirectAttachment,
 } from "@/src/modules/hr/lib/employee-file-checklist";
 
 export type BulkUploadSlotDraft = {
@@ -30,7 +32,7 @@ export function buildBulkUploadSlots(
   const slots =
     packSlots.length > 0
       ? [...packSlots].sort((a, b) => a.sortOrder - b.sortOrder)
-      : EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES.map((itemType, index) => ({
+      : STANDARD_CHECKLIST_ITEM_TYPES.map((itemType, index) => ({
           itemType,
           required: itemType !== "MARRIAGE_CERTIFICATE",
           sortOrder: (index + 1) * 10,
@@ -42,7 +44,7 @@ export function buildBulkUploadSlots(
       (slot) =>
         supportsCredentialUpload(slot.itemType) ||
         slot.itemType === "ACADEMIC_CERTIFICATES" ||
-        slot.itemType === "ASSUMPTION_OF_DUTY",
+        supportsDirectAttachment(slot.itemType),
     )
     .map((slot) => ({
       itemType: slot.itemType,

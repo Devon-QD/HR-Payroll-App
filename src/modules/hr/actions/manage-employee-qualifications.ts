@@ -148,6 +148,8 @@ type ParsedQualificationFields = {
   degreeType: QualificationDegreeType | null;
   customTypeLabel: string | null;
   programme: string | null;
+  awardClass: string | null;
+  inProgress: boolean;
   issuer: string | null;
   issueDate: Date | null;
   yearRaw: string;
@@ -183,6 +185,8 @@ function parseQualificationFormFields(
   const degreeTypeRaw = textValue(formData, "degreeType");
   const customTypeLabelRaw = textValue(formData, "customTypeLabel");
   const programmeRaw = textValue(formData, "programme");
+  const awardClass = nullableText(formData, "awardClass");
+  const inProgress = checkboxValue(formData, "inProgress");
   const issuer = nullableText(formData, "issuer");
   const issueDate = parseDate(textValue(formData, "issueDate"));
   const yearRaw = textValue(formData, "year");
@@ -292,6 +296,8 @@ function parseQualificationFormFields(
     degreeType,
     customTypeLabel,
     programme,
+    awardClass,
+    inProgress,
     issuer,
     issueDate,
     yearRaw,
@@ -328,6 +334,8 @@ export async function createEmployeeQualificationDocument(
     degreeType,
     customTypeLabel,
     programme,
+    awardClass,
+    inProgress,
     issuer,
     issueDate,
     year,
@@ -384,6 +392,8 @@ export async function createEmployeeQualificationDocument(
           degreeType,
           customTypeLabel,
           programme,
+          awardClass,
+          inProgress,
           issuer,
           issueDate,
           year,
@@ -478,6 +488,8 @@ export async function updateEmployeeQualificationDocument(
     degreeType,
     customTypeLabel,
     programme,
+    awardClass,
+    inProgress,
     issuer,
     issueDate,
     year,
@@ -548,6 +560,8 @@ export async function updateEmployeeQualificationDocument(
           degreeType,
           customTypeLabel,
           programme,
+          awardClass,
+          inProgress,
           issuer,
           issueDate,
           year,

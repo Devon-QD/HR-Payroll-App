@@ -500,7 +500,10 @@ export const EmployeeFileChecklistItemType = {
   COPY_OF_ID: 'COPY_OF_ID',
   BIRTH_CERTIFICATE: 'BIRTH_CERTIFICATE',
   MARRIAGE_CERTIFICATE: 'MARRIAGE_CERTIFICATE',
-  ASSUMPTION_OF_DUTY: 'ASSUMPTION_OF_DUTY'
+  ASSUMPTION_OF_DUTY: 'ASSUMPTION_OF_DUTY',
+  WORK_PERMIT: 'WORK_PERMIT',
+  POLICE_CERTIFICATE: 'POLICE_CERTIFICATE',
+  RESUME: 'RESUME'
 } as const
 
 export type EmployeeFileChecklistItemType = (typeof EmployeeFileChecklistItemType)[keyof typeof EmployeeFileChecklistItemType]

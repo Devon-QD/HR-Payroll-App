@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getExpiryStatus } from "@/src/modules/hr/lib/correspondence-visibility";
 import {
   type ChecklistCompletenessSummary,
   type EmployeeFileChecklistItemType,
@@ -8,6 +9,7 @@ import {
   formatRequiredCompletenessLabel,
   resolveEmployeeFileChecklist,
   summarizeChecklistCompleteness,
+  withWorkPermitSlot,
 } from "@/src/modules/hr/lib/employee-file-checklist";
 import {
   packSlotsFromItems,
@@ -21,6 +23,14 @@ export type EmployeeFileChecklistView = {
   items: Array<
     ResolvedChecklistItem & {
       downloadHref: string | null;
+      /** Number and dates of the credential behind ID, permit and certificate slots. */
+      details: {
+        referenceNumber: string | null;
+        issueDate: string | null;
+        expiryDate: string | null;
+        expiryStatus: "EXPIRED" | "EXPIRING" | "OK";
+      } | null;
+      fileName: string | null;
       linkedHref: string | null;
       checklistItemId: string | null;
       storedFileId: string | null;
@@ -109,6 +119,7 @@ export async function getEmployeeFileChecklist(
       id: true,
       organizationId: true,
       workforceCategory: true,
+      idType: true,
       contracts: {
         where: { isCurrent: true },
         select: { contractType: true },
@@ -128,8 +139,9 @@ export async function getEmployeeFileChecklist(
     contractType: employee.contracts[0]?.contractType ?? null,
   });
 
+  const isNonNational = employee.idType === "NON_NATIONAL";
   const packSlots = pack
-    ? packSlotsFromItems(pack.items)
+    ? withWorkPermitSlot(packSlotsFromItems(pack.items), isNonNational)
     : undefined;
 
   const visibilityFilter = options?.selfServiceOnly
@@ -177,6 +189,9 @@ export async function getEmployeeFileChecklist(
           storageKey: true,
           storedFileId: true,
           employeeVisible: true,
+          referenceNumber: true,
+          issueDate: true,
+          expiryDate: true,
         },
         orderBy: { createdAt: "desc" },
       }),
@@ -225,6 +240,7 @@ export async function getEmployeeFileChecklist(
       correspondences,
       selfServiceOnly: options?.selfServiceOnly,
       packItems: packSlots,
+      isNonNational,
     }),
     openRequests.map((request) => ({
       requestType: request.requestType,
@@ -278,9 +294,25 @@ export async function getEmployeeFileChecklist(
         null;
     }
 
+    const credential =
+      item.sourceKind === "credential" && item.credentialId
+        ? credentialById.get(item.credentialId)
+        : undefined;
+
     return {
       ...item,
       downloadHref,
+      details: credential
+        ? {
+            referenceNumber: credential.referenceNumber,
+            issueDate: credential.issueDate?.toISOString().slice(0, 10) ?? null,
+            expiryDate:
+              credential.expiryDate?.toISOString().slice(0, 10) ?? null,
+            expiryStatus: getExpiryStatus(credential.expiryDate),
+          }
+        : null,
+      fileName:
+        item.sourceKind === "attachment" ? (override?.fileName ?? null) : null,
       linkedHref: checklistLinkedHref(employeeId, item, options),
       checklistItemId: override?.id ?? null,
       storedFileId,

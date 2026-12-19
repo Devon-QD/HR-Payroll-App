@@ -65,6 +65,7 @@ export async function createEmployeeCredential(
   const employeeId = textValue(formData, "employeeId");
   const name = textValue(formData, "name");
   const issuer = nullableText(formData, "issuer");
+  const referenceNumber = nullableText(formData, "referenceNumber");
   const issueDate = parseDate(textValue(formData, "issueDate"));
   const expiryDate = parseDate(textValue(formData, "expiryDate"));
   const employeeVisible = checkboxValue(formData, "employeeVisible");
@@ -122,6 +123,7 @@ export async function createEmployeeCredential(
           employeeId: employee.id,
           name,
           issuer,
+          referenceNumber,
           issueDate,
           expiryDate,
           employeeVisible,
@@ -192,6 +194,7 @@ export async function updateEmployeeCredential(
   const credentialId = textValue(formData, "credentialId");
   const name = textValue(formData, "name");
   const issuer = nullableText(formData, "issuer");
+  const referenceNumber = nullableText(formData, "referenceNumber");
   const issueDate = parseDate(textValue(formData, "issueDate"));
   const expiryDate = parseDate(textValue(formData, "expiryDate"));
   const employeeVisible = checkboxValue(formData, "employeeVisible");
@@ -254,6 +257,7 @@ export async function updateEmployeeCredential(
         data: {
           name,
           issuer,
+          referenceNumber,
           issueDate,
           expiryDate,
           employeeVisible,

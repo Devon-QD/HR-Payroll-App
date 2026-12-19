@@ -9,10 +9,81 @@ export const EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES = [
   "BIRTH_CERTIFICATE",
   "MARRIAGE_CERTIFICATE",
   "ASSUMPTION_OF_DUTY",
+  "WORK_PERMIT",
+  "POLICE_CERTIFICATE",
+  "RESUME",
 ] as const;
 
 export type EmployeeFileChecklistItemType =
   (typeof EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES)[number];
+
+/** The slots every new organisation starts with (the rest are switched on in Settings). */
+export const STANDARD_CHECKLIST_ITEM_TYPES = [
+  "ACADEMIC_CERTIFICATES",
+  "COPY_OF_ID",
+  "BIRTH_CERTIFICATE",
+  "MARRIAGE_CERTIFICATE",
+  "ASSUMPTION_OF_DUTY",
+] as const satisfies ReadonlyArray<EmployeeFileChecklistItemType>;
+
+/**
+ * Slots an organisation chooses in Settings → Employment setup. The work
+ * permit is not one: it is added for every non-national on its own.
+ */
+export const CHOOSABLE_CHECKLIST_ITEM_TYPES = [
+  "ACADEMIC_CERTIFICATES",
+  "COPY_OF_ID",
+  "BIRTH_CERTIFICATE",
+  "MARRIAGE_CERTIFICATE",
+  "POLICE_CERTIFICATE",
+  "RESUME",
+  "ASSUMPTION_OF_DUTY",
+] as const satisfies ReadonlyArray<EmployeeFileChecklistItemType>;
+
+/** Where a checklist slot sits on the CV-style employee file. */
+export type EmployeeFileSection = "education" | "personal" | "employment";
+
+export function checklistItemSection(
+  itemType: EmployeeFileChecklistItemType,
+): EmployeeFileSection {
+  switch (itemType) {
+    case "ACADEMIC_CERTIFICATES":
+      return "education";
+    case "COPY_OF_ID":
+    case "BIRTH_CERTIFICATE":
+    case "MARRIAGE_CERTIFICATE":
+    case "WORK_PERMIT":
+    case "POLICE_CERTIFICATE":
+      return "personal";
+    case "RESUME":
+    case "ASSUMPTION_OF_DUTY":
+      return "employment";
+  }
+}
+
+/** Short sentence-case name used on the CV-style file and in Settings. */
+export function checklistItemShortLabel(
+  itemType: EmployeeFileChecklistItemType,
+): string {
+  switch (itemType) {
+    case "ACADEMIC_CERTIFICATES":
+      return "Academic certificates";
+    case "COPY_OF_ID":
+      return "Identification";
+    case "BIRTH_CERTIFICATE":
+      return "Birth certificate";
+    case "MARRIAGE_CERTIFICATE":
+      return "Marriage certificate";
+    case "ASSUMPTION_OF_DUTY":
+      return "Assumption of duty";
+    case "WORK_PERMIT":
+      return "Work permit";
+    case "POLICE_CERTIFICATE":
+      return "Police certificate of character";
+    case "RESUME":
+      return "Résumé at hire";
+  }
+}
 
 export type EmployeeFileChecklistStatus =
   | "MISSING"
@@ -70,6 +141,8 @@ const ID_NAME_PATTERN =
 const BIRTH_NAME_PATTERN = /birth\s*cert/i;
 const MARRIAGE_NAME_PATTERN = /marriage\s*cert/i;
 const ASSUMPTION_PATTERN = /assumption[\s_-]+of[\s_-]+duty/i;
+const WORK_PERMIT_PATTERN = /work\s*permit/i;
+const POLICE_PATTERN = /police|certificate\s+of\s+character/i;
 
 export function checklistItemLabel(
   itemType: EmployeeFileChecklistItemType,
@@ -85,14 +158,24 @@ export function checklistItemLabel(
       return "Copy of Marriage Certificate (If Applicable)";
     case "ASSUMPTION_OF_DUTY":
       return "Signed Assumption of Duty forms";
+    case "WORK_PERMIT":
+      return "Copy of Work Permit";
+    case "POLICE_CERTIFICATE":
+      return "Police Certificate of Character";
+    case "RESUME":
+      return "Résumé / CV";
   }
 }
 
+export type CredentialChecklistItemType =
+  | "COPY_OF_ID"
+  | "BIRTH_CERTIFICATE"
+  | "MARRIAGE_CERTIFICATE"
+  | "WORK_PERMIT"
+  | "POLICE_CERTIFICATE";
+
 export function checklistCredentialDefaultName(
-  itemType: Extract<
-    EmployeeFileChecklistItemType,
-    "COPY_OF_ID" | "BIRTH_CERTIFICATE" | "MARRIAGE_CERTIFICATE"
-  >,
+  itemType: CredentialChecklistItemType,
 ): string {
   switch (itemType) {
     case "COPY_OF_ID":
@@ -101,6 +184,10 @@ export function checklistCredentialDefaultName(
       return "Birth Certificate";
     case "MARRIAGE_CERTIFICATE":
       return "Marriage Certificate";
+    case "WORK_PERMIT":
+      return "Work Permit";
+    case "POLICE_CERTIFICATE":
+      return "Police Certificate of Character";
   }
 }
 
@@ -115,6 +202,10 @@ export function matchesCredentialForChecklistItem(
       return BIRTH_NAME_PATTERN.test(name);
     case "MARRIAGE_CERTIFICATE":
       return MARRIAGE_NAME_PATTERN.test(name);
+    case "WORK_PERMIT":
+      return WORK_PERMIT_PATTERN.test(name);
+    case "POLICE_CERTIFICATE":
+      return POLICE_PATTERN.test(name);
     default:
       return false;
   }
@@ -140,12 +231,38 @@ export function allowsNotApplicable(
 
 export function supportsCredentialUpload(
   itemType: EmployeeFileChecklistItemType,
-): itemType is "COPY_OF_ID" | "BIRTH_CERTIFICATE" | "MARRIAGE_CERTIFICATE" {
+): itemType is CredentialChecklistItemType {
   return (
     itemType === "COPY_OF_ID" ||
     itemType === "BIRTH_CERTIFICATE" ||
-    itemType === "MARRIAGE_CERTIFICATE"
+    itemType === "MARRIAGE_CERTIFICATE" ||
+    itemType === "WORK_PERMIT" ||
+    itemType === "POLICE_CERTIFICATE"
   );
+}
+
+/** Slots filed as a plain attachment on the checklist row. */
+export function supportsDirectAttachment(
+  itemType: EmployeeFileChecklistItemType,
+): itemType is "ASSUMPTION_OF_DUTY" | "RESUME" {
+  return itemType === "ASSUMPTION_OF_DUTY" || itemType === "RESUME";
+}
+
+/** Work permit slot added for non-nationals; required unless a pack says otherwise. */
+export function withWorkPermitSlot(
+  slots: PackChecklistSlot[],
+  isNonNational: boolean,
+): PackChecklistSlot[] {
+  if (!isNonNational) {
+    return slots.filter((slot) => slot.itemType !== "WORK_PERMIT");
+  }
+  if (slots.some((slot) => slot.itemType === "WORK_PERMIT")) {
+    return slots;
+  }
+  return [
+    ...slots,
+    { itemType: "WORK_PERMIT", required: true, sortOrder: 25, label: null },
+  ];
 }
 
 function pickQualification(
@@ -243,7 +360,7 @@ export type ResolvedChecklistItem = {
 
 /** Default slots when no pack is resolved — marriage optional, rest required. */
 export function defaultPackChecklistSlots(): PackChecklistSlot[] {
-  return EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES.map((itemType, index) => ({
+  return STANDARD_CHECKLIST_ITEM_TYPES.map((itemType, index) => ({
     itemType,
     required: itemType !== "MARRIAGE_CERTIFICATE",
     sortOrder: (index + 1) * 10,
@@ -259,15 +376,19 @@ export function resolveEmployeeFileChecklist(input: {
   selfServiceOnly?: boolean;
   /** When set, only these pack slots are rendered (pack variance). */
   packItems?: PackChecklistSlot[];
+  /** Non-nationals also need a work permit on file. */
+  isNonNational?: boolean;
 }): ResolvedChecklistItem[] {
   const overrideByType = new Map(
     input.overrides.map((row) => [row.itemType, row] as const),
   );
 
-  const slots =
+  const slots = withWorkPermitSlot(
     input.packItems && input.packItems.length > 0
-      ? [...input.packItems].sort((a, b) => a.sortOrder - b.sortOrder)
-      : defaultPackChecklistSlots();
+      ? input.packItems
+      : defaultPackChecklistSlots(),
+    Boolean(input.isNonNational),
+  ).sort((a, b) => a.sortOrder - b.sortOrder);
 
   return slots.flatMap((slot): ResolvedChecklistItem[] => {
     const itemType = slot.itemType;
@@ -352,11 +473,25 @@ export function resolveEmployeeFileChecklist(input: {
       ];
     }
 
-    if (
-      itemType === "COPY_OF_ID" ||
-      itemType === "BIRTH_CERTIFICATE" ||
-      itemType === "MARRIAGE_CERTIFICATE"
-    ) {
+    if (itemType === "RESUME") {
+      return [
+        base.hasDirectAttachment
+          ? {
+              ...base,
+              status: "UPLOADED" as const,
+              sourceKind: "attachment" as const,
+              linkedLabel: override?.fileName ?? "Résumé",
+            }
+          : {
+              ...base,
+              status: "MISSING" as const,
+              sourceKind: null,
+              linkedLabel: null,
+            },
+      ];
+    }
+
+    if (supportsCredentialUpload(itemType)) {
       const visibleCredentials = input.selfServiceOnly
         ? input.credentials.filter((item) => item.employeeVisible)
         : input.credentials;
@@ -568,6 +703,9 @@ export const CROSS_CONTRACT_FILE_ITEM_TYPES = [
   "COPY_OF_ID",
   "BIRTH_CERTIFICATE",
   "MARRIAGE_CERTIFICATE",
+  "WORK_PERMIT",
+  "POLICE_CERTIFICATE",
+  "RESUME",
 ] as const satisfies ReadonlyArray<EmployeeFileChecklistItemType>;
 
 export type CrossContractFileAssessment = {

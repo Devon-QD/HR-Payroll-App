@@ -33,6 +33,7 @@ type CredentialFormProps = {
     id: string;
     name: string;
     issuer: string | null;
+    referenceNumber: string | null;
     issueDate: string | null;
     expiryDate: string | null;
     employeeVisible: boolean;
@@ -97,6 +98,17 @@ export function CredentialForm({
               id="issuer"
               name="issuer"
               defaultValue={initial?.issuer ?? ""}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="referenceNumber">
+              Number
+            </label>
+            <Input
+              id="referenceNumber"
+              name="referenceNumber"
+              defaultValue={initial?.referenceNumber ?? ""}
+              placeholder="Licence, registration or permit number"
             />
           </div>
           <div className="space-y-2">

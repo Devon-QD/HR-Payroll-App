@@ -489,6 +489,11 @@ enum EmployeeFileChecklistItemType {
   BIRTH_CERTIFICATE
   MARRIAGE_CERTIFICATE
   ASSUMPTION_OF_DUTY
+  /// Non-nationals only: shown automatically for the NON_NATIONAL ID type.
+  WORK_PERMIT
+  POLICE_CERTIFICATE
+  /// The CV / résumé given at hiring.
+  RESUME
 
   @@schema("hr")
 }
@@ -2560,6 +2565,8 @@ model EmployeeCredential {
   employeeId      String
   name            String
   issuer          String?
+  /// Licence, registration, permit or certificate number.
+  referenceNumber String?
   issueDate       DateTime? @db.Date
   expiryDate      DateTime? @db.Date
   employeeVisible Boolean   @default(true)
@@ -2631,6 +2638,10 @@ model EmployeeQualificationDocument {
   customTypeLabel String?
   /// Optional programme / field of study (typically UNIVERSITY awards).
   programme       String?
+  /// Class of award, e.g. First class honours, Distinction.
+  awardClass      String?
+  /// Still studying; `year` is then the expected completion year.
+  inProgress      Boolean                    @default(false)
   issuer          String?
   issueDate       DateTime?                  @db.Date
   year            Int?

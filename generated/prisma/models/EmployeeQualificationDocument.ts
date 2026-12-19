@@ -46,6 +46,8 @@ export type EmployeeQualificationDocumentMinAggregateOutputType = {
   degreeType: $Enums.QualificationDegreeType | null
   customTypeLabel: string | null
   programme: string | null
+  awardClass: string | null
+  inProgress: boolean | null
   issuer: string | null
   issueDate: Date | null
   year: number | null
@@ -70,6 +72,8 @@ export type EmployeeQualificationDocumentMaxAggregateOutputType = {
   degreeType: $Enums.QualificationDegreeType | null
   customTypeLabel: string | null
   programme: string | null
+  awardClass: string | null
+  inProgress: boolean | null
   issuer: string | null
   issueDate: Date | null
   year: number | null
@@ -94,6 +98,8 @@ export type EmployeeQualificationDocumentCountAggregateOutputType = {
   degreeType: number
   customTypeLabel: number
   programme: number
+  awardClass: number
+  inProgress: number
   issuer: number
   issueDate: number
   year: number
@@ -130,6 +136,8 @@ export type EmployeeQualificationDocumentMinAggregateInputType = {
   degreeType?: true
   customTypeLabel?: true
   programme?: true
+  awardClass?: true
+  inProgress?: true
   issuer?: true
   issueDate?: true
   year?: true
@@ -154,6 +162,8 @@ export type EmployeeQualificationDocumentMaxAggregateInputType = {
   degreeType?: true
   customTypeLabel?: true
   programme?: true
+  awardClass?: true
+  inProgress?: true
   issuer?: true
   issueDate?: true
   year?: true
@@ -178,6 +188,8 @@ export type EmployeeQualificationDocumentCountAggregateInputType = {
   degreeType?: true
   customTypeLabel?: true
   programme?: true
+  awardClass?: true
+  inProgress?: true
   issuer?: true
   issueDate?: true
   year?: true
@@ -289,6 +301,8 @@ export type EmployeeQualificationDocumentGroupByOutputType = {
   degreeType: $Enums.QualificationDegreeType | null
   customTypeLabel: string | null
   programme: string | null
+  awardClass: string | null
+  inProgress: boolean
   issuer: string | null
   issueDate: Date | null
   year: number | null
@@ -336,6 +350,8 @@ export type EmployeeQualificationDocumentWhereInput = {
   degreeType?: Prisma.EnumQualificationDegreeTypeNullableFilter<"EmployeeQualificationDocument"> | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   programme?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
+  awardClass?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
+  inProgress?: Prisma.BoolFilter<"EmployeeQualificationDocument"> | boolean
   issuer?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   issueDate?: Prisma.DateTimeNullableFilter<"EmployeeQualificationDocument"> | Date | string | null
   year?: Prisma.IntNullableFilter<"EmployeeQualificationDocument"> | number | null
@@ -365,6 +381,8 @@ export type EmployeeQualificationDocumentOrderByWithRelationInput = {
   degreeType?: Prisma.SortOrderInput | Prisma.SortOrder
   customTypeLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   programme?: Prisma.SortOrderInput | Prisma.SortOrder
+  awardClass?: Prisma.SortOrderInput | Prisma.SortOrder
+  inProgress?: Prisma.SortOrder
   issuer?: Prisma.SortOrderInput | Prisma.SortOrder
   issueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   year?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -397,6 +415,8 @@ export type EmployeeQualificationDocumentWhereUniqueInput = Prisma.AtLeast<{
   degreeType?: Prisma.EnumQualificationDegreeTypeNullableFilter<"EmployeeQualificationDocument"> | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   programme?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
+  awardClass?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
+  inProgress?: Prisma.BoolFilter<"EmployeeQualificationDocument"> | boolean
   issuer?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   issueDate?: Prisma.DateTimeNullableFilter<"EmployeeQualificationDocument"> | Date | string | null
   year?: Prisma.IntNullableFilter<"EmployeeQualificationDocument"> | number | null
@@ -426,6 +446,8 @@ export type EmployeeQualificationDocumentOrderByWithAggregationInput = {
   degreeType?: Prisma.SortOrderInput | Prisma.SortOrder
   customTypeLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   programme?: Prisma.SortOrderInput | Prisma.SortOrder
+  awardClass?: Prisma.SortOrderInput | Prisma.SortOrder
+  inProgress?: Prisma.SortOrder
   issuer?: Prisma.SortOrderInput | Prisma.SortOrder
   issueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   year?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -458,6 +480,8 @@ export type EmployeeQualificationDocumentScalarWhereWithAggregatesInput = {
   degreeType?: Prisma.EnumQualificationDegreeTypeNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
   programme?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
+  awardClass?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
+  inProgress?: Prisma.BoolWithAggregatesFilter<"EmployeeQualificationDocument"> | boolean
   issuer?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
   issueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | Date | string | null
   year?: Prisma.IntNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | number | null
@@ -480,6 +504,8 @@ export type EmployeeQualificationDocumentCreateInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -508,6 +534,8 @@ export type EmployeeQualificationDocumentUncheckedCreateInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -532,6 +560,8 @@ export type EmployeeQualificationDocumentUpdateInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -560,6 +590,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -586,6 +618,8 @@ export type EmployeeQualificationDocumentCreateManyInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -608,6 +642,8 @@ export type EmployeeQualificationDocumentUpdateManyMutationInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -631,6 +667,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateManyInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -665,6 +703,8 @@ export type EmployeeQualificationDocumentCountOrderByAggregateInput = {
   degreeType?: Prisma.SortOrder
   customTypeLabel?: Prisma.SortOrder
   programme?: Prisma.SortOrder
+  awardClass?: Prisma.SortOrder
+  inProgress?: Prisma.SortOrder
   issuer?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   year?: Prisma.SortOrder
@@ -694,6 +734,8 @@ export type EmployeeQualificationDocumentMaxOrderByAggregateInput = {
   degreeType?: Prisma.SortOrder
   customTypeLabel?: Prisma.SortOrder
   programme?: Prisma.SortOrder
+  awardClass?: Prisma.SortOrder
+  inProgress?: Prisma.SortOrder
   issuer?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   year?: Prisma.SortOrder
@@ -718,6 +760,8 @@ export type EmployeeQualificationDocumentMinOrderByAggregateInput = {
   degreeType?: Prisma.SortOrder
   customTypeLabel?: Prisma.SortOrder
   programme?: Prisma.SortOrder
+  awardClass?: Prisma.SortOrder
+  inProgress?: Prisma.SortOrder
   issuer?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   year?: Prisma.SortOrder
@@ -919,6 +963,8 @@ export type EmployeeQualificationDocumentCreateWithoutOrganizationInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -945,6 +991,8 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutOrganizationInput
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1000,6 +1048,8 @@ export type EmployeeQualificationDocumentScalarWhereInput = {
   degreeType?: Prisma.EnumQualificationDegreeTypeNullableFilter<"EmployeeQualificationDocument"> | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   programme?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
+  awardClass?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
+  inProgress?: Prisma.BoolFilter<"EmployeeQualificationDocument"> | boolean
   issuer?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   issueDate?: Prisma.DateTimeNullableFilter<"EmployeeQualificationDocument"> | Date | string | null
   year?: Prisma.IntNullableFilter<"EmployeeQualificationDocument"> | number | null
@@ -1022,6 +1072,8 @@ export type EmployeeQualificationDocumentCreateWithoutEmployeeInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1048,6 +1100,8 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutEmployeeInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1098,6 +1152,8 @@ export type EmployeeQualificationDocumentCreateWithoutEntriesInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1125,6 +1181,8 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutEntriesInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1164,6 +1222,8 @@ export type EmployeeQualificationDocumentUpdateWithoutEntriesInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1191,6 +1251,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutEntriesInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1214,6 +1276,8 @@ export type EmployeeQualificationDocumentCreateWithoutChecklistLinksInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1241,6 +1305,8 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutChecklistLinksInp
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1280,6 +1346,8 @@ export type EmployeeQualificationDocumentUpdateWithoutChecklistLinksInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1307,6 +1375,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutChecklistLinksInp
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1330,6 +1400,8 @@ export type EmployeeQualificationDocumentCreateWithoutStoredFileInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1357,6 +1429,8 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput =
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1407,6 +1481,8 @@ export type EmployeeQualificationDocumentCreateManyOrganizationInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1429,6 +1505,8 @@ export type EmployeeQualificationDocumentUpdateWithoutOrganizationInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1455,6 +1533,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutOrganizationInput
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1480,6 +1560,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateManyWithoutOrganizationI
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1503,6 +1585,8 @@ export type EmployeeQualificationDocumentCreateManyEmployeeInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1525,6 +1609,8 @@ export type EmployeeQualificationDocumentUpdateWithoutEmployeeInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1551,6 +1637,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutEmployeeInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1576,6 +1664,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeInput
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1600,6 +1690,8 @@ export type EmployeeQualificationDocumentCreateManyStoredFileInput = {
   degreeType?: $Enums.QualificationDegreeType | null
   customTypeLabel?: string | null
   programme?: string | null
+  awardClass?: string | null
+  inProgress?: boolean
   issuer?: string | null
   issueDate?: Date | string | null
   year?: number | null
@@ -1621,6 +1713,8 @@ export type EmployeeQualificationDocumentUpdateWithoutStoredFileInput = {
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1648,6 +1742,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutStoredFileInput =
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1673,6 +1769,8 @@ export type EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileInp
   degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
   customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awardClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProgress?: Prisma.BoolFieldUpdateOperationsInput | boolean
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1736,6 +1834,8 @@ export type EmployeeQualificationDocumentSelect<ExtArgs extends runtime.Types.Ex
   degreeType?: boolean
   customTypeLabel?: boolean
   programme?: boolean
+  awardClass?: boolean
+  inProgress?: boolean
   issuer?: boolean
   issueDate?: boolean
   year?: boolean
@@ -1766,6 +1866,8 @@ export type EmployeeQualificationDocumentSelectCreateManyAndReturn<ExtArgs exten
   degreeType?: boolean
   customTypeLabel?: boolean
   programme?: boolean
+  awardClass?: boolean
+  inProgress?: boolean
   issuer?: boolean
   issueDate?: boolean
   year?: boolean
@@ -1793,6 +1895,8 @@ export type EmployeeQualificationDocumentSelectUpdateManyAndReturn<ExtArgs exten
   degreeType?: boolean
   customTypeLabel?: boolean
   programme?: boolean
+  awardClass?: boolean
+  inProgress?: boolean
   issuer?: boolean
   issueDate?: boolean
   year?: boolean
@@ -1820,6 +1924,8 @@ export type EmployeeQualificationDocumentSelectScalar = {
   degreeType?: boolean
   customTypeLabel?: boolean
   programme?: boolean
+  awardClass?: boolean
+  inProgress?: boolean
   issuer?: boolean
   issueDate?: boolean
   year?: boolean
@@ -1834,7 +1940,7 @@ export type EmployeeQualificationDocumentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EmployeeQualificationDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "documentType" | "qualificationSubtype" | "degreeType" | "customTypeLabel" | "programme" | "issuer" | "issueDate" | "year" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeQualificationDocument"]>
+export type EmployeeQualificationDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "documentType" | "qualificationSubtype" | "degreeType" | "customTypeLabel" | "programme" | "awardClass" | "inProgress" | "issuer" | "issueDate" | "year" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeQualificationDocument"]>
 export type EmployeeQualificationDocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -1885,6 +1991,14 @@ export type $EmployeeQualificationDocumentPayload<ExtArgs extends runtime.Types.
      * Optional programme / field of study (typically UNIVERSITY awards).
      */
     programme: string | null
+    /**
+     * Class of award, e.g. First class honours, Distinction.
+     */
+    awardClass: string | null
+    /**
+     * Still studying; `year` is then the expected completion year.
+     */
+    inProgress: boolean
     issuer: string | null
     issueDate: Date | null
     year: number | null
@@ -2340,6 +2454,8 @@ export interface EmployeeQualificationDocumentFieldRefs {
   readonly degreeType: Prisma.FieldRef<"EmployeeQualificationDocument", 'QualificationDegreeType'>
   readonly customTypeLabel: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
   readonly programme: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
+  readonly awardClass: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
+  readonly inProgress: Prisma.FieldRef<"EmployeeQualificationDocument", 'Boolean'>
   readonly issuer: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
   readonly issueDate: Prisma.FieldRef<"EmployeeQualificationDocument", 'DateTime'>
   readonly year: Prisma.FieldRef<"EmployeeQualificationDocument", 'Int'>

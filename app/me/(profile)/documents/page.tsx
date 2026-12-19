@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { FolderOpen } from "lucide-react";
 
-import { HubAttentionStrip, HubSectionNav } from "@/src/components/layout/hub-ui";
+import { HubAttentionStrip } from "@/src/components/layout/hub-ui";
 import { AskHrFileUpdate } from "@/src/modules/hr/components/ask-hr-file-update";
-import { CorrespondenceList } from "@/src/modules/hr/components/correspondence-list";
-import { EmployeeFileChecklist } from "@/src/modules/hr/components/employee-file-checklist";
-import { EmployeeFileExtrasList } from "@/src/modules/hr/components/employee-file-extras-list";
+import { EmployeeFileCv } from "@/src/modules/hr/components/employee-file-cv";
 import { EmployeeFileUpdateRequestsList } from "@/src/modules/hr/components/employee-file-update-requests";
 import { getEmployeeCorrespondenceList } from "@/src/modules/hr/data/get-employee-correspondence";
 import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
@@ -16,6 +12,7 @@ import { getEmployeeFileUpdateRequests } from "@/src/modules/hr/data/get-employe
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { getEmployeeById } from "@/src/modules/hr/data/get-employee-form-data";
 import { excludeChecklistLinkedCredentials } from "@/src/modules/hr/lib/employee-file-checklist";
+import { buildEmployeeFileCv, cvSummaryLine } from "@/src/modules/hr/lib/employee-file-cv";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 
@@ -94,10 +91,6 @@ export default async function MyDocumentsPage() {
     missingLabels.length > 0 ||
     expiringRecords.length > 0 ||
     openRequests.length > 0;
-  const hasRecords =
-    extras.qualifications.length > 0 ||
-    otherCredentials.length > 0 ||
-    extras.trainingRecords.length > 0;
 
   const attentionParts: string[] = [];
   if (pendingLetters.length > 0) {
@@ -121,19 +114,21 @@ export default async function MyDocumentsPage() {
     );
   }
 
-  const jumpItems = [
-    ...(hasNeedsAction
-      ? [{ href: "#needs-action", label: "Needs action" }]
-      : []),
-    ...(checklist
-      ? [{ href: "#required-documents", label: "Required documents" }]
-      : []),
-    { href: "#letters", label: "Letters" },
-    ...(hasRecords
-      ? [{ href: "#records", label: "Qualifications & training" }]
-      : []),
-    { href: "#ask-hr", label: "Ask HR" },
-  ];
+  const sections = buildEmployeeFileCv({
+    employeeId: list.employee.id,
+    canManage: false,
+    selfService: true,
+    facet: "all",
+    idType: profile.idType,
+    career: [],
+    qualifications: extras.qualifications,
+    credentials: extras.credentials,
+    trainingRecords: extras.trainingRecords,
+    checklist: checklist?.items ?? [],
+    letters: list.items,
+    letterHref: (letterId) => `/me/documents/${letterId}`,
+    formatDate: (iso) => formatDisplayDate(iso),
+  });
 
   return (
     <>
@@ -142,101 +137,25 @@ export default async function MyDocumentsPage() {
           <span className="font-medium">Needs attention · </span>
           {attentionParts.join(" · ")}
         </HubAttentionStrip>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Nothing needs your action on this file right now.
-        </p>
-      )}
-
-      <HubSectionNav items={jumpItems} />
-
-      {hasNeedsAction ? (
-        <section id="needs-action" className="scroll-mt-24 space-y-4">
-          <h2 className="text-[0.9375rem] font-semibold text-heading">
-            Needs action
-          </h2>
-          <ul className="divide-y divide-border/70">
-            {pendingLetters.map((letter) => (
-              <li key={letter.id} className="py-3">
-                <Link
-                  href={`/me/documents/${letter.id}`}
-                  className="font-medium underline-offset-2 hover:underline"
-                >
-                  Acknowledge “{letter.title}”
-                </Link>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {letter.isAckOverdue ? "Overdue" : "Waiting for acknowledgement"}
-                </p>
-              </li>
-            ))}
-            {missingLabels.map((label) => (
-              <li key={label} className="py-3">
-                <p className="font-medium">{label}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Missing from your required documents. Ask HR to add it.
-                </p>
-              </li>
-            ))}
-            {expiringRecords.map((item) => (
-              <li key={item.id} className="py-3">
-                <p className="font-medium">{item.label}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {item.expiryDate
-                    ? `Expires ${formatDisplayDate(item.expiryDate)}`
-                    : "Expired or expiring soon"}
-                </p>
-              </li>
-            ))}
-            {openRequests.map((request) => (
-              <li key={request.id} className="py-3">
-                <p className="font-medium">{request.title}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Open request with HR
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : null}
 
-      {checklist ? (
-        <div id="required-documents" className="scroll-mt-24">
-          <EmployeeFileChecklist
-            employeeId={list.employee.id}
-            checklist={checklist}
-            canManage={false}
-            readOnly
-            employeeFacing
-            heading="Required documents"
-          />
-        </div>
-      ) : null}
-
-      <section id="letters" className="scroll-mt-24">
-        <div className="mb-4 flex items-center gap-2">
-          <FolderOpen className="size-4 text-muted-foreground" />
-          <h2 className="text-[0.9375rem] font-semibold text-heading">
-            Letters
-          </h2>
-          <p className="text-xs text-muted-foreground">{list.items.length}</p>
-        </div>
-
-        <CorrespondenceList
-          items={list.items}
-          itemHref={(correspondenceId) => `/me/documents/${correspondenceId}`}
-          emptyMessage="No letters have been issued to your file yet."
-        />
-      </section>
-
-      {hasRecords ? (
-        <div id="records" className="scroll-mt-24 space-y-8">
-          <EmployeeFileExtrasList
-            qualifications={extras.qualifications}
-            credentials={otherCredentials}
-            trainingRecords={extras.trainingRecords}
-          />
-        </div>
-      ) : null}
+      <EmployeeFileCv
+        employeeId={list.employee.id}
+        sections={sections}
+        summary={
+          checklist
+            ? cvSummaryLine({
+                completeCount: checklist.completeCount,
+                totalCount: checklist.totalCount,
+              })
+            : null
+        }
+        summaryComplete={Boolean(checklist?.isComplete)}
+        facet="all"
+        facets={[]}
+        baseHref="/me/documents"
+        emptyMessage="Nothing has been added to your file yet."
+      />
 
       <section id="ask-hr" className="scroll-mt-24 space-y-6">
         <AskHrFileUpdate />

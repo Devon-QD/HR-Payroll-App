@@ -10,6 +10,8 @@ import {
   checklistCredentialDefaultName,
   checklistItemLabel,
   supportsCredentialUpload,
+  supportsDirectAttachment,
+  type CredentialChecklistItemType,
 } from "@/src/modules/hr/lib/employee-file-checklist";
 import {
   bulkUploadFieldName,
@@ -98,10 +100,7 @@ async function requireManageEmployee(employeeId: string) {
 
 async function uploadCredentialSlot(input: {
   employee: ManagedEmployee;
-  itemType: Extract<
-    EmployeeFileChecklistItemType,
-    "COPY_OF_ID" | "BIRTH_CERTIFICATE" | "MARRIAGE_CERTIFICATE"
-  >;
+  itemType: CredentialChecklistItemType;
   file: File;
 }) {
   const credentialName = checklistCredentialDefaultName(input.itemType);
@@ -263,22 +262,23 @@ async function uploadAcademicSlot(input: {
   });
 }
 
-async function uploadAssumptionSlot(input: {
+async function uploadDirectSlot(input: {
   employee: ManagedEmployee;
   userId: string;
+  itemType: "ASSUMPTION_OF_DUTY" | "RESUME";
   file: File;
 }) {
   const row = await prisma.employeeFileChecklistItem.upsert({
     where: {
       employeeId_itemType: {
         employeeId: input.employee.id,
-        itemType: "ASSUMPTION_OF_DUTY",
+        itemType: input.itemType,
       },
     },
     create: {
       organizationId: input.employee.organizationId,
       employeeId: input.employee.id,
-      itemType: "ASSUMPTION_OF_DUTY",
+      itemType: input.itemType,
       notApplicable: false,
       employeeVisible: true,
     },
@@ -303,8 +303,12 @@ async function uploadAssumptionSlot(input: {
       storageKey: stored.storageKey,
       mimeType: stored.mimeType,
       fileSize: stored.fileSize,
-      assumptionOfDutySignedAt: new Date(),
-      assumptionOfDutyConfirmedByUserId: input.userId,
+      ...(input.itemType === "ASSUMPTION_OF_DUTY"
+        ? {
+            assumptionOfDutySignedAt: new Date(),
+            assumptionOfDutyConfirmedByUserId: input.userId,
+          }
+        : {}),
     },
   });
 
@@ -353,6 +357,13 @@ export async function bulkUploadEmployeeFileChecklist(
   const allowedItemTypes = new Set(
     (pack ? packSlotsFromItems(pack.items) : []).map((slot) => slot.itemType),
   );
+  const identity = await prisma.employee.findUnique({
+    where: { id: access.employee.id },
+    select: { idType: true },
+  });
+  if (identity?.idType === "NON_NATIONAL") {
+    allowedItemTypes.add("WORK_PERMIT");
+  }
 
   // If pack somehow empty, allow all known uploadable slots.
   if (allowedItemTypes.size === 0) {
@@ -408,10 +419,11 @@ export async function bulkUploadEmployeeFileChecklist(
           employee: access.employee,
           file: entry.file,
         });
-      } else if (entry.itemType === "ASSUMPTION_OF_DUTY") {
-        await uploadAssumptionSlot({
+      } else if (supportsDirectAttachment(entry.itemType)) {
+        await uploadDirectSlot({
           employee: access.employee,
           userId: access.userId,
+          itemType: entry.itemType,
           file: entry.file,
         });
       } else {

@@ -144,7 +144,7 @@ export async function getOrgEmployeeFileCompleteness(options?: {
     organizationIds.push(options.organizationId);
   }
 
-  const [overrides, qualifications, credentials, packsByOrg] = await Promise.all([
+  const [overrides, qualifications, credentials, packsByOrg, idTypes] = await Promise.all([
     prisma.employeeFileChecklistItem.findMany({
       where: { employeeId: { in: employeeIds } },
       select: {
@@ -187,7 +187,14 @@ export async function getOrgEmployeeFileCompleteness(options?: {
         packs: await listActiveEmployeeFilePacks(organizationId),
       })),
     ),
+    // Non-nationals also need a work permit on file.
+    // board-allowed: only the ids already chosen above, to read their ID type
+    prisma.employee.findMany({
+      where: { id: { in: employeeIds }, idType: "NON_NATIONAL" },
+      select: { id: true },
+    }),
   ]);
+  const nonNationalIds = new Set(idTypes.map((row) => row.id));
 
   const packsByOrganizationId = new Map(
     packsByOrg.map((row) => [row.organizationId, row.packs]),
@@ -271,6 +278,7 @@ export async function getOrgEmployeeFileCompleteness(options?: {
       })),
       correspondences: lettersByEmployee.get(employee.id) ?? [],
       packItems,
+      isNonNational: nonNationalIds.has(employee.id),
     });
 
     const completeness = summarizeChecklistCompleteness(resolved);

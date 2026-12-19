@@ -45,6 +45,7 @@ export default async function EditCredentialPage({
         id: credential.id,
         name: credential.name,
         issuer: credential.issuer,
+        referenceNumber: credential.referenceNumber,
         issueDate: credential.issueDate?.toISOString().slice(0, 10) ?? null,
         expiryDate: credential.expiryDate?.toISOString().slice(0, 10) ?? null,
         employeeVisible: credential.employeeVisible,

@@ -83,6 +83,8 @@ type QualificationFormProps = {
     degreeType: string | null;
     customTypeLabel: string | null;
     programme: string | null;
+    awardClass: string | null;
+    inProgress: boolean;
     issuer: string | null;
     issueDate: string | null;
     year: number | null;
@@ -168,6 +170,7 @@ export function QualificationForm({
   );
   const [programme, setProgramme] = useState(initial?.programme ?? "");
   const [issuer, setIssuer] = useState(initial?.issuer ?? "");
+  const [inProgress, setInProgress] = useState(initial?.inProgress ?? false);
   const [year, setYear] = useState(
     initial?.year != null ? String(initial.year) : "",
   );
@@ -612,6 +615,21 @@ export function QualificationForm({
           ) : null}
 
           <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="awardClass">
+              Class or grade of award
+            </label>
+            <Input
+              id="awardClass"
+              name="awardClass"
+              defaultValue={initial?.awardClass ?? ""}
+              placeholder="e.g. First class honours, Distinction, GPA 3.6"
+            />
+            <p className="text-xs text-muted-foreground">
+              Optional. Shown beside the award on the employee file.
+            </p>
+          </div>
+
+          <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="issuer">
               Issuer
             </label>
@@ -630,7 +648,7 @@ export function QualificationForm({
 
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="year">
-              Year
+              {inProgress ? "Expected year" : "Year"}
             </label>
             <Input
               id="year"
@@ -642,6 +660,18 @@ export function QualificationForm({
               value={year}
               onChange={(event) => setYear(event.target.value)}
             />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="inProgress"
+                value="true"
+                checked={inProgress}
+                onChange={(event) => setInProgress(event.target.checked)}
+                className="size-4"
+                data-testid="qualification-in-progress"
+              />
+              Still studying for this
+            </label>
             {state.fieldErrors?.year ? (
               <p className="text-xs text-destructive">{state.fieldErrors.year}</p>
             ) : yearDateMismatch ? (

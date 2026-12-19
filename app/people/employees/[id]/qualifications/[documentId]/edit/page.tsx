@@ -53,6 +53,8 @@ export default async function EditQualificationPage({
         degreeType: document.degreeType,
         customTypeLabel: document.customTypeLabel,
         programme: document.programme,
+        awardClass: document.awardClass,
+        inProgress: document.inProgress,
         issuer: document.issuer,
         issueDate: document.issueDate?.toISOString().slice(0, 10) ?? null,
         year: document.year,

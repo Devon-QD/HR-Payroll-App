@@ -11,6 +11,7 @@ import {
   allowsNotApplicable,
   checklistCredentialDefaultName,
   supportsCredentialUpload,
+  supportsDirectAttachment,
 } from "@/src/modules/hr/lib/employee-file-checklist";
 import {
   EMPLOYEE_FILE_FROZEN_MESSAGE,
@@ -397,10 +398,10 @@ export async function uploadChecklistDirectAttachment(
     return { status: "error", message: "Missing checklist item." };
   }
 
-  if (itemType !== "ASSUMPTION_OF_DUTY") {
+  if (!supportsDirectAttachment(itemType)) {
     return {
       status: "error",
-      message: "Direct upload is only available for assumption of duty forms.",
+      message: "Direct upload is only available for assumption of duty forms and résumés.",
     };
   }
 
@@ -454,8 +455,12 @@ export async function uploadChecklistDirectAttachment(
       where: { id: row.id },
       data: {
         ...versionedAttachmentUpdateData(stored),
-        assumptionOfDutySignedAt: new Date(),
-        assumptionOfDutyConfirmedByUserId: access.userId,
+        ...(itemType === "ASSUMPTION_OF_DUTY"
+          ? {
+              assumptionOfDutySignedAt: new Date(),
+              assumptionOfDutyConfirmedByUserId: access.userId,
+            }
+          : {}),
       },
     });
   } catch (error) {
@@ -467,5 +472,9 @@ export async function uploadChecklistDirectAttachment(
   }
 
   revalidateChecklistPaths(employeeId);
-  return { status: "success", message: "Signed form uploaded." };
+  return {
+    status: "success",
+    message:
+      itemType === "RESUME" ? "Résumé uploaded." : "Signed form uploaded.",
+  };
 }

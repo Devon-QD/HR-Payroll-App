@@ -177,7 +177,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Employment setup",
         description:
-          "Operating model, employment models, fields, overview layouts, register views and contract numbering.",
+          "Operating model, employment models, fields, overview layouts, register views, contract numbering and which documents the employee file asks for.",
         href: "/settings/employment",
         icon: Settings2,
         anyOf: ["employment_config.view", "employment_config.manage"],

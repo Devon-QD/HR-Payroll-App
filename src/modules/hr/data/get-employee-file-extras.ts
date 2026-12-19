@@ -16,6 +16,7 @@ export type CredentialListItem = {
   id: string;
   name: string;
   issuer: string | null;
+  referenceNumber: string | null;
   issueDate: string | null;
   expiryDate: string | null;
   employeeVisible: boolean;
@@ -58,6 +59,8 @@ export type QualificationDocumentListItem = {
   degreeType: string | null;
   customTypeLabel: string | null;
   programme: string | null;
+  awardClass: string | null;
+  inProgress: boolean;
   issuer: string | null;
   issueDate: string | null;
   year: number | null;
@@ -110,6 +113,7 @@ export async function getEmployeeFileExtras(
         id: true,
         name: true,
         issuer: true,
+        referenceNumber: true,
         issueDate: true,
         expiryDate: true,
         employeeVisible: true,
@@ -144,6 +148,8 @@ export async function getEmployeeFileExtras(
         degreeType: true,
         customTypeLabel: true,
         programme: true,
+        awardClass: true,
+        inProgress: true,
         issuer: true,
         issueDate: true,
         year: true,
@@ -180,6 +186,7 @@ export async function getEmployeeFileExtras(
       id: item.id,
       name: item.name,
       issuer: item.issuer,
+      referenceNumber: item.referenceNumber,
       issueDate: formatDate(item.issueDate),
       expiryDate: formatDate(item.expiryDate),
       employeeVisible: item.employeeVisible,
@@ -228,6 +235,8 @@ export async function getEmployeeFileExtras(
         degreeType: item.degreeType,
         customTypeLabel: item.customTypeLabel,
         programme: item.programme,
+        awardClass: item.awardClass,
+        inProgress: item.inProgress,
         issuer: item.issuer,
         issueDate: formatDate(item.issueDate),
         year: item.year,

@@ -15,7 +15,34 @@ export function EmployeeFileMoreActions({
       testId="employee-file-more-actions"
       items={[
         {
+          key: "upload",
+          label: "Upload documents",
+          href: `${base}/documents#upload`,
+        },
+        {
+          key: "letter",
+          label: "New letter",
+          href: `${base}/documents/new`,
+        },
+        {
+          key: "qualification",
+          label: "Add qualification",
+          href: `${base}/qualifications/new`,
+          separatorBefore: true,
+        },
+        {
+          key: "credential",
+          label: "Add credential or licence",
+          href: `${base}/credentials/new`,
+        },
+        {
+          key: "training",
+          label: "Add training",
+          href: `${base}/training/new`,
+        },
+        {
           key: "print",
+          separatorBefore: true,
           label: "Print pack",
           onSelect: () => {
             window.open(
@@ -24,21 +51,6 @@ export function EmployeeFileMoreActions({
               "noopener,noreferrer",
             );
           },
-        },
-        {
-          key: "qualification",
-          label: "Add qualification",
-          href: `${base}/qualifications/new`,
-        },
-        {
-          key: "training",
-          label: "Add training",
-          href: `${base}/training/new`,
-        },
-        {
-          key: "credential",
-          label: "Add credential",
-          href: `${base}/credentials/new`,
         },
       ]}
     />

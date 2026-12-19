@@ -6,7 +6,12 @@ import { SettingsSectionChrome } from "@/src/components/settings/settings-sectio
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { ConfigWorkspaceEditor } from "@/src/modules/employment-config/components/workspace/config-workspace";
 import { getConfigWorkspace } from "@/src/modules/employment-config/data/get-config-workspace";
+import { EmployeeFilePackForm } from "@/src/modules/hr/components/employee-file-pack-form";
 import { ProbationWarningForm } from "@/src/modules/hr/components/probation-warning-form";
+import { CHOOSABLE_CHECKLIST_ITEM_TYPES } from "@/src/modules/hr/lib/employee-file-checklist";
+import { packChoiceFor } from "@/src/modules/hr/lib/employee-file-pack-choices";
+import { ensureDefaultEmployeeFilePack } from "@/src/modules/hr/services/employee-file-packs";
+import { prisma } from "@/lib/prisma";
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
@@ -27,10 +32,19 @@ export default async function EmploymentConfigurationPage() {
   }
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return <NotFoundState />;
-  const [workspace, probationWarningDays] = await Promise.all([
+  const [workspace, probationWarningDays, packItems] = await Promise.all([
     getConfigWorkspace(organizationId),
     getProbationWarningDays(organizationId),
+    ensureDefaultEmployeeFilePack(organizationId).then(({ id }) =>
+      prisma.employeeFilePackItem.findMany({
+        where: { packId: id },
+        select: { itemType: true, required: true },
+      }),
+    ),
   ]);
+  const packChoices = Object.fromEntries(
+    CHOOSABLE_CHECKLIST_ITEM_TYPES.map((itemType) => [itemType, packChoiceFor(itemType, packItems)]),
+  );
   return (
     <SettingsSectionChrome
       title="Employment setup"
@@ -48,6 +62,20 @@ export default async function EmploymentConfigurationPage() {
         </h2>
         <ProbationWarningForm
           days={probationWarningDays}
+          canChange={capabilities.can("employment_config.manage")}
+        />
+      </section>
+      <section
+        id="employee-file-documents"
+        aria-labelledby="employee-file-documents-heading"
+        className="mb-6 space-y-3 rounded-lg border border-border p-4"
+        data-testid="employee-file-documents"
+      >
+        <h2 id="employee-file-documents-heading" className="text-base font-semibold text-heading">
+          Employee file documents
+        </h2>
+        <EmployeeFilePackForm
+          choices={packChoices}
           canChange={capabilities.can("employment_config.manage")}
         />
       </section>
