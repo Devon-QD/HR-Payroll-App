@@ -14,7 +14,6 @@ import { canSeePeopleInsights } from "@/src/modules/reports/data/get-viewer-repo
 import { requireReportsHubAccess } from "@/src/modules/reports/data/require-reports-access";
 import { parseInsightPeriod, periodLabel, type InsightPeriod } from "@/src/modules/reports/lib/insights-story";
 import {
-  assetSpendByMonth,
   resourceHeadlineFigures,
   resourceHeadlines,
   resourceKeyFigures,
@@ -228,11 +227,6 @@ export default async function ResourceInsightsPage({ searchParams }: { searchPar
             </>
           ) : null}
         </div>
-        {a ? (
-          <p className="text-xs text-muted-foreground">
-            Spending by month: {assetSpendByMonth(a).some((v) => v > 0) ? "purchases are counted in the month bought, maintenance in the month done." : "nothing bought or maintained in this period."}
-          </p>
-        ) : null}
       </div>
     </PageShell>
   );

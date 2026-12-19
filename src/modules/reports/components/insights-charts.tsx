@@ -152,10 +152,11 @@ export function MonthColumns({
   const allZero = series.every((s) => s.values.every((v) => !v));
   // Room for the widest axis label (e.g. "$250,000").
   const peak = Math.max(0, ...series.flatMap((s) => s.values), ...(ref?.values ?? []));
-  const pad = { top: 16, right: 8, bottom: 22, left: Math.max(36, 8 + 6 * format(niceMax(peak)).length) };
+  const pad = { top: 16, right: 8, bottom: 22, left: Math.max(36, 8 + 6 * format(Math.max(2, niceMax(peak))).length) };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
-  const max = niceMax(peak);
+  // Whole counts need a top of at least 2, or the halfway line repeats "1".
+  const max = valueFormat === "number" ? Math.max(2, niceMax(peak)) : niceMax(peak);
   const band = plotW / months.length;
   const barW = Math.min(24, (band - 6) / series.length - (series.length > 1 ? 2 : 0));
   const y = (v: number) => pad.top + plotH - (v / max) * plotH;
