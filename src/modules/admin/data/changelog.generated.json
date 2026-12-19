@@ -1,5 +1,64 @@
 [
   {
+    "version": "v0.189.0",
+    "title": "Inventory, phase 3: receive, issue, move and take back stock",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Four everyday movements** under Assets → Inventory, each from the stock list, the item's side panel, the item page and the new Movements tab:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Receive** a delivery: where it goes, the supplier, the delivery note or invoice number, and the paper itself. Each line takes a quantity in the item's unit or a pack (a box of 12 is entered as 1 box, stored as 12), a cost per unit or pack (for people who can see costs), and a batch and expiry date for items that track them. The supplier's last price and purchase date are updated.",
+                "children": []
+              },
+              {
+                "text": "**Issue** stock to a person, a department, an asset (such as a printer), a place, a project or something else, with what it is for. Each line shows what is available at that store and what is left afterwards, with the level it drops to (for example Reorder). Asking for more than is there is stopped in the form, and the stock engine refuses it too, so two people can never issue the last toner twice.",
+                "children": []
+              },
+              {
+                "text": "**Move** stock between store rooms, shelves and bins.",
+                "children": []
+              },
+              {
+                "text": "**Take back** stock that came back unused, with why.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Scan or search.** A barcode scanner (or typing a code and Enter) adds the item; a pack's own barcode adds a pack. Press **Q** on the stock list to open Issue."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Movements tab.** Every movement, newest first, searchable by number, item, person, supplier or reference, by kind and by dates, with **Download Excel** (one row per line; costs only for people who can see them). Each movement has its own page with its lines, places, who recorded it and any papers."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Printable notes.** Goods received note, issue receipt, transfer note and return note, printed or saved as PDF from the browser, with lines for both people to sign."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Costs.** Issues, moves and returns carry the weighted average cost of the item at that moment; receipts carry what was paid."
+          },
+          {
+            "type": "paragraph",
+            "text": "Corrections (reversals, damaged, expired, write-offs) and stocktakes come in the next phase."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
     "version": "v0.188.0",
     "title": "Inventory, phase 2: stock register, items and settings",
     "sections": [
@@ -68,7 +127,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.187.1",
@@ -89,7 +148,7 @@
       }
     ],
     "deployedOn": "2026-12-18",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.187.0",
