@@ -123,7 +123,7 @@ test("appraisals: a used template is refused; deleting the round frees it", asyn
   // Delete the round: it takes its appraisal.
   await page.goto(roundPath);
   await page.getByTestId("remove-appraisalRound").click();
-  await expect(page.getByText(/1 appraisal in the round/).first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByText(/1 unfinished appraisal in the round/).first()).toBeVisible({ timeout: SETTLE });
   await confirmDelete(page);
   await page.waitForURL(/\/appraisals\?tab=rounds/, { timeout: SETTLE });
   await expect(page.getByTestId("appraisal-rounds").filter({ visible: true })).not.toContainText(`${round} edited`);
