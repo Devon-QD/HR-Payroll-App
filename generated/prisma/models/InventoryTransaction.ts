@@ -46,6 +46,7 @@ export type InventoryTransactionMinAggregateOutputType = {
   notes: string | null
   idempotencyKey: string | null
   reversesId: string | null
+  requestId: string | null
   needsAcknowledgement: boolean | null
   acknowledgedAt: Date | null
   acknowledgedByUserId: string | null
@@ -75,6 +76,7 @@ export type InventoryTransactionMaxAggregateOutputType = {
   notes: string | null
   idempotencyKey: string | null
   reversesId: string | null
+  requestId: string | null
   needsAcknowledgement: boolean | null
   acknowledgedAt: Date | null
   acknowledgedByUserId: string | null
@@ -104,6 +106,7 @@ export type InventoryTransactionCountAggregateOutputType = {
   notes: number
   idempotencyKey: number
   reversesId: number
+  requestId: number
   needsAcknowledgement: number
   acknowledgedAt: number
   acknowledgedByUserId: number
@@ -135,6 +138,7 @@ export type InventoryTransactionMinAggregateInputType = {
   notes?: true
   idempotencyKey?: true
   reversesId?: true
+  requestId?: true
   needsAcknowledgement?: true
   acknowledgedAt?: true
   acknowledgedByUserId?: true
@@ -164,6 +168,7 @@ export type InventoryTransactionMaxAggregateInputType = {
   notes?: true
   idempotencyKey?: true
   reversesId?: true
+  requestId?: true
   needsAcknowledgement?: true
   acknowledgedAt?: true
   acknowledgedByUserId?: true
@@ -193,6 +198,7 @@ export type InventoryTransactionCountAggregateInputType = {
   notes?: true
   idempotencyKey?: true
   reversesId?: true
+  requestId?: true
   needsAcknowledgement?: true
   acknowledgedAt?: true
   acknowledgedByUserId?: true
@@ -295,6 +301,7 @@ export type InventoryTransactionGroupByOutputType = {
   notes: string | null
   idempotencyKey: string | null
   reversesId: string | null
+  requestId: string | null
   needsAcknowledgement: boolean
   acknowledgedAt: Date | null
   acknowledgedByUserId: string | null
@@ -345,6 +352,7 @@ export type InventoryTransactionWhereInput = {
   notes?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   reversesId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
+  requestId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   needsAcknowledgement?: Prisma.BoolFilter<"InventoryTransaction"> | boolean
   acknowledgedAt?: Prisma.DateTimeNullableFilter<"InventoryTransaction"> | Date | string | null
   acknowledgedByUserId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
@@ -360,6 +368,7 @@ export type InventoryTransactionWhereInput = {
   lines?: Prisma.InventoryTransactionLineListRelationFilter
   documents?: Prisma.InventoryTransactionDocumentListRelationFilter
   stocktake?: Prisma.XOR<Prisma.InventoryStocktakeNullableScalarRelationFilter, Prisma.InventoryStocktakeWhereInput> | null
+  request?: Prisma.XOR<Prisma.InventoryRequestNullableScalarRelationFilter, Prisma.InventoryRequestWhereInput> | null
 }
 
 export type InventoryTransactionOrderByWithRelationInput = {
@@ -384,6 +393,7 @@ export type InventoryTransactionOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   reversesId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestId?: Prisma.SortOrderInput | Prisma.SortOrder
   needsAcknowledgement?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   acknowledgedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -399,6 +409,7 @@ export type InventoryTransactionOrderByWithRelationInput = {
   lines?: Prisma.InventoryTransactionLineOrderByRelationAggregateInput
   documents?: Prisma.InventoryTransactionDocumentOrderByRelationAggregateInput
   stocktake?: Prisma.InventoryStocktakeOrderByWithRelationInput
+  request?: Prisma.InventoryRequestOrderByWithRelationInput
 }
 
 export type InventoryTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -428,6 +439,7 @@ export type InventoryTransactionWhereUniqueInput = Prisma.AtLeast<{
   reference?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   notes?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
+  requestId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   needsAcknowledgement?: Prisma.BoolFilter<"InventoryTransaction"> | boolean
   acknowledgedAt?: Prisma.DateTimeNullableFilter<"InventoryTransaction"> | Date | string | null
   acknowledgedByUserId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
@@ -443,6 +455,7 @@ export type InventoryTransactionWhereUniqueInput = Prisma.AtLeast<{
   lines?: Prisma.InventoryTransactionLineListRelationFilter
   documents?: Prisma.InventoryTransactionDocumentListRelationFilter
   stocktake?: Prisma.XOR<Prisma.InventoryStocktakeNullableScalarRelationFilter, Prisma.InventoryStocktakeWhereInput> | null
+  request?: Prisma.XOR<Prisma.InventoryRequestNullableScalarRelationFilter, Prisma.InventoryRequestWhereInput> | null
 }, "id" | "reversesId" | "organizationId_number" | "organizationId_idempotencyKey">
 
 export type InventoryTransactionOrderByWithAggregationInput = {
@@ -467,6 +480,7 @@ export type InventoryTransactionOrderByWithAggregationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   reversesId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requestId?: Prisma.SortOrderInput | Prisma.SortOrder
   needsAcknowledgement?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   acknowledgedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -502,6 +516,7 @@ export type InventoryTransactionScalarWhereWithAggregatesInput = {
   notes?: Prisma.StringNullableWithAggregatesFilter<"InventoryTransaction"> | string | null
   idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"InventoryTransaction"> | string | null
   reversesId?: Prisma.StringNullableWithAggregatesFilter<"InventoryTransaction"> | string | null
+  requestId?: Prisma.StringNullableWithAggregatesFilter<"InventoryTransaction"> | string | null
   needsAcknowledgement?: Prisma.BoolWithAggregatesFilter<"InventoryTransaction"> | boolean
   acknowledgedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InventoryTransaction"> | Date | string | null
   acknowledgedByUserId?: Prisma.StringNullableWithAggregatesFilter<"InventoryTransaction"> | string | null
@@ -540,6 +555,7 @@ export type InventoryTransactionCreateInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateInput = {
@@ -564,6 +580,7 @@ export type InventoryTransactionUncheckedCreateInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -606,6 +623,7 @@ export type InventoryTransactionUpdateInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateInput = {
@@ -630,6 +648,7 @@ export type InventoryTransactionUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -663,6 +682,7 @@ export type InventoryTransactionCreateManyInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -715,6 +735,7 @@ export type InventoryTransactionUncheckedUpdateManyInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -769,6 +790,7 @@ export type InventoryTransactionCountOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   reversesId?: Prisma.SortOrder
+  requestId?: Prisma.SortOrder
   needsAcknowledgement?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrder
   acknowledgedByUserId?: Prisma.SortOrder
@@ -798,6 +820,7 @@ export type InventoryTransactionMaxOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   reversesId?: Prisma.SortOrder
+  requestId?: Prisma.SortOrder
   needsAcknowledgement?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrder
   acknowledgedByUserId?: Prisma.SortOrder
@@ -827,6 +850,7 @@ export type InventoryTransactionMinOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   reversesId?: Prisma.SortOrder
+  requestId?: Prisma.SortOrder
   needsAcknowledgement?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrder
   acknowledgedByUserId?: Prisma.SortOrder
@@ -1141,6 +1165,48 @@ export type InventoryTransactionUpdateOneWithoutStocktakeNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryTransactionUpdateToOneWithWhereWithoutStocktakeInput, Prisma.InventoryTransactionUpdateWithoutStocktakeInput>, Prisma.InventoryTransactionUncheckedUpdateWithoutStocktakeInput>
 }
 
+export type InventoryTransactionCreateNestedManyWithoutRequestInput = {
+  create?: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutRequestInput, Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput> | Prisma.InventoryTransactionCreateWithoutRequestInput[] | Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput[]
+  connectOrCreate?: Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput | Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput[]
+  createMany?: Prisma.InventoryTransactionCreateManyRequestInputEnvelope
+  connect?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+}
+
+export type InventoryTransactionUncheckedCreateNestedManyWithoutRequestInput = {
+  create?: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutRequestInput, Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput> | Prisma.InventoryTransactionCreateWithoutRequestInput[] | Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput[]
+  connectOrCreate?: Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput | Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput[]
+  createMany?: Prisma.InventoryTransactionCreateManyRequestInputEnvelope
+  connect?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+}
+
+export type InventoryTransactionUpdateManyWithoutRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutRequestInput, Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput> | Prisma.InventoryTransactionCreateWithoutRequestInput[] | Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput[]
+  connectOrCreate?: Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput | Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput[]
+  upsert?: Prisma.InventoryTransactionUpsertWithWhereUniqueWithoutRequestInput | Prisma.InventoryTransactionUpsertWithWhereUniqueWithoutRequestInput[]
+  createMany?: Prisma.InventoryTransactionCreateManyRequestInputEnvelope
+  set?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  disconnect?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  delete?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  connect?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  update?: Prisma.InventoryTransactionUpdateWithWhereUniqueWithoutRequestInput | Prisma.InventoryTransactionUpdateWithWhereUniqueWithoutRequestInput[]
+  updateMany?: Prisma.InventoryTransactionUpdateManyWithWhereWithoutRequestInput | Prisma.InventoryTransactionUpdateManyWithWhereWithoutRequestInput[]
+  deleteMany?: Prisma.InventoryTransactionScalarWhereInput | Prisma.InventoryTransactionScalarWhereInput[]
+}
+
+export type InventoryTransactionUncheckedUpdateManyWithoutRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutRequestInput, Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput> | Prisma.InventoryTransactionCreateWithoutRequestInput[] | Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput[]
+  connectOrCreate?: Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput | Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput[]
+  upsert?: Prisma.InventoryTransactionUpsertWithWhereUniqueWithoutRequestInput | Prisma.InventoryTransactionUpsertWithWhereUniqueWithoutRequestInput[]
+  createMany?: Prisma.InventoryTransactionCreateManyRequestInputEnvelope
+  set?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  disconnect?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  delete?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  connect?: Prisma.InventoryTransactionWhereUniqueInput | Prisma.InventoryTransactionWhereUniqueInput[]
+  update?: Prisma.InventoryTransactionUpdateWithWhereUniqueWithoutRequestInput | Prisma.InventoryTransactionUpdateWithWhereUniqueWithoutRequestInput[]
+  updateMany?: Prisma.InventoryTransactionUpdateManyWithWhereWithoutRequestInput | Prisma.InventoryTransactionUpdateManyWithWhereWithoutRequestInput[]
+  deleteMany?: Prisma.InventoryTransactionScalarWhereInput | Prisma.InventoryTransactionScalarWhereInput[]
+}
+
 export type InventoryTransactionCreateWithoutRecipientLocationInput = {
   id?: string
   organizationId: string
@@ -1171,6 +1237,7 @@ export type InventoryTransactionCreateWithoutRecipientLocationInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientLocationInput = {
@@ -1194,6 +1261,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientLocationInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -1256,6 +1324,7 @@ export type InventoryTransactionScalarWhereInput = {
   notes?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   reversesId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
+  requestId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
   needsAcknowledgement?: Prisma.BoolFilter<"InventoryTransaction"> | boolean
   acknowledgedAt?: Prisma.DateTimeNullableFilter<"InventoryTransaction"> | Date | string | null
   acknowledgedByUserId?: Prisma.StringNullableFilter<"InventoryTransaction"> | string | null
@@ -1293,6 +1362,7 @@ export type InventoryTransactionCreateWithoutRecipientDepartmentInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientDepartmentInput = {
@@ -1316,6 +1386,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientDepartmentInput =
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -1383,6 +1454,7 @@ export type InventoryTransactionCreateWithoutRecipientEmployeeInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientEmployeeInput = {
@@ -1406,6 +1478,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientEmployeeInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -1473,6 +1546,7 @@ export type InventoryTransactionCreateWithoutRecipientAssetInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientAssetInput = {
@@ -1496,6 +1570,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientAssetInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -1563,6 +1638,7 @@ export type InventoryTransactionCreateWithoutSupplierInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutSupplierInput = {
@@ -1586,6 +1662,7 @@ export type InventoryTransactionUncheckedCreateWithoutSupplierInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -1653,6 +1730,7 @@ export type InventoryTransactionCreateWithoutReversedByInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutReversedByInput = {
@@ -1677,6 +1755,7 @@ export type InventoryTransactionUncheckedCreateWithoutReversedByInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -1722,6 +1801,7 @@ export type InventoryTransactionCreateWithoutReversesInput = {
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutReversesInput = {
@@ -1745,6 +1825,7 @@ export type InventoryTransactionUncheckedCreateWithoutReversesInput = {
   reference?: string | null
   notes?: string | null
   idempotencyKey?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -1802,6 +1883,7 @@ export type InventoryTransactionUpdateWithoutReversedByInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutReversedByInput = {
@@ -1826,6 +1908,7 @@ export type InventoryTransactionUncheckedUpdateWithoutReversedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1877,6 +1960,7 @@ export type InventoryTransactionUpdateWithoutReversesInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutReversesInput = {
@@ -1900,6 +1984,7 @@ export type InventoryTransactionUncheckedUpdateWithoutReversesInput = {
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1941,6 +2026,7 @@ export type InventoryTransactionCreateWithoutLinesInput = {
   reversedBy?: Prisma.InventoryTransactionCreateNestedOneWithoutReversesInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutLinesInput = {
@@ -1965,6 +2051,7 @@ export type InventoryTransactionUncheckedCreateWithoutLinesInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2021,6 +2108,7 @@ export type InventoryTransactionUpdateWithoutLinesInput = {
   reversedBy?: Prisma.InventoryTransactionUpdateOneWithoutReversesNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutLinesInput = {
@@ -2045,6 +2133,7 @@ export type InventoryTransactionUncheckedUpdateWithoutLinesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2085,6 +2174,7 @@ export type InventoryTransactionCreateWithoutDocumentsInput = {
   reversedBy?: Prisma.InventoryTransactionCreateNestedOneWithoutReversesInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutDocumentsInput = {
@@ -2109,6 +2199,7 @@ export type InventoryTransactionUncheckedCreateWithoutDocumentsInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2165,6 +2256,7 @@ export type InventoryTransactionUpdateWithoutDocumentsInput = {
   reversedBy?: Prisma.InventoryTransactionUpdateOneWithoutReversesNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutDocumentsInput = {
@@ -2189,6 +2281,7 @@ export type InventoryTransactionUncheckedUpdateWithoutDocumentsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2229,6 +2322,7 @@ export type InventoryTransactionCreateWithoutStocktakeInput = {
   reversedBy?: Prisma.InventoryTransactionCreateNestedOneWithoutReversesInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutStocktakeInput = {
@@ -2253,6 +2347,7 @@ export type InventoryTransactionUncheckedCreateWithoutStocktakeInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2309,6 +2404,7 @@ export type InventoryTransactionUpdateWithoutStocktakeInput = {
   reversedBy?: Prisma.InventoryTransactionUpdateOneWithoutReversesNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutStocktakeInput = {
@@ -2333,6 +2429,7 @@ export type InventoryTransactionUncheckedUpdateWithoutStocktakeInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2341,6 +2438,98 @@ export type InventoryTransactionUncheckedUpdateWithoutStocktakeInput = {
   reversedBy?: Prisma.InventoryTransactionUncheckedUpdateOneWithoutReversesNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
+}
+
+export type InventoryTransactionCreateWithoutRequestInput = {
+  id?: string
+  organizationId: string
+  number: string
+  type: string
+  status?: string
+  occurredAt?: Date | string
+  postedAt?: Date | string | null
+  createdByUserId: string
+  postedByUserId?: string | null
+  recipientType?: string | null
+  recipientText?: string | null
+  reason?: string | null
+  reference?: string | null
+  notes?: string | null
+  idempotencyKey?: string | null
+  needsAcknowledgement?: boolean
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipientEmployee?: Prisma.EmployeeCreateNestedOneWithoutInventoryIssuedToInput
+  recipientDepartment?: Prisma.DepartmentCreateNestedOneWithoutInventoryIssuedToInput
+  recipientLocation?: Prisma.LocationCreateNestedOneWithoutInventoryIssuedToInput
+  recipientAsset?: Prisma.AssetCreateNestedOneWithoutInventoryIssuedToInput
+  supplier?: Prisma.InventorySupplierCreateNestedOneWithoutTransactionsInput
+  reverses?: Prisma.InventoryTransactionCreateNestedOneWithoutReversedByInput
+  reversedBy?: Prisma.InventoryTransactionCreateNestedOneWithoutReversesInput
+  lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
+  documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
+  stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+}
+
+export type InventoryTransactionUncheckedCreateWithoutRequestInput = {
+  id?: string
+  organizationId: string
+  number: string
+  type: string
+  status?: string
+  occurredAt?: Date | string
+  postedAt?: Date | string | null
+  createdByUserId: string
+  postedByUserId?: string | null
+  recipientType?: string | null
+  recipientEmployeeId?: string | null
+  recipientDepartmentId?: string | null
+  recipientLocationId?: string | null
+  recipientAssetId?: string | null
+  recipientText?: string | null
+  supplierId?: string | null
+  reason?: string | null
+  reference?: string | null
+  notes?: string | null
+  idempotencyKey?: string | null
+  reversesId?: string | null
+  needsAcknowledgement?: boolean
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reversedBy?: Prisma.InventoryTransactionUncheckedCreateNestedOneWithoutReversesInput
+  lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
+  documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
+  stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+}
+
+export type InventoryTransactionCreateOrConnectWithoutRequestInput = {
+  where: Prisma.InventoryTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutRequestInput, Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput>
+}
+
+export type InventoryTransactionCreateManyRequestInputEnvelope = {
+  data: Prisma.InventoryTransactionCreateManyRequestInput | Prisma.InventoryTransactionCreateManyRequestInput[]
+  skipDuplicates?: boolean
+}
+
+export type InventoryTransactionUpsertWithWhereUniqueWithoutRequestInput = {
+  where: Prisma.InventoryTransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.InventoryTransactionUpdateWithoutRequestInput, Prisma.InventoryTransactionUncheckedUpdateWithoutRequestInput>
+  create: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutRequestInput, Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput>
+}
+
+export type InventoryTransactionUpdateWithWhereUniqueWithoutRequestInput = {
+  where: Prisma.InventoryTransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.InventoryTransactionUpdateWithoutRequestInput, Prisma.InventoryTransactionUncheckedUpdateWithoutRequestInput>
+}
+
+export type InventoryTransactionUpdateManyWithWhereWithoutRequestInput = {
+  where: Prisma.InventoryTransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.InventoryTransactionUpdateManyMutationInput, Prisma.InventoryTransactionUncheckedUpdateManyWithoutRequestInput>
 }
 
 export type InventoryTransactionCreateManyRecipientLocationInput = {
@@ -2364,6 +2553,7 @@ export type InventoryTransactionCreateManyRecipientLocationInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2401,6 +2591,7 @@ export type InventoryTransactionUpdateWithoutRecipientLocationInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientLocationInput = {
@@ -2424,6 +2615,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientLocationInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2456,6 +2648,7 @@ export type InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationInput
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2484,6 +2677,7 @@ export type InventoryTransactionCreateManyRecipientDepartmentInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2521,6 +2715,7 @@ export type InventoryTransactionUpdateWithoutRecipientDepartmentInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientDepartmentInput = {
@@ -2544,6 +2739,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientDepartmentInput =
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2576,6 +2772,7 @@ export type InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentInp
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2604,6 +2801,7 @@ export type InventoryTransactionCreateManyRecipientEmployeeInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2641,6 +2839,7 @@ export type InventoryTransactionUpdateWithoutRecipientEmployeeInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientEmployeeInput = {
@@ -2664,6 +2863,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientEmployeeInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2696,6 +2896,7 @@ export type InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeInput
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2724,6 +2925,7 @@ export type InventoryTransactionCreateManyRecipientAssetInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2761,6 +2963,7 @@ export type InventoryTransactionUpdateWithoutRecipientAssetInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientAssetInput = {
@@ -2784,6 +2987,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientAssetInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2816,6 +3020,7 @@ export type InventoryTransactionUncheckedUpdateManyWithoutRecipientAssetInput = 
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2844,6 +3049,7 @@ export type InventoryTransactionCreateManySupplierInput = {
   notes?: string | null
   idempotencyKey?: string | null
   reversesId?: string | null
+  requestId?: string | null
   needsAcknowledgement?: boolean
   acknowledgedAt?: Date | string | null
   acknowledgedByUserId?: string | null
@@ -2881,6 +3087,7 @@ export type InventoryTransactionUpdateWithoutSupplierInput = {
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutSupplierInput = {
@@ -2904,6 +3111,7 @@ export type InventoryTransactionUncheckedUpdateWithoutSupplierInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2931,6 +3139,131 @@ export type InventoryTransactionUncheckedUpdateManyWithoutSupplierInput = {
   recipientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type InventoryTransactionCreateManyRequestInput = {
+  id?: string
+  organizationId: string
+  number: string
+  type: string
+  status?: string
+  occurredAt?: Date | string
+  postedAt?: Date | string | null
+  createdByUserId: string
+  postedByUserId?: string | null
+  recipientType?: string | null
+  recipientEmployeeId?: string | null
+  recipientDepartmentId?: string | null
+  recipientLocationId?: string | null
+  recipientAssetId?: string | null
+  recipientText?: string | null
+  supplierId?: string | null
+  reason?: string | null
+  reference?: string | null
+  notes?: string | null
+  idempotencyKey?: string | null
+  reversesId?: string | null
+  needsAcknowledgement?: boolean
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InventoryTransactionUpdateWithoutRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  postedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  postedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipientEmployee?: Prisma.EmployeeUpdateOneWithoutInventoryIssuedToNestedInput
+  recipientDepartment?: Prisma.DepartmentUpdateOneWithoutInventoryIssuedToNestedInput
+  recipientLocation?: Prisma.LocationUpdateOneWithoutInventoryIssuedToNestedInput
+  recipientAsset?: Prisma.AssetUpdateOneWithoutInventoryIssuedToNestedInput
+  supplier?: Prisma.InventorySupplierUpdateOneWithoutTransactionsNestedInput
+  reverses?: Prisma.InventoryTransactionUpdateOneWithoutReversedByNestedInput
+  reversedBy?: Prisma.InventoryTransactionUpdateOneWithoutReversesNestedInput
+  lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
+  documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
+  stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+}
+
+export type InventoryTransactionUncheckedUpdateWithoutRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  postedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  postedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reversedBy?: Prisma.InventoryTransactionUncheckedUpdateOneWithoutReversesNestedInput
+  lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
+  documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
+  stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+}
+
+export type InventoryTransactionUncheckedUpdateManyWithoutRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  postedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  postedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3005,6 +3338,7 @@ export type InventoryTransactionSelect<ExtArgs extends runtime.Types.Extensions.
   notes?: boolean
   idempotencyKey?: boolean
   reversesId?: boolean
+  requestId?: boolean
   needsAcknowledgement?: boolean
   acknowledgedAt?: boolean
   acknowledgedByUserId?: boolean
@@ -3020,6 +3354,7 @@ export type InventoryTransactionSelect<ExtArgs extends runtime.Types.Extensions.
   lines?: boolean | Prisma.InventoryTransaction$linesArgs<ExtArgs>
   documents?: boolean | Prisma.InventoryTransaction$documentsArgs<ExtArgs>
   stocktake?: boolean | Prisma.InventoryTransaction$stocktakeArgs<ExtArgs>
+  request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryTransactionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryTransaction"]>
 
@@ -3045,6 +3380,7 @@ export type InventoryTransactionSelectCreateManyAndReturn<ExtArgs extends runtim
   notes?: boolean
   idempotencyKey?: boolean
   reversesId?: boolean
+  requestId?: boolean
   needsAcknowledgement?: boolean
   acknowledgedAt?: boolean
   acknowledgedByUserId?: boolean
@@ -3056,6 +3392,7 @@ export type InventoryTransactionSelectCreateManyAndReturn<ExtArgs extends runtim
   recipientAsset?: boolean | Prisma.InventoryTransaction$recipientAssetArgs<ExtArgs>
   supplier?: boolean | Prisma.InventoryTransaction$supplierArgs<ExtArgs>
   reverses?: boolean | Prisma.InventoryTransaction$reversesArgs<ExtArgs>
+  request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryTransaction"]>
 
 export type InventoryTransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3080,6 +3417,7 @@ export type InventoryTransactionSelectUpdateManyAndReturn<ExtArgs extends runtim
   notes?: boolean
   idempotencyKey?: boolean
   reversesId?: boolean
+  requestId?: boolean
   needsAcknowledgement?: boolean
   acknowledgedAt?: boolean
   acknowledgedByUserId?: boolean
@@ -3091,6 +3429,7 @@ export type InventoryTransactionSelectUpdateManyAndReturn<ExtArgs extends runtim
   recipientAsset?: boolean | Prisma.InventoryTransaction$recipientAssetArgs<ExtArgs>
   supplier?: boolean | Prisma.InventoryTransaction$supplierArgs<ExtArgs>
   reverses?: boolean | Prisma.InventoryTransaction$reversesArgs<ExtArgs>
+  request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryTransaction"]>
 
 export type InventoryTransactionSelectScalar = {
@@ -3115,6 +3454,7 @@ export type InventoryTransactionSelectScalar = {
   notes?: boolean
   idempotencyKey?: boolean
   reversesId?: boolean
+  requestId?: boolean
   needsAcknowledgement?: boolean
   acknowledgedAt?: boolean
   acknowledgedByUserId?: boolean
@@ -3122,7 +3462,7 @@ export type InventoryTransactionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InventoryTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "number" | "type" | "status" | "occurredAt" | "postedAt" | "createdByUserId" | "postedByUserId" | "recipientType" | "recipientEmployeeId" | "recipientDepartmentId" | "recipientLocationId" | "recipientAssetId" | "recipientText" | "supplierId" | "reason" | "reference" | "notes" | "idempotencyKey" | "reversesId" | "needsAcknowledgement" | "acknowledgedAt" | "acknowledgedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryTransaction"]>
+export type InventoryTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "number" | "type" | "status" | "occurredAt" | "postedAt" | "createdByUserId" | "postedByUserId" | "recipientType" | "recipientEmployeeId" | "recipientDepartmentId" | "recipientLocationId" | "recipientAssetId" | "recipientText" | "supplierId" | "reason" | "reference" | "notes" | "idempotencyKey" | "reversesId" | "requestId" | "needsAcknowledgement" | "acknowledgedAt" | "acknowledgedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryTransaction"]>
 export type InventoryTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipientEmployee?: boolean | Prisma.InventoryTransaction$recipientEmployeeArgs<ExtArgs>
   recipientDepartment?: boolean | Prisma.InventoryTransaction$recipientDepartmentArgs<ExtArgs>
@@ -3134,6 +3474,7 @@ export type InventoryTransactionInclude<ExtArgs extends runtime.Types.Extensions
   lines?: boolean | Prisma.InventoryTransaction$linesArgs<ExtArgs>
   documents?: boolean | Prisma.InventoryTransaction$documentsArgs<ExtArgs>
   stocktake?: boolean | Prisma.InventoryTransaction$stocktakeArgs<ExtArgs>
+  request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryTransactionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InventoryTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3143,6 +3484,7 @@ export type InventoryTransactionIncludeCreateManyAndReturn<ExtArgs extends runti
   recipientAsset?: boolean | Prisma.InventoryTransaction$recipientAssetArgs<ExtArgs>
   supplier?: boolean | Prisma.InventoryTransaction$supplierArgs<ExtArgs>
   reverses?: boolean | Prisma.InventoryTransaction$reversesArgs<ExtArgs>
+  request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
 }
 export type InventoryTransactionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipientEmployee?: boolean | Prisma.InventoryTransaction$recipientEmployeeArgs<ExtArgs>
@@ -3151,6 +3493,7 @@ export type InventoryTransactionIncludeUpdateManyAndReturn<ExtArgs extends runti
   recipientAsset?: boolean | Prisma.InventoryTransaction$recipientAssetArgs<ExtArgs>
   supplier?: boolean | Prisma.InventoryTransaction$supplierArgs<ExtArgs>
   reverses?: boolean | Prisma.InventoryTransaction$reversesArgs<ExtArgs>
+  request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
 }
 
 export type $InventoryTransactionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3166,6 +3509,7 @@ export type $InventoryTransactionPayload<ExtArgs extends runtime.Types.Extension
     lines: Prisma.$InventoryTransactionLinePayload<ExtArgs>[]
     documents: Prisma.$InventoryTransactionDocumentPayload<ExtArgs>[]
     stocktake: Prisma.$InventoryStocktakePayload<ExtArgs> | null
+    request: Prisma.$InventoryRequestPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3201,6 +3545,10 @@ export type $InventoryTransactionPayload<ExtArgs extends runtime.Types.Extension
     notes: string | null
     idempotencyKey: string | null
     reversesId: string | null
+    /**
+     * The stock request this movement serves (its reservation, issue or release).
+     */
+    requestId: string | null
     needsAcknowledgement: boolean
     acknowledgedAt: Date | null
     acknowledgedByUserId: string | null
@@ -3610,6 +3958,7 @@ export interface Prisma__InventoryTransactionClient<T, Null = never, ExtArgs ext
   lines<T extends Prisma.InventoryTransaction$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.InventoryTransaction$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stocktake<T extends Prisma.InventoryTransaction$stocktakeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$stocktakeArgs<ExtArgs>>): Prisma.Prisma__InventoryStocktakeClient<runtime.Types.Result.GetResult<Prisma.$InventoryStocktakePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  request<T extends Prisma.InventoryTransaction$requestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$requestArgs<ExtArgs>>): Prisma.Prisma__InventoryRequestClient<runtime.Types.Result.GetResult<Prisma.$InventoryRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3660,6 +4009,7 @@ export interface InventoryTransactionFieldRefs {
   readonly notes: Prisma.FieldRef<"InventoryTransaction", 'String'>
   readonly idempotencyKey: Prisma.FieldRef<"InventoryTransaction", 'String'>
   readonly reversesId: Prisma.FieldRef<"InventoryTransaction", 'String'>
+  readonly requestId: Prisma.FieldRef<"InventoryTransaction", 'String'>
   readonly needsAcknowledgement: Prisma.FieldRef<"InventoryTransaction", 'Boolean'>
   readonly acknowledgedAt: Prisma.FieldRef<"InventoryTransaction", 'DateTime'>
   readonly acknowledgedByUserId: Prisma.FieldRef<"InventoryTransaction", 'String'>
@@ -4263,6 +4613,25 @@ export type InventoryTransaction$stocktakeArgs<ExtArgs extends runtime.Types.Ext
    */
   include?: Prisma.InventoryStocktakeInclude<ExtArgs> | null
   where?: Prisma.InventoryStocktakeWhereInput
+}
+
+/**
+ * InventoryTransaction.request
+ */
+export type InventoryTransaction$requestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryRequest
+   */
+  select?: Prisma.InventoryRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryRequest
+   */
+  omit?: Prisma.InventoryRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryRequestInclude<ExtArgs> | null
+  where?: Prisma.InventoryRequestWhereInput
 }
 
 /**

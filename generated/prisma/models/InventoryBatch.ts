@@ -193,6 +193,7 @@ export type InventoryBatchWhereInput = {
   item?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
   balances?: Prisma.InventoryBalanceListRelationFilter
   stocktakeLines?: Prisma.InventoryStocktakeLineListRelationFilter
+  reservations?: Prisma.InventoryReservationListRelationFilter
   lines?: Prisma.InventoryTransactionLineListRelationFilter
 }
 
@@ -206,6 +207,7 @@ export type InventoryBatchOrderByWithRelationInput = {
   item?: Prisma.InventoryItemOrderByWithRelationInput
   balances?: Prisma.InventoryBalanceOrderByRelationAggregateInput
   stocktakeLines?: Prisma.InventoryStocktakeLineOrderByRelationAggregateInput
+  reservations?: Prisma.InventoryReservationOrderByRelationAggregateInput
   lines?: Prisma.InventoryTransactionLineOrderByRelationAggregateInput
 }
 
@@ -223,6 +225,7 @@ export type InventoryBatchWhereUniqueInput = Prisma.AtLeast<{
   item?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
   balances?: Prisma.InventoryBalanceListRelationFilter
   stocktakeLines?: Prisma.InventoryStocktakeLineListRelationFilter
+  reservations?: Prisma.InventoryReservationListRelationFilter
   lines?: Prisma.InventoryTransactionLineListRelationFilter
 }, "id" | "itemId_batchNumber">
 
@@ -259,6 +262,7 @@ export type InventoryBatchCreateInput = {
   item: Prisma.InventoryItemCreateNestedOneWithoutBatchesInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutBatchInput
   stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutBatchInput
 }
 
@@ -271,6 +275,7 @@ export type InventoryBatchUncheckedCreateInput = {
   createdAt?: Date | string
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutBatchInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutBatchInput
 }
 
@@ -283,6 +288,7 @@ export type InventoryBatchUpdateInput = {
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutBatchesNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutBatchNestedInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutBatchNestedInput
 }
 
@@ -295,6 +301,7 @@ export type InventoryBatchUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutBatchNestedInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutBatchNestedInput
 }
 
@@ -461,6 +468,22 @@ export type InventoryBatchUpdateOneWithoutStocktakeLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryBatchUpdateToOneWithWhereWithoutStocktakeLinesInput, Prisma.InventoryBatchUpdateWithoutStocktakeLinesInput>, Prisma.InventoryBatchUncheckedUpdateWithoutStocktakeLinesInput>
 }
 
+export type InventoryBatchCreateNestedOneWithoutReservationsInput = {
+  create?: Prisma.XOR<Prisma.InventoryBatchCreateWithoutReservationsInput, Prisma.InventoryBatchUncheckedCreateWithoutReservationsInput>
+  connectOrCreate?: Prisma.InventoryBatchCreateOrConnectWithoutReservationsInput
+  connect?: Prisma.InventoryBatchWhereUniqueInput
+}
+
+export type InventoryBatchUpdateOneWithoutReservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryBatchCreateWithoutReservationsInput, Prisma.InventoryBatchUncheckedCreateWithoutReservationsInput>
+  connectOrCreate?: Prisma.InventoryBatchCreateOrConnectWithoutReservationsInput
+  upsert?: Prisma.InventoryBatchUpsertWithoutReservationsInput
+  disconnect?: Prisma.InventoryBatchWhereInput | boolean
+  delete?: Prisma.InventoryBatchWhereInput | boolean
+  connect?: Prisma.InventoryBatchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryBatchUpdateToOneWithWhereWithoutReservationsInput, Prisma.InventoryBatchUpdateWithoutReservationsInput>, Prisma.InventoryBatchUncheckedUpdateWithoutReservationsInput>
+}
+
 export type InventoryBatchCreateWithoutItemInput = {
   id?: string
   batchNumber: string
@@ -469,6 +492,7 @@ export type InventoryBatchCreateWithoutItemInput = {
   createdAt?: Date | string
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutBatchInput
   stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutBatchInput
 }
 
@@ -480,6 +504,7 @@ export type InventoryBatchUncheckedCreateWithoutItemInput = {
   createdAt?: Date | string
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutBatchInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutBatchInput
 }
 
@@ -529,6 +554,7 @@ export type InventoryBatchCreateWithoutBalancesInput = {
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutBatchesInput
   stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutBatchInput
 }
 
@@ -540,6 +566,7 @@ export type InventoryBatchUncheckedCreateWithoutBalancesInput = {
   notes?: string | null
   createdAt?: Date | string
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutBatchInput
 }
 
@@ -567,6 +594,7 @@ export type InventoryBatchUpdateWithoutBalancesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutBatchesNestedInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutBatchNestedInput
 }
 
@@ -578,6 +606,7 @@ export type InventoryBatchUncheckedUpdateWithoutBalancesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutBatchNestedInput
 }
 
@@ -590,6 +619,7 @@ export type InventoryBatchCreateWithoutLinesInput = {
   item: Prisma.InventoryItemCreateNestedOneWithoutBatchesInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutBatchInput
   stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutBatchInput
 }
 
 export type InventoryBatchUncheckedCreateWithoutLinesInput = {
@@ -601,6 +631,7 @@ export type InventoryBatchUncheckedCreateWithoutLinesInput = {
   createdAt?: Date | string
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutBatchInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutBatchInput
 }
 
 export type InventoryBatchCreateOrConnectWithoutLinesInput = {
@@ -628,6 +659,7 @@ export type InventoryBatchUpdateWithoutLinesInput = {
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutBatchesNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutBatchNestedInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutBatchNestedInput
 }
 
 export type InventoryBatchUncheckedUpdateWithoutLinesInput = {
@@ -639,6 +671,7 @@ export type InventoryBatchUncheckedUpdateWithoutLinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutBatchNestedInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutBatchNestedInput
 }
 
 export type InventoryBatchCreateWithoutStocktakeLinesInput = {
@@ -649,6 +682,7 @@ export type InventoryBatchCreateWithoutStocktakeLinesInput = {
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutBatchesInput
   balances?: Prisma.InventoryBalanceCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutBatchInput
 }
 
@@ -660,6 +694,7 @@ export type InventoryBatchUncheckedCreateWithoutStocktakeLinesInput = {
   notes?: string | null
   createdAt?: Date | string
   balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutBatchInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutBatchInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutBatchInput
 }
 
@@ -687,6 +722,7 @@ export type InventoryBatchUpdateWithoutStocktakeLinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutBatchesNestedInput
   balances?: Prisma.InventoryBalanceUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutBatchNestedInput
 }
 
@@ -698,6 +734,71 @@ export type InventoryBatchUncheckedUpdateWithoutStocktakeLinesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutBatchNestedInput
+  lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutBatchNestedInput
+}
+
+export type InventoryBatchCreateWithoutReservationsInput = {
+  id?: string
+  batchNumber: string
+  expiresOn?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  item: Prisma.InventoryItemCreateNestedOneWithoutBatchesInput
+  balances?: Prisma.InventoryBalanceCreateNestedManyWithoutBatchInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutBatchInput
+  lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutBatchInput
+}
+
+export type InventoryBatchUncheckedCreateWithoutReservationsInput = {
+  id?: string
+  itemId: string
+  batchNumber: string
+  expiresOn?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  balances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutBatchInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutBatchInput
+  lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutBatchInput
+}
+
+export type InventoryBatchCreateOrConnectWithoutReservationsInput = {
+  where: Prisma.InventoryBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryBatchCreateWithoutReservationsInput, Prisma.InventoryBatchUncheckedCreateWithoutReservationsInput>
+}
+
+export type InventoryBatchUpsertWithoutReservationsInput = {
+  update: Prisma.XOR<Prisma.InventoryBatchUpdateWithoutReservationsInput, Prisma.InventoryBatchUncheckedUpdateWithoutReservationsInput>
+  create: Prisma.XOR<Prisma.InventoryBatchCreateWithoutReservationsInput, Prisma.InventoryBatchUncheckedCreateWithoutReservationsInput>
+  where?: Prisma.InventoryBatchWhereInput
+}
+
+export type InventoryBatchUpdateToOneWithWhereWithoutReservationsInput = {
+  where?: Prisma.InventoryBatchWhereInput
+  data: Prisma.XOR<Prisma.InventoryBatchUpdateWithoutReservationsInput, Prisma.InventoryBatchUncheckedUpdateWithoutReservationsInput>
+}
+
+export type InventoryBatchUpdateWithoutReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  item?: Prisma.InventoryItemUpdateOneRequiredWithoutBatchesNestedInput
+  balances?: Prisma.InventoryBalanceUpdateManyWithoutBatchNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutBatchNestedInput
+  lines?: Prisma.InventoryTransactionLineUpdateManyWithoutBatchNestedInput
+}
+
+export type InventoryBatchUncheckedUpdateWithoutReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutBatchNestedInput
+  stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutBatchNestedInput
 }
 
@@ -717,6 +818,7 @@ export type InventoryBatchUpdateWithoutItemInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   balances?: Prisma.InventoryBalanceUpdateManyWithoutBatchNestedInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUpdateManyWithoutBatchNestedInput
 }
 
@@ -728,6 +830,7 @@ export type InventoryBatchUncheckedUpdateWithoutItemInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   balances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutBatchNestedInput
   stocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutBatchNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutBatchNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutBatchNestedInput
 }
 
@@ -747,12 +850,14 @@ export type InventoryBatchUncheckedUpdateManyWithoutItemInput = {
 export type InventoryBatchCountOutputType = {
   balances: number
   stocktakeLines: number
+  reservations: number
   lines: number
 }
 
 export type InventoryBatchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   balances?: boolean | InventoryBatchCountOutputTypeCountBalancesArgs
   stocktakeLines?: boolean | InventoryBatchCountOutputTypeCountStocktakeLinesArgs
+  reservations?: boolean | InventoryBatchCountOutputTypeCountReservationsArgs
   lines?: boolean | InventoryBatchCountOutputTypeCountLinesArgs
 }
 
@@ -783,6 +888,13 @@ export type InventoryBatchCountOutputTypeCountStocktakeLinesArgs<ExtArgs extends
 /**
  * InventoryBatchCountOutputType without action
  */
+export type InventoryBatchCountOutputTypeCountReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryReservationWhereInput
+}
+
+/**
+ * InventoryBatchCountOutputType without action
+ */
 export type InventoryBatchCountOutputTypeCountLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InventoryTransactionLineWhereInput
 }
@@ -798,6 +910,7 @@ export type InventoryBatchSelect<ExtArgs extends runtime.Types.Extensions.Intern
   item?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
   balances?: boolean | Prisma.InventoryBatch$balancesArgs<ExtArgs>
   stocktakeLines?: boolean | Prisma.InventoryBatch$stocktakeLinesArgs<ExtArgs>
+  reservations?: boolean | Prisma.InventoryBatch$reservationsArgs<ExtArgs>
   lines?: boolean | Prisma.InventoryBatch$linesArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryBatchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryBatch"]>
@@ -836,6 +949,7 @@ export type InventoryBatchInclude<ExtArgs extends runtime.Types.Extensions.Inter
   item?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
   balances?: boolean | Prisma.InventoryBatch$balancesArgs<ExtArgs>
   stocktakeLines?: boolean | Prisma.InventoryBatch$stocktakeLinesArgs<ExtArgs>
+  reservations?: boolean | Prisma.InventoryBatch$reservationsArgs<ExtArgs>
   lines?: boolean | Prisma.InventoryBatch$linesArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryBatchCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -852,6 +966,7 @@ export type $InventoryBatchPayload<ExtArgs extends runtime.Types.Extensions.Inte
     item: Prisma.$InventoryItemPayload<ExtArgs>
     balances: Prisma.$InventoryBalancePayload<ExtArgs>[]
     stocktakeLines: Prisma.$InventoryStocktakeLinePayload<ExtArgs>[]
+    reservations: Prisma.$InventoryReservationPayload<ExtArgs>[]
     lines: Prisma.$InventoryTransactionLinePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1258,6 +1373,7 @@ export interface Prisma__InventoryBatchClient<T, Null = never, ExtArgs extends r
   item<T extends Prisma.InventoryItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemDefaultArgs<ExtArgs>>): Prisma.Prisma__InventoryItemClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   balances<T extends Prisma.InventoryBatch$balancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryBatch$balancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stocktakeLines<T extends Prisma.InventoryBatch$stocktakeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryBatch$stocktakeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryStocktakeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reservations<T extends Prisma.InventoryBatch$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryBatch$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lines<T extends Prisma.InventoryBatch$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryBatch$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1740,6 +1856,30 @@ export type InventoryBatch$stocktakeLinesArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.InventoryStocktakeLineScalarFieldEnum | Prisma.InventoryStocktakeLineScalarFieldEnum[]
+}
+
+/**
+ * InventoryBatch.reservations
+ */
+export type InventoryBatch$reservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryReservation
+   */
+  select?: Prisma.InventoryReservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryReservation
+   */
+  omit?: Prisma.InventoryReservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryReservationInclude<ExtArgs> | null
+  where?: Prisma.InventoryReservationWhereInput
+  orderBy?: Prisma.InventoryReservationOrderByWithRelationInput | Prisma.InventoryReservationOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryReservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryReservationScalarFieldEnum | Prisma.InventoryReservationScalarFieldEnum[]
 }
 
 /**

@@ -295,6 +295,21 @@ function meGroups(viewer: ShellNavViewer): ShellNavGroup[] {
               },
             ]
           : []),
+        ...(viewer.server.assetsEnabled
+          ? [
+              {
+                // Asking for toner, stationery and the like. People who see
+                // stock also find it under Resources → Inventory.
+                id: "me-stock-requests",
+                label: "Stock requests",
+                href: "/assets/inventory/requests",
+                icon: ClipboardList,
+                anyOf: ["inventory.request"],
+                hideIfAny: ["inventory.view"],
+                hideForBoard: true,
+              },
+            ]
+          : []),
         {
           id: "me-security",
           label: "Security & sign-in",
@@ -716,6 +731,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         inv && link("assets-inventory", "Stock register", "/assets/inventory", PackageOpen),
         inv?.receive && link("assets-inventory-receive", "Receive stock", "/assets/inventory/receive", PackagePlus),
         inv?.issue && link("assets-inventory-issue", "Issue stock", "/assets/inventory/issue", PackageMinus),
+        inv && link("assets-inventory-requests", "Stock requests", "/assets/inventory/requests", ClipboardList),
         inv?.stocktake && link("assets-inventory-stocktakes", "Stocktakes", "/assets/inventory/stocktakes", ClipboardCheck),
       ]);
       const operations = pick([

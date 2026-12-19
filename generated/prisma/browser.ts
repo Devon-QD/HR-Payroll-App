@@ -1479,3 +1479,23 @@ export type InventoryStocktake = Prisma.InventoryStocktakeModel
  * 
  */
 export type InventoryStocktakeLine = Prisma.InventoryStocktakeLineModel
+/**
+ * Model InventoryRequest
+ * A stock request: someone asks for items, it is approved (through Workflow
+ * Studio when the organisation has set a route, otherwise by whoever issues
+ * stock), stock is held back for it, then issued. Never changes a balance
+ * itself: every reservation, issue and release is a movement in the ledger.
+ */
+export type InventoryRequest = Prisma.InventoryRequestModel
+/**
+ * Model InventoryRequestLine
+ * 
+ */
+export type InventoryRequestLine = Prisma.InventoryRequestLineModel
+/**
+ * Model InventoryReservation
+ * Stock held back for one request line at one place (and batch). The
+ * quantity goes down as it is issued or released; the ledger's RESERVE and
+ * RELEASE movements are the record, this is where they belong.
+ */
+export type InventoryReservation = Prisma.InventoryReservationModel

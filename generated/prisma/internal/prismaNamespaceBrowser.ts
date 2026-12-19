@@ -306,7 +306,10 @@ export const ModelName = {
   InventoryReorderPolicy: 'InventoryReorderPolicy',
   InventorySequence: 'InventorySequence',
   InventoryStocktake: 'InventoryStocktake',
-  InventoryStocktakeLine: 'InventoryStocktakeLine'
+  InventoryStocktakeLine: 'InventoryStocktakeLine',
+  InventoryRequest: 'InventoryRequest',
+  InventoryRequestLine: 'InventoryRequestLine',
+  InventoryReservation: 'InventoryReservation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -5632,6 +5635,7 @@ export const InventoryTransactionScalarFieldEnum = {
   notes: 'notes',
   idempotencyKey: 'idempotencyKey',
   reversesId: 'reversesId',
+  requestId: 'requestId',
   needsAcknowledgement: 'needsAcknowledgement',
   acknowledgedAt: 'acknowledgedAt',
   acknowledgedByUserId: 'acknowledgedByUserId',
@@ -5747,6 +5751,57 @@ export const InventoryStocktakeLineScalarFieldEnum = {
 } as const
 
 export type InventoryStocktakeLineScalarFieldEnum = (typeof InventoryStocktakeLineScalarFieldEnum)[keyof typeof InventoryStocktakeLineScalarFieldEnum]
+
+
+export const InventoryRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  number: 'number',
+  employeeId: 'employeeId',
+  requestedByUserId: 'requestedByUserId',
+  locationId: 'locationId',
+  neededBy: 'neededBy',
+  reason: 'reason',
+  status: 'status',
+  governed: 'governed',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  decisionNote: 'decisionNote',
+  closedAt: 'closedAt',
+  closedByUserId: 'closedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryRequestScalarFieldEnum = (typeof InventoryRequestScalarFieldEnum)[keyof typeof InventoryRequestScalarFieldEnum]
+
+
+export const InventoryRequestLineScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  lineNo: 'lineNo',
+  itemId: 'itemId',
+  quantity: 'quantity',
+  issued: 'issued',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryRequestLineScalarFieldEnum = (typeof InventoryRequestLineScalarFieldEnum)[keyof typeof InventoryRequestLineScalarFieldEnum]
+
+
+export const InventoryReservationScalarFieldEnum = {
+  id: 'id',
+  requestLineId: 'requestLineId',
+  locationId: 'locationId',
+  batchId: 'batchId',
+  quantity: 'quantity',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryReservationScalarFieldEnum = (typeof InventoryReservationScalarFieldEnum)[keyof typeof InventoryReservationScalarFieldEnum]
 
 
 export const SortOrder = {

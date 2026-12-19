@@ -57,6 +57,7 @@ export async function notifyStockLevels(): Promise<StockLevelAlertResult> {
         relatedType: "InventoryItem",
         relatedId: row.id,
         recipients,
+        email: { subject: alert!.title, textBody: alert!.message, actionLabel: "Receive stock" },
       });
       result.notified += 1;
     }

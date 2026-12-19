@@ -3,6 +3,7 @@ import type { Facts } from "@/src/modules/governance/lib/model";
 import { absenceNoticeSubject } from "@/src/modules/governance/services/absence-notice-subject";
 import { leaveChangeSubject } from "@/src/modules/governance/services/leave-change-subject";
 import { leaveSubject } from "@/src/modules/governance/services/leave-subject";
+import { inventoryRequestSubject } from "@/src/modules/inventory/services/request-subject";
 
 export type Tx = Prisma.TransactionClient;
 export type WorkflowOutcome = "APPROVED" | "ACKNOWLEDGED" | "NOTIFIED" | "REJECTED" | "RETURNED" | "CANCELLED";
@@ -44,7 +45,7 @@ export interface WorkflowSubject {
   project?(tx: Tx, id: string, tasks: WorkflowTask[]): Promise<void>;
 }
 
-const SUBJECTS: Record<string, WorkflowSubject> = { [leaveSubject.subjectType]: leaveSubject, [leaveChangeSubject.subjectType]: leaveChangeSubject, [absenceNoticeSubject.subjectType]: absenceNoticeSubject };
+const SUBJECTS: Record<string, WorkflowSubject> = { [leaveSubject.subjectType]: leaveSubject, [leaveChangeSubject.subjectType]: leaveChangeSubject, [absenceNoticeSubject.subjectType]: absenceNoticeSubject, [inventoryRequestSubject.subjectType]: inventoryRequestSubject };
 
 export function workflowSubject(subjectType: string): WorkflowSubject {
   const subject = SUBJECTS[subjectType];

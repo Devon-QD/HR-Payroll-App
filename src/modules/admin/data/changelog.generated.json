@@ -1,5 +1,100 @@
 [
   {
+    "version": "v0.197.0",
+    "title": "Resources: stock requests (R2, part 2)",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Ask for stock.** Anyone with **Ask for stock** (every employee has it) can ask for items from stock: toner, stationery, cleaning supplies. They open **Stock requests**, under Resources → Inventory for people who see stock, and under My Profile → My work for everyone else."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose one or more items and how many. The form shows how many are available now. Optionally add where to collect from, a date and what it is for.",
+                "children": []
+              },
+              {
+                "text": "The request gets a number (REQ-2026-1) and opens on its own page. Its status, items, approvals and stock movements are all on that page.",
+                "children": []
+              },
+              {
+                "text": "The asker can **withdraw** it until anything is given out.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Approval goes through Workflow Studio.** \"Stock requests\" is a new request type under Administrative."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "If an administrator gives it a route in Workflow Studio → Approval policy, the route decides it, step by step, with the same task list, delegation and history as leave.",
+                "children": []
+              },
+              {
+                "text": "Without a route, whoever has **Issue stock** approves or declines it on the request page and is told by bell and email. Nobody decides their own request. Declining needs a reason.",
+                "children": []
+              },
+              {
+                "text": "The asker is told by bell and email when it is approved, declined or given out.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Approved stock is held.** On approval, what is available is held for the request: from the chosen place first, then from where there is most, oldest expiry first."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Held stock is not available to anyone else, so the register and alerts count it as reserved.",
+                "children": []
+              },
+              {
+                "text": "If only part is available, the rest waits. **Hold what has come in** holds anything received since.",
+                "children": []
+              },
+              {
+                "text": "**Issue** gives out everything held to the person, in one movement, recorded against them. Anything still waiting stays open.",
+                "children": []
+              },
+              {
+                "text": "**Close the rest** (with a reason) ends a request part-way and puts anything still held back on the shelf. Withdrawing does the same.",
+                "children": []
+              },
+              {
+                "text": "Every hold, release and issue is an ordinary stock movement, linked from the request.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Home.** Requests waiting on someone (a route step, or for **Issue stock** holders, ones to decide or give out) appear in their Needs you as one row, and in the Resources count."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Correction to v0.196.0.** Its notes said stock alerts go by bell and email. They went by bell only. From this release they also go by email."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.196.0",
     "title": "Resources: stock alerts (R2, part 1)",
     "sections": [

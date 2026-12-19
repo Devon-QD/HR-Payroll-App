@@ -218,6 +218,20 @@ export async function getNeedsYouActions(
     }
   }
 
+  const requestsWaiting = dashboard.stockRequestsWaiting ?? 0;
+  if (requestsWaiting > 0) {
+    actions.push({
+      id: "stock-requests",
+      title: `${requestsWaiting} stock request${requestsWaiting === 1 ? "" : "s"} waiting for you`,
+      shortTitle: "Stock requests",
+      reason: "To approve or give out",
+      href: "/assets/inventory/requests",
+      urgency: "medium",
+      category: "assets",
+      actionLabel: "Open",
+    });
+  }
+
   // Stock to order, one row per item (the worst first), the rest together.
   // Worked out from the ledger on each load, so receiving stock clears it.
   const stockAlerts = dashboard.canViewStock ? (dashboard.stockAlerts ?? []) : [];
@@ -506,7 +520,7 @@ export async function getNeedsYouActions(
     const assetCount = dashboard.canViewAssets
       ? warrantyWithin90Count + inRepairCount + overdueLoanCount
       : 0;
-    const stockCount = stockAlerts.length;
+    const stockCount = stockAlerts.length + requestsWaiting;
     if (assetCount + stockCount > 0) {
       categories.push({
         id: "assets",
@@ -515,8 +529,10 @@ export async function getNeedsYouActions(
         href:
           assetCount > 0 && stockCount > 0
             ? "/assets/overview"
-            : stockCount > 0
+            : stockAlerts.length > 0
               ? "/assets/inventory?status=attention"
+              : requestsWaiting > 0
+                ? "/assets/inventory/requests"
               : overdueLoanCount > 0
                 ? "/assets?loan=overdue"
                 : warrantyWithin90Count > 0

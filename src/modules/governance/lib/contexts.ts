@@ -20,6 +20,7 @@ export const DEFAULT_CONTEXTS: readonly (ContextType & { description: string })[
   { code: "appraisal", name: "Performance appraisals", parentCode: "administrative", description: "" },
   { code: "assets", name: "Asset authorisation", parentCode: "administrative", description: "" },
   { code: "procurement", name: "Procurement", parentCode: "administrative", description: "" },
+  { code: "inventory.request", name: "Stock requests", parentCode: "administrative", description: "Asking for items from stock (toner, stationery, parts). Without a workflow, whoever issues stock decides." },
   { code: "finance", name: "Financial authorisation", parentCode: "administrative", description: "" },
   { code: "conflict_of_interest", name: "Conflict of interest", parentCode: null, description: "The named officer may never act on this person's requests." },
 ];

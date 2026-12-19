@@ -228,3 +228,11 @@ describe("stock to reorder", () => {
     expect(result.categories.some((c) => c.id === "assets")).toBe(false);
   });
 });
+
+describe("stock requests waiting", () => {
+  it("adds one row and counts it under Resources, opening the requests", async () => {
+    const result = await getNeedsYouActions(dashboard({ stockRequestsWaiting: 2 }));
+    expect(result.actions.find((a) => a.id === "stock-requests")).toMatchObject({ title: "2 stock requests waiting for you", href: "/assets/inventory/requests" });
+    expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ count: 2, href: "/assets/inventory/requests" });
+  });
+});

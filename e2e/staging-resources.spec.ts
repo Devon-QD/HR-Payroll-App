@@ -76,3 +76,33 @@ test("stock to reorder reaches Home's Needs you, with one Resources count for as
   await chip.click();
   await expect(page).toHaveURL(/\/assets\/(overview|inventory\?status=attention)$/);
 });
+
+test("ask for stock, see it wait for a decision, and withdraw it", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets/inventory/requests");
+  await expect(page.getByRole("heading", { level: 1, name: "Stock requests" })).toBeVisible({ timeout: 30_000 });
+  const ask = page.getByRole("button", { name: "Ask for stock" }).or(page.getByRole("link", { name: "Ask for stock" })).first();
+  test.skip((await ask.count()) === 0, "this login is not linked to an employee, so it cannot ask");
+  await ask.click();
+  await expect(page).toHaveURL(/\/assets\/inventory\/requests\/new$/);
+
+  const form = page.getByTestId("ask-for-stock");
+  const item = form.locator("#ask-item-1");
+  await item.selectOption({ index: 1 });
+  await form.getByRole("textbox", { name: /How many/ }).first().fill("1");
+  await form.locator("#ask-reason").fill("E2E: printer in the test office");
+  await form.getByRole("button", { name: "Send the request" }).click();
+  await page.waitForURL(/\/assets\/inventory\/requests\/(?!new)[^/?]+$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { level: 1, name: /^Stock request REQ-\d{4}-\d+$/ })).toBeVisible();
+  await expect(page.getByTestId("request-status")).toHaveText("Waiting for approval");
+  // Nobody approves their own request.
+  await expect(page.getByTestId("request-actions").getByRole("button", { name: "Approve" })).toHaveCount(0);
+
+  await page.getByTestId("request-actions").getByRole("button", { name: "Withdraw" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Withdraw" }).click();
+  await expect(page.getByTestId("request-status")).toHaveText("Withdrawn", { timeout: 20_000 });
+
+  // The menu lists it under Inventory.
+  const menu = page.locator('[data-slot="context-nav"]').filter({ visible: true });
+  await expect(menu.getByRole("group", { name: "Inventory", exact: true }).getByRole("link", { name: "Stock requests", exact: true })).toBeVisible();
+});

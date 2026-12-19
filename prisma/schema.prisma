@@ -1282,6 +1282,8 @@ model Location {
   inventorySetting   InventoryLocationSetting?  @relation("InventoryLocationSetting")
   inventoryBalances  InventoryBalance[]         @relation("InventoryBalance")
   inventoryStocktakeLines InventoryStocktakeLine[] @relation("InventoryStocktakeLine")
+  inventoryRequestsFrom   InventoryRequest[]       @relation("InventoryRequestLocation")
+  inventoryReservations   InventoryReservation[]   @relation("InventoryReservationLocation")
   inventoryIssuedTo  InventoryTransaction[]     @relation("InventoryRecipientLocation")
   inventoryLinesFrom InventoryTransactionLine[] @relation("InventoryLineFrom")
   inventoryLinesTo   InventoryTransactionLine[] @relation("InventoryLineTo")
@@ -1779,6 +1781,7 @@ model Employee {
   user User?
 
   inventoryIssuedTo InventoryTransaction[] @relation("InventoryRecipientEmployee")
+  inventoryRequests InventoryRequest[]     @relation("InventoryRequestFor")
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, isArchived, employmentStatus])
   @@index([organizationId, workforceCategory])
@@ -10079,6 +10082,7 @@ model InventoryItem {
   batches               InventoryBatch[]
   balances              InventoryBalance[]
   stocktakeLines        InventoryStocktakeLine[]
+  requestLines          InventoryRequestLine[]
   lines                 InventoryTransactionLine[]
   policies              InventoryReorderPolicy[]
 
@@ -10215,6 +10219,7 @@ model InventoryBatch {
   item     InventoryItem              @relation(fields: [itemId], references: [id], onDelete: Cascade)
   balances InventoryBalance[]
   stocktakeLines InventoryStocktakeLine[]
+  reservations   InventoryReservation[]
   lines    InventoryTransactionLine[]
 
   @@unique([itemId, batchNumber])
@@ -10272,6 +10277,8 @@ model InventoryTransaction {
   notes                 String?
   idempotencyKey        String?
   reversesId            String?   @unique
+  /// The stock request this movement serves (its reservation, issue or release).
+  requestId             String?
   needsAcknowledgement  Boolean   @default(false)
   acknowledgedAt        DateTime?
   acknowledgedByUserId  String?
@@ -10289,6 +10296,7 @@ model InventoryTransaction {
   documents           InventoryTransactionDocument[]
 
   stocktake           InventoryStocktake?
+  request             InventoryRequest?              @relation(fields: [requestId], references: [id], onDelete: Restrict)
   @@unique([organizationId, number])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, occurredAt])
@@ -10297,6 +10305,7 @@ model InventoryTransaction {
   @@index([recipientAssetId])
   @@index([recipientEmployeeId])
   @@index([recipientDepartmentId])
+  @@index([requestId])
   @@map("transactions")
   @@schema("inventory")
 }
@@ -10460,3 +10469,89 @@ model InventoryStocktakeLine {
   @@map("stocktake_lines")
   @@schema("inventory")
 }
+/// A stock request: someone asks for items, it is approved (through Workflow
+/// Studio when the organisation has set a route, otherwise by whoever issues
+/// stock), stock is held back for it, then issued. Never changes a balance
+/// itself: every reservation, issue and release is a movement in the ledger.
+model InventoryRequest {
+  id                String    @id @default(cuid())
+  organizationId    String
+  /// REQ-2027-00001
+  number            String
+  /// Who the stock is for.
+  employeeId        String
+  requestedByUserId String
+  /// Where it should come from; null = any place that has it.
+  locationId        String?
+  neededBy          DateTime? @db.Date
+  reason            String?
+  /// PENDING, APPROVED, ISSUED, REJECTED, RETURNED, CANCELLED or CLOSED.
+  status            String    @default("PENDING")
+  /// True when a Workflow Studio route decides it; false = whoever issues stock decides.
+  governed          Boolean   @default(false)
+  decidedAt         DateTime?
+  decidedByUserId   String?
+  decisionNote      String?
+  closedAt          DateTime?
+  closedByUserId    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  employee     Employee               @relation("InventoryRequestFor", fields: [employeeId], references: [id], onDelete: Restrict)
+  location     Location?              @relation("InventoryRequestLocation", fields: [locationId], references: [id], onDelete: Restrict)
+  lines        InventoryRequestLine[]
+  transactions InventoryTransaction[]
+
+  @@unique([organizationId, number])
+  @@index([organizationId, status])
+  @@index([employeeId])
+  @@map("requests")
+  @@schema("inventory")
+}
+
+model InventoryRequestLine {
+  id        String   @id @default(cuid())
+  requestId String
+  lineNo    Int
+  itemId    String
+  /// Asked for, in the item's base unit.
+  quantity  Decimal  @db.Decimal(14, 3)
+  /// Given out so far, in the item's base unit.
+  issued    Decimal  @default(0) @db.Decimal(14, 3)
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  request      InventoryRequest       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  item         InventoryItem          @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  reservations InventoryReservation[]
+
+  @@unique([requestId, lineNo])
+  @@index([itemId])
+  @@map("request_lines")
+  @@schema("inventory")
+}
+
+/// Stock held back for one request line at one place (and batch). The
+/// quantity goes down as it is issued or released; the ledger's RESERVE and
+/// RELEASE movements are the record, this is where they belong.
+model InventoryReservation {
+  id            String   @id @default(cuid())
+  requestLineId String
+  locationId    String
+  batchId       String?
+  /// Still held, in the item's base unit.
+  quantity      Decimal  @db.Decimal(14, 3)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  requestLine InventoryRequestLine @relation(fields: [requestLineId], references: [id], onDelete: Cascade)
+  location    Location             @relation("InventoryReservationLocation", fields: [locationId], references: [id], onDelete: Restrict)
+  batch       InventoryBatch?      @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@unique([requestLineId, locationId, batchId])
+  @@index([locationId])
+  @@map("reservations")
+  @@schema("inventory")
+}
+
