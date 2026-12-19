@@ -1,5 +1,91 @@
 [
   {
+    "version": "v0.193.0",
+    "title": "People: the quick view in the new layout",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "The People quick view (the eye button on a row) now uses the same layout as the Inventory and asset register panels (v0.191.0 and v0.192.0), built from the same shared parts. This finishes the three-step look pass. Nothing about how People works has changed."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Header:** the person's photo and name, with their department underneath.",
+                "children": []
+              },
+              {
+                "text": "**Headline:** their position, large, with their status and employee number.",
+                "children": []
+              },
+              {
+                "text": "**Notices:**",
+                "children": [
+                  {
+                    "text": "**Contract:** a notice when it has ended, or ends soon.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Still open (HR):** each open item (missing documents, probation, and so on) is its own notice with the reason, and opens the screen to deal with it. Before, they were a plain list.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Contact and Employment:** sections with thin dividers; Employment opens the full profile.",
+                "children": []
+              },
+              {
+                "text": "**Actions at the bottom:**",
+                "children": [
+                  {
+                    "text": "previous and next person;",
+                    "children": []
+                  },
+                  {
+                    "text": "Email (an envelope button);",
+                    "children": []
+                  },
+                  {
+                    "text": "Leave (for HR);",
+                    "children": []
+                  },
+                  {
+                    "text": "Open full profile.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**What was removed:**",
+                "children": [
+                  {
+                    "text": "The row of Email, Leave and Profile buttons at the top. Profile repeated Open full profile.",
+                    "children": []
+                  },
+                  {
+                    "text": "Number, Department and Position from the Employment section, which now appear at the top.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**The list:** the person open in the quick view is highlighted with the same coloured left edge as the other lists.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.192.0",
     "title": "Asset register: the side panel in the new layout",
     "sections": [

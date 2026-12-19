@@ -7,6 +7,7 @@ import {
   type ActiveFilterChip,
 } from "@/src/components/list-search-filters";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { SELECTED_ROW_CLASS } from "@/src/components/record/panel-parts";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import {
   DataTable,
@@ -503,6 +504,7 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
       rowHref={recordHref}
       rowLabel={(employee) => `View ${displayNameOf(employee)}`}
       rowActions={rowActions}
+      rowClassName={(employee) => (employee.id === quickView?.employeeId ? SELECTED_ROW_CLASS : undefined)}
       url={listUrl}
       sort={{ field: data.sort, order: data.order }}
       columns={[...columns, quickViewColumn]}

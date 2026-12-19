@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { CalendarPlus, ChevronLeft, ChevronRight, Mail, UserRound } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight, Mail } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
+import { PanelCallout, PanelSection } from "@/src/components/record/panel-parts";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
@@ -35,9 +36,10 @@ function Fact({ name, children }: { name: string; children: React.ReactNode }) {
 }
 
 /**
- * A person at a glance from the People list (`?person=`): who they are, their
- * job and contract, and (for HR) what is still open, with previous / next to
- * go through the list without leaving it.
+ * A person at a glance from the People list (`?person=`), in the shared panel
+ * layout: their job as the headline, anything about the contract or still open
+ * as notices, then contact and employment, with previous / next, Email, Leave
+ * and Open full profile at the bottom.
  */
 export function PersonQuickView({
   employee,
@@ -62,7 +64,7 @@ export function PersonQuickView({
     <PersonQuickViewShell
       closeHref={hrefFor(undefined)}
       title={name}
-      description={employee.position?.title ?? "No position"}
+      description={board ? "Board" : (employee.department?.name ?? "No department")}
       leading={
         <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-sm font-bold text-primary" aria-hidden>
           <PhotoOrInitials
@@ -97,58 +99,63 @@ export function PersonQuickView({
               <ChevronRight />
             </Button>
           </div>
+          {employee.workEmail ? (
+            <Button variant="outline" size="icon" aria-label={`Email ${name}`} title="Email" nativeButton={false} render={<a href={`mailto:${employee.workEmail}`} />}>
+              <Mail />
+            </Button>
+          ) : null}
+          {canManage && !board ? (
+            <Button variant="outline" nativeButton={false} render={<Link href={`/people/leave/new?employeeId=${employee.id}`} />}>
+              <CalendarPlus />
+              Leave
+            </Button>
+          ) : null}
           <Button nativeButton={false} render={<Link href={recordHref} />}>
             Open full profile
           </Button>
         </>
       }
     >
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={employmentStatusBadgeVariant(employee.employmentStatus)}>
-            {label(employee.employmentStatus)}
-          </Badge>
-          {board ? <Badge variant="outline">Board member</Badge> : null}
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <p className="text-xl leading-tight font-semibold text-heading">{employee.position?.title ?? "No position"}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={employmentStatusBadgeVariant(employee.employmentStatus)}>{label(employee.employmentStatus)}</Badge>
+            {board ? <Badge variant="outline">Board member</Badge> : null}
+            {!board ? <span className="font-mono text-xs text-muted-foreground">{employee.employeeNumber}</span> : null}
+          </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          {employee.workEmail ? (
-            <Button variant="outline" nativeButton={false} render={<a href={`mailto:${employee.workEmail}`} />}>
-              <Mail />
-              Email
-            </Button>
-          ) : (
-            <Button variant="outline" disabled>
-              <Mail />
-              No email
-            </Button>
-          )}
-          {canManage && !board ? (
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href={`/people/leave/new?employeeId=${employee.id}`} />}
-            >
-              <CalendarPlus />
-              Leave
-            </Button>
-          ) : null}
-          <Button variant="outline" nativeButton={false} render={<Link href={recordHref} />}>
-            <UserRound />
-            Profile
-          </Button>
-        </div>
+        {end.kind === "ended" ? (
+          <PanelCallout tone="danger" title="Contract ended">
+            {formatDisplayDate(end.date)}
+          </PanelCallout>
+        ) : end.kind === "soon" ? (
+          <PanelCallout title="Contract ending soon">
+            {formatDisplayDate(end.date)} · {inDays(end.days)}
+          </PanelCallout>
+        ) : null}
 
-        <section className="space-y-2" data-testid="quick-view-contact">
-          <h3 className="text-sm font-semibold">Contact</h3>
+        {quickView.openFacts ? (
+          <section className="space-y-2" data-testid="quick-view-still-open">
+            <h3 className="text-xs font-medium text-muted-foreground">Still open</h3>
+            {quickView.openFacts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nothing is open for them.</p>
+            ) : (
+              quickView.openFacts.map((fact) => (
+                <PanelCallout key={fact.key} title={fact.label} href={fact.href ?? undefined}>
+                  {fact.reason ?? null}
+                </PanelCallout>
+              ))
+            )}
+          </section>
+        ) : null}
+
+        <PanelSection title="Contact" testId="quick-view-contact">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
             <Fact name="Phone">
               {employee.phone ? (
-                <a
-                  href={`tel:${employee.phone.replace(/[^+\d]/g, "")}`}
-                  className="underline-offset-2 hover:underline"
-                  data-testid="quick-view-phone"
-                >
+                <a href={`tel:${employee.phone.replace(/[^+\d]/g, "")}`} className="underline-offset-2 hover:underline" data-testid="quick-view-phone">
                   {employee.phone}
                 </a>
               ) : (
@@ -157,10 +164,7 @@ export function PersonQuickView({
             </Fact>
             <Fact name="Work email">
               {employee.workEmail ? (
-                <a
-                  href={`mailto:${employee.workEmail}`}
-                  className="underline-offset-2 hover:underline"
-                >
+                <a href={`mailto:${employee.workEmail}`} className="underline-offset-2 hover:underline">
                   {employee.workEmail}
                 </a>
               ) : (
@@ -168,53 +172,17 @@ export function PersonQuickView({
               )}
             </Fact>
           </dl>
-        </section>
+        </PanelSection>
 
-        <section className="space-y-2">
-          <h3 className="text-sm font-semibold">Employment</h3>
+        <PanelSection title="Employment" href={recordHref}>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-            {!board ? <Fact name="Number">{employee.employeeNumber}</Fact> : null}
-            <Fact name="Department">{employee.department?.name ?? "Unassigned"}</Fact>
-            <Fact name="Position">{employee.position?.title ?? "Unassigned"}</Fact>
             <Fact name="Employment type">{label(employee.employmentType)}</Fact>
             <Fact name="Hire date">{formatDisplayDate(employee.hireDate)}</Fact>
             <Fact name="Contract ends">
-              {end.kind === "none"
-                ? "No end date"
-                : `${formatDisplayDate(end.date)}${end.kind === "soon" ? ` (${inDays(end.days)})` : end.kind === "ended" ? " (ended)" : ""}`}
+              {end.kind === "none" ? "No end date" : `${formatDisplayDate(end.date)}${end.kind === "soon" ? ` (${inDays(end.days)})` : end.kind === "ended" ? " (ended)" : ""}`}
             </Fact>
           </dl>
-        </section>
-
-        {quickView.openFacts ? (
-          <section className="space-y-2" data-testid="quick-view-still-open">
-            <h3 className="text-sm font-semibold">Still open</h3>
-            {quickView.openFacts.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing is open for them.</p>
-            ) : (
-              <ul className="divide-y divide-border rounded-lg border border-border">
-                {quickView.openFacts.map((fact) => (
-                  <li key={fact.key}>
-                    {fact.href ? (
-                      <Link href={fact.href} className="flex items-center gap-3 px-3 py-2 hover:bg-muted/40">
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm">{fact.label}</span>
-                          {fact.reason ? <span className="block text-xs text-muted-foreground">{fact.reason}</span> : null}
-                        </span>
-                        <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-                      </Link>
-                    ) : (
-                      <div className="px-3 py-2">
-                        <span className="block text-sm">{fact.label}</span>
-                        {fact.reason ? <span className="block text-xs text-muted-foreground">{fact.reason}</span> : null}
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ) : null}
+        </PanelSection>
       </div>
     </PersonQuickViewShell>
   );
