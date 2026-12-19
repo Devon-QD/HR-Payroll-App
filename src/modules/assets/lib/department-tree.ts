@@ -66,7 +66,7 @@ export function departmentParentBlocker(
 ): string | null {
   if (!parentId) return null;
   const parent = nodes.find((n) => n.id === parentId);
-  if (!parent) return "The department it sits inside was not found.";
+  if (!parent) return "We couldn't find the department you chose for it to sit inside. It may have been removed — refresh the page and choose again.";
   if (id && departmentWouldCreateCycle(id, parentId, nodes)) {
     return "A department cannot sit inside itself or one of its own sub-departments.";
   }

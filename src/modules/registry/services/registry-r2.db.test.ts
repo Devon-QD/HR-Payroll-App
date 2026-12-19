@@ -186,7 +186,7 @@ describe.skipIf(!url)("Records & Governance R2 (database)", () => {
 
     const noPeople = viewer(org.id, { linkTargets: { ...ALL_TARGETS, EMPLOYEE: false } });
     await expect(m.links.addLink(noPeople, { recordId, targetType: "EMPLOYEE", targetId: person.id }, {})).rejects.toThrow("do not have access");
-    await expect(m.links.addLink(v, { recordId, targetType: "EMPLOYEE", targetId: stranger.id }, {})).rejects.toThrow("not found");
+    await expect(m.links.addLink(v, { recordId, targetType: "EMPLOYEE", targetId: stranger.id }, {})).rejects.toThrow(/couldn't find/);
 
     // Without the permission, the link shows without the person's name.
     await m.links.addLink(v, { recordId, targetType: "EMPLOYEE", targetId: person.id }, {});

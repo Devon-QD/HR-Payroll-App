@@ -236,7 +236,7 @@ export async function createLeaveType(
   if (!validation.valid) {
     return {
       status: "error",
-      message: "Review the leave type information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: validation.fieldErrors,
     };
   }
@@ -246,7 +246,7 @@ export async function createLeaveType(
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is configured.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -333,7 +333,7 @@ export async function updateLeaveType(
   if (!id) {
     return {
       status: "error",
-      message: "The leave type could not be found.",
+      message: "We couldn't find this leave type. It may have been deleted — refresh the page.",
     };
   }
 
@@ -344,7 +344,7 @@ export async function updateLeaveType(
   if (!existing) {
     return {
       status: "error",
-      message: "The leave type could not be found.",
+      message: "We couldn't find this leave type. It may have been deleted — refresh the page.",
     };
   }
 
@@ -353,7 +353,7 @@ export async function updateLeaveType(
   if (!validation.valid) {
     return {
       status: "error",
-      message: "Review the leave type information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: validation.fieldErrors,
     };
   }

@@ -114,7 +114,7 @@ export async function createCorrespondenceTemplate(
   if (Object.keys(parsed.fieldErrors).length > 0 || !parsed.category) {
     return {
       status: "error",
-      message: "Review the template details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: parsed.fieldErrors,
     };
   }
@@ -122,7 +122,7 @@ export async function createCorrespondenceTemplate(
   const organizationId = await resolveOrganizationId(actor.actor.userId);
 
   if (!organizationId) {
-    return { status: "error", message: "Organization not found." };
+    return { status: "error", message: "We couldn't find your organisation's details. Refresh the page and try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -168,7 +168,7 @@ export async function createCorrespondenceTemplate(
     redirect(`/people/documents/templates/${created.id}/edit`);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to save the template.";
+      error instanceof Error ? error.message : "The template couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 }
@@ -189,7 +189,7 @@ export async function updateCorrespondenceTemplate(
   if (Object.keys(parsed.fieldErrors).length > 0 || !parsed.category) {
     return {
       status: "error",
-      message: "Review the template details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: parsed.fieldErrors,
     };
   }
@@ -256,7 +256,7 @@ export async function updateCorrespondenceTemplate(
     redirect(`/people/documents/templates/${existing.id}/edit`);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to update the template.";
+      error instanceof Error ? error.message : "Your changes to the template couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 }

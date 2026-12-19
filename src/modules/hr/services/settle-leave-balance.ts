@@ -41,7 +41,7 @@ export async function settleLeaveBalance(
       where: { id: request.leaveBalanceId },
       select: { id: true, reserved: true, taken: true, availableBalance: true },
     });
-    if (!balance) throw new Error("The leave balance for this request no longer exists.");
+    if (!balance) throw new Error("We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.");
     const next = move.math(
       { reserved: balance.reserved.toString(), taken: balance.taken.toString(), availableBalance: balance.availableBalance.toString() },
       request.requestedQuantity.toString(),
@@ -55,7 +55,7 @@ export async function settleLeaveBalance(
         lastCalculatedAt: input.now,
       },
     });
-    if (moved.count !== 1) throw new Error("Leave balance changed concurrently. Refresh and try again.");
+    if (moved.count !== 1) throw new Error("Someone else changed this leave balance at the same time. Refresh the page and try again.");
     await tx.leaveBalanceTransaction.create({
       data: {
         employeeId: request.employeeId,

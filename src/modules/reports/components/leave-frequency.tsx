@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { Term } from "@/src/components/ui/term";
 import {
   averageOf,
   bradfordBand,
@@ -93,11 +94,17 @@ export function FrequencyTiles({
       ) : null}
       <p className="text-xs text-muted-foreground">
         Patterns are a prompt for a conversation, not evidence.
-        {sick && showSickPatterns
-          ? comparison
-            ? " Each person's Bradford score (sick leave only) is in the table below."
-            : " The Bradford score and weekend figure count sick leave only, never planned leave."
-          : ""}
+        {sick && showSickPatterns ? (
+          comparison ? (
+            <>
+              {" "}Each person&apos;s <Term code="BRADFORD">Bradford score</Term> (sick leave only) is in the table below.
+            </>
+          ) : (
+            <>
+              {" "}The <Term code="BRADFORD">Bradford score</Term> and weekend figure count sick leave only, never planned leave.
+            </>
+          )
+        ) : null}
       </p>
     </div>
   );

@@ -46,7 +46,7 @@ export async function resetUserMfa(
   const reason = textValue(formData, "reason");
 
   if (!userId) {
-    return { status: "error", message: "The user could not be identified." };
+    return { status: "error", message: "Something went wrong opening this user. Refresh the page and try again." };
   }
 
   if (userId === actor.actor.userId) {
@@ -77,7 +77,7 @@ export async function resetUserMfa(
   });
 
   if (!target) {
-    return { status: "error", message: "User not found." };
+    return { status: "error", message: "We couldn't find this user. Their account may have been deleted — refresh the page." };
   }
 
   const ceiling = await assertCanManageUserAccount(actor.actor, target.id);

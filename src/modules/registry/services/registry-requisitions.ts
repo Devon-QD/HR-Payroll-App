@@ -166,11 +166,11 @@ async function loadForChange(tx: Tx, viewer: RegistryViewer, recordId: string) {
     where: { id: recordId, organizationId: viewer.organizationId, deletedAt: null },
     include: { requisition: true },
   });
-  if (!record || !record.requisition || !canSeeRecord(viewer, record)) throw new RegistryError("The requisition was not found.");
+  if (!record || !record.requisition || !canSeeRecord(viewer, record)) throw new RegistryError("We couldn't find this requisition. It may have been deleted — refresh the page.");
   const requester = record.requisition.requesterUserId === viewer.userId;
   if (!requester && !canEditRecord(viewer, record)) throw new RegistryError("Only the requester or someone who can edit the reference can change it.");
-  if (record.legalHold) throw new RegistryError("The reference is under legal hold.");
-  if (record.adminStatus === "CANCELLED") throw new RegistryError("The reference is cancelled.");
+  if (record.legalHold) throw new RegistryError("This reference is on legal hold, so it can't be changed. Ask a Registry manager to lift the hold first.");
+  if (record.adminStatus === "CANCELLED") throw new RegistryError("This reference has been cancelled, so it can't be changed.");
   return { record, requisition: record.requisition };
 }
 
@@ -329,7 +329,7 @@ export async function submitRequisition(viewer: RegistryViewer, recordId: string
     where: { recordId, organizationId: viewer.organizationId },
     select: { requesterUserId: true, requesterEmployeeId: true },
   });
-  if (!head) throw new RegistryError("The requisition was not found.");
+  if (!head) throw new RegistryError("We couldn't find this requisition. It may have been deleted — refresh the page.");
   // Resolved outside the transaction (it reads the organisation's directory).
   const plan = await planRoute(viewer.organizationId, head.requesterUserId, head.requesterEmployeeId);
   const result = await prisma.$transaction(async (tx) => {

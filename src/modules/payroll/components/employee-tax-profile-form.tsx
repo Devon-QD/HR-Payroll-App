@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { Term } from "@/src/components/ui/term";
 import {
   saveEmployeeTaxProfile,
   type EmployeeTaxProfileFormState,
@@ -116,7 +117,7 @@ export function EmployeeTaxProfileForm({
               Tax profile · {tax.taxYear}
             </SectionHeading>
             <p className="text-sm text-muted-foreground">
-              Per-tax-year PAYE / TD1 treatment for {tax.taxYear}.
+              Per-tax-year <Term code="PAYE">PAYE</Term> / <Term code="TD1">TD1</Term> treatment for {tax.taxYear}.
               {isUpcomingYear
                 ? ` Saving here does not change ${yearChoices[0]}.`
                 : null}

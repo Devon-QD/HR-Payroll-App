@@ -41,7 +41,7 @@ async function requireOwnFile() {
   if (!actor.ok) return { ok: false as const, message: actor.message };
   const capabilities = actor.actor;
   if (!capabilities.employeeId) {
-    return { ok: false as const, message: "You do not have an employee file." };
+    return { ok: false as const, message: "You don't have an employee file yet. Ask HR to set one up for you." };
   }
   const employee = await prisma.employee.findUnique({
     where: { id: capabilities.employeeId },
@@ -54,7 +54,7 @@ async function requireOwnFile() {
       fileFrozenAt: true,
     },
   });
-  if (!employee) return { ok: false as const, message: "Employee record not found." };
+  if (!employee) return { ok: false as const, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
     return { ok: false as const, message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
@@ -142,7 +142,7 @@ export async function addMyCredential(
   } catch (error) {
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "Unable to save it.",
+      message: error instanceof Error ? error.message : "It couldn't be saved. Please try again.",
     };
   }
 
@@ -200,7 +200,7 @@ export async function deleteMyFileEntry(
       where: { id, employeeId: employee.id, requestedByUserId: userId },
       select: { id: true, title: true, storageKey: true, storedFileId: true },
     });
-    if (!row) return { status: "error", message: "Request not found." };
+    if (!row) return { status: "error", message: "We couldn't find this request. It may have been deleted — refresh the page." };
     await prisma.$transaction(async (tx) => {
       await tx.employeeFileUpdateRequest.delete({ where: { id: row.id } });
       await recordAuditEvent(tx, {

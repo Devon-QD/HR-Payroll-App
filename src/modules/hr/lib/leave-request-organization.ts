@@ -1,5 +1,5 @@
 export const LEAVE_REQUEST_OUTSIDE_ORGANIZATION_MESSAGE =
-  "The leave request could not be found.";
+  "We couldn't find this leave request. It may have been deleted — refresh the page.";
 
 export const OWN_LEAVE_APPROVE_DENIED_MESSAGE =
   "You cannot approve your own leave request.";

@@ -45,7 +45,7 @@ export async function uploadPayslipWatermark(
   const currentUser = await getCurrentUser();
   const organizationId = currentUser?.organizationId;
   if (!organizationId) {
-    return { status: "error", message: "Organization is required." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more." };
   }
 
   const file = formData.get("watermark");
@@ -121,7 +121,7 @@ export async function setPayslipWatermarkMode(
   const currentUser = await getCurrentUser();
   const organizationId = currentUser?.organizationId;
   if (!organizationId) {
-    return { status: "error", message: "Organization is required." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more." };
   }
 
   const modeRaw = formData.get("watermarkMode");
@@ -199,7 +199,7 @@ export async function setPayslipTd1Disclosure(
   const currentUser = await getCurrentUser();
   const organizationId = currentUser?.organizationId;
   if (!organizationId) {
-    return { status: "error", message: "Organization is required." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more." };
   }
 
   const existing = await loadPayslipAppearanceSettings(organizationId);
@@ -258,7 +258,7 @@ export async function updatePayslipDisplayPreferences(
   const currentUser = await getCurrentUser();
   const organizationId = currentUser?.organizationId;
   if (!organizationId) {
-    return { status: "error", message: "Organization is required." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more." };
   }
 
   const existing = await loadPayslipAppearanceSettings(organizationId);

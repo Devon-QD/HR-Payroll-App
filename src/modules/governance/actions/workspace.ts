@@ -125,7 +125,7 @@ export async function changeReportingLine(input: { positionId: string; reportsTo
   const gate = await actorFor("people.manage");
   if (!gate.ok) return gate;
   const seat = await prisma.position.findFirst({ where: { id: text(input.positionId), department: { organizationId: gate.actor.organizationId } }, select: { id: true } });
-  if (!seat) return refuse("That position was not found.");
+  if (!seat) return refuse("We couldn't find this position. It may have been deleted — refresh the page.");
   const impact = await previewImpact(gate.actor.organizationId, { kind: "REPORTING", positionId: seat.id, reportsToPositionId: input.reportsToPositionId || null });
   if (impact.error) return refuse(impact.error);
   const form = new FormData();
@@ -141,9 +141,9 @@ export async function changeReportingLine(input: { positionId: string; reportsTo
 export async function previewRoute(input: { employeeId: string; requestType: string; days?: number | null; amount?: number | null; asOf?: string | null; facts?: Record<string, string | number | boolean | null>; graph?: WorkflowGraph | null }): Promise<RouteView> {
   const fail = (message: string): RouteView => ({ workflow: null, version: null, outcome: null, held: false, stages: [], message });
   const viewer = await getGovernanceViewer();
-  if (!viewer.canView) return fail("You do not have permission to see approval routes.");
+  if (!viewer.canView) return fail("You don't have access to see approval routes. Ask an administrator if you need it.");
   const graph = input.graph ? templates.parseGraph(input.graph) : null;
-  if (input.graph && !graph) return fail("That workflow could not be read.");
+  if (input.graph && !graph) return fail("This approval route couldn't be read. Refresh the page and try again.");
   if (graph) {
     const problem = templates.checkGraph(graph, await loadOrgSnapshot(viewer.organizationId)).find((i) => i.level === "error");
     if (problem) return fail(problem.message);
@@ -316,7 +316,7 @@ export async function createWorkflow(input: { name: string; description: string;
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
   const graph = templates.parseGraph(input.graph);
-  if (!graph) return refuse("That workflow could not be read.");
+  if (!graph) return refuse("This approval route couldn't be read. Refresh the page and try again.");
   const result = await templates.createTemplate(gate.actor, { name: text(input.name, 120), description: text(input.description), family: text(input.family, 40) || "leave", graph });
   if (result.ok) revalidatePath("/governance/studio");
   return result;
@@ -326,7 +326,7 @@ export async function saveWorkflowDraft(input: { templateId: string; graph: Work
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
   const graph = templates.parseGraph(input.graph);
-  if (!graph) return refuse("That workflow could not be read.");
+  if (!graph) return refuse("This approval route couldn't be read. Refresh the page and try again.");
   const result = await templates.saveDraft(gate.actor, { templateId: text(input.templateId), graph, changeNote: text(input.changeNote), expectedUpdatedAt: input.expectedUpdatedAt });
   if (result.ok) revalidatePath(`/governance/studio/${text(input.templateId)}`);
   return result;
@@ -388,7 +388,7 @@ export async function endWorkflowRule(ruleId: string): Promise<Result> {
   const gate = await actorFor("governance.workflow.publish");
   if (!gate.ok) return gate;
   const rule = await prisma.governanceRule.findFirst({ where: { id: text(ruleId), kind: "WORKFLOW", organizationId: gate.actor.organizationId }, select: { id: true } });
-  const result = rule ? await setup.endRules(gate.actor, [rule.id]) : refuse("That rule was not found.");
+  const result = rule ? await setup.endRules(gate.actor, [rule.id]) : refuse("We couldn't find this rule. It may have been deleted — refresh the page.");
   if (result.ok) revalidatePath("/governance", "layout");
   return result;
 }

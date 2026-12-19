@@ -134,7 +134,7 @@ export async function saveSmtpConfiguration(
       message:
         error instanceof Error
           ? error.message
-          : "No organization is associated with this session.",
+          : "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -352,7 +352,7 @@ export async function verifySmtpConfigurationAction(
       message:
         error instanceof Error
           ? error.message
-          : "No organization is associated with this session.",
+          : "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 

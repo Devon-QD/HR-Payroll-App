@@ -63,14 +63,14 @@ export async function saveAnnualPayeProjection(
     : taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
 
   if (!employeeId || !Number.isInteger(taxYear)) {
-    return { status: "error", message: "Missing employee or tax year." };
+    return { status: "error", message: "Something went wrong opening this employee's tax year. Refresh the page and try again." };
   }
 
   const page = await getEmployeeTaxYearPage(employeeId, taxYear);
   if (!page?.annualProjection) {
     return {
       status: "error",
-      message: "No projection could be calculated for this tax year.",
+      message: "A tax estimate couldn't be worked out for this tax year. Check the person's pay and tax details, then try again.",
     };
   }
 
@@ -79,7 +79,7 @@ export async function saveAnnualPayeProjection(
     select: { organizationId: true },
   });
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -167,7 +167,7 @@ export async function saveAnnualPayeProjection(
     return { status: "success", message: "Projection draft saved." };
   } catch (error) {
     console.error(error);
-    return { status: "error", message: "Unable to save the projection." };
+    return { status: "error", message: "The tax estimate couldn't be saved. Please try again." };
   }
 }
 
@@ -186,7 +186,7 @@ export async function submitAnnualPayeProjectionForReview(
 
   const projectionId = textValue(formData, "projectionId");
   if (!projectionId) {
-    return { status: "error", message: "Missing projection reference." };
+    return { status: "error", message: "Something went wrong opening this tax estimate. Refresh the page and try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -197,7 +197,7 @@ export async function submitAnnualPayeProjectionForReview(
         where: { id: projectionId },
       });
       if (!row || (row.status !== "CALCULATED" && row.status !== "DRAFT")) {
-        throw new Error("Projection cannot be submitted in its current status.");
+        throw new Error("This tax estimate has already been sent for review. Refresh the page to see where it is.");
       }
 
       const next = await transaction.employeeAnnualPayrollProjection.update({
@@ -243,7 +243,7 @@ export async function submitAnnualPayeProjectionForReview(
     return {
       status: "error",
       message:
-        error instanceof Error ? error.message : "Unable to submit projection.",
+        error instanceof Error ? error.message : "The tax estimate couldn't be sent for review. Please try again.",
     };
   }
 }
@@ -262,7 +262,7 @@ export async function approveAnnualPayeProjection(
 
   const projectionId = textValue(formData, "projectionId");
   if (!projectionId) {
-    return { status: "error", message: "Missing projection reference." };
+    return { status: "error", message: "Something went wrong opening this tax estimate. Refresh the page and try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -273,10 +273,10 @@ export async function approveAnnualPayeProjection(
         where: { id: projectionId },
       });
       if (!row || row.status !== "REVIEW_REQUIRED") {
-        throw new Error("Only projections in review can be approved.");
+        throw new Error("Only a tax estimate that is waiting for review can be approved. Refresh the page to see where it is.");
       }
       if (row.generatedByUserId === actor.actor.userId) {
-        throw new Error("Maker-checker: you cannot approve your own projection.");
+        throw new Error("Someone else must approve this tax estimate — you can't approve one you made yourself.");
       }
 
       await transaction.employeeAnnualPayrollProjection.updateMany({
@@ -379,7 +379,7 @@ export async function approveAnnualPayeProjection(
     return {
       status: "error",
       message:
-        error instanceof Error ? error.message : "Unable to approve projection.",
+        error instanceof Error ? error.message : "The tax estimate couldn't be approved. Please try again.",
     };
   }
 }
@@ -405,7 +405,7 @@ export async function applyAnnualPayeProjectionToPayroll(
   if (!projectionId) {
     return {
       status: "error",
-      message: "Projection reference is required.",
+      message: "Something went wrong opening this tax estimate. Refresh the page and try again.",
     };
   }
 
@@ -425,10 +425,10 @@ export async function applyAnnualPayeProjectionToPayroll(
     });
 
     if (!row || row.status !== "APPROVED") {
-      throw new Error("Only an approved projection can be applied.");
+      throw new Error("Approve the tax estimate first, then apply it to payroll.");
     }
     if (row.recommendedPayePerPeriod == null) {
-      throw new Error("Projection has no recommended PAYE per period.");
+      throw new Error("This tax estimate has no PAYE amount per pay period to apply. Work it out again, then try once more.");
     }
 
     const applySummary = await applyApprovedProjectionPayeOverrides({
@@ -467,7 +467,7 @@ export async function applyAnnualPayeProjectionToPayroll(
     return {
       status: "error",
       message:
-        error instanceof Error ? error.message : "Unable to apply projection.",
+        error instanceof Error ? error.message : "The tax estimate couldn't be applied to payroll. Please try again.",
     };
   }
 }
@@ -501,14 +501,14 @@ export async function discardAnnualPayeProjection(
 
   const projectionId = textValue(formData, "projectionId");
   if (!projectionId) {
-    return { status: "error", message: "Missing projection reference." };
+    return { status: "error", message: "Something went wrong opening this tax estimate. Refresh the page and try again." };
   }
 
   const organizationId = await resolveActorOrganizationId({
     actorUserId: actor.actor.userId,
   });
   if (!organizationId) {
-    return { status: "error", message: "No organisation for this session." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const row = await prisma.employeeAnnualPayrollProjection.findFirst({

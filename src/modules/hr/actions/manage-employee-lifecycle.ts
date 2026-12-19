@@ -91,7 +91,7 @@ export async function startEmployeeOnboarding(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (isBoardMember(employee.workforceCategory)) {
@@ -162,7 +162,7 @@ export async function startEmployeeOffboarding(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (isBoardMember(employee.workforceCategory)) {
@@ -290,7 +290,7 @@ export async function markOnboardingTaskComplete(
   });
 
   if (!task || task.case.employeeId !== employeeId) {
-    return { status: "error", message: "Onboarding task not found." };
+    return { status: "error", message: "We couldn't find this joining task. It may have been deleted — refresh the page." };
   }
 
   const manual = await beforeManualCompletion(
@@ -430,7 +430,7 @@ export async function markOffboardingTaskComplete(
   });
 
   if (!task || task.case.employeeId !== employeeId) {
-    return { status: "error", message: "Offboarding task not found." };
+    return { status: "error", message: "We couldn't find this leaving task. It may have been deleted — refresh the page." };
   }
 
   const manual = await beforeManualCompletion(
@@ -585,7 +585,7 @@ export async function cancelEmployeeOnboarding(
     const message =
       error instanceof Error && error.message === "ONBOARDING_CASE_NOT_CANCELLABLE"
         ? "This onboarding case is already completed or cancelled."
-        : "Unable to cancel onboarding.";
+        : "Joining couldn't be cancelled. Please try again.";
     return { status: "error", message };
   }
 }
@@ -652,7 +652,7 @@ export async function cancelEmployeeOffboarding(
       error instanceof Error &&
       error.message === "OFFBOARDING_CASE_NOT_CANCELLABLE"
         ? "This offboarding case is already completed or cancelled."
-        : "Unable to cancel offboarding.";
+        : "Leaving couldn't be cancelled. Please try again.";
     return { status: "error", message };
   }
 }
@@ -687,7 +687,7 @@ export async function assignEmployeeLifecycleTask(
         : assigneeRaw;
 
   if (!kind || !taskId || !employeeId) {
-    return { status: "error", message: "Missing task details." };
+    return { status: "error", message: "Something went wrong opening this task. Refresh the page and try again." };
   }
 
   try {
@@ -701,12 +701,12 @@ export async function assignEmployeeLifecycleTask(
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     if (code === "LIFECYCLE_TASK_NOT_FOUND") {
-      return { status: "error", message: "Lifecycle task not found." };
+      return { status: "error", message: "We couldn't find this task. It may have been deleted — refresh the page." };
     }
     if (code === "LIFECYCLE_ASSIGNEE_INVALID") {
       return { status: "error", message: "Assignee must be an active user." };
     }
-    return { status: "error", message: "Unable to assign task." };
+    return { status: "error", message: "The task couldn't be assigned. Please try again." };
   }
 
   revalidateEmployeeLifecycle(employeeId);
@@ -731,12 +731,12 @@ export async function setEmployeeLifecycleTaskDueDate(
   const dueRaw = textValue(formData, "dueAt");
 
   if (!kind || !taskId || !employeeId) {
-    return { status: "error", message: "Missing task details." };
+    return { status: "error", message: "Something went wrong opening this task. Refresh the page and try again." };
   }
 
   const dueAt = dueRaw ? new Date(`${dueRaw}T23:59:59.000Z`) : null;
   if (dueRaw && Number.isNaN(dueAt?.getTime())) {
-    return { status: "error", message: "Invalid due date." };
+    return { status: "error", message: "Enter the due date as day/month/year, or leave it blank." };
   }
 
   try {
@@ -752,9 +752,9 @@ export async function setEmployeeLifecycleTaskDueDate(
       error instanceof Error &&
       error.message === "LIFECYCLE_TASK_NOT_FOUND"
     ) {
-      return { status: "error", message: "Lifecycle task not found." };
+      return { status: "error", message: "We couldn't find this task. It may have been deleted — refresh the page." };
     }
-    return { status: "error", message: "Unable to set due date." };
+    return { status: "error", message: "The due date couldn't be saved. Please try again." };
   }
 
   revalidateEmployeeLifecycle(employeeId);
@@ -776,7 +776,7 @@ export async function blockEmployeeLifecycleTask(
   const reason = textValue(formData, "reason");
 
   if (!kind || !taskId || !employeeId) {
-    return { status: "error", message: "Missing task details." };
+    return { status: "error", message: "Something went wrong opening this task. Refresh the page and try again." };
   }
 
   if (!reason) {
@@ -794,7 +794,7 @@ export async function blockEmployeeLifecycleTask(
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     if (code === "LIFECYCLE_TASK_NOT_FOUND") {
-      return { status: "error", message: "Lifecycle task not found." };
+      return { status: "error", message: "We couldn't find this task. It may have been deleted — refresh the page." };
     }
     if (code === "LIFECYCLE_TASK_NOT_BLOCKABLE") {
       return {
@@ -805,7 +805,7 @@ export async function blockEmployeeLifecycleTask(
     if (code === "LIFECYCLE_BLOCK_REASON_REQUIRED") {
       return { status: "error", message: "A block reason is required." };
     }
-    return { status: "error", message: "Unable to block task." };
+    return { status: "error", message: "The task couldn't be marked as blocked. Please try again." };
   }
 
   revalidateEmployeeLifecycle(employeeId);

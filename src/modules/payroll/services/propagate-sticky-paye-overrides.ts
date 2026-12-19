@@ -85,7 +85,7 @@ async function loadEmploymentContext(employeeId: string): Promise<{
     },
   });
   if (!employee) {
-    throw new Error("Employee not found.");
+    throw new Error("We couldn't find this employee. Their record may have been deleted — refresh the page.");
   }
   return {
     organizationId: employee.organizationId,

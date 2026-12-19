@@ -90,7 +90,7 @@ export async function createPerformanceAppraisal(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the appraisal information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -111,7 +111,7 @@ export async function createPerformanceAppraisal(
   if (!employee) {
     return {
       status: "error",
-      message: "The employee record no longer exists.",
+      message: "We couldn't find this employee. Their record may have been deleted — refresh the page.",
     };
   }
 
@@ -144,7 +144,7 @@ export async function createPerformanceAppraisal(
   if (!assignment) {
     return {
       status: "error",
-      message: "The selected employee assignment is invalid.",
+      message: "We couldn't use the position you chose. Refresh the page and choose again.",
     };
   }
 
@@ -192,7 +192,7 @@ export async function createPerformanceAppraisal(
     if (!supervisor) {
       return {
         status: "error",
-        message: "The selected supervisor is invalid.",
+        message: "We couldn't use the supervisor you chose. Refresh the page and choose again.",
       };
     }
   }

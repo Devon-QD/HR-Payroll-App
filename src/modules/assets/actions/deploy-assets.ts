@@ -18,7 +18,7 @@ export type DeployState = { status: "idle" | "success" | "error"; message: strin
  * one refused machine doesn't stop the others.
  */
 export async function deployAssets(_prev: DeployState, formData: FormData): Promise<DeployState> {
-  if (!(await isFeatureEnabled("assets"))) return { status: "error", message: "Assets are not enabled.", results: [] };
+  if (!(await isFeatureEnabled("assets"))) return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings.", results: [] };
   const actor = await requireAssetActor("assign");
   if (!actor.ok) return { status: "error", message: actor.message, results: [] };
 

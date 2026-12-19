@@ -25,7 +25,7 @@ export async function savePersonalRegisterView(
   const actor = await requireActor("contracts.view", "contracts.manage", "people.manage");
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   const configuration = await loadEmploymentConfiguration(organizationId);
   if (!configuration.document.register.allowPersonalViews) {
     return { status: "error", message: "Personal views are turned off for this organisation." };
@@ -69,5 +69,5 @@ export async function deletePersonalRegisterView(
   revalidatePath("/contracts");
   return deleted.count
     ? { status: "success", message: "View deleted." }
-    : { status: "error", message: "View not found." };
+    : { status: "error", message: "We couldn't find this view. It may have been deleted — refresh the page." };
 }

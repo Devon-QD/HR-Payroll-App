@@ -11,15 +11,15 @@ import { setAsideRefusal, STARTER_CASE_STATUSES } from "@/src/modules/assets/lib
 
 export type SetAsideState = { status: "idle" | "success" | "error"; message: string };
 
-const NOT_FOUND = "Asset not found.";
+const NOT_FOUND = "We couldn't find this asset. It may have been deleted — refresh the page.";
 const who = (e: { firstName: string; lastName: string; preferredName: string | null }) => `${e.preferredName?.trim() || e.firstName} ${e.lastName}`.trim();
 
 async function gate() {
-  if (!(await isFeatureEnabled("assets"))) return { ok: false as const, message: "Assets are not enabled." };
+  if (!(await isFeatureEnabled("assets"))) return { ok: false as const, message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   const actor = await requireAssetActor("assign");
   if (!actor.ok) return { ok: false as const, message: actor.message };
   const organizationId = await getDefaultOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organization is configured." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return { ...actor, ok: true as const, organizationId };
 }
 

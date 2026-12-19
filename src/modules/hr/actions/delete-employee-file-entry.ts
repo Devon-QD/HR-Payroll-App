@@ -59,7 +59,7 @@ export async function deleteEmployeeFileEntry(
     where: { id: employeeId, ...(organizationId ? { organizationId } : {}) },
     select: { id: true, organizationId: true, fileFrozenAt: true },
   });
-  if (!employee) return { status: "error", message: "Employee not found." };
+  if (!employee) return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
     return { status: "error", message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
@@ -86,7 +86,7 @@ export async function deleteEmployeeFileEntry(
         where: { id, employeeId },
         select: { id: true, title: true, storageKey: true, storedFileId: true },
       });
-      if (!row) return { status: "error", message: "Qualification not found." };
+      if (!row) return { status: "error", message: "We couldn't find this qualification. It may have been deleted — refresh the page." };
       await prisma.$transaction(async (tx) => {
         await tx.employeeQualificationDocument.delete({ where: { id: row.id } });
         await recordAuditEvent(tx, audit("EmployeeQualificationDocument", row.id, `qualification “${row.title}”`));
@@ -98,7 +98,7 @@ export async function deleteEmployeeFileEntry(
         where: { id, employeeId },
         select: { id: true, name: true, storageKey: true, storedFileId: true },
       });
-      if (!row) return { status: "error", message: "Record not found." };
+      if (!row) return { status: "error", message: "We couldn't find this record. It may have been deleted — refresh the page." };
       await prisma.$transaction(async (tx) => {
         // A required-document slot pointing at it goes back to Missing.
         await tx.employeeCredential.delete({ where: { id: row.id } });
@@ -111,7 +111,7 @@ export async function deleteEmployeeFileEntry(
         where: { id, employeeId },
         select: { id: true, courseName: true, storageKey: true, storedFileId: true },
       });
-      if (!row) return { status: "error", message: "Training record not found." };
+      if (!row) return { status: "error", message: "We couldn't find this training record. It may have been deleted — refresh the page." };
       await prisma.$transaction(async (tx) => {
         await tx.employeeTrainingRecord.delete({ where: { id: row.id } });
         await recordAuditEvent(tx, audit("EmployeeTrainingRecord", row.id, `training “${row.courseName}”`));
@@ -123,7 +123,7 @@ export async function deleteEmployeeFileEntry(
         where: { id, employeeId },
         select: { id: true, title: true, storageKey: true, storedFileId: true },
       });
-      if (!row) return { status: "error", message: "Request not found." };
+      if (!row) return { status: "error", message: "We couldn't find this request. It may have been deleted — refresh the page." };
       await prisma.$transaction(async (tx) => {
         await tx.employeeFileUpdateRequest.delete({ where: { id: row.id } });
         await recordAuditEvent(tx, audit("EmployeeFileUpdateRequest", row.id, `the sent-in request “${row.title}”`));
@@ -164,7 +164,7 @@ export async function deleteEmployeeFileEntry(
   } catch (error) {
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "Unable to delete.",
+      message: error instanceof Error ? error.message : "It couldn't be deleted. Please try again.",
     };
   }
 

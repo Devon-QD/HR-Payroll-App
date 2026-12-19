@@ -19,7 +19,7 @@ async function editor() {
   return viewer && viewer.settings.enabled && hasWorkspaceAccess(viewer) && (viewer.canEdit || viewer.canManage) ? viewer : null;
 }
 
-const DENIED: FinanceState = { status: "error", message: "You are not authorised to record spending." };
+const DENIED: FinanceState = { status: "error", message: "You don't have access to record spending. Ask an administrator if you need it." };
 
 export async function addExpenditureAction(_previous: FinanceState, formData: FormData): Promise<FinanceState> {
   const viewer = await editor();

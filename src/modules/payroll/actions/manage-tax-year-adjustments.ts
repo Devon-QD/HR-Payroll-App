@@ -88,7 +88,7 @@ export async function requestTaxYearAdjustment(
     ? Number(taxYearRaw)
     : taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
   if (!employeeId) {
-    return { status: "error", message: "Missing employee." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
   if (!ADJUSTMENT_TYPES.includes(adjustmentType as (typeof ADJUSTMENT_TYPES)[number])) {
     fieldErrors.adjustmentType = "Select an adjustment type.";
@@ -107,7 +107,7 @@ export async function requestTaxYearAdjustment(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the adjustment details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -117,7 +117,7 @@ export async function requestTaxYearAdjustment(
     select: { organizationId: true },
   });
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -181,7 +181,7 @@ export async function requestTaxYearAdjustment(
     return { status: "success", message: "Adjustment submitted for approval." };
   } catch (error) {
     console.error(error);
-    return { status: "error", message: "Unable to save the adjustment." };
+    return { status: "error", message: "The adjustment couldn't be saved. Please try again." };
   }
 }
 
@@ -209,7 +209,7 @@ export async function decideTaxYearAdjustment(
   const rejectedReason = textValue(formData, "rejectedReason");
 
   if (!adjustmentId || (decision !== "APPROVE" && decision !== "REJECT")) {
-    return { status: "error", message: "Invalid decision." };
+    return { status: "error", message: "Choose Approve or Reject, then try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -229,10 +229,10 @@ export async function decideTaxYearAdjustment(
         },
       });
       if (!row || row.status !== "PENDING_APPROVAL") {
-        throw new Error("Adjustment is not pending approval.");
+        throw new Error("This adjustment has already been decided. Refresh the page to see the result.");
       }
       if (row.enteredByUserId === actor.actor.userId) {
-        throw new Error("Maker-checker: you cannot approve your own adjustment.");
+        throw new Error("Someone else must approve this adjustment — you can't approve a change you made yourself.");
       }
 
       const nextStatus = decision === "APPROVE" ? "APPROVED" : "REJECTED";
@@ -294,7 +294,7 @@ export async function decideTaxYearAdjustment(
     return {
       status: "error",
       message:
-        error instanceof Error ? error.message : "Unable to decide adjustment.",
+        error instanceof Error ? error.message : "Your decision on the adjustment couldn't be saved. Please try again.",
     };
   }
 }
@@ -326,7 +326,7 @@ export async function withdrawTaxYearAdjustment(
     actorUserId: actor.actor.userId,
   });
   if (!actorOrganizationId) {
-    return { status: "error", message: "No organisation for this session." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
   const row = await prisma.employeeTaxYearAdjustment.findFirst({
     where: { id: adjustmentId, organizationId: actorOrganizationId },

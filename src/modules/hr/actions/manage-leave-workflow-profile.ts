@@ -61,7 +61,7 @@ async function requireLeaveManageOrg() {
     if (!organizationId) {
       return {
         ok: false as const,
-        message: "No organization is associated with this session.",
+        message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
       };
     }
     return {
@@ -75,7 +75,7 @@ async function requireLeaveManageOrg() {
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 }
@@ -112,7 +112,7 @@ export async function createLeaveWorkflowProfile(
   if (Object.keys(fieldErrors).length > 0 || !pipelines) {
     return {
       status: "error",
-      message: "Review the highlighted profile fields.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -204,7 +204,7 @@ export async function updateLeaveWorkflowProfile(
 
   const fieldErrors: Record<string, string> = {};
   if (!id) {
-    fieldErrors.id = "Missing profile id.";
+    fieldErrors.id = "Something went wrong opening this setting. Refresh the page and try again.";
   }
   if (name.length < 2) {
     fieldErrors.name = "Enter a profile name (at least 2 characters).";
@@ -216,7 +216,7 @@ export async function updateLeaveWorkflowProfile(
   if (Object.keys(fieldErrors).length > 0 || !pipelines) {
     return {
       status: "error",
-      message: "Review the highlighted profile fields.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -311,14 +311,14 @@ export async function assignEmployeeLeaveWorkflowProfile(
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is associated with this session.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -327,7 +327,7 @@ export async function assignEmployeeLeaveWorkflowProfile(
   const profileId = profileIdRaw.length > 0 ? profileIdRaw : null;
 
   if (!employeeId) {
-    return { status: "error", message: "Missing employee id." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const employee = await prisma.employee.findFirst({
@@ -342,7 +342,7 @@ export async function assignEmployeeLeaveWorkflowProfile(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (profileId) {
@@ -421,14 +421,14 @@ export async function assignPositionLeaveWorkflowProfile(
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is associated with this session.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -437,7 +437,7 @@ export async function assignPositionLeaveWorkflowProfile(
   const profileId = profileIdRaw.length > 0 ? profileIdRaw : null;
 
   if (!positionId) {
-    return { status: "error", message: "Missing position id." };
+    return { status: "error", message: "Something went wrong opening this position. Refresh the page and try again." };
   }
 
   const position = await prisma.position.findFirst({
@@ -453,7 +453,7 @@ export async function assignPositionLeaveWorkflowProfile(
   });
 
   if (!position) {
-    return { status: "error", message: "Position not found." };
+    return { status: "error", message: "We couldn't find this position. It may have been deleted — refresh the page." };
   }
 
   if (profileId) {
@@ -534,7 +534,7 @@ export async function deleteLeaveWorkflowProfile(
 
   const id = textValue(formData, "id");
   if (!id) {
-    return { status: "error", message: "Missing profile id." };
+    return { status: "error", message: "Something went wrong opening this setting. Refresh the page and try again." };
   }
 
   const profile = await prisma.leaveWorkflowProfile.findFirst({

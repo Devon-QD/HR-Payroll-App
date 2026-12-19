@@ -20,8 +20,8 @@ export async function addAttachment(
   meta: Partial<AuditRequestMetadata>,
 ): Promise<void> {
   const record = await prisma.registryRecord.findFirst({ where: { id: recordId, organizationId: viewer.organizationId } });
-  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("The record was not found.");
-  if (!canEditRecord(viewer, record)) throw new RegistryError("You cannot add documents to this record.");
+  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("We couldn't find this record. It may have been deleted — refresh the page.");
+  if (!canEditRecord(viewer, record)) throw new RegistryError("You don't have access to add documents to this reference. Ask a Registry manager if you need it.");
   const cleanLabel = label?.trim().slice(0, 200) || null;
   let stored;
   try {
@@ -73,9 +73,9 @@ export async function removeAttachment(
       where: { id: attachmentId, organizationId: viewer.organizationId, removedAt: null },
       include: { record: true, storedFile: { select: { fileName: true } } },
     });
-    if (!attachment || !canSeeRecord(viewer, attachment.record)) throw new RegistryError("The document was not found.");
-    if (!canEditRecord(viewer, attachment.record)) throw new RegistryError("You cannot remove documents from this record.");
-    if (attachment.record.legalHold) throw new RegistryError("The record is under legal hold; its documents cannot be removed.");
+    if (!attachment || !canSeeRecord(viewer, attachment.record)) throw new RegistryError("We couldn't find this document. It may have been deleted — refresh the page.");
+    if (!canEditRecord(viewer, attachment.record)) throw new RegistryError("You don't have access to remove documents from this reference. Ask a Registry manager if you need it.");
+    if (attachment.record.legalHold) throw new RegistryError("This reference is on legal hold, so its documents can't be removed. Ask a Registry manager to lift the hold first.");
     await tx.registryRecordAttachment.update({
       where: { id: attachment.id },
       data: { removedAt: new Date(), removedByUserId: viewer.userId, removeReason: why },

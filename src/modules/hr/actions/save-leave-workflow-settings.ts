@@ -50,7 +50,7 @@ export async function saveLeaveWorkflowSettings(
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
@@ -97,7 +97,7 @@ export async function saveLeaveWorkflowSettings(
     if (!position) {
       return {
         status: "error",
-        message: "The selected final approver position was not found.",
+        message: "We couldn't find the final approver position you chose. It may have been removed — refresh the page and choose again.",
       };
     }
   }

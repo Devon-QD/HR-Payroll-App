@@ -243,7 +243,7 @@ async function dueAfter(organizationId: string, row: LeaveRow): Promise<string> 
 
 export async function openEarlyReturn(actor: DutyActor, leaveRequestId: string, today = todayIsoDate()): Promise<DutyResult & { id?: string }> {
   const row = await leaveOf(actor.organizationId, leaveRequestId);
-  if (!row || (row.employeeId !== actor.employeeId && !actor.isHr)) return no("The leave request could not be found.");
+  if (!row || (row.employeeId !== actor.employeeId && !actor.isHr)) return no("We couldn't find this leave request. It may have been deleted — refresh the page.");
   if (!(await leaveDutyState(actor.organizationId, row.id, today)).early) return no("This leave can't be ended early here. Refresh the page to see where it stands.");
   const id = await makeForm(actor.organizationId, row.employeeId, { leave: row }, await dueAfter(actor.organizationId, row), actor);
   return id ? { ok: true, id, message: "Started. Enter the day and sign." } : no(CHANGED);
@@ -350,7 +350,7 @@ async function load(actor: DutyActor, id: string, today: string) {
   return can.view ? { row, can, expectedOn, kind: row.kind as DutyKind, details: parseDutyDetails(row.details) } : null;
 }
 
-const GONE = "This form could not be found.";
+const GONE = "We couldn't find this form. It may have been deleted — refresh the page.";
 const fullName = async (userId: string) => {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { firstName: true, lastName: true } });
   return `${user.firstName} ${user.lastName}`.trim();

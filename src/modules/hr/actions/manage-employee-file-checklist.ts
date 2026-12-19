@@ -83,7 +83,7 @@ async function requireManageEmployee(
   });
 
   if (!employee) {
-    return { ok: false as const, message: "Employee not found." };
+    return { ok: false as const, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
@@ -121,7 +121,7 @@ async function requireSelfIdUpload(
       fileFrozenAt: true,
     },
   });
-  if (!employee) return { ok: false as const, message: "Employee not found." };
+  if (!employee) return { ok: false as const, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
     return { ok: false as const, message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
@@ -171,7 +171,7 @@ export async function setChecklistItemNotApplicable(
   const notApplicable = textValue(formData, "notApplicable") === "1";
 
   if (!employeeId || !itemType) {
-    return { status: "error", message: "Missing checklist item." };
+    return { status: "error", message: "Something went wrong opening this checklist item. Refresh the page and try again." };
   }
 
   if (!allowsNotApplicable(itemType)) {
@@ -220,7 +220,7 @@ export async function markAssumptionOfDutySigned(
   const clear = textValue(formData, "clear") === "1";
 
   if (!employeeId) {
-    return { status: "error", message: "Missing employee." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const access = await requireManageEmployee(employeeId);
@@ -269,7 +269,7 @@ export async function uploadChecklistCredentialDocument(
       : null;
 
   if (!employeeId || !itemType) {
-    return { status: "error", message: "Missing checklist item." };
+    return { status: "error", message: "Something went wrong opening this checklist item. Refresh the page and try again." };
   }
 
   if (!supportsCredentialUpload(itemType)) {
@@ -422,7 +422,7 @@ export async function uploadChecklistCredentialDocument(
     return {
       status: "error",
       message:
-        error instanceof Error ? error.message : "Unable to upload document.",
+        error instanceof Error ? error.message : "The document couldn't be uploaded. Please try again.",
     };
   }
 
@@ -443,7 +443,7 @@ export async function uploadChecklistDirectAttachment(
       : null;
 
   if (!employeeId || !itemType) {
-    return { status: "error", message: "Missing checklist item." };
+    return { status: "error", message: "Something went wrong opening this checklist item. Refresh the page and try again." };
   }
 
   if (!supportsDirectAttachment(itemType)) {
@@ -515,7 +515,7 @@ export async function uploadChecklistDirectAttachment(
     return {
       status: "error",
       message:
-        error instanceof Error ? error.message : "Unable to upload document.",
+        error instanceof Error ? error.message : "The document couldn't be uploaded. Please try again.",
     };
   }
 

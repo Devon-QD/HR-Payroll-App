@@ -47,7 +47,7 @@ export async function saveView(viewer: RegistryViewer, input: { name: string; qu
 /** Your own views; Registry managers may also remove a shared one. */
 export async function deleteView(viewer: RegistryViewer, id: string): Promise<void> {
   const row = await prisma.registrySavedView.findFirst({ where: { id, organizationId: viewer.organizationId } });
-  if (!row) throw new RegistryError("The view was not found.");
+  if (!row) throw new RegistryError("We couldn't find this view. It may have been deleted — refresh the page.");
   if (row.userId !== viewer.userId && !(row.shared && viewer.canManage)) throw new RegistryError("You can only delete your own views.");
   await prisma.registrySavedView.delete({ where: { id: row.id } });
 }

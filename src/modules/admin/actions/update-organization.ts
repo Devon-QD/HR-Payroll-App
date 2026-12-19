@@ -90,7 +90,7 @@ export async function updateOrganization(
   const errors: Record<string, string> = {};
 
   if (!id) {
-    errors.id = "The Organization record could not be identified.";
+    errors.id = "We couldn't find your organisation's details. Refresh the page and try again.";
   }
 
   if (!Number.isInteger(submittedVersion) || submittedVersion < 1) {
@@ -161,7 +161,7 @@ export async function updateOrganization(
   if (Object.keys(errors).length > 0) {
     return {
       status: "error",
-      message: "Review the highlighted fields and try again.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       errors,
     };
   }
@@ -303,7 +303,7 @@ export async function updateOrganization(
     if (result.outcome === "missing") {
       return {
         status: "error",
-        message: "The Organization record no longer exists.",
+        message: "We couldn't find your organisation's details. Refresh the page and try again.",
       };
     }
 
@@ -318,7 +318,7 @@ export async function updateOrganization(
     if (result.outcome === "duplicate-code") {
       return {
         status: "error",
-        message: "That Organization code is already in use.",
+        message: "That organisation code is already in use. Choose a different code.",
         errors: {
           code: "Choose a different Organization code.",
         },
@@ -339,7 +339,7 @@ export async function updateOrganization(
 
     return {
       status: "success",
-      message: "Organization profile saved successfully.",
+      message: "Organisation details saved.",
     };
   } catch (error: unknown) {
     console.error("Unable to update Organization:", error);

@@ -44,6 +44,7 @@ export function NotificationBell() {
           <button
             type="button"
             className="ec-icon-btn"
+            title="Notifications"
             data-testid="notification-bell"
             aria-label={
               total > 0

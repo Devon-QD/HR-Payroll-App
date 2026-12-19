@@ -221,7 +221,7 @@ async function resolveAssetCategory(
   if (!checked.ok) {
     return {
       ok: false,
-      message: Object.values(checked.errors)[0] ?? "Review the category details.",
+      message: Object.values(checked.errors)[0] ?? "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: checked.errors,
     };
   }
@@ -666,7 +666,7 @@ export async function createAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("register");
@@ -678,14 +678,14 @@ export async function createAsset(
   if (!validation.valid) {
     return {
       status: "error",
-      message: "Review the asset details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: validation.fieldErrors,
     };
   }
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
   const resolved = await resolveAssetCategory(
     organizationId,
@@ -790,7 +790,7 @@ export async function updateAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("edit");
@@ -800,21 +800,21 @@ export async function updateAsset(
 
   const id = textValue(formData, "id");
   if (!id) {
-    return { status: "error", message: "Asset id is required." };
+    return { status: "error", message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
 
   const validation = validateAssetFields(formData);
   if (!validation.valid) {
     return {
       status: "error",
-      message: "Review the asset details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: validation.fieldErrors,
     };
   }
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const existing = await prisma.asset.findFirst({
@@ -968,7 +968,7 @@ export async function assignAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("assign");
@@ -992,14 +992,14 @@ export async function assignAsset(
   if (expectedReturnAtRaw && !expectedReturnAt) {
     return {
       status: "error",
-      message: "Enter a valid expected return date (YYYY-MM-DD).",
+      message: "Enter the expected return date as day/month/year, or pick it from the calendar.",
     };
   }
 
   const previousReturnedAtRaw = nullableText(formData, "previousReturnedAt");
 
   if (!assetId) {
-    return { status: "error", message: "Asset id is required." };
+    return { status: "error", message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
 
   if (assigneeKind !== "employee" && assigneeKind !== "location") {
@@ -1025,7 +1025,7 @@ export async function assignAsset(
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const result = await assignAssetCustody({
@@ -1076,7 +1076,7 @@ function parseAssetReturnForm(formData: FormData):
   | { ok: false; message: string } {
   const assetId = textValue(formData, "assetId");
   if (!assetId) {
-    return { ok: false, message: "Asset id is required." };
+    return { ok: false, message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
 
   const returnedAtResult = parseRequiredDate(formData, "returnedAt");
@@ -1116,7 +1116,7 @@ export async function returnAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("assign");
@@ -1131,7 +1131,7 @@ export async function returnAsset(
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const result = await executeAssetReturn({
@@ -1177,7 +1177,7 @@ export async function returnEmployeeAsset(
   formData: FormData,
 ): Promise<ReturnEmployeeAssetState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("assign");
@@ -1187,7 +1187,7 @@ export async function returnEmployeeAsset(
 
   const employeeId = textValue(formData, "employeeId");
   if (!employeeId) {
-    return { status: "error", message: "Employee id is required." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const parsed = parseAssetReturnForm(formData);
@@ -1197,7 +1197,7 @@ export async function returnEmployeeAsset(
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   // A leaver's computer or phone holds their work, so it is not ready to issue
@@ -1248,7 +1248,7 @@ export async function updateAssetAssignment(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("assign");
@@ -1273,7 +1273,7 @@ export async function updateAssetAssignment(
   if (returnedAtRaw && !returnedAt) {
     return {
       status: "error",
-      message: "Enter a valid return date (YYYY-MM-DD).",
+      message: "Enter the return date as day/month/year, or pick it from the calendar.",
     };
   }
 
@@ -1289,7 +1289,7 @@ export async function updateAssetAssignment(
   if (expectedReturnAtRaw && !expectedReturnAt) {
     return {
       status: "error",
-      message: "Enter a valid expected return date (YYYY-MM-DD).",
+      message: "Enter the expected return date as day/month/year, or pick it from the calendar.",
     };
   }
   if (expectedReturnAt && expectedReturnAt < assignedAt) {
@@ -1300,12 +1300,12 @@ export async function updateAssetAssignment(
   }
 
   if (!assignmentId || !assetId) {
-    return { status: "error", message: "Assignment is required." };
+    return { status: "error", message: "Something went wrong opening this assignment. Refresh the page and try again." };
   }
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const assignment = await prisma.assetAssignment.findFirst({
@@ -1327,7 +1327,7 @@ export async function updateAssetAssignment(
   });
 
   if (!assignment) {
-    return { status: "error", message: "Assignment not found." };
+    return { status: "error", message: "We couldn't find this assignment. It may have been deleted — refresh the page." };
   }
 
   const wasOpen = assignment.returnedAt === null;
@@ -1466,7 +1466,7 @@ export async function disposeAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("approve_disposal");
@@ -1488,7 +1488,7 @@ export async function disposeAsset(
   const disposedAt = disposedAtResult.value;
 
   if (!assetId) {
-    return { status: "error", message: "Asset id is required." };
+    return { status: "error", message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
 
   if (!confirmed) {
@@ -1515,7 +1515,7 @@ export async function disposeAsset(
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const asset = await prisma.asset.findFirst({
@@ -1654,7 +1654,7 @@ export async function reinstateAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("approve_disposal");
@@ -1666,7 +1666,7 @@ export async function reinstateAsset(
   const reason = nullableText(formData, "reason");
   const nextStatusRaw = textValue(formData, "nextStatus") || "AVAILABLE";
   if (!assetId) {
-    return { status: "error", message: "Asset id is required." };
+    return { status: "error", message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
   if (!reason || reason.length < 3) {
     return {
@@ -1681,7 +1681,7 @@ export async function reinstateAsset(
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const asset = await prisma.asset.findFirst({

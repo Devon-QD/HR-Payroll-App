@@ -102,6 +102,7 @@ import {
 } from "@/src/modules/payroll/lib/payroll-adjustment-line";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { PageAlert } from "@/src/components/ui/page-alert";
+import { Term } from "@/src/components/ui/term";
 import { LeftOutNotice } from "@/src/modules/payroll/components/left-out-notice";
 import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
@@ -2219,17 +2220,17 @@ export function PayRunDetailView({
       <CalmCard icon={Receipt} title="Withholdings">
         <DetailList columns={3}>
           <DetailItem
-            label="PAYE"
+            label={<Term code="PAYE">PAYE</Term>}
             value={<MoneyAmount value={run.totalPaye} currency={run.currency} size="sm" />}
           />
           <DetailItem
-            label="NIS (employee)"
+            label={<><Term code="NIS">NIS</Term> (employee)</>}
             value={
               <MoneyAmount value={run.totalNisEmployee} currency={run.currency} size="sm" />
             }
           />
           <DetailItem
-            label="Health surcharge"
+            label={<Term code="HS">Health surcharge</Term>}
             value={
               <MoneyAmount
                 value={run.totalHealthSurcharge}

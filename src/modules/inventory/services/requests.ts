@@ -59,7 +59,7 @@ async function lockRequest(tx: Tx, organizationId: string, id: string) {
     where: { id, organizationId },
     include: { lines: { orderBy: { lineNo: "asc" }, include: { reservations: true, item: { select: { id: true, name: true, baseUnitId: true, status: true } } } } },
   });
-  if (!request) throw new InventoryRefusal("That stock request was not found.");
+  if (!request) throw new InventoryRefusal("We couldn't find this stock request. It may have been deleted — refresh the page.");
   return request;
 }
 type LockedRequest = Awaited<ReturnType<typeof lockRequest>>;

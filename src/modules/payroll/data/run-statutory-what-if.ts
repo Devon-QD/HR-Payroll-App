@@ -181,7 +181,7 @@ export async function runStatutoryWhatIf(
   const organizationId =
     options?.organizationId ?? (await getSessionOrganizationId());
   if (!organizationId) {
-    return { ok: false, message: "No organisation for this session." };
+    return { ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   if (request.paye) {
@@ -201,7 +201,7 @@ export async function runStatutoryWhatIf(
     },
   });
   if (!period) {
-    return { ok: false, message: "Pay period not found." };
+    return { ok: false, message: "We couldn't find this pay period. It may have been deleted — refresh the page." };
   }
 
   const overrides: WhatIfScheduleOverrides = { paye: request.paye };
@@ -220,7 +220,7 @@ export async function runStatutoryWhatIf(
   if (request.healthConfigId) {
     const health = await getHealthSurchargeConfig(request.healthConfigId);
     if (!health) {
-      return { ok: false, message: "Selected Health Surcharge schedule not found." };
+      return { ok: false, message: "We couldn't find the Health Surcharge schedule you chose. It may have been removed — refresh the page and choose again." };
     }
     overrides.health = health;
   }

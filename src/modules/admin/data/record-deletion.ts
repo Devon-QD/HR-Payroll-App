@@ -24,7 +24,7 @@ export type RecordDeletionCheck = { ok: true } | { ok: false; message: string };
  * message for the caller to report in its own result shape.
  */
 export async function assertRecordDeletionAllowed(organizationId: string | null | undefined): Promise<RecordDeletionCheck> {
-  if (!organizationId) return { ok: false, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return (await isRecordDeletionAllowed(organizationId)) ? { ok: true } : { ok: false, message: RECORD_DELETION_OFF_MESSAGE };
 }
 

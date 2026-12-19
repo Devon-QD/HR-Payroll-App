@@ -44,14 +44,14 @@ export async function saveTemplate(viewer: RegistryViewer, input: TemplateInput,
   const requiredFields = [...new Set(input.requiredFields.filter(isPlaceholder))];
   if (input.referenceTypeId) {
     const type = await prisma.registryReferenceType.findFirst({ where: { id: input.referenceTypeId, organizationId: viewer.organizationId }, select: { id: true } });
-    if (!type) throw new RegistryError("The reference type was not found.");
+    if (!type) throw new RegistryError("We couldn't find this reference type. It may have been deleted — refresh the page.");
   }
   const data = { name, referenceTypeId: input.referenceTypeId, body, requiredFields, isActive: input.isActive };
   return prisma.$transaction(async (tx) => {
     let id = input.id;
     if (id) {
       const updated = await tx.registryDocumentTemplate.updateMany({ where: { id, organizationId: viewer.organizationId }, data });
-      if (updated.count !== 1) throw new RegistryError("The template was not found.");
+      if (updated.count !== 1) throw new RegistryError("We couldn't find this template. It may have been deleted — refresh the page.");
     } else {
       id = (await tx.registryDocumentTemplate.create({ data: { ...data, organizationId: viewer.organizationId, createdByUserId: viewer.userId } })).id;
     }
@@ -73,7 +73,7 @@ export async function deleteTemplate(viewer: RegistryViewer, id: string, meta: M
   if (!viewer.canManage) throw new RegistryError("Only Registry managers can change document templates.");
   await prisma.$transaction(async (tx) => {
     const row = await tx.registryDocumentTemplate.findFirst({ where: { id, organizationId: viewer.organizationId }, select: { name: true } });
-    if (!row) throw new RegistryError("The template was not found.");
+    if (!row) throw new RegistryError("We couldn't find this template. It may have been deleted — refresh the page.");
     await tx.registryDocumentTemplate.delete({ where: { id } });
     await recordAuditEvent(tx, {
       ...meta,

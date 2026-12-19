@@ -39,7 +39,7 @@ async function actorFor(permission: "employment_config.manage" | "employment_con
   const actor = await requireActor(permission);
   if (!actor.ok) return { ok: false as const, message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return { ok: true as const, userId: actor.actor.userId, organizationId };
 }
 
@@ -251,7 +251,7 @@ export async function restoreConfigVersion(_previous: ConfigActionState, formDat
         select: { id: true, document: true },
       })
     : null;
-  if (!source) return { status: "error", message: "Version not found." };
+  if (!source) return { status: "error", message: "We couldn't find this version. It may have been deleted — refresh the page." };
   const configuration = await publishedDocument(actor.organizationId);
   const document = parseConfigDocument(source.document, configuration.document);
   delete document.fieldSnapshot;
@@ -360,7 +360,7 @@ export async function updateEmploymentModel(_previous: ConfigActionState, formDa
   if (!actor.ok) return { status: "error", message: actor.message };
   const id = text(formData, "modelId");
   const model = await prisma.employmentModel.findFirst({ where: { id, organizationId: actor.organizationId } });
-  if (!model) return { status: "error", message: "Model not found." };
+  if (!model) return { status: "error", message: "We couldn't find this model. It may have been deleted — refresh the page." };
   const name = text(formData, "name", 80);
   const description = text(formData, "description", 300) || null;
   const isActive = formData.has("isActive") ? formData.get("isActive") === "on" : model.isActive;
@@ -506,7 +506,7 @@ export async function updateCustomField(_previous: ConfigActionState, formData: 
   if (!actor.ok) return { status: "error", message: actor.message };
   const id = text(formData, "fieldId");
   const existing = await prisma.employmentFieldDefinition.findFirst({ where: { id, organizationId: actor.organizationId } });
-  if (!existing) return { status: "error", message: "Field not found." };
+  if (!existing) return { status: "error", message: "We couldn't find this field. It may have been deleted — refresh the page." };
   const definition = readDefinition(formData);
   if (!definition.label) return { status: "error", message: "Enter a label." };
   const hasValues = (await prisma.employmentFieldValue.count({ where: { fieldDefinitionId: id } })) > 0;

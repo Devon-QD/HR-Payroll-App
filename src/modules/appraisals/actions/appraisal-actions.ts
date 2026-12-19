@@ -120,7 +120,7 @@ async function hrActor() {
   const result = await requireActor(APPRAISAL_HR_PERMISSION);
   if (!result.ok) return { ok: false as const, message: result.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return { ok: true as const, actor: result.actor, organizationId };
 }
 
@@ -793,7 +793,7 @@ export async function signAppraisal(_previous: AppraisalFormState, formData: For
       : await prisma.user
           .findUnique({ where: { id: step.actor.userId }, select: { firstName: true, lastName: true, employee: { select: { firstName: true, lastName: true, preferredName: true, middleName: true } } } })
           .then((u) => (u ? (u.employee ?? { firstName: u.firstName, lastName: u.lastName, preferredName: null, middleName: null }) : null));
-  if (!person) return fail("Your record could not be found.");
+  if (!person) return fail("Your sign-in isn't linked to an employee record yet. Ask HR to link it for you.");
   const problem = validateSignature({ agreed, typedName, person });
   if (problem) return fail(problem, { typedName: problem });
   const comment = side === "employee" ? text(formData, "employeeComments") || null : null;

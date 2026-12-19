@@ -221,3 +221,50 @@ export function guideSectionsFor(viewer: { hasEmployee: boolean; canAny: (...cod
     section.anyOf ? viewer.canAny(...section.anyOf) : viewer.hasEmployee,
   );
 }
+
+/**
+ * Header Help link target for a page (PageHeader, RecordBand): the closest
+ * guide section or "Words we use" entry, else the Guides page. First match
+ * wins, so keep longer paths above their parents.
+ */
+const HELP_ANCHORS: readonly (readonly [prefix: string, anchor: string])[] = [
+  ["/me/td4", "td4"],
+  ["/me/payslip", "words-we-use"],
+  ["/me/gratuity", "gratuity"],
+  ["/me/team", "team"],
+  ["/me/probation-reviews", "probation"],
+  ["/me/duty", "assumption-of-duty"],
+  ["/me", "everyone"],
+  ["/people/drafts", "new-people"],
+  ["/people/change-requests", "change-requests"],
+  ["/people/lifecycle", "hire-exit"],
+  ["/people/leave/absence-patterns", "bradford-factor"],
+  ["/people/leave/duty", "resumption-of-duty"],
+  ["/people", "hr"],
+  ["/announcements", "policies"],
+  ["/payroll/bank-changes", "bank-changes"],
+  ["/payroll/gratuity", "gratuity"],
+  ["/payroll/runs", "pay-run"],
+  ["/payroll", "payroll"],
+  ["/reports/payroll/td4", "td4"],
+  ["/reports/payroll/nis-return", "nis"],
+  ["/reports/payroll/nis-detail", "nis"],
+  ["/reports/people/leave-register", "bradford-factor"],
+  ["/assets/drafts", "new-assets"],
+  ["/assets/inventory/stocktakes", "stocktake"],
+  ["/assets", "assets"],
+  ["/registry", "registry-reference"],
+  ["/administration/access/review", "access-review"],
+  ["/administration/health", "system-health"],
+  ["/administration", "admins"],
+  ["/settings", "admins"],
+];
+
+export function helpHrefForPath(pathname: string | null | undefined): string {
+  if (pathname) {
+    for (const [prefix, anchor] of HELP_ANCHORS) {
+      if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return `/guides#${anchor}`;
+    }
+  }
+  return "/guides";
+}

@@ -66,7 +66,7 @@ export async function remindMissingFileEmployee(
 
   const employeeId = textValue(formData, "employeeId");
   if (!employeeId) {
-    return { status: "error", message: "Employee is required." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const rows = await resolveListedEmployees(formData);

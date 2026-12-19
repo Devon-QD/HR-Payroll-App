@@ -47,7 +47,7 @@ export async function updateBankExportProfile(
 
   const id = textValue(formData, "id");
   if (!id) {
-    return { status: "error", message: "Missing profile id." };
+    return { status: "error", message: "Something went wrong opening this setting. Refresh the page and try again." };
   }
 
   const name = textValue(formData, "name");
@@ -76,7 +76,7 @@ export async function updateBankExportProfile(
   });
 
   if (!existing) {
-    return { status: "error", message: "Export profile not found." };
+    return { status: "error", message: "We couldn't find this bank export setting. It may have been deleted — refresh the page." };
   }
 
   if (configurationJson !== undefined && isFirstCitizensAdapter(existing.adapterKind)) {

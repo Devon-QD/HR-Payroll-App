@@ -39,7 +39,7 @@ export async function setContractSalary(
         employee: { select: { employeeNumber: true, firstName: true, lastName: true } },
       },
     });
-    if (!contract) return { ok: false, message: "That contract could not be found." };
+    if (!contract) return { ok: false, message: "We couldn't find this contract. It may have been deleted — refresh the page." };
     if (!isPayEligibleContractStatus(contract.status)) return { ok: false, message: "This contract is not active yet. HR enters its salary on the contract." };
     const end = effectiveContractEnd(contract);
     const plan = planSalaryChange(
@@ -93,7 +93,7 @@ export async function setPayrollStanding(actor: PayrollActor, input: { employeeI
       where: { id: input.employeeId, organizationId: actor.organizationId, deletedAt: null },
       select: { employeeNumber: true, firstName: true, lastName: true },
     });
-    if (!employee) return { ok: false, message: "This person could not be found." };
+    if (!employee) return { ok: false, message: "We couldn't find this person. Their record may have been deleted — refresh the page." };
     if (!input.paidHere) {
       const open = await tx.payslip.findFirst({
         where: { employeeId: input.employeeId, status: "DRAFT", payRun: { status: { in: ["DRAFT", "APPROVED"] } } },

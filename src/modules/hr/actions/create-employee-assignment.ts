@@ -110,7 +110,7 @@ export async function createEmployeeAssignment(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the assignment information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -118,7 +118,7 @@ export async function createEmployeeAssignment(
   if (!(await isEmployeeInSessionOrganization(employeeId))) {
     return {
       status: "error",
-      message: "The employee could not be found.",
+      message: "We couldn't find this employee. Their record may have been deleted — refresh the page.",
     };
   }
 

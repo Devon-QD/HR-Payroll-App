@@ -40,7 +40,7 @@ export async function sendSystemTestEmail(
   if (!recipientEmail || !recipientEmail.includes("@")) {
     return {
       status: "error",
-      message: "Enter a valid test recipient email.",
+      message: "Enter the email address to send the test to, for example name@example.com.",
     };
   }
 
@@ -73,7 +73,7 @@ export async function sendSystemTestEmail(
       return {
         status: "error",
         message:
-          "The test email was queued but was not sent. Review the delivery log.",
+          "The test email is waiting to go out but hasn't been sent yet. Check the delivery list on this page for the reason.",
       };
     }
 
@@ -86,21 +86,26 @@ export async function sendSystemTestEmail(
 
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "The SMTP test failed.",
+      message: error instanceof Error
+          ? `The test email couldn't be sent: ${error.message}. Check the email server settings and try again.`
+          : "The test email couldn't be sent. Check the email server settings and try again.",
     };
   }
 }
 
-export async function processSystemEmailQueue(): Promise<void> {
+export async function processSystemEmailQueue(): Promise<
+  { ok: true } | { ok: false; message: string }
+> {
   const actor = await requireActor(
     "administration.manage",
     "administration.manage_domain_setting",
   );
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   await processEmailQueue(50);
 
   revalidatePath("/administration/notifications/email");
+  return { ok: true };
 }

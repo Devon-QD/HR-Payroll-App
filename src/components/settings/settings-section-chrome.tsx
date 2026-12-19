@@ -11,7 +11,7 @@ import {
 
 type SettingsSectionChromeProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
   icon?: LucideIcon;
   code?: string;
   section?: string;

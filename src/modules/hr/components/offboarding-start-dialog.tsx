@@ -368,7 +368,7 @@ export function OffboardingStartDialog({
         const next = await loadOffboardingStartAssets(employeeId);
         setAssets(next);
       } catch {
-        setLoadError("Unable to load assigned assets.");
+        setLoadError("The assets given to this person couldn't be loaded. Refresh the page.");
         setAssets([]);
       }
     });

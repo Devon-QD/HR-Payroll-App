@@ -85,7 +85,7 @@ export async function assignUserRole(
   const errors: Record<string, string> = {};
 
   if (!userId) {
-    errors.userId = "The user could not be identified.";
+    errors.userId = "Something went wrong opening this user. Refresh the page and try again.";
   }
 
   if (!roleId) {
@@ -103,7 +103,7 @@ export async function assignUserRole(
   if (Object.keys(errors).length > 0) {
     return {
       status: "error",
-      message: "Review the role assignment details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       errors,
     };
   }
@@ -336,7 +336,7 @@ export async function revokeUserRole(
   if (!assignmentId || !userId) {
     return {
       status: "error",
-      message: "The role assignment could not be identified.",
+      message: "Something went wrong opening this role. Refresh the page and try again.",
     };
   }
 

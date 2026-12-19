@@ -11,7 +11,7 @@ import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { fail, FormError, text, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import { closeRequest, createRequest, decideRequest, issueRequest, reserveForRequest, type NewRequestLine } from "@/src/modules/inventory/services/requests";
 
-const DENIED: InventoryFormState = { status: "error", message: "You do not have permission to do that." };
+const DENIED: InventoryFormState = { status: "error", message: "You don't have access to do that. Ask an administrator if you need it." };
 const page = (id: string) => `/assets/inventory/requests/${id}`;
 
 /**

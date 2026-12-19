@@ -31,7 +31,7 @@ export async function verifyEmployeeBankAccount(input: {
   });
 
   if (!account || !account.isActive) {
-    return { ok: false, error: "Active payment instruction not found." };
+    return { ok: false, error: "This employee has no active bank account on file. Add one on their payroll profile first." };
   }
 
   const updated = await prisma.employeeBankAccount.update({
@@ -94,7 +94,7 @@ export async function deactivateEmployeeBankAccount(input: {
   });
 
   if (!account) {
-    return { ok: false, error: "Payment instruction not found." };
+    return { ok: false, error: "We couldn't find this bank account. It may have been deleted — refresh the page." };
   }
   if (!account.isActive) {
     return {

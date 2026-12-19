@@ -20,7 +20,7 @@ export async function setPayrollRetention(_previous: PayrollRetentionState, form
   const actor = await requireActor("administration.manage", "administration.manage_domain_setting");
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   const read = readRetentionYears(String(formData.get("years") ?? ""));
   if (!read.ok) return { status: "error", message: read.message };
   const before = (await getPayrollRetention(organizationId)).years;

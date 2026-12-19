@@ -202,14 +202,14 @@ export async function createAllowanceCategory(
   if (!validation.valid) {
     return {
       status: "error",
-      message: "Review the allowance category information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: validation.fieldErrors,
     };
   }
 
   const sessionOrganizationId = await getSessionOrganizationId();
   if (!sessionOrganizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const duplicate = await prisma.allowanceCategory.findFirst({
@@ -283,7 +283,7 @@ export async function updateAllowanceCategory(
   if (!validation.valid) {
     return {
       status: "error",
-      message: "Review the allowance category information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: validation.fieldErrors,
     };
   }

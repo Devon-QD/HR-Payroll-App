@@ -49,7 +49,7 @@ export type ProbationResult =
   | { ok: true; message: string; employeeId: string; contractId: string }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
-const CHANGED = "The contract changed elsewhere. Refresh before continuing.";
+const CHANGED = "Someone else changed this contract while you were working. Refresh the page, then try again.";
 const FINAL: ProbationOutcome[] = ["CONFIRM", "END"];
 
 class Refused extends Error {}
@@ -140,7 +140,7 @@ export async function recordProbationDecision(
     select: contractSelect,
   });
   if (!contract || isBoardMember(contract.employee.workforceCategory)) {
-    return { ok: false, message: "The employment contract was not found." };
+    return { ok: false, message: "We couldn't find this contract. It may have been deleted — refresh the page." };
   }
   if (!contract.isCurrent || contract.status !== "ACTIVE") {
     return { ok: false, message: "Only the current contract can have a probation decision." };

@@ -5,6 +5,7 @@ import { Building2, ExternalLink, List, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { Term } from "@/src/components/ui/term";
 import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import {
   AssetListPanelLayout,
@@ -124,7 +125,11 @@ export default async function AssetDepartmentsPage({
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
         title="Resources"
-        description="Custodians and asset officers by department."
+        description={
+          <>
+            <Term code="CUSTODIAN">Custodians</Term> and asset officers by department.
+          </>
+        }
         icon={Building2}
       />
       <AssetSectionTabs access={access} current="departments" />

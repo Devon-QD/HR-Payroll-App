@@ -96,7 +96,7 @@ async function loadOwnedLeaveRequest(leaveRequestId: string) {
   if (!request) {
     return {
       ok: false as const,
-      error: "The leave request could not be found.",
+      error: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -175,7 +175,7 @@ async function loadLeaveRequestForCancel(leaveRequestId: string) {
   if (!request) {
     return {
       ok: false as const,
-      error: "The leave request could not be found.",
+      error: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -272,7 +272,7 @@ export async function withdrawLeaveRequest(
   if (!leaveRequestId) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -307,7 +307,7 @@ export async function withdrawLeaveRequest(
   ) {
     return {
       status: "error",
-      message: "Only pending leave requests can be withdrawn.",
+      message: "This request has already been decided, so it can't be withdrawn. Refresh the page to see its status. If it was approved, you can cancel it instead.",
     };
   }
 
@@ -338,7 +338,7 @@ export async function withdrawLeaveRequest(
       });
 
       if (requestResult.count !== 1) {
-        throw new Error("Only pending leave requests can be withdrawn.");
+        throw new Error("This request has already been decided, so it can't be withdrawn. Refresh the page to see its status. If it was approved, you can cancel it instead.");
       }
 
       await transaction.leaveApprovalStep.updateMany({
@@ -379,7 +379,7 @@ export async function withdrawLeaveRequest(
 
         if (!balance) {
           throw new Error(
-            "The leave balance for this request no longer exists.",
+            "We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.",
           );
         }
 
@@ -411,7 +411,7 @@ export async function withdrawLeaveRequest(
 
         if (balanceResult.count !== 1) {
           throw new Error(
-            "Leave balance changed concurrently. Refresh and try again.",
+            "Someone else changed this leave balance at the same time. Refresh the page and try again.",
           );
         }
 
@@ -534,7 +534,7 @@ export async function cancelLeaveRequest(
   if (!leaveRequestId) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -574,7 +574,7 @@ export async function cancelLeaveRequest(
   if (request.status !== LeaveRequestStatus.APPROVED) {
     return {
       status: "error",
-      message: "Only approved leave requests can be cancelled.",
+      message: "Only approved leave can be cancelled. Refresh the page to see this request's latest status.",
     };
   }
 
@@ -630,7 +630,7 @@ export async function cancelLeaveRequest(
       });
 
       if (requestResult.count !== 1) {
-        throw new Error("Only approved leave requests can be cancelled.");
+        throw new Error("Only approved leave can be cancelled. Refresh the page to see this request's latest status.");
       }
 
       if (request.leaveBalanceId) {
@@ -648,7 +648,7 @@ export async function cancelLeaveRequest(
 
         if (!balance) {
           throw new Error(
-            "The leave balance for this request no longer exists.",
+            "We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.",
           );
         }
 
@@ -680,7 +680,7 @@ export async function cancelLeaveRequest(
 
         if (balanceResult.count !== 1) {
           throw new Error(
-            "Leave balance changed concurrently. Refresh and try again.",
+            "Someone else changed this leave balance at the same time. Refresh the page and try again.",
           );
         }
 
@@ -845,7 +845,7 @@ export async function deleteLeaveRequest(
   if (!leaveRequestId) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -870,14 +870,14 @@ export async function deleteLeaveRequest(
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is associated with this session.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -921,7 +921,7 @@ export async function deleteLeaveRequest(
   if (!request) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -964,7 +964,7 @@ export async function deleteLeaveRequest(
 
         if (!balance) {
           throw new Error(
-            "The leave balance for this request no longer exists.",
+            "We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.",
           );
         }
 
@@ -998,7 +998,7 @@ export async function deleteLeaveRequest(
 
         if (balanceResult.count !== 1) {
           throw new Error(
-            "Leave balance changed concurrently. Refresh and try again.",
+            "Someone else changed this leave balance at the same time. Refresh the page and try again.",
           );
         }
 

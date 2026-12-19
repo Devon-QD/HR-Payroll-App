@@ -85,7 +85,7 @@ export async function loadPayRunDisbursementExport(
       status: 404,
       body: {
         error: "PAY_RUN_NOT_FOUND",
-        message: "Pay run not found.",
+        message: "We couldn't find this pay run. It may have been deleted — refresh the page.",
       },
     };
   }

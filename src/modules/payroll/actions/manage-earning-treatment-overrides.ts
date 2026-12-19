@@ -71,7 +71,7 @@ export async function requestEarningTreatmentOverride(
   const fieldErrors: Record<string, string> = {};
 
   if (!employeeId) {
-    return { status: "error", message: "Missing employee." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
   if (!componentDefinitionId) {
     fieldErrors.componentDefinitionId = "Select a component.";
@@ -88,7 +88,7 @@ export async function requestEarningTreatmentOverride(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the override details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -98,7 +98,7 @@ export async function requestEarningTreatmentOverride(
     select: { organizationId: true },
   });
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const definition = await prisma.payrollComponentDefinition.findFirst({
@@ -109,7 +109,7 @@ export async function requestEarningTreatmentOverride(
     select: { id: true },
   });
   if (!definition) {
-    return { status: "error", message: "Component not found." };
+    return { status: "error", message: "We couldn't find this pay item. It may have been deleted — refresh the page." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -171,7 +171,7 @@ export async function requestEarningTreatmentOverride(
     return { status: "success", message: "Treatment override submitted." };
   } catch (error) {
     console.error(error);
-    return { status: "error", message: "Unable to save the override." };
+    return { status: "error", message: "The override couldn't be saved. Please try again." };
   }
 }
 
@@ -191,7 +191,7 @@ export async function decideEarningTreatmentOverride(
   const decision = textValue(formData, "decision");
 
   if (!overrideId || (decision !== "APPROVE" && decision !== "REJECT")) {
-    return { status: "error", message: "Invalid decision." };
+    return { status: "error", message: "Choose Approve or Reject, then try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -212,10 +212,10 @@ export async function decideEarningTreatmentOverride(
         },
       });
       if (!row || row.status !== "PENDING_APPROVAL") {
-        throw new Error("Override is not pending approval.");
+        throw new Error("This override has already been decided. Refresh the page to see the result.");
       }
       if (row.enteredByUserId === actor.actor.userId) {
-        throw new Error("Maker-checker: you cannot approve your own override.");
+        throw new Error("Someone else must approve this override — you can't approve a change you made yourself.");
       }
 
       const nextStatus = decision === "APPROVE" ? "APPROVED" : "REJECTED";
@@ -279,7 +279,7 @@ export async function decideEarningTreatmentOverride(
     return {
       status: "error",
       message:
-        error instanceof Error ? error.message : "Unable to decide override.",
+        error instanceof Error ? error.message : "Your decision on the override couldn't be saved. Please try again.",
     };
   }
 }
@@ -311,7 +311,7 @@ export async function withdrawEarningTreatmentOverride(
     actorUserId: actor.actor.userId,
   });
   if (!organizationId) {
-    return { status: "error", message: "No organisation for this session." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
   const row = await prisma.employeeEarningTreatmentOverride.findFirst({
     where: { id: overrideId, organizationId },

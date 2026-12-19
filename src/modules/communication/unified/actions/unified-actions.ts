@@ -151,9 +151,9 @@ const REMOVE_MESSAGE: Record<RemoveOutcome, string> = {
 export async function deleteRequestForMe(ticketId: unknown): Promise<{ status: "success" | "error"; message: string }> {
   const id = typeof ticketId === "string" ? ticketId.trim() : "";
   const [actor, viewer] = await Promise.all([deskActor(), getUnifiedViewer()]);
-  if (!id || !actor || !viewer) return { status: "error", message: "That request could not be found." };
+  if (!id || !actor || !viewer) return { status: "error", message: "We couldn't find this request. It may have been deleted — refresh the page." };
   const outcome = await removeRequestForMe(actor, viewer, id);
-  if (!outcome) return { status: "error", message: "That request could not be found." };
+  if (!outcome) return { status: "error", message: "We couldn't find this request. It may have been deleted — refresh the page." };
   revalidatePath("/messages", "layout");
   revalidatePath("/notifications");
   return { status: "success", message: REMOVE_MESSAGE[outcome] };

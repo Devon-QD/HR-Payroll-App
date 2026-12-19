@@ -231,7 +231,7 @@ export async function reverseStock(input: { organizationId: string; actorUserId:
         where: { id: input.transactionId, organizationId: input.organizationId },
         include: { lines: { orderBy: { lineNo: "asc" } }, reversedBy: { select: { number: true } } },
       });
-      if (!original) throw new InventoryRefusal("That movement was not found.");
+      if (!original) throw new InventoryRefusal("We couldn't find this movement. It may have been deleted — refresh the page.");
       if (original.status !== "POSTED") throw new InventoryRefusal("Only confirmed movements are reversed; a draft can be changed or deleted.");
       if (original.reversedBy) throw new InventoryRefusal(`It was already reversed by ${original.reversedBy.number}.`);
       if (original.reversesId) throw new InventoryRefusal("This is itself a reversal. Record a new movement instead.");

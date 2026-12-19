@@ -189,7 +189,7 @@ export async function requireAssetAccess(action: AssetAction): Promise<AssetAcce
   return result.access;
 }
 
-export const ASSET_ACTION_DENIED_MESSAGE = "You do not have permission to perform this action.";
+export const ASSET_ACTION_DENIED_MESSAGE = "You don't have access to do this. Ask an administrator if you need it.";
 
 /**
  * Server-action gate: session checks (must-change-password etc.), feature
@@ -215,7 +215,7 @@ export async function requireAssetActor(
     return {
       ok: false,
       message:
-        result.status === 404 ? "Asset management is not enabled." : ASSET_ACTION_DENIED_MESSAGE,
+        result.status === 404 ? "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." : ASSET_ACTION_DENIED_MESSAGE,
     };
   }
   return { ok: true, actor: result.access.capabilities, access: result.access };

@@ -20,6 +20,7 @@ import {
   HubPanel,
 } from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import { Term } from "@/src/components/ui/term";
 import { formatMoney } from "@/src/lib/format";
 import {
   saveNisClassZRateVersion,
@@ -651,7 +652,12 @@ export function NisClassZDirectory({
   return (
     <SettingsSectionChrome
         title="NIS Class Z"
-        description="Employer-only injury coverage for retired employees and age-based eligibility thresholds."
+        description={
+          <>
+            Employer-only injury coverage for retired employees (<Term code="CLASS_Z">Class Z</Term>) and age-based
+            eligibility thresholds.
+          </>
+        }
         actions={
           canManage && selectedRateVersion ? (
             <div className="flex flex-wrap gap-2">

@@ -124,7 +124,7 @@ export async function syncEmployeeUserLoginEmail(
   });
 
   if (!employee) {
-    throw new Error("The employee record could not be found.");
+    throw new Error("We couldn't find this employee. Their record may have been deleted — refresh the page.");
   }
 
   const email = buildEmployeeUserEmail(employee);
@@ -159,7 +159,7 @@ export async function syncEmployeeUserLoginEmail(
   });
 
   if (!currentUser) {
-    throw new Error("The user account could not be found.");
+    throw new Error("We couldn't find this user. Their account may have been deleted — refresh the page.");
   }
 
   if (currentUser.email === email) {
@@ -228,7 +228,7 @@ export async function provisionEmployeeUser(
   });
 
   if (!employee) {
-    throw new Error("The employee record could not be found.");
+    throw new Error("We couldn't find this employee. Their record may have been deleted — refresh the page.");
   }
 
   // Owner decision (2 Dec 2026): no logins for Board members. Neither create

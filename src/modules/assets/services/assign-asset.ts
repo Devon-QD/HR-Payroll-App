@@ -14,7 +14,7 @@ import type { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import type { DatePrecision } from "@/src/modules/assets/lib/asset-certainty";
 
 /** Out-of-scope assets look exactly like missing ones. */
-export const ASSET_NOT_FOUND = "Asset not found.";
+export const ASSET_NOT_FOUND = "We couldn't find this asset. It may have been deleted — refresh the page.";
 
 export const KIT_OUT_OF_SCOPE_MESSAGE = "An item paired with this asset is outside your asset access. Ask an asset administrator.";
 
@@ -132,10 +132,10 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
 
   if (assigneeKind === "employee") {
     const employee = await prisma.employee.findFirst({ where: { id: employeeId!, organizationId, isArchived: false }, select: { id: true } });
-    if (!employee) return { ok: false, message: "Employee not found." };
+    if (!employee) return { ok: false, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   } else {
     const location = await prisma.location.findFirst({ where: { id: locationId!, organizationId, status: "ACTIVE" }, select: { id: true } });
-    if (!location) return { ok: false, message: "Location not found." };
+    if (!location) return { ok: false, message: "We couldn't find the location you chose. It may have been removed — refresh the page and choose again." };
   }
 
   const openAssignment = await prisma.assetAssignment.findFirst({

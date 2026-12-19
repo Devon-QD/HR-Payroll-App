@@ -228,7 +228,7 @@ export function AttachEmployeeToPositionDialog({
 
         setData(next);
       } catch {
-        setLoadError("Unable to load assignable employees.");
+        setLoadError("The list of people couldn't be loaded. Refresh the page.");
       }
     });
   }, [open, positionId]);

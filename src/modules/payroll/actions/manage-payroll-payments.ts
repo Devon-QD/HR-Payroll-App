@@ -1,5 +1,6 @@
 "use server";
 
+import { humanizeEnum } from "@/src/lib/format";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -46,7 +47,7 @@ export async function preparePayRunPayments(
 
   const payRunId = textValue(formData, "payRunId");
   if (!payRunId) {
-    return { status: "error", message: "Pay run id is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -93,7 +94,7 @@ export async function createPayRunPaymentBatch(
   const profileId = textValue(formData, "bankExportProfileId");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run id is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -158,7 +159,7 @@ export async function approvePayRunPaymentBatch(
   const payRunId = textValue(formData, "payRunId");
 
   if (!batchId) {
-    return { status: "error", message: "Batch id is required." };
+    return { status: "error", message: "Something went wrong opening this payment batch. Refresh the page and try again." };
   }
 
   const pending = await prisma.achPaymentBatch.findUnique({
@@ -166,7 +167,7 @@ export async function approvePayRunPaymentBatch(
     select: { organizationId: true, preparedByUserId: true },
   });
   if (!pending) {
-    return { status: "error", message: "Payment batch not found." };
+    return { status: "error", message: "We couldn't find this payment batch. It may have been deleted — refresh the page." };
   }
   const approver = await checkPayrollApprover({
     organizationId: pending.organizationId,
@@ -237,7 +238,7 @@ export async function generatePayRunPaymentBatchFile(
   const payRunId = textValue(formData, "payRunId");
 
   if (!batchId || !payRunId) {
-    return { status: "error", message: "Batch and pay run ids are required." };
+    return { status: "error", message: "Something went wrong opening this payment batch. Refresh the page and try again." };
   }
 
   const run = await prisma.payRun.findUnique({
@@ -245,7 +246,7 @@ export async function generatePayRunPaymentBatchFile(
     select: { runNumber: true },
   });
   if (!run) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -311,7 +312,7 @@ export async function markPayRunAllocationReturned(
   const returnReason = textValue(formData, "returnReason");
 
   if (!allocationId) {
-    return { status: "error", message: "Allocation id is required." };
+    return { status: "error", message: "Something went wrong opening this payment. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -341,7 +342,7 @@ export async function markPayRunAllocationReturned(
 
   return {
     status: "success",
-    message: `Allocation marked ${result.status}.`,
+    message: `Payment marked as ${humanizeEnum(result.status).toLowerCase()}.`,
   };
 }
 
@@ -363,7 +364,7 @@ export async function resolvePayRunAllocation(
   const resolutionNote = textValue(formData, "resolutionNote");
 
   if (!allocationId) {
-    return { status: "error", message: "Allocation id is required." };
+    return { status: "error", message: "Something went wrong opening this payment. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -410,7 +411,7 @@ export async function regeneratePayRunAllocation(
   const note = textValue(formData, "note");
 
   if (!allocationId) {
-    return { status: "error", message: "Allocation id is required." };
+    return { status: "error", message: "Something went wrong opening this payment. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -459,7 +460,7 @@ export async function cancelPayRunPaymentBatch(
   const reason = textValue(formData, "reason") || null;
 
   if (!batchId) {
-    return { status: "error", message: "Batch id is required." };
+    return { status: "error", message: "Something went wrong opening this payment batch. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -499,7 +500,7 @@ export async function releasePayRunPaymentBatch(
   const payRunId = textValue(formData, "payRunId");
 
   if (!batchId) {
-    return { status: "error", message: "Batch id is required." };
+    return { status: "error", message: "Something went wrong opening this payment batch. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();
@@ -538,7 +539,7 @@ export async function reconcilePayRunPaymentBatch(
   const payRunId = textValue(formData, "payRunId");
 
   if (!batchId) {
-    return { status: "error", message: "Batch id is required." };
+    return { status: "error", message: "Something went wrong opening this payment batch. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata();

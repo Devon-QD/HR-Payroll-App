@@ -97,7 +97,7 @@ async function ownEmployee() {
   const actor = session.actor;
   if (!actor.employeeId) return { ok: false as const, message: "No employee record is linked to your account." };
   const employee = await prisma.employee.findUnique({ where: { id: actor.employeeId } });
-  if (!employee || employee.isArchived) return { ok: false as const, message: "Your employee record could not be found." };
+  if (!employee || employee.isArchived) return { ok: false as const, message: "Your sign-in isn't linked to an employee record yet. Ask HR to link it for you." };
   if (employee.fileFrozenAt) {
     return { ok: false as const, message: "Your record is closed for changes while you leave the organisation. Contact HR." };
   }
@@ -528,7 +528,7 @@ export async function decideChangeRequest(
   }
 
   const request = await prisma.employeeChangeRequest.findUnique({ where: { id } });
-  if (!request) return { status: "error", message: "This request could not be found." };
+  if (!request) return { status: "error", message: "We couldn't find this request. It may have been deleted — refresh the page." };
   const now = new Date();
   const blocker = decisionBlocker(
     request,
@@ -552,7 +552,7 @@ export async function decideChangeRequest(
 
   const employee = await prisma.employee.findUnique({ where: { id: request.employeeId } });
   if (!employee || employee.organizationId !== request.organizationId) {
-    return { status: "error", message: "The employee record could not be found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
   const metadata = await getAuditRequestMetadata(formData);
 

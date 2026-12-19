@@ -19,7 +19,7 @@ export async function recordAccessReview(
   const session = await requireActor("identity.role.manage");
   if (!session.ok) return { status: "error", message: session.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   const note = (typeof formData.get("note") === "string" ? String(formData.get("note")) : "").trim().slice(0, 1000) || null;
   const review = await getAccessReview(organizationId);

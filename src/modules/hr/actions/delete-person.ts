@@ -26,10 +26,10 @@ export async function deletePerson(
   const who = await requireActor("people.manage");
   if (!who.ok) return { status: "error", message: who.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   const employeeId = String(formData.get("employeeId") ?? "").trim();
-  if (!employeeId) return { status: "error", message: "Person not found." };
+  if (!employeeId) return { status: "error", message: "We couldn't find this person. Their record may have been deleted — refresh the page." };
   const reason = parsePersonDeleteReason(formData.get("reason"));
   if (!reason) return { status: "error", message: "Say why this person is being deleted." };
 

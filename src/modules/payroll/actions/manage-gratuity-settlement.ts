@@ -1,5 +1,6 @@
 "use server";
 
+import { humanizeEnum } from "@/src/lib/format";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -133,13 +134,13 @@ export async function recalculateGratuitySettlement(
   const contract = await loadContractForSettlement(contractId);
 
   if (!contract) {
-    return { status: "error", message: "Contract not found." };
+    return { status: "error", message: "We couldn't find this contract. It may have been deleted — refresh the page." };
   }
 
   if (!contract.gratuityEligible) {
     return {
       status: "error",
-      message: "This contract is not marked gratuity-eligible.",
+      message: "This contract doesn't earn gratuity. If it should, edit the contract and tick “Employee is eligible for gratuity under this contract”.",
     };
   }
 
@@ -156,7 +157,7 @@ export async function recalculateGratuitySettlement(
   ) {
     return {
       status: "error",
-      message: `Cannot recalculate a settlement in ${contract.gratuitySettlement.status} status.`,
+      message: `This gratuity is already ${humanizeEnum(contract.gratuitySettlement.status).toLowerCase()}, so it can't be worked out again.`,
     };
   }
 
@@ -241,7 +242,7 @@ export async function recalculateGratuitySettlement(
       message:
         error instanceof Error
           ? error.message
-          : "Unable to calculate gratuity for this contract.",
+          : "Gratuity couldn't be worked out for this contract. Check the contract's dates and pay, then try again.",
     };
   }
 
@@ -411,7 +412,7 @@ export async function approveGratuitySettlement(
   const settlementId = textValue(formData, "settlementId");
 
   if (!settlementId) {
-    return { status: "error", message: "Settlement is required." };
+    return { status: "error", message: "Something went wrong opening this gratuity settlement. Refresh the page and try again." };
   }
 
   const settlement = await prisma.employeeGratuitySettlement.findUnique({
@@ -429,7 +430,7 @@ export async function approveGratuitySettlement(
   });
 
   if (!settlement) {
-    return { status: "error", message: "Settlement not found." };
+    return { status: "error", message: "We couldn't find this settlement. It may have been deleted — refresh the page." };
   }
 
   if (
@@ -438,7 +439,7 @@ export async function approveGratuitySettlement(
   ) {
     return {
       status: "error",
-      message: "Only estimated or calculated settlements can be approved.",
+      message: "This gratuity can't be approved at its current step. Refresh the page to see where it is now.",
     };
   }
 
@@ -502,7 +503,7 @@ export async function voidGratuitySettlement(
   const reason = textValue(formData, "reason");
 
   if (!settlementId) {
-    return { status: "error", message: "Settlement is required." };
+    return { status: "error", message: "Something went wrong opening this gratuity settlement. Refresh the page and try again." };
   }
 
   if (!reason) {
@@ -526,13 +527,13 @@ export async function voidGratuitySettlement(
   });
 
   if (!settlement) {
-    return { status: "error", message: "Settlement not found." };
+    return { status: "error", message: "We couldn't find this settlement. It may have been deleted — refresh the page." };
   }
 
   if (settlement.status === "PAID" || settlement.status === "VOID") {
     return {
       status: "error",
-      message: `Cannot void a settlement in ${settlement.status} status.`,
+      message: `This gratuity is already ${humanizeEnum(settlement.status).toLowerCase()}, so it can't be cancelled.`,
     };
   }
 
@@ -655,13 +656,13 @@ export async function scheduleGratuitySettlement(
   });
 
   if (!settlement) {
-    return { status: "error", message: "Settlement not found." };
+    return { status: "error", message: "We couldn't find this settlement. It may have been deleted — refresh the page." };
   }
 
   if (settlement.status !== "APPROVED") {
     return {
       status: "error",
-      message: "Only approved settlements can be scheduled.",
+      message: "Approve this gratuity first, then add it to a pay run.",
     };
   }
 
@@ -699,13 +700,13 @@ export async function scheduleGratuitySettlement(
   });
 
   if (!payRun || payRun.organizationId !== settlement.organizationId) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (payRun.status !== "DRAFT") {
     return {
       status: "error",
-      message: "Gratuity can only be scheduled onto a draft pay run.",
+      message: "Choose a pay run that is still a draft.",
     };
   }
 
@@ -1066,7 +1067,7 @@ export async function markGratuityTaxRemitted(
   const reference = textValue(formData, "reference");
 
   if (!settlementId) {
-    return { status: "error", message: "Settlement is required." };
+    return { status: "error", message: "Something went wrong opening this gratuity settlement. Refresh the page and try again." };
   }
 
   if (!reference) {
@@ -1091,11 +1092,11 @@ export async function markGratuityTaxRemitted(
   });
 
   if (!settlement) {
-    return { status: "error", message: "Settlement not found." };
+    return { status: "error", message: "We couldn't find this settlement. It may have been deleted — refresh the page." };
   }
 
   if (settlement.status === "VOID") {
-    return { status: "error", message: "Cannot remit tax for a void settlement." };
+    return { status: "error", message: "This gratuity was cancelled, so there is no tax to pay over for it." };
   }
 
   if (Number(settlement.taxAmount.toString()) <= 0) {
@@ -1180,7 +1181,7 @@ export async function correctGratuityTaxRemittance(
   const reason = textValue(formData, "reason");
 
   if (!settlementId) {
-    return { status: "error", message: "Settlement is required." };
+    return { status: "error", message: "Something went wrong opening this gratuity settlement. Refresh the page and try again." };
   }
   if (!reference) {
     return {
@@ -1195,7 +1196,7 @@ export async function correctGratuityTaxRemittance(
     if (Number.isNaN(parsed.getTime())) {
       return {
         status: "error",
-        message: "The remitted date is not valid.",
+        message: "Enter the date the tax was paid over as day/month/year.",
         fieldErrors: { remittedOn: "Use a valid date." },
       };
     }
@@ -1214,7 +1215,7 @@ export async function correctGratuityTaxRemittance(
     actor.actor.userId,
   );
   if (!settlement) {
-    return { status: "error", message: "Settlement not found." };
+    return { status: "error", message: "We couldn't find this settlement. It may have been deleted — refresh the page." };
   }
   if (settlement.taxRemittanceStatus !== "REMITTED") {
     return {
@@ -1281,7 +1282,7 @@ export async function undoGratuityTaxRemitted(
   const settlementId = textValue(formData, "settlementId");
   const reason = textValue(formData, "reason");
   if (!settlementId) {
-    return { status: "error", message: "Settlement is required." };
+    return { status: "error", message: "Something went wrong opening this gratuity settlement. Refresh the page and try again." };
   }
   if (!reason) {
     return {
@@ -1296,7 +1297,7 @@ export async function undoGratuityTaxRemitted(
     actor.actor.userId,
   );
   if (!settlement) {
-    return { status: "error", message: "Settlement not found." };
+    return { status: "error", message: "We couldn't find this settlement. It may have been deleted — refresh the page." };
   }
   if (settlement.taxRemittanceStatus !== "REMITTED") {
     return {

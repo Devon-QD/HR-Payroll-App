@@ -27,7 +27,7 @@ export async function saveAccountingExport(_previous: AccountingExportState, for
   const actor = await requireActor("payroll.setup", "payroll.manage");
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   const settings = accountingExportFromForm(Object.fromEntries(formData.entries()));
   const fieldErrors = validateAccountingExport(settings);

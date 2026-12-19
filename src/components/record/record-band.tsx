@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useListReturnContext } from "@/src/components/app/collection/list-context";
+import { HelpLink } from "@/src/components/layout/help-link";
 
 import { fitBandTabs } from "./band-tabs-fit";
 import "./record.css";
@@ -231,6 +232,7 @@ export function RecordBand({
   icon,
   tabs,
   titleBadge,
+  helpHref,
 }: {
   title: string;
   /** Small label at the top left (record number, kind). Hidden on phones. */
@@ -248,12 +250,20 @@ export function RecordBand({
   tabs?: ReactNode;
   /** Optional inline element after the title (e.g. copy number). */
   titleBadge?: ReactNode;
+  /** Small Help link at the top right (a Guides anchor); `null` hides it. */
+  helpHref?: string | null;
 }) {
   return (
     <header className="nx-record-band" data-slot="record-band">
       {photo}
       <div className="nx-record-band-top">
         {eyebrow ? <span className="nx-record-band-eyebrow">{eyebrow}</span> : null}
+        {helpHref === null ? null : (
+          <HelpLink
+            href={helpHref}
+            className="h-5 px-1 text-xs text-inherit hover:bg-[color-mix(in_srgb,var(--primary-foreground)_18%,transparent)] hover:text-inherit"
+          />
+        )}
         <RecordBandPager />
       </div>
       <div className="nx-record-who">

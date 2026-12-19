@@ -40,7 +40,7 @@ export function InventoryFrame({
   access: InventoryAccess;
   current: InventoryTabKey;
   title?: string;
-  description: string;
+  description: ReactNode;
   icon?: LucideIcon;
   actions?: ReactNode;
   subTabs?: ReactNode;

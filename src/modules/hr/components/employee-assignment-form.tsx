@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { Term } from "@/src/components/ui/term";
 import {
   createEmployeeAssignment,
   type EmployeeAssignmentFormState,
@@ -195,6 +196,10 @@ export function EmployeeAssignmentForm({
                   </option>
                   <option value="OTHER">Other</option>
                 </select>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Not sure? See what an <Term code="ACTING">acting appointment</Term> or a{" "}
+                  <Term code="SECONDMENT">secondment</Term> means.
+                </p>
               </div>
 
               <div>

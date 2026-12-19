@@ -61,7 +61,7 @@ export async function planCorrectionDeltaForEmployee(input: {
       suggestedLines: [],
       allLines: [],
       snapshot: null,
-      message: "Employee record not found.",
+      message: "We couldn't find this employee. Their record may have been deleted — refresh the page.",
     };
   }
 

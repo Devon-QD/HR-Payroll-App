@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/src/components/ui/field";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { closeAppraisalRound, createAppraisalRound, updateAppraisalRound, type AppraisalFormState } from "@/src/modules/appraisals/actions/appraisal-actions";
 
 const idle: AppraisalFormState = { status: "idle", message: "" };
@@ -31,6 +32,9 @@ export function RoundForm({ templates, departments, employees }: { templates: Op
   const [audience, setAudience] = useState<"ALL" | "DEPARTMENT" | "SELECTED">("ALL");
   const [filter, setFilter] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  // Creating redirects to the round; refused saves keep the warning.
+  const unsavedDialog = useUnsavedFormWarning(formElement);
   const errors = state.fieldErrors ?? {};
   useEffect(() => {
     if (state.status === "error") toast.error(state.message);
@@ -41,7 +45,8 @@ export function RoundForm({ templates, departments, employees }: { templates: Op
   }, [employees, filter]);
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6" data-testid="appraisal-round-form">
+    <form ref={setFormElement} onSubmit={onSubmit} className="space-y-6" data-testid="appraisal-round-form">
+      {unsavedDialog}
       <section className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5">
         <label className="block text-sm font-medium sm:col-span-2">
           Title
@@ -105,7 +110,7 @@ export function RoundForm({ templates, departments, employees }: { templates: Op
         ) : null}
         {audience === "SELECTED" ? (
           <div className="space-y-2">
-            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter by name, number or department" className="max-w-md" aria-label="Filter people" />
+            <Input value={filter} onChange={(e) => setFilter(e.target.value)} data-unsaved-ignore placeholder="Filter by name, number or department" className="max-w-md" aria-label="Filter people" />
             <p className="text-xs text-muted-foreground">{picked.size} selected</p>
             {[...picked].map((id) => (
               <input key={id} type="hidden" name="employeeIds" value={id} />

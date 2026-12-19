@@ -23,7 +23,7 @@ export async function saveNisBenefit(
   input: { leaveRequestId: string; amount: number | null; note: string | null },
 ): Promise<PayrollResult> {
   const leave = await findLeave(actor, input.leaveRequestId);
-  if (!leave) return { ok: false, message: "That leave could not be found." };
+  if (!leave) return { ok: false, message: "We couldn't find this leave. It may have been cancelled — refresh the page." };
   if (await isOwnRecord(actor.userId, leave.employeeId)) return { ok: false, message: "Somebody else has to record this for you." };
   if (leave.status !== "APPROVED") return { ok: false, message: "Only approved leave can have an NIS benefit." };
   if (!leave.leaveType.offsetsNisBenefit) return { ok: false, message: `${leave.leaveType.name} doesn't take the NIS benefit off pay. Turn it on for the leave type first.` };

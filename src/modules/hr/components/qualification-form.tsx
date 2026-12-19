@@ -910,7 +910,10 @@ export function QualificationForm({
 
       {mode === "edit" && initial && deletionAllowed ? (
         <form
-          action={deleteEmployeeQualificationDocument}
+          action={async (formData) => {
+            const result = await deleteEmployeeQualificationDocument(formData);
+            if (!result.ok) toast.error(result.message);
+          }}
           className="mt-8 border-t border-border pt-6"
           onSubmit={confirmSubmit.handler({
             title: "Remove this qualification document and all subjects?",

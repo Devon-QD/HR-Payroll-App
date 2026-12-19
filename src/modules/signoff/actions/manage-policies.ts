@@ -40,7 +40,7 @@ async function admin() {
   const actor = await requireActor(...POLICY_ADMIN_PERMISSIONS);
   if (!actor.ok) return { ok: false as const, message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return { ok: true as const, actor: actor.actor, organizationId };
 }
 
@@ -219,7 +219,7 @@ export async function updatePolicyDetails(_previous: SignOffFormState, formData:
   const who = await admin();
   if (!who.ok) return { status: "error", message: who.message };
   const policy = await prisma.policy.findFirst({ where: { id: text(formData, "id"), organizationId: who.organizationId } });
-  if (!policy) return { status: "error", message: "Policy not found." };
+  if (!policy) return { status: "error", message: "We couldn't find this policy. It may have been deleted — refresh the page." };
   const details = readDetails(formData);
   const sameDate = details.signBy === (policy.signBy?.toISOString().slice(0, 10) ?? "");
   const problems = validatePolicy({ ...details, today: sameDate ? "0000-01-01" : todayIsoDate() });
@@ -363,7 +363,7 @@ export async function setPolicyArchived(_previous: SignOffFormState, formData: F
   if (!who.ok) return { status: "error", message: who.message };
   const archive = text(formData, "archive") === "yes";
   const policy = await prisma.policy.findFirst({ where: { id: text(formData, "id"), organizationId: who.organizationId } });
-  if (!policy) return { status: "error", message: "Policy not found." };
+  if (!policy) return { status: "error", message: "We couldn't find this policy. It may have been deleted — refresh the page." };
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
     await tx.policy.update({
@@ -421,7 +421,7 @@ export async function signPolicy(_previous: SignOffFormState, formData: FormData
   const actor = await requireActor();
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   const policyId = text(formData, "id");
   const answers = Array.from({ length: 20 }, (_, i) => {
     const value = text(formData, `answer_${i}`);
@@ -452,7 +452,7 @@ export async function deletePolicy(_previous: SignOffFormState, formData: FormDa
     where: { id: text(formData, "id"), organizationId: who.organizationId, status: { not: "DELETED" } },
     include: { _count: { select: { signatures: true } } },
   });
-  if (!policy) return { status: "error", message: "Policy not found." };
+  if (!policy) return { status: "error", message: "We couldn't find this policy. It may have been deleted — refresh the page." };
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
     await tx.policy.update({

@@ -36,7 +36,7 @@ export async function grantEmployeeSignInIfEmailAdded(
   });
 
   if (!employee) {
-    throw new Error("The employee record could not be found.");
+    throw new Error("We couldn't find this employee. Their record may have been deleted — refresh the page.");
   }
 
   const plan = planEmployeeSignIn({

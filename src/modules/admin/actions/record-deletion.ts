@@ -18,7 +18,7 @@ export async function setRecordDeletion(_previous: RecordDeletionState, formData
   const actor = await requireActor("administration.manage", "administration.manage_domain_setting");
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   const enabled = formData.get("enabled") === "on";
   const before = await isRecordDeletionAllowed(organizationId);
   if (before === enabled) return { status: "success", message: enabled ? "Deleting is already on." : "Deleting is already off." };

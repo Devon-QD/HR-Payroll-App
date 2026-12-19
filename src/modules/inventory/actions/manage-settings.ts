@@ -104,7 +104,7 @@ export async function saveCategory(_prev: InventoryFormState, formData: FormData
     const data = { name, parentId, description, isActive };
     if (id) {
       const updated = await prisma.inventoryCategory.updateMany({ where: { id, organizationId: actor.organizationId }, data });
-      if (updated.count === 0) return { status: "error", message: "That category was not found." };
+      if (updated.count === 0) return { status: "error", message: "We couldn't find this category. It may have been deleted — refresh the page." };
       await audit(formData, actor, "INVENTORY_CATEGORY_UPDATED", "InventoryCategory", id, `Updated category ${name}.`, data);
     } else {
       const created = await prisma.inventoryCategory.create({ data: { organizationId: actor.organizationId, ...data }, select: { id: true } });
@@ -128,7 +128,7 @@ export async function deleteCategory(_prev: InventoryFormState, formData: FormDa
       where: { id, organizationId: actor.organizationId },
       select: { name: true, _count: { select: { items: true, children: true } } },
     });
-    if (!category) return { status: "error", message: "That category was not found." };
+    if (!category) return { status: "error", message: "We couldn't find this category. It may have been deleted — refresh the page." };
     if (category._count.items) return { status: "error", message: `${category.name} has ${category._count.items} item${category._count.items === 1 ? "" : "s"}. Move them first, or switch the category off.` };
     if (category._count.children) return { status: "error", message: `${category.name} has subcategories. Remove or move those first.` };
     await prisma.inventoryCategory.delete({ where: { id } });
@@ -156,7 +156,7 @@ export async function saveUnit(_prev: InventoryFormState, formData: FormData): P
     const data = { code, name, plural, allowsFraction, isActive };
     if (id) {
       const unit = await prisma.inventoryUnit.findFirst({ where: { id, organizationId: actor.organizationId }, select: { allowsFraction: true } });
-      if (!unit) return { status: "error", message: "That unit was not found." };
+      if (!unit) return { status: "error", message: "We couldn't find this unit. It may have been deleted — refresh the page." };
       if (unit.allowsFraction && !allowsFraction) {
         // Whole units only from now on is safe only if no part quantities are held.
         const parts = await prisma.$queryRaw<{ n: bigint }[]>`
@@ -188,7 +188,7 @@ export async function deleteUnit(_prev: InventoryFormState, formData: FormData):
       where: { id, organizationId: actor.organizationId },
       select: { name: true, _count: { select: { baseFor: true, packs: true, lines: true } } },
     });
-    if (!unit) return { status: "error", message: "That unit was not found." };
+    if (!unit) return { status: "error", message: "We couldn't find this unit. It may have been deleted — refresh the page." };
     if (unit._count.baseFor || unit._count.packs || unit._count.lines) return { status: "error", message: `${unit.name} is used by items or movements. Switch it off instead.` };
     await prisma.inventoryUnit.delete({ where: { id } });
     await audit(formData, actor, "INVENTORY_UNIT_DELETED", "InventoryUnit", id, `Deleted unit ${unit.name}.`);
@@ -221,7 +221,7 @@ export async function saveSupplier(_prev: InventoryFormState, formData: FormData
     };
     if (id) {
       const updated = await prisma.inventorySupplier.updateMany({ where: { id, organizationId: actor.organizationId }, data });
-      if (updated.count === 0) return { status: "error", message: "That supplier was not found." };
+      if (updated.count === 0) return { status: "error", message: "We couldn't find this supplier. It may have been deleted — refresh the page." };
       await audit(formData, actor, "INVENTORY_SUPPLIER_UPDATED", "InventorySupplier", id, `Updated supplier ${data.name}.`, data);
     } else {
       const created = await prisma.inventorySupplier.create({ data: { organizationId: actor.organizationId, ...data }, select: { id: true } });
@@ -245,7 +245,7 @@ export async function deleteSupplier(_prev: InventoryFormState, formData: FormDa
       where: { id, organizationId: actor.organizationId },
       select: { name: true, _count: { select: { transactions: true, assets: true } } },
     });
-    if (!supplier) return { status: "error", message: "That supplier was not found." };
+    if (!supplier) return { status: "error", message: "We couldn't find this supplier. It may have been deleted — refresh the page." };
     if (supplier._count.transactions) return { status: "error", message: `${supplier.name} is on recorded deliveries. Switch it off instead.` };
     if (supplier._count.assets) {
       const n = supplier._count.assets;
@@ -309,7 +309,7 @@ export async function removeStockLocation(_prev: InventoryFormState, formData: F
   try {
     const locationId = required(formData, "locationId", "a location");
     const setting = await prisma.inventoryLocationSetting.findFirst({ where: { locationId, organizationId: actor.organizationId }, include: { location: { select: { name: true } } } });
-    if (!setting) return { status: "error", message: "That location was not found." };
+    if (!setting) return { status: "error", message: "We couldn't find this location. It may have been deleted — refresh the page." };
     const held = await prisma.inventoryBalance.count({ where: { locationId, OR: [{ onHand: { gt: 0 } }, { reserved: { gt: 0 } }] } });
     if (held) return { status: "error", message: `${setting.location.name} still holds stock of ${held} item${held === 1 ? "" : "s"}. Transfer it out first.` };
     const used = await prisma.inventoryTransactionLine.count({ where: { OR: [{ fromLocationId: locationId }, { toLocationId: locationId }] } });
@@ -353,7 +353,7 @@ export async function saveFieldDefinition(_prev: InventoryFormState, formData: F
     };
     if (id) {
       const updated = await prisma.inventoryFieldDefinition.updateMany({ where: { id, organizationId: actor.organizationId }, data: { ...data, options: options ?? [] } });
-      if (updated.count === 0) return { status: "error", message: "That field was not found." };
+      if (updated.count === 0) return { status: "error", message: "We couldn't find this field. It may have been deleted — refresh the page." };
       await audit(formData, actor, "INVENTORY_FIELD_UPDATED", "InventoryFieldDefinition", id, `Updated field ${label}.`);
     } else {
       const key = fieldKey(label);
@@ -376,7 +376,7 @@ export async function deleteFieldDefinition(_prev: InventoryFormState, formData:
   try {
     const id = required(formData, "id", "a field");
     const field = await prisma.inventoryFieldDefinition.findFirst({ where: { id, organizationId: actor.organizationId }, select: { key: true, label: true } });
-    if (!field) return { status: "error", message: "That field was not found." };
+    if (!field) return { status: "error", message: "We couldn't find this field. It may have been deleted — refresh the page." };
     const inUse = await prisma.$queryRaw<{ n: bigint }[]>`
       SELECT COUNT(*) AS n FROM "inventory"."items"
       WHERE "organizationId" = ${actor.organizationId} AND "attributes" ? ${field.key} AND "attributes"->>${field.key} IS NOT NULL`;
@@ -406,8 +406,8 @@ export async function saveLevels(_prev: InventoryFormState, formData: FormData):
     const locationId = text(formData, "locationId");
     if (categoryId && itemId) throw new FormError("Levels are for a category or an item, not both.");
     if (locationId && !itemId) throw new FormError("Levels at a location are set on the item.");
-    if (categoryId && !(await prisma.inventoryCategory.count({ where: { id: categoryId, organizationId: actor.organizationId } }))) return { status: "error", message: "That category was not found." };
-    if (itemId && !(await prisma.inventoryItem.count({ where: { id: itemId, organizationId: actor.organizationId } }))) return { status: "error", message: "That item was not found." };
+    if (categoryId && !(await prisma.inventoryCategory.count({ where: { id: categoryId, organizationId: actor.organizationId } }))) return { status: "error", message: "We couldn't find this category. It may have been deleted — refresh the page." };
+    if (itemId && !(await prisma.inventoryItem.count({ where: { id: itemId, organizationId: actor.organizationId } }))) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     if (locationId && !(await prisma.inventoryLocationSetting.count({ where: { locationId, organizationId: actor.organizationId } }))) return { status: "error", message: "That location doesn't hold stock." };
     const values = {
       earlyWarnAt: quantity(formData, "earlyWarnAt"),

@@ -44,6 +44,9 @@ import {
 } from "@/src/modules/cases/lib/case-rules";
 import { isBoardWorkforce } from "@/src/modules/workflow/lib/route-resolver";
 
+const CASE_CHANGED_ELSEWHERE =
+  "Someone else changed this case while you were working. Refresh the page and try again.";
+
 export type CaseFormState = { status: "idle" | "error" | "success"; message: string; id?: string };
 
 const CASE_FILE_PREFIX = "cases";
@@ -66,7 +69,7 @@ async function viewer() {
   const actor = await requireActor();
   if (!actor.ok) return { ok: false as const, message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return {
     ok: true as const,
     actor: actor.actor,
@@ -149,7 +152,7 @@ async function staffMember(organizationId: string, id: string) {
 export async function openCase(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
-  if (!who.canManage) return { status: "error", message: "You do not have permission to open cases." };
+  if (!who.canManage) return { status: "error", message: "You don't have access to open cases. Ask an administrator if you need it." };
   const input = {
     type: text(formData, "type"),
     employeeId: text(formData, "employeeId"),
@@ -212,7 +215,7 @@ export async function addCaseEntry(_previous: CaseFormState, formData: FormData)
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found) return { status: "error", message: "Case not found." };
+  if (!found) return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item, role } = found;
   if (!isOpen(item.stage as CaseStage) && role === "employee") return { status: "error", message: "This case is closed." };
   const body = text(formData, "body");
@@ -282,9 +285,9 @@ function personName(person: { firstName: string; lastName: string } | null | und
 export async function updateCaseDetails(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
-  if (!who.canManage) return { status: "error", message: "You do not have permission to change cases." };
+  if (!who.canManage) return { status: "error", message: "You don't have access to change cases. Ask an administrator if you need it." };
   const found = await loadCase(formData, who);
-  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  if (!found || found.role !== "manager") return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item } = found;
   if (!canEditCaseDetails(item.stage as CaseStage)) return { status: "error", message: CLOSED_CASE_EDIT_REASON };
   const type = item.type as CaseType;
@@ -370,42 +373,49 @@ export async function updateCaseDetails(_previous: CaseFormState, formData: Form
   if (!changes.length) return { status: "success", message: "Nothing changed." };
 
   const metadata = await getAuditRequestMetadata(formData);
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.employeeCase.updateMany({
-      where: { id: item.id, stage: item.stage, deletedAt: null },
-      data: {
-        category: input.category,
-        severity: type === "DISCIPLINARY" ? input.severity : null,
-        summary: input.summary,
-        details: input.details,
-        incidentDate: dateValue(input.incidentDate),
-        employeeId,
-        respondentEmployeeId: respondentId,
-      },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.employeeCase.updateMany({
+        where: { id: item.id, stage: item.stage, deletedAt: null },
+        data: {
+          category: input.category,
+          severity: type === "DISCIPLINARY" ? input.severity : null,
+          summary: input.summary,
+          details: input.details,
+          incidentDate: dateValue(input.incidentDate),
+          employeeId,
+          respondentEmployeeId: respondentId,
+        },
+      });
+      if (updated.count !== 1) throw new Error(CASE_CHANGED_ELSEWHERE);
+      await tx.employeeCaseEntry.create({
+        data: {
+          caseId: item.id,
+          kind: "STAGE",
+          body: `Case details corrected. ${changes.join(" ")}`,
+          sharedWithEmployee: false,
+          authorUserId: who.actor.userId,
+        },
+      });
+      await recordAuditEvent(tx, {
+        userId: who.actor.userId,
+        organizationId: who.organizationId,
+        moduleKey: "hr",
+        action: "UPDATE",
+        entityType: "EmployeeCase",
+        entityId: item.id,
+        // Confidential: which fields changed, not what they say.
+        description: `Corrected the details of case ${item.caseNumber} (${changedFields.join(", ")}).`,
+        newValues: { changedFields },
+        ...metadata,
+      });
     });
-    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
-    await tx.employeeCaseEntry.create({
-      data: {
-        caseId: item.id,
-        kind: "STAGE",
-        body: `Case details corrected. ${changes.join(" ")}`,
-        sharedWithEmployee: false,
-        authorUserId: who.actor.userId,
-      },
-    });
-    await recordAuditEvent(tx, {
-      userId: who.actor.userId,
-      organizationId: who.organizationId,
-      moduleKey: "hr",
-      action: "UPDATE",
-      entityType: "EmployeeCase",
-      entityId: item.id,
-      // Confidential: which fields changed, not what they say.
-      description: `Corrected the details of case ${item.caseNumber} (${changedFields.join(", ")}).`,
-      newValues: { changedFields },
-      ...metadata,
-    });
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message === CASE_CHANGED_ELSEWHERE) {
+      return { status: "error", message: CASE_CHANGED_ELSEWHERE };
+    }
+    throw error;
+  }
   refresh(item.id);
   return { status: "success", message: "Case details saved. The change is noted on the timeline." };
 }
@@ -420,13 +430,13 @@ export async function editCaseEntry(_previous: CaseFormState, formData: FormData
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found) return { status: "error", message: "Case not found." };
+  if (!found) return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item, role } = found;
   const entry = await prisma.employeeCaseEntry.findFirst({
     where: { id: text(formData, "entryId"), caseId: item.id, ...(role === "employee" ? { sharedWithEmployee: true } : {}) },
     select: { id: true, kind: true, body: true, authorUserId: true, fileName: true },
   });
-  if (!entry) return { status: "error", message: "That entry was not found." };
+  if (!entry) return { status: "error", message: "We couldn't find this entry. It may have been deleted — refresh the page." };
   if (!canEditCaseEntry({ kind: entry.kind as CaseEntryKind, authorUserId: entry.authorUserId }, { userId: who.actor.userId, role }, item.stage as CaseStage)) {
     return {
       status: "error",
@@ -472,7 +482,7 @@ export async function moveCaseStage(_previous: CaseFormState, formData: FormData
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  if (!found || found.role !== "manager") return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item } = found;
   const to = text(formData, "stage") as CaseStage;
   if (!nextStages(item.stage as CaseStage).includes(to)) return { status: "error", message: "The case can't move to that stage from here." };
@@ -483,38 +493,45 @@ export async function moveCaseStage(_previous: CaseFormState, formData: FormData
   const shareHearing = to === "HEARING" && formData.get("shared") === "on";
 
   const metadata = await getAuditRequestMetadata(formData);
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.employeeCase.updateMany({
-      where: { id: item.id, stage: item.stage },
-      data: {
-        stage: to,
-        ...(hearingAt ? { hearingAt } : {}),
-        ...(to === "CLOSED" || to === "WITHDRAWN" ? { closedAt: new Date() } : {}),
-        ...(shareHearing && !item.employeeNotifiedAt ? { employeeNotifiedAt: new Date() } : {}),
-      },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.employeeCase.updateMany({
+        where: { id: item.id, stage: item.stage },
+        data: {
+          stage: to,
+          ...(hearingAt ? { hearingAt } : {}),
+          ...(to === "CLOSED" || to === "WITHDRAWN" ? { closedAt: new Date() } : {}),
+          ...(shareHearing && !item.employeeNotifiedAt ? { employeeNotifiedAt: new Date() } : {}),
+        },
+      });
+      if (updated.count !== 1) throw new Error(CASE_CHANGED_ELSEWHERE);
+      const when = hearingAt ? ` Hearing on ${hearingAt.toISOString().slice(0, 16).replace("T", " ")}.` : "";
+      await tx.employeeCaseEntry.create({
+        data: {
+          caseId: item.id,
+          kind: "STAGE",
+          body: `Moved to ${CASE_STAGE_LABEL[to]}.${when}${note ? ` ${note}` : ""}`,
+          sharedWithEmployee: shareHearing || ((to === "CLOSED" || to === "WITHDRAWN") && (item.type === "GRIEVANCE" || Boolean(item.employeeNotifiedAt))),
+          authorUserId: who.actor.userId,
+        },
+      });
+      await recordAuditEvent(tx, {
+        userId: who.actor.userId,
+        organizationId: who.organizationId,
+        moduleKey: "hr",
+        action: "UPDATE",
+        entityType: "EmployeeCase",
+        entityId: item.id,
+        description: `Moved case ${item.caseNumber} from ${CASE_STAGE_LABEL[item.stage as CaseStage]} to ${CASE_STAGE_LABEL[to]}.`,
+        ...metadata,
+      });
     });
-    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
-    const when = hearingAt ? ` Hearing on ${hearingAt.toISOString().slice(0, 16).replace("T", " ")}.` : "";
-    await tx.employeeCaseEntry.create({
-      data: {
-        caseId: item.id,
-        kind: "STAGE",
-        body: `Moved to ${CASE_STAGE_LABEL[to]}.${when}${note ? ` ${note}` : ""}`,
-        sharedWithEmployee: shareHearing || ((to === "CLOSED" || to === "WITHDRAWN") && (item.type === "GRIEVANCE" || Boolean(item.employeeNotifiedAt))),
-        authorUserId: who.actor.userId,
-      },
-    });
-    await recordAuditEvent(tx, {
-      userId: who.actor.userId,
-      organizationId: who.organizationId,
-      moduleKey: "hr",
-      action: "UPDATE",
-      entityType: "EmployeeCase",
-      entityId: item.id,
-      description: `Moved case ${item.caseNumber} from ${CASE_STAGE_LABEL[item.stage as CaseStage]} to ${CASE_STAGE_LABEL[to]}.`,
-      ...metadata,
-    });
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message === CASE_CHANGED_ELSEWHERE) {
+      return { status: "error", message: CASE_CHANGED_ELSEWHERE };
+    }
+    throw error;
+  }
   if (shareHearing || ((to === "CLOSED" || to === "WITHDRAWN") && (item.type === "GRIEVANCE" || item.employeeNotifiedAt))) {
     await notify({
       userIds: [item.employee.user?.id],
@@ -532,7 +549,7 @@ export async function notifyCaseEmployee(_previous: CaseFormState, formData: For
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  if (!found || found.role !== "manager") return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item } = found;
   if (item.employeeNotifiedAt) return { status: "error", message: "The employee has already been told." };
   const message = text(formData, "message");
@@ -564,7 +581,7 @@ export async function recordCaseOutcome(_previous: CaseFormState, formData: Form
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  if (!found || found.role !== "manager") return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item } = found;
   if (!canRecordOutcome(item.stage as CaseStage)) return { status: "error", message: "An outcome can't be recorded at this stage." };
   const outcome = text(formData, "outcome") as CaseOutcome;
@@ -577,40 +594,47 @@ export async function recordCaseOutcome(_previous: CaseFormState, formData: Form
   if (warningExpiry(outcome, today) && (!warningExpiresOn || expiresText <= today)) return { status: "error", message: "The warning needs an expiry date after today." };
 
   const metadata = await getAuditRequestMetadata(formData);
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.employeeCase.updateMany({
-      where: { id: item.id, stage: item.stage },
-      data: {
-        stage: "OUTCOME",
-        outcome,
-        outcomeNote: note,
-        outcomeAt: new Date(),
-        warningExpiresOn,
-        employeeNotifiedAt: item.employeeNotifiedAt ?? new Date(),
-      },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.employeeCase.updateMany({
+        where: { id: item.id, stage: item.stage },
+        data: {
+          stage: "OUTCOME",
+          outcome,
+          outcomeNote: note,
+          outcomeAt: new Date(),
+          warningExpiresOn,
+          employeeNotifiedAt: item.employeeNotifiedAt ?? new Date(),
+        },
+      });
+      if (updated.count !== 1) throw new Error(CASE_CHANGED_ELSEWHERE);
+      const expiry = warningExpiresOn ? ` Live until ${expiresText}.` : "";
+      await tx.employeeCaseEntry.create({
+        data: {
+          caseId: item.id,
+          kind: "OUTCOME",
+          body: `Outcome: ${CASE_OUTCOME_LABEL[outcome]}.${expiry} ${note}`,
+          sharedWithEmployee: true,
+          authorUserId: who.actor.userId,
+        },
+      });
+      await recordAuditEvent(tx, {
+        userId: who.actor.userId,
+        organizationId: who.organizationId,
+        moduleKey: "hr",
+        action: "UPDATE",
+        entityType: "EmployeeCase",
+        entityId: item.id,
+        description: `Recorded outcome "${CASE_OUTCOME_LABEL[outcome]}" on case ${item.caseNumber}.`,
+        ...metadata,
+      });
     });
-    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
-    const expiry = warningExpiresOn ? ` Live until ${expiresText}.` : "";
-    await tx.employeeCaseEntry.create({
-      data: {
-        caseId: item.id,
-        kind: "OUTCOME",
-        body: `Outcome: ${CASE_OUTCOME_LABEL[outcome]}.${expiry} ${note}`,
-        sharedWithEmployee: true,
-        authorUserId: who.actor.userId,
-      },
-    });
-    await recordAuditEvent(tx, {
-      userId: who.actor.userId,
-      organizationId: who.organizationId,
-      moduleKey: "hr",
-      action: "UPDATE",
-      entityType: "EmployeeCase",
-      entityId: item.id,
-      description: `Recorded outcome "${CASE_OUTCOME_LABEL[outcome]}" on case ${item.caseNumber}.`,
-      ...metadata,
-    });
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message === CASE_CHANGED_ELSEWHERE) {
+      return { status: "error", message: CASE_CHANGED_ELSEWHERE };
+    }
+    throw error;
+  }
   await notify({ userIds: [item.employee.user?.id], title: `Outcome of your case ${item.caseNumber}`, message: "Open your case to read the decision and how to appeal.", caseId: item.id });
   refresh(item.id);
   return { status: "success", message: `Outcome recorded: ${CASE_OUTCOME_LABEL[outcome]}.` };
@@ -621,7 +645,7 @@ export async function appealCase(_previous: CaseFormState, formData: FormData): 
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found) return { status: "error", message: "Case not found." };
+  if (!found) return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item, role } = found;
   const today = todayIsoDate();
   const allowed =
@@ -632,26 +656,33 @@ export async function appealCase(_previous: CaseFormState, formData: FormData): 
   const reason = text(formData, "reason");
   if (reason.length < 10) return { status: "error", message: "Explain why you are appealing." };
   const metadata = await getAuditRequestMetadata(formData);
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.employeeCase.updateMany({
-      where: { id: item.id, stage: "OUTCOME" },
-      data: { stage: "APPEAL", appealedAt: new Date(), appealReason: reason },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.employeeCase.updateMany({
+        where: { id: item.id, stage: "OUTCOME" },
+        data: { stage: "APPEAL", appealedAt: new Date(), appealReason: reason },
+      });
+      if (updated.count !== 1) throw new Error(CASE_CHANGED_ELSEWHERE);
+      await tx.employeeCaseEntry.create({
+        data: { caseId: item.id, kind: "APPEAL", body: `Appeal: ${reason}`, sharedWithEmployee: true, authorUserId: who.actor.userId },
+      });
+      await recordAuditEvent(tx, {
+        userId: who.actor.userId,
+        organizationId: who.organizationId,
+        moduleKey: "hr",
+        action: "UPDATE",
+        entityType: "EmployeeCase",
+        entityId: item.id,
+        description: `Appeal lodged on case ${item.caseNumber}.`,
+        ...metadata,
+      });
     });
-    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
-    await tx.employeeCaseEntry.create({
-      data: { caseId: item.id, kind: "APPEAL", body: `Appeal: ${reason}`, sharedWithEmployee: true, authorUserId: who.actor.userId },
-    });
-    await recordAuditEvent(tx, {
-      userId: who.actor.userId,
-      organizationId: who.organizationId,
-      moduleKey: "hr",
-      action: "UPDATE",
-      entityType: "EmployeeCase",
-      entityId: item.id,
-      description: `Appeal lodged on case ${item.caseNumber}.`,
-      ...metadata,
-    });
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message === CASE_CHANGED_ELSEWHERE) {
+      return { status: "error", message: CASE_CHANGED_ELSEWHERE };
+    }
+    throw error;
+  }
   if (role === "employee") {
     await notify({
       userIds: await caseManagers(who.organizationId, [item.employeeId, item.respondentEmployeeId]),
@@ -669,7 +700,7 @@ export async function decideCaseAppeal(_previous: CaseFormState, formData: FormD
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  if (!found || found.role !== "manager") return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item } = found;
   if (item.stage !== "APPEAL") return { status: "error", message: "There is no appeal to decide." };
   const result = text(formData, "result") as AppealResult;
@@ -726,7 +757,7 @@ export async function assignCaseHandler(_previous: CaseFormState, formData: Form
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  if (!found || found.role !== "manager") return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   const { item } = found;
   const handlerUserId = text(formData, "handlerUserId");
   const managers = await caseManagers(who.organizationId, [item.employeeId, item.respondentEmployeeId]);
@@ -762,7 +793,7 @@ export async function deleteCase(_previous: CaseFormState, formData: FormData): 
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
   if (!found || !canDeleteCase(found.role, { userId: who.actor.userId, canManage: who.canManage }, found.item.raisedByUserId)) {
-    return { status: "error", message: "Case not found." };
+    return { status: "error", message: "We couldn't find this case. It may have been deleted — refresh the page." };
   }
   const { item } = found;
   if (!(await isRecordDeletionAllowed(who.organizationId))) return { status: "error", message: RECORD_DELETION_OFF_MESSAGE };

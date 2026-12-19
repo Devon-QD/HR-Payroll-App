@@ -136,7 +136,7 @@ export async function updateLeaveOpeningBalance(
 
       if (updated.count !== 1) {
         throw new Error(
-          "Leave balance changed concurrently. Refresh and try again.",
+          "Someone else changed this leave balance at the same time. Refresh the page and try again.",
         );
       }
 
@@ -201,7 +201,7 @@ export async function updateLeaveOpeningBalance(
       message:
         error instanceof Error
           ? error.message
-          : "Unable to update the opening balance.",
+          : "The opening balance couldn't be saved. Please try again.",
     };
   }
 }

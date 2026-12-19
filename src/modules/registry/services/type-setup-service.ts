@@ -117,7 +117,7 @@ export async function setupReferenceType(
   const existing = input.typeId
     ? await prisma.registryReferenceType.findFirst({ where: { id: input.typeId, organizationId } })
     : null;
-  if (input.typeId && !existing) throw new TypeSetupError("This reference type was not found.");
+  if (input.typeId && !existing) throw new TypeSetupError("We couldn't find this reference type. It may have been deleted — refresh the page.");
   const codeClash = await prisma.registryReferenceType.findFirst({
     where: { organizationId, code: input.code, ...(existing ? { id: { not: existing.id } } : {}) },
     select: { name: true },
@@ -138,10 +138,10 @@ export async function setupReferenceType(
       : 0,
     issuingUserIds.length > 0 ? prisma.user.count({ where: { id: { in: issuingUserIds }, organizationId } }) : 0,
   ]);
-  if (input.defaultDestinationId && !destination) throw new TypeSetupError("The destination was not found.");
-  if (input.defaultCategoryId && !category) throw new TypeSetupError("The category was not found.");
-  if (departments !== input.issuingDepartmentIds.length) throw new TypeSetupError("A department was not found.");
-  if (people !== issuingUserIds.length) throw new TypeSetupError("A person was not found.");
+  if (input.defaultDestinationId && !destination) throw new TypeSetupError("We couldn't find the destination you chose. It may have been removed — refresh the page and choose again.");
+  if (input.defaultCategoryId && !category) throw new TypeSetupError("We couldn't find the category you chose. It may have been removed — refresh the page and choose again.");
+  if (departments !== input.issuingDepartmentIds.length) throw new TypeSetupError("We couldn't find one of the departments you chose. It may have been removed — refresh the page and choose again.");
+  if (people !== issuingUserIds.length) throw new TypeSetupError("We couldn't find one of the people you chose. They may have been removed — refresh the page and choose again.");
 
   // --- Work out the numbering --------------------------------------------
   const numbering = input.numbering;
@@ -159,7 +159,7 @@ export async function setupReferenceType(
       where: { id: numbering.sequenceId, organizationId, kind: "OFFICIAL", archivedAt: null },
       select: { id: true },
     });
-    if (!shared) throw new TypeSetupError("The numbering to share was not found.", "sharedSequenceId");
+    if (!shared) throw new TypeSetupError("We couldn't find the numbering you chose. It may have been removed — refresh the page and choose again.", "sharedSequenceId");
     if (!(await findEffectiveVersion(prisma, shared.id, now))) {
       throw new TypeSetupError("That numbering has no format in use yet.", "sharedSequenceId");
     }

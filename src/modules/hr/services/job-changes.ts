@@ -98,7 +98,7 @@ export async function proposeJobChange(actor: LifecycleActor, input: JobChangeIn
     saved = await prisma.$transaction(async (tx) => {
       await lockPerson(tx, input.employeeId);
       const employee = await tx.employee.findFirst({ where: { id: input.employeeId, organizationId, AND: staffOnlyEmployeeWhere() }, select: changeSelect.include.employee.select });
-      if (!employee) throw new Refused("That person was not found.");
+      if (!employee) throw new Refused("We couldn't find this person. Their record may have been deleted — refresh the page.");
       const problem = await misfit(tx, organizationId, employee, seat);
       if (problem) throw new Refused(problem);
       const row = await tx.employeeJobChange.create({
@@ -128,7 +128,7 @@ async function tell(change: Change, userIds: (string | null)[], title: string, m
 export async function decideJobChange(actor: LifecycleActor, input: { id: string; approve: boolean; note: string; seen: string }, impact: ImpactRow[], today = todayIsoDate()): Promise<JobChangeResult> {
   const { organizationId } = actor;
   const found = await prisma.employeeJobChange.findFirst({ where: { id: input.id, organizationId }, ...changeSelect });
-  if (!found) return refuse("That job change was not found.");
+  if (!found) return refuse("We couldn't find this job change. It may have been deleted — refresh the page.");
   if (!input.approve && input.note.length < 5) return refuse("Say why it is declined.");
   const others = await otherDeciders(organizationId, found.proposedByUserId, found.employeeId);
   const barred = cannotDecide({ userId: actor.userId, employeeId: actor.employeeId }, found, others.length > 0);
@@ -167,7 +167,7 @@ const stale = (change: Change) => (change.placement === "MOVE" && (change.employ
 export async function cancelJobChange(actor: LifecycleActor, input: { id: string; reason: string }): Promise<JobChangeResult> {
   if (input.reason.length < 5) return refuse("Say why it is cancelled.");
   const found = await prisma.employeeJobChange.findFirst({ where: { id: input.id, organizationId: actor.organizationId }, ...changeSelect });
-  if (!found) return refuse("That job change was not found.");
+  if (!found) return refuse("We couldn't find this job change. It may have been deleted — refresh the page.");
   if (found.employeeId === actor.employeeId) return refuse("This is about you, so someone else has to do it.");
   const done = await prisma.$transaction(async (tx) => {
     await lockPerson(tx, found.employeeId);
@@ -274,7 +274,7 @@ export async function applyDueJobChanges(today = todayIsoDate()): Promise<{ due:
 /** End an extra position before its last day. They hold it up to and including `lastDay`. */
 export async function endExtraSeat(actor: LifecycleActor, input: { id: string; lastDay: string; reason: string }, today = todayIsoDate()): Promise<JobChangeResult> {
   const row = await prisma.employeeJobChange.findFirst({ where: { id: input.id, organizationId: actor.organizationId, placement: "BESIDE", status: "APPLIED" }, ...changeSelect });
-  if (!row?.appliedAssignmentId || !row.effectiveTo) return refuse("That extra position was not found.");
+  if (!row?.appliedAssignmentId || !row.effectiveTo) return refuse("We couldn't find this extra position. It may have been deleted — refresh the page.");
   if (row.employeeId === actor.employeeId) return refuse("This is about you, so someone else has to do it.");
   if (input.reason.length < 5) return refuse("Give the reason.");
   const yesterday = iso(new Date(at(today).getTime() - 86_400_000));

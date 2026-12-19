@@ -81,7 +81,7 @@ async function requireManageEmployee(employeeId: string) {
   });
 
   if (!employee) {
-    return { ok: false as const, message: "Employee not found." };
+    return { ok: false as const, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (employee.fileFrozenAt) {
@@ -330,7 +330,7 @@ export async function bulkUploadEmployeeFileChecklist(
   if (!employeeId) {
     return {
       status: "error",
-      message: "Missing employee.",
+      message: "Something went wrong opening this employee's record. Refresh the page and try again.",
       uploadedCount: 0,
       errors: [],
     };
@@ -439,7 +439,7 @@ export async function bulkUploadEmployeeFileChecklist(
       errors.push({
         itemType: entry.itemType,
         message:
-          error instanceof Error ? error.message : "Unable to upload document.",
+          error instanceof Error ? error.message : "The document couldn't be uploaded. Please try again.",
       });
     }
   }
@@ -451,7 +451,7 @@ export async function bulkUploadEmployeeFileChecklist(
   if (uploadedCount === 0) {
     return {
       status: "error",
-      message: errors[0]?.message ?? "Unable to upload documents.",
+      message: errors[0]?.message ?? "The documents couldn't be uploaded. Please try again.",
       uploadedCount: 0,
       errors,
     };

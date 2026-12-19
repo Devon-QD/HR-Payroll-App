@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { Term } from "@/src/components/ui/term";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { DutyRulesForm } from "@/src/modules/hr/components/duty-rules-form";
@@ -36,7 +37,13 @@ export default async function DutySettingsPage() {
   const [forms, settings] = await Promise.all([listDutyForms(organizationId, viewer), loadDutySettings(organizationId)]);
   const rules = settings ?? DUTY_DEFAULTS;
   return (
-    <SettingsSectionChrome title="Duty forms" description="A resumption of duty is signed after leave, and an assumption of duty at the start of a contract. The employee signs, and their supervisor confirms the day.">
+    <SettingsSectionChrome title="Duty forms" description={
+        <>
+          A <Term code="RESUMPTION_OF_DUTY">resumption of duty</Term> is signed after leave, and an{" "}
+          <Term code="ASSUMPTION_OF_DUTY">assumption of duty</Term> at the start of a contract. The employee signs, and
+          their supervisor confirms the day.
+        </>
+      }>
       <section className="space-y-3 rounded-xl border border-border bg-card p-5" data-testid="duty-open">
         <h2 className="text-sm font-semibold text-heading">Open</h2>
         <Forms rows={forms.open} empty="Nothing is waiting." />

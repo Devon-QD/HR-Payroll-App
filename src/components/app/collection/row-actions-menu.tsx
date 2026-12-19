@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Hint } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export type RowAction = {
@@ -38,15 +39,17 @@ export function RowActionsMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className={cn(
-          "inline-flex size-8 items-center justify-center rounded-none text-muted-foreground transition-colors duration-hover hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none",
-          className,
-        )}
-        aria-label={label}
-      >
-        <MoreHorizontal className="size-4" aria-hidden />
-      </DropdownMenuTrigger>
+      <Hint label={label}>
+        <DropdownMenuTrigger
+          className={cn(
+            "inline-flex size-8 items-center justify-center rounded-none text-muted-foreground transition-colors duration-hover hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none",
+            className,
+          )}
+          aria-label={label}
+        >
+          <MoreHorizontal className="size-4" aria-hidden />
+        </DropdownMenuTrigger>
+      </Hint>
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {actions.map((action) => (
           <Fragment key={action.key}>

@@ -48,7 +48,7 @@ export async function askForLeaveChange(actor: Actor, input: { leaveRequestId: s
   if (input.workflow.status !== "FOUND") return refuse(input.workflow.message);
   const { definitionId } = input.workflow;
   const r = await prisma.leaveRequest.findFirst({ where: { id: input.leaveRequestId, organizationId: actor.organizationId } });
-  if (!r) return refuse("The leave request could not be found.");
+  if (!r) return refuse("We couldn't find this leave request. It may have been deleted — refresh the page.");
   if (input.kind === "CANCEL" ? r.status !== "APPROVED" : r.status !== "APPROVED" && r.status !== "RECEIVED") return refuse("Only leave that is approved or recorded can be changed.");
 
   let dates: { newStartDate: Date; newEndDate: Date; newQuantity: Prisma.Decimal; plan: Prisma.InputJsonValue } | null = null;

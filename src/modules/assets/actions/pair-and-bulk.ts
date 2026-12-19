@@ -89,7 +89,7 @@ export async function pairAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("edit");
@@ -109,7 +109,7 @@ export async function pairAsset(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const [parent, child] = await Promise.all([
@@ -143,7 +143,7 @@ export async function pairAsset(
   ]);
 
   if (!parent || !child) {
-    return { status: "error", message: "One of the assets was not found." };
+    return { status: "error", message: "We couldn't find one of the assets you chose. It may have been removed — refresh the page and choose again." };
   }
 
   const pairRefusal = validateKitPair(parent, {
@@ -191,7 +191,7 @@ export async function unpairAsset(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("edit");
@@ -206,7 +206,7 @@ export async function unpairAsset(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const child = await prisma.asset.findFirst({
@@ -224,7 +224,7 @@ export async function unpairAsset(
   });
 
   if (!child) {
-    return { status: "error", message: "Asset not found." };
+    return { status: "error", message: "We couldn't find this asset. It may have been deleted — refresh the page." };
   }
 
   const unpairRefusal = validateKitUnpair(child);
@@ -284,7 +284,7 @@ export async function bulkReceiveAssets(
   formData: FormData,
 ): Promise<AssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireActor("assets.manage");
@@ -403,7 +403,7 @@ export async function bulkReceiveAssets(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   if (locationId) {
@@ -412,7 +412,7 @@ export async function bulkReceiveAssets(
       select: { id: true },
     });
     if (!location) {
-      return { status: "error", message: "Storage location not found." };
+      return { status: "error", message: "We couldn't find the storage place you chose. It may have been removed — refresh the page and choose again." };
     }
   }
 

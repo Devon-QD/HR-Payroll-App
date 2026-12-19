@@ -11,7 +11,7 @@ export async function getLeaveWorkflowSettingsPageData() {
   await requireLeaveManageAccess();
   const organizationId = (await getCurrentUser())?.organizationId;
   if (!organizationId) {
-    throw new Error("No organization is configured for the current user.");
+    throw new Error("We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.");
   }
 
   const leave = EDITABLE_PROCESSES.filter((process) => process.type === "leave");

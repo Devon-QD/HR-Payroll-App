@@ -9,7 +9,7 @@ export async function saveClassification(actor: Actor, input: { id?: string | nu
   if (input.managementLevel != null && (!Number.isInteger(input.managementLevel) || input.managementLevel < 1 || input.managementLevel > 20)) return refuse("The management level is a number from 1 (top) to 20.");
   return changing(actor.organizationId, async (tx) => {
     const before = input.id ? await tx.jobClassification.findFirst({ where: { id: input.id, organizationId: actor.organizationId } }) : null;
-    if (input.id && !before) return refuse("That classification was not found.");
+    if (input.id && !before) return refuse("We couldn't find this classification. It may have been deleted — refresh the page.");
     if (await tx.jobClassification.findFirst({ where: { organizationId: actor.organizationId, code, ...(input.id ? { id: { not: input.id } } : {}) } })) return refuse("Another classification has this code.");
     const data = { code, name, grade: input.grade?.trim() || null, managementLevel: input.managementLevel ?? null };
     const row = before ? await tx.jobClassification.update({ where: { id: before.id }, data }) : await tx.jobClassification.create({ data: { ...data, organizationId: actor.organizationId } });
@@ -24,7 +24,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export async function setClassificationActive(actor: Actor, input: { id: string; active: boolean }): Promise<Result> {
   return changing(actor.organizationId, async (tx) => {
     const row = await tx.jobClassification.findFirst({ where: { id: input.id, organizationId: actor.organizationId } });
-    if (!row) return refuse("That classification was not found.");
+    if (!row) return refuse("We couldn't find this classification. It may have been deleted — refresh the page.");
     if (row.isActive === input.active) return { ok: true, message: input.active ? "It is already on." : "It is already off." };
     await tx.jobClassification.update({ where: { id: row.id }, data: { isActive: input.active } });
     await audit(tx, actor, { action: input.active ? "ACTIVATE" : "DEACTIVATE", entityType: "JobClassification", entityId: row.id, description: `Switched ${input.active ? "on" : "off"} the classification "${row.name}".`, before: { isActive: row.isActive }, after: { isActive: input.active } });
@@ -48,7 +48,7 @@ async function classificationBlockers(tx: Tx, organizationId: string, id: string
 export async function deleteClassification(actor: Actor, id: string): Promise<Result> {
   return changing(actor.organizationId, async (tx) => {
     const row = await tx.jobClassification.findFirst({ where: { id, organizationId: actor.organizationId } });
-    if (!row) return refuse("That classification was not found.");
+    if (!row) return refuse("We couldn't find this classification. It may have been deleted — refresh the page.");
     const blockers = await classificationBlockers(tx, actor.organizationId, row.id);
     if (blockers.length) return refuse(`"${row.name}" can't be deleted. ${blockers.join(" ")}`);
     await tx.jobClassification.delete({ where: { id: row.id } });
@@ -61,9 +61,9 @@ export async function classifyPositions(actor: Actor, input: { positionIds: stri
   if (!input.positionIds.length) return refuse("Choose at least one position.");
   return changing(actor.organizationId, async (tx) => {
     const positions = await tx.position.findMany({ where: { id: { in: input.positionIds }, department: { organizationId: actor.organizationId } }, select: { id: true, title: true, jobClassificationId: true, locationId: true } });
-    if (positions.length !== new Set(input.positionIds).size) return refuse("One of those positions was not found.");
-    if (input.classificationId && !(await tx.jobClassification.findFirst({ where: { id: input.classificationId, organizationId: actor.organizationId } }))) return refuse("That classification was not found.");
-    if (input.locationId && !(await tx.location.findFirst({ where: { id: input.locationId, organizationId: actor.organizationId } }))) return refuse("That location was not found.");
+    if (positions.length !== new Set(input.positionIds).size) return refuse("We couldn't find one of the positions you chose. It may have been removed — refresh the page and choose again.");
+    if (input.classificationId && !(await tx.jobClassification.findFirst({ where: { id: input.classificationId, organizationId: actor.organizationId } }))) return refuse("We couldn't find this classification. It may have been deleted — refresh the page.");
+    if (input.locationId && !(await tx.location.findFirst({ where: { id: input.locationId, organizationId: actor.organizationId } }))) return refuse("We couldn't find this location. It may have been deleted — refresh the page.");
     const data = { ...(input.classificationId !== undefined ? { jobClassificationId: input.classificationId } : {}), ...(input.locationId !== undefined ? { locationId: input.locationId } : {}) };
     for (const p of positions) {
       await tx.position.update({ where: { id: p.id }, data });

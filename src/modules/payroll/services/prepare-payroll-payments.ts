@@ -264,7 +264,7 @@ export async function preparePayrollPaymentsForPayRun(input: {
     actorUserId: input.actorUserId,
   });
   if (!organizationId) {
-    return { ok: false, error: "No organization is associated with this user." };
+    return { ok: false, error: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const run = await prisma.payRun.findFirst({
@@ -280,13 +280,13 @@ export async function preparePayrollPaymentsForPayRun(input: {
   });
 
   if (!run) {
-    return { ok: false, error: "Pay run not found." };
+    return { ok: false, error: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!isPayRunPosted(run.status)) {
     return {
       ok: false,
-      error: "Prepare payments is only available after the pay run is posted.",
+      error: "Post this pay run first, then prepare the payments.",
     };
   }
 

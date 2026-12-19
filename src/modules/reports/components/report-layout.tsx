@@ -13,7 +13,7 @@ import { ReportDownloadButton } from "@/src/modules/reports/components/report-do
 
 type ReportLayoutProps = {
   title: string;
-  description: string;
+  description: React.ReactNode;
   children: React.ReactNode;
   filters?: React.ReactNode;
   actions?: React.ReactNode;

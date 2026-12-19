@@ -94,7 +94,7 @@ export async function saveLeavePlanDraft(input: {
   if (!allowed.ok) return allowed;
 
   const employee = await prisma.employee.count({ where: { id: input.employeeId, organizationId: user.organizationId } });
-  if (!employee) return { ok: false, message: "That person was not found." };
+  if (!employee) return { ok: false, message: "We couldn't find this person. Their record may have been deleted — refresh the page." };
 
   const data = {
     employeeId: input.employeeId,

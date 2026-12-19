@@ -34,7 +34,7 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ?
 /** Reasons an import may not be undone: anything added to its records since. */
 export async function undoImportBlockers(db: Db, organizationId: string, batchId: string): Promise<string[]> {
   const batch = await db.registryImportBatch.findFirst({ where: { id: batchId, organizationId }, select: { status: true } });
-  if (!batch) return ["The import was not found."];
+  if (!batch) return ["We couldn't find this import. It may have been deleted — refresh the page."];
   if (batch.status !== "ACTIVE") return ["This import has already been undone."];
   const records = await db.registryRecord.findMany({
     where: { organizationId, importBatchId: batchId },
@@ -110,7 +110,7 @@ export async function listImportBatches(organizationId: string): Promise<ImportB
  * anything has been added to its records since.
  */
 export async function undoImport(viewer: RegistryViewer, batchId: string, reason: string, meta: Meta): Promise<number> {
-  if (!viewer.canManage && !viewer.canImport) throw new RegistryError("You are not authorised to undo imports.");
+  if (!viewer.canManage && !viewer.canImport) throw new RegistryError("You don't have access to undo imports. Ask an administrator if you need it.");
   const why = reason.trim();
   if (why.length < 3) throw new RegistryError("Say why the import is being undone.");
   const organizationId = viewer.organizationId;

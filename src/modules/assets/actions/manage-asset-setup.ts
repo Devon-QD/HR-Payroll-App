@@ -72,7 +72,7 @@ const done = (message: string): AssetSetupFormState => {
  */
 async function requireSetupActor(action: AssetAction) {
   if (!(await isFeatureEnabled("assets"))) {
-    return { ok: false as const, message: "Asset management is not enabled." };
+    return { ok: false as const, message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
   try {
     await requireCapability();
@@ -84,7 +84,7 @@ async function requireSetupActor(action: AssetAction) {
   }
   const access = await getAssetAccess();
   if (!access || !access.canEverywhere(action)) {
-    return { ok: false as const, message: "You do not have permission to perform this action." };
+    return { ok: false as const, message: "You don't have access to do this. Ask an administrator if you need it." };
   }
   return {
     ok: true as const,
@@ -172,7 +172,7 @@ export async function updateAssetGroup(
     where: { id, organizationId: actor.organizationId },
     select: { id: true, name: true, description: true, isActive: true },
   });
-  if (!existing) return fail("That group was not found.");
+  if (!existing) return fail("We couldn't find this group. It may have been deleted — refresh the page.");
   await prisma.$transaction(async (tx) => {
     await tx.assetManagementGroup.update({ where: { id }, data: { name, description, isActive } });
     await audit(tx, actor, formData, {
@@ -224,8 +224,8 @@ export async function addAssetGroupMember(
       where: { groupId, userId, ...activeMembershipWhere(new Date()) },
     }),
   ]);
-  if (!group) return fail("That group was not found.");
-  if (!user) return fail("That person was not found.");
+  if (!group) return fail("We couldn't find this group. It may have been deleted — refresh the page.");
+  if (!user) return fail("We couldn't find this person. Their record may have been deleted — refresh the page.");
   if (current > 0) return fail("That person is already a member. End the membership first to change it.");
   await prisma.$transaction(async (tx) => {
     const member = await tx.assetGroupMember.create({
@@ -260,7 +260,7 @@ export async function endAssetGroupMember(
     where: { id, endedAt: null, group: { organizationId: actor.organizationId } },
     select: { id: true, userId: true, memberRole: true, groupId: true, group: { select: { name: true } } },
   });
-  if (!member) return fail("That membership was not found.");
+  if (!member) return fail("We couldn't find this membership. It may have been deleted — refresh the page.");
   const now = new Date();
   await prisma.$transaction(async (tx) => {
     await tx.assetGroupMember.update({
@@ -328,8 +328,8 @@ export async function createAssetCategory(
   if (name.length < 2) return fail("Enter a name.");
   if (legacyRaw && !legacyCategory) return fail("Unknown built-in category.");
   const facts = await categoryFacts(actor.organizationId, parentId, managementGroupId);
-  if (!facts.parentOk) return fail("The parent category was not found.");
-  if (!facts.groupOk) return fail("That group was not found.");
+  if (!facts.parentOk) return fail("We couldn't find the parent category you chose. It may have been removed — refresh the page and choose again.");
+  if (!facts.groupOk) return fail("We couldn't find this group. It may have been deleted — refresh the page.");
   try {
     await prisma.$transaction(async (tx) => {
       const category = await tx.assetCategoryDefinition.create({
@@ -379,9 +379,9 @@ export async function updateAssetCategory(
   if (name.length < 2) return fail("Enter a name.");
   const facts = await categoryFacts(actor.organizationId, parentId, managementGroupId);
   const existing = facts.nodes.find((node) => node.id === id);
-  if (!existing) return fail("That category was not found.");
-  if (!facts.parentOk) return fail("The parent category was not found.");
-  if (!facts.groupOk) return fail("That group was not found.");
+  if (!existing) return fail("We couldn't find this category. It may have been deleted — refresh the page.");
+  if (!facts.parentOk) return fail("We couldn't find the parent category you chose. It may have been removed — refresh the page and choose again.");
+  if (!facts.groupOk) return fail("We couldn't find this group. It may have been deleted — refresh the page.");
   if (parentId === id || wouldCreateCycle(id, parentId, facts.nodes)) {
     return fail("A category cannot sit under itself or one of its own sub-categories.");
   }
@@ -436,7 +436,7 @@ export async function createAssetField(
     where: { id: categoryDefinitionId, organizationId: actor.organizationId },
     select: { id: true, name: true },
   });
-  if (!category) return fail("That category was not found.");
+  if (!category) return fail("We couldn't find this category. It may have been deleted — refresh the page.");
   try {
     await prisma.$transaction(async (tx) => {
       const field = await tx.assetFieldDefinition.create({
@@ -494,7 +494,7 @@ export async function updateAssetField(
       unit: true,
     },
   });
-  if (!existing) return fail("That field was not found.");
+  if (!existing) return fail("We couldn't find this field. It may have been deleted — refresh the page.");
   // A form without the new inputs (an older page still open) keeps what is stored.
   const entryLevel = effectiveEntryLevel(
     formData.has("entryLevel") ? text(formData, "entryLevel") : existing.entryLevel,
@@ -616,7 +616,7 @@ export async function applyAssetFieldTemplate(
     select: { id: true, name: true, parentId: true },
   });
   const category = nodes.find((node) => node.id === categoryDefinitionId);
-  if (!category) return fail("That category was not found.");
+  if (!category) return fail("We couldn't find this category. It may have been deleted — refresh the page.");
   // Ancestors' active fields are inherited, so their keys count as taken.
   const ancestorIds: string[] = [];
   const byId = new Map(nodes.map((node) => [node.id, node]));
@@ -778,7 +778,7 @@ export async function updateClassification(
     where: { id, organizationId: actor.organizationId },
     select: { label: true, description: true, isActive: true, sortOrder: true },
   });
-  if (!existing) return fail("That value was not found.");
+  if (!existing) return fail("We couldn't find this value. It may have been deleted — refresh the page.");
   await prisma.$transaction(async (tx) => {
     await tx.assetClassification.update({
       where: { id },
@@ -813,7 +813,7 @@ export async function setCategoryClassificationDefaults(
       defaultOwnershipClassificationId: true,
     },
   });
-  if (!category) return fail("That category was not found.");
+  if (!category) return fail("We couldn't find this category. It may have been deleted — refresh the page.");
   const options = await prisma.assetClassification.findMany({
     where: { organizationId: actor.organizationId },
     select: { id: true, kind: true, isActive: true },

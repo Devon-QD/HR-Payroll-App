@@ -55,7 +55,7 @@ const DONE: Record<MovementKind, (n: string) => string> = {
  */
 export async function postMovement(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const kind = formData.get("kind");
-  if (!isMovementKind(kind)) return { status: "error", message: "Reload the page and try again." };
+  if (!isMovementKind(kind)) return { status: "error", message: "Something went wrong. Refresh the page and try again." };
   let actor: { userId: string; organizationId: string } | null = null;
   for (const permission of KIND_PERMISSIONS[kind]) {
     const gate = await requireInventoryActor(permission);
@@ -64,7 +64,7 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
       break;
     }
   }
-  if (!actor) return { status: "error", message: "You do not have permission to do that in Inventory." };
+  if (!actor) return { status: "error", message: "You don't have access to do that in Inventory. Ask an administrator if you need it." };
 
   try {
     const parsed = parseMovementLines(formData.get("lines"), kind);
@@ -244,7 +244,7 @@ export async function reverseMovement(_state: InventoryFormState, formData: Form
   if (!gate.ok) return { status: "error", message: gate.message };
   try {
     const transactionId = text(formData, "transactionId", 40);
-    if (!transactionId) throw new FormError("Reload the page and try again.");
+    if (!transactionId) throw new FormError("Something went wrong. Refresh the page and try again.");
     const reason = text(formData, "reason", 300);
     if (!reason) throw new FormError("Give the reason for reversing it.", "reason");
     const result = await reverseStock({

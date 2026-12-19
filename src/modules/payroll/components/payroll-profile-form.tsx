@@ -48,6 +48,7 @@ import {
   getTtFinancialInstitutionById,
 } from "@/src/modules/payroll/lib/tt-financial-institutions";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 
 const initialState: PayrollProfileFormState = {
   status: "idle",
@@ -227,6 +228,9 @@ export function PayrollProfileForm({
     savePayrollProfile,
     initialState,
   );
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  // Saving redirects to the payroll record; refused saves keep the warning.
+  const unsavedDialog = useUnsavedFormWarning(formElement);
 
   const institutions = setup.financialInstitutions ?? [];
   const bankingFlags = setup.bankingFlags ?? {
@@ -391,7 +395,8 @@ export function PayrollProfileForm({
 
   return (
     <>
-    <form onSubmit={formAction}>
+    <form ref={setFormElement} onSubmit={formAction}>
+      {unsavedDialog}
       <PageShell size="lg" className="min-w-0">
         <PageHeader
           variant={compactHeader ? "plain" : undefined}

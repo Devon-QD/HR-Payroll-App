@@ -30,7 +30,7 @@ async function hrFor(employeeId: string) {
         },
       })
     : null;
-  if (!organizationId || !person) return { ok: false as const, message: "This person could not be found." };
+  if (!organizationId || !person) return { ok: false as const, message: "We couldn't find this person. Their record may have been deleted — refresh the page." };
   return { ok: true as const, organizationId, userId: session.actor.userId, person, audit: await getAuditRequestMetadata() };
 }
 

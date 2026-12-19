@@ -234,7 +234,7 @@ function canAcknowledgeOwnStep(input: {
   if (!mine) {
     return {
       ok: false,
-      reason: "You are not assigned to acknowledge this leave request.",
+      reason: "This request is waiting for someone else to acknowledge it, not you.",
     };
   }
 

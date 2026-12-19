@@ -75,7 +75,7 @@ export async function createContractLeaveBalances(
   });
 
   if (!contract) {
-    throw new Error("The employment contract could not be found.");
+    throw new Error("We couldn't find this contract. It may have been deleted — refresh the page.");
   }
 
   // Board members are payroll-only: no leave balances are created.

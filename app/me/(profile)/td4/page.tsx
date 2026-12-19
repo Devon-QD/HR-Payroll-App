@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
+import { Term } from "@/src/components/ui/term";
 import { buttonVariants } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -33,7 +34,8 @@ export default async function MyTd4Page() {
       <div className="space-y-1">
         <h2 className="text-lg font-semibold text-heading">TD4 certificates</h2>
         <p className="text-sm text-muted-foreground">
-          Your TD4 (Certificate of Emoluments) shows what we paid you in a year and the tax, NIS and Health Surcharge taken off. You need it for your income
+          Your <Term code="TD4">TD4</Term> (Certificate of Emoluments) shows what we paid you in a year and the tax,{" "}
+          <Term code="NIS">NIS</Term> and <Term code="HS">Health Surcharge</Term> taken off. You need it for your income
           tax return. If something looks wrong, tell HR through Request help.
         </p>
       </div>

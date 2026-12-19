@@ -72,6 +72,7 @@ export function ContextPanel({
               className="ec-icon-btn"
               onClick={() => setFlyout(null)}
               aria-label="Close panel"
+              title="Close panel"
               data-testid="panel-close"
             >
               <X aria-hidden />

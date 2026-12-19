@@ -83,7 +83,7 @@ export async function requestStatutoryOverride(
   const fieldErrors: Record<string, string> = {};
 
   if (!employeeId) {
-    return { status: "error", message: "Missing employee reference." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
   const periodEnd = parseDate(periodEndRaw);
   if (!periodEnd) {
@@ -130,7 +130,7 @@ export async function requestStatutoryOverride(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the override request.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -160,7 +160,7 @@ export async function requestStatutoryOverride(
     },
   });
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (applyScope === "THROUGH_CONTRACT_END") {
@@ -249,7 +249,7 @@ export async function requestStatutoryOverride(
     console.error("Unable to save statutory override:", error);
     return {
       status: "error",
-      message: "Unable to save the override. Try again.",
+      message: "The override couldn't be saved. Please try again.",
     };
   }
 
@@ -298,7 +298,7 @@ export async function submitStatutoryOverrideForApproval(
 
   const overrideId = textValue(formData, "overrideId");
   if (!overrideId) {
-    return { status: "error", message: "Missing override reference." };
+    return { status: "error", message: "Something went wrong opening this override. Refresh the page and try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -322,7 +322,7 @@ export async function submitStatutoryOverrideForApproval(
     if (!existing || existing.status !== "DRAFT") {
       return {
         status: "error",
-        message: "Only draft overrides can be submitted for approval.",
+        message: "This override has already been sent for approval. Refresh the page to see where it is now.",
       };
     }
 
@@ -370,7 +370,7 @@ export async function submitStatutoryOverrideForApproval(
     };
   } catch (error) {
     console.error("Unable to submit statutory override:", error);
-    return { status: "error", message: "Unable to submit the override." };
+    return { status: "error", message: "The override couldn't be sent for approval. Please try again." };
   }
 }
 
@@ -398,7 +398,7 @@ export async function decideStatutoryOverride(
   const rejectedReason = textValue(formData, "rejectedReason");
 
   if (!overrideId || (decision !== "approve" && decision !== "reject")) {
-    return { status: "error", message: "Invalid override decision." };
+    return { status: "error", message: "Choose Approve or Reject, then try again." };
   }
 
   const existing = await prisma.employeePayrollStatutoryOverride.findUnique({
@@ -419,14 +419,14 @@ export async function decideStatutoryOverride(
   if (!existing || existing.status !== "PENDING_APPROVAL") {
     return {
       status: "error",
-      message: "Override is not pending approval.",
+      message: "This override has already been decided. Refresh the page to see the result.",
     };
   }
 
   if (existing.requestedByUserId === actor.actor.userId) {
     return {
       status: "error",
-      message: "Requester cannot approve their own override (maker-checker).",
+      message: "Someone else must approve this override — you can't approve a change you asked for yourself.",
     };
   }
 
@@ -466,7 +466,7 @@ export async function decideStatutoryOverride(
     });
   } catch (error) {
     console.error("Unable to decide statutory override:", error);
-    return { status: "error", message: "Unable to update the override." };
+    return { status: "error", message: "Your changes to the override couldn't be saved. Please try again." };
   }
 
   revalidatePath(`/payroll/employees/${existing.employee.id}`);
@@ -578,7 +578,7 @@ export async function deleteStatutoryOverride(
 
   const overrideId = textValue(formData, "overrideId");
   if (!overrideId) {
-    return { status: "error", message: "Missing override reference." };
+    return { status: "error", message: "Something went wrong opening this override. Refresh the page and try again." };
   }
 
   const existing = await prisma.employeePayrollStatutoryOverride.findUnique({
@@ -597,7 +597,7 @@ export async function deleteStatutoryOverride(
   });
 
   if (!existing) {
-    return { status: "error", message: "Override not found." };
+    return { status: "error", message: "We couldn't find this override. It may have been deleted — refresh the page." };
   }
 
   const periodEndKey = toStatutoryAsOfKey(existing.periodEnd);
@@ -644,7 +644,7 @@ export async function deleteStatutoryOverride(
     console.error("Unable to delete statutory override:", error);
     return {
       status: "error",
-      message: "Unable to delete the override. Try again.",
+      message: "The override couldn't be deleted. Please try again.",
     };
   }
 

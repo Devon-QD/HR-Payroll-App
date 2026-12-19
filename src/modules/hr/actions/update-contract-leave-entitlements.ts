@@ -288,7 +288,7 @@ export async function updateCurrentContractLeaveEntitlements(
       message:
         error instanceof Error
           ? error.message
-          : "Unable to update leave entitlements.",
+          : "The leave entitlements couldn't be saved. Please try again.",
     };
   }
 }

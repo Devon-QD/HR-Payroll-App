@@ -175,7 +175,7 @@ export async function recalculateDraftPayRunCore(
   if (!isPayRunMutable(input.payRun.status)) {
     return {
       ok: false,
-      message: "Only draft or approved pay runs can be recalculated.",
+      message: "This pay run has already been posted, so it can't be worked out again.",
     };
   }
 
@@ -280,7 +280,7 @@ export async function recalculateDraftPayRunCore(
         select: { organizationId: true },
       });
       if (!payRunRow) {
-        return { ok: false, message: "Pay run not found." };
+        return { ok: false, message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
       }
       organizationId = payRunRow.organizationId;
     }
@@ -545,7 +545,7 @@ export async function rebuildDraftPayslipFromLineItems(input: {
   }
 
   if (input.payslip.status !== "DRAFT") {
-    return { ok: false, message: "Only included draft payslips can be updated." };
+    return { ok: false, message: "This payslip can't be changed because it is left out of the run or the run is no longer a draft." };
   }
 
   let snapshot: PayRunEmployeeSnapshot | null = null;

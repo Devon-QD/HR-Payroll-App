@@ -63,7 +63,7 @@ export async function saveConcurrentAppointment(
     select: { id: true, organizationId: true },
   });
   if (!employee || !sessionOrganizationId || employee.organizationId !== sessionOrganizationId) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
   const organizationId = employee.organizationId;
   const configuration = await loadEmploymentConfiguration(organizationId);
@@ -74,7 +74,7 @@ export async function saveConcurrentAppointment(
         include: { employmentModel: { select: { id: true, code: true } } },
       })
     : null;
-  if (recordId && !existing) return { status: "error", message: "Acting appointment not found." };
+  if (recordId && !existing) return { status: "error", message: "We couldn't find this acting appointment. It may have been deleted — refresh the page." };
   if (existing && existing.status !== "ACTIVE") {
     return { status: "error", message: "Only an active appointment can be edited." };
   }
@@ -314,7 +314,7 @@ export async function closeConcurrentAppointment(
     where: { id: recordId, employeeId, contractId: null, organizationId: sessionOrganizationId ?? "__none__" },
     select: { id: true, organizationId: true, status: true, startDate: true, endDate: true, internalReference: true },
   });
-  if (!record) return { status: "error", message: "Acting appointment not found." };
+  if (!record) return { status: "error", message: "We couldn't find this acting appointment. It may have been deleted — refresh the page." };
   if (record.status !== "ACTIVE") return { status: "error", message: "This appointment is already closed." };
   if (outcome === "ENDED") {
     if (!endDate) return { status: "error", message: "Enter the last day of the appointment.", fieldErrors: { endDate: "Enter a date." } };

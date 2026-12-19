@@ -114,7 +114,7 @@ export async function saveAnnouncementDraft(
       where: { id: announcementId, organizationId: actor.organizationId },
       include: { versions: { orderBy: { version: "desc" }, take: 1 } },
     });
-    if (!announcement) return { ok: false, error: "Announcement not found." };
+    if (!announcement) return { ok: false, error: "We couldn't find this announcement. It may have been deleted — refresh the page." };
     if (announcement.status === "ARCHIVED") return { ok: false, error: "Archived announcements cannot be edited." };
     const latest = announcement.versions[0];
     if (!latest) return { ok: false, error: "Announcement has no versions." };
@@ -181,7 +181,7 @@ export async function publishAnnouncement(
     where: { id: announcementId, organizationId: actor.organizationId },
     include: { versions: { orderBy: { version: "desc" }, take: 1 } },
   });
-  if (!announcement) return { ok: false, error: "Announcement not found." };
+  if (!announcement) return { ok: false, error: "We couldn't find this announcement. It may have been deleted — refresh the page." };
   if (announcement.status === "ARCHIVED") return { ok: false, error: "Archived announcements cannot be published." };
   const draft = announcement.versions[0];
   if (!draft || draft.publishedAt) return { ok: false, error: "There are no unpublished changes to publish." };
@@ -444,7 +444,7 @@ export async function deleteAnnouncement(
         _count: { select: { recipients: true, acknowledgements: true } },
       },
     });
-    if (!announcement) return { ok: false as const, error: "Announcement not found." };
+    if (!announcement) return { ok: false as const, error: "We couldn't find this announcement. It may have been deleted — refresh the page." };
     const wasPublished = announcement.publishedVersion != null;
     const refusal = announcementDeleteRefusal({
       wasPublished,
@@ -502,7 +502,7 @@ export async function acknowledgeAnnouncement(
     },
     select: { id: true, title: true, requiresAcknowledgement: true, publishedVersion: true, ackBaselineVersion: true },
   });
-  if (!announcement || announcement.publishedVersion == null) return { ok: false, error: "Announcement not found." };
+  if (!announcement || announcement.publishedVersion == null) return { ok: false, error: "We couldn't find this announcement. It may have been deleted — refresh the page." };
   if (!announcement.requiresAcknowledgement) return { ok: false, error: "This announcement does not need acknowledging." };
 
   const version = announcement.publishedVersion;

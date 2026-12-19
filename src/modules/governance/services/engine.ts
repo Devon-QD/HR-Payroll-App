@@ -344,7 +344,7 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
     const result = await prisma.$transaction(async (tx): Promise<DecideResult> => {
       const found = await tx.workflowTask.findFirst({ where: { id: input.taskId, instance: { organizationId: input.organizationId, engineVersion: 2 } }, select: { instanceId: true } });
       const run = found && (await open(tx, found.instanceId, input.actorUserId, now));
-      if (!run) return { ok: false, message: "That request was not found." };
+      if (!run) return { ok: false, message: "We couldn't find this request. It may have been deleted — refresh the page." };
       const task = run.tasks.find((t) => t.id === input.taskId)!;
       const stage = run.graph.stages.find((s) => s.key === task.stageKey);
       if (!stage) return { ok: false, message: "That stage no longer exists." };

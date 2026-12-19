@@ -126,7 +126,7 @@ export async function updateAssignmentReporting(
     ) {
       return {
         status: "error",
-        message: "The selected reporting position is invalid.",
+        message: "We couldn't use the reporting position you chose. Refresh the page and choose again.",
       };
     }
 

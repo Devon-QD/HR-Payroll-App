@@ -51,7 +51,7 @@ async function manager(): Promise<RegistryViewer | null> {
   return viewer?.canManage ? viewer : null;
 }
 
-const DENIED: ConfigState = { status: "error", message: "You are not authorised to change Registry settings." };
+const DENIED: ConfigState = { status: "error", message: "You don't have access to change Registry settings. Ask an administrator if you need it." };
 
 function revalidateRegistry() {
   revalidatePath("/settings/registry", "layout");

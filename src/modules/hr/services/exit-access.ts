@@ -18,7 +18,7 @@ export async function setAccessEnd(actor: LifecycleActor, caseId: string, choice
   return prisma.$transaction(async (tx): Promise<TaskResult> => {
     await lockCase(tx, caseId);
     const row = await tx.employeeOffboardingCase.findFirst({ where: { id: caseId, organizationId: actor.organizationId, status: { not: "CANCELLED" } } });
-    if (!row) return refuse("That case was not found.");
+    if (!row) return refuse("We couldn't find this case. It may have been deleted — refresh the page.");
     if (row.employeeId === actor.employeeId) return refuse("This is your own exit, so someone else has to do this.");
     const user = await findLogin(tx, row);
     if (choice.when !== "BY_HAND") {

@@ -120,7 +120,7 @@ export async function createTicket(actor: DeskActor, input: NewTicketInput): Pro
     where: { id: actor.userId },
     select: { firstName: true, lastName: true, employee: { select: { id: true, workforceCategory: true } } },
   });
-  if (!requester) return { ok: false, error: "Your account was not found." };
+  if (!requester) return { ok: false, error: "We couldn't find your account. Sign out, sign in again, and try once more." };
   // Board members are payroll-only; the HR, Accounts and Assets desks are not for them.
   if (requester.employee?.workforceCategory === "BOARD") {
     return { ok: false, error: "The help desk is for staff. Board matters go through the Board secretary." };

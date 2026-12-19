@@ -262,7 +262,7 @@ export async function validateContractLeaveRequest({
   });
 
   if (!contract) {
-    throw new Error("The selected employment contract is invalid.");
+    throw new Error("We couldn't use the contract you chose. Refresh the page and choose again.");
   }
 
   // Open-ended (permanent) contracts have no end date: leave is booked
@@ -298,7 +298,7 @@ export async function validateContractLeaveRequest({
   });
 
   if (!leaveType) {
-    throw new Error("The selected leave type is invalid or inactive.");
+    throw new Error("That leave type isn't available any more. Choose another leave type.");
   }
 
   // Waiting period: some leave (usually vacation) can only be taken after a

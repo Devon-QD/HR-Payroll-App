@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { CalendarClock, CheckCircle2, CircleDashed } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Term } from "@/src/components/ui/term";
 import type { TaxYearChecklist } from "@/src/modules/payroll/lib/tax-year-checklist";
 
 import { StartTaxYearProfilesButton } from "./start-tax-year-profiles-button";
@@ -79,7 +80,7 @@ export function TaxYearChecklistCard({
           </h2>
           <p className="text-xs text-muted-foreground">
             {done} of 4 done. Until new rates are added, January payroll uses the
-            previous year&apos;s. TD1s do not carry over.
+            previous year&apos;s. <Term code="TD1">TD1s</Term> do not carry over.
           </p>
         </div>
         <div

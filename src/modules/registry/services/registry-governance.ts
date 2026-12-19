@@ -186,7 +186,7 @@ export function parseKindDetails(kindValue: unknown, raw: Raw): { details: KindD
 async function assertUser(tx: Tx, organizationId: string, userId: string | null) {
   if (!userId) return;
   const user = await tx.user.findFirst({ where: { id: userId, organizationId, isActive: true }, select: { id: true } });
-  if (!user) throw new RegistryError("The person chosen was not found.");
+  if (!user) throw new RegistryError("We couldn't find the person you chose. They may have been removed — refresh the page and choose again.");
 }
 
 async function assertKindRecord(tx: Tx, viewer: RegistryViewer, id: string | null, kind: RecordKind, label: string) {
@@ -195,7 +195,7 @@ async function assertKindRecord(tx: Tx, viewer: RegistryViewer, id: string | nul
     where: { id, organizationId: viewer.organizationId, deletedAt: null, referenceType: { recordKind: kind } },
     select: { id: true, organizationId: true, createdByUserId: true, archivedAt: true, deletedAt: true, departmentId: true, confidentiality: true },
   });
-  if (!row || !canSeeRecord(viewer, row)) throw new RegistryError(`The ${label} was not found.`);
+  if (!row || !canSeeRecord(viewer, row)) throw new RegistryError(`We couldn't find this ${label}. It may have been deleted — refresh the page.`);
 }
 
 /**
@@ -245,9 +245,9 @@ async function loadEditable(tx: Tx, viewer: RegistryViewer, recordId: string) {
     where: { id: recordId, organizationId: viewer.organizationId },
     include: { referenceType: { select: { recordKind: true, name: true } } },
   });
-  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("The reference was not found.");
-  if (!canEditRecord(viewer, record)) throw new RegistryError("You cannot change this reference.");
-  if (record.legalHold) throw new RegistryError("The reference is under legal hold.");
+  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("We couldn't find this reference. It may have been deleted — refresh the page.");
+  if (!canEditRecord(viewer, record)) throw new RegistryError("You don't have access to change this reference. Ask a Registry manager if you need it.");
+  if (record.legalHold) throw new RegistryError("This reference is on legal hold, so it can't be changed. Ask a Registry manager to lift the hold first.");
   return record;
 }
 
@@ -299,7 +299,7 @@ export async function recordResponse(
       const reply = await tx.registryRecord.findFirst({
         where: { id: input.responseRecordId, organizationId: viewer.organizationId, deletedAt: null },
       });
-      if (!reply || !canSeeRecord(viewer, reply)) throw new RegistryError("The reply was not found.");
+      if (!reply || !canSeeRecord(viewer, reply)) throw new RegistryError("We couldn't find this reply. It may have been deleted — refresh the page.");
       replyLabel = ` by ${reply.referenceNumber ?? "a draft"}`;
       const existing = await tx.registryLink.findFirst({
         where: { recordId: reply.id, targetType: "REGISTRY_RECORD", targetId: record.id, removedAt: null },
@@ -356,14 +356,14 @@ export function parseActionInput(raw: Raw): { input: ActionInput; errors: FieldE
 async function assertDepartment(tx: Tx, organizationId: string, id: string | null) {
   if (!id) return;
   const row = await tx.department.findFirst({ where: { id, organizationId }, select: { id: true } });
-  if (!row) throw new RegistryError("The department was not found.");
+  if (!row) throw new RegistryError("We couldn't find the department you chose. It may have been removed — refresh the page and choose again.");
 }
 
 export async function addAction(viewer: RegistryViewer, recordId: string, input: ActionInput, meta: Meta): Promise<string> {
   if (!capabilityOn(viewer.settings, "actions")) throw new RegistryError("The action tracker is switched off in Settings → Registry.");
   return prisma.$transaction(async (tx) => {
     const record = await loadEditable(tx, viewer, recordId);
-    if (record.deletedAt) throw new RegistryError("The reference is in the recycle bin.");
+    if (record.deletedAt) throw new RegistryError("This reference is in the recycle bin. Restore it first, then try again.");
     await assertUser(tx, viewer.organizationId, input.ownerUserId);
     await assertDepartment(tx, viewer.organizationId, input.ownerDepartmentId);
     const action = await tx.registryAction.create({
@@ -380,10 +380,10 @@ async function loadAction(tx: Tx, viewer: RegistryViewer, actionId: string) {
     where: { id: actionId, organizationId: viewer.organizationId },
     include: { record: true },
   });
-  if (!action) throw new RegistryError("The action was not found.");
+  if (!action) throw new RegistryError("We couldn't find this action. It may have been deleted — refresh the page.");
   const isOwner = action.ownerUserId === viewer.userId;
   const canEdit = canSeeRecord(viewer, action.record) && canEditRecord(viewer, action.record);
-  if (!isOwner && !canEdit) throw new RegistryError("You cannot change this action.");
+  if (!isOwner && !canEdit) throw new RegistryError("You don't have access to change this action. Ask a Registry manager if you need it.");
   return { action, canEdit };
 }
 

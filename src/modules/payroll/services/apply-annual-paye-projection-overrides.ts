@@ -78,11 +78,11 @@ export async function applyApprovedProjectionPayeOverrides(input: {
   });
 
   if (!row || row.status !== "APPROVED") {
-    throw new Error("Only an approved projection can be applied.");
+    throw new Error("Approve the tax estimate first, then apply it to payroll.");
   }
 
   if (row.recommendedPayePerPeriod == null) {
-    throw new Error("Projection has no recommended PAYE per period.");
+    throw new Error("This tax estimate has no PAYE amount per pay period to apply. Work it out again, then try once more.");
   }
 
   const employee = await prisma.employee.findUnique({

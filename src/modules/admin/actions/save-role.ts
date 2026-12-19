@@ -93,7 +93,7 @@ export async function saveRole(
   if (Object.keys(errors).length > 0) {
     return {
       status: "error",
-      message: "Review the highlighted fields and try again.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       errors,
     };
   }
@@ -107,7 +107,7 @@ export async function saveRole(
     if (!organization) {
       return {
         status: "error",
-        message: "No Organization is configured.",
+        message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
       };
     }
 
@@ -363,7 +363,7 @@ export async function saveRole(
     if (result.outcome === "forbidden") {
       return {
         status: "error",
-        message: "This role does not belong to the current Organization.",
+        message: "This role belongs to another organisation. Refresh the page and choose another role.",
       };
     }
 
@@ -433,7 +433,7 @@ export async function deleteRole(
   if (!id) {
     return {
       status: "error",
-      message: "The role could not be identified.",
+      message: "Something went wrong opening this role. Refresh the page and try again.",
     };
   }
 
@@ -591,7 +591,7 @@ export async function duplicateRoleAsCustom(
   if (!sourceId) {
     return {
       status: "error",
-      message: "The source role could not be identified.",
+      message: "We couldn't find the role you chose to copy. Refresh the page and choose again.",
     };
   }
 
@@ -604,7 +604,7 @@ export async function duplicateRoleAsCustom(
     if (!organization) {
       return {
         status: "error",
-        message: "No Organization is configured.",
+        message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
       };
     }
 

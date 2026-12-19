@@ -1,7 +1,7 @@
 "use client";
 
 import { DEFAULT_HOURS_PER_DAY, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileSignature, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -76,6 +76,7 @@ import {
 import { splitContractIntoLeaveYears } from "@/src/modules/hr/lib/contract-leave-years";
 import { formatLeaveOverrideDays } from "@/src/modules/hr/lib/contract-leave-overrides";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import type { EmploymentFormSetup } from "@/src/modules/employment-config/data/get-employment-form-setup";
 import {
   EmploymentCustomFields,
@@ -325,6 +326,13 @@ export function EmploymentContractForm({
     "activate",
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const attachForm = useCallback((element: HTMLFormElement | null) => {
+    formRef.current = element;
+    setFormElement(element);
+  }, []);
+  // Saving redirects to the contract; refused saves keep the warning.
+  const unsavedDialog = useUnsavedFormWarning(formElement);
   const saveIntentInputRef = useRef<HTMLInputElement>(null);
 
   function submitWithIntent(intent: "draft" | "submit" | "activate") {
@@ -839,7 +847,8 @@ export function EmploymentContractForm({
 
   return (
     <>
-    <form ref={formRef} onSubmit={action}>
+    <form ref={attachForm} onSubmit={action}>
+      {unsavedDialog}
       <PageShell>
       <input type="hidden" name="employeeId" value={employee.id} />
       <input type="hidden" name="employeeUpdatedAt" value={employee.updatedAt} />

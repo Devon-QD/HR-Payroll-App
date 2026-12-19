@@ -76,7 +76,7 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
   const session = await requireActor(...DRAFT_PERMISSIONS[kind].submit);
   if (!session.ok) return { status: "error", message: session.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   let payload = formDataToPayload(formData.entries());
   delete payload.draftKind;
@@ -230,7 +230,7 @@ export async function removeDuplicateDraft(_previous: DraftFormState, formData: 
   const draft = await prisma.recordDraft.findFirst({
     where: { id, organizationId: organizationId ?? "", kind: "EMPLOYEE" },
   });
-  if (!draft) return { status: "error", message: "This draft could not be found." };
+  if (!draft) return { status: "error", message: "We couldn't find this draft. It may have been deleted — refresh the page." };
   const onFile = await findPersonOnFile(draft.organizationId, draft.payload as DraftPayload);
   if (!onFile) return { status: "error", message: "This person is not on file, so the entry still needs a review." };
   const metadata = await getAuditRequestMetadata(formData);
@@ -324,7 +324,7 @@ export async function approveDraftBatch(batchId: string, skipIds: string[]): Pro
   const session = await requireActor(DRAFT_PERMISSIONS.EMPLOYEE.approve);
   if (!session.ok) return stop(session.message);
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId || typeof batchId !== "string" || !Array.isArray(skipIds)) return stop("This import could not be found.");
+  if (!organizationId || typeof batchId !== "string" || !Array.isArray(skipIds)) return stop("We couldn't find this import. It may have been deleted — refresh the page.");
   const { userId } = session.actor;
   const where = { organizationId, batchId, kind: "EMPLOYEE" as const, status: "SUBMITTED" as const, id: { notIn: skipIds.filter((id) => typeof id === "string").slice(0, 1000) } };
   const drafts = await prisma.recordDraft.findMany({ where, orderBy: { createdAt: "asc" }, take: BATCH_STEP });
@@ -420,7 +420,7 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
   const organizationId = await getSessionOrganizationId();
   const id = String(formData.get("draftId") ?? "");
   const draft = await prisma.recordDraft.findFirst({ where: { id, organizationId: organizationId ?? "" } });
-  if (!draft) return { status: "error", message: "This draft could not be found." };
+  if (!draft) return { status: "error", message: "We couldn't find this draft. It may have been deleted — refresh the page." };
   const blocker = draftReviewBlocker(draft, { userId: capabilities.userId, can: (code) => capabilities.can(code) });
   if (blocker) return { status: "error", message: blocker };
   if (draft.kind === "EMPLOYEE") {
@@ -499,7 +499,7 @@ export async function returnRecordDraft(_previous: DraftFormState, formData: For
   const note = String(formData.get("returnNote") ?? "").trim().slice(0, 1000);
   if (!note) return { status: "error", message: "Say what needs fixing.", fieldErrors: { returnNote: "Required." } };
   const draft = await prisma.recordDraft.findFirst({ where: { id, organizationId: organizationId ?? "" } });
-  if (!draft) return { status: "error", message: "This draft could not be found." };
+  if (!draft) return { status: "error", message: "We couldn't find this draft. It may have been deleted — refresh the page." };
   const blocker = draftReviewBlocker(draft, { userId: capabilities.userId, can: (code) => capabilities.can(code) });
   if (blocker) return { status: "error", message: blocker };
 

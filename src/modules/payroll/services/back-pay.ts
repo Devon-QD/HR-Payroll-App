@@ -153,7 +153,7 @@ export async function decideBackPay(
 
 export async function withdrawBackPayDecision(actor: PayrollActor, decisionId: string): Promise<PayrollResult> {
   const decision = await prisma.backPayDecision.findFirst({ where: { id: decisionId, organizationId: actor.organizationId }, select: { employeeId: true, paidPayRunId: true } });
-  if (!decision) return { ok: false, message: "That decision could not be found." };
+  if (!decision) return { ok: false, message: "We couldn't find this decision. It may have been deleted — refresh the page." };
   if (decision.paidPayRunId) return { ok: false, message: "It has been paid on a posted payslip, so it can't be taken back. Put any mistake right with a correction." };
   if (await isOwnRecord(actor.userId, decision.employeeId)) return { ok: false, message: "Somebody else has to change this for you." };
   return prisma.$transaction(async (tx) => {

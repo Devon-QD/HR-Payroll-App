@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { HelpLink } from "@/src/components/layout/help-link";
 import { PageActions } from "@/src/components/layout/page-actions";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 
@@ -15,7 +16,8 @@ export {
 
 type PageHeaderProps = {
   title: string;
-  description?: string;
+  /** Text under the title; may hold a <Term> for a word that needs explaining. */
+  description?: ReactNode;
   /**
    * Compact identity row: `[code] [name] / [section]`.
    * When `code` + `section` are set, renders the one-line workspace header
@@ -50,6 +52,13 @@ type PageHeaderProps = {
   facts?: PageHeaderFact[];
   /** `band` (default): theme-tinted header card. `plain`: no surface. */
   variant?: "band" | "plain";
+  /**
+   * Small Help link at the end of the header actions. By default it goes to
+   * the guide for the page's address (helpHrefForPath in config/guides),
+   * else Guides; pass a guide anchor (e.g. "/guides#payroll") to choose, or
+   * `null` to hide it (e.g. on Guides itself).
+   */
+  helpHref?: string | null;
   className?: string;
 };
 
@@ -83,9 +92,12 @@ export function PageHeader({
   facts,
   actions,
   variant = "band",
+  helpHref,
   className,
 }: PageHeaderProps) {
   const useIdentityRow = Boolean(code || section);
+  const help =
+    helpHref === null ? null : <HelpLink href={helpHref ?? undefined} />;
 
   return (
     <div
@@ -165,7 +177,14 @@ export function PageHeader({
           </div>
           <div className="flex w-full min-w-0 max-w-full flex-wrap items-center justify-start gap-2 lg:w-auto lg:justify-end">
             {status}
-            {actions != null ? <PageActions>{actions}</PageActions> : null}
+            {actions != null ? (
+              <PageActions>
+                {actions}
+                {help}
+              </PageActions>
+            ) : (
+              help
+            )}
           </div>
         </div>
       ) : (
@@ -188,7 +207,14 @@ export function PageHeader({
               ) : null}
             </div>
           </div>
-          {actions != null ? <PageActions>{actions}</PageActions> : null}
+          {actions != null ? (
+            <PageActions>
+              {actions}
+              {help}
+            </PageActions>
+          ) : help ? (
+            <div className="ml-auto flex shrink-0 items-center">{help}</div>
+          ) : null}
         </div>
       )}
     </div>

@@ -126,7 +126,7 @@ export async function savePriorEmploymentYtd(
   const employeeId = textValue(formData, "employeeId");
   const recordId = nullableText(formData, "recordId");
   if (!employeeId) {
-    return { status: "error", message: "Missing employee reference." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const fieldErrors: Record<string, string> = {};
@@ -256,14 +256,14 @@ export async function savePriorEmploymentYtd(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the prior employment information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
 
   const employee = await loadEmployee(employeeId);
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -341,7 +341,7 @@ export async function savePriorEmploymentYtd(
           select: { id: true },
         });
         if (!existing) {
-          throw new Error("Prior employment record not found.");
+          throw new Error("We couldn't find this prior employment record. It may have been deleted — refresh the page.");
         }
 
         const updated = await transaction.employeePriorEmploymentYtd.update({
@@ -411,9 +411,9 @@ export async function savePriorEmploymentYtd(
     return {
       status: "error",
       message:
-        error instanceof Error && error.message.includes("not found")
+        error instanceof Error && error.message.includes("couldn't find")
           ? error.message
-          : "Unable to save prior employment YTD. Try again.",
+          : "The earnings from the previous employer couldn't be saved. Please try again.",
     };
   }
 
@@ -462,12 +462,12 @@ export async function archivePriorEmploymentYtd(
   const employeeId = textValue(formData, "employeeId");
   const recordId = textValue(formData, "recordId");
   if (!employeeId || !recordId) {
-    return { status: "error", message: "Missing record reference." };
+    return { status: "error", message: "Something went wrong opening this record. Refresh the page and try again." };
   }
 
   const employee = await loadEmployee(employeeId);
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -485,7 +485,7 @@ export async function archivePriorEmploymentYtd(
         select: { id: true, taxYear: true, employerName: true },
       });
       if (!existing) {
-        throw new Error("Prior employment record not found.");
+        throw new Error("We couldn't find this prior employment record. It may have been deleted — refresh the page.");
       }
 
       archivedTaxYear = existing.taxYear;
@@ -522,9 +522,9 @@ export async function archivePriorEmploymentYtd(
     return {
       status: "error",
       message:
-        error instanceof Error && error.message.includes("not found")
+        error instanceof Error && error.message.includes("couldn't find")
           ? error.message
-          : "Unable to delete the record. Try again.",
+          : "The record couldn't be deleted. Please try again.",
     };
   }
 

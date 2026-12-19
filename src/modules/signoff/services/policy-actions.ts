@@ -62,7 +62,7 @@ export async function acknowledgePolicy(
   ]);
   if (!found) return no("This policy is no longer open for signing.");
   if (!version || version.version !== found.policy.currentVersion) return no("A newer version was just published. Reload to read it before you go on.");
-  if (!me) return no("Your employee record was not found.");
+  if (!me) return no("Your sign-in isn't linked to an employee record yet. Ask HR to link it for you.");
   const mine = found.person;
   if (!isOpen(mine?.standing)) {
     if (mine?.standing) return no("You have already done this policy.");
@@ -148,7 +148,7 @@ export async function askAboutPolicy(actor: Actor, policyId: string, text: strin
   if (question.length < 3) return no("Say what you would like explained.");
   if (!actor.employeeId) return no("Only employees ask about policies here.");
   const found = await standingFor(actor.organizationId, policyId, actor.employeeId);
-  if (!found?.person || (!found.person.asked && !found.person.signatures.length)) return no("This policy could not be found.");
+  if (!found?.person || (!found.person.asked && !found.person.signatures.length)) return no("We couldn't find this policy. It may have been deleted — refresh the page.");
   if (found.person.questionOpen) return no("You already have a question waiting for an answer.");
   const to = await answerers(actor.organizationId, found.policy.contactUserId, actor.userId);
   const me = await person(actor.employeeId, actor.organizationId);
@@ -174,7 +174,7 @@ export async function answerQuestion(actor: Actor, questionId: string, text: str
   const answer = text.trim().slice(0, 4000);
   if (answer.length < 2) return no("Write an answer.");
   const question = await prisma.policyQuestion.findFirst({ where: { id: questionId, organizationId: actor.organizationId }, include: { policy: { select: { id: true, title: true, contactUserId: true } } } });
-  if (!question || (!actor.isHr && question.policy.contactUserId !== actor.userId)) return no("This question could not be found.");
+  if (!question || (!actor.isHr && question.policy.contactUserId !== actor.userId)) return no("We couldn't find this question. It may have been deleted — refresh the page.");
   if (question.askedByUserId === actor.userId) return no("Someone else has to answer your own question.");
   const saved = await prisma.$transaction(async (tx) => {
     const { count } = await tx.policyQuestion.updateMany({ where: { id: question.id, status: "OPEN" }, data: { status: "ANSWERED", answer, answeredByUserId: actor.userId, answeredAt: new Date() } });
@@ -304,7 +304,7 @@ export async function closeCampaign(actor: Actor, id: string): Promise<Result> {
 export async function requestPolicies(actor: Actor, employeeId: string, policyIds: string[], due: string): Promise<Result> {
   if (due && (!/^\d{4}-\d{2}-\d{2}$/.test(due) || Number.isNaN(Date.parse(due)) || due < todayIsoDate())) return no("Choose a date that is not in the past.");
   const who = await prisma.employee.findFirst({ where: { id: employeeId, organizationId: actor.organizationId, deletedAt: null, AND: staffOnlyEmployeeWhere() }, select: { id: true, user: { select: { id: true, isActive: true } } } });
-  if (!who) return no("This person could not be found.");
+  if (!who) return no("We couldn't find this person. Their record may have been deleted — refresh the page.");
   const [standings, already] = await Promise.all([
     loadPolicyStandings(actor.organizationId, { where: { id: { in: policyIds }, mode: { not: "INFO" } }, employeeId }),
     prisma.policyRequest.findMany({ where: { employeeId, campaignId: null, withdrawnAt: null, policyId: { in: policyIds } }, select: { policyId: true } }),

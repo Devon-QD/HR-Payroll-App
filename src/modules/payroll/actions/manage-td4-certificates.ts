@@ -272,7 +272,7 @@ export async function setTd4CertificateType(_previous: Td4ActionState, formData:
   const type = String(formData.get("certificateType") ?? "");
   if (!organizationId || !year || !employeeId || !(TD4_TYPES as readonly string[]).includes(type)) return { status: "error", message: "Choose a certificate type." };
   const employee = await prisma.employee.findFirst({ where: { id: employeeId, organizationId }, select: { id: true } });
-  if (!employee) return { status: "error", message: "Employee not found." };
+  if (!employee) return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
 
   const key = { organizationId_employeeId_incomeYear: { organizationId, employeeId, incomeYear: year } };
   const before = await prisma.td4EmployeeYear.findUnique({ where: key, select: { certificateType: true } });

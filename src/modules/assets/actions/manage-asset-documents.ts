@@ -40,7 +40,7 @@ export async function uploadAssetDocument(
   formData: FormData,
 ): Promise<AssetDocumentFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("manage_documents");
@@ -50,7 +50,7 @@ export async function uploadAssetDocument(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const assetId = textValue(formData, "assetId");
@@ -59,7 +59,7 @@ export async function uploadAssetDocument(
   const file = formData.get("document");
 
   if (!assetId) {
-    return { status: "error", message: "Asset is required." };
+    return { status: "error", message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
 
   if (!(file instanceof File) || file.size <= 0) {
@@ -74,7 +74,7 @@ export async function uploadAssetDocument(
   });
 
   if (!asset) {
-    return { status: "error", message: "Asset not found." };
+    return { status: "error", message: "We couldn't find this asset. It may have been deleted — refresh the page." };
   }
 
   const audit = await getAuditRequestMetadata(formData);
@@ -143,7 +143,7 @@ export async function deleteAssetDocument(
   formData: FormData,
 ): Promise<AssetDocumentFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("manage_documents");
@@ -153,7 +153,7 @@ export async function deleteAssetDocument(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const deletion = await assertRecordDeletionAllowed(organizationId);
@@ -161,7 +161,7 @@ export async function deleteAssetDocument(
 
   const documentId = textValue(formData, "documentId");
   if (!documentId) {
-    return { status: "error", message: "Document is required." };
+    return { status: "error", message: "Something went wrong opening this document. Refresh the page and try again." };
   }
 
   const document = await prisma.assetDocument.findFirst({
@@ -184,7 +184,7 @@ export async function deleteAssetDocument(
   });
 
   if (!document) {
-    return { status: "error", message: "Document not found." };
+    return { status: "error", message: "We couldn't find this document. It may have been deleted — refresh the page." };
   }
 
   if (document.storedFile.legalHold) {

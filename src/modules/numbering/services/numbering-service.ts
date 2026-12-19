@@ -117,7 +117,7 @@ export async function resolveDepartmentCodes(
     where: { id: departmentId, organizationId },
     select: { code: true, kind: true, parentId: true },
   });
-  if (!department) throw new NumberingError("The originating department was not found.");
+  if (!department) throw new NumberingError("We couldn't find the originating department you chose. It may have been removed — refresh the page and choose again.");
   let divisionCode: string | null = department.kind === "DIVISION" ? department.code : null;
   let parentId = department.parentId;
   for (let depth = 0; !divisionCode && parentId && depth < 10; depth += 1) {
@@ -149,8 +149,8 @@ export async function resolveCodeContext(
       ? db.businessUnit.findFirst({ where: { id: ids.businessUnitId, organizationId }, select: { code: true } })
       : null,
   ]);
-  if (ids.locationId && !location) throw new NumberingError("The location was not found.");
-  if (ids.businessUnitId && !unit) throw new NumberingError("The branch was not found.");
+  if (ids.locationId && !location) throw new NumberingError("We couldn't find the location you chose. It may have been removed — refresh the page and choose again.");
+  if (ids.businessUnitId && !unit) throw new NumberingError("We couldn't find the branch you chose. It may have been removed — refresh the page and choose again.");
   return { ...codes, locationCode: location?.code ?? null, branchCode: unit?.code ?? null };
 }
 
@@ -189,7 +189,7 @@ export async function allocateOfficialReference(
     select: { id: true, kind: true, isActive: true, archivedAt: true, name: true },
   });
   if (!sequence || sequence.kind !== "OFFICIAL") {
-    throw new NumberingError("The numbering sequence for this reference type was not found.");
+    throw new NumberingError("This reference type has no numbering set up yet. Ask an administrator to set its numbering in Registry settings.");
   }
   if (!sequence.isActive || sequence.archivedAt) {
     throw new NumberingError(`The ${sequence.name ?? "numbering"} sequence is suspended. Ask an administrator to reactivate it.`);

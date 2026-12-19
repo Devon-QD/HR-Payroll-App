@@ -21,7 +21,7 @@ export async function previewStatutoryWhatIf(
   payload: unknown,
 ): Promise<StatutoryWhatIfOutcome> {
   if (!(await isFeatureEnabled("payroll"))) {
-    return { ok: false, message: "Payroll is not enabled." };
+    return { ok: false, message: "The Payroll area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
   const actor = await requireActor(...STATUTORY_WHAT_IF_CAPABILITIES);
   if (!actor.ok) {

@@ -166,7 +166,7 @@ export async function completePasswordLink(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the highlighted fields.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }

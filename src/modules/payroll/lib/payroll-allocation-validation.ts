@@ -72,7 +72,7 @@ export function validatePayrollAllocations(
     if (type === "REMAINDER" && !flags.remainderEnabled) {
       return {
         ok: false,
-        error: "Remainder allocations are disabled for this organization.",
+        error: "Splitting the rest of the pay this way is switched off for your organisation. Choose a fixed amount or a percentage instead.",
       };
     }
 

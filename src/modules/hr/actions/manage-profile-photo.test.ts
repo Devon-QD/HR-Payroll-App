@@ -158,7 +158,7 @@ describe("uploadProfilePhoto", () => {
   it("refuses employees in another organisation as not found", async () => {
     state.actorOrg = "org-b";
     const result = await uploadProfilePhoto(idle, await form(await jpeg()));
-    expect(result).toEqual({ status: "error", message: "Employee not found." });
+    expect(result).toEqual({ status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." });
     expect(state.upserts).toBe(0);
   });
 
@@ -195,7 +195,7 @@ describe("uploadProfilePhoto", () => {
   it("removes the new file again when saving the link fails", async () => {
     state.txFails = true;
     const result = await uploadProfilePhoto(idle, await form(await jpeg()));
-    expect(result).toEqual({ status: "error", message: "Unable to save the photo." });
+    expect(result).toEqual({ status: "error", message: "The photo couldn't be saved. Please try again." });
     expect((await photoFiles()).filter((name) => name.endsWith(".jpg"))).toEqual([]);
   });
 });

@@ -75,7 +75,7 @@ export async function submitQualificationUpdateRequest(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the request details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -92,7 +92,7 @@ export async function submitQualificationUpdateRequest(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee record not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   await getAuditRequestMetadata(formData);
@@ -184,7 +184,7 @@ export async function submitEmployeeFileUpdateRequest(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the request details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -202,7 +202,7 @@ export async function submitEmployeeFileUpdateRequest(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee record not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (employee.fileFrozenAt) {
@@ -333,7 +333,7 @@ export async function resolveQualificationUpdateRequest(
   });
 
   if (!existing) {
-    return { status: "error", message: "Request not found." };
+    return { status: "error", message: "We couldn't find this request. It may have been deleted — refresh the page." };
   }
 
   if (existing.status === "RESOLVED") {
@@ -391,7 +391,7 @@ export async function resolveQualificationUpdateRequest(
       message:
         error instanceof Error
           ? error.message
-          : "Unable to approve this upload.",
+          : "This upload couldn't be approved. Please try again.",
     };
   }
 

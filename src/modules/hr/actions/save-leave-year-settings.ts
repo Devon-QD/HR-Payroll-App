@@ -41,7 +41,7 @@ export async function saveLeaveYearSettings(
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organisation for this session." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const basis = formData.get("basis");
@@ -116,7 +116,7 @@ export async function saveLeaveCountingSettings(
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organisation for this session." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const partMonths = formData.get("partMonths");

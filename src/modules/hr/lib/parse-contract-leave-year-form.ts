@@ -65,7 +65,7 @@ export function parseContractLeaveYearRowsFromForm(
 
   for (const yearIndex of [...indices].sort((a, b) => a - b)) {
     if (!Number.isInteger(yearIndex) || yearIndex < 1) {
-      fieldErrors[`leaveYear.${yearIndex}`] = "Invalid leave year index.";
+      fieldErrors[`leaveYear.${yearIndex}`] = "One of the leave years couldn't be read. Refresh the page and enter it again.";
       continue;
     }
 

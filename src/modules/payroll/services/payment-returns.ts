@@ -60,7 +60,7 @@ export async function markPaymentAllocationReturned(input: {
   });
 
   if (!allocation) {
-    return { ok: false, error: "Payment allocation not found." };
+    return { ok: false, error: "We couldn't find this payment allocation. It may have been deleted — refresh the page." };
   }
 
   if (
@@ -165,7 +165,7 @@ export async function resolvePaymentAllocation(input: {
   });
 
   if (!allocation) {
-    return { ok: false, error: "Payment allocation not found." };
+    return { ok: false, error: "We couldn't find this payment allocation. It may have been deleted — refresh the page." };
   }
 
   if (
@@ -233,7 +233,7 @@ export async function regenerateFailedPaymentAllocation(input: {
   });
 
   if (!original) {
-    return { ok: false, error: "Payment allocation not found." };
+    return { ok: false, error: "We couldn't find this payment allocation. It may have been deleted — refresh the page." };
   }
 
   if (

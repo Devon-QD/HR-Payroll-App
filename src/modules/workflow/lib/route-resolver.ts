@@ -339,7 +339,7 @@ function resolveNamedPosition(
     }
     notes.push(`Named position ${seat.positionTitle} is vacant or has no usable holder.`);
   } else {
-    notes.push("The named position was not found.");
+    notes.push("We couldn't find the named position you chose. It may have been removed — refresh the page and choose again.");
   }
   return hrPool(directory, notes, "HR_FALLBACK");
 }

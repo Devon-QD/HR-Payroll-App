@@ -83,7 +83,7 @@ export async function createEmployeeTrainingRecord(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the training record.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -101,7 +101,7 @@ export async function createEmployeeTrainingRecord(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
@@ -169,7 +169,7 @@ export async function createEmployeeTrainingRecord(
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to save the training record.";
+      error instanceof Error ? error.message : "The training record couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -208,7 +208,7 @@ export async function updateEmployeeTrainingRecord(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the training record.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -236,7 +236,7 @@ export async function updateEmployeeTrainingRecord(
   });
 
   if (!existing) {
-    return { status: "error", message: "Training record not found." };
+    return { status: "error", message: "We couldn't find this training record. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
@@ -307,7 +307,7 @@ export async function updateEmployeeTrainingRecord(
     const message =
       error instanceof Error
         ? error.message
-        : "Unable to update the training record.";
+        : "Your changes to the training record couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -317,15 +317,15 @@ export async function updateEmployeeTrainingRecord(
 
 export async function deleteEmployeeTrainingRecord(
   formData: FormData,
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const deletion = await assertSessionRecordDeletionAllowed();
-  if (!deletion.ok) throw new Error(deletion.message);
+  if (!deletion.ok) return { ok: false, message: deletion.message };
 
   const employeeId = textValue(formData, "employeeId");
   const trainingId = textValue(formData, "trainingId");
@@ -342,11 +342,11 @@ export async function deleteEmployeeTrainingRecord(
   });
 
   if (!existing) {
-    throw new Error("Training record not found.");
+    return { ok: false, message: "We couldn't find this training record. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
-    throw new Error(EMPLOYEE_FILE_FROZEN_MESSAGE);
+    return { ok: false, message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -376,4 +376,5 @@ export async function deleteEmployeeTrainingRecord(
   }
 
   revalidateTrainingPaths(employeeId);
+  return { ok: true };
 }

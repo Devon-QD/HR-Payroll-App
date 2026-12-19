@@ -30,7 +30,7 @@ async function begin(kind: unknown, id: unknown) {
   const gate = await rules.gate();
   if (!gate.ok) return { ok: false as const, message: gate.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   if (!(await isRecordDeletionAllowed(organizationId))) return { ok: false as const, message: RECORD_DELETION_OFF_MESSAGE };
   if (kind === "user" && id === gate.userId) return { ok: false as const, message: "You cannot delete your own sign-in account." };
   const found = await rules.find(organizationId, id);

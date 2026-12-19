@@ -287,7 +287,7 @@ export async function applyVacationSliceBalanceMovement(input: {
 
   if (balanceResult.count !== 1) {
     throw new Error(
-      "Vacation leave balance changed concurrently. Refresh and try again.",
+      "Someone else changed this vacation balance at the same time. Refresh the page and try again.",
     );
   }
 

@@ -135,7 +135,7 @@ export async function resolveLeaveEngineRoute(input: {
   });
   const route: RouteResolution = directory
     ? resolveRoute(spec.steps, directory)
-    : { ok: false, message: "Employee not found.", failedSequence: 1, steps: [] };
+    : { ok: false, message: "We couldn't find this employee. Their record may have been deleted — refresh the page.", failedSequence: 1, steps: [] };
   return {
     spec,
     policy: {
@@ -193,7 +193,7 @@ export async function resolveLeaveEngineStepAssignee(input: {
     workflowKey: LEAVE_WORKFLOW_KEY,
     capabilityCodes: input.step.capabilityCode ? [input.step.capabilityCode] : [],
   });
-  if (!directory) return { ok: false, message: "Employee not found." };
+  if (!directory) return { ok: false, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   const result = resolveRouteStep(
     {
       sequence: input.sequenceNumber,

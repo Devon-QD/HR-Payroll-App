@@ -30,7 +30,7 @@ export function buildPayslipSecureUrl(
 ): string {
   const trimmedId = payslipId.trim();
   if (!trimmedId) {
-    throw new Error("Payslip id is required.");
+    throw new Error("Something went wrong opening this payslip. Refresh the page and try again.");
   }
 
   const rawBase =

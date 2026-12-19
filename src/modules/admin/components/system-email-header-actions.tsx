@@ -34,12 +34,16 @@ export function SystemEmailHeaderActions() {
             onSelect: () => {
               startTransition(async () => {
                 try {
-                  await processSystemEmailQueue();
-                  toast.success("Email queue processed");
+                  const result = await processSystemEmailQueue();
+                  if (!result.ok) {
+                    toast.error(result.message);
+                    return;
+                  }
+                  toast.success("Waiting emails have been sent.");
                   router.refresh();
                 } catch (error) {
                   console.error(error);
-                  toast.error("Could not process the email queue.");
+                  toast.error("The waiting emails couldn't be sent. Check the email server settings and try again.");
                 }
               });
             },

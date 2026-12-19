@@ -213,12 +213,12 @@ function money(raw: string): Prisma.Decimal {
 }
 
 async function authorityFor(viewer: RegistryViewer, recordId: string) {
-  if (!viewer.canEdit && !viewer.canManage) throw new RegistryError("You are not authorised to record spending.");
+  if (!viewer.canEdit && !viewer.canManage) throw new RegistryError("You don't have access to record spending. Ask an administrator if you need it.");
   const record = await prisma.registryRecord.findFirst({
     where: { id: recordId, organizationId: viewer.organizationId, deletedAt: null },
     select: { id: true, referenceNumber: true, approvedAmount: true, legalHold: true },
   });
-  if (!record) throw new RegistryError("The reference was not found.");
+  if (!record) throw new RegistryError("We couldn't find this reference. It may have been deleted — refresh the page.");
   return record;
 }
 
@@ -302,7 +302,7 @@ export async function removeExpenditure(viewer: RegistryViewer, recordId: string
       where: { id: expenditureId, organizationId: viewer.organizationId, authorityRecordId: recordId, removedAt: null },
       data: { removedAt: new Date(), removedByUserId: viewer.userId },
     });
-    if (removed.count !== 1) throw new RegistryError("The entry was not found.");
+    if (removed.count !== 1) throw new RegistryError("We couldn't find this entry. It may have been deleted — refresh the page.");
     await tx.registryRecordActivity.create({
       data: {
         organizationId: viewer.organizationId,

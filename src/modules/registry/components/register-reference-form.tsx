@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import {
   checkDuplicateAction,
   issueBatchAction,
@@ -82,6 +83,9 @@ function RegisterRound({
   const [duplicate, setDuplicate] = useState<{ message: string; existingId: string | null } | null>(null);
   const [showMore, setShowMore] = useState(false);
   const [state, formAction, pending] = useToastAction(registerReferenceAction, IDLE);
+  // Success swaps the form for the issued reference, which ends the warning.
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement);
 
   const effectiveAuthority = source === "EXTERNAL" ? authorityId : "";
   useEffect(() => {
@@ -138,7 +142,8 @@ function RegisterRound({
 
   const errors = state.status === "invalid" ? state.fieldErrors ?? {} : {};
   return (
-    <form onSubmit={submitKeepingValues(formAction)} className="space-y-5" noValidate>
+    <form ref={setFormElement} onSubmit={submitKeepingValues(formAction)} className="space-y-5" noValidate>
+      {unsavedDialog}
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="source" value={source} />
       <CalmCard icon={ScrollText} title="Existing reference">

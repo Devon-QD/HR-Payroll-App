@@ -368,7 +368,7 @@ export async function saveDomainSettings(
     if (result.outcome === "invalid-status") {
       return {
         status: "error",
-        message: "An invalid setting status was submitted.",
+        message: "Something went wrong with this form. Refresh the page and try again.",
       };
     }
 

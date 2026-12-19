@@ -301,7 +301,7 @@ export async function returnBlocker(client: Tx | typeof prisma, organizationId: 
       contracts: { where: { isCurrent: true, status: "ACTIVE" }, select: { id: true }, take: 1 },
     },
   });
-  if (!person || person.workforceCategory === "BOARD") return "This person could not be found.";
+  if (!person || person.workforceCategory === "BOARD") return "We couldn't find this person. Their record may have been deleted — refresh the page.";
   if (!hasLeft(person.employmentStatus)) return "This person still works here.";
   if (person.offboardingCases.length > 0) return "Their exit is still open. Finish or cancel it first.";
   if (person.onboardingCases.length > 0) return "Their earlier onboarding is still open. Cancel it first.";

@@ -70,7 +70,7 @@ export async function updateEmployee(
   if (!validation.valid) {
     return {
       status: "error",
-      message: "Review the highlighted employee information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: validation.fieldErrors,
     };
   }
@@ -79,7 +79,7 @@ export async function updateEmployee(
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is associated with this session.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -94,7 +94,7 @@ export async function updateEmployee(
   if (!current) {
     return {
       status: "error",
-      message: "The employee record no longer exists.",
+      message: "We couldn't find this employee. Their record may have been deleted — refresh the page.",
     };
   }
 

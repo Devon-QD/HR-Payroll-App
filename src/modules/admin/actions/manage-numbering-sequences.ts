@@ -228,7 +228,7 @@ export async function saveNumberingSequences(
     if (result.outcome === "missing") {
       return {
         status: "error",
-        message: "A numbering sequence no longer exists.",
+        message: "One of the numbering sequences has been removed. Refresh the page and choose again.",
       };
     }
 
@@ -250,14 +250,14 @@ export async function saveNumberingSequences(
     if (result.outcome === "invalid-frequency") {
       return {
         status: "error",
-        message: "An invalid reset frequency was submitted.",
+        message: "Choose how often the numbers start again (for example every year), then try again.",
       };
     }
 
     if (result.outcome === "invalid-affix") {
       return {
         status: "error",
-        message: "Prefixes and suffixes must not exceed 30 characters.",
+        message: "Keep the text before and after the number to 30 characters or fewer.",
       };
     }
 
@@ -310,7 +310,7 @@ export async function resetNumberingSequence(
   if (!id || !Number.isInteger(submittedVersion)) {
     return {
       status: "error",
-      message: "A valid numbering sequence was not submitted.",
+      message: "Choose a numbering sequence, then try again.",
     };
   }
 
@@ -392,7 +392,7 @@ export async function resetNumberingSequence(
     if (result.outcome === "missing") {
       return {
         status: "error",
-        message: "A numbering sequence no longer exists.",
+        message: "One of the numbering sequences has been removed. Refresh the page and choose again.",
       };
     }
 

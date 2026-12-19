@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { useToastFormAction } from "@/src/lib/use-toast-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import {
   createPolicy,
   publishPolicyVersion,
@@ -97,6 +98,8 @@ export function PolicyDetailsDrawer({
     else router.refresh();
   });
   const formId = `policy-${policy?.id ?? "new"}`;
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement);
   return (
     <Drawer
       open={open}
@@ -130,7 +133,8 @@ export function PolicyDetailsDrawer({
         </>
       }
     >
-      <form id={formId} onSubmit={run} className="space-y-4" encType="multipart/form-data">
+      {unsavedDialog}
+      <form ref={setFormElement} id={formId} onSubmit={run} className="space-y-4" encType="multipart/form-data">
         {policy ? <input type="hidden" name="id" value={policy.id} /> : null}
         <label className="block text-sm font-medium">
           Title
@@ -212,6 +216,8 @@ export function NewVersionDrawer({ policyId, nextVersion, current, doneCount }: 
     router.refresh();
   });
   const formId = `policy-version-${policyId}`;
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement);
   return (
     <Drawer
       open={open}
@@ -235,7 +241,8 @@ export function NewVersionDrawer({ policyId, nextVersion, current, doneCount }: 
         </>
       }
     >
-      <form id={formId} onSubmit={run} className="space-y-4" encType="multipart/form-data">
+      {unsavedDialog}
+      <form ref={setFormElement} id={formId} onSubmit={run} className="space-y-4" encType="multipart/form-data">
         <input type="hidden" name="id" value={policyId} />
         <label className="block text-sm font-medium">
           Updated document

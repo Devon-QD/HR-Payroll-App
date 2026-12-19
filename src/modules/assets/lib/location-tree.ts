@@ -217,7 +217,7 @@ export function locationMergeBlocker(
   const index = byId(nodes);
   const source = index.get(sourceId);
   const target = index.get(targetId);
-  if (!source || !target) return "That location was not found.";
+  if (!source || !target) return "We couldn't find this location. It may have been deleted — refresh the page.";
   if (target.status !== "ACTIVE") return "The location to keep must be active.";
   if (source.status === "ARCHIVED") return "That location has already been merged or archived.";
   if (locationSubtree(sourceId, nodes).has(targetId)) {

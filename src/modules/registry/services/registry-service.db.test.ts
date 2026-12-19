@@ -485,7 +485,7 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
     // Palette search never offers confidential records, even to their author.
     const hits = await m.data.searchReferencesLive(author, "V/2026");
     expect(hits.map((hit) => hit.id)).not.toContain(secret.recordId);
-    await expect(m.service.cancelReference(generalViewer, secret.recordId, "VOIDED", "Not allowed to see it", {})).rejects.toThrow(/not found/);
+    await expect(m.service.cancelReference(generalViewer, secret.recordId, "VOIDED", "Not allowed to see it", {})).rejects.toThrow(/not found|couldn't find/);
   });
 
   it("does not touch payroll, contracts or employees", async () => {

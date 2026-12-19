@@ -37,6 +37,7 @@ import { sha256Hex } from "@/src/modules/signoff/lib/store-policy-file";
 import { activateEmploymentContractInTransaction } from "@/src/modules/hr/services/activate-employment-contract";
 import { syncAssignedEmployeeAccessRoles } from "@/src/modules/hr/services/assign-employee-to-position";
 import { revalidatePathsAfterContractActivate } from "@/src/modules/hr/lib/revalidate-after-contract-activate";
+import { EMPLOYEE_FILE_FROZEN_MESSAGE } from "@/src/modules/hr/lib/employee-file-editable";
 import {
   notifyContractActivated,
   notifyContractDecision,
@@ -245,7 +246,7 @@ export async function submitEmploymentContract(
       return { status: "error", message: error.message };
     }
     console.error(error);
-    return { status: "error", message: "Unable to submit the contract." };
+    return { status: "error", message: "The contract couldn't be sent for approval. Please try again." };
   }
 }
 
@@ -361,7 +362,7 @@ export async function decideEmploymentContract(
       return { status: "error", message: error.message };
     }
     console.error(error);
-    return { status: "error", message: "Unable to record the decision." };
+    return { status: "error", message: "Your decision couldn't be saved. Please try again." };
   }
 }
 
@@ -542,7 +543,7 @@ export async function signEmploymentContract(
       return { status: "error", message: "Organization has already signed." };
     }
   } else {
-    return { status: "error", message: "Select employee or organization." };
+    return { status: "error", message: "Choose whether this is for an employee or for the whole organisation." };
   }
 
   revalidateContractPaths(contract.employeeId, contractId);
@@ -753,7 +754,7 @@ export async function activateEmploymentContract(
       };
     }
 
-    return { status: "error", message: "Unable to activate the contract." };
+    return { status: "error", message: "The contract couldn't be made active. Please try again." };
   }
 }
 
@@ -776,7 +777,7 @@ export async function uploadEmploymentContractDocument(
 
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is associated with this session." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const contract = await prisma.employmentContract.findFirst({
@@ -799,13 +800,13 @@ export async function uploadEmploymentContractDocument(
   });
 
   if (!contract) {
-    return { status: "error", message: "Contract not found." };
+    return { status: "error", message: "We couldn't find this contract. It may have been deleted — refresh the page." };
   }
 
   if (contract.employee.fileFrozenAt) {
     return {
       status: "error",
-      message: "This employee file is frozen for offboarding.",
+      message: EMPLOYEE_FILE_FROZEN_MESSAGE,
     };
   }
 
@@ -889,7 +890,7 @@ export async function uploadEmploymentContractDocument(
       message:
         error instanceof Error
           ? error.message
-          : "Unable to upload the contract document.",
+          : "The contract document couldn't be uploaded. Please try again.",
     };
   }
 }
@@ -919,7 +920,7 @@ export async function restoreEmploymentContractDocumentVersion(
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is associated with this session.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -939,13 +940,13 @@ export async function restoreEmploymentContractDocumentVersion(
   });
 
   if (!contract) {
-    return { status: "error", message: "Contract not found." };
+    return { status: "error", message: "We couldn't find this contract. It may have been deleted — refresh the page." };
   }
 
   if (contract.employee.fileFrozenAt) {
     return {
       status: "error",
-      message: "This employee file is frozen for offboarding.",
+      message: EMPLOYEE_FILE_FROZEN_MESSAGE,
     };
   }
 

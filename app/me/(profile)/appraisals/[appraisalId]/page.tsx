@@ -4,6 +4,7 @@ import { Send, UserCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ActionResultForm } from "@/src/components/app/action-result-form";
 import {
   acknowledgePerformanceAppraisal,
   submitPerformanceAppraisal,
@@ -113,32 +114,34 @@ export default async function MyAppraisalDetailPage({
 
           <div className="flex flex-wrap gap-2">
             {canSubmit ? (
-              <form action={submitPerformanceAppraisal}>
-                <input
-                  type="hidden"
-                  name="employeeId"
-                  value={appraisal.employee.id}
-                />
-                <input type="hidden" name="appraisalId" value={appraisal.id} />
+              <ActionResultForm
+                action={submitPerformanceAppraisal}
+                fields={{
+                  employeeId: appraisal.employee.id,
+                  appraisalId: appraisal.id,
+                }}
+                successMessage="Appraisal submitted."
+              >
                 <Button type="submit">
                   <Send />
                   Submit appraisal
                 </Button>
-              </form>
+              </ActionResultForm>
             ) : null}
             {canAcknowledge ? (
-              <form action={acknowledgePerformanceAppraisal}>
-                <input
-                  type="hidden"
-                  name="employeeId"
-                  value={appraisal.employee.id}
-                />
-                <input type="hidden" name="appraisalId" value={appraisal.id} />
+              <ActionResultForm
+                action={acknowledgePerformanceAppraisal}
+                fields={{
+                  employeeId: appraisal.employee.id,
+                  appraisalId: appraisal.id,
+                }}
+                successMessage="Acknowledgement recorded."
+              >
                 <Button type="submit">
                   <UserCheck />
                   Acknowledge review
                 </Button>
-              </form>
+              </ActionResultForm>
             ) : null}
           </div>
         </div>

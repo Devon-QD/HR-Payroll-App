@@ -39,7 +39,7 @@ export async function decideExitEquipment(input: { itemId: string; kind: string 
   const itemId = text(input?.itemId, 60);
   if (input?.kind != null && !isExceptionKind(input.kind)) return { ok: false, message: "Choose what happened to it." };
   const item = await prisma.exitAssetItem.findFirst({ where: { id: itemId, case: { organizationId } }, select: { assetId: true } });
-  if (!item) return { ok: false, message: "That item was not found." };
+  if (!item) return { ok: false, message: "We couldn't find this item. It may have been deleted — refresh the page." };
   const [exists, inReach] = await Promise.all([
     prisma.asset.count({ where: { id: item.assetId, organizationId } }),
     prisma.asset.count({ where: { AND: [{ id: item.assetId, organizationId }, gate.access.where("approve_disposal")] } }),

@@ -29,7 +29,7 @@ async function adminContext() {
   const actor = await requireActor("administration.manage", "administration.manage_domain_setting");
   if (!actor.ok) return { ok: false as const, message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return { ok: true as const, actor: actor.actor, organizationId };
 }
 

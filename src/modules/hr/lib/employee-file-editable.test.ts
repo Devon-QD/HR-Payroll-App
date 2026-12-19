@@ -19,6 +19,6 @@ describe("isEmployeeFileFrozen", () => {
   });
 
   it("exposes a stable offboarding freeze message", () => {
-    expect(EMPLOYEE_FILE_FROZEN_MESSAGE).toMatch(/frozen/i);
+    expect(EMPLOYEE_FILE_FROZEN_MESSAGE).toMatch(/locked/i);
   });
 });

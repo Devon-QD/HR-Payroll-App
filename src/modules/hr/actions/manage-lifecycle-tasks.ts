@@ -43,7 +43,7 @@ export type TaskChange =
 export async function changeLifecycleTask(kind: LifecycleKind, change: TaskChange): Promise<Result> {
   return withActor(async (actor) => {
     const taskId = text(change?.taskId, 60);
-    if (!isKind(kind) || !taskId) return { ok: false, message: "That task was not found." };
+    if (!isKind(kind) || !taskId) return { ok: false, message: "We couldn't find this task. It may have been deleted — refresh the page." };
     switch (change.do) {
       case "defer":
         return tasks.deferTask(kind, actor, { taskId, until: text(change.until, 10), reason: text(change.reason), today: todayIsoDate() });
@@ -76,7 +76,7 @@ function cleanTask(raw: TemplateTaskInput): TemplateTaskInput {
 
 export async function addLifecycleTask(kind: LifecycleKind, caseId: string, task: TemplateTaskInput): Promise<Result> {
   return withActor(async (actor) => {
-    if (!isKind(kind)) return { ok: false, message: "That case was not found." };
+    if (!isKind(kind)) return { ok: false, message: "We couldn't find this case. It may have been deleted — refresh the page." };
     const id = text(caseId, 60);
     const result = await tasks.addTask(kind, actor, { caseId: id, task: cleanTask(task) });
     // What it is tied to may already be in place.
@@ -89,7 +89,7 @@ export async function addLifecycleTask(kind: LifecycleKind, caseId: string, task
 export async function editLifecycleTask(kind: LifecycleKind, taskId: string, task: TemplateTaskInput): Promise<Result> {
   return withActor(async (actor) => {
     const id = text(taskId, 60);
-    if (!isKind(kind) || !id) return { ok: false, message: "That task was not found." };
+    if (!isKind(kind) || !id) return { ok: false, message: "We couldn't find this task. It may have been deleted — refresh the page." };
     return tasks.editTask(kind, actor, { taskId: id, task: cleanTask(task) });
   });
 }
@@ -98,7 +98,7 @@ export async function editLifecycleTask(kind: LifecycleKind, taskId: string, tas
 export async function deleteLifecycleTask(kind: LifecycleKind, taskId: string): Promise<Result> {
   return withActor(async (actor) => {
     const id = text(taskId, 60);
-    if (!isKind(kind) || !id) return { ok: false, message: "That task was not found." };
+    if (!isKind(kind) || !id) return { ok: false, message: "We couldn't find this task. It may have been deleted — refresh the page." };
     const allowed = await assertRecordDeletionAllowed(actor.organizationId);
     if (!allowed.ok) return { ok: false, message: allowed.message };
     return tasks.deleteTask(kind, actor, id);
@@ -110,7 +110,7 @@ export async function answerOwnLifecycleTask(kind: LifecycleKind, answer: { do: 
   const viewer = await getUserCapabilities();
   if (!viewer) return { ok: false, message: "Sign in again to continue." };
   const taskId = text(answer?.taskId, 60);
-  if (!isKind(kind) || !taskId) return { ok: false, message: "That task was not found." };
+  if (!isKind(kind) || !taskId) return { ok: false, message: "We couldn't find this task. It may have been deleted — refresh the page." };
   const actor = { userId: viewer.userId, employeeId: viewer.employeeId, organizationId: await requireSessionOrganizationId(), audit: await getAuditRequestMetadata() };
   const note = text(answer.note);
   const result = answer.do === "done" ? await finishOwnTask(kind, actor, { taskId, note }) : await reportOwnTask(kind, actor, { taskId, reason: note });
@@ -122,7 +122,7 @@ export async function answerOwnLifecycleTask(kind: LifecycleKind, answer: { do: 
 }
 
 export async function changeLifecycleDate(kind: LifecycleKind, caseId: string, date: string): Promise<Result> {
-  return withActor(async (actor) => (isKind(kind) ? tasks.changeCaseDate(kind, actor, { caseId: text(caseId, 60), date: text(date, 10) }) : { ok: false, message: "That case was not found." }));
+  return withActor(async (actor) => (isKind(kind) ? tasks.changeCaseDate(kind, actor, { caseId: text(caseId, 60), date: text(date, 10) }) : { ok: false, message: "We couldn't find this case. It may have been deleted — refresh the page." }));
 }
 
 export async function publishLifecycleTemplate(input: SaveTemplateInput): Promise<SaveTemplateResult> {

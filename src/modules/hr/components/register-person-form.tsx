@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
+import { useUnsavedChangesWarning } from "@/src/lib/use-unsaved-changes";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import {
@@ -116,6 +117,9 @@ export function RegisterPersonForm({
   const [match, setMatch] = useState<PersonMatch | null>(null);
   const [checking, setChecking] = useState(false);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | string>("idle");
+  /** Typed since the last automatic save: leaving now would lose it. */
+  const [unsent, setUnsent] = useState(false);
+  const unsavedDialog = useUnsavedChangesWarning(unsent);
 
   const board = category === "BOARD";
   const staff = isFullEmployee(category);
@@ -148,6 +152,7 @@ export function RegisterPersonForm({
           window.history.replaceState(null, "", `/people/employees/new?draft=${result.id}`);
         }
         setSaved("saved");
+        setUnsent(false);
       } catch {
         setSaved("Not saved. Check your connection.");
       }
@@ -155,6 +160,7 @@ export function RegisterPersonForm({
     return inFlight.current;
   };
   const changed = () => {
+    setUnsent(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(save, 1500);
   };
@@ -227,6 +233,7 @@ export function RegisterPersonForm({
 
   return (
     <form ref={formRef} onSubmit={submit} onInput={changed} noValidate data-testid="employee-form">
+      {unsavedDialog}
       <input type="hidden" name="draftKind" value="EMPLOYEE" />
       <PageShell>
         <PeoplePageHeader

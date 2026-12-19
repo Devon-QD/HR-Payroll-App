@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { updateParticularsAction, type RegistryActionState } from "@/src/modules/registry/actions/registry-actions";
 import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
 import {
@@ -111,8 +113,11 @@ export function ParticularsForm({
   const [state, action, pending] = useToastAction(updateParticularsAction, IDLE, (result) => {
     if (result.status === "success") router.push(`/registry/${values.id}`);
   });
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement, state.status === "success" ? state : null);
   return (
-    <form onSubmit={submitKeepingValues(action)} className="space-y-5">
+    <form ref={setFormElement} onSubmit={submitKeepingValues(action)} className="space-y-5">
+      {unsavedDialog}
       <input type="hidden" name="recordId" value={values.id} />
       <input type="hidden" name="version" value={values.version} />
 

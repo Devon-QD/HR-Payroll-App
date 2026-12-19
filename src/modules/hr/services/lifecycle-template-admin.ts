@@ -112,7 +112,7 @@ export async function publishTemplate(actor: LifecycleActor, input: SaveTemplate
     // Or an organisation's first own template would leave it without standard ones.
     await ensureDefaultLifecycleTemplates(organizationId, tx);
     const current = input.id ? await tx.employeeLifecycleTemplate.findFirst({ where: { id: input.id, organizationId, isActive: true }, include }) : null;
-    if (input.id && (!current || current.kind !== dbKind(kind))) return refuse("That template was not found.");
+    if (input.id && (!current || current.kind !== dbKind(kind))) return refuse("We couldn't find this template. It may have been deleted — refresh the page.");
     if (current && current.version !== input.expectedVersion) return refuse("Someone else published this template after you opened it. Reload to see their changes, then make yours again.");
     if (current?.isDefault && !input.isDefault) return refuse("Choose another template as the standard one first.");
     const owner = (await ownerProblem(tx, organizationId, input.tasks)) ?? (await conditionProblem(tx, organizationId, input.tasks));
@@ -169,7 +169,7 @@ export async function retireTemplate(actor: LifecycleActor, id: string): Promise
   return prisma.$transaction(async (tx) => {
     await lockAdvisoryXact(tx, "lifecycle-templates", actor.organizationId);
     const row = await tx.employeeLifecycleTemplate.findFirst({ where: { id, organizationId: actor.organizationId, isActive: true } });
-    if (!row) return refuse("That template was not found.");
+    if (!row) return refuse("We couldn't find this template. It may have been deleted — refresh the page.");
     if (row.isDefault) return refuse("This is the standard template. Choose another as the standard one first.");
     await tx.employeeLifecycleTemplate.update({ where: { id }, data: { isActive: false, matchCaseType: null, matchReasonCode: null } });
     await recordAuditEvent(tx, {

@@ -23,7 +23,7 @@ async function editor(processKey: string) {
   const actor = await requireActor(...process.editPermissions);
   if (!actor.ok) return { ok: false as const, message: "You don't have permission to change this route." };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return { ok: true as const, process, actor: actor.actor, organizationId };
 }
 
@@ -39,7 +39,7 @@ export async function savePolicyDraft(_previous: PolicyFormState, formData: Form
   try {
     raw = JSON.parse(text(formData, "config"));
   } catch {
-    return { status: "error", message: "The route could not be read." };
+    return { status: "error", message: "This approval route couldn't be read. Refresh the page and try again." };
   }
   const config = parseConfig(who.process, raw);
   if (!config) return { status: "error", message: "The route is not complete." };
@@ -99,12 +99,12 @@ export async function simulatePolicyRoute(processKey: string, configJson: string
   const actor = await requireActor(...APPROVAL_POLICIES_VIEW, ...process.editPermissions);
   if (!actor.ok) return { ok: false, message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   let raw: unknown;
   try {
     raw = JSON.parse(configJson);
   } catch {
-    return { ok: false, message: "The route could not be read." };
+    return { ok: false, message: "This approval route couldn't be read. Refresh the page and try again." };
   }
   const config = parseConfig(process, raw);
   if (!config) return { ok: false, message: "Finish the route first." };

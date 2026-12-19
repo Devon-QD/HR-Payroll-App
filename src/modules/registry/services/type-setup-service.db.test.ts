@@ -238,7 +238,7 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
     const two = await organisation();
     const a = await m.setup.setupReferenceType(one.actor, input("BN", own("BN")), {});
     const sequenceId = (await m.prisma.registryReferenceType.findUniqueOrThrow({ where: { id: a.typeId } })).sequenceId!;
-    await expect(m.setup.setupReferenceType(two.actor, input("BN", { mode: "shared", sequenceId }), {})).rejects.toThrow(/not found/);
+    await expect(m.setup.setupReferenceType(two.actor, input("BN", { mode: "shared", sequenceId }), {})).rejects.toThrow(/not found|couldn't find/);
     await expect(
       m.setup.setupReferenceType(two.actor, input("HR", own("HR", { splitBy: "DEPARTMENT" }, BigInt(5))), {}),
     ).rejects.toThrow(/kept separately/i);
@@ -286,6 +286,6 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
     });
     await expect(
       m.setup.setupReferenceType(actor, input("PB", own("PB"), { issuingUserIds: [stranger.id] }), {}),
-    ).rejects.toThrow(/person was not found/);
+    ).rejects.toThrow(/one of the people you chose/);
   });
 });

@@ -239,7 +239,7 @@ export async function updateItem(_prev: InventoryFormState, formData: FormData):
   try {
     const id = required(formData, "id", "an item");
     const before = await prisma.inventoryItem.findFirst({ where: { id, organizationId: actor.organizationId } });
-    if (!before) return { status: "error", message: "That item was not found." };
+    if (!before) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     const common = await readCommon(formData, actor);
     const used = await prisma.inventoryTransactionLine.count({ where: { itemId: id } });
     const baseUnitId = text(formData, "baseUnitId") ?? before.baseUnitId;
@@ -276,7 +276,7 @@ export async function setItemArchived(_prev: InventoryFormState, formData: FormD
     const id = required(formData, "id", "an item");
     const archive = checked(formData, "archive");
     const item = await prisma.inventoryItem.findFirst({ where: { id, organizationId: actor.organizationId }, select: { name: true, status: true, mergedIntoId: true } });
-    if (!item) return { status: "error", message: "That item was not found." };
+    if (!item) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     if (!archive && item.mergedIntoId) return { status: "error", message: "This item was merged into another and stays archived." };
     if (archive) {
       const reserved = await prisma.inventoryBalance.count({ where: { itemId: id, reserved: { gt: 0 } } });
@@ -311,7 +311,7 @@ export async function deleteItem(_prev: InventoryFormState, formData: FormData):
         photoFileId: true,
       },
     });
-    if (!item) return { status: "error", message: "That item was not found." };
+    if (!item) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     // Requests, counts and stock records keep the item, so each one stops the delete.
     const blockers = stockItemBlockers({
       movementLines: item._count.lines,
@@ -367,7 +367,7 @@ export async function savePackUnit(_prev: InventoryFormState, formData: FormData
     const factor = quantity(formData, "factor", { allowZero: false });
     if (!factor) throw new FormError("Say how many it holds.", "factor");
     const item = await prisma.inventoryItem.findFirst({ where: { id: itemId, organizationId: actor.organizationId }, select: { name: true, baseUnitId: true, baseUnit: { select: { allowsFraction: true } } } });
-    if (!item) return { status: "error", message: "That item was not found." };
+    if (!item) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     if (unitId === item.baseUnitId) throw new FormError("Choose a unit other than the one the item is counted in.", "unitId");
     if (!item.baseUnit.allowsFraction && !Number.isInteger(factor)) throw new FormError("This item is counted in whole units, so a pack holds a whole number.", "factor");
     const unit = await prisma.inventoryUnit.findFirst({ where: { id: unitId, organizationId: actor.organizationId }, select: { name: true } });
@@ -396,7 +396,7 @@ export async function removePackUnit(_prev: InventoryFormState, formData: FormDa
   try {
     const id = required(formData, "id", "a pack size");
     const pack = await prisma.inventoryItemUnit.findFirst({ where: { id, item: { organizationId: actor.organizationId } }, include: { unit: { select: { name: true } } } });
-    if (!pack) return { status: "error", message: "That pack size was not found." };
+    if (!pack) return { status: "error", message: "We couldn't find this pack size. It may have been deleted — refresh the page." };
     await prisma.$transaction(async (tx) => {
       await tx.inventoryItemUnit.delete({ where: { id } });
       await auditItem(tx, formData, actor, pack.itemId, "INVENTORY_PACK_REMOVED", `Removed the ${pack.unit.name.toLowerCase()} pack size.`);
@@ -420,7 +420,7 @@ export async function saveItemSupplier(_prev: InventoryFormState, formData: Form
       prisma.inventoryItem.findFirst({ where: { id: itemId, organizationId: actor.organizationId }, select: { name: true } }),
       prisma.inventorySupplier.findFirst({ where: { id: supplierId, organizationId: actor.organizationId }, select: { name: true } }),
     ]);
-    if (!item) return { status: "error", message: "That item was not found." };
+    if (!item) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     if (!supplier) throw new FormError("Choose a supplier from the list.", "supplierId");
     const lastPrice = quantity(formData, "lastPrice");
     const data = {
@@ -447,7 +447,7 @@ export async function removeItemSupplier(_prev: InventoryFormState, formData: Fo
   try {
     const id = required(formData, "id", "a supplier link");
     const link = await prisma.inventoryItemSupplier.findFirst({ where: { id, item: { organizationId: actor.organizationId } }, include: { supplier: { select: { name: true } } } });
-    if (!link) return { status: "error", message: "That supplier link was not found." };
+    if (!link) return { status: "error", message: "We couldn't find this supplier link. It may have been deleted — refresh the page." };
     await prisma.$transaction(async (tx) => {
       await tx.inventoryItemSupplier.delete({ where: { id } });
       await auditItem(tx, formData, actor, link.itemId, "INVENTORY_ITEM_SUPPLIER_REMOVED", `${link.supplier.name} no longer listed as a supplier.`);
@@ -467,7 +467,7 @@ export async function addItemFit(_prev: InventoryFormState, formData: FormData):
   try {
     const itemId = required(formData, "itemId", "an item");
     const item = await prisma.inventoryItem.findFirst({ where: { id: itemId, organizationId: actor.organizationId }, select: { name: true } });
-    if (!item) return { status: "error", message: "That item was not found." };
+    if (!item) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     const kind = String(formData.get("kind") ?? "asset");
     const existing = await prisma.inventoryCompatibility.findMany({ where: { itemId }, select: { assetId: true, manufacturer: true, modelName: true } });
 
@@ -570,7 +570,7 @@ export async function uploadItemFile(_prev: InventoryFormState, formData: FormDa
     const file = formData.get("file");
     if (!(file instanceof File) || file.size <= 0) throw new FormError("Choose a file.", "file");
     const item = await prisma.inventoryItem.findFirst({ where: { id: itemId, organizationId: actor.organizationId }, select: { name: true, photoFileId: true } });
-    if (!item) return { status: "error", message: "That item was not found." };
+    if (!item) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
     let stored;
     try {
       stored = await storeInventoryItemFile({ organizationId: actor.organizationId, itemId, file, photo: asPhoto });
@@ -600,7 +600,7 @@ export async function removeItemDocument(_prev: InventoryFormState, formData: Fo
   try {
     const id = required(formData, "id", "a document");
     const doc = await prisma.inventoryItemDocument.findFirst({ where: { id, item: { organizationId: actor.organizationId } }, include: { storedFile: { select: { fileName: true } } } });
-    if (!doc) return { status: "error", message: "That document was not found." };
+    if (!doc) return { status: "error", message: "We couldn't find this document. It may have been deleted — refresh the page." };
     await prisma.$transaction(async (tx) => {
       await tx.inventoryItemDocument.delete({ where: { id } });
       await tx.storedFile.update({ where: { id: doc.storedFileId }, data: { archivedAt: new Date() } });

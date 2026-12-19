@@ -287,7 +287,7 @@ export async function uploadAnnouncementAttachment(
     where: { id, organizationId: auth.actor.organizationId, status: { not: "ARCHIVED" } },
     select: { id: true, _count: { select: { attachments: { where: { removedAt: null } } } } },
   });
-  if (!announcement) return { status: "error", message: "Announcement not found.", id };
+  if (!announcement) return { status: "error", message: "We couldn't find this announcement. It may have been deleted — refresh the page.", id };
   if (announcement._count.attachments >= ANNOUNCEMENT_ATTACHMENTS_MAX) {
     return { status: "error", message: `Up to ${ANNOUNCEMENT_ATTACHMENTS_MAX} attachments.`, id };
   }
@@ -365,7 +365,7 @@ export async function removeAnnouncementAttachment(
   revalidateAnnouncement(id);
   return removed > 0
     ? { status: "success", message: "Attachment removed.", id }
-    : { status: "error", message: "Attachment not found.", id };
+    : { status: "error", message: "We couldn't find this attachment. It may have been deleted — refresh the page.", id };
 }
 
 /** Work location for the "location" audience (people.manage). Set or change only; audited. */
@@ -383,7 +383,7 @@ export async function setEmployeeWorkLocation(
       ? prisma.location.findFirst({ where: { id: locationId, organizationId: auth.actor.organizationId }, select: { id: true, name: true } })
       : Promise.resolve(null),
   ]);
-  if (!employee) return { status: "error", message: "Employee not found." };
+  if (!employee) return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   if (!location) return { status: "error", message: "Choose a location." };
 
   await prisma.$transaction(async (tx) => {

@@ -67,7 +67,7 @@ export async function saveUserAccess(
   const errors: Record<string, string> = {};
 
   if (!id) {
-    errors.id = "The user could not be identified.";
+    errors.id = "Something went wrong opening this user. Refresh the page and try again.";
   }
 
   if (!Number.isInteger(submittedVersion) || submittedVersion < 1) {
@@ -95,7 +95,7 @@ export async function saveUserAccess(
   if (Object.keys(errors).length > 0) {
     return {
       status: "error",
-      message: "Review the highlighted fields and try again.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       errors,
     };
   }
@@ -395,7 +395,7 @@ export async function saveUserAccess(
     if (result.outcome === "invalid-employee") {
       return {
         status: "error",
-        message: "The selected employee record is invalid.",
+        message: "We couldn't use the employee you chose. Refresh the page and choose again.",
         errors: {
           employeeId: "Select a valid employee.",
         },

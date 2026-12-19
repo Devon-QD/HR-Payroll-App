@@ -129,7 +129,7 @@ describe("duplicate detection (same parent only)", () => {
 describe("merge", () => {
   it("blocks self, missing, inactive targets, already merged and keeping a room inside the duplicate", () => {
     expect(locationMergeBlocker("r301", "r301", nodes)).toContain("different");
-    expect(locationMergeBlocker("r301", "gone", nodes)).toContain("not found");
+    expect(locationMergeBlocker("r301", "gone", nodes)).toContain("couldn't find");
     expect(locationMergeBlocker("r301", "closet", nodes)).toContain("active");
     expect(locationMergeBlocker("hq-3", "r301", nodes)).toContain("inside");
     expect(locationMergeBlocker("r301", "hq-conf", [...nodes.filter((n) => n.id !== "r301"), loc("r301", "Room 301", "hq-3", { status: "ARCHIVED" })])).toContain("already");

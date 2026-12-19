@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { Term } from "@/src/components/ui/term";
 import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import {
   PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
@@ -26,16 +27,24 @@ export {
   PAYROLL_SHELL_SIZE,
 } from "@/src/modules/payroll/lib/payroll-shell";
 
-const HUB_META: Record<string, { section: string; description: string }> = {
+const HUB_META: Record<string, { section: string; description: ReactNode }> = {
   "/payroll": {
     section: "Readiness",
-    description:
-      "Payroll readiness for active payees. Fix blocking issues before inclusion; warnings do not block payment.",
+    description: (
+      <>
+        Payroll readiness for active payees before the next <Term code="PAY_RUN">pay run</Term>. Fix blocking
+        issues before inclusion; warnings do not block payment.
+      </>
+    ),
   },
   "/payroll/runs": {
     section: "Runs",
-    description:
-      "Monthly payroll periods and pay runs. Draft runs snapshot current calc; posting freezes amounts.",
+    description: (
+      <>
+        Monthly <Term code="PAY_PERIOD">payroll periods</Term> and <Term code="PAY_RUN">pay runs</Term>. Draft
+        runs snapshot current calc; <Term code="POSTED">posting</Term> freezes amounts.
+      </>
+    ),
   },
   "/payroll/expenses": {
     section: "Expenses",
@@ -49,8 +58,12 @@ const HUB_META: Record<string, { section: string; description: string }> = {
   },
   "/payroll/board": {
     section: "Board members",
-    description:
-      "Board members are paid through payroll only (PAYE). Fees, PAYE status and payslips; pay runs include them as before.",
+    description: (
+      <>
+        Board members are paid through payroll only (<Term code="PAYE">PAYE</Term>). Fees, PAYE status and
+        payslips; pay runs include them as before.
+      </>
+    ),
   },
   "/payroll/bank-changes": {
     section: "Bank changes",
@@ -64,8 +77,12 @@ const HUB_META: Record<string, { section: string; description: string }> = {
   },
   "/payroll/gratuity": {
     section: "Gratuity",
-    description:
-      "Estimate, approve, schedule, and remit tax for contract-end gratuity. The year filter uses each contract period’s end date.",
+    description: (
+      <>
+        Estimate, approve, schedule, and remit tax for contract-end <Term code="GRATUITY">gratuity</Term>. The
+        year filter uses each contract period’s end date.
+      </>
+    ),
   },
 };
 

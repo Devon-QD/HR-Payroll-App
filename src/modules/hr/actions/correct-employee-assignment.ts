@@ -73,7 +73,7 @@ export async function correctEmployeeAssignment(input: {
   if (!actor.ok) return { ok: false, message: actor.message };
 
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   const reason = input.reason.trim();
   if (reason.length < 3) return { ok: false, message: "Say briefly what was wrong." };

@@ -181,11 +181,11 @@ export async function requireCapability(
   const capabilities = await getUserCapabilities();
 
   if (!capabilities) {
-    throw new Error("An active user account is required.");
+    throw new Error("Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.");
   }
 
   if (permissions.length > 0 && !capabilities.canAny(...permissions)) {
-    throw new Error("You do not have permission to perform this action.");
+    throw new Error("You don't have access to do this. Ask an administrator if you need it.");
   }
 
   return capabilities;
@@ -213,7 +213,7 @@ export async function requireActor(...permissions: string[]): Promise<
       message:
         error instanceof Error
           ? error.message
-          : "You do not have permission to perform this action.",
+          : "You don't have access to do this. Ask an administrator if you need it.",
     };
   }
 }

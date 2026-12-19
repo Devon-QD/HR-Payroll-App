@@ -107,7 +107,7 @@ export function validateAssetGrantInput(
   }
 
   if (!context.subjectExists) {
-    return { ok: false, message: "That person, role or group was not found." };
+    return { ok: false, message: "We couldn't find the person, role or group you chose. It may have been removed — refresh the page and choose again." };
   }
 
   const grant: ValidGrant = {

@@ -12,6 +12,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ActionResultForm } from "@/src/components/app/action-result-form";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
@@ -117,85 +118,85 @@ export default async function PerformanceAppraisalPage({
           <div className="flex flex-wrap gap-2">
             {(appraisal.status === "DRAFT" ||
               appraisal.status === "IN_PROGRESS") && (
-              <form action={submitPerformanceAppraisal}>
-                <input
-                  type="hidden"
-                  name="employeeId"
-                  value={appraisal.employee.id}
-                />
-                <input type="hidden" name="appraisalId" value={appraisal.id} />
-
+              <ActionResultForm
+                action={submitPerformanceAppraisal}
+                fields={{
+                  employeeId: appraisal.employee.id,
+                  appraisalId: appraisal.id,
+                }}
+                successMessage="Appraisal submitted."
+              >
                 <Button type="submit">
                   <Send />
                   Submit appraisal
                 </Button>
-              </form>
+              </ActionResultForm>
             )}
 
             {appraisal.status === "SUBMITTED" && (
-              <form action={reviewPerformanceAppraisal}>
-                <input
-                  type="hidden"
-                  name="employeeId"
-                  value={appraisal.employee.id}
-                />
-                <input type="hidden" name="appraisalId" value={appraisal.id} />
-
+              <ActionResultForm
+                action={reviewPerformanceAppraisal}
+                fields={{
+                  employeeId: appraisal.employee.id,
+                  appraisalId: appraisal.id,
+                }}
+                successMessage="Supervisor review recorded."
+              >
                 <Button type="submit">
                   <ShieldCheck />
                   Record supervisor review
                 </Button>
-              </form>
+              </ActionResultForm>
             )}
 
             {appraisal.status === "SUPERVISOR_REVIEWED" && (
-              <form action={acknowledgePerformanceAppraisal}>
-                <input
-                  type="hidden"
-                  name="employeeId"
-                  value={appraisal.employee.id}
-                />
-                <input type="hidden" name="appraisalId" value={appraisal.id} />
-
+              <ActionResultForm
+                action={acknowledgePerformanceAppraisal}
+                fields={{
+                  employeeId: appraisal.employee.id,
+                  appraisalId: appraisal.id,
+                }}
+                successMessage="Acknowledgement recorded."
+              >
                 <Button type="submit">
                   <UserCheck />
                   Record employee acknowledgement
                 </Button>
-              </form>
+              </ActionResultForm>
             )}
 
             {appraisal.status === "EMPLOYEE_ACKNOWLEDGED" && (
-              <form action={completePerformanceAppraisal}>
-                <input
-                  type="hidden"
-                  name="employeeId"
-                  value={appraisal.employee.id}
-                />
-                <input type="hidden" name="appraisalId" value={appraisal.id} />
-
+              <ActionResultForm
+                action={completePerformanceAppraisal}
+                fields={{
+                  employeeId: appraisal.employee.id,
+                  appraisalId: appraisal.id,
+                }}
+                successMessage="Appraisal completed."
+              >
                 <Button type="submit">
                   <CheckCircle2 />
                   Complete appraisal
                 </Button>
-              </form>
+              </ActionResultForm>
             )}
 
             {(appraisal.status === "DRAFT" ||
               appraisal.status === "IN_PROGRESS" ||
               appraisal.status === "SUBMITTED") && (
-              <form action={cancelPerformanceAppraisal}>
-                <input
-                  type="hidden"
-                  name="employeeId"
-                  value={appraisal.employee.id}
-                />
-                <input type="hidden" name="appraisalId" value={appraisal.id} />
-
+              <ActionResultForm
+                action={cancelPerformanceAppraisal}
+                fields={{
+                  employeeId: appraisal.employee.id,
+                  appraisalId: appraisal.id,
+                }}
+                successMessage="Appraisal cancelled."
+              >
                 <Button type="submit" variant="destructive">
                   <XCircle />
                   Cancel appraisal
                 </Button>
-              </form>
+              </ActionResultForm>
             )}
           </div>
         </section>

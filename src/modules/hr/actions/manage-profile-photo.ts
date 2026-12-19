@@ -104,7 +104,7 @@ export async function uploadProfilePhoto(
   const file = formData.get("photo");
 
   if (!employeeId) {
-    return { status: "error", message: "Employee is required." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
   if (!(file instanceof File) || file.size <= 0) {
     return { status: "error", message: "Choose a photo to upload." };
@@ -119,7 +119,7 @@ export async function uploadProfilePhoto(
 
   const employee = await loadTarget(employeeId, capabilities.userId);
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const allowed = await canChangeProfilePhoto({
@@ -215,7 +215,7 @@ export async function uploadProfilePhoto(
       return { status: "error", message: error.message };
     }
     console.error("Profile photo upload failed:", error);
-    return { status: "error", message: "Unable to save the photo." };
+    return { status: "error", message: "The photo couldn't be saved. Please try again." };
   }
 
   // Resized copies of the old photo are no longer needed (the old file
@@ -248,7 +248,7 @@ export async function removeProfilePhoto(
     : null;
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
   if (!employee.profilePhoto) {
     return { status: "success", message: "There is no photo to remove." };

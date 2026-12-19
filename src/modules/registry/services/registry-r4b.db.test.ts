@@ -215,7 +215,7 @@ describe.skipIf(!url)("Records & Governance R4b (database)", () => {
     // The other import is untouched; another organisation cannot reach it.
     expect(await m.prisma.registryRecord.count({ where: { importBatchId: touched } })).toBe(2);
     const { org: other } = await organisation("Other");
-    await expect(m.imports.undoImport(viewer(other.id), touched, "Not mine", {})).rejects.toThrow(/not found/);
+    await expect(m.imports.undoImport(viewer(other.id), touched, "Not mine", {})).rejects.toThrow(/not found|couldn't find/);
     const listed = await m.imports.listImportBatches(org.id);
     expect(listed.map((row) => row.status).sort()).toEqual(["ACTIVE", "UNDONE"]);
   });

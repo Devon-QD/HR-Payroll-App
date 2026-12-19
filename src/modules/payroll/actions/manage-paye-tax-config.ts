@@ -104,7 +104,7 @@ function parseBracketsJson(raw: string): {
 
   for (const [index, row] of parsed.entries()) {
     if (typeof row !== "object" || row == null) {
-      fieldErrors[`brackets.${index}`] = "Invalid bracket row.";
+      fieldErrors[`brackets.${index}`] = "One of the tax bracket rows is incomplete. Fill in or remove that row.";
       continue;
     }
 
@@ -201,7 +201,7 @@ export async function savePayeTaxConfig(
   if (!bracketsParsed.valid || Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the PAYE configuration.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -212,7 +212,7 @@ export async function savePayeTaxConfig(
     : null;
 
   if (!organization) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -348,7 +348,7 @@ export async function savePayeTaxConfig(
 
     return {
       status: "error",
-      message: "Unable to save the PAYE configuration. Try again.",
+      message: "The PAYE settings couldn't be saved. Please try again.",
     };
   }
 

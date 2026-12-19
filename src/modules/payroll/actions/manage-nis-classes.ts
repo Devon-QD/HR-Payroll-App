@@ -104,7 +104,7 @@ function parseClassesJson(raw: string): {
 
   for (const [index, row] of parsed.entries()) {
     if (typeof row !== "object" || row == null) {
-      fieldErrors[`classes.${index}`] = "Invalid class row.";
+      fieldErrors[`classes.${index}`] = "One of the NIS class rows is incomplete. Fill in or remove that row.";
       continue;
     }
 
@@ -232,7 +232,7 @@ export async function saveNisClassVersion(
   if (!parsedClasses.valid) {
     return {
       status: "error",
-      message: "Review the NIS class table.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -240,7 +240,7 @@ export async function saveNisClassVersion(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the NIS class table.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -250,7 +250,7 @@ export async function saveNisClassVersion(
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is configured.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -334,7 +334,7 @@ export async function saveNisClassVersion(
 
     return {
       status: "error",
-      message: "Unable to save the NIS class schedule. Try again.",
+      message: "The NIS classes couldn't be saved. Please try again.",
     };
   }
 
@@ -368,7 +368,7 @@ export async function seedDefaultNisClasses(): Promise<{
   if (!organizationId) {
     return {
       ok: false,
-      message: "No organization is configured.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -429,7 +429,7 @@ export async function seedDefaultNisClasses(): Promise<{
 
     return {
       ok: false,
-      message: "Unable to seed default NIS classes.",
+      message: "The standard NIS classes couldn't be added. Please try again.",
     };
   }
 

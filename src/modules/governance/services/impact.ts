@@ -56,7 +56,7 @@ export async function previewImpact(organizationId: string, change: ProposedChan
   const org = await loadOrgSnapshot(organizationId);
   const none = { changes: [], people: 0, waiting: 0 };
   if (change.kind === "REPORTING") {
-    if (!org.positions.has(change.positionId) || (change.reportsToPositionId && !org.positions.has(change.reportsToPositionId))) return { ...none, error: "That position was not found." };
+    if (!org.positions.has(change.positionId) || (change.reportsToPositionId && !org.positions.has(change.reportsToPositionId))) return { ...none, error: "We couldn't find this position. It may have been deleted — refresh the page." };
     if (wouldCreateReportingLoop(org.positions, change.positionId, change.reportsToPositionId)) return { ...none, error: "That would make a circle: the new manager already reports to this position." };
     if (change.reportsToPositionId && !org.positions.get(change.reportsToPositionId)!.isActive) return { ...none, error: "That position is not in use." };
   }
@@ -101,7 +101,7 @@ export function simulateOn(org: OrgSnapshot, published: PublishedTemplates, inpu
   const at = dayFrom(dayNumber(input.asOf ?? new Date()));
   const employee = org.employees.get(input.employeeId);
   const none = { workflow: null, version: null, outcome: null, held: false, stages: [] };
-  if (!employee) return { ...none, message: "That employee was not found." };
+  if (!employee) return { ...none, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   let graph = input.graph ?? null, workflow: string | null = null, version: number | null = null;
   if (!graph) {
     const chosen = chooseWorkflow(org, published, employee.id, input.requestType, at);

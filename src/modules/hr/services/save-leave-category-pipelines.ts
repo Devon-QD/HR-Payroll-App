@@ -40,7 +40,7 @@ export async function saveLeaveCategoryPipelines(input: {
   if (errors.length > 0) {
     return {
       ok: false,
-      message: "Leave category pipelines are invalid.",
+      message: "The leave approval steps couldn't be read. Refresh the page and try again.",
       errors,
     };
   }

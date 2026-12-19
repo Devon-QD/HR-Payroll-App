@@ -78,7 +78,7 @@ export async function acknowledgeLeaveRequest(
   if (!leaveRequestId) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -92,7 +92,7 @@ export async function acknowledgeLeaveRequest(
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
@@ -130,7 +130,7 @@ export async function acknowledgeLeaveRequest(
   if (!request) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -149,7 +149,7 @@ export async function acknowledgeLeaveRequest(
   if (request.status !== LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT) {
     return {
       status: "error",
-      message: "This leave request is not awaiting acknowledgement.",
+      message: "This leave request isn't waiting for an acknowledgement. Refresh the page to see its status.",
     };
   }
 
@@ -220,7 +220,7 @@ export async function acknowledgeLeaveRequest(
   if (!target) {
     return {
       status: "error",
-      message: "The acknowledgement step could not be found.",
+      message: "This acknowledgement step isn't open any more. Refresh the page to see where the request is.",
     };
   }
 
@@ -239,7 +239,7 @@ export async function acknowledgeLeaveRequest(
   if (authority === "none") {
     return {
       status: "error",
-      message: "You are not assigned to acknowledge this leave request.",
+      message: "This request is waiting for someone else to acknowledge it, not you.",
     };
   }
 
@@ -357,7 +357,7 @@ export async function acknowledgeLeaveRequest(
 
           if (!balance) {
             throw new Error(
-              "The leave balance for this request no longer exists.",
+              "We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.",
             );
           }
 
@@ -387,7 +387,7 @@ export async function acknowledgeLeaveRequest(
 
           if (balanceResult.count !== 1) {
             throw new Error(
-              "Leave balance changed concurrently. Refresh and try again.",
+              "Someone else changed this leave balance at the same time. Refresh the page and try again.",
             );
           }
 

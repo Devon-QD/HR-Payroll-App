@@ -41,7 +41,7 @@ function dateOnly(value: string): Date | null {
 
 async function requireGrantActor() {
   if (!(await isFeatureEnabled("assets"))) {
-    return { ok: false as const, message: "Asset management is not enabled." };
+    return { ok: false as const, message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
   try {
     await requireCapability();
@@ -84,7 +84,7 @@ export async function createAssetAccessGrant(
   const effectiveFrom = effectiveFromRaw ? dateOnly(effectiveFromRaw) : new Date();
   const effectiveUntil = effectiveUntilRaw ? dateOnly(effectiveUntilRaw) : null;
   if (!effectiveFrom || (effectiveUntilRaw && !effectiveUntil)) {
-    return { status: "error", message: "Enter dates as YYYY-MM-DD." };
+    return { status: "error", message: "Enter the dates as day/month/year, or pick them from the calendar." };
   }
   const delegatedFromGrantId = text(formData, "delegatedFromGrantId") || null;
   const locationIds = list(formData, "locationIds");
@@ -287,7 +287,7 @@ export async function revokeAssetAccessGrant(
     (access.canEverywhere("manage_permissions") ||
       (target.delegatedFromGrantId !== null && target.createdByUserId === actorUserId));
   if (!target || !allowed) {
-    return { status: "error", message: "That access was not found." };
+    return { status: "error", message: "We couldn't find this access. It may have been deleted — refresh the page." };
   }
 
   const audit = await getAuditRequestMetadata(formData);

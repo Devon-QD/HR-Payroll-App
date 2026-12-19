@@ -103,7 +103,7 @@ async function loadRecord(tx: Tx, viewer: RegistryViewer, recordId: string, allo
     where: { id: recordId, organizationId: viewer.organizationId },
     include: { referenceType: { select: { id: true, name: true, code: true, sequenceId: true, isActive: true, issuingDepartmentIds: true, issuingUserIds: true, issuerMode: true } } },
   });
-  if (!record || !canSeeRecord(viewer, record, { allowDeleted })) throw new RegistryError("The record was not found.");
+  if (!record || !canSeeRecord(viewer, record, { allowDeleted })) throw new RegistryError("We couldn't find this record. It may have been deleted — refresh the page.");
   return record;
 }
 
@@ -137,7 +137,7 @@ export async function checkDuplicate(
       where: { id: issuingAuthorityId, organizationId: viewer.organizationId },
       select: { normalization: true },
     });
-    if (!authority) throw new RegistryError("The issuing authority was not found.");
+    if (!authority) throw new RegistryError("We couldn't find the issuing authority you chose. It may have been removed — refresh the page and choose again.");
     rule = coerceNormalization(authority.normalization);
   }
   const namespace = namespaceFor(issuingAuthorityId);
@@ -305,7 +305,7 @@ export async function issueBatch(
 ): Promise<BatchResult> {
   const organizationId = viewer.organizationId;
   if (!viewer.canReserve && !viewer.canManage) {
-    return { status: "error", message: "You are not authorised to reserve references or issue several at once." };
+    return { status: "error", message: "You don't have access to reserve references or issue several at once. Ask an administrator if you need it." };
   }
   const count = Math.trunc(input.count);
   if (!Number.isFinite(count) || count < 1 || count > MAX_BATCH) {
@@ -558,11 +558,11 @@ export async function lapseExpiredReservations(now: Date = new Date()): Promise<
  * register, search and exports until restored.
  */
 export async function moveToRecycleBin(viewer: RegistryViewer, recordId: string, reason: string, meta: Audit): Promise<void> {
-  if (!viewer.canDelete) throw new RegistryError("You are not authorised to delete references.");
+  if (!viewer.canDelete) throw new RegistryError("You don't have access to delete references. Ask an administrator if you need it.");
   const why = requireReason(reason, "deleting this reference");
   await prisma.$transaction(async (tx) => {
     const record = await loadRecord(tx, viewer, recordId);
-    if (record.legalHold) throw new RegistryError("This reference is under legal hold and cannot be deleted.");
+    if (record.legalHold) throw new RegistryError("This reference is on legal hold, so it can't be deleted. Ask a Registry manager to lift the hold first.");
     await tx.registryRecord.update({
       where: { id: record.id },
       data: { deletedAt: new Date(), deletedByUserId: viewer.userId, deleteReason: why, version: { increment: 1 } },
@@ -573,7 +573,7 @@ export async function moveToRecycleBin(viewer: RegistryViewer, recordId: string,
 }
 
 export async function restoreFromRecycleBin(viewer: RegistryViewer, recordId: string, meta: Audit): Promise<void> {
-  if (!viewer.canRestore) throw new RegistryError("You are not authorised to restore references.");
+  if (!viewer.canRestore) throw new RegistryError("You don't have access to restore references. Ask an administrator if you need it.");
   await prisma.$transaction(async (tx) => {
     const record = await loadRecord(tx, viewer, recordId, true);
     if (!record.deletedAt) return;
@@ -593,7 +593,7 @@ export async function setLegalHold(
   reason: string,
   meta: Audit,
 ): Promise<void> {
-  if (!viewer.canLegalHold) throw new RegistryError("You are not authorised to manage legal holds.");
+  if (!viewer.canLegalHold) throw new RegistryError("You don't have access to manage legal holds. Ask an administrator if you need it.");
   const why = requireReason(reason, hold ? "the legal hold" : "lifting the legal hold");
   let changed = false;
   await prisma.$transaction(async (tx) => {
@@ -632,7 +632,7 @@ export async function permanentRemovalBlockers(
       _count: { select: { attachments: { where: { removedAt: null } }, supersedes: true } },
     },
   });
-  if (!record) return ["The record was not found."];
+  if (!record) return ["We couldn't find this record. It may have been deleted — refresh the page."];
   const blockers: string[] = [];
   if (record.legalHold) blockers.push("It is under legal hold.");
   if (record.referenceNumber) {
@@ -675,11 +675,11 @@ export async function supersedeReference(
   meta: Audit,
   now: Date = new Date(),
 ): Promise<{ recordId: string; reference: string }> {
-  if (!viewer.canCorrect) throw new RegistryError("You are not authorised to supersede references.");
+  if (!viewer.canCorrect) throw new RegistryError("You don't have access to supersede references. Ask an administrator if you need it.");
   const why = requireReason(input.reason, "superseding this reference");
   return prisma.$transaction(async (tx) => {
     const old = await loadRecord(tx, viewer, recordId);
-    if (old.legalHold) throw new RegistryError("This reference is under legal hold.");
+    if (old.legalHold) throw new RegistryError("This reference is on legal hold, so it can't be changed. Ask a Registry manager to lift the hold first.");
     if (!["ISSUED", "REGISTERED", "IMPORTED"].includes(old.issuanceStatus)) {
       throw new RegistryError("Only an issued or registered reference can be superseded.");
     }
@@ -788,7 +788,7 @@ export async function correctReferenceNumber(
   input: { referenceNumber: string; reason: string; expectedVersion: number },
   meta: Audit,
 ): Promise<string> {
-  if (!viewer.canCorrect) throw new RegistryError("You are not authorised to correct reference numbers.");
+  if (!viewer.canCorrect) throw new RegistryError("You don't have access to correct reference numbers. Ask an administrator if you need it.");
   const why = requireReason(input.reason, "the correction");
   const numberError = validateDisplayedReference(input.referenceNumber);
   if (numberError) throw new RegistryError(numberError);
@@ -796,7 +796,7 @@ export async function correctReferenceNumber(
   try {
     return await prisma.$transaction(async (tx) => {
       const record = await loadRecord(tx, viewer, recordId);
-      if (record.legalHold) throw new RegistryError("This reference is under legal hold.");
+      if (record.legalHold) throw new RegistryError("This reference is on legal hold, so it can't be changed. Ask a Registry manager to lift the hold first.");
       if (record.referenceSource === "GENERATED") {
         throw new RegistryError("Numbers generated here cannot be edited. Supersede the reference to issue a replacement.");
       }
@@ -805,7 +805,7 @@ export async function correctReferenceNumber(
         throw new RegistryError("This number came from an imported register and is recorded in its sequence. Supersede it instead.");
       }
       if (record.version !== input.expectedVersion) {
-        throw new RegistryError("Someone else updated this record after you opened it. Reload to see their changes.");
+        throw new RegistryError("Someone else changed this reference after you opened it. Refresh the page to see their changes, then try again.");
       }
       const authorityId = record.referenceSource === "EXTERNAL" ? record.issuingAuthorityId : null;
       const duplicate = await checkDuplicate(tx, viewer, next, authorityId);

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { Term } from "@/src/components/ui/term";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { AchSettingsForm } from "@/src/modules/payroll/components/ach-settings-form";
 import { getAchSettingsPageData } from "@/src/modules/payroll/data/get-ach-settings";
@@ -19,7 +20,7 @@ export default async function AchSettingsPage() {
   const currentUser = await getCurrentUser();
   const organizationId = currentUser?.organizationId;
   if (!organizationId) {
-    throw new Error("Organization is required.");
+    throw new Error("We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more.");
   }
 
   const data = await getAchSettingsPageData(organizationId);
@@ -30,7 +31,12 @@ export default async function AchSettingsPage() {
   return (
     <SettingsSectionChrome
         title="ACH salary file"
-        description="First Citizens TT legacy NACHA no-header salary file configuration. Uncertain bank rules stay configurable — never silently assumed."
+        description={
+          <>
+            First Citizens TT legacy NACHA no-header <Term code="ACH">ACH</Term> salary file configuration. Uncertain
+            bank rules stay configurable — never silently assumed.
+          </>
+        }
         actions={
           <Button
             nativeButton={false}

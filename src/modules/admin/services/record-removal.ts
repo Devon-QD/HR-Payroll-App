@@ -48,7 +48,7 @@ export type RemovalKind = {
   after?: string;
 };
 
-const NO_PERMISSION = "You do not have permission to delete this.";
+const NO_PERMISSION = "You don't have access to delete this. Ask an administrator if you need it.";
 
 function permission(...codes: string[]) {
   return async (): Promise<Gate> => {
@@ -60,7 +60,7 @@ function permission(...codes: string[]) {
 
 function assetPermission(action: AssetAction) {
   return async (): Promise<Gate> => {
-    if (!(await isFeatureEnabled("assets"))) return { ok: false, message: "Asset management is not enabled." };
+    if (!(await isFeatureEnabled("assets"))) return { ok: false, message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
     try {
       await requireCapability();
     } catch (error) {

@@ -116,7 +116,7 @@ export async function saveDraftVersion(
       where: { id: sequenceId, organizationId: actor.organizationId, kind: "OFFICIAL" },
       select: { id: true, name: true },
     });
-    if (!sequence) throw new NumberingError("The sequence was not found.");
+    if (!sequence) throw new NumberingError("We couldn't find this sequence. It may have been deleted — refresh the page.");
     const draft = await tx.numberingSchemeVersion.findFirst({ where: { sequenceId, status: "DRAFT" } });
     const data = {
       ...versionData(input.config),
@@ -359,7 +359,7 @@ export async function setNextNumber(
       where: { id: sequenceId, organizationId: actor.organizationId, kind: "OFFICIAL" },
       select: { id: true, name: true },
     });
-    if (!sequence) throw new NumberingError("The sequence was not found.");
+    if (!sequence) throw new NumberingError("We couldn't find this sequence. It may have been deleted — refresh the page.");
     const now = new Date();
     const version = await findEffectiveVersion(tx, sequenceId, now);
     if (!version) throw new NumberingError("Publish the format before setting the next number.");
@@ -438,7 +438,7 @@ export async function setSequenceActive(
       where: { id: sequenceId, organizationId: actor.organizationId, kind: "OFFICIAL" },
       select: { id: true, name: true, isActive: true },
     });
-    if (!sequence) throw new NumberingError("The sequence was not found.");
+    if (!sequence) throw new NumberingError("We couldn't find this sequence. It may have been deleted — refresh the page.");
     if (sequence.isActive === active) return;
     await tx.numberingSequence.update({ where: { id: sequenceId }, data: { isActive: active, version: { increment: 1 } } });
     await recordAuditEvent(tx, {

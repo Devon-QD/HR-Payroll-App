@@ -45,7 +45,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   const { id: payRunId } = await params;
   const batch = await getPayRunBatchPrint(payRunId);
   if (!batch) {
-    return new Response("Posted pay run not found.", { status: 404 });
+    return new Response("We couldn't find this pay run, or it hasn't been posted yet. Refresh the page and try again.", { status: 404 });
   }
 
   if (batch.documents.length === 0) {
@@ -75,7 +75,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     const message =
       error instanceof Error
         ? error.message
-        : "Failed to generate payslip PDFs.";
+        : "The payslip PDFs couldn't be made. Please try again.";
     return new Response(message, { status: 500 });
   }
 

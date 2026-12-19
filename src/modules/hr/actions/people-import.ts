@@ -21,7 +21,7 @@ async function importer() {
   const session = await requireActor("people.manage");
   if (!session.ok) return refuse(session.message);
   const organizationId = await getSessionOrganizationId();
-  return organizationId ? { ok: true as const, organizationId, userId: session.actor.userId } : refuse("No organisation for this session.");
+  return organizationId ? { ok: true as const, organizationId, userId: session.actor.userId } : refuse("We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.");
 }
 
 export type ReadFile = { ok: true; csv: string; fileName: string; header: string[]; sample: string[]; mapping: (PeopleColumn | null)[]; lines: number };

@@ -32,7 +32,7 @@ export async function reportAbsence(actor: Actor, input: { employeeId: string; k
   if (to && (to < from || to.getTime() > from.getTime() + LONGEST * DAY)) return refuse("Check the last day.");
   if (!(await isGovernanceLive(actor.organizationId))) return refuse("Absence notices are not in use yet. Apply for leave instead.");
   const employee = await prisma.employee.findFirst({ where: { id: employeeId, organizationId: actor.organizationId, deletedAt: null, isArchived: false, employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] } }, select: { id: true } });
-  if (!employee) return refuse("The employee could not be found.");
+  if (!employee) return refuse("We couldn't find this employee. Their record may have been deleted — refresh the page.");
   const [org, published] = await Promise.all([loadOrgSnapshot(actor.organizationId), loadPublished(actor.organizationId)]);
   const workflow = ownWorkflow(org, published, employeeId, NOTICE_TYPE, now);
   if (!workflow) return refuse("Absence notices are not in use yet. Apply for leave instead.");

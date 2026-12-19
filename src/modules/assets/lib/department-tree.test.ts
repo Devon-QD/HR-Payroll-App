@@ -61,7 +61,7 @@ describe("department tree", () => {
     expect(departmentParentBlocker("corp", "ap", nodes)).toContain("itself");
     expect(departmentParentBlocker("fin", "fin", nodes)).toContain("itself");
     expect(departmentParentBlocker("hr", "old", nodes)).toContain("active");
-    expect(departmentParentBlocker("hr", "gone", nodes)).toContain("not found");
+    expect(departmentParentBlocker("hr", "gone", nodes)).toContain("couldn't find");
     expect(departmentParentBlocker("hr", "ops", nodes)).toBeNull();
     expect(departmentParentBlocker(null, "fin", nodes)).toBeNull();
     expect(departmentParentBlocker("hr", null, nodes)).toBeNull();

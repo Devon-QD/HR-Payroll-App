@@ -81,7 +81,7 @@ export async function returnLeaveRequest(
   const overrideReason = text(formData, "overrideReason");
 
   if (!leaveRequestId) {
-    return { status: "error", message: "The leave request could not be found." };
+    return { status: "error", message: "We couldn't find this leave request. It may have been deleted — refresh the page." };
   }
   if (!comment || comment.length < RETURN_COMMENT_MIN_LENGTH) {
     return {
@@ -96,7 +96,7 @@ export async function returnLeaveRequest(
   } catch (error) {
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "An active user account is required.",
+      message: error instanceof Error ? error.message : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
@@ -131,7 +131,7 @@ export async function returnLeaveRequest(
   });
 
   if (!request) {
-    return { status: "error", message: "The leave request could not be found." };
+    return { status: "error", message: "We couldn't find this leave request. It may have been deleted — refresh the page." };
   }
 
   const organizationAccess = assertLeaveRequestSameOrganization(
@@ -161,7 +161,7 @@ export async function returnLeaveRequest(
         : null;
 
   if (!current) {
-    return { status: "error", message: "There is no pending step to return from." };
+    return { status: "error", message: "This request isn't waiting at any step, so it can't be sent back. Refresh the page to see its status." };
   }
 
   const capabilities = await getUserCapabilities();
@@ -194,7 +194,7 @@ export async function returnLeaveRequest(
   });
 
   if (authority === "none") {
-    return { status: "error", message: "You are not the approver for the current step of this request." };
+    return { status: "error", message: "This request is waiting for someone else to approve it, not you." };
   }
   const isOverride = authority === "override";
   if (isOverride) {
@@ -220,7 +220,7 @@ export async function returnLeaveRequest(
         },
       });
       if (updated.count !== 1) {
-        throw new Error("This leave request was just decided by someone else. Refresh to see it.");
+        throw new Error("Someone else just decided this leave request. Refresh the page to see the result.");
       }
 
       await transaction.leaveApprovalStep.updateMany({
@@ -237,7 +237,7 @@ export async function returnLeaveRequest(
           where: { id: request.leaveBalanceId },
           select: { id: true, reserved: true, taken: true, availableBalance: true },
         });
-        if (!balance) throw new Error("The leave balance for this request no longer exists.");
+        if (!balance) throw new Error("We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.");
 
         const next = applyLeaveRelease(
           {
@@ -262,7 +262,7 @@ export async function returnLeaveRequest(
           },
         });
         if (result.count !== 1) {
-          throw new Error("Leave balance changed concurrently. Refresh and try again.");
+          throw new Error("Someone else changed this leave balance at the same time. Refresh the page and try again.");
         }
         await transaction.leaveBalanceTransaction.create({
           data: {

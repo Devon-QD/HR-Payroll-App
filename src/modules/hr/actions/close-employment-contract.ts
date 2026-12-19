@@ -102,7 +102,7 @@ export async function closeEmploymentContract(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the contract closure information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -146,7 +146,7 @@ export async function closeEmploymentContract(
   ) {
     return {
       status: "conflict",
-      message: "The contract changed elsewhere. Refresh before continuing.",
+      message: "Someone else changed this contract while you were working. Refresh the page, then try again.",
     };
   }
 

@@ -40,6 +40,7 @@ import { forecastLeave, type LeaveYearWindowRow } from "@/src/modules/hr/lib/lea
 import { availablePersonalLeave } from "@/src/modules/hr/lib/personal-leave-from-vacation";
 import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { todayIsoDate } from "@/src/lib/today";
 
 const initialState: LeaveRequestFormState = {
@@ -149,6 +150,9 @@ export function LeaveRequestForm({
     createLeaveRequest,
     initialState,
   );
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  // Sending redirects to the request; refused sends keep the warning.
+  const unsavedDialog = useUnsavedFormWarning(formElement);
 
   const [leaveBalanceId, setLeaveBalanceId] = useState(
     (correction
@@ -426,6 +430,7 @@ export function LeaveRequestForm({
 
   return (
     <form
+      ref={setFormElement}
       onSubmit={(event) => {
         // Only the explicit "Submit request" button on the last step may
         // submit. Enter in a field, or any other submitter, is ignored.
@@ -441,6 +446,7 @@ export function LeaveRequestForm({
         submit(event);
       }}
     >
+      {unsavedDialog}
       <input type="hidden" name="mode" value={data.mode} />
       {correction ? (
         <input

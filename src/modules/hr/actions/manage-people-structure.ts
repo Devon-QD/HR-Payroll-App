@@ -179,7 +179,7 @@ export async function createDepartment(
     if (!organization) {
       return {
         status: "error",
-        message: "No organization is configured.",
+        message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
       };
     }
 

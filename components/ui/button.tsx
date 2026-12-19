@@ -1,7 +1,9 @@
+import type * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import "./nx-btn.css";
 
@@ -33,7 +35,7 @@ const buttonVariants = cva(
         sm: "h-8 gap-1 px-3 text-[0.8125rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-10 gap-2 px-4 has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
         icon: "size-9",
-        "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
+        "icon-xs": "size-8 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
         "icon-lg": "size-10",
       },
@@ -45,13 +47,25 @@ const buttonVariants = cva(
   },
 );
 
+/** Hover or keyboard focus waits this long before a button's hint shows. */
+const TOOLTIP_DELAY_MS = 400;
+
 function Button({
   className,
   variant = "default",
   size = "default",
+  tooltip,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
-  return (
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    /**
+     * A short hint shown on hover and keyboard focus. Icon-only buttons
+     * (`size="icon…"`) show their `aria-label` automatically, so people who
+     * don't know the picture can still see what it does. `false` turns it off.
+     */
+    tooltip?: React.ReactNode | false;
+  }) {
+  const button = (
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant ?? "default"}
@@ -59,6 +73,21 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
+  );
+  const iconOnly = typeof size === "string" && size.startsWith("icon");
+  const ariaLabel = props["aria-label"];
+  const hint =
+    tooltip === false
+      ? null
+      : (tooltip ??
+        // A native `title` already shows a hint; don't show two.
+        (iconOnly && !props.title && typeof ariaLabel === "string" && ariaLabel.trim() ? ariaLabel : null));
+  if (hint === null || hint === undefined || hint === "") return button;
+  return (
+    <Tooltip>
+      <TooltipTrigger delay={TOOLTIP_DELAY_MS} render={button} />
+      <TooltipContent>{hint}</TooltipContent>
+    </Tooltip>
   );
 }
 

@@ -63,7 +63,7 @@ describe.skipIf(!url)("Probation plans (database)", () => {
     const s = await setup();
     expect(await s.save()).toMatchObject({ ok: true });
     const [half] = (await s.read())!.reviews;
-    expect(await s.review("fin", half!.id)).toMatchObject({ ok: false, message: "That review was not found." });
+    expect(await s.review("fin", half!.id)).toMatchObject({ ok: false, message: "We couldn't find this review. It may have been deleted — refresh the page." });
     expect(await s.review("ao1", half!.id, {}, true)).toMatchObject({ ok: false, message: expect.stringContaining("their own") });
     expect(await data.getReviewPage(s.organizationId, half!.id, { userId: s.user.fin, employeeId: s.employee.fin, isHr: false })).toBeNull();
     expect(await data.getReviewPage(s.organizationId, half!.id, { userId: s.user.ao1, employeeId: s.employee.ao1, isHr: true })).toBeNull();

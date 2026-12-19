@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Download, FileText, Printer } from "lucide
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MoneyAmount } from "@/src/components/money-amount";
+import { Term } from "@/src/components/ui/term";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { Td4AnnualReturn } from "@/src/modules/payroll/data/get-td4-annual-return";
 import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
@@ -50,7 +51,13 @@ export function Td4AnnualReturnView({
   return (
     <ReportLayout
       title="TD4 and annual return"
-      description={`Year-end PAYE filing for ${year}, from posted payslips. Give each employee their TD4 and file the TD4 Summary with the Board of Inland Revenue by ${formatDisplayDate(new Date(`${data.dueDate}T12:00:00Z`))}.`}
+      description={
+        <>
+          Year-end <Term code="PAYE">PAYE</Term> filing for {year}, from posted payslips. Give each employee their{" "}
+          <Term code="TD4">TD4</Term> and file the TD4 Summary with the <Term code="BIR">Board of Inland Revenue</Term> by{" "}
+          {formatDisplayDate(new Date(`${data.dueDate}T12:00:00Z`))}.
+        </>
+      }
       actions={
         records.length > 0 ? (
           <ReportDownloadButton href={`/reports/payroll/td4/export?year=${year}`} />

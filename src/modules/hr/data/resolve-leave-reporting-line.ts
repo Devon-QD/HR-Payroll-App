@@ -408,7 +408,7 @@ export function describeLeaveReportingLineIssue(
     case "FINAL_NOT_CONFIGURED":
       return "Leave workflow requires a final approver position. Set it in Settings → Leave approval options.";
     case "FINAL_POSITION_NOT_FOUND":
-      return "The configured final leave approver position could not be found.";
+      return "The final approver for leave isn't set up correctly. Ask an administrator to check the leave approval settings.";
     case "FINAL_POSITION_VACANT":
       return `The final approver position (${line.finalApprover.positionTitle || "configured position"}) has no assigned employee.`;
     case "FINAL_USER_MISSING":

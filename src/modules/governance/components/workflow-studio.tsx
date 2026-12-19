@@ -14,6 +14,7 @@ import { Modal } from "@/src/components/app/overlays/modal";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
+import { useUnsavedChangesWarning } from "@/src/lib/use-unsaved-changes";
 import { assignWorkflow, checkWorkflow, discardWorkflowVersion, endWorkflowRule, previewRoute, publishWorkflow, saveWorkflowDraft } from "@/src/modules/governance/actions/workspace";
 import { RouteSteps } from "@/src/modules/governance/components/route-steps";
 import { selectorText, SelectorFields, StagePanel, type Mode } from "@/src/modules/governance/components/studio-stage-panel";
@@ -59,12 +60,8 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
     const timer = setTimeout(() => { previewRoute({ employeeId, requestType, graph }).then((route) => { if (on) setLive({ key, route }); }, () => undefined); }, 350);
     return () => { on = false; clearTimeout(timer); };
   }, [key, graph, employeeId, requestType]);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  // Closing the tab or following a link with an unsaved draft asks first.
+  const unsavedDialog = useUnsavedChangesWarning(dirty);
 
   const quickIssues = useMemo(() => issues ?? validateGraph(graph), [issues, graph]);
   const broken = quickIssues.some((i) => i.level === "error");
@@ -140,6 +137,7 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
       ) : null}
 
       {confirmDialog}
+      {unsavedDialog}
       <Modal open={publishing != null} onOpenChange={(o) => { if (!o) setPublishing(null); }} title="Publish this workflow" description="New requests use it. Requests already open keep the version they started with." footer={<><Button type="button" variant="outline" onClick={() => setPublishing(null)}>Cancel</Button><Button type="button" disabled={change.pending} onClick={publish}>{change.pending ? "Publishing…" : publishing?.from ? "Schedule" : "Publish now"}</Button></>}>
         {publishing ? <div className="space-y-4 text-sm">{change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}{quickIssues.map((i, n) => <p key={n} className="text-warning-ink">{i.message}</p>)}<div><label htmlFor="pub-note" className="block font-medium">What changed</label><Input id="pub-note" className="mt-1.5" value={publishing.note} onChange={(e) => setPublishing({ ...publishing, note: e.target.value })} /></div><div><label htmlFor="pub-from" className="block font-medium">Start on (leave blank for now)</label><Input id="pub-from" type="date" className="mt-1.5" min={todayIsoDate()} value={publishing.from} onChange={(e) => setPublishing({ ...publishing, from: e.target.value })} /></div></div> : null}
       </Modal>

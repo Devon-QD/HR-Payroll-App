@@ -62,7 +62,7 @@ export async function recordLeaveOverride(
     where: { id: employeeId, organizationId },
     select: { id: true, employeeNumber: true, firstName: true, lastName: true },
   });
-  if (!employee) return { status: "error", message: "Employee not found." };
+  if (!employee) return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   const who = `${employee.employeeNumber} — ${employee.firstName} ${employee.lastName}`;
   const metadata = await getAuditRequestMetadata(formData);
 
@@ -212,8 +212,8 @@ export async function recordLeaveOverride(
         })
       : null,
   ]);
-  if (fromBalanceId && !from) fieldErrors.fromBalanceId = "That balance was not found.";
-  if (toBalanceId && !to) fieldErrors.toBalanceId = "That balance was not found.";
+  if (fromBalanceId && !from) fieldErrors.fromBalanceId = "We couldn't find this balance. It may have been deleted — refresh the page.";
+  if (toBalanceId && !to) fieldErrors.toBalanceId = "We couldn't find this balance. It may have been deleted — refresh the page.";
   if (from && to && from.leaveTypeId !== to.leaveTypeId) {
     fieldErrors.toBalanceId = "Days can only move to the same kind of leave.";
   }
@@ -380,7 +380,7 @@ export async function updateLeaveOverrideText(
     where: { id, organizationId },
     select: { id: true, employeeId: true, reason: true, authority: true },
   });
-  if (!existing) return { status: "error", message: "Override not found." };
+  if (!existing) return { status: "error", message: "We couldn't find this override. It may have been deleted — refresh the page." };
 
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
@@ -432,7 +432,7 @@ export async function deleteLeaveOverride(
       leaveType: { select: { name: true } },
     },
   });
-  if (!existing) return { status: "error", message: "Override not found." };
+  if (!existing) return { status: "error", message: "We couldn't find this override. It may have been deleted — refresh the page." };
   const metadata = await getAuditRequestMetadata(formData);
 
   try {

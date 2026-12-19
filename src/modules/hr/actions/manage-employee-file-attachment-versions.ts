@@ -66,7 +66,7 @@ export async function restoreEmployeeCredentialAttachmentVersion(
   });
 
   if (!credential) {
-    return { status: "error", message: "Credential not found." };
+    return { status: "error", message: "We couldn't find this credential. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(credential.employee.fileFrozenAt)) {
@@ -147,7 +147,7 @@ export async function restoreEmployeeTrainingAttachmentVersion(
   });
 
   if (!record) {
-    return { status: "error", message: "Training record not found." };
+    return { status: "error", message: "We couldn't find this training record. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(record.employee.fileFrozenAt)) {
@@ -228,7 +228,7 @@ export async function restoreEmployeeQualificationAttachmentVersion(
   });
 
   if (!document) {
-    return { status: "error", message: "Qualification document not found." };
+    return { status: "error", message: "We couldn't find this qualification document. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(document.employee.fileFrozenAt)) {
@@ -309,7 +309,7 @@ export async function restoreChecklistDirectAttachmentVersion(
   });
 
   if (!item) {
-    return { status: "error", message: "Checklist item not found." };
+    return { status: "error", message: "We couldn't find this checklist item. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(item.employee.fileFrozenAt)) {

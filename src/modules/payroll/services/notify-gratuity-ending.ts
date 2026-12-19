@@ -1,4 +1,5 @@
 import { NotificationSeverity } from "@/generated/prisma/client";
+import { humanizeEnum } from "@/src/lib/format";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { gratuityReminderWindow, payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { prisma } from "@/lib/prisma";
@@ -176,7 +177,7 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
     const settlementNote = early && !contract.gratuitySettlement?.earlyExitGratuity
       ? "The contract ends early: choose gratuity for time worked or no gratuity."
       : contract.gratuitySettlement
-      ? `Settlement status: ${contract.gratuitySettlement.status}.`
+      ? `Gratuity status: ${humanizeEnum(contract.gratuitySettlement.status)}.`
       : "No settlement saved yet.";
 
     const title =

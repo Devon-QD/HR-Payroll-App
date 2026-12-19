@@ -61,7 +61,7 @@ async function actor() {
   return { userId: viewer.userId, organizationId: viewer.organizationId, timeZone: viewer.timeZone };
 }
 
-const DENIED: NumberingState = { status: "error", message: "You are not authorised to manage numbering sequences." };
+const DENIED: NumberingState = { status: "error", message: "You don't have access to manage numbering sequences. Ask an administrator if you need it." };
 
 function failed(error: unknown): NumberingState {
   if (error instanceof NumberingError) return { status: "error", message: error.message };

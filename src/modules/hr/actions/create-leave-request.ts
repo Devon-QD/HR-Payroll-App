@@ -95,7 +95,7 @@ export async function createLeaveRequest(
   if (!isLeaveRequestMode(modeRaw)) {
     return {
       status: "error",
-      message: "Invalid leave request mode.",
+      message: "Something went wrong with this leave form. Refresh the page and try again.",
     };
   }
 
@@ -124,7 +124,7 @@ export async function createLeaveRequest(
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
@@ -176,7 +176,7 @@ export async function createLeaveRequest(
       message:
         mode === "onBehalf"
           ? "Select a valid employee in your organization."
-          : "Your employee record could not be found.",
+          : "Your sign-in isn't linked to an employee record yet. Ask HR to link it for you.",
       fieldErrors:
         mode === "onBehalf"
           ? { employeeId: "Select a valid employee." }
@@ -274,7 +274,7 @@ export async function createLeaveRequest(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the leave request details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -295,7 +295,7 @@ export async function createLeaveRequest(
     if (!returned || historicalRecord) {
       return {
         status: "error",
-        message: "The returned request to correct could not be found.",
+        message: "We couldn't find the request you're correcting. It may have been withdrawn — refresh the page.",
       };
     }
   }
@@ -338,7 +338,7 @@ export async function createLeaveRequest(
   if (!leaveTypeMeta) {
     return {
       status: "error",
-      message: "The selected leave type is invalid or inactive.",
+      message: "That leave type isn't available any more. Choose another leave type.",
     };
   }
 
@@ -506,7 +506,7 @@ export async function createLeaveRequest(
       if (engineMode === "AUTHORITATIVE") {
         return {
           status: "error",
-          message: "The approval route could not be worked out. Try again.",
+          message: "We couldn't work out who needs to approve this. Please try again. If it keeps happening, ask HR to check the approval settings.",
         };
       }
     }
@@ -739,7 +739,7 @@ export async function createLeaveRequest(
 
         if (!balance) {
           throw new Error(
-            "The leave balance for this request no longer exists.",
+            "We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.",
           );
         }
 
@@ -772,7 +772,7 @@ export async function createLeaveRequest(
 
         if (balanceResult.count !== 1) {
           throw new Error(
-            "Leave balance changed concurrently. Refresh and try again.",
+            "Someone else changed this leave balance at the same time. Refresh the page and try again.",
           );
         }
 

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -101,6 +102,9 @@ export function CorrespondenceForm({
   const [body, setBody] = useState(initial?.body ?? "");
   const [templateId, setTemplateId] = useState(initial?.templateId ?? "");
   const saveDraftSubmitRef = useRef<HTMLButtonElement>(null);
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  // Saving redirects to the letter; refused saves keep the warning.
+  const unsavedDialog = useUnsavedFormWarning(formElement);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -115,7 +119,8 @@ export function CorrespondenceForm({
       : `/people/employees/${employee.id}/documents`;
 
   return (
-    <form onSubmit={formAction}>
+    <form ref={setFormElement} onSubmit={formAction}>
+      {unsavedDialog}
       <input type="hidden" name="employeeId" value={employee.id} />
       {mode === "edit" && initial?.id ? (
         <input type="hidden" name="correspondenceId" value={initial.id} />

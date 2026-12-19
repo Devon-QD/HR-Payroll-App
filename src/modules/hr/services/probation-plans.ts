@@ -78,14 +78,14 @@ export async function completeReview(actor: LifecycleActor & { isHr: boolean }, 
   let finished: { name: string; employeeId: string; contractId: string; createdBy: string } | null = null;
   const result = await attempt(() => prisma.$transaction(async (tx) => {
     const review = await tx.probationReview.findFirst({ where: { id: input.reviewId, plan: { organizationId: actor.organizationId } }, include: { plan: { include: { contract: { select: { id: true, employee: who } } } } } });
-    if (!review || (review.plan.reviewerUserId !== actor.userId && !actor.isHr)) throw new Refused("That review was not found.");
+    if (!review || (review.plan.reviewerUserId !== actor.userId && !actor.isHr)) throw new Refused("We couldn't find this review. It may have been deleted — refresh the page.");
     const { plan } = review, { employee } = plan.contract;
     if (employee.id === actor.employeeId) throw new Refused("Nobody can review their own probation.");
     if (!(await tx.employmentContract.count({ where: { id: plan.contractId, ...live(actor.organizationId) } }))) throw new Refused("This probation has already been decided or has closed.");
     const objectives = parseObjectives(plan.objectives);
     const problem = reviewProblem(input, { objectives, needsAppraisal: review.needsAppraisal });
     if (problem) throw new Refused(problem);
-    if (input.appraisalId && !(await tx.performanceAppraisal.count({ where: { id: input.appraisalId, employeeId: employee.id } }))) throw new Refused("That appraisal was not found.");
+    if (input.appraisalId && !(await tx.performanceAppraisal.count({ where: { id: input.appraisalId, employeeId: employee.id } }))) throw new Refused("We couldn't find this appraisal. It may have been deleted — refresh the page.");
     const { count } = await tx.probationReview.updateMany({
       where: { id: review.id, completedAt: null },
       data: {

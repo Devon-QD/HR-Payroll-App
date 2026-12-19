@@ -83,7 +83,7 @@ export async function saveOpeningYtd(
 
   const employeeId = textValue(formData, "employeeId");
   if (!employeeId) {
-    return { status: "error", message: "Missing employee reference." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const fieldErrors: Record<string, string> = {};
@@ -128,7 +128,7 @@ export async function saveOpeningYtd(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the opening YTD information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -145,7 +145,7 @@ export async function saveOpeningYtd(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const taxProfile = await prisma.employeeTaxProfile.findUnique({
@@ -227,7 +227,7 @@ export async function saveOpeningYtd(
     console.error("Unable to save opening YTD:", error);
     return {
       status: "error",
-      message: "Unable to save opening YTD. Try again.",
+      message: "The opening year-to-date amounts couldn't be saved. Please try again.",
     };
   }
 

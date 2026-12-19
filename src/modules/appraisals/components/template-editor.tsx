@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/src/components/ui/field";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { saveAppraisalTemplate, type AppraisalFormState } from "@/src/modules/appraisals/actions/appraisal-actions";
 import {
   emptyQuestion,
@@ -39,6 +40,8 @@ export function TemplateEditor({ templateId, initial, initialStatus, usedByRound
   const [state, onSubmit, pending] = useKeepValuesFormAction(saveAppraisalTemplate, idle);
   const [t, setT] = useState<TemplateInput>(initial);
   const [status, setStatus] = useState(initialStatus || "DRAFT");
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement, state.status === "success" ? state : null);
   const errors = state.fieldErrors ?? {};
   const percents = sectionPercents(t.sections);
 
@@ -57,7 +60,8 @@ export function TemplateEditor({ templateId, initial, initialStatus, usedByRound
     setSection(i, { questions: t.sections[i]!.questions.map((q, k) => (k === j ? { ...q, ...patch } : q)) });
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6" data-testid="appraisal-template-form">
+    <form ref={setFormElement} onSubmit={onSubmit} className="space-y-6" data-testid="appraisal-template-form">
+      {unsavedDialog}
       {templateId ? <input type="hidden" name="templateId" value={templateId} /> : null}
       <input type="hidden" name="status" value={status} />
       <input type="hidden" name="template" value={JSON.stringify(t)} />

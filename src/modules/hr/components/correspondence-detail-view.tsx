@@ -25,6 +25,7 @@ import {
   issueEmployeeCorrespondence,
   sendCorrespondenceAcknowledgementReminder,
   supersedeEmployeeCorrespondence,
+  type CorrespondenceActionResult,
 } from "@/src/modules/hr/actions/manage-employee-correspondence";
 import { CorrespondenceResponseSection } from "@/src/modules/hr/components/correspondence-response-section";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
@@ -88,7 +89,7 @@ export function CorrespondenceDetailView({
   const [pending, startTransition] = useTransition();
 
   function runAction(
-    action: (formData: FormData) => Promise<void>,
+    action: (formData: FormData) => Promise<CorrespondenceActionResult>,
     successMessage: string,
   ) {
     const formData = new FormData();
@@ -97,7 +98,11 @@ export function CorrespondenceDetailView({
 
     startTransition(async () => {
       try {
-        await action(formData);
+        const result = await action(formData);
+        if (!result.ok) {
+          toast.error(result.message);
+          return;
+        }
         toast.success(successMessage);
         // Non-redirect actions mutate on the server; re-fetch so the page
         // reflects the new status.
@@ -107,7 +112,7 @@ export function CorrespondenceDetailView({
         // let Next.js handle it instead of toasting it as a failure.
         unstable_rethrow(error);
         toast.error(
-          error instanceof Error ? error.message : "Action failed.",
+          "That didn't work. Please refresh the page and try again.",
         );
       }
     });

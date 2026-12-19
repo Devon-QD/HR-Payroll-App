@@ -147,7 +147,7 @@ export async function requireCurrentUser() {
   const user = await getCurrentUser();
 
   if (!user?.isActive) {
-    throw new Error("An active user account is required.");
+    throw new Error("Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.");
   }
 
   return user;

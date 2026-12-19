@@ -33,7 +33,7 @@ export async function deleteAssets(
   formData: FormData,
 ): Promise<DeleteAssetsState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireAssetActor("approve_disposal");
@@ -58,7 +58,7 @@ export async function deleteAssets(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const deletion = await assertRecordDeletionAllowed(organizationId);

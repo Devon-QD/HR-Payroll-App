@@ -23,7 +23,7 @@ export async function uploadPositionJobDescription(_previous: JobDescriptionUplo
   if (!result.ok) return { status: "error", message: result.message };
   const actor = result.actor;
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   const positionId = typeof formData.get("positionId") === "string" ? String(formData.get("positionId")) : "";
   const noteRaw = formData.get("note");

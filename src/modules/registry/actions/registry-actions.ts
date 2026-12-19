@@ -56,7 +56,7 @@ async function activeViewer(): Promise<RegistryViewer | { error: string }> {
 export async function generateReferenceAction(_previous: GenerateState, formData: FormData): Promise<GenerateState> {
   const viewer = await activeViewer();
   if ("error" in viewer) return { status: "error", message: viewer.error };
-  if (!viewer.canGenerate) return { status: "error", message: "You are not authorised to generate references." };
+  if (!viewer.canGenerate) return { status: "error", message: "You don't have access to generate references. Ask an administrator if you need it." };
 
   const rawProject = text(formData, "projectCode").trim();
   const projectCode = rawProject ? normaliseProjectCode(rawProject) : null;

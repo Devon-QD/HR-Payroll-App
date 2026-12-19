@@ -52,7 +52,7 @@ export async function createSupplementalRun(input: {
   });
 
   if (!source) {
-    return { ok: false, message: "Source pay run not found." };
+    return { ok: false, message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!isPayRunPosted(source.status)) {
@@ -177,7 +177,7 @@ export async function createSupplementalRun(input: {
   if (snapshots.length === 0) {
     return {
       ok: false,
-      message: "No valid employee snapshots for this supplemental run.",
+      message: "There is nobody to pay on this extra run. Choose at least one person who is ready for payroll.",
     };
   }
 
@@ -199,7 +199,7 @@ export async function createSupplementalRun(input: {
       const runNumber = await allocateSystemReference(transaction, {
         organizationId: organization.id,
         sequenceCode: "PAY_RUN",
-        missingError: "The PAY_RUN numbering sequence is not configured.",
+        missingError: "Pay run numbers haven't been set up yet. Ask an administrator to set up the pay run numbering in Settings.",
       });
 
       const payRun = await transaction.payRun.create({

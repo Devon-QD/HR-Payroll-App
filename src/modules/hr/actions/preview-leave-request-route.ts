@@ -82,7 +82,7 @@ export async function previewLeaveRequestRoute(input: {
   historicalRecord?: boolean;
 }): Promise<LeaveRequestRoutePreview> {
   if (!isLeaveRequestMode(input.mode)) {
-    return { ok: false, message: "Invalid leave request mode.", steps: [] };
+    return { ok: false, message: "Something went wrong with this leave form. Refresh the page and try again.", steps: [] };
   }
 
   if (input.historicalRecord) {
@@ -111,7 +111,7 @@ export async function previewLeaveRequestRoute(input: {
   } catch {
     return {
       ok: false,
-      message: "An active user account is required.",
+      message: "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
       steps: [],
     };
   }
@@ -131,7 +131,7 @@ export async function previewLeaveRequestRoute(input: {
   });
 
   if (!employee) {
-    return { ok: false, message: "Employee not found.", steps: [] };
+    return { ok: false, message: "We couldn't find this employee. Their record may have been deleted — refresh the page.", steps: [] };
   }
 
   if (

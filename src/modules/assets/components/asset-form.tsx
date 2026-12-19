@@ -45,6 +45,7 @@ import {
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import {
   AdvancedOnly,
   CostField,
@@ -132,6 +133,10 @@ export function AssetForm({
   // creates the record (owner decision, 3 Dec 2026).
   const action = asset ? updateAsset : (submitRecordDraft as unknown as typeof updateAsset);
   const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  // A successful save redirects; refused saves keep the warning. A draft sent
+  // for review returns success and stays: that clears the warning too.
+  const unsavedDialog = useUnsavedFormWarning(formElement, state.status === "success" ? state : null);
   const [assetType, setAssetType] = useState<AssetTypeValue>(
     asset?.assetType ?? "LAPTOP",
   );
@@ -195,10 +200,12 @@ export function AssetForm({
 
   return (
     <form
+      ref={setFormElement}
       onSubmit={formAction}
       className={pageShellClassName("lg")}
       data-testid="asset-form"
     >
+      {unsavedDialog}
       {asset ? <input type="hidden" name="id" value={asset.id} /> : <input type="hidden" name="draftKind" value="ASSET" />}
       {!asset && draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       {asset?.updatedAt ? (

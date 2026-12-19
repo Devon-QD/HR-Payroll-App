@@ -308,7 +308,7 @@ export async function getSessionRateVersionUsage(
 ): Promise<RateVersionUsage> {
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    return { version: null, blockedReason: "No organisation for this session." };
+    return { version: null, blockedReason: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
   return getRateVersionUsage(organizationId, kind, key);
 }

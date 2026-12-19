@@ -7,6 +7,7 @@ import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
+import { Term } from "@/src/components/ui/term";
 import { payslipStatusBadgeVariant } from "@/src/config/ui-colors";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { PayslipDocument } from "@/src/modules/payroll/components/payslip-document";
@@ -152,6 +153,13 @@ export function PayslipPreviewView({
           </Badge>
         </section>
       ) : null}
+
+      {/* Screen only: the payslip itself stays a clean printable document. */}
+      <p className="mb-3 text-xs text-muted-foreground print:hidden" data-slot="payslip-words">
+        Words on this payslip: <Term code="PAYE">PAYE</Term> (income tax) ·{" "}
+        <Term code="NIS">NIS</Term> · <Term code="HS">Health surcharge</Term> ·{" "}
+        <Term code="YTD">Year to date</Term>
+      </p>
 
       <div className="payslip-print-page payslip-print-letter w-full min-w-0">
         <div className="mx-auto w-full min-w-0 max-w-[210mm]">

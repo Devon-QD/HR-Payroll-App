@@ -90,7 +90,7 @@ export async function submitEmployeeCorrespondenceResponse(
   const fieldErrors: Record<string, string> = {};
 
   if (!correspondenceId) {
-    return { status: "error", message: "Letter not found." };
+    return { status: "error", message: "We couldn't find this letter. It may have been deleted — refresh the page." };
   }
 
   if (body.length < 10) {
@@ -140,7 +140,7 @@ export async function submitEmployeeCorrespondenceResponse(
   });
 
   if (!correspondence) {
-    return { status: "error", message: "Letter not found." };
+    return { status: "error", message: "We couldn't find this letter. It may have been deleted — refresh the page." };
   }
 
   const existing = correspondence.responses[0] ?? null;
@@ -173,7 +173,7 @@ export async function submitEmployeeCorrespondenceResponse(
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to upload attachment.";
+      error instanceof Error ? error.message : "The attachment couldn't be uploaded. Please try again.";
     return { status: "error", message };
   }
 
@@ -257,7 +257,7 @@ export async function submitEmployeeCorrespondenceResponse(
     }
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to save your response.";
+      error instanceof Error ? error.message : "Your response couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -296,7 +296,7 @@ export async function reviewEmployeeCorrespondenceResponse(
   const reviewNote = nullableText(formData, "reviewNote");
 
   if (!responseId || !employeeId || !correspondenceId) {
-    return { status: "error", message: "Response not found." };
+    return { status: "error", message: "We couldn't find this response. It may have been deleted — refresh the page." };
   }
 
   const existing = await prisma.employeeCorrespondenceResponse.findFirst({
@@ -317,7 +317,7 @@ export async function reviewEmployeeCorrespondenceResponse(
   });
 
   if (!existing) {
-    return { status: "error", message: "Response not found." };
+    return { status: "error", message: "We couldn't find this response. It may have been deleted — refresh the page." };
   }
 
   if (!canHrReviewCorrespondenceResponse(existing)) {

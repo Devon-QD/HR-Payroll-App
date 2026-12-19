@@ -19,7 +19,7 @@ export function isRestoreUploadId(value: string | null | undefined): value is st
 
 /** File name in the restore volume; the server helper accepts only this shape. */
 export function restoreUploadFileName(id: string): string {
-  if (!isRestoreUploadId(id)) throw new Error("Bad upload id.");
+  if (!isRestoreUploadId(id)) throw new Error("Something went wrong opening this upload. Refresh the page and try again.");
   return `${id}.tar.gpg`;
 }
 

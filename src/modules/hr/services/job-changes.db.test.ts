@@ -169,7 +169,7 @@ describe.skipIf(!url)("Job changes (database)", () => {
     // fin answers to gm, so gm's seat can't answer to fin.
     expect(await s.propose("adm", "ao1", "gm", { reportsToPositionId: s.seat.fin })).toMatchObject({ ok: false, message: expect.stringContaining("answers to theirs") });
     const other = await setup();
-    expect(await jobs.proposeJobChange(other.as("gm"), { ...s.input("ao1", "ao2"), departmentId: s.depts.accounts! }, TODAY)).toMatchObject({ ok: false, message: "That person was not found." });
+    expect(await jobs.proposeJobChange(other.as("gm"), { ...s.input("ao1", "ao2"), departmentId: s.depts.accounts! }, TODAY)).toMatchObject({ ok: false, message: "We couldn't find this person. Their record may have been deleted — refresh the page." });
     await prisma.employeeOffboardingCase.create({ data: { organizationId: s.organizationId, employeeId: s.employee.ao1, lastWorkingDate: day("2026-12-31"), reason: "RESIGNATION" } });
     expect(await s.propose("gm", "ao1", "ao2")).toMatchObject({ ok: false, message: expect.stringContaining("is leaving") });
   });

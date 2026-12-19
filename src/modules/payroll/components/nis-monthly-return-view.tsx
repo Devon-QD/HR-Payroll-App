@@ -3,6 +3,7 @@ import { AlertTriangle, Printer } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { MoneyAmount } from "@/src/components/money-amount";
+import { Term } from "@/src/components/ui/term";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { NisMonthlyReturn, NisReturnGroup } from "@/src/modules/payroll/data/get-nis-monthly-return";
 import { ReportEmptyState, ReportGenerateButton, ReportLayout } from "@/src/modules/reports/components/report-layout";
@@ -87,7 +88,13 @@ export function NisMonthlyReturnView({ data }: { data: NisMonthlyReturn }) {
   return (
     <ReportLayout
       title="NIS monthly return (NI 184 / NI 187)"
-      description={`Contribution schedule and summary for ${data.monthLabel}, from posted payslips. Submit and pay NIBTT by the last day of the month, at the latest ${data.dueDate ? date(data.dueDate) : "the 15th of the next month"} (25% penalty after that).`}
+      description={
+        <>
+          Contribution schedule and summary for {data.monthLabel}, from posted payslips. Submit and pay{" "}
+          <Term code="NIB">NIBTT</Term> by the last day of the month, at the latest{" "}
+          {data.dueDate ? date(data.dueDate) : "the 15th of the next month"} (25% penalty after that).
+        </>
+      }
       actions={<ReportOverflowActions printHref={`/reports/payroll/nis-return/print?period=${data.periodKey}`} exportHref={`/reports/payroll/nis-return/export?period=${data.periodKey}`} />}
       filters={
         <form method="get" action="/reports/payroll/nis-return" className="flex flex-wrap items-end gap-3 print:hidden">

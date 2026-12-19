@@ -152,7 +152,7 @@ export async function savePayrollComponentDefinition(
       where: { id, organizationId: organization.id },
     });
     if (!existing) {
-      return { status: "error", message: "Component definition not found." };
+      return { status: "error", message: "We couldn't find the pay item you chose. It may have been removed — refresh the page and choose again." };
     }
 
     const duplicate = await prisma.payrollComponentDefinition.findFirst({
@@ -299,7 +299,7 @@ export async function saveEmployeeRecurringItem(
   const fieldErrors: Record<string, string> = {};
 
   if (!employeeId) {
-    return { status: "error", message: "Employee is required." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const employee = await prisma.employee.findFirst({
@@ -307,7 +307,7 @@ export async function saveEmployeeRecurringItem(
     select: { id: true },
   });
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const amount = parseMoney(textValue(formData, "amount"), "amount", fieldErrors);
@@ -363,7 +363,7 @@ export async function saveEmployeeRecurringItem(
       },
     });
     if (!existing) {
-      return { status: "error", message: "Recurring assignment not found." };
+      return { status: "error", message: "We couldn't find this regular pay item. It may have been deleted — refresh the page." };
     }
 
     const updated = await prisma.employeePayrollRecurringItem.update({

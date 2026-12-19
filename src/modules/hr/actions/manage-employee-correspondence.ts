@@ -40,6 +40,11 @@ export type CorrespondenceFormState = {
   fieldErrors?: Record<string, string>;
 };
 
+/** Result of the one-click letter actions (issue, archive, remind, …). */
+export type CorrespondenceActionResult =
+  | { ok: true }
+  | { ok: false; message: string };
+
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
@@ -173,7 +178,7 @@ function parseCorrespondenceFields(formData: FormData): {
   let category: CorrespondenceCategory | null = null;
 
   if (!isCorrespondenceCategory(categoryValue)) {
-    fieldErrors.category = "Select a valid category.";
+    fieldErrors.category = "Choose what kind of letter this is.";
   } else {
     category = categoryValue;
   }
@@ -183,7 +188,7 @@ function parseCorrespondenceFields(formData: FormData): {
   }
 
   if (!effectiveDate) {
-    fieldErrors.effectiveDate = "Enter the effective date.";
+    fieldErrors.effectiveDate = "Enter the date this letter takes effect.";
   }
 
   if (
@@ -192,7 +197,7 @@ function parseCorrespondenceFields(formData: FormData): {
     retentionUntil < effectiveDate
   ) {
     fieldErrors.retentionUntil =
-      "Retention date cannot be before the effective date.";
+      "The keep-until date can't be before the date the letter takes effect.";
   }
 
   return {
@@ -241,7 +246,7 @@ export async function createEmployeeCorrespondence(
   if (Object.keys(parsed.fieldErrors).length > 0 || !parsed.category) {
     return {
       status: "error",
-      message: "Review the correspondence details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: parsed.fieldErrors,
     };
   }
@@ -261,7 +266,7 @@ export async function createEmployeeCorrespondence(
   if (!employee) {
     return {
       status: "error",
-      message: "The employee record no longer exists.",
+      message: "We couldn't find this employee. Their record may have been deleted — refresh the page.",
     };
   }
 
@@ -349,7 +354,7 @@ export async function createEmployeeCorrespondence(
     const message =
       error instanceof Error
         ? error.message
-        : "Unable to save the correspondence.";
+        : "The letter couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -379,7 +384,7 @@ export async function updateEmployeeCorrespondence(
   if (Object.keys(parsed.fieldErrors).length > 0 || !parsed.category) {
     return {
       status: "error",
-      message: "Review the correspondence details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: parsed.fieldErrors,
     };
   }
@@ -412,14 +417,14 @@ export async function updateEmployeeCorrespondence(
   if (!existing) {
     return {
       status: "error",
-      message: "The correspondence record no longer exists.",
+      message: "We couldn't find this letter. It may have been deleted — refresh the page.",
     };
   }
 
   if (!canHrEditCorrespondence(existing.status)) {
     return {
       status: "error",
-      message: "Issued correspondence cannot be edited. Supersede it instead.",
+      message: "This letter has already been issued, so it can't be changed. Use Supersede to make a corrected copy.",
     };
   }
 
@@ -495,7 +500,7 @@ export async function updateEmployeeCorrespondence(
     const message =
       error instanceof Error
         ? error.message
-        : "Unable to update the correspondence.";
+        : "Your changes couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -505,11 +510,11 @@ export async function updateEmployeeCorrespondence(
 
 export async function issueEmployeeCorrespondence(
   formData: FormData,
-): Promise<void> {
+): Promise<CorrespondenceActionResult> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const employeeId = textValue(formData, "employeeId");
@@ -535,11 +540,11 @@ export async function issueEmployeeCorrespondence(
   });
 
   if (!existing) {
-    throw new Error("The correspondence record no longer exists.");
+    return { ok: false, message: "We couldn't find this letter. It may have been deleted — refresh the page." };
   }
 
   if (!canHrIssueCorrespondence(existing.status)) {
-    throw new Error("Only draft correspondence can be issued.");
+    return { ok: false, message: "This letter has already been issued. Refresh the page to see its latest status." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -590,15 +595,16 @@ export async function issueEmployeeCorrespondence(
   });
 
   await finalizeIssuedCorrespondence(correspondenceId, employeeId);
+  return { ok: true };
 }
 
 export async function supersedeEmployeeCorrespondence(
   formData: FormData,
-): Promise<void> {
+): Promise<CorrespondenceActionResult> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const employeeId = textValue(formData, "employeeId");
@@ -631,7 +637,7 @@ export async function supersedeEmployeeCorrespondence(
   });
 
   if (!existing) {
-    throw new Error("The correspondence record no longer exists.");
+    return { ok: false, message: "We couldn't find this letter. It may have been deleted — refresh the page." };
   }
 
   if (
@@ -640,7 +646,7 @@ export async function supersedeEmployeeCorrespondence(
       supersededById: existing.supersededBy?.id,
     })
   ) {
-    throw new Error("This letter cannot be superseded.");
+    return { ok: false, message: "This letter can't be replaced. Only issued letters that haven't already been replaced can be." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -696,11 +702,11 @@ export async function supersedeEmployeeCorrespondence(
 
 export async function sendCorrespondenceAcknowledgementReminder(
   formData: FormData,
-): Promise<void> {
+): Promise<CorrespondenceActionResult> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const employeeId = textValue(formData, "employeeId");
@@ -717,7 +723,7 @@ export async function sendCorrespondenceAcknowledgementReminder(
   });
 
   if (!existing) {
-    throw new Error("The correspondence record no longer exists.");
+    return { ok: false, message: "We couldn't find this letter. It may have been deleted — refresh the page." };
   }
 
   if (
@@ -725,7 +731,7 @@ export async function sendCorrespondenceAcknowledgementReminder(
     !existing.requiresAcknowledgement ||
     !existing.employeeVisible
   ) {
-    throw new Error("This letter does not have a pending acknowledgement.");
+    return { ok: false, message: "This letter isn't waiting for the employee to acknowledge it, so no reminder is needed." };
   }
 
   const result = await notifyCorrespondenceAcknowledgementReminders({
@@ -734,21 +740,20 @@ export async function sendCorrespondenceAcknowledgementReminder(
   });
 
   if (result.notified === 0) {
-    throw new Error(
-      "No reminder was sent. The employee may not have a linked user account.",
-    );
+    return { ok: false, message: "No reminder was sent because this employee doesn't have a sign-in yet. Give them a copy of the letter instead, or ask an administrator to create their sign-in." };
   }
 
   revalidateCorrespondencePaths(employeeId, correspondenceId);
+  return { ok: true };
 }
 
 export async function archiveEmployeeCorrespondence(
   formData: FormData,
-): Promise<void> {
+): Promise<CorrespondenceActionResult> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const employeeId = textValue(formData, "employeeId");
@@ -770,11 +775,11 @@ export async function archiveEmployeeCorrespondence(
   });
 
   if (!existing) {
-    throw new Error("The correspondence record no longer exists.");
+    return { ok: false, message: "We couldn't find this letter. It may have been deleted — refresh the page." };
   }
 
   if (!canHrArchiveCorrespondence(existing.status)) {
-    throw new Error("This correspondence is already archived.");
+    return { ok: false, message: "This letter is already archived." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -805,19 +810,20 @@ export async function archiveEmployeeCorrespondence(
   });
 
   revalidateCorrespondencePaths(employeeId, correspondenceId);
+  return { ok: true };
 }
 
 export async function acknowledgeEmployeeCorrespondence(
   formData: FormData,
-): Promise<void> {
+): Promise<CorrespondenceActionResult> {
   const actor = await requireActor("people.profile.view_own");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   if (!actor.actor.employeeId) {
-    throw new Error("Your account is not linked to an employee record.");
+    return { ok: false, message: "Your sign-in isn't linked to an employee record yet. Ask HR to link it for you." };
   }
 
   const correspondenceId = textValue(formData, "correspondenceId");
@@ -838,11 +844,11 @@ export async function acknowledgeEmployeeCorrespondence(
   });
 
   if (!existing) {
-    throw new Error("The correspondence record no longer exists.");
+    return { ok: false, message: "We couldn't find this letter. It may have been deleted — refresh the page." };
   }
 
   if (!canEmployeeAcknowledgeCorrespondence(existing)) {
-    throw new Error("This letter does not require acknowledgement.");
+    return { ok: false, message: "This letter doesn't need you to acknowledge it, or you already have." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -879,6 +885,7 @@ export async function acknowledgeEmployeeCorrespondence(
   });
 
   revalidateCorrespondencePaths(employeeId, correspondenceId);
+  return { ok: true };
 }
 
 export async function buildCorrespondenceFromTemplate(
@@ -961,11 +968,11 @@ export async function buildCorrespondenceFromTemplate(
  */
 export async function issueAssumptionOfDutyFromOffer(
   formData: FormData,
-): Promise<void> {
+): Promise<CorrespondenceActionResult> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const employeeId = textValue(formData, "employeeId");
@@ -999,15 +1006,15 @@ export async function issueAssumptionOfDutyFromOffer(
   });
 
   if (!offer) {
-    throw new Error("The offer letter no longer exists.");
+    return { ok: false, message: "We couldn't find this offer letter. It may have been deleted — refresh the page." };
   }
 
   if (offer.category !== "OFFER_LETTER") {
-    throw new Error("Assumption of duty can only be started from an offer letter.");
+    return { ok: false, message: "An assumption of duty form can only be started from an offer letter." };
   }
 
   if (offer.status !== "ISSUED" && offer.status !== "ACKNOWLEDGED") {
-    throw new Error("Issue the offer letter before creating assumption of duty.");
+    return { ok: false, message: "Issue the offer letter first, then start the assumption of duty form." };
   }
 
   const existingLinked = await prisma.employeeCorrespondence.findFirst({

@@ -18,7 +18,7 @@ export async function addToDraftRun(actor: PayrollActor, input: { payRunId: stri
       payslips: { select: { employeeId: true } },
     },
   });
-  if (!run) return { ok: false, message: "That pay run could not be found." };
+  if (!run) return { ok: false, message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   if (run.runKind !== "REGULAR" || run.status !== "DRAFT") return { ok: false, message: "People can only be added while a regular run is a draft." };
   const { periodStart, periodEnd } = run.payrollPeriod;
   const person = (
@@ -40,7 +40,7 @@ export async function addToDraftRun(actor: PayrollActor, input: { payRunId: stri
     await lockAdvisoryXact(tx, "pay-run", run.id);
     // Approving or posting changes the row, so hold it while it is checked.
     const [held] = await tx.$queryRaw<{ status: string }[]>(Prisma.sql`SELECT "status"::text AS "status" FROM "payroll"."pay_runs" WHERE "id" = ${run.id} FOR UPDATE`);
-    if (held?.status !== "DRAFT") return { ok: false, message: "This run is no longer a draft." };
+    if (held?.status !== "DRAFT") return { ok: false, message: "This pay run is no longer a draft, so it can't be changed. Refresh the page to see where it is now." };
     if (await tx.payslip.findFirst({ where: { payRunId: run.id, employeeId: input.employeeId }, select: { id: true } })) {
       return { ok: false, message: `${person.name} is already on this run.` };
     }

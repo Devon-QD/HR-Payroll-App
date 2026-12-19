@@ -31,6 +31,8 @@ type MePageHeaderProps = {
   titleAccentClassName?: string;
   /** Primary page actions. */
   actions?: ReactNode;
+  /** Help link target (a Guides anchor); `null` hides it. Defaults by address. */
+  helpHref?: string | null;
   className?: string;
 };
 
@@ -48,6 +50,7 @@ export function MePageHeader({
   avatar,
   titleAccentClassName,
   actions,
+  helpHref,
   className,
 }: MePageHeaderProps) {
   const pathname = usePathname();
@@ -69,6 +72,7 @@ export function MePageHeader({
       avatar={avatar}
       titleAccentClassName={titleAccentClassName}
       className={className}
+      helpHref={helpHref}
       actions={
         actions ? <PageActionsEnd>{actions}</PageActionsEnd> : undefined
       }

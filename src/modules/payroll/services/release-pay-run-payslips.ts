@@ -76,7 +76,7 @@ export async function releasePayRunPayslipsCore(input: {
   });
 
   if (!payRun || !canReleasePayRunPayslips(payRun.status)) {
-    throw new Error("Payslips can only be released for posted pay runs.");
+    throw new Error("Post this pay run first, then release the payslips.");
   }
 
   const eligible = payRun.payslips.filter((slip) =>

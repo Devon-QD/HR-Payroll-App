@@ -207,7 +207,7 @@ export async function moveResponsibilities(
   const { organizationId } = actor;
   const spec = SPEC[input.kind];
   if (!spec?.permission) return refuse("This has to be changed on its own page.");
-  if (!spec.permission.some(can)) return refuse("You do not have permission to move these.");
+  if (!spec.permission.some(can)) return refuse("You don't have access to move these. Ask an administrator if you need it.");
   if (input.employeeId === actor.employeeId) return refuse("These are your own, so someone else has to move them.");
   if (input.reason.length < 5) return refuse("Give a short reason.");
   const leaver = await prisma.employee.findFirst({ where: { id: input.employeeId, organizationId, AND: staffOnlyEmployeeWhere() }, select: { id: true } });

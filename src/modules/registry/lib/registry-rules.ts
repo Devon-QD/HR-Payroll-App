@@ -509,7 +509,7 @@ export function validateGenerateInput(
     errors.recordDate = "Enter a valid date.";
   }
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(input.idempotencyKey)) {
-    errors.idempotencyKey = "Reload the page and try again.";
+    errors.idempotencyKey = "Something went wrong. Refresh the page and try again.";
   }
   if (input.projectCode != null && !/^[A-Z0-9][A-Z0-9-]{0,19}$/.test(input.projectCode)) {
     errors.projectCode = "Enter a project code of up to 20 capital letters, digits or hyphens.";

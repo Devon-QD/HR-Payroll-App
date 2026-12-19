@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { humanizeEnum } from "@/src/lib/format";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -134,7 +135,7 @@ export async function createAchPaymentBatch(input: {
     actorUserId: input.actorUserId,
   });
   if (!organizationId) {
-    return { ok: false, error: "No organization is associated with this user." };
+    return { ok: false, error: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const run = await prisma.payRun.findFirst({
@@ -171,7 +172,7 @@ export async function createAchPaymentBatch(input: {
   });
 
   if (!run || !isPayRunPosted(run.status)) {
-    return { ok: false, error: "Posted pay run not found." };
+    return { ok: false, error: "We couldn't find this pay run, or it hasn't been posted yet. Refresh the page and try again." };
   }
 
   if (run.payrollPayments.length === 0) {
@@ -707,7 +708,7 @@ export async function approveAchPaymentBatch(input: {
   });
 
   if (!batch) {
-    return { ok: false, error: "Payment batch not found." };
+    return { ok: false, error: "We couldn't find this payment batch. It may have been deleted — refresh the page." };
   }
 
   if (batch.status === "VALIDATION_FAILED") {
@@ -721,7 +722,7 @@ export async function approveAchPaymentBatch(input: {
   if (batch.status !== "PENDING_APPROVAL" && batch.status !== "DRAFT" && batch.status !== "READY_FOR_APPROVAL") {
     return {
       ok: false,
-      error: `Batch ${batch.batchNumber} cannot be approved from status ${batch.status}.`,
+      error: `Payment batch ${batch.batchNumber} is ${humanizeEnum(batch.status).toLowerCase()}, so it can't be approved now. Refresh the page to see its latest status.`,
     };
   }
 
@@ -820,7 +821,7 @@ export async function generateAchPaymentBatchFile(input: {
   });
 
   if (!batch) {
-    return { ok: false, error: "Payment batch not found." };
+    return { ok: false, error: "We couldn't find this payment batch. It may have been deleted — refresh the page." };
   }
 
   const isManual =
@@ -845,7 +846,7 @@ export async function generateAchPaymentBatchFile(input: {
   ) {
     return {
       ok: false,
-      error: `Cannot generate file from batch status ${batch.status}.`,
+      error: `The bank file can't be made while this batch is ${humanizeEnum(batch.status).toLowerCase()}. Approve the batch first.`,
     };
   }
 
@@ -1063,7 +1064,7 @@ export async function cancelAchPaymentBatch(input: {
     include: { details: { select: { payrollPaymentAllocationId: true } } },
   });
   if (!batch) {
-    return { ok: false, error: "Payment batch not found." };
+    return { ok: false, error: "We couldn't find this payment batch. It may have been deleted — refresh the page." };
   }
   if (
     batch.status === "CANCELLED" ||
@@ -1072,7 +1073,7 @@ export async function cancelAchPaymentBatch(input: {
   ) {
     return {
       ok: false,
-      error: `Batch ${batch.batchNumber} cannot be cancelled from status ${batch.status}.`,
+      error: `Payment batch ${batch.batchNumber} is ${humanizeEnum(batch.status).toLowerCase()}, so it can't be cancelled.`,
     };
   }
 
@@ -1157,7 +1158,7 @@ export async function markAchPaymentBatchReleased(input: {
     },
   });
   if (!batch) {
-    return { ok: false, error: "Payment batch not found." };
+    return { ok: false, error: "We couldn't find this payment batch. It may have been deleted — refresh the page." };
   }
   if (
     !canMarkBatchSent(batch.status, batch.bankExportProfile.adapterKind)
@@ -1208,7 +1209,7 @@ export async function markAchPaymentBatchReconciled(input: {
     where: { id: input.batchId },
   });
   if (!batch) {
-    return { ok: false, error: "Payment batch not found." };
+    return { ok: false, error: "We couldn't find this payment batch. It may have been deleted — refresh the page." };
   }
   if (batch.status !== "RELEASED" && batch.status !== "EXPORTED") {
     return {

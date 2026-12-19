@@ -22,7 +22,7 @@ async function editor() {
   const session = await requireActor("administration.manage", "administration.manage_organization");
   if (!session.ok) return { ok: false as const, message: session.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   return { ok: true as const, actor: session.actor, organizationId };
 }
 

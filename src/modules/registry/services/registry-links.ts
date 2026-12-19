@@ -137,8 +137,8 @@ export async function resolveLinkTarget(
 
 async function loadEditableRecord(db: Db, viewer: RegistryViewer, recordId: string) {
   const record = await db.registryRecord.findFirst({ where: { id: recordId, organizationId: viewer.organizationId } });
-  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("The reference was not found.");
-  if (!canEditRecord(viewer, record)) throw new RegistryError("You cannot change the links of this reference.");
+  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("We couldn't find this reference. It may have been deleted — refresh the page.");
+  if (!canEditRecord(viewer, record)) throw new RegistryError("You don't have access to change the links of this reference. Ask a Registry manager if you need it.");
   return record;
 }
 
@@ -157,10 +157,10 @@ export async function addLink(
       throw new RegistryError("A reference cannot be linked to itself.");
     }
     const target = await resolveLinkTarget(tx, viewer.organizationId, input.targetType, input.targetId);
-    if (!target) throw new RegistryError("The record to link was not found.");
+    if (!target) throw new RegistryError("We couldn't find the record you chose to link. It may have been removed — refresh the page and choose again.");
     if (input.targetType === "REGISTRY_RECORD") {
       const other = await tx.registryRecord.findFirst({ where: { id: input.targetId, organizationId: viewer.organizationId } });
-      if (!other || !canSeeRecord(viewer, other)) throw new RegistryError("The record to link was not found.");
+      if (!other || !canSeeRecord(viewer, other)) throw new RegistryError("We couldn't find the record you chose to link. It may have been removed — refresh the page and choose again.");
     }
     const existing = await tx.registryLink.findFirst({
       where: { recordId: record.id, targetType: input.targetType, targetId: input.targetId, removedAt: null },
@@ -232,9 +232,9 @@ export async function removeLink(
     const link = await tx.registryLink.findFirst({
       where: { id: linkId, organizationId: viewer.organizationId, removedAt: null },
     });
-    if (!link) throw new RegistryError("The link was not found.");
+    if (!link) throw new RegistryError("We couldn't find this link. It may have been deleted — refresh the page.");
     const record = await loadEditableRecord(tx, viewer, link.recordId);
-    if (record.legalHold) throw new RegistryError("The reference is under legal hold; its links cannot be removed.");
+    if (record.legalHold) throw new RegistryError("This reference is on legal hold, so its links can't be removed. Ask a Registry manager to lift the hold first.");
     const target = canUseLinkTarget(viewer, link.targetType as LinkTargetType)
       ? await resolveLinkTarget(tx, viewer.organizationId, link.targetType as LinkTargetType, link.targetId)
       : null;

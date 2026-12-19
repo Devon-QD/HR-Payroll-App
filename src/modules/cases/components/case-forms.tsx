@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { useToastFormAction } from "@/src/lib/use-toast-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import {
   addCaseEntry,
   appealCase,
@@ -104,6 +105,8 @@ export function NewCaseDrawer({ staff, today, viewerEmployeeId }: { staff: Staff
     setOpen(false);
     if (result.id) router.push(`/cases/${result.id}`);
   });
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement);
   return (
     <Drawer
       open={open}
@@ -127,7 +130,8 @@ export function NewCaseDrawer({ staff, today, viewerEmployeeId }: { staff: Staff
         </>
       }
     >
-      <form id="new-case-form" onSubmit={run} className="space-y-4">
+      {unsavedDialog}
+      <form ref={setFormElement} id="new-case-form" onSubmit={run} className="space-y-4">
         <fieldset className="grid grid-cols-2 gap-2" aria-label="Case type">
           {(["DISCIPLINARY", "GRIEVANCE"] as const).map((value) => (
             <label
@@ -205,8 +209,12 @@ export function NewCaseDrawer({ staff, today, viewerEmployeeId }: { staff: Staff
 export function AddEntryForm({ caseId, role, today }: { caseId: string; role: "manager" | "employee"; today: string }) {
   const [key, setKey] = useState(0);
   const [run, pending] = useCaseAction(addCaseEntry, () => setKey((k) => k + 1));
+  // A successful add remounts the form (new key), which starts it clean.
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement);
   return (
-    <form key={key} onSubmit={run} className="space-y-3" encType="multipart/form-data" data-testid="case-add-entry">
+    <form key={key} ref={setFormElement} onSubmit={run} className="space-y-3" encType="multipart/form-data" data-testid="case-add-entry">
+      {unsavedDialog}
       <input type="hidden" name="caseId" value={caseId} />
       {role === "manager" ? (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -513,6 +521,8 @@ export function EditCaseDrawer({
     setOpen(false);
     router.refresh();
   });
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement);
   const categories = CATEGORIES_BY_TYPE[type];
   return (
     <Drawer
@@ -537,7 +547,8 @@ export function EditCaseDrawer({
         </>
       }
     >
-      <form id={`edit-case-form-${caseId}`} onSubmit={run} className="space-y-4">
+      {unsavedDialog}
+      <form ref={setFormElement} id={`edit-case-form-${caseId}`} onSubmit={run} className="space-y-4">
         <input type="hidden" name="caseId" value={caseId} />
         {canChangePerson ? (
           <PersonSelect

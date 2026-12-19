@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
 import { CalmCard } from "@/src/components/record/detail";
+import { Term } from "@/src/components/ui/term";
 import { Badge } from "@/components/ui/badge";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isoDateInTimeZone } from "@/src/lib/today";
@@ -34,7 +35,12 @@ export default async function InventoryStocktakesPage() {
     <InventoryFrame
       access={access}
       current="stocktakes"
-      description="Count what is on the shelves. Differences are explained, approved, and then the stock is set to the count in one movement."
+      description={
+        <>
+          <Term code="STOCKTAKE">Count what is on the shelves</Term>. Differences are explained, approved, and then the
+          stock is set to the count in one movement.
+        </>
+      }
     >
       {canCount ? (
         <CalmCard title="Start a count">

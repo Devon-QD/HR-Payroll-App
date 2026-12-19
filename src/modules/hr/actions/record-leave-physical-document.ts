@@ -51,7 +51,7 @@ export async function recordLeavePhysicalDocument(
 
   const leaveRequestId = textValue(formData, "leaveRequestId");
   if (!leaveRequestId) {
-    return { status: "error", message: "Leave request is required." };
+    return { status: "error", message: "Something went wrong opening this leave request. Refresh the page and try again." };
   }
 
   const note = nullableText(formData, "physicalDocumentNote");
@@ -91,7 +91,7 @@ export async function recordLeavePhysicalDocument(
   });
 
   if (!request) {
-    return { status: "error", message: "Leave request not found." };
+    return { status: "error", message: "We couldn't find this leave request. It may have been deleted — refresh the page." };
   }
 
   const organizationAccess = assertLeaveRequestSameOrganization(

@@ -65,13 +65,13 @@ export async function requireInventoryPage(permission?: InventoryPermission): Pr
   return access;
 }
 
-export const INVENTORY_DENIED = "You do not have permission to do that in Inventory.";
+export const INVENTORY_DENIED = "You don't have access to do that in Inventory. Ask an administrator if you need it.";
 
 /** Server-action gate: the session user must hold the permission (checked on the server, every time). */
 export async function requireInventoryActor(
   permission: InventoryPermission,
 ): Promise<{ ok: true; userId: string; organizationId: string; capabilities: UserCapabilities } | { ok: false; message: string }> {
-  if (!(await isFeatureEnabled("assets"))) return { ok: false, message: "Assets are not enabled." };
+  if (!(await isFeatureEnabled("assets"))) return { ok: false, message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   const capabilities = await getUserCapabilities();
   if (!capabilities) return { ok: false, message: "Sign in again to continue." };
   const organizationId = await getSessionOrganizationId();

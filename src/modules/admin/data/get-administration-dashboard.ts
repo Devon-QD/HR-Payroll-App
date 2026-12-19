@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { humanizeEnum } from "@/src/lib/format";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export type AdministrationDashboardData = {
@@ -141,7 +142,7 @@ export async function getAdministrationDashboard(): Promise<AdministrationDashbo
       detail:
         organization.status === "ACTIVE"
           ? "The Organization is active."
-          : `Current status: ${organization.status}.`,
+          : `Current status: ${humanizeEnum(organization.status)}.`,
     },
     {
       key: "users",

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
+import { Term } from "@/src/components/ui/term";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { DutyAside, DutyStepForm, WithdrawCallBackButton } from "@/src/modules/hr/components/duty-form";
@@ -76,7 +77,15 @@ export default async function DutyPageView({ params }: { params: Promise<{ id: s
       {page.notBack && !employee ? <p role="note" className="flex items-start gap-2 text-sm font-medium text-warning-ink"><CircleAlert className="mt-0.5 size-4 shrink-0" />{page.notBack.by ?? "Their supervisor"} told HR on {formatDisplayDateTime(page.notBack.at)} that they are not at work.{page.notBack.note ? ` ${page.notBack.note}` : ""}</p> : null}
       {page.recalled ? <p role="note" className="text-sm font-medium text-warning-ink">Called back to work{page.recalled.by ? ` by ${page.recalled.by}` : ""} for {formatDisplayDate(page.recalled.day)}. {page.recalled.reason}</p> : null}
       {page.endedEarly ? <p role="note" className="text-sm" data-testid="duty-ended-early">The leave was due to end on {formatDisplayDate(page.endedEarly.was)}. It ended early.{page.endedEarly.daysReturned > 0 ? ` Days given back to the balance: ${page.endedEarly.daysReturned}.` : ""}</p> : null}
-      <CalmCard icon={ClipboardCheck} title="The form">
+      <CalmCard
+        icon={ClipboardCheck}
+        title="The form"
+        meta={
+          <Term code={page.kind === "LEAVE" ? "RESUMPTION_OF_DUTY" : "ASSUMPTION_OF_DUTY"} className="text-sm text-muted-foreground">
+            What is this form?
+          </Term>
+        }
+      >
         <div className="space-y-5">
           <p className="text-sm">{dutyDeclaration(page.kind, details, supervisor?.day ?? employee?.day ?? null, page.recalled != null)}</p>
           <DetailList>

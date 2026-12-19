@@ -191,7 +191,7 @@ export async function classifyLocations(
   const actor = await requireAssetActor("view");
   if (!actor.ok) return fail(actor.message);
   const { access } = actor;
-  if (!access.canEverywhere("manage_locations")) return fail("You do not have permission to perform this action.");
+  if (!access.canEverywhere("manage_locations")) return fail("You don't have access to do this. Ask an administrator if you need it.");
   const locationIds = ids(formData, "locationIds");
   const kindRaw = text(formData, "kind");
   const parentId = text(formData, "parentId") || null;

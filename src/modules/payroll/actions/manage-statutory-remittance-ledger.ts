@@ -60,7 +60,7 @@ export async function markStatutoryRemittancePrepared(
 
   const entryId = textValue(formData, "entryId");
   if (!entryId) {
-    return { status: "error", message: "Ledger entry is required." };
+    return { status: "error", message: "Something went wrong opening this payment record. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -68,7 +68,7 @@ export async function markStatutoryRemittancePrepared(
   });
   const entry = await loadLedgerEntry(entryId, organization.id);
   if (!entry) {
-    return { status: "error", message: "Remittance ledger entry not found." };
+    return { status: "error", message: "We couldn't find this payment record. It may have been deleted — refresh the page." };
   }
 
   if (!canMarkRemittancePrepared(entry.status)) {
@@ -130,7 +130,7 @@ export async function markStatutoryRemittancePaidFiled(
   const notes = textValue(formData, "notes");
 
   if (!entryId) {
-    return { status: "error", message: "Ledger entry is required." };
+    return { status: "error", message: "Something went wrong opening this payment record. Refresh the page and try again." };
   }
 
   if (!reference) {
@@ -147,7 +147,7 @@ export async function markStatutoryRemittancePaidFiled(
     if (Number.isNaN(parsed.getTime())) {
       return {
         status: "error",
-        message: "Paid / filed date is invalid.",
+        message: "Enter the paid or filed date as day/month/year.",
         fieldErrors: { paidFiledOn: "Use a valid date." },
       };
     }
@@ -159,7 +159,7 @@ export async function markStatutoryRemittancePaidFiled(
   });
   const entry = await loadLedgerEntry(entryId, organization.id);
   if (!entry) {
-    return { status: "error", message: "Remittance ledger entry not found." };
+    return { status: "error", message: "We couldn't find this payment record. It may have been deleted — refresh the page." };
   }
 
   if (!canMarkRemittancePaidFiled(entry.status)) {
@@ -247,7 +247,7 @@ export async function correctStatutoryRemittancePaidFiled(
   const reason = textValue(formData, "reason");
 
   if (!entryId) {
-    return { status: "error", message: "Ledger entry is required." };
+    return { status: "error", message: "Something went wrong opening this payment record. Refresh the page and try again." };
   }
   if (!reference) {
     return {
@@ -277,7 +277,7 @@ export async function correctStatutoryRemittancePaidFiled(
   });
   const entry = await loadLedgerEntry(entryId, organization.id);
   if (!entry) {
-    return { status: "error", message: "Remittance ledger entry not found." };
+    return { status: "error", message: "We couldn't find this payment record. It may have been deleted — refresh the page." };
   }
   if (!canCorrectRemittancePaidFiled(entry.status)) {
     return {
@@ -344,7 +344,7 @@ export async function undoStatutoryRemittancePaidFiled(
   const entryId = textValue(formData, "entryId");
   const reason = textValue(formData, "reason");
   if (!entryId) {
-    return { status: "error", message: "Ledger entry is required." };
+    return { status: "error", message: "Something went wrong opening this payment record. Refresh the page and try again." };
   }
   if (!reason) {
     return {
@@ -359,7 +359,7 @@ export async function undoStatutoryRemittancePaidFiled(
   });
   const entry = await loadLedgerEntry(entryId, organization.id);
   if (!entry) {
-    return { status: "error", message: "Remittance ledger entry not found." };
+    return { status: "error", message: "We couldn't find this payment record. It may have been deleted — refresh the page." };
   }
   if (!canCorrectRemittancePaidFiled(entry.status)) {
     return {

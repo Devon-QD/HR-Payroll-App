@@ -117,7 +117,7 @@ export async function createTemplate(actor: Actor, input: { name: string; descri
 export async function saveDraft(actor: Actor, input: { templateId: string; graph: WorkflowGraph; changeNote?: string | null; expectedUpdatedAt?: string | null }): Promise<Result<{ versionId: string; updatedAt: string }>> {
   return changing(actor.organizationId, async (tx) => {
     const template = await tx.workflowTemplate.findFirst({ where: { id: input.templateId, organizationId: actor.organizationId, isActive: true } });
-    if (!template) return refuse("That workflow was not found.");
+    if (!template) return refuse("We couldn't find this workflow. It may have been deleted — refresh the page.");
     const draft = await tx.approvalPolicyVersion.findFirst({ where: { organizationId: actor.organizationId, processKey: templateKey(template.id), status: "DRAFT" } });
     if (draft && input.expectedUpdatedAt && draft.updatedAt.toISOString() !== input.expectedUpdatedAt) return refuse("Someone else saved this draft. Refresh to see their changes.");
     const data = { config: input.graph as unknown as Prisma.InputJsonValue, changeNote: input.changeNote?.trim().slice(0, 500) || null };
@@ -185,7 +185,7 @@ export async function renameTemplate(actor: Actor, input: { templateId: string; 
   if (!name) return refuse("Give the workflow a name.");
   return changing(actor.organizationId, async (tx) => {
     const template = await tx.workflowTemplate.findFirst({ where: { id: input.templateId, organizationId: actor.organizationId, isActive: true } });
-    if (!template) return refuse("That workflow was not found.");
+    if (!template) return refuse("We couldn't find this workflow. It may have been deleted — refresh the page.");
     if (await tx.workflowTemplate.findFirst({ where: { organizationId: actor.organizationId, id: { not: template.id }, name: { equals: name, mode: "insensitive" } } })) return refuse("Another workflow already has this name.");
     await tx.workflowTemplate.update({ where: { id: template.id }, data: { name, description } });
     await audit(tx, actor, { action: "UPDATE", entityType: "WorkflowTemplate", entityId: template.id, description: `Changed the details of the workflow "${template.name}".`, before: { name: template.name, description: template.description }, after: { name, description } });

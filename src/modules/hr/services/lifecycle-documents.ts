@@ -39,7 +39,7 @@ export async function cancelDocument(actor: LifecycleActor, input: { id: string;
   if (reason.length < 3) return { ok: false, message: "Say why it is cancelled." };
   return prisma.$transaction(async (tx) => {
     const row = await tx.lifecycleDocument.findFirst({ where: { id: input.id, organizationId: actor.organizationId }, select: { reference: true, employeeId: true } });
-    if (!row || row.employeeId === actor.employeeId) return { ok: false, message: "That document was not found." };
+    if (!row || row.employeeId === actor.employeeId) return { ok: false, message: "We couldn't find this document. It may have been deleted — refresh the page." };
     const done = await tx.lifecycleDocument.updateMany({ where: { id: input.id, cancelledAt: null }, data: { cancelledAt: new Date(), cancelledByUserId: actor.userId, cancelReason: reason } });
     if (!done.count) return { ok: false, message: "It is already cancelled." };
     await recordAuditEvent(tx, { userId: actor.userId, organizationId: actor.organizationId, moduleKey: "hr", action: "CANCEL", entityType: "LifecycleDocument", entityId: input.id, description: `Cancelled ${row.reference}.`, newValues: { reason }, ...actor.audit });

@@ -273,7 +273,7 @@ export async function buildDocument(input: { organizationId: string; employeeId:
     prisma.employee.findFirst({ where: { id: input.employeeId, organizationId: input.organizationId, deletedAt: null, AND: staffOnlyEmployeeWhere() }, select: EMPLOYEE }),
     prisma.organization.findUniqueOrThrow({ where: { id: input.organizationId }, select: { name: true } }),
   ]);
-  if (!employee) return { ok: false, message: "That person was not found." };
+  if (!employee) return { ok: false, message: "We couldn't find this person. Their record may have been deleted — refresh the page." };
   const built = await BUILD[input.kind]({ organizationId: input.organizationId, employee, assets: input.assets });
   if (typeof built === "string") return { ok: false, message: built };
   return {

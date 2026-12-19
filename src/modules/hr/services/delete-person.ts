@@ -111,7 +111,7 @@ export async function deletePerson(input: {
   metadata?: AuditRequestMetadata;
 }): Promise<DeletePersonResult> {
   const check = await checkPersonDelete(input.employeeId, input.organizationId, input.actor);
-  if (!check) return { ok: false, message: "Person not found." };
+  if (!check) return { ok: false, message: "We couldn't find this person. Their record may have been deleted — refresh the page." };
   if (!check.decision.ok) return { ok: false, message: check.decision.message };
 
   const now = new Date();

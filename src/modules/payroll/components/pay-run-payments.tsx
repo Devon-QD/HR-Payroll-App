@@ -3,6 +3,7 @@
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { humanizeEnum } from "@/src/lib/format";
 import { HelpHint } from "@/src/components/ui/help-hint";
+import { Term } from "@/src/components/ui/term";
 import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -408,11 +409,12 @@ export function PayRunPaymentsView({
       <HelpHint className="mb-4">
         After prepare, payment snapshots are frozen — changing employee bank
         accounts later does not rewrite these rows. Use Excel for bank-website
-        entry; mark sent only after the bank portal confirms.
+        entry; mark sent only after the bank portal confirms, then{" "}
+        <Term code="RECONCILED">reconcile</Term> once the bank statement shows the payments.
         {flags.achExportEnabled && !flags.allowBatchSelfApproval ? (
           <>
             {" "}
-            ACH batches need a second person: whoever prepares a batch can’t
+            <Term code="ACH">ACH</Term> batches need a second person: whoever prepares a batch can’t
             also approve it.
           </>
         ) : null}

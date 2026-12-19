@@ -50,7 +50,7 @@ export async function previewJobChange(input: JobChangeInput): Promise<ImpactAns
     prisma.department.count({ where: { id: given.departmentId, organizationId } }),
     given.positionId ? prisma.position.count({ where: { id: given.positionId, departmentId: given.departmentId } }) : 1,
   ]);
-  if (!employee || !department || !position) return { ok: false, message: "That person, department or position was not found." };
+  if (!employee || !department || !position) return { ok: false, message: "We couldn't find the person, department or position you chose. It may have been removed — refresh the page and choose again." };
   const placement: Placement = placementOf(given.kind);
   const rows = await assessSeatChange(organizationId, given.employeeId, { placement, departmentId: given.departmentId, positionId: given.positionId || null, reportsToPositionId: placement === "MOVE" ? given.reportsToPositionId || null : null, from: given.effectiveFrom, to: isDay(given.effectiveTo) ? given.effectiveTo : null });
   return { ok: true, rows: openLinks(rows, gate.can) };
@@ -69,7 +69,7 @@ export async function answerJobChange(input: { id: string; approve: boolean; not
   if (!gate.ok) return { ok: false, message: gate.message };
   const id = text(input?.id, 60);
   const row = await prisma.employeeJobChange.findFirst({ where: { id, organizationId: gate.actor.organizationId } });
-  if (!row) return { ok: false, message: "That job change was not found." };
+  if (!row) return { ok: false, message: "We couldn't find this job change. It may have been deleted — refresh the page." };
   // Worked out again here, so what is kept is what was true at the decision.
   const impact = input.approve === true ? await assessSeatChange(row.organizationId, row.employeeId, { placement: row.placement as Placement, departmentId: row.toDepartmentId, positionId: row.toPositionId, reportsToPositionId: row.reportsToPositionId, from: row.effectiveFrom.toISOString().slice(0, 10), to: row.effectiveTo?.toISOString().slice(0, 10) ?? null }) : [];
   const result = await decideJobChange(gate.actor, { id, approve: input.approve === true, note: text(input.note, 1000), seen: text(input.seen, 40) }, impact);

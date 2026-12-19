@@ -61,46 +61,46 @@ export async function assertOwnedLookups(
 ) {
   if (input.locationId) {
     const location = await tx.location.findFirst({ where: { id: input.locationId, organizationId }, select: { id: true } });
-    if (!location) throw new RegistryError("The location was not found.");
+    if (!location) throw new RegistryError("We couldn't find the location you chose. It may have been removed — refresh the page and choose again.");
   }
   if (input.businessUnitId) {
     const unit = await tx.businessUnit.findFirst({ where: { id: input.businessUnitId, organizationId }, select: { id: true } });
-    if (!unit) throw new RegistryError("The branch was not found.");
+    if (!unit) throw new RegistryError("We couldn't find the branch you chose. It may have been removed — refresh the page and choose again.");
   }
   if (input.responsibleDepartmentId) {
     const department = await tx.department.findFirst({
       where: { id: input.responsibleDepartmentId, organizationId },
       select: { id: true },
     });
-    if (!department) throw new RegistryError("The responsible department was not found.");
+    if (!department) throw new RegistryError("We couldn't find the responsible department you chose. It may have been removed — refresh the page and choose again.");
   }
   if (input.issuingAuthorityId) {
     const authority = await tx.registryDestination.findFirst({
       where: { id: input.issuingAuthorityId, organizationId },
       select: { id: true },
     });
-    if (!authority) throw new RegistryError("The issuing authority was not found.");
+    if (!authority) throw new RegistryError("We couldn't find the issuing authority you chose. It may have been removed — refresh the page and choose again.");
   }
   if (input.departmentId) {
     const department = await tx.department.findFirst({
       where: { id: input.departmentId, organizationId, isActive: true },
       select: { id: true },
     });
-    if (!department) throw new RegistryError("The originating department was not found.");
+    if (!department) throw new RegistryError("We couldn't find the originating department you chose. It may have been removed — refresh the page and choose again.");
   }
   if (input.destinationId) {
     const destination = await tx.registryDestination.findFirst({
       where: { id: input.destinationId, organizationId, isActive: true },
       select: { id: true },
     });
-    if (!destination) throw new RegistryError("The destination was not found.");
+    if (!destination) throw new RegistryError("We couldn't find the destination you chose. It may have been removed — refresh the page and choose again.");
   }
   if (input.categoryId) {
     const category = await tx.registryCategory.findFirst({
       where: { id: input.categoryId, organizationId, isActive: true },
       select: { id: true },
     });
-    if (!category) throw new RegistryError("The category was not found.");
+    if (!category) throw new RegistryError("We couldn't find the category you chose. It may have been removed — refresh the page and choose again.");
   }
 }
 
@@ -305,7 +305,7 @@ export async function loadForChange(tx: Tx, viewer: RegistryViewer, recordId: st
     where: { id: recordId, organizationId: viewer.organizationId },
     include: { referenceType: { select: { trackingMode: true, name: true } } },
   });
-  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("The record was not found.");
+  if (!record || !canSeeRecord(viewer, record)) throw new RegistryError("We couldn't find this record. It may have been deleted — refresh the page.");
   return record;
 }
 
@@ -424,9 +424,9 @@ export async function updateParticulars(
 ): Promise<{ changed: string[] }> {
   return prisma.$transaction(async (tx) => {
     const record = await loadForChange(tx, viewer, recordId);
-    if (!canEditRecord(viewer, record)) throw new RegistryError("You cannot edit this record.");
+    if (!canEditRecord(viewer, record)) throw new RegistryError("You don't have access to edit this reference. Ask a Registry manager if you need it.");
     if (record.version !== input.expectedVersion) {
-      throw new RegistryError("Someone else updated this record after you opened it. Reload to see their changes.");
+      throw new RegistryError("Someone else changed this reference after you opened it. Refresh the page to see their changes, then try again.");
     }
     const mode = coerceTrackingMode(record.referenceType.trackingMode);
     const data: Prisma.RegistryRecordUncheckedUpdateInput = {};
@@ -533,7 +533,7 @@ export async function updateParticulars(
       data: { ...data, version: { increment: 1 } },
     });
     if (updated.count !== 1) {
-      throw new RegistryError("Someone else updated this record after you opened it. Reload to see their changes.");
+      throw new RegistryError("Someone else changed this reference after you opened it. Refresh the page to see their changes, then try again.");
     }
     await tx.registryRecordActivity.createMany({
       data: changes.map((change) => ({
@@ -578,7 +578,7 @@ export async function addRecordNote(
   if (text.length > 4000) throw new RegistryError("Keep the update under 4000 characters.");
   await prisma.$transaction(async (tx) => {
     const record = await loadForChange(tx, viewer, recordId);
-    if (!canEditRecord(viewer, record)) throw new RegistryError("You cannot add updates to this record.");
+    if (!canEditRecord(viewer, record)) throw new RegistryError("You don't have access to add updates to this reference. Ask a Registry manager if you need it.");
     await tx.registryRecordActivity.create({
       data: { organizationId: viewer.organizationId, recordId, kind: "NOTE", message: text, userId: viewer.userId },
     });
@@ -608,7 +608,7 @@ export async function cancelReference(
   reason: string,
   audit: Partial<AuditRequestMetadata>,
 ): Promise<string> {
-  if (!viewer.canCancel) throw new RegistryError("You are not authorised to cancel or void references.");
+  if (!viewer.canCancel) throw new RegistryError("You don't have access to cancel or void references. Ask an administrator if you need it.");
   const why = reason.trim();
   if (why.length < 5) throw new RegistryError("Give the reason (at least a few words).");
   return prisma.$transaction(async (tx) => {
@@ -660,7 +660,7 @@ export async function setArchived(
   archived: boolean,
   audit: Partial<AuditRequestMetadata>,
 ): Promise<void> {
-  if (!viewer.canManage && !viewer.canCancel) throw new RegistryError("You are not authorised to archive references.");
+  if (!viewer.canManage && !viewer.canCancel) throw new RegistryError("You don't have access to archive references. Ask an administrator if you need it.");
   await prisma.$transaction(async (tx) => {
     const record = await loadForChange(tx, viewer, recordId);
     if (Boolean(record.archivedAt) === archived) return;

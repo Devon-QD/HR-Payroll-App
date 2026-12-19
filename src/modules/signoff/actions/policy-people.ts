@@ -15,7 +15,7 @@ async function acting(hrOnly: boolean): Promise<{ ok: true; actor: Actor } | { o
   const session = await requireActor(...(hrOnly ? POLICY_ADMIN_PERMISSIONS : []));
   if (!session.ok) return { ok: false, message: session.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   const { userId, employeeId } = session.actor;
   return { ok: true, actor: { organizationId, userId, employeeId, isHr: isPolicyAdmin(session.actor), audit: await getAuditRequestMetadata() } };
 }

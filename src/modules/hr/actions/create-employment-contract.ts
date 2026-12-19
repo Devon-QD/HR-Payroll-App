@@ -427,7 +427,7 @@ export async function createEmploymentContract(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -479,14 +479,14 @@ export async function createEmploymentContract(
   if (!employee) {
     return {
       status: "error",
-      message: "The employee record no longer exists.",
+      message: "We couldn't find this employee. Their record may have been deleted — refresh the page.",
     };
   }
 
   if (isNonEmployeePayee(employee.workforceCategory) && !endDate) {
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: {
         endDate:
           "Agents, board members, and contractors require an engagement end date.",
@@ -503,7 +503,7 @@ export async function createEmploymentContract(
     ) {
       return {
         status: "error",
-        message: "Review the contract information.",
+        message: "Some details need attention. Check the highlighted boxes and try again.",
         fieldErrors: {
           startDate:
             "When using the hire date, the start date must match the employee’s hire date.",
@@ -515,7 +515,7 @@ export async function createEmploymentContract(
   if (!startDate) {
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: {
         startDate: "Enter a valid start date.",
       },
@@ -525,7 +525,7 @@ export async function createEmploymentContract(
   if (endDate && endDate < startDate) {
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: {
         endDate: "The end date cannot be before the start date.",
       },
@@ -535,7 +535,7 @@ export async function createEmploymentContract(
   if (probationEndDate && probationEndDate < startDate) {
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: {
         probationEndDate:
           "Probation end cannot be before the contract start date.",
@@ -546,7 +546,7 @@ export async function createEmploymentContract(
   if (probationEndDate && endDate && probationEndDate > endDate) {
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: {
         probationEndDate:
           "Probation end cannot be after the contract end date.",
@@ -590,7 +590,7 @@ export async function createEmploymentContract(
     if (!sourceContract) {
       return {
         status: "error",
-        message: "The source contract is invalid.",
+        message: "We couldn't use the contract you chose to copy. Refresh the page and choose again.",
       };
     }
 
@@ -637,7 +637,7 @@ export async function createEmploymentContract(
       if (Object.keys(fieldErrors).length > 0) {
         return {
           status: "error",
-          message: "Review the contract information.",
+          message: "Some details need attention. Check the highlighted boxes and try again.",
           fieldErrors,
         };
       }
@@ -677,7 +677,7 @@ export async function createEmploymentContract(
     if (!selectedPosition) {
       return {
         status: "error",
-        message: "Review the contract information.",
+        message: "Some details need attention. Check the highlighted boxes and try again.",
         fieldErrors: {
           positionId: "Select a valid active position.",
         },
@@ -697,7 +697,7 @@ export async function createEmploymentContract(
   if (!jobTitle || jobTitle.length < 2) {
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: {
         positionId:
           "Select a position for this employee before creating a contract.",
@@ -741,7 +741,7 @@ export async function createEmploymentContract(
   if (!employment.ok) {
     return {
       status: "error",
-      message: employment.message ?? "Review the contract information.",
+      message: employment.message ?? "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: employment.fieldErrors,
     };
   }
@@ -810,7 +810,7 @@ export async function createEmploymentContract(
       : "another contract";
     return {
       status: "error",
-      message: "Review the contract information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors: {
         startDate: `This period overlaps ${label}. Each employee may only have one contract for a given period.`,
         endDate: `This period overlaps ${label}. Adjust the dates or amend the existing contract in place.`,
@@ -1593,14 +1593,14 @@ export async function createEmploymentContract(
     if (error instanceof Error && error.message === "INVALID_ALLOWANCE_CATEGORY") {
       return {
         status: "error",
-        message: "One of the selected allowance categories is invalid.",
+        message: "One of the allowance types you chose isn't available any more. Refresh the page and choose again.",
       };
     }
 
     if (error instanceof Error && error.message === "INVALID_JOB_TITLE") {
       return {
         status: "error",
-        message: "Review the contract information.",
+        message: "Some details need attention. Check the highlighted boxes and try again.",
         fieldErrors: {
           jobTitle:
             "Enter a job title until a catalog job description is available.",
@@ -1615,7 +1615,7 @@ export async function createEmploymentContract(
       const label = error.message.slice("CONTRACT_PERIOD_OVERLAP:".length);
       return {
         status: "error",
-        message: "Review the contract information.",
+        message: "Some details need attention. Check the highlighted boxes and try again.",
         fieldErrors: {
           startDate: `This period overlaps contract ${label}. Each employee may only have one contract for a given period.`,
           endDate: `This period overlaps contract ${label}. Adjust the dates or amend the existing contract in place.`,

@@ -55,7 +55,7 @@ async function actorFor(formData: FormData, assetId: string | null) {
   return { organizationId, userId: gate.actor.userId, audit: await getAuditRequestMetadata(formData) };
 }
 
-const DENIED: MaintenanceFormState = { status: "error", message: "You do not have permission to change this asset." };
+const DENIED: MaintenanceFormState = { status: "error", message: "You don't have access to change this asset. Ask an administrator if you need it." };
 
 function done(result: svc.MaintenanceResult, assetId: string): MaintenanceFormState {
   if (result.ok) {

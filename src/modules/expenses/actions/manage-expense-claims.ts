@@ -33,6 +33,9 @@ import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitio
 import { editableProcess, type ExpenseConfig } from "@/src/modules/approvals/lib/editable-policies";
 import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 
+const CLAIM_CHANGED_ELSEWHERE =
+  "Someone else changed this claim while you were working. Refresh the page and try again.";
+
 export type ExpenseFormState = { status: "idle" | "error" | "success"; message: string; errors?: string[] };
 
 const EXPENSE_WORKFLOW_KEY = "expense";
@@ -56,7 +59,7 @@ async function session(...permissions: string[]) {
   const actor = await requireActor(...permissions);
   if (!actor.ok) return { ok: false as const, message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  if (!organizationId) return { ok: false as const, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   const admin = EXPENSE_ADMIN_PERMISSIONS.some((code) => actor.actor.permissions.includes(code));
   return { ok: true as const, actor: actor.actor, organizationId, admin };
 }
@@ -265,27 +268,34 @@ export async function decideExpenseClaim(_previous: ExpenseFormState, formData: 
   });
   if (!claim || claim.status !== "SUBMITTED") return { status: "error", message: "This claim is not waiting for approval." };
   if (!canDecideClaim(claim, { userId: who.actor.userId, employeeId: who.actor.employeeId, admin: who.admin })) {
-    return { status: "error", message: "You are not this claim's approver." };
+    return { status: "error", message: "This claim is waiting for someone else to approve it, not you." };
   }
   const status = decision === "approve" ? "APPROVED" : decision === "return" ? "RETURNED" : "REJECTED";
   const metadata = await getAuditRequestMetadata(formData);
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.expenseClaim.updateMany({
-      where: { id: claim.id, status: "SUBMITTED" },
-      data: { status, decidedAt: new Date(), decidedByUserId: who.actor.userId, decisionNote: note },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.expenseClaim.updateMany({
+        where: { id: claim.id, status: "SUBMITTED" },
+        data: { status, decidedAt: new Date(), decidedByUserId: who.actor.userId, decisionNote: note },
+      });
+      if (updated.count !== 1) throw new Error(CLAIM_CHANGED_ELSEWHERE);
+      await recordAuditEvent(tx, {
+        userId: who.actor.userId,
+        organizationId: who.organizationId,
+        moduleKey: "payroll",
+        action: "UPDATE",
+        entityType: "ExpenseClaim",
+        entityId: claim.id,
+        description: `${status === "APPROVED" ? "Approved" : status === "RETURNED" ? "Returned" : "Rejected"} expense claim ${claim.claimNumber}.`,
+        ...metadata,
+      });
     });
-    if (updated.count !== 1) throw new Error("This claim was changed by someone else.");
-    await recordAuditEvent(tx, {
-      userId: who.actor.userId,
-      organizationId: who.organizationId,
-      moduleKey: "payroll",
-      action: "UPDATE",
-      entityType: "ExpenseClaim",
-      entityId: claim.id,
-      description: `${status === "APPROVED" ? "Approved" : status === "RETURNED" ? "Returned" : "Rejected"} expense claim ${claim.claimNumber}.`,
-      ...metadata,
-    });
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message === CLAIM_CHANGED_ELSEWHERE) {
+      return { status: "error", message: CLAIM_CHANGED_ELSEWHERE };
+    }
+    throw error;
+  }
   if (claim.employee.user?.id) {
     const { createSystemNotification } = await import("@/src/modules/notifications/services/create-system-notification");
     await createSystemNotification({
@@ -369,7 +379,7 @@ export async function addApprovedExpensesToPayRun(_previous: ExpenseFormState, f
         where: { id: claim.id, status: "APPROVED" },
         data: { status: "IN_PAY_RUN", payRunId: payRun.id, payrollLineItemId: line.id },
       });
-      if (moved.count !== 1) throw new Error("A claim was changed by someone else. Try again.");
+      if (moved.count !== 1) throw new Error("Someone else changed one of these claims at the same time. Refresh the page and add the rest again.");
       await recordAuditEvent(tx, {
         userId: who.actor.userId,
         organizationId: who.organizationId,
@@ -446,7 +456,7 @@ export async function saveExpenseCategory(_previous: ExpenseFormState, formData:
   try {
     if (id) {
       const updated = await prisma.expenseCategory.updateMany({ where: { id, organizationId: who.organizationId }, data });
-      if (updated.count !== 1) return { status: "error", message: "That category was not found." };
+      if (updated.count !== 1) return { status: "error", message: "We couldn't find this category. It may have been deleted — refresh the page." };
     } else {
       await prisma.expenseCategory.create({ data: { ...data, organizationId: who.organizationId } });
     }
@@ -473,7 +483,7 @@ export async function deleteExpenseClaim(_previous: ExpenseFormState, formData: 
   const reason = text(formData, "reason");
   if (reason.length < 3) return { status: "error", message: "Say why the claim is being deleted." };
   const claim = await prisma.expenseClaim.findFirst({ where: { id: text(formData, "id"), organizationId: who.organizationId } });
-  if (!claim) return { status: "error", message: "Claim not found." };
+  if (!claim) return { status: "error", message: "We couldn't find this claim. It may have been deleted — refresh the page." };
   const own = claim.employeeId === who.actor.employeeId;
   if (!canDeleteClaim(claim.status as ExpenseStatus, { own, admin: who.admin })) {
     return {
@@ -485,25 +495,32 @@ export async function deleteExpenseClaim(_previous: ExpenseFormState, formData: 
     };
   }
   const metadata = await getAuditRequestMetadata(formData);
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.expenseClaim.updateMany({
-      where: { id: claim.id, status: claim.status },
-      data: { status: "DELETED", deletedAt: new Date(), deletedByUserId: who.actor.userId, deleteReason: reason },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.expenseClaim.updateMany({
+        where: { id: claim.id, status: claim.status },
+        data: { status: "DELETED", deletedAt: new Date(), deletedByUserId: who.actor.userId, deleteReason: reason },
+      });
+      if (updated.count !== 1) throw new Error(CLAIM_CHANGED_ELSEWHERE);
+      await recordAuditEvent(tx, {
+        userId: who.actor.userId,
+        organizationId: who.organizationId,
+        moduleKey: "payroll",
+        action: "DELETE",
+        entityType: "ExpenseClaim",
+        entityId: claim.id,
+        description: `Deleted expense claim ${claim.claimNumber} (${Number(claim.amount).toFixed(2)}): ${reason}`,
+        oldValues: { status: claim.status },
+        newValues: { status: "DELETED" },
+        ...metadata,
+      });
     });
-    if (updated.count !== 1) throw new Error("This claim was changed by someone else. Reload and try again.");
-    await recordAuditEvent(tx, {
-      userId: who.actor.userId,
-      organizationId: who.organizationId,
-      moduleKey: "payroll",
-      action: "DELETE",
-      entityType: "ExpenseClaim",
-      entityId: claim.id,
-      description: `Deleted expense claim ${claim.claimNumber} (${Number(claim.amount).toFixed(2)}): ${reason}`,
-      oldValues: { status: claim.status },
-      newValues: { status: "DELETED" },
-      ...metadata,
-    });
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message === CLAIM_CHANGED_ELSEWHERE) {
+      return { status: "error", message: CLAIM_CHANGED_ELSEWHERE };
+    }
+    throw error;
+  }
   refresh();
   return { status: "success", message: `${claim.claimNumber} deleted.` };
 }

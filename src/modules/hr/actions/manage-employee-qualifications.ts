@@ -349,7 +349,7 @@ export async function createEmployeeQualificationDocument(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the qualification details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -367,7 +367,7 @@ export async function createEmployeeQualificationDocument(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
@@ -453,7 +453,7 @@ export async function createEmployeeQualificationDocument(
     const message =
       error instanceof Error
         ? error.message
-        : "Unable to save the qualification document.";
+        : "The qualification couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -503,7 +503,7 @@ export async function updateEmployeeQualificationDocument(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the qualification details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -531,7 +531,7 @@ export async function updateEmployeeQualificationDocument(
   });
 
   if (!existing) {
-    return { status: "error", message: "Qualification document not found." };
+    return { status: "error", message: "We couldn't find this qualification. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
@@ -643,7 +643,7 @@ export async function updateEmployeeQualificationDocument(
     const message =
       error instanceof Error
         ? error.message
-        : "Unable to update the qualification document.";
+        : "Your changes to the qualification couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -653,15 +653,15 @@ export async function updateEmployeeQualificationDocument(
 
 export async function deleteEmployeeQualificationDocument(
   formData: FormData,
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const deletion = await assertSessionRecordDeletionAllowed();
-  if (!deletion.ok) throw new Error(deletion.message);
+  if (!deletion.ok) return { ok: false, message: deletion.message };
 
   const employeeId = textValue(formData, "employeeId");
   const documentId = textValue(formData, "documentId");
@@ -678,11 +678,11 @@ export async function deleteEmployeeQualificationDocument(
   });
 
   if (!existing) {
-    throw new Error("Qualification document not found.");
+    return { ok: false, message: "We couldn't find this qualification. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
-    throw new Error(EMPLOYEE_FILE_FROZEN_MESSAGE);
+    return { ok: false, message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

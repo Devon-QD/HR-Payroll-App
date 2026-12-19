@@ -334,7 +334,7 @@ export async function getLeaveWorkflowProfileById(id: string): Promise<{
 export async function getLeaveWorkflowProfileFormPageData(profileId?: string) {
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    throw new Error("No organization is configured for the current user.");
+    throw new Error("We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.");
   }
 
   const [orgPipelines, positions, permissions, profile] = await Promise.all([

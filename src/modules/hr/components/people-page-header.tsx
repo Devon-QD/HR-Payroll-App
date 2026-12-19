@@ -40,6 +40,8 @@ type PeoplePageHeaderProps = {
    */
   titleAccentClassName?: string;
   facts?: PageHeaderFact[];
+  /** Help link target (a Guides anchor); `null` hides it. */
+  helpHref?: string | null;
   className?: string;
 };
 
@@ -78,6 +80,7 @@ export function PeoplePageHeader({
   avatar,
   titleAccentClassName,
   facts,
+  helpHref,
   className,
 }: PeoplePageHeaderProps) {
   const pathname = usePathname();
@@ -106,6 +109,7 @@ export function PeoplePageHeader({
         titleAccentClassName={titleAccentClassName}
         facts={facts}
         actions={actions}
+        helpHref={helpHref}
       />
     </div>
   );

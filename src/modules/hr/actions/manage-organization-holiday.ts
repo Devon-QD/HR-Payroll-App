@@ -55,7 +55,7 @@ export async function createOrganizationHoliday(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the holiday details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -68,7 +68,7 @@ export async function createOrganizationHoliday(
   if (!organization) {
     return {
       status: "error",
-      message: "No organization is configured.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -143,12 +143,12 @@ export async function updateOrganizationHoliday(
   if (name.length < 2) fieldErrors.name = "Name must contain at least two characters.";
   if (!holidayDate) fieldErrors.holidayDate = "Enter a valid holiday date.";
   if (Object.keys(fieldErrors).length > 0) {
-    return { status: "error", message: "Review the holiday details.", fieldErrors };
+    return { status: "error", message: "Some details need attention. Check the highlighted boxes and try again.", fieldErrors };
   }
   const organizationId = await requireSessionOrganizationId();
   const before = await prisma.organizationHoliday.findFirst({ where: { id, organizationId } });
   if (!before) {
-    return { status: "error", message: "The holiday could not be found." };
+    return { status: "error", message: "We couldn't find this holiday. It may have been deleted — refresh the page." };
   }
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
@@ -192,7 +192,7 @@ export async function deactivateOrganizationHoliday(
   if (!id) {
     return {
       status: "error",
-      message: "The holiday could not be found.",
+      message: "We couldn't find this holiday. It may have been deleted — refresh the page.",
     };
   }
 

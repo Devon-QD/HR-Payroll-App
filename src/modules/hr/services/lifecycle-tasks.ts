@@ -152,7 +152,7 @@ async function changeTask(
   return prisma.$transaction(async (tx) => {
     const table = taskTable(tx, kind);
     const found = await table.findFirst({ where: { id: taskId, case: { organizationId: actor.organizationId } }, select: { caseId: true } });
-    if (!found) return refuse("That task was not found.");
+    if (!found) return refuse("We couldn't find this task. It may have been deleted — refresh the page.");
     await lockCase(tx, found.caseId);
     const [task, row] = [await table.findUniqueOrThrow({ where: { id: taskId } }), await readCase(tx, kind, found.caseId)];
     if (!row || !caseIsOpen(row.status)) return refuse(CLOSED_MESSAGE);
@@ -310,7 +310,7 @@ export async function addTask(kind: LifecycleKind, actor: LifecycleActor, input:
   return prisma.$transaction(async (tx) => {
     await lockCase(tx, input.caseId);
     const row = await readCase(tx, kind, input.caseId);
-    if (!row || row.organizationId !== actor.organizationId) return refuse("That case was not found.");
+    if (!row || row.organizationId !== actor.organizationId) return refuse("We couldn't find this case. It may have been deleted — refresh the page.");
     if (!caseIsOpen(row.status)) return refuse("That case is closed.");
     const owner = await ownerProblem(tx, actor.organizationId, [task]);
     if (owner) return refuse(owner);
@@ -335,7 +335,7 @@ export async function changeCaseDate(kind: LifecycleKind, actor: LifecycleActor,
   return prisma.$transaction(async (tx) => {
     await lockCase(tx, input.caseId);
     const row = await readCase(tx, kind, input.caseId);
-    if (!row || row.organizationId !== actor.organizationId) return refuse("That case was not found.");
+    if (!row || row.organizationId !== actor.organizationId) return refuse("We couldn't find this case. It may have been deleted — refresh the page.");
     if (!caseIsOpen(row.status)) return refuse("That case is closed.");
     if (kind === "onboarding") await tx.employeeOnboardingCase.update({ where: { id: row.id }, data: { confirmedStartDate: start } });
     const login = kind === "offboarding" ? await moveAccessEnd(tx, actor, row, start) : "";
@@ -500,7 +500,7 @@ export async function deleteTask(kind: LifecycleKind, actor: LifecycleActor, tas
   return prisma.$transaction(async (tx) => {
     const table = taskTable(tx, kind);
     const found = await table.findFirst({ where: { id: taskId, case: { organizationId: actor.organizationId } }, select: { caseId: true } });
-    if (!found) return refuse("That task was not found.");
+    if (!found) return refuse("We couldn't find this task. It may have been deleted — refresh the page.");
     await lockCase(tx, found.caseId);
     const [task, row] = [await table.findUniqueOrThrow({ where: { id: taskId } }), await readCase(tx, kind, found.caseId)];
     if (!row || !caseIsOpen(row.status)) return refuse(CLOSED_MESSAGE);

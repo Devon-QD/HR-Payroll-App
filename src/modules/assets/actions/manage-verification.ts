@@ -93,7 +93,7 @@ export async function createVerificationCampaign(
   formData: FormData,
 ): Promise<VerificationFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireVerifyActor();
@@ -108,7 +108,7 @@ export async function createVerificationCampaign(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const notes = nullableText(formData, "notes");
@@ -126,7 +126,7 @@ export async function createVerificationCampaign(
       select: { id: true },
     });
     if (!location) {
-      return { status: "error", message: "Location not found." };
+      return { status: "error", message: "We couldn't find the location you chose. It may have been removed — refresh the page and choose again." };
     }
   }
 
@@ -180,7 +180,7 @@ export async function startVerificationCampaign(
   formData: FormData,
 ): Promise<VerificationFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireVerifyActor();
@@ -190,12 +190,12 @@ export async function startVerificationCampaign(
 
   const campaignId = textValue(formData, "campaignId");
   if (!campaignId) {
-    return { status: "error", message: "Campaign is required." };
+    return { status: "error", message: "Something went wrong opening this verification check. Refresh the page and try again." };
   }
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const campaign = await prisma.assetVerificationCampaign.findFirst({
@@ -203,7 +203,7 @@ export async function startVerificationCampaign(
   });
 
   if (!campaign) {
-    return { status: "error", message: "Campaign not found." };
+    return { status: "error", message: "We couldn't find this verification check. It may have been deleted — refresh the page." };
   }
   if (campaign.status !== "DRAFT") {
     return { status: "error", message: "Only draft campaigns can be started." };
@@ -311,7 +311,7 @@ export async function recordVerificationObservation(
   formData: FormData,
 ): Promise<VerificationFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireVerifyActor();
@@ -328,7 +328,7 @@ export async function recordVerificationObservation(
   const observedNotes = nullableText(formData, "observedNotes");
 
   if (!campaignId || !assetId) {
-    return { status: "error", message: "Campaign and asset are required." };
+    return { status: "error", message: "Something went wrong opening this verification check. Refresh the page and try again." };
   }
   if (!observation) {
     return {
@@ -345,7 +345,7 @@ export async function recordVerificationObservation(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const campaign = await prisma.assetVerificationCampaign.findFirst({
@@ -353,7 +353,7 @@ export async function recordVerificationObservation(
     select: { id: true, status: true, name: true },
   });
   if (!campaign) {
-    return { status: "error", message: "Campaign not found." };
+    return { status: "error", message: "We couldn't find this verification check. It may have been deleted — refresh the page." };
   }
   if (campaign.status !== "OPEN") {
     return {
@@ -384,7 +384,7 @@ export async function recordVerificationObservation(
     },
   });
   if (!asset) {
-    return { status: "error", message: "Asset not found." };
+    return { status: "error", message: "We couldn't find this asset. It may have been deleted — refresh the page." };
   }
 
   const existing = await prisma.assetVerificationLine.findFirst({
@@ -489,7 +489,7 @@ export async function closeVerificationCampaign(
   formData: FormData,
 ): Promise<VerificationFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireVerifyActor();
@@ -499,19 +499,19 @@ export async function closeVerificationCampaign(
 
   const campaignId = textValue(formData, "campaignId");
   if (!campaignId) {
-    return { status: "error", message: "Campaign is required." };
+    return { status: "error", message: "Something went wrong opening this verification check. Refresh the page and try again." };
   }
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const campaign = await prisma.assetVerificationCampaign.findFirst({
     where: { id: campaignId, organizationId },
   });
   if (!campaign) {
-    return { status: "error", message: "Campaign not found." };
+    return { status: "error", message: "We couldn't find this verification check. It may have been deleted — refresh the page." };
   }
   if (campaign.status !== "OPEN") {
     return { status: "error", message: "Only open campaigns can be closed." };
@@ -586,7 +586,7 @@ export async function reconcileVerificationLine(
   formData: FormData,
 ): Promise<VerificationFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireVerifyActor();
@@ -600,7 +600,7 @@ export async function reconcileVerificationLine(
   );
 
   if (!lineId) {
-    return { status: "error", message: "Line is required." };
+    return { status: "error", message: "Something went wrong opening this line. Refresh the page and try again." };
   }
   if (!action) {
     return { status: "error", message: "Choose a reconcile action." };
@@ -608,7 +608,7 @@ export async function reconcileVerificationLine(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const line = await prisma.assetVerificationLine.findFirst({
@@ -629,7 +629,7 @@ export async function reconcileVerificationLine(
   });
 
   if (!line) {
-    return { status: "error", message: "Line not found." };
+    return { status: "error", message: "We couldn't find this line. It may have been deleted — refresh the page." };
   }
   if (line.campaign.status !== "CLOSED" && line.campaign.status !== "OPEN") {
     return {
@@ -658,13 +658,13 @@ export async function reconcileVerificationLine(
   if (action === "MARK_LOST" && line.observation !== "MISSING") {
     return {
       status: "error",
-      message: "MARK_LOST is only for MISSING observations.",
+      message: "“Mark as lost” can only be used for items marked Missing.",
     };
   }
   if (action === "MARK_IN_REPAIR" && line.observation !== "DAMAGED") {
     return {
       status: "error",
-      message: "MARK_IN_REPAIR is only for DAMAGED observations.",
+      message: "“Send for repair” can only be used for items marked Damaged.",
     };
   }
 
@@ -768,7 +768,7 @@ export async function cancelVerificationCampaign(
   formData: FormData,
 ): Promise<VerificationFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireVerifyActor();
@@ -778,19 +778,19 @@ export async function cancelVerificationCampaign(
 
   const campaignId = textValue(formData, "campaignId");
   if (!campaignId) {
-    return { status: "error", message: "Campaign is required." };
+    return { status: "error", message: "Something went wrong opening this verification check. Refresh the page and try again." };
   }
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const campaign = await prisma.assetVerificationCampaign.findFirst({
     where: { id: campaignId, organizationId },
   });
   if (!campaign) {
-    return { status: "error", message: "Campaign not found." };
+    return { status: "error", message: "We couldn't find this verification check. It may have been deleted — refresh the page." };
   }
   if (campaign.status === "CLOSED" || campaign.status === "CANCELLED") {
     return { status: "error", message: "Campaign is already finished." };
@@ -836,7 +836,7 @@ export async function updateVerificationCampaign(
   formData: FormData,
 ): Promise<VerificationFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireVerifyActor();
@@ -846,7 +846,7 @@ export async function updateVerificationCampaign(
 
   const campaignId = textValue(formData, "campaignId");
   if (!campaignId) {
-    return { status: "error", message: "Campaign is required." };
+    return { status: "error", message: "Something went wrong opening this verification check. Refresh the page and try again." };
   }
   const name = textValue(formData, "name");
   if (!name) {
@@ -855,14 +855,14 @@ export async function updateVerificationCampaign(
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const campaign = await prisma.assetVerificationCampaign.findFirst({
     where: { id: campaignId, organizationId },
   });
   if (!campaign) {
-    return { status: "error", message: "Campaign not found." };
+    return { status: "error", message: "We couldn't find this verification check. It may have been deleted — refresh the page." };
   }
   if (campaign.status !== "DRAFT" && campaign.status !== "OPEN") {
     return {
@@ -887,7 +887,7 @@ export async function updateVerificationCampaign(
       select: { id: true },
     });
     if (!location) {
-      return { status: "error", message: "Location not found." };
+      return { status: "error", message: "We couldn't find the location you chose. It may have been removed — refresh the page and choose again." };
     }
   }
 

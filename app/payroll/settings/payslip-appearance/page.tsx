@@ -18,7 +18,7 @@ export default async function PayslipAppearanceSettingsPage() {
   const currentUser = await getCurrentUser();
   const organizationId = currentUser?.organizationId;
   if (!organizationId) {
-    throw new Error("Organization is required.");
+    throw new Error("We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more.");
   }
 
   const data = await getPayslipAppearancePageData(organizationId);

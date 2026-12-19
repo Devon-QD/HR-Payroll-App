@@ -115,7 +115,7 @@ export async function updatePositionReporting(
   if (position.updatedAt.toISOString() !== submittedUpdatedAt) {
     return {
       status: "conflict",
-      message: "The position changed elsewhere. Refresh before saving.",
+      message: "Someone else changed this position while you were working. Refresh the page, then try again.",
     };
   }
 
@@ -142,7 +142,7 @@ export async function updatePositionReporting(
     ) {
       return {
         status: "error",
-        message: "The selected reporting position is invalid.",
+        message: "We couldn't use the reporting position you chose. Refresh the page and choose again.",
       };
     }
 

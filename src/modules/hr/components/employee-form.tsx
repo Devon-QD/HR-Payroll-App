@@ -27,6 +27,7 @@ import {
   WORKFORCE_CATEGORY_OPTIONS,
 } from "@/src/modules/hr/lib/workforce-category";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { EmergencyContactsFieldset } from "@/src/modules/hr/components/emergency-contacts-fieldset";
 
 type LeaveWorkflowProfileOption = {
@@ -49,6 +50,9 @@ export function EmployeeForm({
   leaveWorkflowProfiles = [],
 }: EmployeeFormProps) {
   const [state, formAction, pending] = useKeepValuesFormAction(updateEmployee, initialState);
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  // A successful save redirects to the profile; refused saves keep the warning.
+  const unsavedDialog = useUnsavedFormWarning(formElement);
 
   const [dateOfBirth, setDateOfBirth] = useState(
     employee.dateOfBirth ?? "",
@@ -78,7 +82,8 @@ export function EmployeeForm({
   }, [state]);
 
   return (
-    <form onSubmit={formAction} data-testid="employee-form">
+    <form ref={setFormElement} onSubmit={formAction} data-testid="employee-form">
+      {unsavedDialog}
       <PageShell>
         <PeoplePageHeader
           title={`${employee.firstName} ${employee.lastName}`}

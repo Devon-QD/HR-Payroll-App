@@ -160,7 +160,7 @@ export async function saveLeaveEntitlementRule(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the entitlement rule.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -173,7 +173,7 @@ export async function saveLeaveEntitlementRule(
   if (!leaveType) {
     return {
       status: "error",
-      message: "The leave type could not be found.",
+      message: "We couldn't find this leave type. It may have been deleted — refresh the page.",
     };
   }
 
@@ -301,7 +301,7 @@ export async function rebuildLeaveBalancesForLeaveType(
   if (!leaveTypeId) {
     return {
       status: "error",
-      message: "The leave type could not be found.",
+      message: "We couldn't find this leave type. It may have been deleted — refresh the page.",
     };
   }
 
@@ -313,7 +313,7 @@ export async function rebuildLeaveBalancesForLeaveType(
   if (!leaveType) {
     return {
       status: "error",
-      message: "The leave type could not be found.",
+      message: "We couldn't find this leave type. It may have been deleted — refresh the page.",
     };
   }
 

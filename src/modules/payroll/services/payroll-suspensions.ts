@@ -124,7 +124,7 @@ export async function createPayrollSuspension(input: {
     },
   });
   if (!employee) {
-    return { ok: false, message: "Employee not found." };
+    return { ok: false, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const overlapping = await prisma.payrollSuspension.findMany({
@@ -255,7 +255,7 @@ export async function endPayrollSuspension(input: {
     },
   });
   if (!suspension) {
-    return { ok: false, message: "Suspension not found." };
+    return { ok: false, message: "We couldn't find this pay hold. It may have been deleted — refresh the page." };
   }
   if (suspension.endedAt) {
     return { ok: false, message: "This suspension has already ended." };

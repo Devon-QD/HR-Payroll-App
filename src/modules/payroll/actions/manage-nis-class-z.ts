@@ -113,7 +113,7 @@ function parseBandsJson(raw: string): {
 
   for (const [index, row] of parsed.entries()) {
     if (typeof row !== "object" || row == null) {
-      fieldErrors[`bands.${index}`] = "Invalid band row.";
+      fieldErrors[`bands.${index}`] = "One of the band rows is incomplete. Fill in or remove that row.";
       continue;
     }
 
@@ -228,7 +228,7 @@ export async function saveNisClassZRateVersion(
   if (!parsedBands.valid || Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the Class Z rate table.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -236,7 +236,7 @@ export async function saveNisClassZRateVersion(
   const organizationId = await getOrganizationId();
 
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const effectiveFromKey = effectiveFrom!.toISOString().slice(0, 10);
@@ -312,7 +312,7 @@ export async function saveNisClassZRateVersion(
     console.error("Unable to save NIS Class Z rate version:", error);
     return {
       status: "error",
-      message: "Unable to save the Class Z rate schedule. Try again.",
+      message: "The Class Z rates couldn't be saved. Please try again.",
     };
   }
 
@@ -383,7 +383,7 @@ export async function saveNisEligibilityConfigVersion(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the eligibility thresholds.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -391,7 +391,7 @@ export async function saveNisEligibilityConfigVersion(
   const organizationId = await getOrganizationId();
 
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const effectiveFromKey = effectiveFrom!.toISOString().slice(0, 10);
@@ -468,7 +468,7 @@ export async function saveNisEligibilityConfigVersion(
     console.error("Unable to save NIS eligibility config:", error);
     return {
       status: "error",
-      message: "Unable to save eligibility thresholds. Try again.",
+      message: "The eligibility limits couldn't be saved. Please try again.",
     };
   }
 
@@ -491,7 +491,7 @@ export async function seedDefaultNisClassZRates(): Promise<{
   const organizationId = await getOrganizationId();
 
   if (!organizationId) {
-    return { ok: false, message: "No organization is configured." };
+    return { ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const existing2026 = await getNisClassZRatesForVersion(
@@ -550,7 +550,7 @@ export async function seedDefaultNisClassZRates(): Promise<{
     }
   } catch (error) {
     console.error("Unable to seed Class Z rates:", error);
-    return { ok: false, message: "Unable to seed default Class Z rates." };
+    return { ok: false, message: "The standard Class Z rates couldn't be added. Please try again." };
   }
 
   revalidateClassZPaths();

@@ -59,7 +59,7 @@ export async function previewPaymentInstructionImportAction(
   const csvText = await file.text();
   const orgId = await actorOrganizationId(capabilities.userId);
   if (!orgId) {
-    return { status: "error", message: "Organization context required." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const context = await loadPaymentInstructionImportContext(orgId);
@@ -97,7 +97,7 @@ export async function commitPaymentInstructionImportAction(
   );
   const orgId = await actorOrganizationId(capabilities.userId);
   if (!orgId) {
-    return { status: "error", message: "Organization context required." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const csvText = String(formData.get("csvText") ?? "");

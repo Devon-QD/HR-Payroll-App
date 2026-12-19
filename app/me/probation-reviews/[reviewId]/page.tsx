@@ -4,6 +4,7 @@ import { ClipboardCheck, History } from "lucide-react";
 
 import { PageShell } from "@/src/components/layout/page-shell";
 import { CalmCard } from "@/src/components/record/detail";
+import { Term } from "@/src/components/ui/term";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
@@ -24,7 +25,15 @@ export default async function ProbationReviewPage({ params }: { params: Promise<
   return (
     <PageShell>
       <PeoplePageHeader title={page.review.label} description={`${page.name} · ${page.jobTitle} · due ${formatDisplayDate(page.review.dueOn)}${page.endsOn ? ` · probation to ${formatDisplayDate(page.endsOn)}` : ""}`} />
-      <CalmCard icon={ClipboardCheck} title="This review">
+      <CalmCard
+        icon={ClipboardCheck}
+        title="This review"
+        meta={
+          <Term code="PROBATION" className="text-sm text-muted-foreground">
+            What is probation?
+          </Term>
+        }
+      >
         {page.review.done ? <ul><ReviewRecord review={page.review} /></ul>
           : page.live ? <div className="space-y-5">{page.notes ? <p className="whitespace-pre-line text-sm text-muted-foreground">{page.notes}</p> : null}<ProbationReviewForm page={page} /></div>
           : <p className="text-sm text-muted-foreground">This probation has already been decided, so there is nothing to do.</p>}

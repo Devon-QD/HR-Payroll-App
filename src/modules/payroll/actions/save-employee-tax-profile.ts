@@ -111,7 +111,7 @@ export async function saveEmployeeTaxProfile(
 
   const employeeId = textValue(formData, "employeeId");
   if (!employeeId) {
-    return { status: "error", message: "Missing employee reference." };
+    return { status: "error", message: "Something went wrong opening this employee's record. Refresh the page and try again." };
   }
 
   const fieldErrors: Record<string, string> = {};
@@ -290,7 +290,7 @@ export async function saveEmployeeTaxProfile(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the tax profile information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -307,7 +307,7 @@ export async function saveEmployeeTaxProfile(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   const effectiveFrom = new Date(Date.UTC(taxYear, 0, 1));
@@ -495,7 +495,7 @@ export async function saveEmployeeTaxProfile(
     console.error("Unable to save employee tax profile:", error);
     return {
       status: "error",
-      message: "Unable to save the tax profile. Try again.",
+      message: "The tax details couldn't be saved. Please try again.",
     };
   }
 

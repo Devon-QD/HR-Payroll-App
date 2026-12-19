@@ -34,7 +34,7 @@ async function assetOf(tx: Prisma.TransactionClient, actor: MaintenanceActor, as
 export async function recordVisit(actor: MaintenanceActor, assetId: string, input: VisitInput): Promise<MaintenanceResult> {
   return prisma.$transaction(async (tx) => {
     const asset = await assetOf(tx, actor, assetId);
-    if (!asset) return { ok: false, message: "Asset not found." };
+    if (!asset) return { ok: false, message: "We couldn't find this asset. It may have been deleted — refresh the page." };
     const schedule = input.scheduleId ? await tx.assetMaintenanceSchedule.findFirst({ where: { id: input.scheduleId, assetId: asset.id } }) : null;
     if (input.scheduleId && !schedule) return { ok: false, message: "That schedule is not on this asset." };
     const supplierId = await supplierIdFor(tx, actor.organizationId, input.supplierName);
@@ -68,7 +68,7 @@ export async function recordVisit(actor: MaintenanceActor, assetId: string, inpu
 export async function editVisit(actor: MaintenanceActor, visitId: string, input: Omit<VisitInput, "scheduleId">): Promise<MaintenanceResult> {
   return prisma.$transaction(async (tx) => {
     const visit = await tx.assetMaintenance.findFirst({ where: { id: visitId, organizationId: actor.organizationId } });
-    if (!visit) return { ok: false, message: "That record was not found." };
+    if (!visit) return { ok: false, message: "We couldn't find this record. It may have been deleted — refresh the page." };
     const supplierId = await supplierIdFor(tx, actor.organizationId, input.supplierName);
     await tx.assetMaintenance.update({
       where: { id: visit.id },
@@ -83,7 +83,7 @@ export async function editVisit(actor: MaintenanceActor, visitId: string, input:
 export async function deleteVisit(actor: MaintenanceActor, visitId: string): Promise<MaintenanceResult> {
   return prisma.$transaction(async (tx) => {
     const visit = await tx.assetMaintenance.findFirst({ where: { id: visitId, organizationId: actor.organizationId } });
-    if (!visit) return { ok: false, message: "That record was not found." };
+    if (!visit) return { ok: false, message: "We couldn't find this record. It may have been deleted — refresh the page." };
     await tx.assetMaintenance.delete({ where: { id: visit.id } });
     await audit(tx, actor, "ASSET_MAINTENANCE_DELETED", visit.id, `Deleted maintenance "${visit.title}" (${iso(visit.performedOn)}).`, { assetId: visit.assetId, cost: visit.cost === null ? null : visit.cost.toString() });
     return { ok: true, message: `Deleted "${visit.title}".` };
@@ -95,7 +95,7 @@ export type ScheduleInput = { title: string; everyMonths: number; nextDueOn: str
 export async function addSchedule(actor: MaintenanceActor, assetId: string, input: ScheduleInput): Promise<MaintenanceResult> {
   return prisma.$transaction(async (tx) => {
     const asset = await assetOf(tx, actor, assetId);
-    if (!asset) return { ok: false, message: "Asset not found." };
+    if (!asset) return { ok: false, message: "We couldn't find this asset. It may have been deleted — refresh the page." };
     const made = await tx.assetMaintenanceSchedule.create({
       data: { organizationId: actor.organizationId, assetId: asset.id, title: input.title, everyMonths: input.everyMonths, nextDueOn: day(input.nextDueOn), createdByUserId: actor.userId },
     });
@@ -107,7 +107,7 @@ export async function addSchedule(actor: MaintenanceActor, assetId: string, inpu
 export async function editSchedule(actor: MaintenanceActor, scheduleId: string, input: ScheduleInput): Promise<MaintenanceResult> {
   return prisma.$transaction(async (tx) => {
     const found = await tx.assetMaintenanceSchedule.findFirst({ where: { id: scheduleId, organizationId: actor.organizationId } });
-    if (!found) return { ok: false, message: "That schedule was not found." };
+    if (!found) return { ok: false, message: "We couldn't find this schedule. It may have been deleted — refresh the page." };
     await tx.assetMaintenanceSchedule.update({
       where: { id: found.id },
       data: { title: input.title, everyMonths: input.everyMonths, nextDueOn: day(input.nextDueOn), isActive: input.isActive ?? found.isActive },
@@ -121,7 +121,7 @@ export async function editSchedule(actor: MaintenanceActor, scheduleId: string, 
 export async function deleteSchedule(actor: MaintenanceActor, scheduleId: string): Promise<MaintenanceResult> {
   return prisma.$transaction(async (tx) => {
     const found = await tx.assetMaintenanceSchedule.findFirst({ where: { id: scheduleId, organizationId: actor.organizationId } });
-    if (!found) return { ok: false, message: "That schedule was not found." };
+    if (!found) return { ok: false, message: "We couldn't find this schedule. It may have been deleted — refresh the page." };
     await tx.assetMaintenanceSchedule.delete({ where: { id: found.id } });
     await audit(tx, actor, "ASSET_MAINTENANCE_SCHEDULE_DELETED", found.id, `Deleted schedule "${found.title}".`, { assetId: found.assetId });
     return { ok: true, message: `Deleted "${found.title}". Past visits are kept.` };

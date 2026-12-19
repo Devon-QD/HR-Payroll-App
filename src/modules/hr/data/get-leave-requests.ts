@@ -559,7 +559,7 @@ export async function getLeaveWorkspace(options?: {
     canApprove || canManageLeave || canViewDirectory;
 
   if (!canManageLeaveWorkspace) {
-    throw new Error("You do not have permission to manage leave requests.");
+    throw new Error("You don't have access to manage leave requests. Ask an administrator if you need it.");
   }
 
   // Management workspace is always organization-scoped.

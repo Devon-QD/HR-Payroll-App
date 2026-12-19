@@ -253,7 +253,7 @@ async function allocatePayRunNumber(
   return allocateSystemReference(transaction, {
     organizationId,
     sequenceCode: "PAY_RUN",
-    missingError: "The PAY_RUN numbering sequence is not configured.",
+    missingError: "Pay run numbers haven't been set up yet. Ask an administrator to set up the pay run numbering in Settings.",
   });
 }
 
@@ -455,7 +455,7 @@ export async function createMonthlyPayPeriod(
   if (Object.keys(fieldErrors).length > 0 || !bounds || !payeeGroup) {
     return {
       status: "error",
-      message: "Review the pay period details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -778,7 +778,7 @@ export async function createSupplementalPayRun(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the correction / off-cycle details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -858,7 +858,7 @@ export async function excludePayslipFromPayRun(
   });
 
   if (!payRun) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!isPayRunEditable(payRun.status)) {
@@ -874,7 +874,7 @@ export async function excludePayslipFromPayRun(
   const payslip = payRun.payslips.find((row) => row.id === payslipId);
 
   if (!payslip) {
-    return { status: "error", message: "Payslip not found on this pay run." };
+    return { status: "error", message: "We couldn't find this payslip on this pay run. It may have been removed — refresh the page." };
   }
 
   if (payslip.status === "EXCLUDED") {
@@ -887,7 +887,7 @@ export async function excludePayslipFromPayRun(
   if (payslip.status !== "DRAFT") {
     return {
       status: "error",
-      message: "Only draft payslips can be excluded.",
+      message: "This payslip can't be left out because the pay run is no longer a draft.",
     };
   }
 
@@ -999,7 +999,7 @@ export async function reincludePayslipInPayRun(
   });
 
   if (!payRun) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!isPayRunEditable(payRun.status)) {
@@ -1015,7 +1015,7 @@ export async function reincludePayslipInPayRun(
   const payslip = payRun.payslips.find((row) => row.id === payslipId);
 
   if (!payslip) {
-    return { status: "error", message: "Payslip not found on this pay run." };
+    return { status: "error", message: "We couldn't find this payslip on this pay run. It may have been removed — refresh the page." };
   }
 
   if (payslip.status !== "EXCLUDED") {
@@ -1139,7 +1139,7 @@ async function recalculateDraftPayslipWithLineItems(input: {
   const payslip = payRun.payslips.find((row) => row.id === input.payslipId);
 
   if (!payslip || payslip.status !== "DRAFT") {
-    return { ok: false, message: "Only included draft payslips can be updated." };
+    return { ok: false, message: "This payslip can't be changed because it is left out of the run or the run is no longer a draft." };
   }
 
   const rebuilt = await rebuildDraftPayslipFromLineItems({
@@ -1220,7 +1220,7 @@ export async function addPayrollLineItem(
   if (Object.keys(fieldErrors).length > 0 || amount == null || !lineType || !code) {
     return {
       status: "error",
-      message: "Review the payroll line item.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -1252,7 +1252,7 @@ export async function addPayrollLineItem(
       message:
         payRun?.status === "APPROVED"
           ? "This paysheet is approved. Calculate all employees to unlock before adding line items."
-          : "Line items can only be added to included draft payslips.",
+          : "Lines can only be added while the pay run is a draft and this person is included in it.",
     };
   }
 
@@ -1260,7 +1260,7 @@ export async function addPayrollLineItem(
   if (payslip.status !== "DRAFT") {
     return {
       status: "error",
-      message: "Line items can only be added to included draft payslips.",
+      message: "Lines can only be added while the pay run is a draft and this person is included in it.",
     };
   }
 
@@ -1361,7 +1361,7 @@ export async function saveBulkVariableEarnings(
 
   const payRunId = textValue(formData, "payRunId");
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -1849,7 +1849,7 @@ export async function updatePayrollLineItem(
   if (line.payslip.status !== "DRAFT") {
     return {
       status: "error",
-      message: "Line items can only be edited on included draft payslips.",
+      message: "Lines can only be changed while the pay run is a draft and this person is included in it.",
     };
   }
   if (isAutoGeneratedCorrectionLine(line.notes)) {
@@ -1891,7 +1891,7 @@ export async function updatePayrollLineItem(
   if (Object.keys(fieldErrors).length > 0 || amount == null) {
     return {
       status: "error",
-      message: "Review the payroll line item.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -1978,7 +1978,7 @@ export async function recalculateDraftPayRun(
   const payRunId = textValue(formData, "payRunId");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -2031,13 +2031,13 @@ export async function recalculateDraftPayRun(
   });
 
   if (!payRun) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!canRecalculatePayRun(payRun.status)) {
     return {
       status: "error",
-      message: "Only draft or approved pay runs can be recalculated.",
+      message: "This pay run has already been posted, so it can't be worked out again.",
     };
   }
 
@@ -2104,7 +2104,7 @@ export async function approveDraftPayRun(
   const approvalNote = nullableText(formData, "approvalNote");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -2157,7 +2157,7 @@ export async function approveDraftPayRun(
   });
 
   if (!payRun) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   const approver = await checkPayrollApprover({
@@ -2184,7 +2184,7 @@ export async function approveDraftPayRun(
   if (included.length === 0) {
     return {
       status: "error",
-      message: "Cannot approve a run with no included employees.",
+      message: "This pay run has nobody in it yet. Add at least one employee before you approve it.",
     };
   }
 
@@ -2322,7 +2322,7 @@ export async function postPayRun(
   const payRunId = textValue(formData, "payRunId");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -2373,7 +2373,7 @@ export async function postPayRun(
   });
 
   if (!payRunForRecalc) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!canPostPayRun(payRunForRecalc.status)) {
@@ -2477,7 +2477,7 @@ export async function postPayRun(
   if (!payRun || !canPostPayRun(payRun.status)) {
     return {
       status: "error",
-      message: "Pay run not found or no longer ready to post.",
+      message: "This pay run can't be posted right now. It may have been changed or posted already — refresh the page to see where it is now.",
     };
   }
 
@@ -2561,7 +2561,7 @@ export async function reconcilePayRun(
   const payRunId = textValue(formData, "payRunId");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -2574,13 +2574,13 @@ export async function reconcilePayRun(
   });
 
   if (!payRun) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!canReconcilePayRun(payRun.status)) {
     return {
       status: "error",
-      message: "Only posted pay runs can be marked reconciled.",
+      message: "Post this pay run first, then mark it reconciled.",
     };
   }
 
@@ -2643,7 +2643,7 @@ export async function closePayRun(
   const closeWaiveReason = nullableText(formData, "closeWaiveReason");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -2669,13 +2669,13 @@ export async function closePayRun(
   });
 
   if (!payRun) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   if (!canClosePayRun(payRun.status)) {
     return {
       status: "error",
-      message: "Only posted or reconciled pay runs can be closed.",
+      message: "Post this pay run first, then close it.",
     };
   }
 
@@ -2776,7 +2776,7 @@ export async function releasePayRunPayslips(
   const payRunId = textValue(formData, "payRunId");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -2848,7 +2848,7 @@ export async function retryPayRunPayslipEmailDelivery(
   const payslipId = nullableText(formData, "payslipId");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -2912,7 +2912,7 @@ export async function deleteDraftPayRun(
   const payRunId = textValue(formData, "payRunId");
 
   if (!payRunId) {
-    return { status: "error", message: "Pay run is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const organization = await resolvePayrollOrganization({
@@ -2944,7 +2944,7 @@ export async function deleteDraftPayRun(
   });
 
   if (!payRun) {
-    return { status: "error", message: "Pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run. It may have been deleted — refresh the page." };
   }
 
   const recordDeletionAllowed = await isRecordDeletionAllowed(organization.id);

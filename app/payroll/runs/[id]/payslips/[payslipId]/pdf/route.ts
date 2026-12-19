@@ -31,7 +31,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   const { id: payRunId, payslipId } = await params;
   const stored = await getStoredPayslip(payslipId);
   if (!stored || stored.payRunId !== payRunId) {
-    return new Response("Payslip not found.", { status: 404 });
+    return new Response("We couldn't find this payslip. It may have been deleted — refresh the page.", { status: 404 });
   }
 
   const cookieHeader = request.headers.get("cookie") ?? "";
@@ -56,7 +56,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     });
 
     if (!pdf) {
-      return new Response("Failed to generate payslip PDF.", { status: 500 });
+      return new Response("The payslip PDF couldn't be made. Please try again.", { status: 500 });
     }
 
     return new Response(new Uint8Array(pdf.bytes), {
@@ -72,7 +72,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     const message =
       error instanceof Error
         ? error.message
-        : "Failed to generate payslip PDF.";
+        : "The payslip PDF couldn't be made. Please try again.";
     // Chromium missing in some envs — send officers to the branded print view.
     if (/playwright|chromium/i.test(message)) {
       return relativeRedirect(

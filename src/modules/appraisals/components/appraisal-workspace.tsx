@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/src/components/ui/field";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import {
   answerAppraisalQuery,
   approveAppraisalAsGm,
@@ -54,6 +55,13 @@ function useStep(action: Action) {
     }
   }, [state, router]);
   return { state, onSubmit, pending };
+}
+
+/** Long step forms warn before typed ratings and comments are lost. */
+function useUnsavedStep(state: AppraisalFormState) {
+  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
+  const unsavedDialog = useUnsavedFormWarning(formElement, state.status === "success" ? state : null);
+  return { setFormElement, unsavedDialog };
 }
 
 function Hidden({ detail }: { detail: AppraisalDetail }) {
@@ -100,6 +108,7 @@ type Draft = Record<string, { rating: number | null; comment: string }>;
 
 function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee" | "supervisor" }) {
   const { state, onSubmit, pending } = useStep(saveAppraisalRatings);
+  const { setFormElement, unsavedDialog } = useUnsavedStep(state);
   const [draft, setDraft] = useState<Draft>(() =>
     Object.fromEntries(
       detail.criteria.map((c) => [
@@ -120,7 +129,8 @@ function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee
         {due ? ` Due ${formatDisplayDate(due)}.` : ""}
         {detail.requireCommentAtExtremes ? " A rating of 1 or 5 needs a comment." : ""}
       </p>
-      <form onSubmit={onSubmit} className="space-y-6">
+      <form ref={setFormElement} onSubmit={onSubmit} className="space-y-6">
+        {unsavedDialog}
         <Hidden detail={detail} />
         <input type="hidden" name="side" value={side} />
         <input type="hidden" name="ratings" value={payload} />
@@ -385,6 +395,7 @@ function finalsPayload(finals: Record<string, string>): string {
 
 function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
   const { state, onSubmit, pending } = useStep(finaliseAppraisal);
+  const { setFormElement, unsavedDialog } = useUnsavedStep(state);
   const [finals, setFinals] = useState(() => initialFinals(detail));
   const overall = useMemo(() => liveOverall(detail, finals), [detail, finals]);
   const errorCount = Object.keys(state.fieldErrors ?? {}).filter((k) => detail.criteria.some((c) => c.id === k)).length;
@@ -393,7 +404,8 @@ function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
       <p className="text-sm text-muted-foreground">
         Each final rating is pre-filled with a blend of 70% your rating and 30% {detail.employee.name}&apos;s. Change any of them (1.0 to 5.0) after you have talked it through; the record shows which ones you changed. Questions with a gap of 2 or more are highlighted.
       </p>
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form ref={setFormElement} onSubmit={onSubmit} className="space-y-4">
+        {unsavedDialog}
         <Hidden detail={detail} />
         <input type="hidden" name="finals" value={finalsPayload(finals)} />
         <ComparisonTable detail={{ ...detail, visibility: { ...detail.visibility, finalRatings: true } }} finals={finals} onFinal={(id, v) => setFinals((f) => ({ ...f, [id]: v }))} />

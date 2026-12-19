@@ -50,7 +50,7 @@ describe("record deletion switch", () => {
   });
 
   it("refuses when there is no organisation", async () => {
-    expect(await assertRecordDeletionAllowed(null)).toEqual({ ok: false, message: "No organisation for this session." });
+    expect(await assertRecordDeletionAllowed(null)).toEqual({ ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." });
   });
 
   it("checks the signed-in person's organisation", async () => {

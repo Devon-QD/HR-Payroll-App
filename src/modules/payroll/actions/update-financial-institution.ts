@@ -116,7 +116,7 @@ export async function updateFinancialInstitution(
 
   const id = textValue(formData, "id");
   if (!id) {
-    return { status: "error", message: "Missing institution id." };
+    return { status: "error", message: "Something went wrong opening this bank. Refresh the page and try again." };
   }
 
   // On/off has its own Switch off / Switch on button (switch-financial-institution.ts);
@@ -148,7 +148,7 @@ export async function updateFinancialInstitution(
   ) {
     return {
       status: "error",
-      message: "Account min length cannot exceed max length.",
+      message: "The shortest account number length can't be more than the longest.",
     };
   }
 
@@ -183,7 +183,7 @@ export async function updateFinancialInstitution(
   });
 
   if (!existing) {
-    return { status: "error", message: "Institution not found." };
+    return { status: "error", message: "We couldn't find this institution. It may have been deleted — refresh the page." };
   }
 
   const isActive = sendsIsActive ? formData.get("isActive") === "on" : existing.isActive;
@@ -315,7 +315,7 @@ export async function createFinancialInstitution(
   ) {
     return {
       status: "error",
-      message: "Account min length cannot exceed max length.",
+      message: "The shortest account number length can't be more than the longest.",
     };
   }
 

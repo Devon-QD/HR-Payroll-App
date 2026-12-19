@@ -65,7 +65,7 @@ export async function generateFcbLegacyAchFromPayRun(
 
   const payRunId = textValue(formData, "payRunId");
   if (!payRunId) {
-    return { status: "error", message: "Pay run id is required." };
+    return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
   }
 
   const audit = await getAuditRequestMetadata(formData);
@@ -74,7 +74,7 @@ export async function generateFcbLegacyAchFromPayRun(
   if (!organizationId) {
     return {
       status: "error",
-      message: "No organization is associated with this session.",
+      message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.",
     };
   }
 
@@ -90,7 +90,7 @@ export async function generateFcbLegacyAchFromPayRun(
     },
   });
   if (!run || !isPayRunPosted(run.status)) {
-    return { status: "error", message: "Posted pay run not found." };
+    return { status: "error", message: "We couldn't find this pay run, or it hasn't been posted yet. Refresh the page and try again." };
   }
 
   const settings = await loadAchExportSettings(run.organizationId);
@@ -185,7 +185,7 @@ export async function generateFcbLegacyAchFromPayRun(
     },
   });
   if (!batch) {
-    return { status: "error", message: "ACH batch not found." };
+    return { status: "error", message: "We couldn't find this bank file. It may have been deleted — refresh the page." };
   }
 
   const isRegen =
@@ -388,7 +388,7 @@ export async function generateFcbLegacyAchFromPayRun(
       message:
         error instanceof Error
           ? error.message
-          : "Failed to generate FCB ACH file.",
+          : "The bank file couldn't be made. Please try again. If it keeps happening, check each person's bank details.",
     };
   }
 }
@@ -421,7 +421,7 @@ export async function updateAchBankValidationStatus(
     "REJECTED",
   ]);
   if (!batchId || !allowed.has(status)) {
-    return { status: "error", message: "Invalid bank validation status." };
+    return { status: "error", message: "Choose what the bank said about this file (for example Accepted or Rejected), then try again." };
   }
 
   const batch = await prisma.achPaymentBatch.findUnique({
@@ -429,7 +429,7 @@ export async function updateAchBankValidationStatus(
     select: { id: true, organizationId: true, payRunId: true },
   });
   if (!batch) {
-    return { status: "error", message: "Batch not found." };
+    return { status: "error", message: "We couldn't find this bank file. It may have been deleted — refresh the page." };
   }
 
   await prisma.achPaymentBatch.update({

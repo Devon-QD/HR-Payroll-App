@@ -315,7 +315,7 @@ export async function savePayrollProfile(
   if (!employeeId) {
     return {
       status: "error",
-      message: "Missing employee reference.",
+      message: "Something went wrong opening this employee's record. Refresh the page and try again.",
     };
   }
 
@@ -464,7 +464,7 @@ export async function savePayrollProfile(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the payroll setup information.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -532,7 +532,7 @@ export async function savePayrollProfile(
   if (!employee) {
     return {
       status: "error",
-      message: "Employee not found.",
+      message: "We couldn't find this employee. Their record may have been deleted — refresh the page.",
     };
   }
 
@@ -864,13 +864,14 @@ export async function savePayrollProfile(
         error.message.includes("Multiple employee") ||
         error.message.includes("Percentage") ||
         error.message.includes("Fixed-amount") ||
-        error.message.includes("Remainder"));
+        error.message.includes("Remainder") ||
+        error.message.includes("Splitting the rest"));
 
     const message = bankRelated
       ? error.message
       : concurrencyAwareErrorMessage(
           error,
-          "Unable to save the payroll setup. Try again.",
+          "The payroll setup couldn't be saved. Please try again.",
         );
 
     return {

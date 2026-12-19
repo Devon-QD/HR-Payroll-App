@@ -119,7 +119,7 @@ export async function setAchDetailExclusion(input: {
     select: { id: true },
   });
   if (!detail) {
-    return { ok: false, error: "ACH detail not found." };
+    return { ok: false, error: "We couldn't find this bank file line. It may have been deleted — refresh the page." };
   }
 
   await prisma.achPaymentBatchDetail.update({

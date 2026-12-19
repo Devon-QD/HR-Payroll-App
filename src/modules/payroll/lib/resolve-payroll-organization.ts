@@ -16,7 +16,7 @@ export async function resolvePayrollOrganization(input?: {
   });
 
   if (!organizationId) {
-    throw new Error("No organization is configured for this user.");
+    throw new Error("We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.");
   }
 
   const organization = await prisma.organization.findFirst({
@@ -25,7 +25,7 @@ export async function resolvePayrollOrganization(input?: {
   });
 
   if (!organization) {
-    throw new Error("No organization is configured for this user.");
+    throw new Error("We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account.");
   }
 
   return organization;

@@ -39,7 +39,7 @@ export async function updateAchExportSettings(
   const currentUser = await getCurrentUser();
   const organizationId = currentUser?.organizationId;
   if (!organizationId) {
-    return { status: "error", message: "Organization is required." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more." };
   }
 
   const enabled = formData.get("enabled") === "on";

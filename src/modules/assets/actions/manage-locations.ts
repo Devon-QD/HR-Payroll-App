@@ -49,7 +49,7 @@ function refresh(...ids: string[]) {
 /** Locations decide what scoped grants reach, so changes need manage_locations everywhere. */
 async function requireLocationActor() {
   if (!(await isFeatureEnabled("assets"))) {
-    return { ok: false as const, message: "Asset management is not enabled." };
+    return { ok: false as const, message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
   try {
     await requireCapability();
@@ -58,7 +58,7 @@ async function requireLocationActor() {
   }
   const access = await getAssetAccess();
   if (!access || !access.canEverywhere("manage_locations")) {
-    return { ok: false as const, message: "You do not have permission to perform this action." };
+    return { ok: false as const, message: "You don't have access to do this. Ask an administrator if you need it." };
   }
   return { ok: true as const, userId: access.capabilities.userId, organizationId: access.organizationId };
 }
@@ -134,7 +134,7 @@ export async function createLocation(
 
   const facts = await treeFacts(actor.organizationId);
   if (parentId && !facts.nodes.some((n) => n.id === parentId && n.status === "ACTIVE")) {
-    return fail("The location it sits in was not found.");
+    return fail("We couldn't find the place you chose for it to sit in. It may have been removed — refresh the page and choose again.");
   }
   // Codes are never reused, even from retired or merged records.
   if (facts.nodes.some((n) => n.code === code)) return fail("That code is already used (codes are never reused).");
@@ -184,7 +184,7 @@ export async function renameLocation(
 
   const facts = await treeFacts(actor.organizationId);
   const location = facts.nodes.find((n) => n.id === id);
-  if (!location) return fail("That location was not found.");
+  if (!location) return fail("We couldn't find this location. It may have been deleted — refresh the page.");
   if (normalizeLocationName(location.name) === normalizeLocationName(name) && location.name === name) {
     return fail("That is already its name.");
   }
@@ -246,7 +246,7 @@ export async function addLocationAlias(
     where: { id, organizationId: actor.organizationId },
     select: { id: true, name: true },
   });
-  if (!location) return fail("That location was not found.");
+  if (!location) return fail("We couldn't find this location. It may have been deleted — refresh the page.");
   try {
     await prisma.$transaction(async (tx) => {
       const row = await tx.locationAlias.create({
@@ -280,7 +280,7 @@ export async function removeLocationAlias(
     where: { id: aliasId, location: { organizationId: actor.organizationId } },
     select: { id: true, alias: true, locationId: true },
   });
-  if (!row) return fail("That name was not found.");
+  if (!row) return fail("We couldn't find this name. It may have been deleted — refresh the page.");
   await prisma.$transaction(async (tx) => {
     await tx.locationAlias.delete({ where: { id: row.id } });
     await audit(tx, actor, formData, {
@@ -307,9 +307,9 @@ export async function placeLocation(
   if (!isLocationKind(kind)) return fail("Choose what kind of place this is.");
   const facts = await treeFacts(actor.organizationId);
   const location = facts.nodes.find((n) => n.id === id);
-  if (!location) return fail("That location was not found.");
+  if (!location) return fail("We couldn't find this location. It may have been deleted — refresh the page.");
   if (parentId && !facts.nodes.some((n) => n.id === parentId && n.status === "ACTIVE")) {
-    return fail("The location it sits in was not found.");
+    return fail("We couldn't find the place you chose for it to sit in. It may have been removed — refresh the page and choose again.");
   }
   if (locationWouldCreateCycle(id, parentId, facts.nodes)) {
     return fail("A location cannot sit inside itself or one of its own rooms.");
@@ -345,7 +345,7 @@ export async function setLocationActive(
     where: { id, organizationId: actor.organizationId },
     select: { id: true, name: true, status: true, parentId: true },
   });
-  if (!location) return fail("That location was not found.");
+  if (!location) return fail("We couldn't find this location. It may have been deleted — refresh the page.");
   if (location.status === "ARCHIVED") return fail("A merged location cannot be changed.");
   if (!active) {
     if (reason.length < 3) return fail("Add a short reason.");

@@ -25,7 +25,7 @@ async function actorFor(formData: FormData, ...permissions: InventoryPermission[
   return null;
 }
 
-const DENIED: InventoryFormState = { status: "error", message: "You do not have permission to do that in Inventory." };
+const DENIED: InventoryFormState = { status: "error", message: "You don't have access to do that in Inventory. Ask an administrator if you need it." };
 const page = (id: string) => `/assets/inventory/stocktakes/${id}`;
 
 function refresh(id?: string) {
@@ -140,7 +140,7 @@ export async function decideCount(_state: InventoryFormState, formData: FormData
       refresh(id);
       return { status: "success", message: "Count cancelled. Stock was not changed." };
     }
-    return { status: "error", message: "Reload the page and try again." };
+    return { status: "error", message: "Something went wrong. Refresh the page and try again." };
   } catch (error) {
     return fail(error, "That could not be done. Try again.");
   }

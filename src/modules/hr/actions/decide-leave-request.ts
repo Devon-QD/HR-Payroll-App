@@ -101,7 +101,7 @@ export async function decideLeaveRequest(
   if (!leaveRequestId) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -129,7 +129,7 @@ export async function decideLeaveRequest(
       message:
         error instanceof Error
           ? error.message
-          : "An active user account is required.",
+          : "Your sign-in has ended or your account is switched off. Sign in again, or ask an administrator for help.",
     };
   }
 
@@ -185,7 +185,7 @@ export async function decideLeaveRequest(
   if (!request) {
     return {
       status: "error",
-      message: "The leave request could not be found.",
+      message: "We couldn't find this leave request. It may have been deleted — refresh the page.",
     };
   }
 
@@ -207,7 +207,7 @@ export async function decideLeaveRequest(
       message:
         request.status === LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT
           ? "This leave request is still awaiting acknowledgements."
-          : "This leave request is no longer awaiting a decision.",
+          : "This leave request has already been decided. Refresh the page to see the result.",
     };
   }
 
@@ -303,7 +303,7 @@ export async function decideLeaveRequest(
   if (!stepToDecide) {
     return {
       status: "error",
-      message: "You are not the assigned approver for this leave request.",
+      message: "This request is waiting for someone else to approve it, not you.",
     };
   }
 
@@ -462,7 +462,7 @@ export async function decideLeaveRequest(
 
         if (requestResult.count !== 1) {
           throw new Error(
-            "This leave request is no longer awaiting a decision.",
+            "This leave request has already been decided. Refresh the page to see the result.",
           );
         }
 
@@ -524,7 +524,7 @@ export async function decideLeaveRequest(
 
         if (requestResult.count !== 1) {
           throw new Error(
-            "This leave request is no longer awaiting a decision.",
+            "This leave request has already been decided. Refresh the page to see the result.",
           );
         }
 
@@ -594,7 +594,7 @@ export async function decideLeaveRequest(
 
         if (requestResult.count !== 1) {
           throw new Error(
-            "This leave request is no longer awaiting a decision.",
+            "This leave request has already been decided. Refresh the page to see the result.",
           );
         }
 
@@ -655,7 +655,7 @@ export async function decideLeaveRequest(
       });
 
       if (requestResult.count !== 1) {
-        throw new Error("This leave request is no longer awaiting a decision.");
+        throw new Error("This leave request has already been decided. Refresh the page to see the result.");
       }
 
       if (request.leaveBalanceId) {
@@ -673,7 +673,7 @@ export async function decideLeaveRequest(
 
         if (!balance) {
           throw new Error(
-            "The leave balance for this request no longer exists.",
+            "We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.",
           );
         }
 
@@ -707,7 +707,7 @@ export async function decideLeaveRequest(
 
         if (balanceResult.count !== 1) {
           throw new Error(
-            "Leave balance changed concurrently. Refresh and try again.",
+            "Someone else changed this leave balance at the same time. Refresh the page and try again.",
           );
         }
 
@@ -955,7 +955,7 @@ export async function decideLeaveRequest(
     if (outcome.kind !== "finalize") {
       return {
         status: "error",
-        message: "The leave decision could not be completed.",
+        message: "Your decision couldn't be saved. Please try again.",
       };
     }
 

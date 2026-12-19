@@ -112,7 +112,7 @@ export async function assignEmployeeToPosition(
 
   if (!employee) {
     throw new AssignEmployeeError(
-      "The employee record no longer exists.",
+      "We couldn't find this employee. Their record may have been deleted — refresh the page.",
       "not_found",
     );
   }
@@ -122,7 +122,7 @@ export async function assignEmployeeToPosition(
     employee.updatedAt.toISOString() !== input.expectedEmployeeUpdatedAt
   ) {
     throw new AssignEmployeeError(
-      "The employee record changed elsewhere. Refresh before continuing.",
+      "Someone else changed this employee's record while you were working. Refresh the page, then try again.",
       "conflict",
     );
   }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { UserCog } from "lucide-react";
 
 import { CalmCard } from "@/src/components/record/detail";
+import { Term } from "@/src/components/ui/term";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { ConcurrentAppointmentListItem } from "@/src/modules/employment-config/data/get-concurrent-appointments";
 
@@ -18,7 +19,7 @@ export function ConcurrentAppointmentsPanel({
 }) {
   if (appointments.length === 0) return null;
   return (
-    <CalmCard icon={UserCog} title="Acting appointments">
+    <CalmCard icon={UserCog} title={<Term code="ACTING">Acting appointments</Term>}>
       <ul className="divide-y divide-border">
         {appointments.map((appointment) => (
           <li key={appointment.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0">

@@ -40,7 +40,7 @@ const fail = (message: string): DepartmentRoleFormState => ({ status: "error", m
  */
 async function requireRoleActor() {
   if (!(await isFeatureEnabled("assets"))) {
-    return { ok: false as const, message: "Asset management is not enabled." };
+    return { ok: false as const, message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
   try {
     await requireCapability();
@@ -49,7 +49,7 @@ async function requireRoleActor() {
   }
   const access = await getAssetAccess();
   if (!access || !access.canEverywhere("manage_permissions")) {
-    return { ok: false as const, message: "You do not have permission to perform this action." };
+    return { ok: false as const, message: "You don't have access to do this. Ask an administrator if you need it." };
   }
   return { ok: true as const, userId: access.capabilities.userId, organizationId: access.organizationId };
 }
@@ -143,7 +143,7 @@ export async function endDepartmentAssetRole(
     where: { id, endedAt: null, department: { organizationId: actor.organizationId } },
     select: { id: true, departmentId: true, employeeId: true, role: true, department: { select: { name: true } } },
   });
-  if (!row) return fail("That role was not found.");
+  if (!row) return fail("We couldn't find this role. It may have been deleted — refresh the page.");
   const now = new Date();
   const audit = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {

@@ -56,7 +56,7 @@ export async function resetUserPassword(
   const fieldErrors: Record<string, string> = {};
 
   if (!userId) {
-    fieldErrors.userId = "The user could not be identified.";
+    fieldErrors.userId = "Something went wrong opening this user. Refresh the page and try again.";
   }
 
   if (userId && userId === actor.actor.userId) {
@@ -80,7 +80,7 @@ export async function resetUserPassword(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the highlighted password fields.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -102,7 +102,7 @@ export async function resetUserPassword(
   if (!target) {
     return {
       status: "error",
-      message: "That user account could not be found.",
+      message: "We couldn't find this user. Their account may have been deleted — refresh the page.",
     };
   }
 
@@ -215,7 +215,7 @@ export async function sendUserPasswordLink(
     : null;
 
   if (!target) {
-    return { status: "error", message: "That user account could not be found." };
+    return { status: "error", message: "We couldn't find this user. Their account may have been deleted — refresh the page." };
   }
 
   const ceiling = await assertCanManageUserAccount(actor.actor, target.id);
@@ -289,7 +289,7 @@ export async function signOutUserEverywhere(
     : null;
 
   if (!target) {
-    return { status: "error", message: "That user account could not be found." };
+    return { status: "error", message: "We couldn't find this user. Their account may have been deleted — refresh the page." };
   }
 
   const ceiling = await assertCanManageUserAccount(actor.actor, target.id);

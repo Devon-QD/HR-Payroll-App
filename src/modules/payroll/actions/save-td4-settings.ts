@@ -17,7 +17,7 @@ export async function saveTd4PayItems(_previous: Td4ActionState, formData: FormD
   const actor = await requireActor("payroll.setup", "payroll.manage");
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   const mapping = td4MappingFromForm(Object.fromEntries(formData.entries()));
   const existing = await prisma.domainSetting.findUnique({
@@ -69,7 +69,7 @@ export async function answerTd4PaidBefore(_previous: Td4ActionState, formData: F
   const actor = await requireActor("payroll.setup", "payroll.manage");
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) return { status: "error", message: "No organisation for this session." };
+  if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
 
   const employeeId = String(formData.get("employeeId") ?? "");
   const year = Number(formData.get("year"));
@@ -78,7 +78,7 @@ export async function answerTd4PaidBefore(_previous: Td4ActionState, formData: F
     return { status: "error", message: "Choose yes or no." };
   }
   const employee = await prisma.employee.findFirst({ where: { id: employeeId, organizationId }, select: { id: true, firstName: true, lastName: true } });
-  if (!employee) return { status: "error", message: "Employee not found." };
+  if (!employee) return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
 
   const paidBeforeEdgeConnect = answer === "yes";
   const key = { organizationId_employeeId_incomeYear: { organizationId, employeeId, incomeYear: year } };

@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 
 import { cn } from "@/lib/utils";
@@ -64,3 +65,31 @@ function TooltipContent({
 }
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+
+/**
+ * A hint for an icon-only control that isn't the shared `Button` (which shows
+ * its `aria-label` by itself): a menu trigger, a link, a hand-made button.
+ *
+ *   <Hint label="Row actions"><DropdownMenuTrigger aria-label="Row actions">…</DropdownMenuTrigger></Hint>
+ *
+ * The child keeps its own `aria-label`; the hint is for sighted people who
+ * don't know what the picture means.
+ */
+function Hint({
+  label,
+  children,
+  side = "top",
+}: {
+  label: React.ReactNode;
+  children: React.ReactElement;
+  side?: TooltipPrimitive.Positioner.Props["side"];
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger delay={400} render={children} />
+      <TooltipContent side={side}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export { Hint };

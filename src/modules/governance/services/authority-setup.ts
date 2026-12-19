@@ -39,7 +39,7 @@ export async function setRules(actor: Actor, inputs: RuleInput[]): Promise<Resul
     for (const input of inputs) {
       const to = input.effectiveTo ?? null;
       if (!org.contexts.has(input.contextCode)) return refuse("That relationship type does not exist.");
-      if (!SCOPE_TYPES.includes(input.scopeType) || !scopeExists(org, input.scopeType, input.scopeId)) return refuse("That person, position or department was not found.");
+      if (!SCOPE_TYPES.includes(input.scopeType) || !scopeExists(org, input.scopeType, input.scopeId)) return refuse("We couldn't find the person, position or department you chose. It may have been removed — refresh the page and choose again.");
       if (badDates(input.effectiveFrom, to)) return refuse("Check the dates. The last day must be on or after the first.");
       if (input.kind === "WORKFLOW" ? !templates.has(input.templateId ?? "") : (input.targetPositionId != null) === (input.targetUserId != null)) return refuse(input.kind === "WORKFLOW" ? "Choose a workflow." : "Choose one officer.");
       if (input.targetPositionId) {
@@ -221,7 +221,7 @@ export async function saveGroup(actor: Actor, input: { id?: string | null; name:
     if (input.members.some((m) => (m.positionId ? !org.positions.has(m.positionId) : !org.users.has(m.userId ?? ""))) || new Set(input.members.map(key)).size !== input.members.length) return refuse("Check the members. Each must exist and appear once.");
     if (await tx.authorityGroup.findFirst({ where: { organizationId: actor.organizationId, name: { equals: name, mode: "insensitive" }, ...(input.id ? { id: { not: input.id } } : {}) } })) return refuse("Another group has this name.");
     const before = input.id ? await tx.authorityGroup.findFirst({ where: { id: input.id, organizationId: actor.organizationId }, include: { members: { where: { endedAt: null } } } }) : null;
-    if (input.id && !before) return refuse("That group was not found.");
+    if (input.id && !before) return refuse("We couldn't find this group. It may have been deleted — refresh the page.");
     const group = before ? await tx.authorityGroup.update({ where: { id: before.id }, data: { name, description: input.description?.trim() || null } }) : await tx.authorityGroup.create({ data: { organizationId: actor.organizationId, code: await groupCode(tx, actor.organizationId), name, description: input.description?.trim() || null } });
     const wanted = new Map(input.members.map((m) => [key(m), m]));
     for (const m of before?.members ?? []) {
@@ -257,7 +257,7 @@ export async function groupBlockers(tx: Tx, organizationId: string, groupId: str
 export async function setGroupActive(actor: Actor, input: { id: string; active: boolean }): Promise<Result> {
   return changing(actor.organizationId, async (tx) => {
     const row = await tx.authorityGroup.findFirst({ where: { id: input.id, organizationId: actor.organizationId } });
-    if (!row) return refuse("That group was not found.");
+    if (!row) return refuse("We couldn't find this group. It may have been deleted — refresh the page.");
     if (row.isActive === input.active) return { ok: true, message: input.active ? "It is already on." : "It is already off." };
     await tx.authorityGroup.update({ where: { id: row.id }, data: { isActive: input.active } });
     await audit(tx, actor, { action: input.active ? "ACTIVATE" : "DEACTIVATE", entityType: "AuthorityGroup", entityId: row.id, description: `Switched ${input.active ? "on" : "off"} the group "${row.name}".`, before: { isActive: row.isActive }, after: { isActive: input.active } });
@@ -269,7 +269,7 @@ export async function setGroupActive(actor: Actor, input: { id: string; active: 
 export async function deleteGroup(actor: Actor, id: string): Promise<Result> {
   return changing(actor.organizationId, async (tx) => {
     const row = await tx.authorityGroup.findFirst({ where: { id, organizationId: actor.organizationId } });
-    if (!row) return refuse("That group was not found.");
+    if (!row) return refuse("We couldn't find this group. It may have been deleted — refresh the page.");
     const blockers = await groupBlockers(tx, actor.organizationId, row.id);
     if (blockers.length) return refuse(`"${row.name}" can't be deleted. ${blockers.join(" ")}`);
     const members = await tx.authorityGroupMember.findMany({ where: { groupId: row.id } });

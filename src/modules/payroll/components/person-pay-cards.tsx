@@ -13,6 +13,7 @@ import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
+import { Term } from "@/src/components/ui/term";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { useChange } from "@/src/modules/governance/components/use-change";
@@ -237,7 +238,7 @@ export function PersonPayCards({ view, canManage }: { view: PersonPayView; canMa
         </div>
       </CalmCard>
       {view.backPay.length > 0 ? (
-        <CalmCard id="back-pay" className="scroll-mt-28" icon={History} title="Back pay" meta={<span className="text-sm text-muted-foreground">{waiting > 0 ? `${waiting} ${waiting === 1 ? "month" : "months"} to settle` : "Nothing waiting"}</span>}>
+        <CalmCard id="back-pay" className="scroll-mt-28" icon={History} title={<Term code="BACK_PAY">Back pay</Term>} meta={<span className="text-sm text-muted-foreground">{waiting > 0 ? `${waiting} ${waiting === 1 ? "month" : "months"} to settle` : "Nothing waiting"}</span>}>
           {waiting > 1 ? <p className="text-sm text-muted-foreground">Do the oldest month first, so each later one counts the pay and tax before it.</p> : null}
           <ul className="divide-y divide-border">{view.backPay.map((month) => <BackPayRow key={month.periodId} view={view} month={month} canManage={canManage} currency={currency} />)}</ul>
         </CalmCard>

@@ -29,7 +29,7 @@ export async function saveLeaveCalendarVisibility(
   if (!actor.ok) return { status: "error", message: actor.message };
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organisation for this session." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const mode = formData.get("mode");

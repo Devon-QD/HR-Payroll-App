@@ -84,7 +84,7 @@ export async function createEmployeeCredential(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the credential details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -102,7 +102,7 @@ export async function createEmployeeCredential(
   });
 
   if (!employee) {
-    return { status: "error", message: "Employee not found." };
+    return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
@@ -174,7 +174,7 @@ export async function createEmployeeCredential(
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to save the credential.";
+      error instanceof Error ? error.message : "The licence or certificate couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -210,7 +210,7 @@ export async function updateEmployeeCredential(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the credential details.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -238,7 +238,7 @@ export async function updateEmployeeCredential(
   });
 
   if (!existing) {
-    return { status: "error", message: "Credential not found." };
+    return { status: "error", message: "We couldn't find this licence or certificate. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
@@ -308,7 +308,7 @@ export async function updateEmployeeCredential(
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to update the credential.";
+      error instanceof Error ? error.message : "Your changes to the licence or certificate couldn't be saved. Please try again.";
     return { status: "error", message };
   }
 
@@ -320,15 +320,15 @@ export async function updateEmployeeCredential(
 
 export async function deleteEmployeeCredential(
   formData: FormData,
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const actor = await requireActor("people.manage");
 
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const deletion = await assertSessionRecordDeletionAllowed();
-  if (!deletion.ok) throw new Error(deletion.message);
+  if (!deletion.ok) return { ok: false, message: deletion.message };
 
   const employeeId = textValue(formData, "employeeId");
   const credentialId = textValue(formData, "credentialId");
@@ -345,11 +345,11 @@ export async function deleteEmployeeCredential(
   });
 
   if (!existing) {
-    throw new Error("Credential not found.");
+    return { ok: false, message: "We couldn't find this licence or certificate. It may have been deleted — refresh the page." };
   }
 
   if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
-    throw new Error(EMPLOYEE_FILE_FROZEN_MESSAGE);
+    return { ok: false, message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -381,4 +381,5 @@ export async function deleteEmployeeCredential(
   }
 
   revalidateCredentialPaths(employeeId);
+  return { ok: true };
 }

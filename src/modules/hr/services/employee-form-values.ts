@@ -43,6 +43,7 @@ export function mapEmployeeWriteError(error: unknown, fallback: string): string 
     error instanceof Error &&
     (error.message.includes("EMPLOYEE numbering sequence") ||
       error.message.includes("user account") ||
+      error.message.includes("Your sign-in has ended") ||
       error.message.includes("personal email") ||
       error.message.includes("EMPLOYEE self-service role"))
   ) {

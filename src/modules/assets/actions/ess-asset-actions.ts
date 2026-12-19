@@ -92,7 +92,7 @@ export async function acknowledgeAssetReceipt(
   formData: FormData,
 ): Promise<EssAssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireActor(ASSETS_ESS_MUTATION_CAPABILITY);
@@ -108,12 +108,12 @@ export async function acknowledgeAssetReceipt(
 
   const assetId = textValue(formData, "assetId");
   if (!assetId) {
-    return { status: "error", message: "Asset id is required." };
+    return { status: "error", message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const custody = await loadOwnOpenCustody({
@@ -221,7 +221,7 @@ export async function acknowledgeAssetReceipt(
     if (error instanceof Error && error.message === "CUSTODY_CHANGED") {
       return {
         status: "error",
-        message: "Custody changed. Refresh and try again.",
+        message: "Someone else changed who has this asset. Refresh the page and try again.",
       };
     }
     throw error;
@@ -239,7 +239,7 @@ export async function reportAssetDamage(
   formData: FormData,
 ): Promise<EssAssetFormState> {
   if (!(await isFeatureEnabled("assets"))) {
-    return { status: "error", message: "Assets are not enabled." };
+    return { status: "error", message: "The Assets area is switched off for your organisation. Ask an administrator to switch it on in Settings." };
   }
 
   const actor = await requireActor(ASSETS_ESS_MUTATION_CAPABILITY);
@@ -260,7 +260,7 @@ export async function reportAssetDamage(
 
   const fieldErrors: Record<string, string> = {};
   if (!assetId) {
-    return { status: "error", message: "Asset id is required." };
+    return { status: "error", message: "Something went wrong opening this asset. Refresh the page and try again." };
   }
   if (!isEssDamageCondition(conditionRaw)) {
     fieldErrors.condition = "Select the current condition.";
@@ -271,14 +271,14 @@ export async function reportAssetDamage(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the damage report.",
+      message: "Some details need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
 
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
-    return { status: "error", message: "No organization is configured." };
+    return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
 
   const custody = await loadOwnOpenCustody({
@@ -390,7 +390,7 @@ export async function reportAssetDamage(
     if (error instanceof Error && error.message === "CUSTODY_CHANGED") {
       return {
         status: "error",
-        message: "Custody changed. Refresh and try again.",
+        message: "Someone else changed who has this asset. Refresh the page and try again.",
       };
     }
     throw error;

@@ -9,6 +9,7 @@ import { CollectionTemplate } from "@/src/components/app/collection/collection-t
 import { EmptyState } from "@/src/components/app/states/states";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
+import { Term } from "@/src/components/ui/term";
 import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 import type { ListUrlState } from "@/src/lib/collection-url";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -145,7 +146,12 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
         <>
           <PageHeader
             title={name}
-            description="Official references for any matter, with their subjects and descriptions. Search by full or partial number, subject or description."
+            description={
+              <>
+                Official <Term code="REGISTRY_REFERENCE">references</Term> for any matter, with their subjects and
+                descriptions. Search by full or partial number, subject or description.
+              </>
+            }
             actions={
               <PageActionsEnd>
                 <RegisterMoreMenu

@@ -49,7 +49,7 @@ async function nextCountNumber(tx: Tx, organizationId: string): Promise<string> 
 async function lockStocktake(tx: Tx, organizationId: string, id: string, statuses: string[]) {
   await tx.$queryRaw`SELECT "id" FROM "inventory"."stocktakes" WHERE "id" = ${id} FOR UPDATE`;
   const stocktake = await tx.inventoryStocktake.findFirst({ where: { id, organizationId } });
-  if (!stocktake) throw new InventoryRefusal("That count was not found.");
+  if (!stocktake) throw new InventoryRefusal("We couldn't find this count. It may have been deleted — refresh the page.");
   if (!statuses.includes(stocktake.status)) {
     throw new InventoryRefusal(
       stocktake.status === "APPROVED"
@@ -228,7 +228,7 @@ export async function addCountLine(actor: Actor, stocktakeId: string, input: { i
       where: { id: input.itemId, organizationId: actor.organizationId },
       select: { id: true, name: true, tracksBatches: true, baseUnit: { select: { name: true, allowsFraction: true } } },
     });
-    if (!item) throw new InventoryRefusal("That item was not found.");
+    if (!item) throw new InventoryRefusal("We couldn't find this item. It may have been deleted — refresh the page.");
     if (item.tracksBatches && !input.batchId) throw new InventoryRefusal(`${item.name} is tracked by batch: choose the batch.`);
     if (!item.baseUnit.allowsFraction && input.counted % 1000 !== 0) throw new InventoryRefusal(`${item.name} is counted in whole ${item.baseUnit.name.toLowerCase()}.`);
     const existing = await tx.inventoryStocktakeLine.findFirst({ where: { stocktakeId, itemId: item.id, locationId: input.locationId, batchId: input.batchId }, select: { id: true } });

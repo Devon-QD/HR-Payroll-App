@@ -21,6 +21,11 @@ export type PerformanceAppraisalRatingState = {
   fieldErrors?: Record<string, string>;
 };
 
+/** Result of the appraisal step buttons (submit, review, complete, …). */
+export type AppraisalActionResult =
+  | { ok: true }
+  | { ok: false; message: string };
+
 type SubmittedCriterion = {
   id: string;
   employeeRating: string;
@@ -125,7 +130,7 @@ export async function savePerformanceAppraisalRatings(
   if (!submittedCriteria) {
     return {
       status: "error",
-      message: "The appraisal rating information could not be read.",
+      message: "Your ratings couldn't be read. Refresh the page and enter them again.",
     };
   }
 
@@ -149,7 +154,7 @@ export async function savePerformanceAppraisalRatings(
   if (!appraisal) {
     return {
       status: "error",
-      message: "The performance appraisal no longer exists.",
+      message: "We couldn't find this appraisal. It may have been deleted — refresh the page.",
     };
   }
 
@@ -170,7 +175,7 @@ export async function savePerformanceAppraisalRatings(
   ) {
     return {
       status: "conflict",
-      message: "The appraisal changed elsewhere. Refresh before saving.",
+      message: "Someone else changed this appraisal while you were working. Refresh the page, then make your changes again.",
     };
   }
 
@@ -231,7 +236,7 @@ export async function savePerformanceAppraisalRatings(
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Review the appraisal ratings.",
+      message: "Some ratings need attention. Check the highlighted boxes and try again.",
       fieldErrors,
     };
   }
@@ -354,7 +359,7 @@ export async function savePerformanceAppraisalRatings(
       return {
         status: "conflict",
         message:
-          "The appraisal changed while being saved. Refresh and try again.",
+          "Someone else changed this appraisal while you were saving. Refresh the page and try again.",
       };
     }
 
@@ -370,7 +375,7 @@ export async function savePerformanceAppraisalRatings(
 
     return {
       status: "error",
-      message: "The performance appraisal ratings could not be saved.",
+      message: "Your ratings couldn't be saved. Please try again.",
     };
   }
 }
@@ -398,21 +403,25 @@ async function transitionAppraisal(
     /** Prefer ESS redirect when the actor is the subject employee. */
     selfServiceRedirect?: boolean;
   },
-): Promise<void> {
+): Promise<AppraisalActionResult> {
   // Submit/ack accept ESS or HR; review/complete/cancel stay people.manage.
   const actor = await requireActor(
     "people.manage",
     "people.profile.view_own",
   );
   if (!actor.ok) {
-    throw new Error(actor.message);
+    return { ok: false, message: actor.message };
   }
 
   const employeeId = textValue(formData, "employeeId");
   const appraisalId = textValue(formData, "appraisalId");
 
   if (!employeeId || !appraisalId) {
-    return;
+    return {
+      ok: false,
+      message:
+        "Something went wrong opening this appraisal. Refresh the page and try again.",
+    };
   }
 
   const appraisal = await prisma.performanceAppraisal.findFirst({
@@ -434,8 +443,20 @@ async function transitionAppraisal(
     },
   });
 
-  if (!appraisal || !options.allowedStatuses.includes(appraisal.status)) {
-    return;
+  if (!appraisal) {
+    return {
+      ok: false,
+      message:
+        "We couldn't find this appraisal. It may have been deleted — refresh the page.",
+    };
+  }
+
+  if (!options.allowedStatuses.includes(appraisal.status)) {
+    return {
+      ok: false,
+      message:
+        "This appraisal has already moved to another step. Refresh the page to see where it is now.",
+    };
   }
 
   if (
@@ -445,7 +466,11 @@ async function transitionAppraisal(
       status: appraisal.status,
     })
   ) {
-    throw new Error("You do not have permission to perform this action.");
+    return {
+      ok: false,
+      message:
+        "You don't have access to do this step. Ask HR or an administrator if you need it.",
+    };
   }
 
   // Final ratings are an HR/supervisor concern — only enforce when HR submits.
@@ -454,7 +479,11 @@ async function transitionAppraisal(
     actor.actor.can("people.manage") &&
     appraisal.criteria.some((criterion) => criterion.finalRating === null)
   ) {
-    return;
+    return {
+      ok: false,
+      message:
+        "Give every item a final rating before you submit. Use Enter ratings to finish them.",
+    };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -535,12 +564,14 @@ async function transitionAppraisal(
   ) {
     redirect(`/me/appraisals/${appraisalId}`);
   }
+
+  return { ok: true };
 }
 
 export async function submitPerformanceAppraisal(
   formData: FormData,
-): Promise<void> {
-  await transitionAppraisal(formData, {
+): Promise<AppraisalActionResult> {
+  return transitionAppraisal(formData, {
     allowedStatuses: [
       PerformanceAppraisalStatus.DRAFT,
       PerformanceAppraisalStatus.IN_PROGRESS,
@@ -555,8 +586,8 @@ export async function submitPerformanceAppraisal(
 
 export async function reviewPerformanceAppraisal(
   formData: FormData,
-): Promise<void> {
-  await transitionAppraisal(formData, {
+): Promise<AppraisalActionResult> {
+  return transitionAppraisal(formData, {
     allowedStatuses: [PerformanceAppraisalStatus.SUBMITTED],
     nextStatus: PerformanceAppraisalStatus.SUPERVISOR_REVIEWED,
     action: "REVIEW",
@@ -568,8 +599,8 @@ export async function reviewPerformanceAppraisal(
 
 export async function acknowledgePerformanceAppraisal(
   formData: FormData,
-): Promise<void> {
-  await transitionAppraisal(formData, {
+): Promise<AppraisalActionResult> {
+  return transitionAppraisal(formData, {
     allowedStatuses: [PerformanceAppraisalStatus.SUPERVISOR_REVIEWED],
     nextStatus: PerformanceAppraisalStatus.EMPLOYEE_ACKNOWLEDGED,
     action: "ACKNOWLEDGE",
@@ -581,8 +612,8 @@ export async function acknowledgePerformanceAppraisal(
 
 export async function completePerformanceAppraisal(
   formData: FormData,
-): Promise<void> {
-  await transitionAppraisal(formData, {
+): Promise<AppraisalActionResult> {
+  return transitionAppraisal(formData, {
     allowedStatuses: [PerformanceAppraisalStatus.EMPLOYEE_ACKNOWLEDGED],
     nextStatus: PerformanceAppraisalStatus.COMPLETED,
     action: "COMPLETE",
@@ -594,8 +625,8 @@ export async function completePerformanceAppraisal(
 
 export async function cancelPerformanceAppraisal(
   formData: FormData,
-): Promise<void> {
-  await transitionAppraisal(formData, {
+): Promise<AppraisalActionResult> {
+  return transitionAppraisal(formData, {
     allowedStatuses: [
       PerformanceAppraisalStatus.DRAFT,
       PerformanceAppraisalStatus.IN_PROGRESS,
