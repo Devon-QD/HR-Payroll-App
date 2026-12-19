@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,8 @@ export function WorkflowMenu({ workflow: w, canPublish, editHref, onDeleted }: {
   const change = useChange();
   const [confirm, confirmDialog] = useConfirm();
   const [draft, setDraft] = useState<{ name: string; description: string } | null>(null);
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
   const remove = async () => {
     const yes = await confirm({
       title: `Delete "${w.name}"?`,
@@ -37,7 +40,7 @@ export function WorkflowMenu({ workflow: w, canPublish, editHref, onDeleted }: {
         items={[
           ...(editHref ? [{ key: "edit", label: "Edit stages", href: editHref }] : []),
           { key: "details", label: "Edit details", onSelect: () => { change.clear(); setDraft({ name: w.name, description: w.description ?? "" }); } },
-          ...(canPublish || (!w.published && !w.uses.length) ? [{ key: "delete", label: "Delete", destructive: true, separatorBefore: true, disabled: change.pending, onSelect: () => void remove() }] : []),
+          ...(deletionAllowed && (canPublish || (!w.published && !w.uses.length)) ? [{ key: "delete", label: "Delete", destructive: true, separatorBefore: true, disabled: change.pending, onSelect: () => void remove() }] : []),
         ]}
       />
       {confirmDialog}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { UserAccessForm } from "@/src/modules/admin/components/user-access-form";
 import {
@@ -8,6 +8,7 @@ import {
   getUserAccess,
 } from "@/src/modules/admin/data/get-user-access";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "User access",
@@ -20,6 +21,9 @@ export default async function UserAccessPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const { id } = await params;
 
   const user = await getUserAccess(id);

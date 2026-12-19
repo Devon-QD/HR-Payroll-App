@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { FieldLabel } from "@/src/components/ui/field";
 import {
   deletePersonalRegisterView,
@@ -49,6 +50,7 @@ export function RegisterViewSwitcher({
   const [selected, setSelected] = useState<string[]>(currentColumns);
   const [, saveAction, saving] = useToastAction(savePersonalRegisterView);
   const [, deleteAction, deleting] = useToastAction(deletePersonalRegisterView);
+  const confirmDelete = useConfirmSubmit();
   const active = views.find((view) => view.active);
   const labelOf = new Map(columns.map((column) => [column.key, column.label]));
 
@@ -99,12 +101,21 @@ export function RegisterViewSwitcher({
         </Button>
       ) : null}
       {active?.scope === "user" ? (
-        <form action={deleteAction}>
+        <form
+          action={deleteAction}
+          onSubmit={confirmDelete.handler({
+            title: `Delete your view “${active.name}”?`,
+            description: "Only the view goes; no contract or person changes. This can't be undone.",
+            confirmLabel: "Delete view",
+            tone: "destructive",
+          })}
+        >
           <input type="hidden" name="viewId" value={active.id} />
           <Button type="submit" variant="ghost" size="sm" disabled={deleting}>
             <Trash2 />
             Delete “{active.name}”
           </Button>
+          {confirmDelete.dialog}
         </form>
       ) : null}
 

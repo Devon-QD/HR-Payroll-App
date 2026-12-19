@@ -6,6 +6,7 @@
  * what the pay run pays; changing them afterwards takes the approval away,
  * and the person's open pay run is worked out again either way.
  */
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { revalidatePath } from "next/cache";
@@ -293,6 +294,8 @@ export async function returnTimeSheet(input: { employeeId: string; periodKey: st
 export async function deleteTimeSheet(input: { employeeId: string; periodKey: string }): Promise<Result> {
   const actor = await gate(input);
   if (failed(actor)) return actor;
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { ok: false, message: deletion.message };
   const sheet = await prisma.timeSheet.findUnique({ where: { employeeId_periodKey: { employeeId: actor.employeeId, periodKey: actor.periodKey } }, select: { id: true, status: true } });
   if (!sheet) return { ok: false, message: "There are no hours to delete." };
   if (sheet.status === "APPROVED") return { ok: false, message: "Reopen approved hours before deleting them." };

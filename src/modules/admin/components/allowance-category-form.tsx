@@ -22,6 +22,7 @@ import {
   classifyAllowancePeriod,
   IRD_TRAVELLING_DISPENSATION_MONTHLY_CEILING,
 } from "@/src/modules/payroll/lib/allowance-classification";
+import { todayIsoDate } from "@/src/lib/today";
 
 const initialState: AllowanceCategoryFormState = {
   status: "idle",
@@ -71,7 +72,7 @@ export function AllowanceCategoryForm({
       exemptionRequiresApproval: data.get("exemptionRequiresApproval") === "on",
       subjectToTravellingDispensationCeiling:
         data.get("subjectToTravellingDispensationCeiling") === "on",
-      asOf: new Date().toISOString().slice(0, 10),
+      asOf: todayIsoDate(),
       td4Category:
         String(data.get("td4Category") ?? "OTHER_ALLOWANCE") === "TRAVEL_ALLOWANCE"
           ? "TRAVEL_ALLOWANCE"

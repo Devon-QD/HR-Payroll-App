@@ -7,6 +7,7 @@ import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-enti
 import { getEmployeeJobDescription } from "@/src/modules/hr/data/get-position-job-description-files";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Employee Job Description",
@@ -25,6 +26,8 @@ export default async function EmployeeJobDescriptionPage({
   await requirePeopleManageAccess();
 
   const { id } = await params;
+
+  await requireEmployeeInSessionOrganization(id);
 
   await redirectBoardMemberRecord(id);
   const [{ position, file }, chrome] = await Promise.all([getEmployeeJobDescription(id), getEmployeeEntityChrome(id)]);

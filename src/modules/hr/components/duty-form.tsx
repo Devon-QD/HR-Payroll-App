@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -45,6 +46,9 @@ export function DutyAside({ id, kind }: { id: string; kind: keyof typeof ASIDES 
   const change = useChange();
   const [note, setNote] = useState<string | null>(null);
   const aside = ASIDES[kind];
+  const deletionAllowed = useRecordDeletionAllowed();
+  // Settings → Security switches: no Delete while deleting is off.
+  if (kind === "DELETE" && !deletionAllowed) return null;
   if (note == null) return <Button type="button" variant="outline" onClick={() => setNote("")}>{aside.open}</Button>;
   return (
     <form className="w-full space-y-3 text-sm" onSubmit={(event) => { event.preventDefault(); change.run(() => aside.run(id, note), () => { setNote(null); if (kind === "DELETE") router.push("/people/leave/duty"); }); }}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -34,6 +35,8 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
   const saved = useMemo(() => detail.days.map((day) => (day.hours > 0 ? String(day.hours) : "")), [detail.days]);
   const [typed, setTyped] = useState<string[]>(saved);
   const [asking, setAsking] = useState<"long" | "return" | "delete" | null>(null);
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
   const [reason, setReason] = useState("");
   const change = useChange();
 
@@ -252,7 +255,7 @@ export function TimeSheetEditor({ detail, canManage, currentUserId }: { detail: 
                   </Button>
                 </>
               )}
-              {detail.status !== "NONE" && detail.status !== "APPROVED" && !dirty ? (
+              {deletionAllowed && detail.status !== "NONE" && detail.status !== "APPROVED" && !dirty ? (
                 <Button type="button" variant="ghost" className="w-full text-destructive" disabled={change.pending} onClick={() => setAsking("delete")} data-testid="time-sheet-delete">
                   Delete these hours
                 </Button>

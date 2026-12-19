@@ -11,6 +11,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   applyCorrespondenceMergeFields,
   buildCorrespondenceMergeContext,
@@ -893,8 +894,15 @@ export async function buildCorrespondenceFromTemplate(
   allowsEmployeeResponse: boolean;
   templateId: string;
 } | null> {
-  const employee = await prisma.employee.findUnique({
-    where: { id: employeeId },
+  const actor = await requireActor("people.manage");
+  const organizationId = actor.ok ? await getSessionOrganizationId() : null;
+
+  if (!organizationId) {
+    return null;
+  }
+
+  const employee = await prisma.employee.findFirst({
+    where: { id: employeeId, organizationId },
     select: {
       firstName: true,
       lastName: true,
@@ -914,7 +922,7 @@ export async function buildCorrespondenceFromTemplate(
   });
 
   const template = await prisma.correspondenceTemplate.findFirst({
-    where: { id: templateId, isActive: true },
+    where: { id: templateId, organizationId, isActive: true },
   });
 
   if (!employee || !template) {

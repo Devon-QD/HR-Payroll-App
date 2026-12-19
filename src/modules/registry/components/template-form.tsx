@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Save, Trash2 } from "lucide-react";
@@ -7,6 +8,7 @@ import { Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { deleteTemplateAction, saveTemplateAction, type TemplateState } from "@/src/modules/registry/actions/registry-template-actions";
 import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
@@ -31,6 +33,9 @@ export function TemplateForm({
     if (result.status === "success") router.push("/settings/registry/templates");
   });
   const used = placeholdersIn(body);
+  const confirmDelete = useConfirmSubmit();
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
 
   function insert(key: string) {
     const element = area.current;
@@ -118,13 +123,22 @@ export function TemplateForm({
           {pending ? "Saving…" : "Save template"}
         </Button>
       </form>
-      {value.id ? (
-        <form action={remove}>
+      {value.id && deletionAllowed ? (
+        <form
+          action={remove}
+          onSubmit={confirmDelete.handler({
+            title: `Delete the template “${value.name}”?`,
+            description: "This can't be undone.",
+            confirmLabel: "Delete template",
+            tone: "destructive",
+          })}
+        >
           <input type="hidden" name="id" value={value.id} />
           <Button type="submit" variant="ghost" disabled={removing}>
             <Trash2 />
             Delete template
           </Button>
+          {confirmDelete.dialog}
         </form>
       ) : null}
     </div>

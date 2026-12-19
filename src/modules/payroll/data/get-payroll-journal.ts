@@ -82,7 +82,7 @@ export async function getPayrollJournal(input: { periodKey?: string | null; runI
     title = `Pay run ${run.runNumber} · ${run.payrollPeriod.name}`;
     journalNumber = run.runNumber;
   } else {
-    const selected = parsePeriodKey(input.periodKey) ? input.periodKey! : (availablePeriodKeys[0] ?? new Date().toISOString().slice(0, 7));
+    const selected = parsePeriodKey(input.periodKey) ? input.periodKey! : (availablePeriodKeys[0] ?? todayIsoDate().slice(0, 7));
     const { year, month } = parsePeriodKey(selected)!;
     where = { payrollPeriod: { periodEnd: { gte: new Date(Date.UTC(year, month - 1, 1)), lt: new Date(Date.UTC(year, month, 1)) } } };
     scope = { kind: "month", periodKey: selected };

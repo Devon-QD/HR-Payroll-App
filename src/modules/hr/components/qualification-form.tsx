@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useEffect, useRef, useState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -154,6 +155,7 @@ export function QualificationForm({
       : updateEmployeeQualificationDocument;
   const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
   const confirmSubmit = useConfirmSubmit();
+  const deletionAllowed = useRecordDeletionAllowed();
   const [formKey, setFormKey] = useState(0);
   const [documentType, setDocumentType] = useState(
     initial?.documentType ?? "CXC",
@@ -906,7 +908,7 @@ export function QualificationForm({
         ) : null}
       </form>
 
-      {mode === "edit" && initial ? (
+      {mode === "edit" && initial && deletionAllowed ? (
         <form
           action={deleteEmployeeQualificationDocument}
           className="mt-8 border-t border-border pt-6"

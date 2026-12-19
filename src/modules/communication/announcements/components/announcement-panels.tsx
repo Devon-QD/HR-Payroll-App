@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, BellRing, Download, FileText, ImageIcon, Paperclip, Trash2, X } from "lucide-react";
@@ -275,8 +276,11 @@ export function DeleteAnnouncementButton({
   const confirmSubmit = useConfirmSubmit();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
   useResult(state);
 
+  if (!deletionAllowed) return null;
   if (!wasPublished) {
     return (
       <form

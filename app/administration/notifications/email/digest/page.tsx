@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
@@ -12,6 +13,9 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Communication → Email → Daily digest (the layout checks administration.view). */
 export default async function DigestSettingsPage() {
+  const access = await getUserCapabilities();
+  if (!access) redirect("/login");
+  if (!access.can("administration.view")) notFound();
   const [user, capabilities] = await Promise.all([requireCurrentUser(), getUserCapabilities()]);
   const row = await prisma.domainSetting.findUnique({
     where: { organizationId_settingCode: { organizationId: user.organizationId, settingCode: DIGEST_SETTING_CODE } },

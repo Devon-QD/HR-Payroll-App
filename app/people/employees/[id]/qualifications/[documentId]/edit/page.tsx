@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { QualificationForm } from "@/src/modules/hr/components/qualification-form";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Edit Qualification",
@@ -18,6 +19,7 @@ export default async function EditQualificationPage({
 }) {
   await requirePeopleManageAccess();
   const { id, documentId } = await params;
+  await requireEmployeeInSessionOrganization(id);
 
   const employee = await prisma.employee.findUnique({
     where: { id },

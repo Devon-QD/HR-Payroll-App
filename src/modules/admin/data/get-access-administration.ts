@@ -200,9 +200,16 @@ export async function getAccessAdministration(): Promise<{
 }
 
 export async function getRole(id: string): Promise<RoleRecord | null> {
-  const role = await prisma.role.findUnique({
+  const organizationId = await getOrganizationId();
+  if (!organizationId) {
+    return null;
+  }
+
+  // Own roles plus the shared system roles; never another organisation's.
+  const role = await prisma.role.findFirst({
     where: {
       id,
+      OR: [{ organizationId }, { organizationId: null }],
     },
     select: {
       id: true,
@@ -349,9 +356,16 @@ export type RoleProfileRecord = {
 export async function getRoleProfile(
   id: string,
 ): Promise<RoleProfileRecord | null> {
-  const role = await prisma.role.findUnique({
+  const organizationId = await getOrganizationId();
+  if (!organizationId) {
+    return null;
+  }
+
+  // Own roles plus the shared system roles; never another organisation's.
+  const role = await prisma.role.findFirst({
     where: {
       id,
+      OR: [{ organizationId }, { organizationId: null }],
     },
     select: {
       id: true,
@@ -382,6 +396,12 @@ export async function getRoleProfile(
         },
       },
       users: {
+        // System roles are shared; list only this organisation's people.
+        where: {
+          user: {
+            organizationId,
+          },
+        },
         orderBy: {
           assignedAt: "desc",
         },

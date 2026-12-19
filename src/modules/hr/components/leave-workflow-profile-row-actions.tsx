@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
@@ -46,6 +47,7 @@ export function LeaveWorkflowProfileRowActions({
   positionDefaultCount,
 }: LeaveWorkflowProfileRowActionsProps) {
   const router = useRouter();
+  const deletionAllowed = useRecordDeletionAllowed();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [state, formAction, pending] = useActionState(
     deleteLeaveWorkflowProfile,
@@ -71,14 +73,19 @@ export function LeaveWorkflowProfileRowActions({
       label: "Edit",
       href: `/people/leave/workflow/profiles/${profileId}`,
     },
-    {
-      key: "delete",
-      label: "Delete",
-      destructive: true,
-      separatorBefore: true,
-      disabled: pending,
-      onSelect: () => setDeleteOpen(true),
-    },
+    // Settings → Security switches: no Delete while deleting is off.
+    ...(deletionAllowed
+      ? [
+          {
+            key: "delete",
+            label: "Delete",
+            destructive: true,
+            separatorBefore: true,
+            disabled: pending,
+            onSelect: () => setDeleteOpen(true),
+          },
+        ]
+      : []),
   ];
 
   return (

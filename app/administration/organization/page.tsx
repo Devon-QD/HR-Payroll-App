@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Globe2, Mail, Pencil } from "lucide-react";
@@ -11,6 +12,7 @@ import { SettingsSectionChrome } from "@/src/components/settings/settings-sectio
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Company profile",
@@ -67,6 +69,9 @@ function OrganizationContentFallback() {
 }
 
 async function OrganizationPageContent() {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const organization = await getOrganizationProfile();
 
   if (!organization) {

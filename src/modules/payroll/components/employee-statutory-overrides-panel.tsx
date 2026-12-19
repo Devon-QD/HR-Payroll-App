@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import type { DidStep } from "@/src/lib/who-did-what";
 import { useActionState, useEffect } from "react";
@@ -387,6 +388,8 @@ function DeleteOverrideForm({
     decideInitial,
   );
   const confirmSubmit = useConfirmSubmit();
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
 
   useEffect(() => {
     if (state.status === "success" && state.message) {
@@ -396,7 +399,7 @@ function DeleteOverrideForm({
     }
   }, [state]);
 
-  if (!canDelete) {
+  if (!canDelete || !deletionAllowed) {
     return null;
   }
 

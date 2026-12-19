@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 import { Palette } from "lucide-react";
 
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
@@ -21,6 +22,9 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Appearance: organisation colour theme and area colours (administration.view). */
 export default async function AppearancePage() {
+  const access = await getUserCapabilities();
+  if (!access) redirect("/login");
+  if (!access.can("administration.view")) notFound();
   const [theme, areaColours, capabilities, homeImage, motionMode] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),

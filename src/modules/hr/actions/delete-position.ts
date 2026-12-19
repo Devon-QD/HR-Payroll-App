@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { positionInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
@@ -164,6 +165,9 @@ export async function deletePosition(
       message: actor.message,
     };
   }
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
 
   const positionId = textValue(formData, "positionId");
   const confirmed = formData.get("confirmed") === "on";

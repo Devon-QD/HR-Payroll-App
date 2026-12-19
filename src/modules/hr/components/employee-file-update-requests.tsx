@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useState } from "react";
 import Link from "@/src/components/app/link";
 import { useRouter } from "next/navigation";
@@ -201,6 +202,7 @@ function UpdateRequestRow({
   canDeleteOwn: boolean;
 }) {
   const [deleting, setDeleting] = useState(false);
+  const deletionAllowed = useRecordDeletionAllowed();
   const [state, action, pending] = useActionState(
     resolveQualificationUpdateRequest,
     initialState,
@@ -260,7 +262,7 @@ function UpdateRequestRow({
             </Link>
           </>
         ) : null}
-        {canManage || canDeleteOwn ? (
+        {deletionAllowed && (canManage || canDeleteOwn) ? (
           <button
             type="button"
             onClick={() => setDeleting(true)}

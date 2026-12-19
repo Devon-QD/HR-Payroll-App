@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
 import Link from "next/link";
 import { useState } from "react";
@@ -8,6 +9,7 @@ import { Banknote, CalendarClock, History, HeartPulse } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
@@ -175,8 +177,21 @@ function NisBenefitRow({ view, leave, canManage, currency }: { view: PersonPayVi
   const change = useChange();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ amount: leave.amount?.toString() ?? "", note: leave.note ?? "" });
+  const [confirm, confirmDialog] = useConfirm();
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
   const mayAct = canManage && !view.own && !leave.takenOn;
   const span = leave.start === leave.end ? formatDisplayDate(leave.start) : `${formatDisplayDate(leave.start)} to ${formatDisplayDate(leave.end)}`;
+  async function removeBenefit() {
+    const amount = leave.amount !== null ? formatMoney(leave.amount, { currency }) : "";
+    const ok = await confirm({
+      title: `Delete the NIS benefit of ${amount} for ${leave.leaveType} (${span})?`,
+      description: "It will no longer come off the next payslip. This can't be undone.",
+      confirmLabel: "Delete benefit",
+      tone: "destructive",
+    });
+    if (ok) change.run(() => deleteLeaveNisBenefit({ employeeId: view.employeeId, leaveRequestId: leave.leaveRequestId }));
+  }
   return (
     <li className="space-y-2 py-3 text-sm" data-testid="nis-benefit-leave">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -190,7 +205,7 @@ function NisBenefitRow({ view, leave, canManage, currency }: { view: PersonPayVi
       {mayAct && !open ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant={leave.amount === null ? "default" : "outline"} onClick={() => setOpen(true)}>{leave.amount === null ? "Record the NIS benefit" : "Change"}</Button>
-          {leave.amount !== null ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => deleteLeaveNisBenefit({ employeeId: view.employeeId, leaveRequestId: leave.leaveRequestId }))}>Delete</Button> : null}
+          {leave.amount !== null && deletionAllowed ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => void removeBenefit()}>Delete</Button> : null}
         </div>
       ) : null}
       {open && mayAct ? (
@@ -203,6 +218,7 @@ function NisBenefitRow({ view, leave, canManage, currency }: { view: PersonPayVi
         </form>
       ) : null}
       <Problem text={change.error} />
+      {confirmDialog}
     </li>
   );
 }

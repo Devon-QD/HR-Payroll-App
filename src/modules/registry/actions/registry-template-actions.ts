@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -49,6 +50,8 @@ export async function saveTemplateAction(_previous: TemplateState, formData: For
 export async function deleteTemplateAction(_previous: TemplateState, formData: FormData): Promise<TemplateState> {
   const viewer = await manager();
   if (!viewer) return DENIED;
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   try {
     await deleteTemplate(viewer, text(formData, "id"), await getAuditRequestMetadata(formData));
     revalidatePath("/settings/registry/templates");

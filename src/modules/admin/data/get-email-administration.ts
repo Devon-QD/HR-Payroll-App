@@ -1,10 +1,26 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   resolveSmtpConfiguration,
   validateSmtpConfiguration,
 } from "@/src/modules/notifications/services/smtp-config";
 
 export async function getEmailAdministrationData() {
+  const organizationId = await getSessionOrganizationId();
+  // Fail closed: with no organisation in the session, match nothing.
+  // Deliveries have no organisation column; they belong to an organisation
+  // through their recipient's account. Emails with no linked account (SMTP
+  // tests, sign-in email change notices) cannot be traced to one, so they
+  // stay visible (the mail server is set up once per installation).
+  const scope: Prisma.EmailDeliveryWhereInput = organizationId
+    ? {
+        OR: [
+          { recipientUser: { organizationId } },
+          { recipientUserId: null },
+        ],
+      }
+    : { id: { in: [] } };
   const configuration = await resolveSmtpConfiguration();
   const configurationErrors = validateSmtpConfiguration(configuration);
 
@@ -12,30 +28,36 @@ export async function getEmailAdministrationData() {
     await Promise.all([
       prisma.emailDelivery.count({
         where: {
+          ...scope,
           status: "PENDING",
         },
       }),
       prisma.emailDelivery.count({
         where: {
+          ...scope,
           status: "PROCESSING",
         },
       }),
       prisma.emailDelivery.count({
         where: {
+          ...scope,
           status: "SENT",
         },
       }),
       prisma.emailDelivery.count({
         where: {
+          ...scope,
           status: "FAILED",
         },
       }),
       prisma.emailDelivery.count({
         where: {
+          ...scope,
           status: "CANCELLED",
         },
       }),
       prisma.emailDelivery.findMany({
+        where: scope,
         orderBy: {
           createdAt: "desc",
         },

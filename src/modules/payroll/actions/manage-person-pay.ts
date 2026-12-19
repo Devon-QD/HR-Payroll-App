@@ -1,6 +1,7 @@
 "use server";
 
 /** Salary, back pay and whether this payroll pays a person at all. */
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -117,6 +118,8 @@ export async function saveLeaveNisBenefit(input: { employeeId: string; leaveRequ
 export async function deleteLeaveNisBenefit(input: { employeeId: string; leaveRequestId: string }): Promise<PayrollResult> {
   const gate = await payrollActor();
   if (!gate.ok) return { ok: false, message: gate.message };
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { ok: false, message: deletion.message };
   const result = await deleteNisBenefit(gate.actor, text(input?.leaveRequestId, 60));
   if (result.ok) refresh(text(input.employeeId, 60));
   return result;

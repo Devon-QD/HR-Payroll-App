@@ -86,7 +86,7 @@ export function WorkforceStatutoryDefaultsSettings({
                     <>
                       {" · "}
                       {group === "BOARD" ? (
-                        <Link href="/payroll/board-members" className="underline underline-offset-2">
+                        <Link href="/payroll/board" className="underline underline-offset-2">
                           {counts[group]!.differ} set differently
                         </Link>
                       ) : (

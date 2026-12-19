@@ -14,6 +14,7 @@ import {
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import { extractEmployerNisFromSnapshot } from "@/src/modules/payroll/lib/statutory-remittance";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
+import { todayIsoDate } from "@/src/lib/today";
 
 export type NisReturnGroup = {
   frequency: string;
@@ -78,7 +79,7 @@ export async function getNisMonthlyReturn(periodKey?: string | null): Promise<Ni
     orderBy: { periodEnd: "desc" },
   });
   const availablePeriodKeys = [...new Set(periods.map((p) => p.periodEnd.toISOString().slice(0, 7)))];
-  const selected = parsePeriodKey(periodKey) ? periodKey! : (availablePeriodKeys[0] ?? new Date().toISOString().slice(0, 7));
+  const selected = parsePeriodKey(periodKey) ? periodKey! : (availablePeriodKeys[0] ?? todayIsoDate().slice(0, 7));
   const { year, month } = parsePeriodKey(selected)!;
   const previous = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
 

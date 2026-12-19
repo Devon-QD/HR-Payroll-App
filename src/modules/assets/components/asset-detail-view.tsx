@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -162,7 +163,7 @@ export function AssetDetailView({
   stock = null,
   maintenance = null,
   sideCards = null,
-  canDelete = false,
+  canDelete: canDeleteProp = false,
 }: {
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
@@ -198,6 +199,9 @@ export function AssetDetailView({
   canDelete?: boolean;
 }) {
   const router = useRouter();
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
+  const canDelete = canDeleteProp && deletionAllowed;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [section, setSection] = useState<AssetDetailSection>(
     visibleAssetDetailSection(initialSection, isSelfService),

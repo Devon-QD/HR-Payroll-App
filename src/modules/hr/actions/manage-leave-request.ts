@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -852,6 +853,9 @@ export async function deleteLeaveRequest(
   if (!gate.ok) {
     return { status: "error", message: gate.message };
   }
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
 
   let organizationId: string | null = null;
   let actorUser: Awaited<ReturnType<typeof requireCurrentUser>>;

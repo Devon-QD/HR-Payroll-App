@@ -125,6 +125,7 @@ test("the register's columns are chosen and the view is saved for later", async 
   // Tidy up: delete the view.
   await page.getByTestId("register-views").click();
   const row = page.getByTestId("register-view-list").locator("li").filter({ hasText: `E2E view ${RUN}` });
-  await row.getByRole("button", { name: "Delete this view" }).click();
+  await row.getByRole("button", { name: `Delete the view E2E view ${RUN}` }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete view" }).click();
   await expect(page.getByText("View deleted.").first()).toBeVisible({ timeout: SETTLE });
 });

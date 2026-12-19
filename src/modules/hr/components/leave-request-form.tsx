@@ -40,6 +40,7 @@ import { forecastLeave, type LeaveYearWindowRow } from "@/src/modules/hr/lib/lea
 import { availablePersonalLeave } from "@/src/modules/hr/lib/personal-leave-from-vacation";
 import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { todayIsoDate } from "@/src/lib/today";
 
 const initialState: LeaveRequestFormState = {
   status: "idle",
@@ -183,7 +184,7 @@ export function LeaveRequestForm({
   const [historicalRecord, setHistoricalRecord] = useState(false);
   const [shortNoticeReason, setShortNoticeReason] = useState("");
   // Today (UTC day) for the first-months personal-leave rule.
-  const [todayIso] = useState(() => new Date().toISOString().slice(0, 10));
+  const [todayIso] = useState(() => todayIsoDate());
   // First-months rule, "can no longer be taken": last day personal leave can be taken.
   const personalLastDay =
     data.personalFromVacation === "FIRST_MONTHS" &&

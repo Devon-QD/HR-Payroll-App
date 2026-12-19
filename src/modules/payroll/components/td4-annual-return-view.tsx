@@ -97,7 +97,7 @@ export function Td4AnnualReturnView({
                 ))}
                 {employeeIssues.map((issue) => (
                   <li key={`${issue.employeeId}-${issue.message}`}>
-                    <Link href={`/people/${issue.employeeId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
+                    <Link href={`/payroll/employees/${issue.employeeId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
                       {issue.employeeName}
                     </Link>
                     : {issue.message}

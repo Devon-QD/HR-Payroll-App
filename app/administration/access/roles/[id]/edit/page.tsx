@@ -7,6 +7,7 @@ import {
   getRole,
 } from "@/src/modules/admin/data/get-access-administration";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Edit role",
@@ -19,6 +20,9 @@ export default async function EditRolePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const { id } = await params;
 
   const [role, permissions] = await Promise.all([

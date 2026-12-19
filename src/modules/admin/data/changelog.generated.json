@@ -1,5 +1,60 @@
 [
   {
+    "version": "v0.211.0",
+    "title": "Safety checks and safer deletes",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Administration pages are for administrators only.** Every page under Administration now checks your access before it shows anything. Before, the check ran alongside the page, so a list of users could reach someone who then got sent away.",
+                "children": []
+              },
+              {
+                "text": "**Deleting a department never removes people's work history.** A department is only deleted when nothing uses it. Otherwise you see what is still using it (people, job history, positions, records, stock) and how to switch it off instead.",
+                "children": []
+              },
+              {
+                "text": "**Banks can be switched off.** Each bank on Banks & routing has a Switch off / Switch on button. A bank that people's accounts still use can't be deleted, so the next salary file is never broken by a missing bank.",
+                "children": []
+              },
+              {
+                "text": "**Appraisal rounds with submitted or signed appraisals can't be deleted.** Close the round instead; the signed appraisals stay as records.",
+                "children": []
+              },
+              {
+                "text": "**Locations and stock items say why they can't be deleted** (stock held there, requests, counts), instead of \"could not be deleted\".",
+                "children": []
+              },
+              {
+                "text": "**\"Allow deleting entries made in error\" now covers every delete.** When it is off in Settings → Security switches, Delete buttons disappear everywhere and nothing can be deleted.",
+                "children": []
+              },
+              {
+                "text": "**You're asked before these are deleted:** asset documents, registry templates, minimum wage rates, saved views, notes, Who's Out holidays and NIS benefits.",
+                "children": []
+              },
+              {
+                "text": "**Fixed links:** the \"fix this person\" links on the TD4 and NIS returns now open the person's payroll page, the Board link in workforce defaults opens Board, and the exit handover link opens People.",
+                "children": []
+              },
+              {
+                "text": "**Dates use Trinidad time.** After 8 PM, new leave requests, contracts, allowances, funds and tax profiles no longer start on tomorrow's date.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": false
+  },
+  {
     "version": "v0.210.1",
     "title": "Calendar pictures removed, and What's new lists every installed version again",
     "sections": [
@@ -24,7 +79,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.210.0",
@@ -47,7 +102,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.209.0",

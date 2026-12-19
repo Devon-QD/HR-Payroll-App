@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useState } from "react";
 import { CalendarClock, Pencil, Plus, Trash2, Wrench } from "lucide-react";
 import { toast } from "sonner";
@@ -204,9 +205,12 @@ function ScheduleForm({ assetId, schedule, today, onClose }: { assetId: string; 
   );
 }
 
-function DeleteButton({ id, action, label, description }: { id: string; action: Action; label: string; description: string }) {
+function DeleteButton({ id, action, label, description, deletesRecord = false }: { id: string; action: Action; label: string; description: string; deletesRecord?: boolean }) {
   const [, formAction, pending] = useToastAction(action);
   const confirm = useConfirmSubmit();
+  // Settings → Security switches: recorded work can't be deleted while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
+  if (deletesRecord && !deletionAllowed) return null;
   return (
     <form action={formAction} onSubmit={confirm.handler({ title: label, description, confirmLabel: "Delete", tone: "destructive" })}>
       {confirm.dialog}
@@ -306,7 +310,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
                           <Button type="button" variant="ghost" size="icon-sm" aria-label={`Edit ${v.title}`} onClick={() => setOpen(`v:${v.id}`)}>
                             <Pencil />
                           </Button>
-                          <DeleteButton id={v.id} action={deleteMaintenance} label={`Delete ${v.title}?`} description="The record and its cost are removed. A schedule it counted for keeps its next due date." />
+                          <DeleteButton deletesRecord id={v.id} action={deleteMaintenance} label={`Delete ${v.title}?`} description="The record and its cost are removed. A schedule it counted for keeps its next due date." />
                         </>
                       ) : null}
                     </span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { EyeOff, Pencil, Settings2 } from "lucide-react";
 
@@ -20,6 +21,7 @@ import {
   getDomainSettings,
   type DomainSettingRecord,
 } from "@/src/modules/admin/data/get-domain-settings";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Advanced settings",
@@ -143,6 +145,9 @@ export default async function DomainSettingsPage({
 }: {
   searchParams: SearchParams;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const params = await searchParams;
   const filter = parseFilter(params.filter);
 

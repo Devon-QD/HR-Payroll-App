@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
@@ -58,6 +59,7 @@ export function EmploymentContractDetailActions({
   closeHref,
   cleanupEligible,
 }: EmploymentContractDetailActionsProps) {
+  const deletionAllowed = useRecordDeletionAllowed();
   const collectFormRef = useRef<HTMLFormElement>(null);
   const deleteFormRef = useRef<HTMLFormElement>(null);
 
@@ -157,18 +159,23 @@ export function EmploymentContractDetailActions({
           },
         ]
       : []),
-    {
-      key: "delete",
-      label: deletePending
-        ? "Deleting…"
-        : cleanupEligible
-          ? "Delete expired"
-          : "Delete",
-      destructive: true,
-      separatorBefore: !closeHref,
-      disabled: pending,
-      onSelect: confirmAndDelete,
-    },
+    // Settings → Security switches: no Delete while deleting is off.
+    ...(deletionAllowed
+      ? [
+          {
+            key: "delete",
+            label: deletePending
+              ? "Deleting…"
+              : cleanupEligible
+                ? "Delete expired"
+                : "Delete",
+            destructive: true,
+            separatorBefore: !closeHref,
+            disabled: pending,
+            onSelect: confirmAndDelete,
+          },
+        ]
+      : []),
   ];
 
   return (

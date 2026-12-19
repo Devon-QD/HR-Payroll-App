@@ -28,6 +28,7 @@ import { reconcileEmploymentContractsForEmployee } from "@/src/modules/hr/servic
 import { collapseSamePeriodContractHistory } from "@/src/modules/hr/lib/collapse-same-period-contract-history";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
+import { todayIsoDate } from "@/src/lib/today";
 
 export type EmploymentContractListAllowance = {
   categoryName: string;
@@ -1241,7 +1242,7 @@ export async function calculateContractCompensation(contract: {
       const split = classifyAllowancePeriod({
         ...resolveContractAllowanceTreatment({
           contractIsTaxable: allowance.isTaxable,
-          asOf: new Date().toISOString().slice(0, 10),
+          asOf: todayIsoDate(),
           category: allowance.categoryTreatment,
         }),
         amount,

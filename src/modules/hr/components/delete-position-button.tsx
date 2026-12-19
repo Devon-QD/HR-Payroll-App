@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
@@ -32,6 +33,7 @@ export function DeletePositionButton({
   size?: "default" | "sm";
   onDeleted?: () => void;
 }) {
+  const deletionAllowed = useRecordDeletionAllowed();
   const router = useRouter();
   const [state, action, pending] = useActionState(deletePosition, initialState);
   const [previewPending, setPreviewPending] = useState(false);
@@ -52,6 +54,7 @@ export function DeletePositionButton({
 
   const busy = pending || previewPending;
 
+  if (!deletionAllowed) return null;
   return (
     <form
       action={action}

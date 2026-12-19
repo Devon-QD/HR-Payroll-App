@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { refresh, revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -43,6 +44,9 @@ export async function deleteEmployeeFileEntry(
 ): Promise<DeleteEntryState> {
   const actor = await requireActor("people.manage");
   if (!actor.ok) return { status: "error", message: actor.message };
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   const organizationId = await getSessionOrganizationId();
 
   const employeeId = text(formData, "employeeId");

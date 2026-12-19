@@ -42,7 +42,7 @@ export function ArchiveItemButton({ id, name, archived }: { id: string; name: st
 }
 
 export function DeleteItemButton({ id, name }: { id: string; name: string }) {
-  return <ConfirmDeleteButton action={deleteItem} fields={{ id }} label="Delete" confirmText={`Delete ${name} for good? This can't be undone.`} />;
+  return <ConfirmDeleteButton action={deleteItem} fields={{ id }} label="Delete" deletesRecord confirmText={`Delete ${name} for good? This can't be undone.`} />;
 }
 
 export function MergeItemForm({ id, name, candidates }: { id: string; name: string; candidates: { id: string; label: string }[] }) {

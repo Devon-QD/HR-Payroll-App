@@ -5,6 +5,7 @@
  * overtime rules. Saving changes no pay figure on its own; pay runs use the
  * rules for hours worked.
  */
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -87,6 +88,8 @@ export async function saveOvertimeVersion(input: { originalFrom: string | null; 
 }
 
 export async function deleteOvertimeVersion(input: { from: string }): Promise<Result> {
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { ok: false, message: deletion.message };
   const from = typeof input?.from === "string" ? input.from : "";
   return saveVersions((versions) => {
     if (!versions.some((row) => row.from === from)) return "Those rules are not on the list any more.";

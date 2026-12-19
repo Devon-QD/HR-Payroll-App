@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -285,6 +286,7 @@ function CvRowView({ employeeId, row }: { employeeId: string; row: CvRow }) {
   );
   const a = row.actions;
   const busy = naPending || signedPending;
+  const deletionAllowed = useRecordDeletionAllowed();
 
   const submit = (run: (formData: FormData) => void, fields: Record<string, string>) => {
     const formData = new FormData();
@@ -338,7 +340,7 @@ function CvRowView({ employeeId, row }: { employeeId: string; row: CvRow }) {
         }),
     });
 
-  if (a.delete)
+  if (a.delete && deletionAllowed)
     items.push({
       key: "delete",
       label: "Delete",

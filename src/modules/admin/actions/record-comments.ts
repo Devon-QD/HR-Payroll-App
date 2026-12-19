@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { randomUUID } from "node:crypto";
@@ -170,6 +171,8 @@ export async function addRecordComment(_previous: CommentFormState, formData: Fo
 export async function removeRecordComment(_previous: CommentFormState, formData: FormData): Promise<CommentFormState> {
   const viewer = await viewerOrNull();
   if (!viewer) return { status: "error", message: "Sign in again to continue." };
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   const comment = await prisma.recordComment.findFirst({
     where: { id: String(formData.get("commentId") ?? ""), organizationId: viewer.organizationId },
   });

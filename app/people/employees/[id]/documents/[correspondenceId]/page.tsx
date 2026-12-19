@@ -5,6 +5,7 @@ import { CorrespondenceDetailView } from "@/src/modules/hr/components/correspond
 import { getCorrespondenceDetail } from "@/src/modules/hr/data/get-employee-correspondence";
 import { resolveEmployeeCorrespondenceAccess } from "@/src/modules/hr/data/require-people-access";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Correspondence",
@@ -21,6 +22,7 @@ export default async function EmployeeCorrespondenceDetailPage({
   }>;
 }) {
   const { id, correspondenceId } = await params;
+  await requireEmployeeInSessionOrganization(id);
   await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeCorrespondenceAccess(id);
 

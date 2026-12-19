@@ -1,10 +1,12 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
@@ -20,6 +22,18 @@ export function MinimumWageSettings({ rates, saved, canManage }: { rates: Minimu
   const [source, setSource] = useState("");
   const today = todayIsoDate();
   const inForce = [...rates].filter((rate) => rate.from <= today).at(-1)?.from ?? null;
+  const [confirm, confirmDialog] = useConfirm();
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
+  async function removeRate(rate: MinimumWageRate) {
+    const ok = await confirm({
+      title: `Delete the minimum wage of ${rate.hourly.toFixed(2)} an hour from ${formatDisplayDate(rate.from)}?`,
+      description: "Pay runs will check against the rate before it instead. This can't be undone.",
+      confirmLabel: "Delete rate",
+      tone: "destructive",
+    });
+    if (ok) change.run(() => deleteMinimumWageRate({ from: rate.from }));
+  }
 
   return (
     <SettingsSectionChrome
@@ -40,14 +54,14 @@ export function MinimumWageSettings({ rates, saved, canManage }: { rates: Minimu
               {rate.source ?? ""}
               {rate.from === inForce ? <span className="ml-2 text-success">In force</span> : null}
             </span>
-            {canManage ? (
+            {canManage && deletionAllowed ? (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 aria-label={`Delete the rate from ${formatDisplayDate(rate.from)}`}
                 disabled={change.pending}
-                onClick={() => change.run(() => deleteMinimumWageRate({ from: rate.from }))}
+                onClick={() => void removeRate(rate)}
               >
                 <Trash2 />
               </Button>
@@ -86,6 +100,7 @@ export function MinimumWageSettings({ rates, saved, canManage }: { rates: Minimu
         </form>
       ) : null}
       {change.error ? <p role="alert" className="mt-2 text-sm text-destructive">{change.error}</p> : null}
+      {confirmDialog}
     </SettingsSectionChrome>
   );
 }

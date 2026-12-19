@@ -1,7 +1,6 @@
 "use server";
 
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { inOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -9,20 +8,64 @@ import { recheckAfterStructureChange } from "@/src/modules/governance/services/u
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
-import { syncEmployeeAccessRoles } from "@/src/modules/auth/services/provision-employee-user";
-import { canDeleteDepartment } from "@/src/modules/hr/lib/can-delete-department";
-import { departmentDeleteBlocker } from "@/src/modules/assets/lib/department-tree";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
+import { RECORD_DELETION_OFF_MESSAGE } from "@/src/modules/admin/lib/record-deletion";
+import {
+  departmentDeleteRemoves,
+  loadDepartmentDeletion,
+} from "@/src/modules/hr/data/department-deletion";
 
 export type DeleteDepartmentState = {
   status: "idle" | "error";
   message: string;
 };
 
+export type DepartmentDeletionPreview =
+  | { ok: true; name: string; removes: string[] }
+  | { ok: false; message: string };
+
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
 }
 
+/**
+ * What deleting the department would do, or the plain reasons it cannot be
+ * deleted, for the confirmation before anything is clicked.
+ */
+export async function previewDepartmentDeletion(
+  departmentId: string,
+): Promise<DepartmentDeletionPreview> {
+  const actor = await requireActor("people.manage");
+  if (!actor.ok) return { ok: false, message: actor.message };
+
+  const id = typeof departmentId === "string" ? departmentId.trim() : "";
+  if (!id) return { ok: false, message: "Department details are missing." };
+
+  const organizationId = await requireSessionOrganizationId();
+  if (!(await isRecordDeletionAllowed(organizationId))) return { ok: false, message: RECORD_DELETION_OFF_MESSAGE };
+
+  const context = await loadDepartmentDeletion(organizationId, id);
+  if (!context) return { ok: false, message: "The department no longer exists." };
+  if (!context.deletionCheck.allowed) return { ok: false, message: context.deletionCheck.reason };
+
+  return {
+    ok: true,
+    name: context.department.name,
+    removes: departmentDeleteRemoves({
+      positionCount: context.positionIds.length,
+      jobDescriptionCount: context.jobDescriptionCount,
+      reportingOverrideCount: context.reportingOverrideCount,
+    }),
+  };
+}
+
+/**
+ * Deletes an empty, unused department. Job history, contracts, positions in
+ * use and everything else that names the department stop the delete; nothing
+ * else is removed or rewritten except its own unused positions (with their
+ * job descriptions), checked the same way as deleting a position.
+ */
 export async function deleteDepartment(
   _previousState: DeleteDepartmentState,
   formData: FormData,
@@ -53,42 +96,21 @@ export async function deleteDepartment(
     };
   }
 
-  const department = await prisma.department.findUnique({
-    where: {
-      id: departmentId,
-      ...inOrg(await requireSessionOrganizationId()),
-    },
-    include: {
-      positions: {
-        select: {
-          id: true,
-        },
-      },
-      _count: {
-        select: {
-          positions: true,
-          employees: true,
-          employeeAssignments: true,
-          children: true,
-          assetRoles: true,
-          responsibleForAssets: true,
-        },
-      },
-    },
-  });
+  const organizationId = await requireSessionOrganizationId();
+  if (!(await isRecordDeletionAllowed(organizationId))) {
+    return { status: "error", message: RECORD_DELETION_OFF_MESSAGE };
+  }
 
-  if (!department) {
+  const context = await loadDepartmentDeletion(organizationId, departmentId);
+
+  if (!context) {
     return {
       status: "error",
       message: "The department no longer exists.",
     };
   }
 
-  const deletionCheck = canDeleteDepartment({
-    positionCount: department._count.positions,
-    employeeCount: department._count.employees,
-    assignmentCount: department._count.employeeAssignments,
-  });
+  const { department, positionIds, deletionCheck } = context;
 
   if (!deletionCheck.allowed) {
     return {
@@ -97,85 +119,51 @@ export async function deleteDepartment(
     };
   }
 
-  // The department tree and asset records hold on to it (slice 1d).
-  const assetBlocker = departmentDeleteBlocker({
-    children: department._count.children,
-    assetRoles: department._count.assetRoles,
-    assets: department._count.responsibleForAssets,
-    grants: await prisma.assetAccessGrant.count({
-      where: { organizationId: department.organizationId, departmentIds: { has: department.id } },
-    }),
-  });
-  if (assetBlocker) {
-    return { status: "error", message: assetBlocker };
-  }
-
   const metadata = await getAuditRequestMetadata(formData);
-  const positionIds = department.positions.map((position) => position.id);
-  let unassignedEmployeeIds: string[] = [];
 
   try {
     await prisma.$transaction(async (transaction) => {
-      const employeesToUnassign = await transaction.employee.findMany({
-        where: {
-          OR: [
-            { departmentId: department.id },
-            ...(positionIds.length > 0
-              ? [{ positionId: { in: positionIds } }]
-              : []),
-          ],
-        },
-        select: {
-          id: true,
-        },
-      });
-
-      unassignedEmployeeIds = employeesToUnassign.map((employee) => employee.id);
-
-      if (unassignedEmployeeIds.length > 0) {
-        await transaction.employee.updateMany({
-          where: {
-            id: { in: unassignedEmployeeIds },
-          },
-          data: {
-            departmentId: null,
-            positionId: null,
-          },
-        });
-      }
-
-      // Assignment rows retain a required departmentId FK (RESTRICT), so they
-      // must be removed before the department can be deleted. Contracts are
-      // left intact; employees remain unassigned until reassigned.
-      await transaction.employeeAssignment.deleteMany({
-        where: {
-          departmentId: department.id,
-        },
-      });
-
       if (positionIds.length > 0) {
-        await transaction.positionJobDescription.deleteMany({
-          where: {
-            positionId: { in: positionIds },
-          },
+        // The same clean-up as deleting a position: only pointers at these
+        // seats are cleared; no history row is removed.
+        await transaction.position.updateMany({
+          where: { reportsToPositionId: { in: positionIds } },
+          data: { reportsToPositionId: null },
         });
 
         await transaction.position.updateMany({
-          where: {
-            OR: [
-              { id: { in: positionIds } },
-              { reportsToPositionId: { in: positionIds } },
-            ],
-          },
-          data: {
-            reportsToPositionId: null,
-          },
+          where: { headOfDepartmentPositionId: { in: positionIds } },
+          data: { headOfDepartmentPositionId: null },
         });
 
+        await transaction.employeeAssignment.updateMany({
+          where: { reportsToPositionId: { in: positionIds } },
+          data: { reportsToPositionId: null },
+        });
+
+        await transaction.userRole.updateMany({
+          where: { sourcePositionId: { in: positionIds } },
+          data: { sourcePositionId: null },
+        });
+
+        const jobDescriptions = await transaction.positionJobDescription.findMany({
+          where: { positionId: { in: positionIds } },
+          select: { id: true },
+        });
+        const jobDescriptionIds = jobDescriptions.map((row) => row.id);
+
+        if (jobDescriptionIds.length > 0) {
+          await transaction.employeeAssignment.updateMany({
+            where: { jobDescriptionId: { in: jobDescriptionIds } },
+            data: { jobDescriptionId: null },
+          });
+          await transaction.positionJobDescription.deleteMany({
+            where: { id: { in: jobDescriptionIds } },
+          });
+        }
+
         await transaction.position.deleteMany({
-          where: {
-            id: { in: positionIds },
-          },
+          where: { id: { in: positionIds }, departmentId: department.id },
         });
       }
 
@@ -188,6 +176,7 @@ export async function deleteDepartment(
       await transaction.auditEvent.create({
         data: {
           userId: actor.actor.userId,
+          organizationId: department.organizationId,
           moduleKey: "hr",
           action: "DELETE",
           entityType: "Department",
@@ -198,8 +187,8 @@ export async function deleteDepartment(
             code: department.code,
             description: department.description,
             isActive: department.isActive,
-            unassignedEmployeeCount: unassignedEmployeeIds.length,
-            deletedPositionCount: positionIds.length,
+            deletedPositions: department.positions.map((position) => position.title),
+            deletedJobDescriptionCount: context.jobDescriptionCount,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -207,22 +196,6 @@ export async function deleteDepartment(
         },
       });
     });
-
-    const linkedUsers = await prisma.user.findMany({
-      where: {
-        employeeId: { in: unassignedEmployeeIds },
-      },
-      select: {
-        id: true,
-        employeeId: true,
-      },
-    });
-
-    for (const linkedUser of linkedUsers) {
-      if (linkedUser.employeeId) {
-        await syncEmployeeAccessRoles(linkedUser.id, linkedUser.employeeId);
-      }
-    }
 
     await recheckAfterStructureChange(department.organizationId);
     revalidatePath("/people/structure");
@@ -241,7 +214,8 @@ export async function deleteDepartment(
 
     return {
       status: "error",
-      message: "The department could not be deleted.",
+      message:
+        "The department could not be deleted because something else still uses it. Switch it off instead: Edit department and untick “Department is active”.",
     };
   }
 }

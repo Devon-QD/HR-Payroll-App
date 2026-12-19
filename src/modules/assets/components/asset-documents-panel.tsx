@@ -1,11 +1,13 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect } from "react";
 import { Download, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatDisplayDate } from "@/src/lib/format";
 import {
@@ -45,6 +47,9 @@ export function AssetDocumentsPanel({
     deleteAssetDocument,
     idle,
   );
+  const confirmDelete = useConfirmSubmit();
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
 
   useEffect(() => {
     if (uploadState.status === "success") toast.success(uploadState.message);
@@ -62,6 +67,7 @@ export function AssetDocumentsPanel({
 
   return (
     <div className="space-y-8">
+      {confirmDelete.dialog}
       <section className="space-y-4">
         <SectionHeading>Documents</SectionHeading>
         <p className="text-sm text-muted-foreground">
@@ -112,8 +118,16 @@ export function AssetDocumentsPanel({
                       <Download />
                       Download
                     </Button>
-                    {canManage ? (
-                      <form action={deleteAction}>
+                    {canManage && deletionAllowed ? (
+                      <form
+                        action={deleteAction}
+                        onSubmit={confirmDelete.handler({
+                          title: `Delete the document “${doc.storedFile.fileName}”?`,
+                          description: "This can't be undone.",
+                          confirmLabel: "Delete document",
+                          tone: "destructive",
+                        })}
+                      >
                         <input
                           type="hidden"
                           name="documentId"

@@ -5,6 +5,7 @@ import { CorrespondenceForm } from "@/src/modules/hr/components/correspondence-f
 import { getCorrespondenceDetail } from "@/src/modules/hr/data/get-employee-correspondence";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { canHrEditCorrespondence } from "@/src/modules/hr/lib/correspondence-visibility";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Edit Correspondence",
@@ -23,6 +24,8 @@ export default async function EditEmployeeCorrespondencePage({
   await requirePeopleManageAccess();
 
   const { id, correspondenceId } = await params;
+
+  await requireEmployeeInSessionOrganization(id);
   const detail = await getCorrespondenceDetail(id, correspondenceId);
 
   if (!detail) {

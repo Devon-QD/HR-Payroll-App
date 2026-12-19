@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
 import { loadBrandAccent } from "@/src/modules/admin/data/get-brand-accent";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { ORG_LOGO_SETTING_CODE } from "@/src/modules/appearance/lib/org-logo";
 import {
   DEFAULT_REGISTRY_SETTINGS,
@@ -39,6 +40,11 @@ export type ApplicationChrome = {
   /** Registry workspace: on/off and the organisation's name for it. */
   /** `off`: Registry capabilities switched off (R4). */
   registry: { enabled: boolean; label: string; off?: string[] };
+  /**
+   * Settings → Security switches → "Allow deleting entries made in error".
+   * Off hides Delete buttons (the actions refuse on their own as well).
+   */
+  recordDeletionAllowed: boolean;
 };
 
 const organizationIdentitySelect = {
@@ -86,6 +92,7 @@ function chromeFromOrganization(
   brandAccent: string,
   logo: { version: number | null; tile: boolean } = { version: null, tile: false },
   registry: ApplicationChrome["registry"] = REGISTRY_OFF,
+  recordDeletionAllowed = true,
 ): ApplicationChrome {
   const organizationName =
     organization?.name?.trim() ||
@@ -109,13 +116,14 @@ function chromeFromOrganization(
     logoOnTile: logo.tile,
     environmentLabel: environmentLabel(),
     registry,
+    recordDeletionAllowed,
   };
 }
 
 export const getApplicationChrome = cache(
   async (): Promise<ApplicationChrome> => {
     const organizationId = await getSessionOrganizationId();
-    const [organization, brandAccent, logo, registry] = await Promise.all([
+    const [organization, brandAccent, logo, registry, recordDeletionAllowed] = await Promise.all([
       organizationId
         ? prisma.organization.findFirst({
             where: { id: organizationId },
@@ -127,9 +135,10 @@ export const getApplicationChrome = cache(
         : Promise.resolve(DEFAULT_BRAND_ACCENT),
       organizationId ? loadLogoVersion(organizationId) : Promise.resolve({ version: null, tile: false }),
       organizationId ? loadRegistryChrome(organizationId).catch(() => REGISTRY_OFF) : Promise.resolve(REGISTRY_OFF),
+      organizationId ? isRecordDeletionAllowed(organizationId).catch(() => true) : Promise.resolve(true),
     ]);
 
-    return chromeFromOrganization(organization, brandAccent, logo, registry);
+    return chromeFromOrganization(organization, brandAccent, logo, registry, recordDeletionAllowed);
   },
 );
 

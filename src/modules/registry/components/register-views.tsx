@@ -8,6 +8,7 @@ import { Bookmark, Columns3, Trash2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { Modal } from "@/src/components/app/overlays/modal";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { deleteRegisterViewAction, saveRegisterViewAction, type ViewState } from "@/src/modules/registry/actions/registry-view-actions";
@@ -17,14 +18,26 @@ import type { SavedRegisterView } from "@/src/modules/registry/services/registry
 
 const IDLE: ViewState = { status: "idle", message: "" };
 
-function DeleteView({ id }: { id: string }) {
+function DeleteView({ id, name, shared }: { id: string; name: string; shared: boolean }) {
   const [, action, pending] = useToastAction(deleteRegisterViewAction, IDLE);
+  const confirmDelete = useConfirmSubmit();
   return (
-    <form action={action}>
+    <form
+      action={action}
+      onSubmit={confirmDelete.handler({
+        title: `Delete the saved view “${name}”?`,
+        description: shared
+          ? "It goes for everyone it is shared with. No references change. This can't be undone."
+          : "No references change. This can't be undone.",
+        confirmLabel: "Delete view",
+        tone: "destructive",
+      })}
+    >
       <input type="hidden" name="id" value={id} />
-      <Button type="submit" size="icon-sm" variant="ghost" disabled={pending} aria-label="Delete this view">
+      <Button type="submit" size="icon-sm" variant="ghost" disabled={pending} aria-label={`Delete the view ${name}`}>
         <Trash2 />
       </Button>
+      {confirmDelete.dialog}
     </form>
   );
 }
@@ -80,7 +93,7 @@ export function RegisterViews({
                 </Badge>
               ) : null}
             </Link>
-            {view.mine || (view.shared && canShare) ? <DeleteView id={view.id} /> : null}
+            {view.mine || (view.shared && canShare) ? <DeleteView id={view.id} name={view.name} shared={view.shared} /> : null}
           </li>
         ))}
       </ul>

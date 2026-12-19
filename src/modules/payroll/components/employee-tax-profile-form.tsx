@@ -18,6 +18,7 @@ import {
 import type { EmployeePayrollSetup } from "@/src/modules/payroll/lib/payroll-setup-types";
 import { td1MonthlyEquivalent } from "@/src/modules/payroll/lib/td1-resolution";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { todayIsoDate } from "@/src/lib/today";
 
 const initialState: EmployeeTaxProfileFormState = {
   status: "idle",
@@ -685,7 +686,7 @@ function Td1Summary({
     status === "NOT_SUBMITTED" ||
     status === "INCOMPLETE" ||
     status === "EXPIRED" ||
-    (review != null && review <= new Date().toISOString().slice(0, 10));
+    (review != null && review <= todayIsoDate());
 
   return (
     <div className="space-y-2 border-y border-border/70 py-3 text-sm">

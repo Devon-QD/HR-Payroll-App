@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
@@ -52,6 +53,7 @@ export function LeaveRequestDeleteAction({
   menuLabel = "Leave request actions",
   testId,
 }: LeaveRequestDeleteActionProps) {
+  const deletionAllowed = useRecordDeletionAllowed();
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [state, formAction, pending] = useActionState(
@@ -87,6 +89,7 @@ export function LeaveRequestDeleteAction({
     },
   ];
 
+  if (!deletionAllowed) return null;
   return (
     <>
       <OverflowMenu label={menuLabel} testId={testId} items={items} />

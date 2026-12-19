@@ -1,5 +1,6 @@
 "use server";
 
+import { assertRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import type { Prisma } from "@/generated/prisma/client";
@@ -14,6 +15,7 @@ import { levelsError } from "@/src/modules/inventory/lib/levels";
 import { toMilli } from "@/src/modules/inventory/lib/quantity";
 import { parseFieldValue } from "@/src/modules/inventory/lib/starters";
 import { storeInventoryItemFile } from "@/src/modules/inventory/lib/store-item-file";
+import { stockItemBlockers } from "@/src/modules/admin/lib/record-removal-blockers";
 import { mergeItems } from "@/src/modules/inventory/services/merge-items";
 import { postStockInTx } from "@/src/modules/inventory/services/stock-engine";
 
@@ -295,15 +297,30 @@ export async function setItemArchived(_prev: InventoryFormState, formData: FormD
 export async function deleteItem(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const actor = await gate("inventory.delete");
   if (refused(actor)) return actor;
+  const deletion = await assertRecordDeletionAllowed(actor.organizationId);
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   try {
     const id = required(formData, "id", "an item");
     const item = await prisma.inventoryItem.findFirst({
       where: { id, organizationId: actor.organizationId },
-      select: { name: true, sku: true, _count: { select: { lines: true, mergedFrom: true } }, documents: { select: { storedFileId: true } }, photoFileId: true },
+      select: {
+        name: true,
+        sku: true,
+        _count: { select: { lines: true, mergedFrom: true, requestLines: true, stocktakeLines: true, balances: true } },
+        documents: { select: { storedFileId: true } },
+        photoFileId: true,
+      },
     });
     if (!item) return { status: "error", message: "That item was not found." };
-    if (item._count.lines) return { status: "error", message: `${item.name} has stock movements on record, so it can't be deleted. Archive it instead.` };
-    if (item._count.mergedFrom) return { status: "error", message: "Other items were merged into this one, so it can't be deleted." };
+    // Requests, counts and stock records keep the item, so each one stops the delete.
+    const blockers = stockItemBlockers({
+      movementLines: item._count.lines,
+      mergedFrom: item._count.mergedFrom,
+      requestLines: item._count.requestLines,
+      stocktakeLines: item._count.stocktakeLines,
+      balances: item._count.balances,
+    });
+    if (blockers.length) return { status: "error", message: `${item.name} can't be deleted. ${blockers.join(" ")}` };
     const fileIds = [...item.documents.map((d) => d.storedFileId), ...(item.photoFileId ? [item.photoFileId] : [])];
     await prisma.$transaction(async (tx) => {
       await tx.inventoryItem.delete({ where: { id } });

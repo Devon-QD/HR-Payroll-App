@@ -12,6 +12,7 @@ import { resolveEmployeeProfileAccess } from "@/src/modules/hr/data/require-peop
 import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Employee history",
@@ -29,6 +30,7 @@ export default async function EmployeeHistoryPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await requireEmployeeInSessionOrganization(id);
   await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeProfileAccess(id);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useState } from "react";
 import { Sparkles, Trash2 } from "lucide-react";
 
@@ -43,15 +44,20 @@ export function ConfirmDeleteButton({
   label = "Delete",
   confirmText,
   iconOnly = false,
+  deletesRecord = false,
 }: {
   action: (state: InventoryFormState, formData: FormData) => Promise<InventoryFormState>;
   fields: Record<string, string>;
   label?: string;
   confirmText: string;
   iconOnly?: boolean;
+  /** A permanent delete: hidden while deleting is switched off (Settings → Security switches). */
+  deletesRecord?: boolean;
 }) {
   const [, formAction, pending] = useInventoryAction(action);
   const confirmSubmit = useConfirmSubmit();
+  const deletionAllowed = useRecordDeletionAllowed();
+  if (deletesRecord && !deletionAllowed) return null;
   return (
     <form action={formAction} onSubmit={confirmSubmit.handler({ title: confirmText, tone: "destructive", confirmLabel: label.startsWith("Delete") ? "Delete" : "Remove" })}>
       {confirmSubmit.dialog}
@@ -132,7 +138,7 @@ export function CategoryForm({
 }
 
 export function DeleteCategoryButton({ id, name }: { id: string; name: string }) {
-  return <ConfirmDeleteButton action={deleteCategory} fields={{ id }} label={`Delete ${name}`} confirmText={`Delete the ${name} category?`} iconOnly />;
+  return <ConfirmDeleteButton action={deleteCategory} fields={{ id }} label={`Delete ${name}`} confirmText={`Delete the ${name} category?`} iconOnly deletesRecord />;
 }
 
 // ─── Units ──────────────────────────────────────────────────────────────────
@@ -182,7 +188,7 @@ export function UnitForm({ unit }: { unit?: { id: string; code: string; name: st
 }
 
 export function DeleteUnitButton({ id, name }: { id: string; name: string }) {
-  return <ConfirmDeleteButton action={deleteUnit} fields={{ id }} label={`Delete ${name}`} confirmText={`Delete the ${name} unit?`} iconOnly />;
+  return <ConfirmDeleteButton action={deleteUnit} fields={{ id }} label={`Delete ${name}`} confirmText={`Delete the ${name} unit?`} iconOnly deletesRecord />;
 }
 
 // ─── Suppliers ──────────────────────────────────────────────────────────────
@@ -262,7 +268,7 @@ export function SupplierRowEditor({ supplier, itemCount, assetCount = 0 }: { sup
           <Button type="button" variant="outline" size="sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
             {open ? "Close" : "Edit"}
           </Button>
-          <ConfirmDeleteButton action={deleteSupplier} fields={{ id: supplier.id }} label={`Delete ${supplier.name}`} confirmText={`Delete ${supplier.name}?`} iconOnly />
+          <ConfirmDeleteButton action={deleteSupplier} fields={{ id: supplier.id }} label={`Delete ${supplier.name}`} confirmText={`Delete ${supplier.name}?`} iconOnly deletesRecord />
         </div>
       </div>
       {open ? (
@@ -411,7 +417,7 @@ export function FieldDefinitionForm({
 }
 
 export function DeleteFieldButton({ id, label }: { id: string; label: string }) {
-  return <ConfirmDeleteButton action={deleteFieldDefinition} fields={{ id }} label={`Delete ${label}`} confirmText={`Delete the ${label} field?`} iconOnly />;
+  return <ConfirmDeleteButton action={deleteFieldDefinition} fields={{ id }} label={`Delete ${label}`} confirmText={`Delete the ${label} field?`} iconOnly deletesRecord />;
 }
 
 // ─── Stock levels ───────────────────────────────────────────────────────────

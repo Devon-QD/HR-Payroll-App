@@ -11,6 +11,7 @@ import { requireActor, requireCapability, type UserCapabilities } from "@/src/mo
 import type { RemovableKind } from "@/src/modules/admin/lib/removable-kinds";
 import { deleteCorrespondenceAttachmentFile } from "@/src/modules/hr/lib/store-correspondence-attachment";
 import { purgeNotificationsForRelatedEntities } from "@/src/modules/notifications/services/purge-related-notifications";
+import { appraisalRoundBlockers, bankBlockers, locationBlockers } from "@/src/modules/admin/lib/record-removal-blockers";
 
 /**
  * Permanent delete for records people add in the app (settings lists,
@@ -80,6 +81,29 @@ function usedBy(parts: string[]): string[] {
   return parts.length ? [`It is still used by ${parts.join(", ")}.`] : [];
 }
 
+/**
+ * An appraisal someone has worked on past the first draft: submitted, signed,
+ * accepted, reviewed, approved or completed. Those are records to keep.
+ */
+const STARTED_APPRAISAL: Prisma.PerformanceAppraisalWhereInput = {
+  OR: [
+    { status: { in: ["SUBMITTED", "SUPERVISOR_REVIEWED", "EMPLOYEE_ACKNOWLEDGED", "COMPLETED"] } },
+    { employeeSubmittedAt: { not: null } },
+    { supervisorSubmittedAt: { not: null } },
+    { supervisorReviewedAt: { not: null } },
+    { finalisedAt: { not: null } },
+    { employeeAcceptedAt: { not: null } },
+    { employeeAcknowledgedAt: { not: null } },
+    { employeeSignedName: { not: null } },
+    { supervisorSignedName: { not: null } },
+    { supervisorSignedAt: { not: null } },
+    { hrReviewedAt: { not: null } },
+    { gmApprovedAt: { not: null } },
+    { completedAt: { not: null } },
+    { lockedAt: { not: null } },
+  ],
+};
+
 const appraisalRelated = async (tx: Tx, appraisalIds: string[]) => {
   if (appraisalIds.length) {
     await purgeNotificationsForRelatedEntities(
@@ -120,9 +144,12 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       const row = await prisma.appraisalRound.findFirst({ where: { id, organizationId }, select: { title: true, status: true, periodStart: true, periodEnd: true } });
       return row ? { name: row.title, snapshot: row } : null;
     },
+    // Only a round nobody has submitted or signed anything in can go.
+    blockers: async (organizationId, id) =>
+      appraisalRoundBlockers(await prisma.performanceAppraisal.count({ where: { roundId: id, round: { organizationId }, ...STARTED_APPRAISAL } })),
     removes: async (organizationId, id) =>
-      counted(await prisma.performanceAppraisal.count({ where: { roundId: id, round: { organizationId } } }), "appraisal").map(
-        (m) => `${m} in the round, with their ratings, comments and signatures`,
+      counted(await prisma.performanceAppraisal.count({ where: { roundId: id, round: { organizationId } } }), "unfinished appraisal").map(
+        (m) => `${m} in the round, with any draft answers`,
       ),
     remove: async (tx, organizationId, id) => {
       const appraisals = await tx.performanceAppraisal.findMany({ where: { roundId: id, round: { organizationId } }, select: { id: true } });
@@ -405,12 +432,17 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       const row = await prisma.financialInstitution.findUnique({ where: { id }, select: { displayName: true, legalName: true, catalogKey: true } });
       return row ? { name: row.displayName, snapshot: row } : null;
     },
-    removes: async (_organizationId, id) => {
-      const [accounts, allocations] = await Promise.all([
+    // The bank list is shared by every organisation on this install, so the
+    // counts cover all of them; only the numbers are shown.
+    blockers: async (_organizationId, id) => {
+      const [bankAccounts, paymentRecords, pendingRequests] = await Promise.all([
         prisma.employeeBankAccount.count({ where: { financialInstitutionId: id } }),
         prisma.payrollPaymentAllocation.count({ where: { financialInstitutionId: id } }),
+        prisma.employeeChangeRequest.findMany({ where: { kind: "BANK", status: "PENDING" }, select: { changes: true } }),
       ]);
-      return [...counted(accounts, "bank account"), ...counted(allocations, "payment allocation")].map((m) => `the bank link on ${m} (the accounts stay)`);
+      const needle = JSON.stringify(id);
+      const pendingChangeRequests = pendingRequests.filter((row) => JSON.stringify(row.changes).includes(needle)).length;
+      return bankBlockers({ bankAccounts, paymentRecords, pendingChangeRequests });
     },
     remove: async (tx, _organizationId, id) => {
       await tx.financialInstitution.deleteMany({ where: { id } });
@@ -428,18 +460,62 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       const row = await prisma.location.findFirst({ where: { id, organizationId }, select: { name: true, code: true } });
       return row ? { name: row.name, snapshot: row } : null;
     },
-    blockers: async (_organizationId, id) => {
-      const [children, assignments, redirects] = await Promise.all([
+    blockers: async (organizationId, id) => {
+      const [
+        children,
+        custodyRecords,
+        redirects,
+        stockBalances,
+        stockIssuedTo,
+        stockMovementLines,
+        stocktakeLines,
+        stocktakes,
+        stockRequests,
+        stockReservations,
+        registryRecords,
+        accessGrants,
+      ] = await Promise.all([
         prisma.location.count({ where: { parentId: id } }),
         prisma.assetAssignment.count({ where: { locationId: id } }),
         prisma.locationRedirect.count({ where: { OR: [{ fromLocationId: id }, { toLocationId: id }] } }),
+        prisma.inventoryBalance.count({ where: { locationId: id } }),
+        prisma.inventoryTransaction.count({ where: { recipientLocationId: id } }),
+        prisma.inventoryTransactionLine.count({ where: { OR: [{ fromLocationId: id }, { toLocationId: id }] } }),
+        prisma.inventoryStocktakeLine.count({ where: { locationId: id } }),
+        prisma.inventoryStocktake.count({ where: { organizationId, locationIds: { has: id } } }),
+        prisma.inventoryRequest.count({ where: { locationId: id } }),
+        prisma.inventoryReservation.count({ where: { locationId: id } }),
+        prisma.registryRecord.count({ where: { locationId: id } }),
+        prisma.assetAccessGrant.count({ where: { organizationId, locationIds: { has: id } } }),
       ]);
       return [
-        ...(children ? [`It has ${children} location${children === 1 ? "" : "s"} inside it. Delete or move those first.`] : []),
-        ...usedBy([...counted(assignments, "custody record"), ...counted(redirects, "merge redirect")]).map((m) => `${m} Switch it off instead.`),
+        ...locationBlockers({
+          children,
+          custodyRecords,
+          redirects,
+          stockBalances,
+          stockIssuedTo,
+          stockMovementLines,
+          stocktakeLines,
+          // A stock count that names the place is history even before it has lines.
+          stockCounts: stocktakes,
+          stockRequests,
+          stockReservations,
+          registryRecords,
+        }),
+        ...(accessGrants ? [`${accessGrants} asset access grant${accessGrants === 1 ? " names" : "s name"} it. Change or revoke ${accessGrants === 1 ? "it" : "them"} first.`] : []),
       ];
     },
-    removes: async (_organizationId, id) => counted(await prisma.asset.count({ where: { locationId: id } }), "asset").map((m) => `the location on ${m} (the assets stay)`),
+    removes: async (_organizationId, id) => {
+      const [assets, positions] = await Promise.all([
+        prisma.asset.count({ where: { locationId: id } }),
+        prisma.position.count({ where: { locationId: id } }),
+      ]);
+      return [
+        ...counted(assets, "asset").map((m) => `the location on ${m} (the assets stay)`),
+        ...counted(positions, "position").map((m) => `the location on ${m} (the positions stay)`),
+      ];
+    },
     remove: async (tx, organizationId, id) => {
       await tx.location.deleteMany({ where: { id, organizationId } });
     },

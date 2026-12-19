@@ -1,5 +1,6 @@
 "use server";
 
+import { assertRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -154,6 +155,9 @@ export async function deleteAssetDocument(
   if (!organizationId) {
     return { status: "error", message: "No organization is configured." };
   }
+
+  const deletion = await assertRecordDeletionAllowed(organizationId);
+  if (!deletion.ok) return { status: "error", message: deletion.message };
 
   const documentId = textValue(formData, "documentId");
   if (!documentId) {

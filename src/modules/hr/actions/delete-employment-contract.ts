@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { employeeOwnedInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
@@ -263,6 +264,9 @@ export async function deleteEmploymentContract(
     };
   }
 
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
+
   const employeeId = textValue(formData, "employeeId");
   const contractId = textValue(formData, "contractId");
   const confirmed = formData.get("confirmed") === "on";
@@ -467,6 +471,9 @@ export async function deleteExpiredEmploymentContracts(
       message: actor.message,
     };
   }
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
 
   const confirmed = formData.get("confirmed") === "on";
   if (!confirmed) {

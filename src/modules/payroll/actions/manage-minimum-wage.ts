@@ -5,6 +5,7 @@
  * Statutory rates → Minimum wage). It is used only to check pay; it never
  * changes a figure, so saving recalculates nothing.
  */
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -80,6 +81,8 @@ export async function saveMinimumWageRate(input: { from: string; hourly: string;
 }
 
 export async function deleteMinimumWageRate(input: { from: string }): Promise<Result> {
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { ok: false, message: deletion.message };
   const from = text(input?.from, 10);
   return saveRates((rates) => {
     if (!rates.some((rate) => rate.from === from)) return "That rate is not on the list any more.";

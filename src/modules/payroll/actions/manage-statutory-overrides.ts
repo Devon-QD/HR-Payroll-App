@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -571,6 +572,9 @@ export async function deleteStatutoryOverride(
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
 
   const overrideId = textValue(formData, "overrideId");
   if (!overrideId) {

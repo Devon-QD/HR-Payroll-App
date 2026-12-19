@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { getAllowanceCategoryById } from "@/src/modules/admin/data/get-allowance-categories";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { todayIsoDate } from "@/src/lib/today";
 
 export const metadata: Metadata = {
   title: "Allowance Category",
@@ -22,6 +24,9 @@ export default async function AllowanceCategoryPage({
     id: string;
   }>;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const { id } = await params;
   const category = await getAllowanceCategoryById(id);
 
@@ -54,7 +59,7 @@ export default async function AllowanceCategoryPage({
       >
 
 
-      {category.effectiveTo && category.effectiveTo < new Date().toISOString().slice(0, 10) ? (
+      {category.effectiveTo && category.effectiveTo < todayIsoDate() ? (
         <p className="rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           The dispensation expired on {category.effectiveTo}. Payroll treats this allowance as taxable until a new approval is recorded.
         </p>

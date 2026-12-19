@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { previewRecordRemoval, removeRecord } from "@/src/modules/admin/actions/remove-record";
 import type { RemovableKind } from "@/src/modules/admin/lib/removable-kinds";
 
@@ -14,6 +15,7 @@ import type { RemovableKind } from "@/src/modules/admin/lib/removable-kinds";
  * Permanent delete for a record people added (see lib/removable-kinds.ts).
  * Asks the server what would go with it (or why it cannot go), confirms,
  * deletes, and toasts from the result (the row may vanish on refresh).
+ * Renders nothing while deleting is switched off (Settings → Security switches).
  */
 export function RemoveRecordButton({
   kind,
@@ -40,6 +42,7 @@ export function RemoveRecordButton({
   const [confirm, dialog] = useConfirm();
   const [pending, startTransition] = useTransition();
   const [checking, setChecking] = useState(false);
+  const deletionAllowed = useRecordDeletionAllowed();
 
   async function run() {
     setChecking(true);
@@ -90,6 +93,7 @@ export function RemoveRecordButton({
     });
   }
 
+  if (!deletionAllowed) return null;
   const busy = pending || checking;
   return (
     <>

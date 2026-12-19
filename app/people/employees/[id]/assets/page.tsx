@@ -15,6 +15,7 @@ import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-asset
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Employee assets",
@@ -28,6 +29,7 @@ export default async function EmployeeAssetsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await requireEmployeeInSessionOrganization(id);
   // Board members' assets are tracked on their Board record's Assets tab.
   await redirectBoardMemberRecord(id, "/assets");
   const canManagePromise = requireAssetsViewAccess();

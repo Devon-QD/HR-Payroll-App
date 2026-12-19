@@ -17,6 +17,7 @@ import {
   getCurrentGratuityPolicy,
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Edit Employment Contract",
@@ -35,6 +36,8 @@ export default async function EditEmploymentContractPage({
   await requireContractManageAccess();
 
   const { id, contractId } = await params;
+
+  await requireEmployeeInSessionOrganization(id);
 
   const [
     history,

@@ -17,6 +17,7 @@ const ApplicationChromeContext = createContext<ApplicationChrome>({
   logoOnTile: false,
   environmentLabel: null,
   registry: { enabled: false, label: "Registry" },
+  recordDeletionAllowed: true,
 });
 
 const OrgThemeContext = createContext<OrgTheme>(DEFAULT_ORG_THEME);
@@ -48,4 +49,12 @@ export function useOrgTheme(): OrgTheme {
 
 export function useApplicationChrome(): ApplicationChrome {
   return useContext(ApplicationChromeContext);
+}
+
+/**
+ * Settings → Security switches → "Allow deleting entries made in error".
+ * When off, Delete buttons render nothing (the server refuses as well).
+ */
+export function useRecordDeletionAllowed(): boolean {
+  return useContext(ApplicationChromeContext).recordDeletionAllowed !== false;
 }

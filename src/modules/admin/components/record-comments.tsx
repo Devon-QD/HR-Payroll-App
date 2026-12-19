@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useEffect, useRef, useState } from "react";
 import { Bell, MessageSquareText, Paperclip, Search, X } from "lucide-react";
 import { toast } from "sonner";
@@ -11,22 +12,46 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
-import { useToastFormAction } from "@/src/lib/use-toast-action";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { useToastAction } from "@/src/lib/use-toast-action";
 import { addRecordComment, type CommentFormState, removeRecordComment } from "@/src/modules/admin/actions/record-comments";
 import type { RecordCommentsData } from "@/src/modules/admin/data/get-record-comments";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: CommentFormState = { status: "idle", message: "" };
 
-function RemoveButton({ id }: { id: string }) {
-  const [action, pending] = useToastFormAction(removeRecordComment, idle);
+function RemoveButton({ id, authorName }: { id: string; authorName: string }) {
+  const [run, pending] = useToastAction(removeRecordComment, idle);
+  const [confirm, confirmDialog] = useConfirm();
+  // Settings → Security switches: no Remove while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
+  if (!deletionAllowed) return null;
+  async function onRemove() {
+    const ok = await confirm({
+      title: `Remove the note by ${authorName}?`,
+      description: "The note's text is cleared for good. This can't be undone.",
+      confirmLabel: "Remove note",
+      tone: "destructive",
+    });
+    if (!ok) return;
+    const formData = new FormData();
+    formData.set("commentId", id);
+    run(formData);
+  }
   return (
-    <form onSubmit={action}>
-      <input type="hidden" name="commentId" value={id} />
-      <Button type="submit" variant="ghost" size="sm" disabled={pending} className="h-6 px-2 text-xs">
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={pending}
+        className="h-6 px-2 text-xs"
+        onClick={() => void onRemove()}
+      >
         Remove
       </Button>
-    </form>
+      {confirmDialog}
+    </>
   );
 }
 
@@ -189,7 +214,7 @@ export function RecordComments({
                       {comment.visibility === "INTERNAL" ? "HR only" : "Shared with employee"}
                     </Badge>
                   ) : null}
-                  {comment.canRemove ? <span className="ml-auto"><RemoveButton id={comment.id} /></span> : null}
+                  {comment.canRemove ? <span className="ml-auto"><RemoveButton id={comment.id} authorName={comment.authorName} /></span> : null}
                 </div>
                 {comment.removed ? (
                   <p className="mt-1 italic text-muted-foreground">Note removed.</p>

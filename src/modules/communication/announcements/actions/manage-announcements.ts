@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
@@ -201,6 +202,8 @@ export async function deleteAnnouncement(
 ): Promise<AnnouncementFormState> {
   const auth = await actorFor(MANAGE);
   if (!auth.ok) return { status: "error", message: auth.message };
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   const id = text(formData, "announcementId");
   const outcome = await deleteService(auth.actor, {
     announcementId: id,

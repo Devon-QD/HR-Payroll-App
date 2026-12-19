@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -417,6 +418,9 @@ export async function deleteRole(
       message: actor.message,
     };
   }
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
 
   // Step-up: role / permission changes need MFA within the last 15 minutes.
   const stepUp = await requireRecentMfa();

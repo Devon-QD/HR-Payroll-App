@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { refresh, revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -159,6 +160,9 @@ export async function deleteMyFileEntry(
 ): Promise<MyFileActionState> {
   const access = await requireOwnFile();
   if (!access.ok) return { status: "error", message: access.message };
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   const { employee, userId } = access;
   const kind = text(formData, "kind");
   const id = text(formData, "id");

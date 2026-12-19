@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -125,6 +126,8 @@ export async function deleteMaintenance(_s: MaintenanceFormState, fd: FormData):
   const assetId = await assetOfVisit(id);
   const actor = await actorFor(fd, assetId);
   if (!actor || !assetId) return DENIED;
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   try {
     return done(await svc.deleteVisit(actor, id), assetId);
   } catch (e) {

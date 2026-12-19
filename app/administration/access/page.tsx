@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 
 import {
   AccessDirectory,
@@ -6,6 +7,7 @@ import {
   type AccessUserFilter,
 } from "@/src/modules/admin/components/access-directory";
 import { getAccessAdministration } from "@/src/modules/admin/data/get-access-administration";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Users & roles",
@@ -36,6 +38,9 @@ export default async function AccessPage({
 }: {
   searchParams: SearchParams;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const params = await searchParams;
   const tab = parseTab(params.tab);
   const userFilter = tab === "users" ? parseUserFilter(params.filter) : null;

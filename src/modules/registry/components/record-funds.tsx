@@ -13,6 +13,7 @@ import { addExpenditureAction, removeExpenditureAction, type FinanceState } from
 import { CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
 import { REQUISITION_STATUS_LABELS } from "@/src/modules/registry/lib/registry-rules";
 import type { FundsSummary } from "@/src/modules/registry/services/registry-finance";
+import { todayIsoDate } from "@/src/lib/today";
 
 const IDLE: FinanceState = { status: "idle", message: "" };
 
@@ -134,7 +135,7 @@ export function RecordFunds({ recordId, funds, canChange }: { recordId: string; 
             </label>
             <label className={LABEL}>
               Date spent
-              <Input name="spentOn" type="date" required className="mt-1.5" defaultValue={new Date().toISOString().slice(0, 10)} />
+              <Input name="spentOn" type="date" required className="mt-1.5" defaultValue={todayIsoDate()} />
             </label>
             <label className={`${LABEL} sm:col-span-2`}>
               What it was spent on

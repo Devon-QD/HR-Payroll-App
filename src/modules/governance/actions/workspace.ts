@@ -4,6 +4,7 @@
  * Every change the governance pages can make. The chart and the tables call
  * the same actions, and each checks the permission again before its service.
  */
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -277,6 +278,8 @@ export async function renameWorkflow(input: { templateId: string; name: string; 
 export async function deleteWorkflow(templateId: string): Promise<Result> {
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return refuse(deletion.message);
   const viewer = await getGovernanceViewer();
   return templates.deleteTemplate(gate.actor, { templateId: text(templateId), mayPublish: viewer.canPublish });
 }

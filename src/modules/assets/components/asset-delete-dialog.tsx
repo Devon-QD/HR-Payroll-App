@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
@@ -107,9 +108,11 @@ export function AssetDeleteDialog({
 
 /** "Delete selected" for the register's bulk bar. */
 export function BulkDeleteAssetsButton() {
+  const deletionAllowed = useRecordDeletionAllowed();
   const { ids, clear } = useSelectedIds();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  if (!deletionAllowed) return null;
   return (
     <>
       <Button type="button" size="sm" variant="destructive" onClick={() => setOpen(true)} disabled={ids.length === 0}>

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 
@@ -411,6 +412,9 @@ export async function deleteLeaveOverride(
 ): Promise<LeaveOverrideFormState> {
   const actor = await requireActor("leave.manage", "people.manage");
   if (!actor.ok) return { status: "error", message: actor.message };
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   const organizationId = await requireSessionOrganizationId();
   const id = text(formData, "overrideId");
   const existing = await prisma.leaveOverride.findFirst({

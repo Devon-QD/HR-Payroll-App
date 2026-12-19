@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ export function DeleteEmploymentContractButton({
   cleanupEligible?: boolean;
   redirectTo?: string;
 }) {
+  const deletionAllowed = useRecordDeletionAllowed();
   const [state, action, pending] = useActionState(
     deleteEmploymentContract,
     initialState,
@@ -44,6 +46,7 @@ export function DeleteEmploymentContractButton({
     }
   }, [state]);
 
+  if (!deletionAllowed) return null;
   return (
     <form
       action={action}

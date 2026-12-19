@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 
 import { AuditTrail } from "@/src/modules/admin/components/audit-trail";
 import {
@@ -29,6 +30,9 @@ export default async function AuditPage({
 }: {
   searchParams: SearchParams;
 }) {
+  const access = await getUserCapabilities();
+  if (!access) redirect("/login");
+  if (!access.can("administration.view")) notFound();
   const params = await searchParams;
 
   const filters: AuditFilters = {

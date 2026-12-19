@@ -119,7 +119,9 @@ export async function updateFinancialInstitution(
     return { status: "error", message: "Missing institution id." };
   }
 
-  const isActive = formData.get("isActive") === "on";
+  // On/off has its own Switch off / Switch on button (switch-financial-institution.ts);
+  // a form that does not send isActive keeps the stored value.
+  const sendsIsActive = formData.has("isActive");
   const isSelectableForEmployees =
     formData.get("isSelectableForEmployees") === "on";
   const supportsPayrollDeposits =
@@ -183,6 +185,8 @@ export async function updateFinancialInstitution(
   if (!existing) {
     return { status: "error", message: "Institution not found." };
   }
+
+  const isActive = sendsIsActive ? formData.get("isActive") === "on" : existing.isActive;
 
   const displayName =
     textValue(formData, "displayName") || existing.displayName;

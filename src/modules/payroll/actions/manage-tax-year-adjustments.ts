@@ -297,13 +297,3 @@ export async function decideTaxYearAdjustment(
     };
   }
 }
-
-export async function listTaxYearAdjustments(
-  employeeId: string,
-  taxYear: number,
-) {
-  return prisma.employeeTaxYearAdjustment.findMany({
-    where: { employeeId, taxYear },
-    orderBy: [{ createdAt: "desc" }],
-  });
-}

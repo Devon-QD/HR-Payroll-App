@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useMemo, useState, useTransition } from "react";
 import { Pencil, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -223,6 +224,7 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
   const [editState, onEdit, editPending] = useOverrideAction(updateLeaveOverrideText);
   const [confirm, confirmDialog] = useConfirm();
   const [deletePending, startDelete] = useTransition();
+  const deletionAllowed = useRecordDeletionAllowed();
 
   async function onDelete() {
     const ok = await confirm({
@@ -291,10 +293,12 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
             <Pencil />
             Edit
           </Button>
-          <Button type="button" size="sm" variant="outline" disabled={deletePending} onClick={() => void onDelete()}>
-            <Trash2 />
-            {deletePending ? "Deleting…" : "Delete"}
-          </Button>
+          {deletionAllowed ? (
+            <Button type="button" size="sm" variant="outline" disabled={deletePending} onClick={() => void onDelete()}>
+              <Trash2 />
+              {deletePending ? "Deleting…" : "Delete"}
+            </Button>
+          ) : null}
         </div>
       </div>
       {editing ? (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { WalletCards } from "lucide-react";
 
@@ -12,6 +13,8 @@ import {
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { CreateAllowanceCategoryButton } from "@/src/modules/admin/components/create-allowance-category-button";
 import { getAllowanceCategoryList } from "@/src/modules/admin/data/get-allowance-categories";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { todayIsoDate } from "@/src/lib/today";
 
 export const metadata: Metadata = {
   title: "Allowance types",
@@ -24,6 +27,9 @@ export default async function AllowanceCategoriesPage({
 }: {
   searchParams: Promise<{ q?: string; tax?: string }>;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const { q, tax } = await searchParams;
   const query = (q ?? "").trim().toLowerCase();
   const allCategories = await getAllowanceCategoryList();
@@ -35,7 +41,7 @@ export default async function AllowanceCategoriesPage({
     const matchesTax = !tax || tax === "ALL" || category.taxClassification === tax;
     return matchesQuery && matchesTax;
   });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
 
   return (
     <SettingsSectionChrome

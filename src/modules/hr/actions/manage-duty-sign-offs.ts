@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -67,6 +68,8 @@ export async function reopenDutyForm(input: { id: string; reason: string }): Pro
 }
 
 export async function deleteDutyForm(input: { id: string; reason: string }): Promise<DutyResult> {
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { ok: false, message: deletion.message };
   return run(input, (actor) => removeDuty(actor, { id: text(input.id, 60), reason: text(input.reason) }));
 }
 

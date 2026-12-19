@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,9 @@ export const dynamic = "force-dynamic";
  * administrators have no read path.
  */
 export default async function MessagesSettingsPage() {
+  const access = await getUserCapabilities();
+  if (!access) redirect("/login");
+  if (!access.can("administration.view")) notFound();
   const [user, capabilities] = await Promise.all([requireCurrentUser(), getUserCapabilities()]);
   const availability = await getMessagesAvailability(user.organizationId);
   const https = isServedOverHttps();

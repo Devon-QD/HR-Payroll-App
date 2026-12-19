@@ -75,7 +75,7 @@ import {
   notifyPayRunApproved,
   notifyPayRunReadyForReview,
 } from "@/src/modules/payroll/services/notify-payroll-events";
-import { markGratuitySettlementsPaidForPayRun } from "@/src/modules/payroll/actions/manage-gratuity-settlement";
+import { markGratuitySettlementsPaidForPayRun } from "@/src/modules/payroll/services/mark-gratuity-settlements-paid";
 import { postPayRunInTransaction } from "@/src/modules/payroll/services/post-pay-run";
 import {
   recalculateDraftPayRunCore,

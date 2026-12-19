@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -44,13 +45,16 @@ export type ExpiredContractCleanupRow = {
 
 export function ExpiredContractsCleanupList({
   contracts,
-  canManage,
+  canManage: canManageProp,
   redirectTo,
 }: {
   contracts: ExpiredContractCleanupRow[];
   canManage: boolean;
   redirectTo: string;
 }) {
+  // This list only deletes: nothing to do while deleting is switched off.
+  const deletionAllowed = useRecordDeletionAllowed();
+  const canManage = canManageProp && deletionAllowed;
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(contracts.map((contract) => contract.id)),
   );

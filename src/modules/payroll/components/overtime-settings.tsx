@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -89,6 +90,8 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
   const change = useChange();
   const [editing, setEditing] = useState<{ originalFrom: string | null; draft: Draft } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
   const today = todayIsoDate();
   const inForce = overtimeVersionOn(versions, today)?.from ?? null;
   const newest = [...versions].reverse();
@@ -148,9 +151,11 @@ export function OvertimeSettings({ versions, saved, canManage }: { versions: Ove
                     <Pencil />
                     Edit
                   </Button>
-                  <Button type="button" variant="ghost" size="sm" aria-label={`Delete the rules from ${formatDisplayDate(version.from)}`} onClick={() => setDeleting(version.from)}>
-                    <Trash2 />
-                  </Button>
+                  {deletionAllowed ? (
+                    <Button type="button" variant="ghost" size="sm" aria-label={`Delete the rules from ${formatDisplayDate(version.from)}`} onClick={() => setDeleting(version.from)}>
+                      <Trash2 />
+                    </Button>
+                  ) : null}
                 </span>
               ) : null}
             </div>

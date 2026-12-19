@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Hash, Pencil } from "lucide-react";
 
@@ -20,6 +21,7 @@ import { getNumberingSequences } from "@/src/modules/admin/data/get-numbering-se
 import { listOfficialSequences } from "@/src/modules/numbering/data/get-sequences";
 import { getRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { previewNextReference } from "@/src/modules/admin/lib/numbering-sequence";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Reference numbers",
@@ -87,6 +89,9 @@ export default async function NumberingSequencesPage({
 }: {
   searchParams: SearchParams;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const params = await searchParams;
   const filter = parseFilter(params.filter);
   const [sequences, viewer] = await Promise.all([getNumberingSequences(), getRegistryViewer()]);

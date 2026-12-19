@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { unstable_rethrow } from "next/navigation";
@@ -527,6 +528,9 @@ export async function deleteLeaveWorkflowProfile(
   if (!gate.ok) {
     return { status: "error", message: gate.message };
   }
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return { status: "error", message: deletion.message };
 
   const id = textValue(formData, "id");
   if (!id) {

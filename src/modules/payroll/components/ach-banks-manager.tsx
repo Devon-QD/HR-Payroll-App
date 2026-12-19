@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { toast } from "sonner";
@@ -13,6 +14,8 @@ import {
   updateFinancialInstitution,
   type FinancialInstitutionFormState,
 } from "@/src/modules/payroll/actions/update-financial-institution";
+import { setFinancialInstitutionActive } from "@/src/modules/payroll/actions/switch-financial-institution";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import type { FinancialInstitutionRecord } from "@/src/modules/payroll/data/get-financial-institutions";
 
@@ -269,7 +272,12 @@ function AchBankRow({
     <tr className="border-b align-top">
       <FormToast state={state} />
       <td className="px-3 py-3">
-        <p className="font-medium">{institution.displayName}</p>
+        <p className="font-medium">
+          {institution.displayName}
+          {!institution.isActive ? (
+            <Badge variant="secondary" className="ml-2 align-middle">Off</Badge>
+          ) : null}
+        </p>
         <p className="text-xs text-muted-foreground">
           {institution.shortName}
           {institution.catalogKey ? ` · ${institution.catalogKey}` : " · manual"}
@@ -345,15 +353,6 @@ function AchBankRow({
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  name="isActive"
-                  defaultChecked={institution.isActive}
-                  className="size-4"
-                />
-                Active
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
                   name="supportsAchCredits"
                   defaultChecked={institution.supportsAchCredits}
                   className="size-4"
@@ -386,9 +385,86 @@ function AchBankRow({
               <RemoveRecordButton kind="financialInstitution" id={institution.id} name={institution.displayName} iconOnly />
             </div>
           </form>
+          <div className="mt-2">
+            <BankOnOffButton
+              id={institution.id}
+              name={institution.displayName}
+              isActive={institution.isActive}
+            />
+          </div>
         </td>
       )}
     </tr>
+  );
+}
+
+/**
+ * Switch a bank off (it can no longer be chosen for new bank accounts) or back
+ * on. The bank list is shared by every organisation on this install.
+ */
+function BankOnOffButton({
+  id,
+  name,
+  isActive,
+}: {
+  id: string;
+  name: string;
+  isActive: boolean;
+}) {
+  const router = useRouter();
+  const [confirm, confirmDialog] = useConfirm();
+  const [pending, startTransition] = useTransition();
+  const [busy, setBusy] = useState(false);
+
+  async function run() {
+    if (isActive) {
+      const ok = await confirm({
+        title: `Switch off ${name}?`,
+        description:
+          "Nobody will be able to choose this bank for a new bank account. Accounts already at this bank are kept, but salary payment files will flag them until the bank is switched back on. The bank list is shared by every organisation using this app.",
+        confirmLabel: "Switch off",
+        tone: "destructive",
+      });
+      if (!ok) return;
+    }
+    setBusy(true);
+    try {
+      // Toast from the result: the row may move to another list on refresh.
+      const result = await setFinancialInstitutionActive(id, !isActive);
+      if (result.status === "success") {
+        toast.success(result.message);
+        startTransition(() => router.refresh());
+      } else {
+        toast.error(result.message);
+      }
+    } catch {
+      toast.error("The bank could not be changed. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const working = busy || pending;
+
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={working}
+        onClick={run}
+        aria-label={`${isActive ? "Switch off" : "Switch on"} ${name}`}
+      >
+        {working ? "Saving…" : isActive ? "Switch off" : "Switch on"}
+      </Button>
+      <span className="ml-2 text-xs text-muted-foreground">
+        {isActive
+          ? "On: can be chosen for bank accounts."
+          : "Off: cannot be chosen for new bank accounts."}
+      </span>
+      {confirmDialog}
+    </>
   );
 }
 

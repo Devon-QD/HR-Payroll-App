@@ -122,7 +122,7 @@ export function NisMonthlyReturnView({ data }: { data: NisMonthlyReturn }) {
               ) : null}
               {data.invalidNisNumbers.map((person) => (
                 <li key={person.employeeId}>
-                  <Link href={`/people/${person.employeeId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
+                  <Link href={`/payroll/employees/${person.employeeId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
                     {person.name}
                   </Link>
                   : NIS number missing or not nine digits (first and third digit 0 or 1).

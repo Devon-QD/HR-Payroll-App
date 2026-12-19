@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import {
   addOrganizationHolidays,
@@ -44,6 +45,7 @@ export function WhosOutHolidays({
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(initialYear);
   const [pending, startTransition] = useTransition();
+  const [confirm, confirmDialog] = useConfirm();
 
   const existing = useMemo(() => holidaysInYear(records, year), [records, year]);
   const preset = useMemo(() => ttPublicHolidays(year), [year]);
@@ -80,7 +82,14 @@ export function WhosOutHolidays({
     });
   }
 
-  function remove(id: string, name: string) {
+  async function remove(id: string, name: string, everyYear: boolean) {
+    const ok = await confirm({
+      title: everyYear ? `Remove the holiday “${name}” from every year?` : `Remove the holiday “${name}”?`,
+      description: "Leave will count the day as a working day again. You can add the holiday back later.",
+      confirmLabel: "Remove holiday",
+      tone: "destructive",
+    });
+    if (!ok) return;
     const form = new FormData();
     form.set("id", id);
     startTransition(async () => {
@@ -270,7 +279,7 @@ export function WhosOutHolidays({
                     disabled={pending}
                     aria-label={h.isRecurring ? `Remove ${h.name} from every year` : `Remove ${h.name}`}
                     title={h.isRecurring ? "Removes it from every year" : "Remove"}
-                    onClick={() => remove(h.id, h.name)}
+                    onClick={() => void remove(h.id, h.name, h.isRecurring)}
                   >
                     <Trash2 />
                   </Button>
@@ -280,6 +289,7 @@ export function WhosOutHolidays({
           )}
         </section>
       </div>
+      {confirmDialog}
     </Drawer>
   );
 }

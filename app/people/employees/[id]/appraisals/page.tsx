@@ -15,6 +15,7 @@ import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-enti
 import { getEmployeeAppraisalHistory } from "@/src/modules/hr/data/get-performance-appraisals";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
+import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
   title: "Performance Appraisals",
@@ -39,6 +40,8 @@ export default async function EmployeeAppraisalsPage({
   await requirePeopleManageAccess();
 
   const { id } = await params;
+
+  await requireEmployeeInSessionOrganization(id);
 
   await redirectBoardMemberRecord(id);
   const [history, chrome] = await Promise.all([

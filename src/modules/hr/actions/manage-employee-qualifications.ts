@@ -1,5 +1,6 @@
 "use server";
 
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -658,6 +659,9 @@ export async function deleteEmployeeQualificationDocument(
   if (!actor.ok) {
     throw new Error(actor.message);
   }
+
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) throw new Error(deletion.message);
 
   const employeeId = textValue(formData, "employeeId");
   const documentId = textValue(formData, "documentId");

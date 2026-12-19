@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
   AlertTriangle,
@@ -24,6 +25,7 @@ import { formatDisplayDateTime } from "@/src/lib/format";
 import { createTestNotification } from "@/src/modules/admin/actions/create-test-notification";
 import { SystemEmailTestForm } from "@/src/modules/admin/components/system-email-test-form";
 import { getEmailAdministrationData } from "@/src/modules/admin/data/get-email-administration";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Email",
@@ -120,6 +122,9 @@ export default async function SystemEmailPage({
 }: {
   searchParams: SearchParams;
 }) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const params = await searchParams;
   const filter = parseFilter(params.filter);
   const data = await getEmailAdministrationData();

@@ -46,7 +46,7 @@ const SPEC: Record<HandoverKind, Spec> = {
   policies: { label: "Policies they answer questions on", href: "/sign-off", link: "Policies", permission: null },
   leave: { label: "Leave waiting for them", href: "/people/leave/approvals", link: "Leave approvals", permission: null },
   contracts: { label: "Contracts waiting for them", href: "/contracts", link: "Contracts", permission: null },
-  probations: { label: "Probations they review", href: "/people/employees", link: "Employees", permission: ["people.manage"] },
+  probations: { label: "Probations they review", href: "/people", link: "People", permission: ["people.manage"] },
   appraisals: { label: "Appraisals they supervise", href: "/appraisals", link: "Appraisals", permission: null },
   expenses: { label: "Expense claims waiting for them", href: "/expenses", link: "Expenses", permission: null },
   tickets: { label: "Help desk requests", href: "/messages", link: "Messages", permission: null },

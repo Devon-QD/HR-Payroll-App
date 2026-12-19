@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { useActionState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -40,6 +41,7 @@ export function RoleActions({
   assignmentCount,
 }: RoleActionsProps) {
   const router = useRouter();
+  const deletionAllowed = useRecordDeletionAllowed();
   const [confirm, confirmDialog] = useConfirm();
   const [deleteState, deleteAction, deletePending] = useActionState(
     deleteRole,
@@ -100,7 +102,7 @@ export function RoleActions({
     },
   ];
 
-  if (!isSystem) {
+  if (!isSystem && deletionAllowed) {
     items.push({
       key: "delete",
       label: deletePending ? "Deleting…" : "Delete role",

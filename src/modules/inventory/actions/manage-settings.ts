@@ -1,5 +1,6 @@
 "use server";
 
+import { assertRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import type { Prisma } from "@/generated/prisma/client";
@@ -119,6 +120,8 @@ export async function saveCategory(_prev: InventoryFormState, formData: FormData
 export async function deleteCategory(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const actor = await gate("inventory.items.manage");
   if (refused(actor)) return actor;
+  const deletion = await assertRecordDeletionAllowed(actor.organizationId);
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   try {
     const id = required(formData, "id", "a category");
     const category = await prisma.inventoryCategory.findFirst({
@@ -177,6 +180,8 @@ export async function saveUnit(_prev: InventoryFormState, formData: FormData): P
 export async function deleteUnit(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const actor = await gate("inventory.items.manage");
   if (refused(actor)) return actor;
+  const deletion = await assertRecordDeletionAllowed(actor.organizationId);
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   try {
     const id = required(formData, "id", "a unit");
     const unit = await prisma.inventoryUnit.findFirst({
@@ -232,6 +237,8 @@ export async function saveSupplier(_prev: InventoryFormState, formData: FormData
 export async function deleteSupplier(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const actor = await gate("inventory.items.manage");
   if (refused(actor)) return actor;
+  const deletion = await assertRecordDeletionAllowed(actor.organizationId);
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   try {
     const id = required(formData, "id", "a supplier");
     const supplier = await prisma.inventorySupplier.findFirst({
@@ -364,6 +371,8 @@ export async function saveFieldDefinition(_prev: InventoryFormState, formData: F
 export async function deleteFieldDefinition(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const actor = await gate("inventory.settings");
   if (refused(actor)) return actor;
+  const deletion = await assertRecordDeletionAllowed(actor.organizationId);
+  if (!deletion.ok) return { status: "error", message: deletion.message };
   try {
     const id = required(formData, "id", "a field");
     const field = await prisma.inventoryFieldDefinition.findFirst({ where: { id, organizationId: actor.organizationId }, select: { key: true, label: true } });

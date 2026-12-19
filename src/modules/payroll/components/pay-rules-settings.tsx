@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
@@ -188,6 +189,8 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
   const change = useChange();
   const [editing, setEditing] = useState<{ originalFrom: string | null; draft: Draft } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  // Settings → Security switches: no Delete while deleting is off.
+  const deletionAllowed = useRecordDeletionAllowed();
   const today = todayIsoDate();
   const inForce = payRulesOn(versions, today).from;
 
@@ -237,7 +240,7 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
                     <Pencil />
                     Edit
                   </Button>
-                  {versions.length > 1 ? (
+                  {versions.length > 1 && deletionAllowed ? (
                     <Button type="button" variant="ghost" size="sm" aria-label={`Delete the rules from ${formatDisplayDate(version.from)}`} onClick={() => setDeleting(version.from)}>
                       <Trash2 />
                     </Button>

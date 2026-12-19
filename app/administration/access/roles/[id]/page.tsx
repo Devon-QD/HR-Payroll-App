@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   KeyRound,
   Pencil,
@@ -29,6 +29,7 @@ import {
   type PermissionGroupKey,
 } from "@/src/modules/admin/lib/permission-groups";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Role",
@@ -54,6 +55,9 @@ function dateTime(value: Date): string {
 }
 
 export default async function RolePage({ params }: RolePageProps) {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) redirect("/login");
+  if (!capabilities.can("administration.view")) notFound();
   const { id } = await params;
   const role = await getRoleProfile(id);
 
