@@ -46,7 +46,7 @@ Owner's brief (2026-12-19): unify Assets and Inventory as one **Resources** modu
   - At joining: reserve equipment and issue consumables to a starter.
   - Additive migration. Backfill of supplier links from existing text approved by the owner on 2026-12-19 ("in R3 link them").
   - Released in two parts: R3a v0.198.0 (cost of ownership, supplier link); R3b (starters).
-- **R4 — Asset maintenance:** maintenance records with cost, schedules, and overdue or upcoming alerts. Additive migration.
+- **R4 — Asset maintenance:** maintenance records with cost, schedules, and overdue or upcoming alerts. Additive migration. Released as v0.200.0.
 - **R5 — Reports** (inventory phase 7):
   - inventory reports;
   - consumption by department and by asset;

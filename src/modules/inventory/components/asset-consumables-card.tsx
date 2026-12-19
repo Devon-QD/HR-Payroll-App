@@ -22,6 +22,7 @@ export function AssetConsumablesCard({
   canManage,
   spend,
   purchase,
+  maintenanceTotal = 0,
 }: {
   assetId: string;
   rows: AssetConsumableRow[];
@@ -30,9 +31,11 @@ export function AssetConsumablesCard({
   /** Only for people with View stock costs. */
   spend: ConsumableSpend | null;
   purchase: { amount: number | null; currency: string };
+  /** Maintenance cost to date (the Maintenance card lists it). */
+  maintenanceTotal?: number;
 }) {
   if (rows.length === 0 && !canManage && !(spend && spend.issues > 0)) return null;
-  const owned = spend ? costOfOwnership(purchase.amount, spend) : null;
+  const owned = spend ? costOfOwnership(purchase.amount, spend, maintenanceTotal) : null;
   return (
     <CalmCard
       icon={Printer}
@@ -86,6 +89,12 @@ export function AssetConsumablesCard({
             <>
               <dt className="text-muted-foreground">Purchase</dt>
               <dd className="text-end tabular-nums">{money(purchase.amount, purchase.currency)}</dd>
+            </>
+          ) : null}
+          {maintenanceTotal > 0 ? (
+            <>
+              <dt className="text-muted-foreground">Maintenance</dt>
+              <dd className="text-end tabular-nums">{money(maintenanceTotal, purchase.currency)}</dd>
             </>
           ) : null}
           {owned !== null && purchase.amount !== null ? (

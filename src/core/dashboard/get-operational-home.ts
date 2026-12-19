@@ -4,6 +4,7 @@ import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { cache } from "react";
 
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { listMaintenanceDue } from "@/src/modules/assets/data/get-maintenance";
 import { prisma } from "@/lib/prisma";
 import { noticesWaitingOn } from "@/src/modules/governance/data/absence-notices";
 import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
@@ -118,6 +119,8 @@ export type OperationalHomeDashboard = {
   stockAlerts?: HomeStockAlert[];
   /** Stock requests to approve or give out (their steps, or inventory.issue). */
   stockRequestsWaiting?: number;
+  /** Asset maintenance schedules overdue or due within 30 days, in the viewer's scope. */
+  maintenanceDue?: { due: number; overdue: number };
   vacationForfeitureWarning: VacationForfeitureWarning | null;
   /** Employees' change requests waiting for this viewer (HR: personal; payroll: bank). */
   changeRequestsWaiting: { personal: number; bank: number };
@@ -348,6 +351,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   const canViewStock = assetsFeatureEnabled && capabilities.can("inventory.view");
   let stockAlerts: HomeStockAlert[] = [];
   let stockRequestsWaiting = 0;
+  let maintenanceDue = { due: 0, overdue: 0 };
   let assetAttention: AssetAttentionMetrics = {
     availableCount: 0,
     assignedCount: 0,
@@ -362,6 +366,13 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         return;
       }
       assetAttention = await getAssetAttentionMetrics();
+    })(),
+    (async () => {
+      if (!canViewAssets || !organizationId) return;
+      const access = await getAssetAccess();
+      if (!access) return;
+      const due = await listMaintenanceDue(organizationId, access.where("view"), todayIsoDate()).catch(() => []);
+      maintenanceDue = { due: due.length, overdue: due.filter((m) => m.due.state === "overdue").length };
     })(),
     (async () => {
       if (!canViewStock || !organizationId) return;
@@ -650,6 +661,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     canReceiveStock: canViewStock && capabilities.can("inventory.receive"),
     stockAlerts,
     stockRequestsWaiting,
+    maintenanceDue,
     currentlyOnLeaveCount,
     pendingLeaveCount,
     absenceNotices: absenceNotices.map(({ id, employeeId, employeeName, from, reason }) => ({ id, employeeId, employeeName, from, reason })),

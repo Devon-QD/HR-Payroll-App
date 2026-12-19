@@ -1,5 +1,78 @@
 [
   {
+    "version": "v0.200.0",
+    "title": "Resources: asset maintenance (R4)",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Maintenance on every asset.** The asset page has a **Maintenance** card. People who can edit the asset can:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Record work**: a service, repair, inspection or other work, with date, cost, who did it, reference and notes. \"Who did it\" uses the shared supplier list, and a new name is added to it.",
+                "children": []
+              },
+              {
+                "text": "**Add a schedule** for work that repeats, from every month to every 5 years, with its next due date.",
+                "children": []
+              },
+              {
+                "text": "Recording work that counts for a schedule moves the schedule on from that date. It never moves backwards.",
+                "children": []
+              },
+              {
+                "text": "Edit or delete any record or schedule. Deleting a schedule keeps the work already recorded. Every change is in the audit history, with who made it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "People who can see the asset see the schedules, the work done (latest 8), who recorded each, and **Maintenance to date**."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Cost of ownership** on the Consumables card (for people with View stock costs) now includes maintenance: purchase, plus consumables, plus maintenance."
+          },
+          {
+            "type": "subheading",
+            "text": "Reminders."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Home's Needs you**: one row for schedules overdue or due within 30 days, on assets the viewer can see. It is marked high when anything is overdue, and it counts in Resources.",
+                "children": []
+              },
+              {
+                "text": "**Resource Overview**: a **Maintenance due** figure, and each due schedule in Needs attention.",
+                "children": []
+              },
+              {
+                "text": "**Bell and email** to asset managers (Manage assets) when a schedule is due within a week, and once more when it is overdue. Each goes once per due date; recording the work, or editing the schedule, starts it again.",
+                "children": []
+              },
+              {
+                "text": "Retired, lost, stolen and archived assets never remind.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-19",
+    "live": true
+  },
+  {
     "version": "v0.199.0",
     "title": "Resources: equipment for starters (R3, part 2)",
     "sections": [

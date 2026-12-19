@@ -236,3 +236,16 @@ describe("stock requests waiting", () => {
     expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ count: 2, href: "/assets/inventory/requests" });
   });
 });
+
+describe("asset maintenance due", () => {
+  it("adds one row, high when anything is overdue, counted under Resources", async () => {
+    const result = await getNeedsYouActions(dashboard({ canViewAssets: true, maintenanceDue: { due: 3, overdue: 1 } }));
+    expect(result.actions.find((a) => a.id === "assets-maintenance")).toMatchObject({ reason: "1 overdue, 2 due within 30 days", urgency: "high" });
+    expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ count: 3 });
+  });
+
+  it("is not shown to people who cannot see assets", async () => {
+    const result = await getNeedsYouActions(dashboard({ canViewAssets: false, maintenanceDue: { due: 3, overdue: 1 } }));
+    expect(result.actions.find((a) => a.id === "assets-maintenance")).toBeUndefined();
+  });
+});

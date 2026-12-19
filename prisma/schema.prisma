@@ -6532,6 +6532,8 @@ model Asset {
 
   inventoryCompatibility InventoryCompatibility[] @relation("InventoryCompatibility")
   inventoryIssuedTo      InventoryTransaction[]   @relation("InventoryRecipientAsset")
+  maintenance            AssetMaintenance[]
+  maintenanceSchedules   AssetMaintenanceSchedule[]
   setAsideFor          Employee?          @relation("AssetSetAsideFor", fields: [setAsideForEmployeeId], references: [id], onDelete: SetNull)
   supplier             InventorySupplier? @relation("AssetSupplier", fields: [supplierId], references: [id], onDelete: SetNull)
 
@@ -6562,6 +6564,60 @@ model Asset {
 
 /// Custody timeline — one open assignment (returnedAt null) per asset.
 /// Custodian is either an employee or an office/location (not both).
+/// Work done on an asset: a service, repair or inspection, with its cost (v0.200.0).
+model AssetMaintenance {
+  id               String    @id @default(cuid())
+  organizationId   String
+  assetId          String
+  /// SERVICE | REPAIR | INSPECTION | OTHER
+  kind             String
+  title            String
+  performedOn      DateTime  @db.Date
+  cost             Decimal?  @db.Decimal(14, 2)
+  currencyCode     String    @default("TTD")
+  supplierId       String?
+  reference        String?
+  notes            String?
+  /// The schedule this visit satisfied (its next due date moved on).
+  scheduleId       String?
+  recordedByUserId String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  asset    Asset                     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  supplier InventorySupplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  schedule AssetMaintenanceSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, performedOn])
+  @@index([assetId, performedOn])
+  @@index([supplierId])
+  @@index([scheduleId])
+  @@map("maintenance")
+  @@schema("assets")
+}
+
+/// Maintenance that repeats: every N months from the last visit (v0.200.0).
+model AssetMaintenanceSchedule {
+  id              String    @id @default(cuid())
+  organizationId  String
+  assetId         String
+  title           String
+  everyMonths     Int
+  nextDueOn       DateTime  @db.Date
+  isActive        Boolean   @default(true)
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  asset  Asset              @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  visits AssetMaintenance[]
+
+  @@index([organizationId, isActive, nextDueOn])
+  @@index([assetId])
+  @@map("maintenance_schedules")
+  @@schema("assets")
+}
+
 model AssetAssignment {
   id               String              @id @default(cuid())
   organizationId   String
@@ -10161,6 +10217,7 @@ model InventorySupplier {
   items        InventoryItemSupplier[]
   transactions InventoryTransaction[]
   assets       Asset[]                 @relation("AssetSupplier")
+  maintenance  AssetMaintenance[]
 
   @@unique([organizationId, name])
   @@map("suppliers")

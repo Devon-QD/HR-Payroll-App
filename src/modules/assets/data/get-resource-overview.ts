@@ -2,6 +2,8 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
+import { listMaintenanceDue } from "@/src/modules/assets/data/get-maintenance";
+import { todayIsoDate } from "@/src/lib/today";
 import { assetAttentionRequiredWhere } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { assetDisplayName } from "@/src/modules/assets/lib/employee-assigned-asset";
 import { getRegister } from "@/src/modules/inventory/data/get-inventory";
@@ -50,6 +52,16 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       select: { employeeId: true, employee: { select: { firstName: true, lastName: true, preferredName: true } } },
     }),
   ]);
+  const due = await listMaintenanceDue(organizationId, scope, todayIsoDate());
+  const maintenance: AttentionRow[] = due.map((m) => ({
+    key: `maintenance-${m.scheduleId}`,
+    kind: "maintenance",
+    title: m.title,
+    detail: `${m.assetNumber} · ${m.due.label}`,
+    badge: "Maintenance",
+    tone: m.due.state === "overdue" ? "warning" : "info",
+    href: `/assets/${m.assetId}`,
+  }));
   const count = (status: string) => statusGroups.find((g) => g.status === status)?._count._all ?? 0;
   const total = statusGroups.reduce((sum, g) => sum + g._count._all, 0);
 
@@ -100,9 +112,12 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       inRepair: count("IN_REPAIR"),
       attention: attentionCount,
       leaving: held.reduce((sum, h) => sum + (h.assignedEmployeeId ? h._count._all : 0), 0),
+      maintenanceDue: due.length,
+      maintenanceOverdue: due.filter((m) => m.due.state === "overdue").length,
     },
     assets,
     leavers,
+    maintenance,
   };
 }
 

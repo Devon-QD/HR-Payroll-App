@@ -19,6 +19,10 @@ import { RegistryReferencesCard } from "@/src/modules/registry/components/regist
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { AssetMaintenanceCard } from "@/src/modules/assets/components/asset-maintenance-card";
+import { getAssetMaintenance } from "@/src/modules/assets/data/get-maintenance";
+import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
+import { todayIsoDate } from "@/src/lib/today";
 import { AssetSetAsideCard } from "@/src/modules/assets/components/asset-set-aside-card";
 import { getAssetSetAside, listStarters } from "@/src/modules/assets/data/get-set-aside";
 import { AssetConsumablesCard } from "@/src/modules/inventory/components/asset-consumables-card";
@@ -78,7 +82,7 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
-  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions, inventory, keptFor, starters] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
@@ -97,6 +101,8 @@ export default async function AssetDetailPage({
     ),
     getAssetSetAside(access.organizationId, asset.id),
     access.canOn("assign", asset) && asset.status === "AVAILABLE" ? listStarters(access.organizationId) : Promise.resolve([]),
+    getAssetMaintenance(access.organizationId, asset.id, asset.currencyCode, todayIsoDate()),
+    canManage ? listSupplierNames(access.organizationId) : Promise.resolve([]),
   ]);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
@@ -134,6 +140,7 @@ export default async function AssetDetailPage({
         }
         consumables={
           <>
+          <AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={canManage} suppliers={supplierNames} today={todayIsoDate()} />
           <AssetSetAsideCard
             assetId={asset.id}
             keptFor={keptFor}
@@ -148,6 +155,7 @@ export default async function AssetDetailPage({
               canIssue={inventory.access.can("inventory.issue")}
               canManage={inventory.access.can("inventory.items.manage")}
               spend={inventory.spend}
+              maintenanceTotal={maintenance.total}
               purchase={{
                 amount: asset.purchaseCostCertainty === "CONFIRMED_ZERO" ? 0 : asset.purchaseCost !== null ? Number(asset.purchaseCost.toString()) : null,
                 currency: asset.currencyCode,

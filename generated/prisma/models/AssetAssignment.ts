@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AssetAssignment
- * Custody timeline — one open assignment (returnedAt null) per asset.
- * Custodian is either an employee or an office/location (not both).
+ * 
  */
 export type AssetAssignmentModel = runtime.Types.Result.DefaultSelection<Prisma.$AssetAssignmentPayload>
 

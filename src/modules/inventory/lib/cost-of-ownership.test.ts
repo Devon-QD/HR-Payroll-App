@@ -26,5 +26,7 @@ describe("cost of ownership", () => {
     expect(costOfOwnership(null, consumableSpend([{ quantity: 1, unitCost: null, at: d("2026-01-01") }]))).toBeNull();
     expect(costOfOwnership(null, consumableSpend([]))).toBeNull();
     expect(costOfOwnership(1200, consumableSpend([]))).toBe(1200);
+    expect(costOfOwnership(1200, consumableSpend([]), 350.5)).toBe(1550.5);
+    expect(costOfOwnership(null, consumableSpend([]), 80)).toBe(80);
   });
 });

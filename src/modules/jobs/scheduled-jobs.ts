@@ -2,6 +2,7 @@ import { purgeExpiredRateLimits } from "@/src/modules/auth/services/auth-rate-li
 import { purgeStaleUserSessions } from "@/src/modules/auth/services/user-sessions";
 import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
 import { notifyAssetLoanOverdueReminders } from "@/src/modules/assets/services/notify-asset-loan-overdue";
+import { notifyMaintenanceDue } from "@/src/modules/assets/services/notify-maintenance-due";
 import { notifyStockLevels } from "@/src/modules/inventory/services/notify-stock-levels";
 import { notifyAssetWarrantyExpiryReminders } from "@/src/modules/assets/services/notify-asset-warranty-expiry";
 import { notifyBoardAssetReturns } from "@/src/modules/assets/services/notify-board-asset-returns";
@@ -268,6 +269,11 @@ const jobs: ScheduledJob[] = [
     // Stock at its reorder point, critical or out: tell whoever restocks.
     name: "inventory-stock-level-alerts",
     run: () => notifyStockLevels(),
+  },
+  {
+    // Asset maintenance due within a week, then overdue: tell asset managers.
+    name: "asset-maintenance-reminders",
+    run: () => notifyMaintenanceDue(),
   },
   {
     // Board members holding assets when their term ends or they leave:

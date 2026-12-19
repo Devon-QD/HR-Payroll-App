@@ -206,6 +206,19 @@ export async function getNeedsYouActions(
       });
     }
 
+    const maintenance = dashboard.maintenanceDue ?? { due: 0, overdue: 0 };
+    if (maintenance.due > 0) {
+      const soon = maintenance.due - maintenance.overdue;
+      actions.push({
+        id: "assets-maintenance",
+        title: "Asset maintenance due",
+        reason: [maintenance.overdue ? `${maintenance.overdue} overdue` : null, soon ? `${soon} due within 30 days` : null].filter(Boolean).join(", "),
+        href: "/assets/overview#overview-attention",
+        urgency: maintenance.overdue > 0 ? "high" : "medium",
+        category: "assets",
+      });
+    }
+
     if (inRepairCount > 0) {
       actions.push({
         id: "assets-in-repair",
@@ -518,7 +531,7 @@ export async function getNeedsYouActions(
     const { warrantyWithin90Count, inRepairCount, overdueLoanCount } =
       dashboard.assetAttention;
     const assetCount = dashboard.canViewAssets
-      ? warrantyWithin90Count + inRepairCount + overdueLoanCount
+      ? warrantyWithin90Count + inRepairCount + overdueLoanCount + (dashboard.maintenanceDue?.due ?? 0)
       : 0;
     const stockCount = stockAlerts.length + requestsWaiting;
     if (assetCount + stockCount > 0) {

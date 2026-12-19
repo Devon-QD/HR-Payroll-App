@@ -145,3 +145,43 @@ test("set an available asset aside for someone joining, see it on their joining 
   await page.getByTestId("asset-set-aside").getByRole("button", { name: "Stop setting aside" }).click();
   await expect(page.getByTestId("asset-set-aside-form")).toBeVisible({ timeout: 20_000 });
 });
+
+test("maintenance: schedule it, record work against it, see it move on, then delete both", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets?status=AVAILABLE");
+  const first = page.locator('a[href^="/assets?"][href*="asset="]').filter({ visible: true }).first();
+  await first.waitFor({ timeout: 30_000 }).catch(() => undefined);
+  test.skip((await first.count()) === 0, "no available asset on this copy");
+  const assetId = new URL((await first.getAttribute("href"))!, "https://x").searchParams.get("asset");
+  await page.goto(`/assets/${assetId}`);
+  const card = page.getByTestId("asset-maintenance");
+  await expect(card).toBeVisible({ timeout: 30_000 });
+
+  const name = `E2E service ${Date.now()}`;
+  await card.getByRole("button", { name: "Add a schedule" }).click();
+  const add = card.getByTestId("schedule-add-form");
+  await add.getByLabel("Name").fill(name);
+  await add.getByLabel("Every").selectOption("6");
+  await add.getByLabel("Next due").fill("2026-01-01");
+  await add.getByRole("button", { name: "Add schedule" }).click();
+  const schedule = card.getByTestId("maintenance-schedule").filter({ hasText: name });
+  await expect(schedule).toContainText(/days overdue/, { timeout: 20_000 });
+
+  await card.getByRole("button", { name: "Record work" }).click();
+  const rec = card.getByTestId("maintenance-record-form");
+  await rec.getByLabel("What was done").fill(`${name} done`);
+  await rec.getByLabel("Cost (optional)").fill("250");
+  await rec.getByLabel("Counts for a schedule").selectOption({ label: name });
+  await rec.getByRole("button", { name: "Record" }).click();
+  await expect(card.getByTestId("maintenance-visit").filter({ hasText: `${name} done` })).toBeVisible({ timeout: 20_000 });
+  await expect(schedule).not.toContainText(/overdue/);
+  await expect(card).toContainText("Maintenance to date");
+
+  // Tidy up.
+  await card.getByTestId("maintenance-visit").filter({ hasText: `${name} done` }).getByRole("button", { name: /^Delete / }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(card.getByTestId("maintenance-visit").filter({ hasText: `${name} done` })).toHaveCount(0, { timeout: 20_000 });
+  await schedule.getByRole("button", { name: /^Delete / }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(schedule).toHaveCount(0, { timeout: 20_000 });
+});

@@ -1,6 +1,6 @@
 /** Pure parts of the Resources overview (see data/get-resource-overview.ts). */
 
-export type AttentionKind = "stock" | "asset" | "leaver";
+export type AttentionKind = "stock" | "asset" | "leaver" | "maintenance";
 export type AttentionTone = "danger" | "warning" | "info";
 export type AttentionRow = {
   key: string;

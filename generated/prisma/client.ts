@@ -789,9 +789,20 @@ export type AuditEvent = Prisma.AuditEventModel
  */
 export type Asset = Prisma.AssetModel
 /**
- * Model AssetAssignment
+ * Model AssetMaintenance
  * Custody timeline — one open assignment (returnedAt null) per asset.
  * Custodian is either an employee or an office/location (not both).
+ * Work done on an asset: a service, repair or inspection, with its cost (v0.200.0).
+ */
+export type AssetMaintenance = Prisma.AssetMaintenanceModel
+/**
+ * Model AssetMaintenanceSchedule
+ * Maintenance that repeats: every N months from the last visit (v0.200.0).
+ */
+export type AssetMaintenanceSchedule = Prisma.AssetMaintenanceScheduleModel
+/**
+ * Model AssetAssignment
+ * 
  */
 export type AssetAssignment = Prisma.AssetAssignmentModel
 /**

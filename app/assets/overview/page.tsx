@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { AlertTriangle, Boxes, ChevronRight, LayoutDashboard, Layers, PackageOpen, PackageX, TrendingDown, UserRound, UserRoundMinus, Wrench } from "lucide-react";
+import { AlertTriangle, Boxes, CalendarClock, ChevronRight, LayoutDashboard, Layers, PackageOpen, PackageX, TrendingDown, UserRound, UserRoundMinus, Wrench } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import Link from "@/src/components/app/link";
@@ -33,7 +33,7 @@ export default async function ResourceOverviewPage() {
     hasAssets && assetAccess ? getAssetOverview(organizationId, assetAccess) : Promise.resolve(null),
     hasStock ? getStockOverview(organizationId) : Promise.resolve(null),
   ]);
-  const attention = mergeAttention(stock?.list ?? [], assets?.assets ?? [], assets?.leavers ?? []);
+  const attention = mergeAttention(stock?.list ?? [], assets?.assets ?? [], assets?.maintenance ?? [], assets?.leavers ?? []);
 
   const assetFigures: AssetCountFilter[] = assets
     ? [
@@ -42,6 +42,7 @@ export default async function ResourceOverviewPage() {
         { key: "available", tone: "success", icon: PackageOpen, label: "Available", count: assets.figures.available, href: "/assets?status=AVAILABLE", active: false },
         { key: "repair", tone: "warning", icon: Wrench, label: "In repair", count: assets.figures.inRepair, href: "/assets?status=IN_REPAIR", active: false, attention: true },
         { key: "attention", tone: "warning", icon: AlertTriangle, label: "Need attention", count: assets.figures.attention, href: "/assets?attention=required", active: false, attention: true, hint: "Warranty expired or ending within 90 days, or a loan overdue" },
+        { key: "maintenance", tone: "warning", icon: CalendarClock, label: "Maintenance due", count: assets.figures.maintenanceDue, href: "#overview-attention", active: false, attention: true, hint: "Overdue or due within 30 days" },
         { key: "leaving", tone: "info", icon: UserRoundMinus, label: "With leavers", count: assets.figures.leaving, href: "/people/lifecycle", active: false, attention: true, hint: "Held by people who are leaving" },
       ]
     : [];
@@ -77,7 +78,7 @@ export default async function ResourceOverviewPage() {
           <h2 id="overview-attention" className="border-b px-4 py-3 text-base font-semibold">Needs attention</h2>
           {attention.length === 0 ? (
             <div className="p-4">
-              <EmptyState title="Nothing needs attention" description="Stock is above its reorder points, warranties are current and no loans are overdue." />
+              <EmptyState title="Nothing needs attention" description="Stock is above its reorder points, warranties are current, no loans are overdue and no maintenance is due." />
             </div>
           ) : (
             <ul className="divide-y">
