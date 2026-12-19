@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
 import { PageShell } from "@/src/components/layout/page-shell";
+import { getCalendarArt } from "@/src/modules/appearance/data/get-calendar-art";
 import { LeaveCalendarBoard } from "@/src/modules/hr/components/leave-calendar-board";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { ReturnsNotConfirmed } from "@/src/modules/hr/components/duty-card";
@@ -51,9 +52,10 @@ export default async function LeaveCalendarPage({
   });
 
   const viewerUserId = board.access.capabilities.userId;
-  const [notConfirmed, planAccess] = await Promise.all([
+  const [notConfirmed, planAccess, art] = await Promise.all([
     listReturnsNotConfirmed(await requireSessionOrganizationId(), board.access.capabilities),
     getLeavePlanAccess(board.access.capabilities),
+    getCalendarArt(),
   ]);
   const hiddenKinds = parseHiddenCalendarKinds(
     (await cookies()).get(CALENDAR_HIDDEN_COOKIE)?.value,
@@ -89,6 +91,7 @@ export default async function LeaveCalendarPage({
         holidayRecords={board.holidayRecords}
         planAccess={planAccess}
         viewerEmployeeId={board.access.capabilities.employeeId}
+        art={art.show ? art : null}
       />
     </PageShell>
   );

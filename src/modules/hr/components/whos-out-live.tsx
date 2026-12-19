@@ -23,6 +23,8 @@ import type {
   LeaveCalendarTeam,
 } from "@/src/modules/hr/data/get-leave-calendar";
 import type { LeavePlanAccess } from "@/src/modules/hr/data/get-leave-plan-access";
+import { CalendarArt } from "@/src/modules/appearance/components/calendar-art-scene";
+import { holidayArtKey, monthSlot, QUIET_SLOT, type CalendarArtIndex } from "@/src/modules/appearance/lib/calendar-art";
 import { LeavePlanner } from "@/src/modules/hr/components/leave-planner";
 import { dragPlanRange, extendPlanRange, inPlanRange, type PlanRange } from "@/src/modules/hr/lib/leave-plan";
 import {
@@ -167,6 +169,7 @@ export function WhosOutLive({
   planAccess,
   viewerEmployeeId = null,
   startPlanning = false,
+  art = null,
 }: {
   view: CalendarViewMode;
   /** YYYY-MM of the month on screen (month view). */
@@ -199,6 +202,8 @@ export function WhosOutLive({
   viewerEmployeeId?: string | null;
   /** Open with Plan my leave on (?plan=1). */
   startPlanning?: boolean;
+  /** Calendar pictures (Settings → Branding & sign-in page), or null when switched off. */
+  art?: CalendarArtIndex | null;
 }) {
   const isWeek = view === "week";
   const holidaySet = useMemo(() => new Set(Object.keys(holidays)), [holidays]);
@@ -482,6 +487,15 @@ export function WhosOutLive({
 
       {notice}
 
+      {art ? (
+        <MonthArt
+          art={art}
+          focusMonth={focusMonth}
+          holidays={holidaysShown ? holidays : {}}
+          onHoliday={(day, el) => openDay(day, el)}
+        />
+      ) : null}
+
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">
           <CalendarSwitches
@@ -544,6 +558,7 @@ export function WhosOutLive({
                             worst={worstCover(teams, (t) => teamCover(t, day).level)}
                             hidden={planning ? 0 : hiddenPerDay[col]}
                             onMore={(el) => openDay(day, el)}
+                            onHoliday={(el) => openDay(day, el)}
                             plan={
                               planning
                                 ? {
@@ -720,7 +735,16 @@ export function WhosOutLive({
           <section aria-label="On leave now" className="rounded-xl border border-border bg-card">
             <PanelHeader title="On leave now" meta={`${plural(liveNow.length, "person")} · ${fmtDay(today)}`} />
             {liveNow.length === 0 ? (
-              <p className="px-4 py-4 text-sm text-muted-foreground">Nobody is on leave today.</p>
+              art ? (
+                <div className="grid gap-2 px-4 py-4" data-testid="whos-out-quiet">
+                  <CalendarArt index={art} slot={QUIET_SLOT} className="h-20 rounded-lg" />
+                  <p className="text-sm text-muted-foreground">
+                    <span className="font-semibold text-foreground">Everyone’s in today.</span> Nobody is on leave today.
+                  </p>
+                </div>
+              ) : (
+                <p className="px-4 py-4 text-sm text-muted-foreground">Nobody is on leave today.</p>
+              )
             ) : (
               <ul className="p-1.5">
                 {liveNow.map(({ entry, progress }) => (
@@ -853,6 +877,8 @@ export function WhosOutLive({
               ) : selection?.kind === "day" ? (
                 <DaySummary
                   day={selection.day}
+                  holiday={holidaysShown ? holidays[selection.day] : undefined}
+                  art={art}
                   entries={shownEntries.filter((e) => e.startDate <= selection.day && e.endDate >= selection.day)}
                   events={shownEvents.filter((e) => e.startDate === selection.day)}
                   onPick={(id) => setSelection({ kind: "entry", id })}
@@ -955,6 +981,7 @@ function DayCell({
   worst,
   hidden,
   onMore,
+  onHoliday,
   plan,
 }: {
   plan?: {
@@ -974,6 +1001,7 @@ function DayCell({
   worst: CoverLevel;
   hidden: number;
   onMore: (el: HTMLElement) => void;
+  onHoliday: (el: HTMLElement) => void;
 }) {
   return (
     <div
@@ -1039,12 +1067,15 @@ function DayCell({
         ) : null}
       </div>
       {holiday ? (
-        <span
-          className="mt-auto mb-1.5 line-clamp-2 text-[11px] leading-tight font-semibold text-warning-ink"
+        <button
+          type="button"
+          onClick={(ev) => onHoliday(ev.currentTarget)}
+          className="mt-auto mb-1.5 line-clamp-2 self-start rounded text-left text-[11px] leading-tight font-semibold text-warning-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring"
           title={holiday}
+          data-testid="whos-out-holiday-name"
         >
           {holiday}
-        </span>
+        </button>
       ) : null}
       {hidden > 0 ? (
         <button
@@ -1542,24 +1573,33 @@ function EntrySummary({
 
 function DaySummary({
   day,
+  holiday,
+  art,
   entries,
   events,
   onPick,
   onPickEvent,
 }: {
   day: string;
+  /** The public holiday on this day, if any. */
+  holiday?: string;
+  art: CalendarArtIndex | null;
   entries: LeaveCalendarEntry[];
   events: CalendarEvent[];
   onPick: (id: string) => void;
   onPickEvent: (id: string) => void;
 }) {
   return (
-    <div>
+    <div data-testid={holiday ? "whos-out-holiday-card" : undefined}>
+      {holiday && art ? (
+        <CalendarArt index={art} slot={`holiday-${holidayArtKey(holiday)}`} className="h-28 rounded-t-xl" />
+      ) : null}
       <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3">
-        <div>
-          <Popover.Title className="text-[15px] font-semibold">{fmtDay(day)}</Popover.Title>
+        <div className="min-w-0">
+          <Popover.Title className="text-[15px] font-semibold">{holiday ?? fmtDay(day)}</Popover.Title>
           <p className="text-xs text-muted-foreground">
             {[
+              holiday ? `${fmtDay(day)} · public holiday, not a working day` : null,
               entries.length > 0 ? `${plural(entries.length, "person")} off` : null,
               events.length > 0 ? plural(events.length, "event") : null,
             ]
@@ -1574,7 +1614,10 @@ function DaySummary({
           <X className="size-4" aria-hidden />
         </Popover.Close>
       </div>
-      <ul className="grid max-h-80 gap-0.5 overflow-y-auto p-1.5">
+      {holiday && entries.length + events.length === 0 ? (
+        <p className="px-3.5 py-3 text-xs text-muted-foreground">Leave doesn’t count it as a day off taken.</p>
+      ) : null}
+      <ul className={cn("grid max-h-80 gap-0.5 overflow-y-auto p-1.5", entries.length + events.length === 0 && "hidden")}>
         {entries.map((entry) => (
           <li key={entry.id}>
             <button
@@ -1611,5 +1654,51 @@ function DaySummary({
         ))}
       </ul>
     </div>
+  );
+}
+
+const monthTitle = new Intl.DateTimeFormat("en-TT", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/**
+ * The picture for the month on screen, above the calendar, with the month's
+ * public holidays as links to their cards.
+ */
+function MonthArt({
+  art,
+  focusMonth,
+  holidays,
+  onHoliday,
+}: {
+  art: CalendarArtIndex;
+  focusMonth: string;
+  holidays: Record<string, string>;
+  onHoliday: (day: string, el: HTMLElement) => void;
+}) {
+  const inMonth = Object.entries(holidays)
+    .filter(([day]) => day.startsWith(focusMonth))
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  return (
+    <section aria-label="Month picture" className="relative" data-testid="whos-out-month-art">
+      <CalendarArt index={art} slot={monthSlot(Number(focusMonth.slice(5, 7)))} className="h-20 rounded-xl border border-border sm:h-24" />
+      <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs shadow-[var(--shadow-1)]">
+        <span className="font-semibold text-foreground">
+          {monthTitle.format(new Date(`${focusMonth}-01T00:00:00.000Z`))}
+        </span>
+        {inMonth.length === 0 ? (
+          <span className="text-muted-foreground">No public holidays this month</span>
+        ) : (
+          inMonth.map(([day, name]) => (
+            <button
+              key={day}
+              type="button"
+              onClick={(ev) => onHoliday(day, ev.currentTarget)}
+              className="rounded font-medium text-warning-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {name} · {Number(day.slice(8, 10))}
+            </button>
+          ))
+        )}
+      </div>
+    </section>
   );
 }

@@ -284,3 +284,8 @@
 :root[data-reduce-motion] .wo-plan-hit {
   transition: none;
 }
+
+/* Calendar pictures (month strip, holiday card, nobody away): a little quieter in dark mode. */
+html.dark .wo-art {
+  filter: brightness(0.82) saturate(0.9);
+}

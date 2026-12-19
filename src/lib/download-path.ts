@@ -26,7 +26,7 @@ const DOWNLOAD_PATHS: readonly RegExp[] = [
   /^\/change-requests\/[^/]+\/document$/,
   /^\/expenses\/[^/]+\/receipt$/,
   /^\/settings\/backups\/(download\/[^/]+|restore\/upload)$/,
-  /^\/(brand-logo|login-backdrop)$/,
+  /^\/(brand-logo|login-backdrop|calendar-art)$/,
   /\/(file|attachment)$/,
   /\/attachments\/[^/]+$/,
   /\/versions\/[^/]+$/,
