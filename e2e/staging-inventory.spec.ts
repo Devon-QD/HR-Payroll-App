@@ -25,9 +25,9 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   await signIn(page);
   const name = `E2E toner ${Date.now().toString(36)}`;
 
-  // Assets has an Inventory tab.
+  // Resources lists the stock register.
   await page.goto("/assets");
-  await page.getByRole("link", { name: "Inventory", exact: true }).first().click();
+  await page.getByRole("link", { name: "Stock register", exact: true }).first().click();
   await expect(page).toHaveURL(/\/assets\/inventory$/);
 
   // Categories and units: one click adds the usual ones.

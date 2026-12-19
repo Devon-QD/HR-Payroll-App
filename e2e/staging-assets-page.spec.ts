@@ -21,9 +21,9 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 
   await page.goto("/assets");
-  // At desktop widths the Assets context panel replaces the section tabs.
+  // At desktop widths the Resources context panel replaces the section tabs.
   const tabs = page.locator("#ec-context-dock");
-  for (const label of ["Register", "Locations", "Departments", "Verification", "Groups and categories"]) {
+  for (const label of ["Overview", "Asset register", "Locations", "Departments", "Verification", "Asset setup"]) {
     await expect(tabs.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   const counts = page.getByTestId("asset-count-filters").filter({ visible: true }).first();
