@@ -148,10 +148,10 @@ test("set an available asset aside for someone joining, see it on their joining 
 
 test("maintenance: schedule it, record work against it, see it move on, then delete both", async ({ page }) => {
   await signIn(page);
-  await page.goto("/assets?status=AVAILABLE");
+  await page.goto("/assets");
   const first = page.locator('a[href^="/assets?"][href*="asset="]').filter({ visible: true }).first();
   await first.waitFor({ timeout: 30_000 }).catch(() => undefined);
-  test.skip((await first.count()) === 0, "no available asset on this copy");
+  test.skip((await first.count()) === 0, "no asset on this copy");
   const assetId = new URL((await first.getAttribute("href"))!, "https://x").searchParams.get("asset");
   await page.goto(`/assets/${assetId}`);
   const card = page.getByTestId("asset-maintenance");
