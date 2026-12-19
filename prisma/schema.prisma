@@ -1774,6 +1774,7 @@ model Employee {
   previousPeriods  EmployeePreviousPeriod[]
 
   assignedAssets Asset[] @relation("AssetCurrentAssignee")
+  setAsideAssets Asset[] @relation("AssetSetAsideFor")
   assetAssignments AssetAssignment[]
   assetEssReports AssetEssReport[]
   departmentAssetRoles DepartmentAssetRole[] @relation("DepartmentAssetRoleEmployee")
@@ -6463,6 +6464,11 @@ model Asset {
   supplierName         String?
   /// The shared supplier (Inventory's supplier register). Optional.
   supplierId           String?
+  /// Kept for someone joining (v0.199.0): only they can be given it until
+  /// it is assigned to them or the set-aside is stopped.
+  setAsideForEmployeeId String?
+  setAsideAt           DateTime?
+  setAsideByUserId     String?
   /// PO / invoice / vendor ticket reference for warranty claims.
   supplierRef          String?
   notes                String?
@@ -6526,6 +6532,7 @@ model Asset {
 
   inventoryCompatibility InventoryCompatibility[] @relation("InventoryCompatibility")
   inventoryIssuedTo      InventoryTransaction[]   @relation("InventoryRecipientAsset")
+  setAsideFor          Employee?          @relation("AssetSetAsideFor", fields: [setAsideForEmployeeId], references: [id], onDelete: SetNull)
   supplier             InventorySupplier? @relation("AssetSupplier", fields: [supplierId], references: [id], onDelete: SetNull)
 
   @@unique([organizationId, assetNumber])
@@ -6548,6 +6555,7 @@ model Asset {
   @@index([mobilityClassificationId])
   @@index([ownershipClassificationId])
   @@index([supplierId])
+  @@index([setAsideForEmployeeId])
   @@map("assets")
   @@schema("assets")
 }

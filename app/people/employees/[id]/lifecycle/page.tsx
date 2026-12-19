@@ -13,6 +13,10 @@ import { getOnboardingStanding } from "@/src/modules/hr/data/get-onboarding-stan
 import { PersonPoliciesCard } from "@/src/modules/signoff/components/person-policies-card";
 import { EmployeeLifecyclePanel } from "@/src/modules/hr/components/employee-lifecycle-panel";
 import { ExitAccessCard } from "@/src/modules/hr/components/exit-access-card";
+import { StarterEquipmentCard } from "@/src/modules/assets/components/starter-equipment-card";
+import { listSetAsideFor } from "@/src/modules/assets/data/get-set-aside";
+import { STARTER_CASE_STATUSES } from "@/src/modules/assets/lib/set-aside";
+import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { ExitEquipmentCard } from "@/src/modules/hr/components/exit-equipment-card";
 import { ExitHandoverCard } from "@/src/modules/hr/components/exit-handover-card";
 import { LifecycleDocumentsCard } from "@/src/modules/hr/components/lifecycle-documents-card";
@@ -82,7 +86,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     employee.currentContract?.id ??
     null;
 
-  const [cases, toDos, exit, documents] = await Promise.all([
+  const [cases, toDos, exit, documents, starter] = await Promise.all([
     getLifecycleCaseViews({
       organizationId,
       employeeId: id,
@@ -94,6 +98,14 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     getPersonToDos(organizationId, employee, viewer),
     readiness?.leaving ? getExitView(organizationId, id, viewer) : Promise.resolve(null),
     listDocuments(organizationId, id, viewer, reach),
+    // Equipment kept for a starter: for people who can reach assets.
+    reach != null
+      ? Promise.all([
+          listSetAsideFor(organizationId, id, reach.where),
+          prisma.employeeOnboardingCase.count({ where: { organizationId, employeeId: id, status: { in: [...STARTER_CASE_STATUSES] } } }),
+          getInventoryAccess(),
+        ]).then(([kept, open, inv]) => (kept.length > 0 || open > 0 ? { kept, canIssueStock: Boolean(inv?.can("inventory.issue")) } : null))
+      : Promise.resolve(null),
   ]);
 
   const contractStartIso = employee.currentContract?.startDate ?? null;
@@ -136,6 +148,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
       ) : null}
       {toDos ? <PersonToDoCard toDos={toDos} /> : null}
       <EmployeeLifecyclePanel employeeId={id} cases={cases} owners={owners} />
+      {starter ? <StarterEquipmentCard employeeId={id} kept={starter.kept} canIssueStock={starter.canIssueStock} /> : null}
       {exit ? (
         <>
           <ExitEquipmentCard view={exit} />

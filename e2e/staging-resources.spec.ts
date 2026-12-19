@@ -115,3 +115,31 @@ test("assets share the supplier register: the asset form suggests its names", as
   await page.goto("/assets/new");
   await expect(page.locator("datalist#asset-supplier-names")).toHaveCount(1, { timeout: 30_000 });
 });
+
+test("set an available asset aside for someone joining, see it on their joining tab, then stop", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets?status=AVAILABLE");
+  const first = page.locator('a[href^="/assets/c"]').filter({ visible: true }).first();
+  test.skip((await first.count()) === 0, "no available asset on this copy");
+  await page.goto((await first.getAttribute("href"))!.split("?")[0]);
+  const form = page.getByTestId("asset-set-aside-form");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
+  test.skip((await form.count()) === 0, "nobody with an open joining case, or the asset is part of a kit");
+
+  const select = form.locator("#set-aside-for");
+  await select.selectOption({ index: 1 });
+  await form.getByRole("button", { name: "Set aside" }).click();
+  const kept = page.getByTestId("asset-set-aside");
+  await expect(kept).toContainText("Kept for", { timeout: 20_000 });
+
+  // Their joining tab lists it.
+  const assetUrl = new URL(page.url()).pathname;
+  await kept.getByRole("link").first().click();
+  await page.waitForURL(/\/people\/employees\/[^/]+\/lifecycle/, { timeout: 30_000 });
+  await expect(page.getByTestId("starter-equipment").locator(`a[href="${assetUrl}"]`).first()).toBeVisible({ timeout: 30_000 });
+
+  // Tidy up.
+  await page.goto(assetUrl);
+  await page.getByTestId("asset-set-aside").getByRole("button", { name: "Stop setting aside" }).click();
+  await expect(page.getByTestId("asset-set-aside-form")).toBeVisible({ timeout: 20_000 });
+});

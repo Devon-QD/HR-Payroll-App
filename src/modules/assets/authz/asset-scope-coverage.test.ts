@@ -51,6 +51,8 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/inventory/data/get-fits.ts":
     "Machines a stock item fits: asset numbers, makes and models only, so toner can be linked to any of the organisation's printers; the item page is gated by inventory.view, the form by inventory.items.manage. The asset page passes in an asset it already read with scope.",
   "src/modules/inventory/actions/manage-items.ts": "Existence check (by id, in the organisation) for the asset a stock item fits; gated by inventory.items.manage.",
+  "src/modules/assets/data/get-set-aside.ts":
+    "Set-aside details for an asset the asset page already read with scope; the starter's list takes the viewer's reach (reach.where) from the joining tab.",
   "src/modules/reports/data/get-organisation-overview.ts":
     "Organisation overview shown to executives and organisation-wide asset permission holders only.",
 };

@@ -480,6 +480,7 @@ export type EmployeeWhereInput = {
   registration?: Prisma.XOR<Prisma.EmployeeRegistrationNullableScalarRelationFilter, Prisma.EmployeeRegistrationWhereInput> | null
   previousPeriods?: Prisma.EmployeePreviousPeriodListRelationFilter
   assignedAssets?: Prisma.AssetListRelationFilter
+  setAsideAssets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
   assetEssReports?: Prisma.AssetEssReportListRelationFilter
   departmentAssetRoles?: Prisma.DepartmentAssetRoleListRelationFilter
@@ -587,6 +588,7 @@ export type EmployeeOrderByWithRelationInput = {
   registration?: Prisma.EmployeeRegistrationOrderByWithRelationInput
   previousPeriods?: Prisma.EmployeePreviousPeriodOrderByRelationAggregateInput
   assignedAssets?: Prisma.AssetOrderByRelationAggregateInput
+  setAsideAssets?: Prisma.AssetOrderByRelationAggregateInput
   assetAssignments?: Prisma.AssetAssignmentOrderByRelationAggregateInput
   assetEssReports?: Prisma.AssetEssReportOrderByRelationAggregateInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleOrderByRelationAggregateInput
@@ -698,6 +700,7 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   registration?: Prisma.XOR<Prisma.EmployeeRegistrationNullableScalarRelationFilter, Prisma.EmployeeRegistrationWhereInput> | null
   previousPeriods?: Prisma.EmployeePreviousPeriodListRelationFilter
   assignedAssets?: Prisma.AssetListRelationFilter
+  setAsideAssets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
   assetEssReports?: Prisma.AssetEssReportListRelationFilter
   departmentAssetRoles?: Prisma.DepartmentAssetRoleListRelationFilter
@@ -881,6 +884,7 @@ export type EmployeeCreateInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -984,6 +988,7 @@ export type EmployeeUncheckedCreateInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -1087,6 +1092,7 @@ export type EmployeeUpdateInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -1190,6 +1196,7 @@ export type EmployeeUncheckedUpdateInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -2365,6 +2372,12 @@ export type EmployeeCreateNestedOneWithoutAssignedAssetsInput = {
   connect?: Prisma.EmployeeWhereUniqueInput
 }
 
+export type EmployeeCreateNestedOneWithoutSetAsideAssetsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutSetAsideAssetsInput, Prisma.EmployeeUncheckedCreateWithoutSetAsideAssetsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutSetAsideAssetsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
 export type EmployeeUpdateOneWithoutAssignedAssetsNestedInput = {
   create?: Prisma.XOR<Prisma.EmployeeCreateWithoutAssignedAssetsInput, Prisma.EmployeeUncheckedCreateWithoutAssignedAssetsInput>
   connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutAssignedAssetsInput
@@ -2373,6 +2386,16 @@ export type EmployeeUpdateOneWithoutAssignedAssetsNestedInput = {
   delete?: Prisma.EmployeeWhereInput | boolean
   connect?: Prisma.EmployeeWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutAssignedAssetsInput, Prisma.EmployeeUpdateWithoutAssignedAssetsInput>, Prisma.EmployeeUncheckedUpdateWithoutAssignedAssetsInput>
+}
+
+export type EmployeeUpdateOneWithoutSetAsideAssetsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutSetAsideAssetsInput, Prisma.EmployeeUncheckedCreateWithoutSetAsideAssetsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutSetAsideAssetsInput
+  upsert?: Prisma.EmployeeUpsertWithoutSetAsideAssetsInput
+  disconnect?: Prisma.EmployeeWhereInput | boolean
+  delete?: Prisma.EmployeeWhereInput | boolean
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutSetAsideAssetsInput, Prisma.EmployeeUpdateWithoutSetAsideAssetsInput>, Prisma.EmployeeUncheckedUpdateWithoutSetAsideAssetsInput>
 }
 
 export type EmployeeCreateNestedOneWithoutAssetAssignmentsInput = {
@@ -2657,6 +2680,7 @@ export type EmployeeCreateWithoutOrganizationInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -2759,6 +2783,7 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2928,6 +2953,7 @@ export type EmployeeCreateWithoutUserInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -3030,6 +3056,7 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3148,6 +3175,7 @@ export type EmployeeUpdateWithoutUserInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -3250,6 +3278,7 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3351,6 +3380,7 @@ export type EmployeeCreateWithoutDepartmentInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -3453,6 +3483,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3582,6 +3613,7 @@ export type EmployeeCreateWithoutDepartmentAssetRolesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
@@ -3684,6 +3716,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentAssetRolesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
@@ -3802,6 +3835,7 @@ export type EmployeeUpdateWithoutDepartmentAssetRolesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
@@ -3904,6 +3938,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentAssetRolesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -4005,6 +4040,7 @@ export type EmployeeCreateWithoutPositionInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -4107,6 +4143,7 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4235,6 +4272,7 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -4337,6 +4375,7 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4465,6 +4504,7 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -4567,6 +4607,7 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4685,6 +4726,7 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -4787,6 +4829,7 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4889,6 +4932,7 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -4991,6 +5035,7 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5109,6 +5154,7 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -5211,6 +5257,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5313,6 +5360,7 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -5415,6 +5463,7 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5533,6 +5582,7 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -5635,6 +5685,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5737,6 +5788,7 @@ export type EmployeeCreateWithoutLeaveOverridesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -5839,6 +5891,7 @@ export type EmployeeUncheckedCreateWithoutLeaveOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5957,6 +6010,7 @@ export type EmployeeUpdateWithoutLeaveOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -6059,6 +6113,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6161,6 +6216,7 @@ export type EmployeeCreateWithoutLeavePlanDraftsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -6263,6 +6319,7 @@ export type EmployeeUncheckedCreateWithoutLeavePlanDraftsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6381,6 +6438,7 @@ export type EmployeeUpdateWithoutLeavePlanDraftsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -6483,6 +6541,7 @@ export type EmployeeUncheckedUpdateWithoutLeavePlanDraftsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6585,6 +6644,7 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -6687,6 +6747,7 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6794,6 +6855,7 @@ export type EmployeeCreateWithoutLeaveCoversInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -6896,6 +6958,7 @@ export type EmployeeUncheckedCreateWithoutLeaveCoversInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7014,6 +7077,7 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -7116,6 +7180,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7229,6 +7294,7 @@ export type EmployeeUpdateWithoutLeaveCoversInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -7331,6 +7397,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveCoversInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7433,6 +7500,7 @@ export type EmployeeCreateWithoutDutySignOffsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -7535,6 +7603,7 @@ export type EmployeeUncheckedCreateWithoutDutySignOffsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7653,6 +7722,7 @@ export type EmployeeUpdateWithoutDutySignOffsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -7755,6 +7825,7 @@ export type EmployeeUncheckedUpdateWithoutDutySignOffsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7857,6 +7928,7 @@ export type EmployeeCreateWithoutAbsenceNoticesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -7959,6 +8031,7 @@ export type EmployeeUncheckedCreateWithoutAbsenceNoticesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8077,6 +8150,7 @@ export type EmployeeUpdateWithoutAbsenceNoticesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -8179,6 +8253,7 @@ export type EmployeeUncheckedUpdateWithoutAbsenceNoticesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8281,6 +8356,7 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -8383,6 +8459,7 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8501,6 +8578,7 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -8603,6 +8681,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8705,6 +8784,7 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -8807,6 +8887,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8925,6 +9006,7 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -9027,6 +9109,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9129,6 +9212,7 @@ export type EmployeeCreateWithoutCredentialsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -9231,6 +9315,7 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9349,6 +9434,7 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -9451,6 +9537,7 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9553,6 +9640,7 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -9655,6 +9743,7 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9773,6 +9862,7 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -9875,6 +9965,7 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9977,6 +10068,7 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -10079,6 +10171,7 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10197,6 +10290,7 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -10299,6 +10393,7 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10401,6 +10496,7 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -10503,6 +10599,7 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10621,6 +10718,7 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -10723,6 +10821,7 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10825,6 +10924,7 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -10927,6 +11027,7 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11045,6 +11146,7 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -11147,6 +11249,7 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11249,6 +11352,7 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -11351,6 +11455,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11469,6 +11574,7 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -11571,6 +11677,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11673,6 +11780,7 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -11775,6 +11883,7 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11893,6 +12002,7 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -11995,6 +12105,7 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12097,6 +12208,7 @@ export type EmployeeCreateWithoutContractsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -12199,6 +12311,7 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12317,6 +12430,7 @@ export type EmployeeUpdateWithoutContractsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -12419,6 +12533,7 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12521,6 +12636,7 @@ export type EmployeeCreateWithoutJobChangesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -12623,6 +12739,7 @@ export type EmployeeUncheckedCreateWithoutJobChangesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12741,6 +12858,7 @@ export type EmployeeUpdateWithoutJobChangesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -12843,6 +12961,7 @@ export type EmployeeUncheckedUpdateWithoutJobChangesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12945,6 +13064,7 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -13047,6 +13167,7 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13165,6 +13286,7 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -13267,6 +13389,7 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13369,6 +13492,7 @@ export type EmployeeCreateWithoutLifecycleDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -13471,6 +13595,7 @@ export type EmployeeUncheckedCreateWithoutLifecycleDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13589,6 +13714,7 @@ export type EmployeeUpdateWithoutLifecycleDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -13691,6 +13817,7 @@ export type EmployeeUncheckedUpdateWithoutLifecycleDocumentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13793,6 +13920,7 @@ export type EmployeeCreateWithoutRegistrationInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -13895,6 +14023,7 @@ export type EmployeeUncheckedCreateWithoutRegistrationInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14013,6 +14142,7 @@ export type EmployeeUpdateWithoutRegistrationInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -14115,6 +14245,7 @@ export type EmployeeUncheckedUpdateWithoutRegistrationInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14217,6 +14348,7 @@ export type EmployeeCreateWithoutPreviousPeriodsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -14319,6 +14451,7 @@ export type EmployeeUncheckedCreateWithoutPreviousPeriodsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14437,6 +14570,7 @@ export type EmployeeUpdateWithoutPreviousPeriodsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -14539,6 +14673,7 @@ export type EmployeeUncheckedUpdateWithoutPreviousPeriodsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14641,6 +14776,7 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -14743,6 +14879,7 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14861,6 +14998,7 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -14963,6 +15101,7 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15065,6 +15204,7 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -15167,6 +15307,7 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -15285,6 +15426,7 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -15387,6 +15529,7 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15489,6 +15632,7 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -15591,6 +15735,7 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -15709,6 +15854,7 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -15811,6 +15957,7 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15913,6 +16060,7 @@ export type EmployeeCreateWithoutTd1RevisionsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -16015,6 +16163,7 @@ export type EmployeeUncheckedCreateWithoutTd1RevisionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -16133,6 +16282,7 @@ export type EmployeeUpdateWithoutTd1RevisionsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -16235,6 +16385,7 @@ export type EmployeeUncheckedUpdateWithoutTd1RevisionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -16337,6 +16488,7 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -16439,6 +16591,7 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -16557,6 +16710,7 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -16659,6 +16813,7 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -16761,6 +16916,7 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -16863,6 +17019,7 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -16981,6 +17138,7 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -17083,6 +17241,7 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -17185,6 +17344,7 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -17287,6 +17447,7 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -17405,6 +17566,7 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -17507,6 +17669,7 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -17609,6 +17772,7 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -17711,6 +17875,7 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -17829,6 +17994,7 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -17931,6 +18097,7 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -18033,6 +18200,7 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -18135,6 +18303,7 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -18253,6 +18422,7 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -18355,6 +18525,7 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -18457,6 +18628,7 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -18559,6 +18731,7 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -18677,6 +18850,7 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -18779,6 +18953,7 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -18881,6 +19056,7 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -18983,6 +19159,7 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -19101,6 +19278,7 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -19203,6 +19381,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -19305,6 +19484,7 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -19407,6 +19587,7 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -19525,6 +19706,7 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -19627,6 +19809,7 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -19729,6 +19912,7 @@ export type EmployeeCreateWithoutPayrollSuspensionsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -19831,6 +20015,7 @@ export type EmployeeUncheckedCreateWithoutPayrollSuspensionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -19949,6 +20134,7 @@ export type EmployeeUpdateWithoutPayrollSuspensionsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -20051,6 +20237,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollSuspensionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -20153,6 +20340,7 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -20255,6 +20443,7 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -20373,6 +20562,7 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -20475,6 +20665,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -20577,6 +20768,7 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -20679,6 +20871,7 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -20797,6 +20990,7 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -20899,6 +21093,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -21001,6 +21196,7 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -21103,6 +21299,7 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -21221,6 +21418,7 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -21323,6 +21521,7 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -21425,6 +21624,7 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -21527,6 +21727,7 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -21645,6 +21846,7 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -21747,6 +21949,7 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -21849,6 +22052,7 @@ export type EmployeeCreateWithoutTimeSheetsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -21951,6 +22155,7 @@ export type EmployeeUncheckedCreateWithoutTimeSheetsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -22069,6 +22274,7 @@ export type EmployeeUpdateWithoutTimeSheetsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -22171,6 +22377,7 @@ export type EmployeeUncheckedUpdateWithoutTimeSheetsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -22273,6 +22480,7 @@ export type EmployeeCreateWithoutPayslipsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -22375,6 +22583,7 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -22493,6 +22702,7 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -22595,6 +22805,7 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -22697,6 +22908,7 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -22799,6 +23011,7 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -22917,6 +23130,7 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -23019,6 +23233,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -23121,6 +23336,7 @@ export type EmployeeCreateWithoutPayrollStandingInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -23223,6 +23439,7 @@ export type EmployeeUncheckedCreateWithoutPayrollStandingInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -23341,6 +23558,7 @@ export type EmployeeUpdateWithoutPayrollStandingInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -23443,6 +23661,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollStandingInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -23545,6 +23764,7 @@ export type EmployeeCreateWithoutBackPayDecisionsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -23647,6 +23867,7 @@ export type EmployeeUncheckedCreateWithoutBackPayDecisionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -23765,6 +23986,7 @@ export type EmployeeUpdateWithoutBackPayDecisionsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -23867,6 +24089,7 @@ export type EmployeeUncheckedUpdateWithoutBackPayDecisionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -23969,6 +24192,7 @@ export type EmployeeCreateWithoutNisBenefitOffsetsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -24071,6 +24295,7 @@ export type EmployeeUncheckedCreateWithoutNisBenefitOffsetsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -24189,6 +24414,7 @@ export type EmployeeUpdateWithoutNisBenefitOffsetsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -24291,6 +24517,7 @@ export type EmployeeUncheckedUpdateWithoutNisBenefitOffsetsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -24393,6 +24620,7 @@ export type EmployeeCreateWithoutTd4EmployeeYearsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -24495,6 +24723,7 @@ export type EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -24613,6 +24842,7 @@ export type EmployeeUpdateWithoutTd4EmployeeYearsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -24715,6 +24945,7 @@ export type EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -24817,6 +25048,7 @@ export type EmployeeCreateWithoutTd4CertificatesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -24919,6 +25151,7 @@ export type EmployeeUncheckedCreateWithoutTd4CertificatesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -25037,6 +25270,7 @@ export type EmployeeUpdateWithoutTd4CertificatesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -25139,6 +25373,7 @@ export type EmployeeUncheckedUpdateWithoutTd4CertificatesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -25241,6 +25476,7 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -25343,6 +25579,7 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -25461,6 +25698,7 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -25563,6 +25801,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -25665,6 +25904,7 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -25767,6 +26007,7 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -25778,6 +26019,217 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
 export type EmployeeCreateOrConnectWithoutAssignedAssetsInput = {
   where: Prisma.EmployeeWhereUniqueInput
   create: Prisma.XOR<Prisma.EmployeeCreateWithoutAssignedAssetsInput, Prisma.EmployeeUncheckedCreateWithoutAssignedAssetsInput>
+}
+
+export type EmployeeCreateWithoutSetAsideAssetsInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollStanding?: Prisma.EmployeePayrollStandingCreateNestedOneWithoutEmployeeInput
+  timeSheets?: Prisma.TimeSheetCreateNestedManyWithoutEmployeeInput
+  jobChanges?: Prisma.EmployeeJobChangeCreateNestedManyWithoutEmployeeInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentCreateNestedManyWithoutEmployeeInput
+  dutySignOffs?: Prisma.DutySignOffCreateNestedManyWithoutEmployeeInput
+  backPayDecisions?: Prisma.BackPayDecisionCreateNestedManyWithoutEmployeeInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptCreateNestedManyWithoutEmployeeInput
+  policyQuestions?: Prisma.PolicyQuestionCreateNestedManyWithoutEmployeeInput
+  policyRequests?: Prisma.PolicyRequestCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  payrollSuspensions?: Prisma.PayrollSuspensionCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactCreateNestedManyWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftCreateNestedManyWithoutEmployeeInput
+  leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
+  absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
+  leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
+  inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutSetAsideAssetsInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUncheckedCreateNestedOneWithoutEmployeeInput
+  timeSheets?: Prisma.TimeSheetUncheckedCreateNestedManyWithoutEmployeeInput
+  jobChanges?: Prisma.EmployeeJobChangeUncheckedCreateNestedManyWithoutEmployeeInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedCreateNestedManyWithoutEmployeeInput
+  backPayDecisions?: Prisma.BackPayDecisionUncheckedCreateNestedManyWithoutEmployeeInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUncheckedCreateNestedManyWithoutEmployeeInput
+  policyQuestions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutEmployeeInput
+  policyRequests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
+  inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutSetAsideAssetsInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutSetAsideAssetsInput, Prisma.EmployeeUncheckedCreateWithoutSetAsideAssetsInput>
 }
 
 export type EmployeeUpsertWithoutAssignedAssetsInput = {
@@ -25885,6 +26337,7 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -25987,6 +26440,224 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
+  inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+}
+
+export type EmployeeUpsertWithoutSetAsideAssetsInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutSetAsideAssetsInput, Prisma.EmployeeUncheckedUpdateWithoutSetAsideAssetsInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutSetAsideAssetsInput, Prisma.EmployeeUncheckedCreateWithoutSetAsideAssetsInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutSetAsideAssetsInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutSetAsideAssetsInput, Prisma.EmployeeUncheckedUpdateWithoutSetAsideAssetsInput>
+}
+
+export type EmployeeUpdateWithoutSetAsideAssetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUpdateOneWithoutEmployeeNestedInput
+  timeSheets?: Prisma.TimeSheetUpdateManyWithoutEmployeeNestedInput
+  jobChanges?: Prisma.EmployeeJobChangeUpdateManyWithoutEmployeeNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUpdateManyWithoutEmployeeNestedInput
+  dutySignOffs?: Prisma.DutySignOffUpdateManyWithoutEmployeeNestedInput
+  backPayDecisions?: Prisma.BackPayDecisionUpdateManyWithoutEmployeeNestedInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUpdateManyWithoutEmployeeNestedInput
+  policyQuestions?: Prisma.PolicyQuestionUpdateManyWithoutEmployeeNestedInput
+  policyRequests?: Prisma.PolicyRequestUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUpdateManyWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUpdateManyWithoutEmployeeNestedInput
+  leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
+  absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
+  leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
+  inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutSetAsideAssetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUncheckedUpdateOneWithoutEmployeeNestedInput
+  timeSheets?: Prisma.TimeSheetUncheckedUpdateManyWithoutEmployeeNestedInput
+  jobChanges?: Prisma.EmployeeJobChangeUncheckedUpdateManyWithoutEmployeeNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedUpdateManyWithoutEmployeeNestedInput
+  backPayDecisions?: Prisma.BackPayDecisionUncheckedUpdateManyWithoutEmployeeNestedInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyQuestions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyRequests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -26090,6 +26761,7 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
@@ -26192,6 +26864,7 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
@@ -26310,6 +26983,7 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
@@ -26412,6 +27086,7 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -26514,6 +27189,7 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
@@ -26616,6 +27292,7 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
@@ -26734,6 +27411,7 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
@@ -26836,6 +27514,7 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -26937,6 +27616,7 @@ export type EmployeeCreateWithoutExpenseClaimsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -27039,6 +27719,7 @@ export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -27157,6 +27838,7 @@ export type EmployeeUpdateWithoutExpenseClaimsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -27259,6 +27941,7 @@ export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -27361,6 +28044,7 @@ export type EmployeeCreateWithoutEmergencyContactsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -27463,6 +28147,7 @@ export type EmployeeUncheckedCreateWithoutEmergencyContactsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -27581,6 +28266,7 @@ export type EmployeeUpdateWithoutEmergencyContactsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -27683,6 +28369,7 @@ export type EmployeeUncheckedUpdateWithoutEmergencyContactsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -27785,6 +28472,7 @@ export type EmployeeCreateWithoutPolicySignaturesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -27887,6 +28575,7 @@ export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -28005,6 +28694,7 @@ export type EmployeeUpdateWithoutPolicySignaturesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -28107,6 +28797,7 @@ export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -28209,6 +28900,7 @@ export type EmployeeCreateWithoutPolicyQuizAttemptsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -28311,6 +29003,7 @@ export type EmployeeUncheckedCreateWithoutPolicyQuizAttemptsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -28429,6 +29122,7 @@ export type EmployeeUpdateWithoutPolicyQuizAttemptsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -28531,6 +29225,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyQuizAttemptsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -28633,6 +29328,7 @@ export type EmployeeCreateWithoutPolicyQuestionsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -28735,6 +29431,7 @@ export type EmployeeUncheckedCreateWithoutPolicyQuestionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -28853,6 +29550,7 @@ export type EmployeeUpdateWithoutPolicyQuestionsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -28955,6 +29653,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyQuestionsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -29057,6 +29756,7 @@ export type EmployeeCreateWithoutPolicyRequestsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -29159,6 +29859,7 @@ export type EmployeeUncheckedCreateWithoutPolicyRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -29277,6 +29978,7 @@ export type EmployeeUpdateWithoutPolicyRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -29379,6 +30081,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -29481,6 +30184,7 @@ export type EmployeeCreateWithoutCasesInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -29583,6 +30287,7 @@ export type EmployeeUncheckedCreateWithoutCasesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -29690,6 +30395,7 @@ export type EmployeeCreateWithoutCasesAgainstInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -29792,6 +30498,7 @@ export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -29910,6 +30617,7 @@ export type EmployeeUpdateWithoutCasesInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -30012,6 +30720,7 @@ export type EmployeeUncheckedUpdateWithoutCasesInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -30125,6 +30834,7 @@ export type EmployeeUpdateWithoutCasesAgainstInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -30227,6 +30937,7 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -30329,6 +31040,7 @@ export type EmployeeCreateWithoutEmploymentRecordsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -30431,6 +31143,7 @@ export type EmployeeUncheckedCreateWithoutEmploymentRecordsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -30549,6 +31262,7 @@ export type EmployeeUpdateWithoutEmploymentRecordsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -30651,6 +31365,7 @@ export type EmployeeUncheckedUpdateWithoutEmploymentRecordsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -30754,6 +31469,7 @@ export type EmployeeCreateWithoutInventoryIssuedToInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -30856,6 +31572,7 @@ export type EmployeeUncheckedCreateWithoutInventoryIssuedToInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -30974,6 +31691,7 @@ export type EmployeeUpdateWithoutInventoryIssuedToInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -31076,6 +31794,7 @@ export type EmployeeUncheckedUpdateWithoutInventoryIssuedToInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -31178,6 +31897,7 @@ export type EmployeeCreateWithoutInventoryRequestsInput = {
   registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
@@ -31280,6 +32000,7 @@ export type EmployeeUncheckedCreateWithoutInventoryRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
   assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
@@ -31398,6 +32119,7 @@ export type EmployeeUpdateWithoutInventoryRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -31500,6 +32222,7 @@ export type EmployeeUncheckedUpdateWithoutInventoryRequestsInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -31637,6 +32360,7 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -31739,6 +32463,7 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -31913,6 +32638,7 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -32015,6 +32741,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -32189,6 +32916,7 @@ export type EmployeeUpdateWithoutPositionInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -32291,6 +33019,7 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -32465,6 +33194,7 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
@@ -32567,6 +33297,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
   previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -32673,6 +33404,7 @@ export type EmployeeCountOutputType = {
   offboardingCases: number
   previousPeriods: number
   assignedAssets: number
+  setAsideAssets: number
   assetAssignments: number
   assetEssReports: number
   departmentAssetRoles: number
@@ -32737,6 +33469,7 @@ export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   offboardingCases?: boolean | EmployeeCountOutputTypeCountOffboardingCasesArgs
   previousPeriods?: boolean | EmployeeCountOutputTypeCountPreviousPeriodsArgs
   assignedAssets?: boolean | EmployeeCountOutputTypeCountAssignedAssetsArgs
+  setAsideAssets?: boolean | EmployeeCountOutputTypeCountSetAsideAssetsArgs
   assetAssignments?: boolean | EmployeeCountOutputTypeCountAssetAssignmentsArgs
   assetEssReports?: boolean | EmployeeCountOutputTypeCountAssetEssReportsArgs
   departmentAssetRoles?: boolean | EmployeeCountOutputTypeCountDepartmentAssetRolesArgs
@@ -33149,6 +33882,13 @@ export type EmployeeCountOutputTypeCountAssignedAssetsArgs<ExtArgs extends runti
 /**
  * EmployeeCountOutputType without action
  */
+export type EmployeeCountOutputTypeCountSetAsideAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
 export type EmployeeCountOutputTypeCountAssetAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AssetAssignmentWhereInput
 }
@@ -33281,6 +34021,7 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   registration?: boolean | Prisma.Employee$registrationArgs<ExtArgs>
   previousPeriods?: boolean | Prisma.Employee$previousPeriodsArgs<ExtArgs>
   assignedAssets?: boolean | Prisma.Employee$assignedAssetsArgs<ExtArgs>
+  setAsideAssets?: boolean | Prisma.Employee$setAsideAssetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Employee$assetAssignmentsArgs<ExtArgs>
   assetEssReports?: boolean | Prisma.Employee$assetEssReportsArgs<ExtArgs>
   departmentAssetRoles?: boolean | Prisma.Employee$departmentAssetRolesArgs<ExtArgs>
@@ -33475,6 +34216,7 @@ export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   registration?: boolean | Prisma.Employee$registrationArgs<ExtArgs>
   previousPeriods?: boolean | Prisma.Employee$previousPeriodsArgs<ExtArgs>
   assignedAssets?: boolean | Prisma.Employee$assignedAssetsArgs<ExtArgs>
+  setAsideAssets?: boolean | Prisma.Employee$setAsideAssetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Employee$assetAssignmentsArgs<ExtArgs>
   assetEssReports?: boolean | Prisma.Employee$assetEssReportsArgs<ExtArgs>
   departmentAssetRoles?: boolean | Prisma.Employee$departmentAssetRolesArgs<ExtArgs>
@@ -33566,6 +34308,7 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     registration: Prisma.$EmployeeRegistrationPayload<ExtArgs> | null
     previousPeriods: Prisma.$EmployeePreviousPeriodPayload<ExtArgs>[]
     assignedAssets: Prisma.$AssetPayload<ExtArgs>[]
+    setAsideAssets: Prisma.$AssetPayload<ExtArgs>[]
     assetAssignments: Prisma.$AssetAssignmentPayload<ExtArgs>[]
     assetEssReports: Prisma.$AssetEssReportPayload<ExtArgs>[]
     departmentAssetRoles: Prisma.$DepartmentAssetRolePayload<ExtArgs>[]
@@ -34093,6 +34836,7 @@ export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends runtime
   registration<T extends Prisma.Employee$registrationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$registrationArgs<ExtArgs>>): Prisma.Prisma__EmployeeRegistrationClient<runtime.Types.Result.GetResult<Prisma.$EmployeeRegistrationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   previousPeriods<T extends Prisma.Employee$previousPeriodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$previousPeriodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePreviousPeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedAssets<T extends Prisma.Employee$assignedAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$assignedAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  setAsideAssets<T extends Prisma.Employee$setAsideAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$setAsideAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetAssignments<T extends Prisma.Employee$assetAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$assetAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetEssReports<T extends Prisma.Employee$assetEssReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$assetEssReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetEssReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   departmentAssetRoles<T extends Prisma.Employee$departmentAssetRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$departmentAssetRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentAssetRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -36019,6 +36763,30 @@ export type Employee$previousPeriodsArgs<ExtArgs extends runtime.Types.Extension
  * Employee.assignedAssets
  */
 export type Employee$assignedAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Asset
+   */
+  select?: Prisma.AssetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Asset
+   */
+  omit?: Prisma.AssetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetInclude<ExtArgs> | null
+  where?: Prisma.AssetWhereInput
+  orderBy?: Prisma.AssetOrderByWithRelationInput | Prisma.AssetOrderByWithRelationInput[]
+  cursor?: Prisma.AssetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetScalarFieldEnum | Prisma.AssetScalarFieldEnum[]
+}
+
+/**
+ * Employee.setAsideAssets
+ */
+export type Employee$setAsideAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Asset
    */

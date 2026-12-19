@@ -19,6 +19,8 @@ import { RegistryReferencesCard } from "@/src/modules/registry/components/regist
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { AssetSetAsideCard } from "@/src/modules/assets/components/asset-set-aside-card";
+import { getAssetSetAside, listStarters } from "@/src/modules/assets/data/get-set-aside";
 import { AssetConsumablesCard } from "@/src/modules/inventory/components/asset-consumables-card";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getAssetConsumableSpend, listAssetConsumables } from "@/src/modules/inventory/data/get-fits";
@@ -76,7 +78,7 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
-  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions, inventory] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions, inventory, keptFor, starters] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
@@ -93,6 +95,8 @@ export default async function AssetDetailPage({
           }
         : null,
     ),
+    getAssetSetAside(access.organizationId, asset.id),
+    access.canOn("assign", asset) && asset.status === "AVAILABLE" ? listStarters(access.organizationId) : Promise.resolve([]),
   ]);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
@@ -129,7 +133,15 @@ export default async function AssetDetailPage({
           />
         }
         consumables={
-          inventory ? (
+          <>
+          <AssetSetAsideCard
+            assetId={asset.id}
+            keptFor={keptFor}
+            starters={starters}
+            available={asset.status === "AVAILABLE" && !asset.parentAssetId}
+            canAssign={access.canOn("assign", asset)}
+          />
+          {inventory ? (
             <AssetConsumablesCard
               assetId={asset.id}
               rows={inventory.rows}
@@ -141,7 +153,8 @@ export default async function AssetDetailPage({
                 currency: asset.currencyCode,
               }}
             />
-          ) : null
+          ) : null}
+          </>
         }
         canDelete={canDeleteAssets(access.capabilities) && access.canOn("approve_disposal", asset)}
       />

@@ -12,6 +12,7 @@ import {
   CLASSIFICATION_KINDS,
   type ClassificationKind,
 } from "@/src/modules/assets/lib/asset-classification-lists";
+import { assignSetAsideRefusal } from "@/src/modules/assets/lib/set-aside";
 import { supplierIdFor } from "@/src/modules/inventory/services/supplier-link";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { refreshExits } from "@/src/modules/hr/services/refresh-exits";
@@ -1098,6 +1099,14 @@ export async function assignAsset(
     return { status: "error", message: pairedRefusal };
   }
 
+  const keptFor = asset.setAsideForEmployeeId
+    ? await prisma.employee.findUnique({ where: { id: asset.setAsideForEmployeeId }, select: { firstName: true, lastName: true, preferredName: true } })
+    : null;
+  const keptRefusal = assignSetAsideRefusal(asset, { kind: assigneeKind, employeeId }, keptFor ? `${keptFor.preferredName?.trim() || keptFor.firstName} ${keptFor.lastName}` : null);
+  if (keptRefusal) {
+    return { status: "error", message: keptRefusal };
+  }
+
   if (
     asset.status === "RETIRED" ||
     asset.status === "LOST" ||
@@ -1286,6 +1295,10 @@ export async function assignAsset(
               assigneeKind === "location" ? locationId : target.locationId,
             status: "ASSIGNED",
             condition: conditionAtIssue ?? target.condition,
+            // Given to the person it was kept for: it is no longer set aside.
+            setAsideForEmployeeId: null,
+            setAsideAt: null,
+            setAsideByUserId: null,
           },
         });
       }
