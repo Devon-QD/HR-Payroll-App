@@ -6,6 +6,7 @@ import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { attributeInputName } from "@/src/modules/assets/lib/asset-fields";
 import { normalizeModel } from "@/src/modules/inventory/lib/fits";
 import { sameModel } from "@/src/modules/assets/lib/same-model";
+import { summarizeModelStock, type ModelStock } from "@/src/modules/assets/lib/model-stock";
 
 const who = (e: { firstName: string; lastName: string; preferredName: string | null }) => `${e.preferredName?.trim() || e.firstName} ${e.lastName}`.trim();
 const num = (v: { toString(): string } | null) => (v === null ? 0 : Number(v.toString()));
@@ -61,7 +62,14 @@ export type SameModelRow = {
 /** A stock item set to fit one machine of the model only: worth widening to the model. */
 export type NarrowFit = { ruleId: string; itemName: string; assetNumber: string };
 
-export type SameModelView = { label: string; rows: SameModelRow[]; showsCost: boolean; narrowFits: NarrowFit[] } | null;
+export type SameModelView = {
+  label: string;
+  rows: SameModelRow[];
+  showsCost: boolean;
+  narrowFits: NarrowFit[];
+  /** On the shelf, deployed and away, over every machine of the model the viewer may see. */
+  counts: ModelStock;
+} | null;
 
 /**
  * Every machine of this model the viewer may see, this one included (archived ones left
@@ -90,7 +98,8 @@ export async function listSameModel(
   });
   const same = candidates.filter((c) => c.id === asset.id || sameModel(asset, c));
   const label = [asset.manufacturer, asset.modelName].filter(Boolean).join(" ");
-  if (!same.some((s) => s.id !== asset.id)) return { label, rows: [], showsCost: Boolean(stock?.showsCost), narrowFits: [] };
+  const counts = summarizeModelStock(same.map((s) => ({ status: s.status, place: s.location?.name ?? null })));
+  if (!same.some((s) => s.id !== asset.id)) return { label, rows: [], showsCost: Boolean(stock?.showsCost), narrowFits: [], counts };
   const ids = same.map((s) => s.id);
   const lines = stock
     ? await prisma.inventoryTransactionLine.findMany({
@@ -135,5 +144,5 @@ export async function listSameModel(
   });
   // Heaviest users first, so the printer eating toner stands out.
   rows.sort((a, b) => (b.value ?? 0) - (a.value ?? 0) || b.issues - a.issues || a.assetNumber.localeCompare(b.assetNumber));
-  return { label, rows, showsCost: Boolean(stock?.showsCost), narrowFits };
+  return { label, rows, showsCost: Boolean(stock?.showsCost), narrowFits, counts };
 }

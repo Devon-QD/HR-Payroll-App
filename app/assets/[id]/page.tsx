@@ -170,7 +170,7 @@ export default async function AssetDetailPage({
               available={asset.status === "AVAILABLE" && !asset.parentAssetId}
               canAssign={access.canOn("assign", asset)}
             />
-            <SameModelCard assetId={asset.id} view={sameModel} canAdd={canAddAssets} canManageFits={Boolean(inventory?.access.can("inventory.items.manage"))} currency={asset.currencyCode} />
+            <SameModelCard assetId={asset.id} view={sameModel} canAdd={canAddAssets} canManageFits={Boolean(inventory?.access.can("inventory.items.manage"))} canDeploy={access.can("assign")} currency={asset.currencyCode} />
           </>
         }
         canDelete={canDeleteAssets(access.capabilities) && access.canOn("approve_disposal", asset)}

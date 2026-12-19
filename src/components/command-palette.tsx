@@ -249,6 +249,15 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     icon: Package,
   },
   {
+    id: "deploy-assets",
+    label: "Deploy assets from store",
+    href: "/assets/deploy",
+    group: "Actions",
+    keywords: "hand out issue printers several bulk assign",
+    anyOf: ["assets.manage"],
+    icon: Package,
+  },
+  {
     id: "bulk-receive-assets",
     label: "Bulk receive assets",
     href: "/assets/receive",

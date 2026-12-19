@@ -166,6 +166,7 @@ export default async function AssetsPage({
   const addItems = canManage
     ? [{ key: "bulk-receive", label: "Bulk receive (several at once)", href: "/assets/receive" }]
     : [];
+  if (access.can("assign")) addItems.push({ key: "deploy", label: "Deploy from store (several at once)", href: "/assets/deploy" });
 
   const listFilters = {
     query: params.query,

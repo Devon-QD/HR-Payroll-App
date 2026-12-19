@@ -131,6 +131,16 @@ export function MovementForm({
   const startAsset = initialAssetId && options.assets.some((a) => a.id === initialAssetId) ? initialAssetId : "";
   const startEmployee = !startAsset && initialEmployeeId && options.employees.some((e) => e.id === initialEmployeeId) ? initialEmployeeId : "";
   const [recipientType, setRecipientType] = useState<RecipientType | "">(kind === "issue" ? (startAsset ? "ASSET" : "EMPLOYEE") : "");
+  // Issue to a machine: narrow the list to one place, then offer the stock that fits the chosen one.
+  const [assetPlace, setAssetPlace] = useState("");
+  const [assetId, setAssetId] = useState(startAsset);
+  const assetPlaces = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const a of options.assets) if (a.placeId && a.place && !seen.has(a.placeId)) seen.set(a.placeId, a.place);
+    return [...seen].map(([id, label]) => ({ id, label })).sort((x, y) => x.label.localeCompare(y.label));
+  }, [options.assets]);
+  const chosenAsset = recipientType === "ASSET" ? options.assets.find((a) => a.id === assetId) : undefined;
+  const fittingItems = (chosenAsset?.fits ?? []).map((id) => byId.get(id)).filter((i): i is MovementItemOption => Boolean(i));
   const searchRef = useRef<HTMLInputElement>(null);
 
   const suggestions = useMemo(() => (search.trim() ? options.items.filter((i) => matches(i, search.trim())).slice(0, 8) : []), [options.items, search]);
@@ -184,8 +194,9 @@ export function MovementForm({
     if (!item) return false;
     return (Number(l.quantity) || 0) * factorOf(item, l.unitId) > availableAt(item, from, item.tracksBatches ? l.batchId : undefined);
   });
+  const placeAssets = assetPlace ? options.assets.filter((a) => a.placeId === assetPlace || a.id === assetId) : options.assets;
   const recipients =
-    recipientType === "EMPLOYEE" ? options.employees : recipientType === "DEPARTMENT" ? options.departments : recipientType === "ASSET" ? options.assets : recipientType === "LOCATION" ? options.places : null;
+    recipientType === "EMPLOYEE" ? options.employees : recipientType === "DEPARTMENT" ? options.departments : recipientType === "ASSET" ? placeAssets : recipientType === "LOCATION" ? options.places : null;
 
   if (options.locations.length === 0) {
     return (
@@ -276,13 +287,37 @@ export function MovementForm({
                 </select>
                 <FieldError state={state} name="recipientType" />
               </div>
+              {recipientType === "ASSET" && assetPlaces.length > 0 ? (
+                <div>
+                  <label htmlFor="mv-asset-place" className={labelClass}>
+                    At
+                  </label>
+                  <select id="mv-asset-place" value={assetPlace} onChange={(e) => setAssetPlace(e.target.value)} className={selectClass}>
+                    <option value="">Any place</option>
+                    {assetPlaces.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
               {recipientType ? (
                 <div>
                   <label htmlFor="mv-recipient" className={labelClass}>
                     {recipientType === "EMPLOYEE" ? "Person" : recipientType === "DEPARTMENT" ? "Department" : recipientType === "ASSET" ? "Asset" : recipientType === "LOCATION" ? "Place" : "Name"}
                   </label>
-                  {recipients ? (
-                    <select id="mv-recipient" name="recipientId" key={recipientType} defaultValue={recipientType === "ASSET" ? startAsset : recipientType === "EMPLOYEE" ? startEmployee : ""} className={selectClass}>
+                  {recipientType === "ASSET" ? (
+                    <select id="mv-recipient" name="recipientId" value={assetId} onChange={(e) => setAssetId(e.target.value)} className={selectClass}>
+                      <option value="">{assetPlace ? `Choose… (${placeAssets.length} here)` : "Choose…"}</option>
+                      {placeAssets.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : recipients ? (
+                    <select id="mv-recipient" name="recipientId" key={recipientType} defaultValue={recipientType === "EMPLOYEE" ? startEmployee : ""} className={selectClass}>
                       <option value="">Choose…</option>
                       {recipients.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -295,6 +330,19 @@ export function MovementForm({
                   )}
                   <FieldError state={state} name="recipientId" />
                   <FieldError state={state} name="recipientText" />
+                  {fittingItems.length > 0 ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs" data-testid="fits-chosen-asset">
+                      <span className="text-muted-foreground">Fits it:</span>
+                      {fittingItems.map((i) => {
+                        const left = availableAt(i, from);
+                        return (
+                          <Button key={i.id} type="button" size="xs" variant="outline" onClick={() => add(i)} disabled={left <= 0} title={left <= 0 ? "None available here" : undefined}>
+                            + {i.name} ({left})
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </>

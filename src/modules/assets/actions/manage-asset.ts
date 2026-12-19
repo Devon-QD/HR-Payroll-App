@@ -12,11 +12,17 @@ import {
   CLASSIFICATION_KINDS,
   type ClassificationKind,
 } from "@/src/modules/assets/lib/asset-classification-lists";
-import { assignSetAsideRefusal } from "@/src/modules/assets/lib/set-aside";
 import { supplierIdFor } from "@/src/modules/inventory/services/supplier-link";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { refreshExits } from "@/src/modules/hr/services/refresh-exits";
 import { receiveWhileLeaving } from "@/src/modules/assets/services/exit-assets";
+import {
+  ASSET_NOT_FOUND,
+  KIT_OUT_OF_SCOPE_MESSAGE,
+  assignAssetCustody,
+  kitChildrenInScope,
+  scopedAssetWhere,
+} from "@/src/modules/assets/services/assign-asset";
 import {
   ConcurrentChangeError,
   STALE_EDIT_MESSAGE,
@@ -29,9 +35,7 @@ import {
   requireAssetActor,
   type AssetAccess,
 } from "@/src/modules/assets/authz/get-asset-access";
-import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
 import {
-  parseAssetAssignmentType,
   parseAssetCategory,
   parseAssetCondition,
   parseAssetStatus,
@@ -44,7 +48,6 @@ import type { AssetEmployeeOption } from "@/src/modules/assets/data/get-assets";
 import {
   CUSTODY_CHANGED_MESSAGE,
   lockAssetCustody,
-  pairedChildAssignRefusal,
 } from "@/src/modules/assets/lib/asset-custody";
 import {
   isAssetDisposalStatus,
@@ -170,42 +173,6 @@ async function resolveOrganizationId(): Promise<string | null> {
   return getDefaultOrganizationId();
 }
 
-/** Out-of-scope assets look exactly like missing ones. */
-const ASSET_NOT_FOUND = "Asset not found.";
-
-/** One asset by id, inside the actor's scope for the action. */
-function scopedAssetWhere(
-  access: AssetAccess,
-  action: AssetAction,
-  assetId: string,
-  organizationId: string,
-): Prisma.AssetWhereInput {
-  return { AND: [{ id: assetId, organizationId, archivedAt: null }, access.where(action)] };
-}
-
-/**
- * Kit children move with their parent, so the actor needs the action on
- * every child too — otherwise a parent in scope could carry an out-of-scope
- * child along.
- */
-async function kitChildrenInScope(
-  access: AssetAccess,
-  action: AssetAction,
-  assetId: string,
-  organizationId: string,
-): Promise<boolean> {
-  if (access.canEverywhere(action)) return true;
-  const outside = await prisma.asset.count({
-    where: {
-      parentAssetId: assetId,
-      organizationId,
-      archivedAt: null,
-      NOT: access.where(action),
-    },
-  });
-  return outside === 0;
-}
-
 type ResolvedCategory =
   | {
       ok: true;
@@ -319,9 +286,6 @@ async function resolveClassifications(
     ? { ok: true, values }
     : { ok: false, message: "Choose usage, mobility and ownership from the lists." };
 }
-
-const KIT_OUT_OF_SCOPE_MESSAGE =
-  "An item paired with this asset is outside your asset access. Ask an asset administrator.";
 
 function validateAssetFields(formData: FormData) {
   const fieldErrors: Record<string, string> = {};
@@ -1033,8 +997,6 @@ export async function assignAsset(
   }
 
   const previousReturnedAtRaw = nullableText(formData, "previousReturnedAt");
-  const previousReturnedAt =
-    parseOptionalDate(previousReturnedAtRaw) ?? assignedAt;
 
   if (!assetId) {
     return { status: "error", message: "Asset id is required." };
@@ -1066,303 +1028,28 @@ export async function assignAsset(
     return { status: "error", message: "No organization is configured." };
   }
 
-  const asset = await prisma.asset.findFirst({
-    where: scopedAssetWhere(actor.access, "assign", assetId, organizationId),
+  const result = await assignAssetCustody({
+    organizationId,
+    access: actor.access,
+    actorUserId: actor.actor.userId,
+    assetId,
+    assigneeKind,
+    employeeId,
+    locationId,
+    notes,
+    conditionAtIssue,
+    assignedAt,
+    originalAssignedOn,
+    originalAssignedPrecision,
+    expectedReturnAt,
+    previousReturnedAt: parseOptionalDate(previousReturnedAtRaw),
+    assignmentType: textValue(formData, "assignmentType"),
+    audit: await getAuditRequestMetadata(formData),
   });
-
-  if (!asset) {
-    return { status: "error", message: ASSET_NOT_FOUND };
+  if (!result.ok) {
+    return { status: "error", message: result.message };
   }
-
-  // Assigning to an office moves the asset there: needs assign on both sides.
-  if (
-    assigneeKind === "location" &&
-    !actor.access.canMove("assign", asset, {
-      category: asset.category,
-      locationId,
-      categoryDefinitionId: asset.categoryDefinitionId,
-      responsibleDepartmentId: asset.responsibleDepartmentId,
-    })
-  ) {
-    return {
-      status: "error",
-      message: "Your asset access does not cover that location.",
-    };
-  }
-
-  if (!(await kitChildrenInScope(actor.access, "assign", assetId, organizationId))) {
-    return { status: "error", message: KIT_OUT_OF_SCOPE_MESSAGE };
-  }
-
-  const pairedRefusal = pairedChildAssignRefusal(asset);
-  if (pairedRefusal) {
-    return { status: "error", message: pairedRefusal };
-  }
-
-  const keptFor = asset.setAsideForEmployeeId
-    ? await prisma.employee.findUnique({ where: { id: asset.setAsideForEmployeeId }, select: { firstName: true, lastName: true, preferredName: true } })
-    : null;
-  const keptRefusal = assignSetAsideRefusal(asset, { kind: assigneeKind, employeeId }, keptFor ? `${keptFor.preferredName?.trim() || keptFor.firstName} ${keptFor.lastName}` : null);
-  if (keptRefusal) {
-    return { status: "error", message: keptRefusal };
-  }
-
-  if (
-    asset.status === "RETIRED" ||
-    asset.status === "LOST" ||
-    asset.status === "STOLEN"
-  ) {
-    return {
-      status: "error",
-      message: `This asset is ${asset.status.toLowerCase()} and cannot be assigned.`,
-    };
-  }
-
-  if (asset.status === "AWAITING_CHECK") {
-    return {
-      status: "error",
-      message:
-        "This asset is waiting to be checked. Edit it and set it to Available once it is ready to issue.",
-    };
-  }
-
-  if (assigneeKind === "employee") {
-    const employee = await prisma.employee.findFirst({
-      where: {
-        id: employeeId!,
-        organizationId,
-        isArchived: false,
-      },
-      select: { id: true },
-    });
-    if (!employee) {
-      return { status: "error", message: "Employee not found." };
-    }
-  } else {
-    const location = await prisma.location.findFirst({
-      where: {
-        id: locationId!,
-        organizationId,
-        status: "ACTIVE",
-      },
-      select: { id: true },
-    });
-    if (!location) {
-      return { status: "error", message: "Location not found." };
-    }
-  }
-
-  const openAssignment = await prisma.assetAssignment.findFirst({
-    where: {
-      assetId,
-      organizationId,
-      returnedAt: null,
-    },
-    select: {
-      id: true,
-      assignedAt: true,
-      employeeId: true,
-      locationId: true,
-    },
-  });
-
-  if (openAssignment && previousReturnedAt < openAssignment.assignedAt) {
-    return {
-      status: "error",
-      message:
-        "The previous return date cannot be before that assignment started.",
-    };
-  }
-
-  if (openAssignment && assignedAt < previousReturnedAt) {
-    return {
-      status: "error",
-      message:
-        "The new assignment date cannot be before the previous custody ended.",
-    };
-  }
-
-  const wasAssigned =
-    Boolean(asset.assignedEmployeeId) || asset.status === "ASSIGNED";
-  const changingCustodian =
-    assigneeKind === "employee"
-      ? asset.assignedEmployeeId !== employeeId
-      : asset.locationId !== locationId || Boolean(asset.assignedEmployeeId);
-
-  const assignmentTypeParsed = parseAssetAssignmentType(
-    textValue(formData, "assignmentType"),
-  );
-  const effectiveType =
-    wasAssigned && changingCustodian
-      ? ("TRANSFER" as const)
-      : assigneeKind === "location"
-        ? (assignmentTypeParsed ?? "OFFICE")
-        : (assignmentTypeParsed ?? "ISSUE");
-
-  if (effectiveType === "TRANSFER" && !actor.access.canOn("transfer", asset)) {
-    return {
-      status: "error",
-      message: "This asset is already assigned. Transferring it needs transfer access.",
-    };
-  }
-
-  // expectedReturnAt: required for LOAN; optional otherwise. Metrics/jobs read open rows.
-  if (effectiveType === "LOAN" && !expectedReturnAt) {
-    return {
-      status: "error",
-      message: "Enter the expected return date for a loan.",
-    };
-  }
-  if (expectedReturnAt && expectedReturnAt < assignedAt) {
-    return {
-      status: "error",
-      message: "Expected return cannot be before the assignment date.",
-    };
-  }
-
-  const previousEmployeeId = asset.assignedEmployeeId;
-  const audit = await getAuditRequestMetadata(formData);
-
-  try {
-    await prisma.$transaction(async (tx) => {
-      await lockAssetCustody(tx, asset);
-      const children = await listChildAssets(tx, assetId, organizationId);
-      const targets = [
-        {
-          id: asset.id,
-          assetNumber: asset.assetNumber,
-          condition: asset.condition,
-          locationId: asset.locationId,
-        },
-        ...children.map((child) => ({
-          id: child.id,
-          assetNumber: child.assetNumber,
-          condition: child.condition,
-          locationId: child.locationId,
-        })),
-      ];
-
-      for (const target of targets) {
-        const open = await tx.assetAssignment.findFirst({
-          where: {
-            assetId: target.id,
-            organizationId,
-            returnedAt: null,
-          },
-          select: { id: true, assignedAt: true },
-        });
-
-        if (open) {
-          if (previousReturnedAt < open.assignedAt) {
-            throw new Error("PREVIOUS_RETURN_BEFORE_ASSIGN");
-          }
-          if (assignedAt < previousReturnedAt) {
-            throw new Error("ASSIGN_BEFORE_PREVIOUS_RETURN");
-          }
-          await tx.assetAssignment.update({
-            where: { id: open.id },
-            data: { returnedAt: previousReturnedAt },
-          });
-        }
-
-        await tx.assetAssignment.create({
-          data: {
-            organizationId,
-            assetId: target.id,
-            employeeId: assigneeKind === "employee" ? employeeId : null,
-            locationId: assigneeKind === "location" ? locationId : null,
-            assignmentType: effectiveType,
-            assignedAt,
-            originalAssignedOn,
-            originalAssignedPrecision,
-            expectedReturnAt,
-            notes:
-              target.id === assetId
-                ? notes
-                : notes
-                  ? `${notes} (moved with parent ${asset.assetNumber})`
-                  : `Moved with parent ${asset.assetNumber}`,
-            conditionAtIssue,
-            assignedByUserId: actor.actor.userId,
-          },
-        });
-
-        await tx.asset.update({
-          where: { id: target.id },
-          data: {
-            assignedEmployeeId: assigneeKind === "employee" ? employeeId : null,
-            locationId:
-              assigneeKind === "location" ? locationId : target.locationId,
-            status: "ASSIGNED",
-            condition: conditionAtIssue ?? target.condition,
-            // Given to the person it was kept for: it is no longer set aside.
-            setAsideForEmployeeId: null,
-            setAsideAt: null,
-            setAsideByUserId: null,
-          },
-        });
-      }
-      if (assigneeKind === "employee" && employeeId) {
-        await receiveWhileLeaving(tx, organizationId, employeeId);
-      }
-
-      await tx.auditEvent.create({
-        data: {
-          userId: actor.actor.userId,
-          organizationId,
-          moduleKey: "assets",
-          action: "ASSET_ASSIGNED",
-          entityType: "Asset",
-          entityId: assetId,
-          description:
-            assigneeKind === "employee"
-              ? `Assigned ${asset.assetNumber} to employee ${employeeId} on ${toDateOnlyIso(assignedAt)}${
-                  children.length
-                    ? ` (with ${children.length} paired item${children.length === 1 ? "" : "s"})`
-                    : ""
-                }.`
-              : `Assigned ${asset.assetNumber} to location ${locationId} on ${toDateOnlyIso(assignedAt)}${
-                  children.length
-                    ? ` (with ${children.length} paired item${children.length === 1 ? "" : "s"})`
-                    : ""
-                }.`,
-          newValues: {
-            assigneeKind,
-            employeeId: assigneeKind === "employee" ? employeeId : null,
-            locationId: assigneeKind === "location" ? locationId : null,
-            assignmentType: effectiveType,
-            assignedAt: toDateOnlyIso(assignedAt),
-            expectedReturnAt: expectedReturnAt
-              ? toDateOnlyIso(expectedReturnAt)
-              : null,
-            childAssetIds: children.map((child) => child.id),
-          },
-          ...audit,
-        },
-      });
-    });
-  } catch (error) {
-    if (error instanceof ConcurrentChangeError) {
-      return { status: "error", message: error.message };
-    }
-    if (error instanceof Error) {
-      if (error.message === "PREVIOUS_RETURN_BEFORE_ASSIGN") {
-        return {
-          status: "error",
-          message:
-            "The previous return date cannot be before an open assignment started (including a paired item).",
-        };
-      }
-      if (error.message === "ASSIGN_BEFORE_PREVIOUS_RETURN") {
-        return {
-          status: "error",
-          message:
-            "The new assignment date cannot be before previous custody ended (including a paired item).",
-        };
-      }
-    }
-    throw error;
-  }
+  const previousEmployeeId = result.previousEmployeeId;
 
   await refreshExits(organizationId, { assetId, employeeIds: [previousEmployeeId, employeeId] });
   revalidateAssetPaths(assetId, previousEmployeeId);
