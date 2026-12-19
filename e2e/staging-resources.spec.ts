@@ -63,9 +63,10 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
 
 test("stock to reorder reaches Home's Needs you, with one Resources count for assets and stock", async ({ page }) => {
   await signIn(page);
-  // Staging carries production's stock; make sure one item is out, so the alert has something to show.
-  await page.goto("/assets/inventory?status=attention");
-  const needing = page.locator('a[href^="/assets/inventory/items/"]').filter({ visible: true });
+  // Staging carries production's stock: check only when some of it needs ordering.
+  await page.goto("/assets/overview");
+  await expect(page.getByTestId("overview-attention")).toBeVisible({ timeout: 30_000 });
+  const needing = page.getByTestId("overview-attention").locator('a[href^="/assets/inventory?item="]');
   test.skip((await needing.count()) === 0, "no stock at or below its reorder point on this copy");
 
   await page.goto("/");
