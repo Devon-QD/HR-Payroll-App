@@ -17,6 +17,7 @@ export const CALENDAR_KINDS = [
   "leaver",
   "task",
   "payroll",
+  "sick-case",
 ] as const;
 
 export type CalendarKind = (typeof CALENDAR_KINDS)[number];
@@ -39,6 +40,7 @@ export const CALENDAR_KIND_LABELS: Record<CalendarKind, string> = {
   leaver: "Last days",
   task: "My onboarding tasks",
   payroll: "Pay period end",
+  "sick-case": "Sick leave cases",
 };
 
 /** Accent per kind. The leave ones match the leave bars. */
@@ -56,6 +58,7 @@ export const CALENDAR_KIND_COLOURS: Record<CalendarKind, string> = {
   leaver: "#475569",
   task: "#4f46e5",
   payroll: "#4d7c0f",
+  "sick-case": "#be123c",
 };
 
 /** A one-day item on the calendar. Start and end match so it lays out like leave. */
@@ -109,6 +112,8 @@ export function buildCalendarEvents(input: {
   contracts?: (PersonDate & { employeeId: string; positionTitle: string })[];
   tasks?: (PersonDate & { employeeId: string; label: string; stage: string })[];
   payPeriod?: { id: string; name: string; date: string } | null;
+  /** Sick leave case reminders (leave.medical.view holders only); overdue ones dated today. */
+  sickCases?: { id: string; caseId: string; name: string; date: string; title: string; detail: string }[];
 }): CalendarEvent[] {
   const { from, to } = input;
   const events: CalendarEvent[] = [];
@@ -225,6 +230,20 @@ export function buildCalendarEvents(input: {
         href: `/payroll/runs/${input.payPeriod.id}`,
       },
       input.payPeriod.date,
+    );
+  }
+
+  for (const item of input.sickCases ?? []) {
+    add(
+      {
+        id: item.id,
+        kind: "sick-case",
+        label: item.name,
+        title: item.title,
+        detail: item.detail,
+        href: `/people/leave/sick-cases/${item.caseId}`,
+      },
+      item.date,
     );
   }
 

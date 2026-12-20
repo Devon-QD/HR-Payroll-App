@@ -83,3 +83,18 @@ describe("switches", () => {
     expect(parseHiddenCalendarKinds('{"u":"u1","off":["sick","nope"]}', "u1")).toEqual(["sick"]);
   });
 });
+
+describe("sick leave case reminders", () => {
+  it("puts each on its day, within the window", () => {
+    const events = buildCalendarEvents({
+      from: "2027-03-01",
+      to: "2027-03-31",
+      sickCases: [
+        { id: "sick-review-c1", caseId: "c1", name: "Riley Hart", date: "2027-03-20", title: "Review sick leave · Riley Hart", detail: "Review due" },
+        { id: "sick-decide-c1", caseId: "c1", name: "Riley Hart", date: "2027-02-10", title: "Decide extended sick pay · Riley Hart", detail: "Held" },
+        { id: "sick-close-c2", caseId: "c2", name: "Sam Lee", date: "2027-04-10", title: "Close", detail: "" },
+      ],
+    });
+    expect(events.map((e) => [e.id, e.kind, e.startDate, e.href])).toEqual([["sick-review-c1", "sick-case", "2027-03-20", "/people/leave/sick-cases/c1"]]);
+  });
+});

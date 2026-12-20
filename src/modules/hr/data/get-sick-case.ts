@@ -32,6 +32,8 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
       select: {
         firstDay: true,
         createdAt: true,
+        closeReason: true,
+        events: { orderBy: { createdAt: "desc" }, take: 50, select: { id: true, kind: true, note: true, createdAt: true, byUserId: true } },
         policyVersion: { select: { version: true, policy: { select: { name: true } } } },
         requests: {
           orderBy: { startDate: "asc" },
@@ -60,7 +62,7 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
     : [];
   const offsetOf = new Map(offsets.map((o) => [o.leaveRequestId, o]));
   const claimRules = payRulesOn(payRules.versions, isoDay(details.firstDay));
-  const userIds = [...new Set(decisions.map((d) => d.requestedByUserId).filter((id): id is string => Boolean(id)))];
+  const userIds = [...new Set([...decisions.map((d) => d.requestedByUserId), ...details.events.map((e) => e.byUserId)].filter((id): id is string => Boolean(id)))];
   const users = userIds.length ? await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, firstName: true, lastName: true, email: true } }) : [];
   const userName = new Map(users.map((u) => [u.id, `${u.firstName} ${u.lastName}`.trim() || u.email]));
   const className = new Map(classes.map((c) => [c.id, c]));
@@ -123,6 +125,15 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
     policyVersion: details.policyVersion.version,
     medical,
     workflow,
+    closeReason: details.closeReason,
+    history: details.events.map((e) => ({
+      id: e.id,
+      kind: e.kind,
+      // Review notes may be medical: only medical holders read them.
+      note: e.kind === "REVIEWED" && !medical ? null : e.note,
+      at: e.createdAt.toISOString(),
+      by: e.byUserId ? (userName.get(e.byUserId) ?? null) : null,
+    })),
     nis: {
       deadline: claimDeadline(isoDay(details.firstDay), claimRules.nisSickClaimDays),
       claimDays: claimRules.nisSickClaimDays,

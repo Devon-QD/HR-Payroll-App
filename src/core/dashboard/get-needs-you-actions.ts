@@ -115,6 +115,24 @@ export async function getNeedsYouActions(
     });
   }
 
+  // Sick leave cases: held pay first (someone is unpaid until it is decided).
+  for (const alert of (dashboard.sickCaseAlerts ?? []).slice(0, 10)) {
+    const days = daysFromToday(alert.dueOn, todayIsoDate());
+    actions.push({
+      id: alert.id,
+      title: alert.title,
+      shortTitle: alert.title,
+      reason: alert.reason,
+      href: `/people/leave/sick-cases/${alert.caseId}`,
+      urgency: alert.kind === "decide" || days < 0 ? "high" : alert.kind === "close" ? "low" : "medium",
+      category: "leave",
+      dueInDays: days,
+      actionLabel: alert.kind === "decide" ? "Decide" : alert.kind === "close" ? "Close" : "Open",
+      employeeId: alert.employeeId,
+      personName: alert.employeeName,
+    });
+  }
+
   // A contract whose end is already decided (leaving started, renewal under
   // way) needs no one: the leaving tasks or the renewal carry it from there.
   for (const contract of dashboard.contractsExpiring.filter((row) => !row.settled).slice(0, 8)) {
@@ -495,8 +513,9 @@ export async function getNeedsYouActions(
 
   const categories: NeedsYouCategory[] = [];
 
-  const leaveWaiting = dashboard.pendingLeaveCount + (dashboard.absenceNotices?.length ?? 0);
-  if (dashboard.canApproveLeave && leaveWaiting > 0) {
+  const sickCaseCount = dashboard.sickCaseAlerts?.length ?? 0;
+  const leaveWaiting = dashboard.pendingLeaveCount + (dashboard.absenceNotices?.length ?? 0) + sickCaseCount;
+  if ((dashboard.canApproveLeave || sickCaseCount > 0) && leaveWaiting > 0) {
     categories.push({
       id: "leave",
       label: "Leave",

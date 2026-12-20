@@ -1,3 +1,5 @@
+import { getSickCaseAlerts } from "@/src/modules/hr/data/get-sick-case-alerts";
+import { todayIsoDate } from "@/src/lib/today";
 import { probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { prisma } from "@/lib/prisma";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -67,6 +69,7 @@ export async function getCalendarEvents(input: {
   const canViewOccasions = canViewPeople && capabilities.canAny("people.occasions.view", "people.manage");
   const canViewContracts = capabilities.canAny("contracts.view", "contracts.manage", "people.manage");
   const canViewPayroll = capabilities.canAny("payroll.view", "payroll.manage", "payroll.setup");
+  const canViewSickCases = capabilities.can("leave.medical.view");
 
   const inRange = {
     gte: new Date(`${from}T00:00:00.000Z`),
@@ -160,6 +163,9 @@ export async function getCalendarEvents(input: {
       : Promise.resolve(null),
   ]);
 
+  // Sick case reminders are about the organisation's open cases, not one team.
+  const sickAlerts = canViewSickCases && !input.departmentId && !input.employeeIds ? await getSickCaseAlerts(organizationId, todayIsoDate()).catch(() => []) : [];
+
   const working = people.filter(
     (person) =>
       !person.isArchived &&
@@ -231,6 +237,15 @@ export async function getCalendarEvents(input: {
             date: isoDay(payRun.payrollPeriod.periodEnd),
           }
         : null,
+    sickCases: sickAlerts.map((alert) => ({
+      id: alert.id,
+      caseId: alert.caseId,
+      name: alert.employeeName,
+      // Overdue shows on today, so it is not lost in the past.
+      date: alert.dueOn < todayIsoDate() ? todayIsoDate() : alert.dueOn,
+      title: alert.title,
+      detail: alert.reason,
+    })),
   });
 
   const kinds: CalendarEventKind[] = [
@@ -239,6 +254,7 @@ export async function getCalendarEvents(input: {
     ...(canViewPeople ? (["starter", "leaver"] as const) : []),
     ...(canViewPeople || events.some((event) => event.kind === "task") ? (["task"] as const) : []),
     ...(canViewPayroll ? (["payroll"] as const) : []),
+    ...(canViewSickCases ? (["sick-case"] as const) : []),
   ];
   return { events, kinds };
 }

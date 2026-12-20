@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Banknote, FileText, Gavel, HandCoins, ListChecks, Pencil, Plus, Trash2, Waypoints } from "lucide-react";
+import { Banknote, FileText, Gavel, HandCoins, History, ListChecks, Pencil, Plus, Trash2, Waypoints } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,17 @@ import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { DecisionForm } from "@/src/modules/governance/components/decision-forms";
 import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
-import { addSickCaseDocument, decideSickCase, deleteSickCaseDocument, deleteSickNisClaim, saveSickNisClaim, withdrawSickCaseDecision } from "@/src/modules/hr/actions/sick-case";
+import {
+  addSickCaseDocument,
+  closeSickLeaveCase,
+  decideSickCase,
+  deleteSickCaseDocument,
+  deleteSickNisClaim,
+  reopenSickLeaveCase,
+  reviewSickCase,
+  saveSickNisClaim,
+  withdrawSickCaseDecision,
+} from "@/src/modules/hr/actions/sick-case";
 import { NIS_CLAIM_STATUS_LABEL, NIS_CLAIM_STATUSES, type NisClaimStatus } from "@/src/modules/hr/lib/sick-nis-claim-rules";
 import type { SickCaseView as View } from "@/src/modules/hr/data/get-sick-case";
 
@@ -125,6 +135,7 @@ export function SickCaseView({ sickCase }: { sickCase: View }) {
       </CalmCard>
 
       <NisClaimsCard sickCase={sickCase} />
+      <CaseHistoryCard sickCase={sickCase} />
       {sickCase.medical ? <DocumentsCard sickCase={sickCase} /> : null}
     </div>
   );
@@ -546,6 +557,95 @@ function NisClaimsCard({ sickCase }: { sickCase: View }) {
         ) : null}
       </div>
       {dialog}
+    </CalmCard>
+  );
+}
+
+const EVENT_LABEL: Record<string, string> = {
+  OPENED: "Opened",
+  JOINED: "Request joined",
+  LEFT: "Request left",
+  CLOSED: "Closed",
+  REOPENED: "Reopened",
+  POLICY_MOVED: "Policy moved",
+  REVIEWED: "Reviewed",
+};
+
+function CaseHistoryCard({ sickCase }: { sickCase: View }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [mode, setMode] = useState<"review" | "close" | "reopen" | null>(null);
+  const [note, setNote] = useState("");
+  const closed = sickCase.status === "CLOSED";
+  const send = () =>
+    start(async () => {
+      const result =
+        mode === "review"
+          ? await reviewSickCase({ caseId: sickCase.id, note })
+          : mode === "close"
+            ? await closeSickLeaveCase({ caseId: sickCase.id, reason: note })
+            : await reopenSickLeaveCase({ caseId: sickCase.id, reason: note });
+      if (result.ok) {
+        toast.success(result.message);
+        setMode(null);
+        setNote("");
+        router.refresh();
+      } else toast.error(result.message);
+    });
+  const labels = { review: ["What the review found", "Record the review"], close: ["Why it closes", "Close the case"], reopen: ["Why it reopens", "Reopen the case"] } as const;
+  return (
+    <CalmCard
+      icon={History}
+      title="Case history"
+      meta={<Badge variant={closed ? "secondary" : "success"}>{closed ? "Closed" : "Open"}</Badge>}
+    >
+      <div className="space-y-3 text-sm" data-testid="sick-case-history">
+        {closed && sickCase.closeReason ? <p className="text-muted-foreground">Closed: {sickCase.closeReason}</p> : null}
+        <ul className="space-y-1">
+          {sickCase.history.map((event) => (
+            <li key={event.id} className="flex flex-wrap gap-x-2">
+              <span className="font-medium">{EVENT_LABEL[event.kind] ?? event.kind}</span>
+              <span className="text-muted-foreground">
+                {formatDisplayDateTime(event.at)}
+                {event.by ? ` · ${event.by}` : ""}
+              </span>
+              {event.note ? <span className="w-full text-muted-foreground">{event.note}</span> : null}
+            </li>
+          ))}
+        </ul>
+        {sickCase.medical ? (
+          mode ? (
+            <div className="space-y-2">
+              <Textarea aria-label={labels[mode][0]} placeholder={labels[mode][0]} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+              <div className="flex gap-2">
+                <Button type="button" size="sm" disabled={pending} variant={mode === "close" ? "destructive" : "default"} onClick={send}>
+                  {labels[mode][1]}
+                </Button>
+                <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => setMode(null)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {closed ? (
+                <Button type="button" size="sm" variant="outline" onClick={() => setMode("reopen")}>
+                  Reopen
+                </Button>
+              ) : (
+                <>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setMode("review")}>
+                    Record a review
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setMode("close")}>
+                    Close the case
+                  </Button>
+                </>
+              )}
+            </div>
+          )
+        ) : null}
+      </div>
     </CalmCard>
   );
 }

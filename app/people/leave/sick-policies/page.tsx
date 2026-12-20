@@ -7,6 +7,8 @@ import { todayIsoDate } from "@/src/lib/today";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { CreateSickPolicyForm } from "@/src/modules/hr/components/sick-policy-forms";
 import { getSickPolicyList } from "@/src/modules/hr/data/get-sick-policies";
+import { getSickCaseAlertSettings } from "@/src/modules/hr/data/get-sick-case-alerts";
+import { SickCaseAlertForm } from "@/src/modules/hr/components/sick-case-alert-form";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { SICK_POLICY_VERSION_STATE_LABELS, sickPolicyVersionState } from "@/src/modules/hr/lib/sick-policy";
 
@@ -18,7 +20,7 @@ export default async function SickPoliciesPage() {
   await requireLeaveManageAccess();
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return <NotFoundState />;
-  const policies = await getSickPolicyList(organizationId);
+  const [policies, alertSettings] = await Promise.all([getSickPolicyList(organizationId), getSickCaseAlertSettings(organizationId)]);
   const today = todayIsoDate();
   return (
     <SettingsSectionChrome
@@ -60,8 +62,12 @@ export default async function SickPoliciesPage() {
         </div>
         <p className="text-sm text-muted-foreground">
           Pay for each stage comes from <Link href="/people/leave/sick-pay-classes" className="text-primary hover:underline">Sick pay classes</Link>.
-          Policies are not yet used on sick leave requests; that comes in the next step.
+          A sick request past the ordinary balance follows the policy in force on its first day.
         </p>
+      </section>
+      <section className="space-y-3 rounded-xl border border-border bg-card p-5" id="reminders">
+        <h2 className="text-base font-semibold">Case reminders</h2>
+        <SickCaseAlertForm settings={alertSettings} />
       </section>
     </SettingsSectionChrome>
   );

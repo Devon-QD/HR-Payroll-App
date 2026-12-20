@@ -10,6 +10,8 @@ import { refuse, type Actor, type Result } from "@/src/modules/governance/servic
 import { deleteLeaveAttachmentFile, storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 import { MEDICAL_PERMISSION, proposeSickDecision, withdrawSickDecision } from "@/src/modules/hr/services/sick-decisions";
 import { deleteNisClaim, saveNisClaim, type ClaimActor } from "@/src/modules/hr/services/sick-nis-claims";
+import { closeSickCase, recordSickCaseReview, reopenSickCase } from "@/src/modules/hr/services/sick-case-lifecycle";
+import { todayIsoDate } from "@/src/lib/today";
 import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -162,6 +164,30 @@ export async function deleteSickNisClaim(input: { caseId: string; claimId: strin
   const deletion = await assertSessionRecordDeletionAllowed();
   if (!deletion.ok) return refuse(deletion.message);
   const result = await deleteNisClaim(actor, { caseId: text(input?.caseId, 60) ?? "", claimId: text(input?.claimId, 60) ?? "" });
+  if (result.ok) refresh(input.caseId);
+  return result;
+}
+
+export async function reviewSickCase(input: { caseId: string; note: string }): Promise<Result> {
+  const actor = await medicalActor();
+  if (!actor) return refuse("Only people who may open medical documents review sick leave cases.");
+  const result = await recordSickCaseReview(actor, { caseId: text(input?.caseId, 60) ?? "", note: text(input?.note, 500) });
+  if (result.ok) refresh(input.caseId);
+  return result;
+}
+
+export async function closeSickLeaveCase(input: { caseId: string; reason: string }): Promise<Result> {
+  const actor = await medicalActor();
+  if (!actor) return refuse("Only people who may open medical documents close sick leave cases.");
+  const result = await closeSickCase(actor, { caseId: text(input?.caseId, 60) ?? "", reason: text(input?.reason, 500), today: todayIsoDate() });
+  if (result.ok) refresh(input.caseId);
+  return result;
+}
+
+export async function reopenSickLeaveCase(input: { caseId: string; reason: string }): Promise<Result> {
+  const actor = await medicalActor();
+  if (!actor) return refuse("Only people who may open medical documents reopen sick leave cases.");
+  const result = await reopenSickCase(actor, { caseId: text(input?.caseId, 60) ?? "", reason: text(input?.reason, 500) });
   if (result.ok) refresh(input.caseId);
   return result;
 }

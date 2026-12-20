@@ -272,6 +272,22 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await expect(page.getByTestId("sick-case-nis-confirmed")).toContainText("Confirmed 1,500.00");
     await expect(page.getByTestId("sick-case-nis-confirmed")).not.toContainText("next regular payslip");
 
+    // The HR officer reviews the case; it can't close while the sick leave goes on.
+    await signIn(page, MEDICAL);
+    await page.goto(caseHref);
+    const history = page.getByTestId("sick-case-history");
+    await expect(history).toContainText("Opened");
+    await history.getByRole("button", { name: "Record a review" }).click();
+    await history.getByLabel("What the review found").fill("E2E: phased return discussed");
+    await history.getByRole("button", { name: "Record the review" }).click();
+    await expect(history).toContainText("E2E: phased return discussed", { timeout: SETTLE });
+    await expect(history).toContainText("Reviewed");
+    await history.getByRole("button", { name: "Close the case" }).click();
+    await history.getByLabel("Why it closes").fill("E2E: back at work");
+    await history.getByRole("button", { name: "Close the case" }).click();
+    await expect(page.getByText(/The sick leave goes on to/).first()).toBeVisible({ timeout: SETTLE });
+    await expect(history).not.toContainText("Closed");
+
     // The employee cannot open the case or its documents.
     await signIn(page, EMPLOYEE);
     expect((await page.request.get(href!)).status()).toBe(404);

@@ -22,6 +22,8 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
+import { getSickCaseAlerts } from "@/src/modules/hr/data/get-sick-case-alerts";
+import type { SickCaseAlert } from "@/src/modules/hr/lib/sick-case-alerts";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { todayIsoDate } from "@/src/lib/today";
 import { loadHomeStockAlerts, type HomeStockAlert } from "@/src/modules/inventory/data/get-stock-alerts";
@@ -61,6 +63,8 @@ export type OperationalHomeDashboard = {
   pendingLeaveCount: number;
   /** Absences someone reported, waiting on the viewer. */
   absenceNotices?: { id: string; employeeId: string; employeeName: string; from: string; reason: string }[];
+  /** Sick leave cases needing the viewer (leave.medical.view holders only). */
+  sickCaseAlerts?: SickCaseAlert[];
   contractsExpiring: {
     id: string;
     employeeId: string;
@@ -276,6 +280,9 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     : [];
   const absenceNotices = organizationId
     ? await noticesWaitingOn({ userId: capabilities.userId, organizationId, permissions: capabilities.permissions })
+    : [];
+  const sickCaseAlerts = organizationId && capabilities.can("leave.medical.view")
+    ? await getSickCaseAlerts(organizationId, todayIsoDate()).catch(() => [])
     : [];
   const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {
     ...(organizationId ? { organizationId } : {}),
@@ -665,6 +672,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     currentlyOnLeaveCount,
     pendingLeaveCount,
     absenceNotices: absenceNotices.map(({ id, employeeId, employeeName, from, reason }) => ({ id, employeeId, employeeName, from, reason })),
+    sickCaseAlerts,
     pendingLeaveForMe: pendingLeaveForMe.map((request) => ({
       id: request.id,
       requestNumber: request.requestNumber,

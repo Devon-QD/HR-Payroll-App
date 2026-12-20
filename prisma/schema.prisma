@@ -11101,6 +11101,8 @@ enum SickCaseEventKind {
   CLOSED
   REOPENED
   POLICY_MOVED
+  /// A review of the case (extended sick leave, step 7).
+  REVIEWED
 
   @@schema("hr")
 }

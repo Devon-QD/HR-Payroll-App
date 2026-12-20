@@ -41,6 +41,7 @@ export async function proposeSickDecision(actor: Actor, input: ProposeDecisionIn
   const now = input.now ?? new Date();
   const context = await loadCaseDecisionContext(prisma, actor.organizationId, input.caseId);
   if (!context) return refuse("We couldn't find this sick leave case. Refresh the page.");
+  if (context.sickCase.status === "CLOSED") return refuse("This case is closed. Reopen it first.");
   const active = new Set(context.classes.filter((c) => c.isActive).map((c) => c.id));
   const problem = checkDecisionPeriods(input.periods, context.ranges, active);
   if (problem) return refuse(problem);

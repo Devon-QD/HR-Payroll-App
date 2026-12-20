@@ -1870,7 +1870,8 @@ export const SickCaseEventKind = {
   LEFT: 'LEFT',
   CLOSED: 'CLOSED',
   REOPENED: 'REOPENED',
-  POLICY_MOVED: 'POLICY_MOVED'
+  POLICY_MOVED: 'POLICY_MOVED',
+  REVIEWED: 'REVIEWED'
 } as const
 
 export type SickCaseEventKind = (typeof SickCaseEventKind)[keyof typeof SickCaseEventKind]
