@@ -1,5 +1,6 @@
 import { parseLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
 import { prisma } from "@/lib/prisma";
+import { LEAVE_DOCUMENT_RULES_SELECT, toLeaveDocumentRule, type LeaveDocumentRule, type LeaveMissingDocumentMode, type LeaveRuleMatch } from "@/src/modules/hr/lib/leave-document-rules";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export type LeaveTypeListRecord = {
@@ -11,8 +12,13 @@ export type LeaveTypeListRecord = {
   unit: string;
   isPaid: boolean;
   requiresBalance: boolean;
-  requiresDocument: boolean;
-  documentRequiredAfter: string | null;
+  /** When a document is needed (Leave rules), and what happens while it is missing. */
+  documentRules: LeaveDocumentRule[];
+  documentRulesMatch: LeaveRuleMatch;
+  missingDocumentMode: LeaveMissingDocumentMode | null;
+  documentDueDays: number | null;
+  documentReminderDays: number | null;
+  allowsDocumentWaiver: boolean;
   minimumNoticeDays: number;
   waitBeforeUseMonths: number | null;
   waitCountsEachYear: boolean;
@@ -36,6 +42,15 @@ export type LeaveTypeListRecord = {
   entitlementRuleCount: number;
   employeeBalanceCount: number;
 };
+
+/** Document kinds an administrator can ask for (Settings → Leave document kinds). */
+export async function getLeaveDocumentKindOptions(organizationId: string, includeIds: string[] = []) {
+  return prisma.leaveDocumentKind.findMany({
+    where: { organizationId, OR: [{ isActive: true }, { id: { in: includeIds } }] },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true, isActive: true },
+  });
+}
 
 export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
   const sessionOrganizationId = await getSessionOrganizationId();
@@ -68,8 +83,12 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       unit: true,
       isPaid: true,
       requiresBalance: true,
-      requiresDocument: true,
-      documentRequiredAfter: true,
+      documentRulesMatch: true,
+      missingDocumentMode: true,
+      documentDueDays: true,
+      documentReminderDays: true,
+      allowsDocumentWaiver: true,
+      documentRules: LEAVE_DOCUMENT_RULES_SELECT,
       minimumNoticeDays: true,
       waitBeforeUseMonths: true,
       waitCountsEachYear: true,
@@ -104,8 +123,12 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     unit: leaveType.unit,
     isPaid: leaveType.isPaid,
     requiresBalance: leaveType.requiresBalance,
-    requiresDocument: leaveType.requiresDocument,
-    documentRequiredAfter: leaveType.documentRequiredAfter?.toString() ?? null,
+    documentRules: leaveType.documentRules.map(toLeaveDocumentRule),
+    documentRulesMatch: leaveType.documentRulesMatch,
+    missingDocumentMode: leaveType.missingDocumentMode,
+    documentDueDays: leaveType.documentDueDays,
+    documentReminderDays: leaveType.documentReminderDays,
+    allowsDocumentWaiver: leaveType.allowsDocumentWaiver,
     minimumNoticeDays: leaveType.minimumNoticeDays,
     waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
     waitCountsEachYear: leaveType.waitCountsEachYear,
@@ -129,6 +152,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
 }
 
 export type LeaveTypeDetailRecord = LeaveTypeListRecord & {
+  organizationId: string;
   colour: string | null;
   sortOrder: number;
   updatedAt: string;
@@ -159,6 +183,7 @@ export async function getLeaveTypeDetail(
       entitlementRules: {
         orderBy: [{ priority: "desc" }, { effectiveFrom: "desc" }],
       },
+      documentRules: LEAVE_DOCUMENT_RULES_SELECT,
       _count: {
         select: {
           entitlementRules: true,
@@ -181,8 +206,12 @@ export async function getLeaveTypeDetail(
     unit: leaveType.unit,
     isPaid: leaveType.isPaid,
     requiresBalance: leaveType.requiresBalance,
-    requiresDocument: leaveType.requiresDocument,
-    documentRequiredAfter: leaveType.documentRequiredAfter?.toString() ?? null,
+    documentRules: leaveType.documentRules.map(toLeaveDocumentRule),
+    documentRulesMatch: leaveType.documentRulesMatch,
+    missingDocumentMode: leaveType.missingDocumentMode,
+    documentDueDays: leaveType.documentDueDays,
+    documentReminderDays: leaveType.documentReminderDays,
+    allowsDocumentWaiver: leaveType.allowsDocumentWaiver,
     minimumNoticeDays: leaveType.minimumNoticeDays,
     waitBeforeUseMonths: leaveType.waitBeforeUseMonths,
     waitCountsEachYear: leaveType.waitCountsEachYear,
@@ -200,6 +229,7 @@ export async function getLeaveTypeDetail(
     leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
     isActive: leaveType.isActive,
+    organizationId: leaveType.organizationId,
     colour: leaveType.colour,
     sortOrder: leaveType.sortOrder,
     updatedAt: leaveType.updatedAt.toISOString(),

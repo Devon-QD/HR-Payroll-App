@@ -28,6 +28,7 @@ import {
   LEAVE_YEAR_BASIS_LABELS,
 } from "@/src/modules/hr/lib/leave-year";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { LeaveDocumentRulesFields, type LeaveDocumentKindOption } from "@/src/modules/hr/components/leave-document-rules-fields";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import {
   LEAVE_PAY_STEP_COUNT_LABEL,
@@ -153,8 +154,10 @@ function initialCategory(
 
 export function LeaveTypeForm({
   leaveType,
+  documentKinds,
 }: {
   leaveType?: LeaveTypeDetailRecord | null;
+  documentKinds: LeaveDocumentKindOption[];
 }) {
   const action = leaveType ? updateLeaveType : createLeaveType;
   const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
@@ -368,26 +371,6 @@ export function LeaveTypeForm({
           </div>
 
           <div className="space-y-2">
-            <label
-              className="text-sm font-medium"
-              htmlFor="documentRequiredAfter"
-            >
-              Document required after (days)
-            </label>
-            <Input
-              id="documentRequiredAfter"
-              name="documentRequiredAfter"
-              defaultValue={leaveType?.documentRequiredAfter ?? ""}
-            />
-            <p className="text-xs text-muted-foreground">
-              Required when calculated leave days are greater than this value
-              (SICK sandwich weekends count). Example: 2 → docs needed for 3+
-              days.
-            </p>
-          </div>
-
-
-          <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="sortOrder">
               Sort order
             </label>
@@ -557,11 +540,6 @@ export function LeaveTypeForm({
             defaultChecked={leaveType?.requiresBalance ?? true}
           />
           <CheckboxField
-            name="requiresDocument"
-            label="Requires document"
-            defaultChecked={leaveType?.requiresDocument ?? false}
-          />
-          <CheckboxField
             name="allowsHalfDay"
             label="Allows half day"
             defaultChecked={leaveType?.allowsHalfDay ?? false}
@@ -577,6 +555,19 @@ export function LeaveTypeForm({
             defaultChecked={leaveType?.isActive ?? true}
           />
         </div>
+
+        <LeaveDocumentRulesFields
+          rules={leaveType?.documentRules ?? []}
+          match={leaveType?.documentRulesMatch ?? "ANY"}
+          mode={leaveType?.missingDocumentMode ?? null}
+          dueDays={leaveType?.documentDueDays ?? null}
+          reminderDays={leaveType?.documentReminderDays ?? null}
+          allowsWaiver={leaveType?.allowsDocumentWaiver ?? false}
+          documentKinds={documentKinds}
+          isNew={!leaveType}
+          error={state.fieldErrors?.documentRules}
+          fieldErrors={state.fieldErrors}
+        />
 
         <PayStepsFields steps={leaveType?.paySteps ?? null} error={state.fieldErrors?.paySteps} offsetsNisBenefit={leaveType?.offsetsNisBenefit ?? false} />
       </SettingsSectionChrome>

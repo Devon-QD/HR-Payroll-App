@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   Eye,
+  FileCheck2,
   FileClock,
   FileSpreadsheet,
   FileText,
@@ -219,6 +220,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Leave categories, balance rules, and supporting-document requirements.",
         href: "/people/leave/types",
         icon: Layers,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Leave documents",
+        description:
+          "The documents leave types can ask for, such as a medical certificate.",
+        href: "/people/leave/document-kinds",
+        icon: FileCheck2,
         anyOf: LEAVE_MANAGE,
       },
       {

@@ -4,6 +4,8 @@ import { getLeaveRules } from "@/src/modules/hr/data/get-leave-rules";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
 import { isLeaveOverlapBlockingStatus } from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
 import {
+  LEAVE_DOCUMENT_RULES_SELECT,
+  toLeaveDocumentRule,
   evaluateLeaveApplication,
   type LeaveAbsenceRecord,
   type LeaveDocumentRuleSet,
@@ -30,19 +32,7 @@ export async function loadLeaveDocumentRuleSet(leaveTypeId: string): Promise<Lea
       documentDueDays: true,
       documentReminderDays: true,
       allowsDocumentWaiver: true,
-      documentRules: {
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-        select: {
-          kind: true,
-          days: true,
-          count: true,
-          dayBasis: true,
-          period: true,
-          periodMonths: true,
-          documentKindId: true,
-          documentKind: { select: { name: true } },
-        },
-      },
+      documentRules: LEAVE_DOCUMENT_RULES_SELECT,
     },
   });
   return {
@@ -51,16 +41,7 @@ export async function loadLeaveDocumentRuleSet(leaveTypeId: string): Promise<Lea
     documentDueDays: type.documentDueDays,
     documentReminderDays: type.documentReminderDays,
     allowsDocumentWaiver: type.allowsDocumentWaiver,
-    rules: type.documentRules.map((rule) => ({
-      kind: rule.kind,
-      days: rule.days == null ? null : Number(rule.days.toString()),
-      count: rule.count,
-      dayBasis: rule.dayBasis,
-      period: rule.period,
-      periodMonths: rule.periodMonths,
-      documentKindId: rule.documentKindId,
-      documentKindName: rule.documentKind?.name ?? null,
-    })),
+    rules: type.documentRules.map(toLeaveDocumentRule),
   };
 }
 

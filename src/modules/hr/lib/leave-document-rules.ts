@@ -534,3 +534,71 @@ export function leaveDocumentWaivable(input: { status: string; outstanding: bool
 
 export const DOCUMENT_WAIVER_REASON_MIN = 10;
 export const DOCUMENT_WAIVER_REASON_MAX = 1000;
+
+function plainDays(days: number, basis: LeaveDayBasis): string {
+  const word = basis === "CALENDAR" ? "calendar day" : "day";
+  return `${days} ${word}${days === 1 ? "" : "s"}`;
+}
+
+function plainPeriod(rule: Pick<LeaveDocumentRule, "period" | "periodMonths">): string {
+  return rule.period === "LAST_MONTHS" ? `in ${rule.periodMonths} month${rule.periodMonths === 1 ? "" : "s"}` : "in a leave year";
+}
+
+/** One rule in plain words, e.g. "One absence longer than 2 days → Medical certificate". */
+export function describeLeaveDocumentRule(rule: LeaveDocumentRule): string {
+  const what = rule.documentKindName ?? ANY_DOCUMENT_LABEL;
+  const when = (() => {
+    switch (rule.kind) {
+      case "ALWAYS":
+        return "Every request";
+      case "CONTINUOUS_OVER":
+        return `One absence longer than ${plainDays(rule.days ?? 0, rule.dayBasis)}`;
+      case "TOTAL_OVER":
+        return `More than ${plainDays(rule.days ?? 0, rule.dayBasis)} ${plainPeriod(rule)}`;
+      case "ABSENCES_OVER":
+        return `More than ${rule.count ?? 0} absence${rule.count === 1 ? "" : "s"} ${plainPeriod(rule)}`;
+      case "ORDINARY_USED_UP":
+        return "The balance is used up";
+      case "CONTINUES_EARLIER":
+        return "It carries on an earlier absence";
+    }
+  })();
+  return `${when} → ${what}`;
+}
+
+/** A leave type's rules in one line, for lists. */
+export function summariseLeaveDocumentRules(set: Pick<LeaveDocumentRuleSet, "match" | "rules">): string {
+  if (set.rules.length === 0) return "No document required";
+  const parts = set.rules.map(describeLeaveDocumentRule);
+  if (parts.length === 1) return parts[0];
+  return `${set.match === "ALL" ? "All of" : "Any of"}: ${parts.join("; ")}`;
+}
+
+/** A saved rule row (database) as the rules engine reads it. */
+export function toLeaveDocumentRule(rule: {
+  kind: LeaveDocumentRuleKind;
+  days: { toString(): string } | null;
+  count: number | null;
+  dayBasis: LeaveDayBasis;
+  period: LeaveRulePeriod | null;
+  periodMonths: number | null;
+  documentKindId: string | null;
+  documentKind: { name: string } | null;
+}): LeaveDocumentRule {
+  return {
+    kind: rule.kind,
+    days: rule.days == null ? null : Number(rule.days.toString()),
+    count: rule.count,
+    dayBasis: rule.dayBasis,
+    period: rule.period,
+    periodMonths: rule.periodMonths,
+    documentKindId: rule.documentKindId,
+    documentKindName: rule.documentKind?.name ?? null,
+  };
+}
+
+/** The select for saved rules, in order. */
+export const LEAVE_DOCUMENT_RULES_SELECT = {
+  orderBy: [{ sortOrder: "asc" as const }, { createdAt: "asc" as const }],
+  select: { kind: true, days: true, count: true, dayBasis: true, period: true, periodMonths: true, documentKindId: true, documentKind: { select: { name: true } } },
+} satisfies { orderBy: unknown[]; select: unknown };

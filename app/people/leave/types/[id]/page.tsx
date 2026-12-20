@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { summariseLeaveDocumentRules } from "@/src/modules/hr/lib/leave-document-rules";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Pencil, Plus } from "lucide-react";
@@ -94,11 +95,9 @@ export default async function LeaveTypeDetailPage({
         <div>
           <p className="text-xs text-muted-foreground">Documents</p>
           <p className="mt-1 text-sm font-medium">
-            {leaveType.requiresDocument
-              ? leaveType.documentRequiredAfter
-                ? `After ${leaveType.documentRequiredAfter} days`
-                : "Required"
-              : "Not required"}
+            {leaveType.documentRules.length === 0
+              ? "Not required"
+              : summariseLeaveDocumentRules({ match: leaveType.documentRulesMatch, rules: leaveType.documentRules })}
           </p>
         </div>
       </section>

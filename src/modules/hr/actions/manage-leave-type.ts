@@ -11,6 +11,89 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { isLeaveTypeCategory } from "@/src/modules/hr/lib/infer-leave-type-category";
 import { isLeaveYearBasis } from "@/src/modules/hr/lib/leave-year";
 import { checkLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
+import {
+  checkLeaveDocumentRule,
+  DOCUMENT_DUE_DAYS_MAX,
+  DOCUMENT_REMINDER_DAYS_MAX,
+  LEAVE_MISSING_DOCUMENT_MODES,
+  type LeaveDocumentRule,
+  type LeaveMissingDocumentMode,
+} from "@/src/modules/hr/lib/leave-document-rules";
+
+type CheckedDocumentRule = Omit<LeaveDocumentRule, "documentKindName">;
+
+const MAX_DOCUMENT_RULES = 10;
+
+/** The Documents section: rules (JSON from the form), how they combine, and missing-document handling. */
+function readDocumentSettings(formData: FormData, fieldErrors: Record<string, string>) {
+  let rules: CheckedDocumentRule[] = [];
+  try {
+    const raw = JSON.parse(String(formData.get("documentRules") ?? "[]")) as unknown;
+    const list = Array.isArray(raw) ? raw : [];
+    if (list.length > MAX_DOCUMENT_RULES) fieldErrors.documentRules = `Use at most ${MAX_DOCUMENT_RULES} document rules.`;
+    for (const item of list.slice(0, MAX_DOCUMENT_RULES)) {
+      const checked = checkLeaveDocumentRule((item ?? {}) as Parameters<typeof checkLeaveDocumentRule>[0]);
+      if (!checked.ok) {
+        fieldErrors.documentRules = checked.message;
+        break;
+      }
+      rules.push(checked.rule);
+    }
+  } catch {
+    fieldErrors.documentRules = "The document rules could not be read. Refresh the page and try again.";
+    rules = [];
+  }
+  const modeRaw = textValue(formData, "missingDocumentMode");
+  const missingDocumentMode = (LEAVE_MISSING_DOCUMENT_MODES as readonly string[]).includes(modeRaw)
+    ? (modeRaw as LeaveMissingDocumentMode)
+    : null;
+  const whole = (key: string, max: number, label: string) => {
+    const raw = textValue(formData, key);
+    if (!raw) return null;
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 0 || value > max) {
+      fieldErrors[key] = `${label}: enter whole days from 0 to ${max}.`;
+      return null;
+    }
+    return value;
+  };
+  return {
+    rules,
+    values: {
+      documentRulesMatch: formData.get("documentRulesMatch") === "ALL" ? ("ALL" as const) : ("ANY" as const),
+      missingDocumentMode,
+      documentDueDays: whole("documentDueDays", DOCUMENT_DUE_DAYS_MAX, "Days to bring the document"),
+      documentReminderDays: whole("documentReminderDays", DOCUMENT_REMINDER_DAYS_MAX, "Reminder"),
+      allowsDocumentWaiver: formData.get("allowsDocumentWaiver") === "on",
+    },
+  };
+}
+
+/** Document kinds named by the rules must be this organisation's. */
+async function documentKindsBelong(organizationId: string, rules: CheckedDocumentRule[]): Promise<boolean> {
+  const ids = [...new Set(rules.map((rule) => rule.documentKindId).filter((id): id is string => Boolean(id)))];
+  if (ids.length === 0) return true;
+  const found = await prisma.leaveDocumentKind.count({ where: { organizationId, id: { in: ids } } });
+  return found === ids.length;
+}
+
+async function replaceDocumentRules(tx: Prisma.TransactionClient, leaveTypeId: string, rules: CheckedDocumentRule[]) {
+  await tx.leaveDocumentRule.deleteMany({ where: { leaveTypeId } });
+  if (rules.length === 0) return;
+  await tx.leaveDocumentRule.createMany({
+    data: rules.map((rule, index) => ({
+      leaveTypeId,
+      kind: rule.kind,
+      days: rule.days == null ? null : new Prisma.Decimal(rule.days),
+      count: rule.count,
+      dayBasis: rule.dayBasis,
+      period: rule.period,
+      periodMonths: rule.periodMonths,
+      documentKindId: rule.documentKindId,
+      sortOrder: index,
+    })),
+  });
+}
 
 /** "YES" / "NO" from the form; anything else follows the default (sick leave only). */
 function weekendChoice(value: FormDataEntryValue | null): boolean | null {
@@ -58,10 +141,6 @@ function validateLeaveType(formData: FormData) {
   const name = textValue(formData, "name");
   const description = nullableText(formData, "description");
   const categoryRaw = textValue(formData, "category") || LeaveTypeCategory.OTHER;
-  const documentRequiredAfterRaw = nullableText(
-    formData,
-    "documentRequiredAfter",
-  );
   const maximumConsecutiveDaysRaw = nullableText(
     formData,
     "maximumConsecutiveDays",
@@ -116,11 +195,7 @@ function validateLeaveType(formData: FormData) {
     fieldErrors.sortOrder = "Sort order must be an integer.";
   }
 
-  const documentRequiredAfter = parseOptionalDecimal(documentRequiredAfterRaw);
-  if (documentRequiredAfterRaw && !documentRequiredAfter) {
-    fieldErrors.documentRequiredAfter =
-      "Enter a valid non-negative number of days.";
-  }
+  const documents = readDocumentSettings(formData, fieldErrors);
 
   const maximumConsecutiveDays = parseOptionalDecimal(
     maximumConsecutiveDaysRaw,
@@ -177,6 +252,7 @@ function validateLeaveType(formData: FormData) {
   return {
     valid: Object.keys(fieldErrors).length === 0,
     fieldErrors,
+    documentRules: documents.rules,
     values: {
       code,
       name,
@@ -184,8 +260,7 @@ function validateLeaveType(formData: FormData) {
       category,
       isPaid: formData.get("isPaid") === "on",
       requiresBalance: formData.get("requiresBalance") === "on",
-      requiresDocument: formData.get("requiresDocument") === "on",
-      documentRequiredAfter,
+      ...documents.values,
       minimumNoticeDays,
       waitBeforeUseMonths: waitBeforeUseMonths > 0 ? waitBeforeUseMonths : null,
       waitCountsEachYear: waitBeforeUseMonths > 0 && formData.get("waitCountsEachYear") === "on",
@@ -273,15 +348,23 @@ export async function createLeaveType(
     };
   }
 
+  if (!(await documentKindsBelong(organizationId, validation.documentRules))) {
+    return { status: "error", message: "A document rule names a document kind that no longer exists. Choose it again.", fieldErrors: { documentRules: "Choose the document again." } };
+  }
+
   const metadata = await getAuditRequestMetadata(formData);
 
   try {
-    const created = await prisma.leaveType.create({
-      data: {
-        organizationId,
-        ...validation.values,
-        paySteps: validation.values.paySteps ?? Prisma.DbNull,
-      },
+    const created = await prisma.$transaction(async (tx) => {
+      const row = await tx.leaveType.create({
+        data: {
+          organizationId,
+          ...validation.values,
+          paySteps: validation.values.paySteps ?? Prisma.DbNull,
+        },
+      });
+      await replaceDocumentRules(tx, row.id, validation.documentRules);
+      return row;
     });
 
     await prisma.auditEvent.create({
@@ -292,7 +375,7 @@ export async function createLeaveType(
         entityType: "LeaveType",
         entityId: created.id,
         description: `Created leave type ${created.code}.`,
-        newValues: validation.values,
+        newValues: { ...validation.values, documentRules: validation.documentRules },
         ipAddress: metadata.ipAddress,
         userAgent: metadata.userAgent,
         clientHostName: metadata.clientHostName,
@@ -389,12 +472,19 @@ export async function updateLeaveType(
     };
   }
 
+  if (!(await documentKindsBelong(existing.organizationId, validation.documentRules))) {
+    return { status: "error", message: "A document rule names a document kind that no longer exists. Choose it again.", fieldErrors: { documentRules: "Choose the document again." } };
+  }
+
   const metadata = await getAuditRequestMetadata(formData);
 
   try {
-    await prisma.leaveType.update({
-      where: { id },
-      data: { ...validation.values, paySteps: validation.values.paySteps ?? Prisma.DbNull },
+    await prisma.$transaction(async (tx) => {
+      await tx.leaveType.update({
+        where: { id },
+        data: { ...validation.values, paySteps: validation.values.paySteps ?? Prisma.DbNull },
+      });
+      await replaceDocumentRules(tx, id, validation.documentRules);
     });
 
     await prisma.auditEvent.create({
@@ -405,7 +495,7 @@ export async function updateLeaveType(
         entityType: "LeaveType",
         entityId: id,
         description: `Updated leave type ${validation.values.code}.`,
-        newValues: validation.values,
+        newValues: { ...validation.values, documentRules: validation.documentRules },
         ipAddress: metadata.ipAddress,
         userAgent: metadata.userAgent,
         clientHostName: metadata.clientHostName,
