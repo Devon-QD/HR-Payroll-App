@@ -232,6 +232,8 @@ src/modules/hr/lib/job-description-org-placement.test.ts
 src/modules/hr/lib/job-description-org-placement.ts
 src/modules/hr/lib/job-description-word-parse.test.ts
 src/modules/hr/lib/job-description-word-parse.ts
+src/modules/hr/lib/leave-document-requirement.test.ts
+src/modules/hr/lib/leave-document-requirement.ts
 src/modules/hr/lib/organization-chart-governance.test.ts
 src/modules/hr/lib/organization-chart-governance.ts
 src/modules/hr/lib/organization-chart-override-placement.test.ts
