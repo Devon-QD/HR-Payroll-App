@@ -159,6 +159,31 @@ vi.mock("@/src/modules/hr/data/get-organization-holidays", () => ({
   getOrganizationHolidayDatesInRange: async () => [],
 }));
 
+// The document rules have their own tests; here no document is ever needed.
+vi.mock("@/src/modules/hr/services/evaluate-leave-documents", async () => {
+  const rules = await import("@/src/modules/hr/lib/leave-document-rules");
+  return {
+    evaluateLeaveDocuments: async (input: { leaveTypeId: string; leaveTypeName: string; category: string; startDate: Date; endDate: Date; quantity: number }) =>
+      rules.evaluateLeaveApplication({
+        request: {
+          leaveTypeId: input.leaveTypeId,
+          leaveTypeName: input.leaveTypeName,
+          category: input.category,
+          startDate: input.startDate.toISOString().slice(0, 10),
+          endDate: input.endDate.toISOString().slice(0, 10),
+          quantity: input.quantity,
+        },
+        ruleSet: { match: "ANY", rules: [], missingDocumentMode: null, documentDueDays: null, documentReminderDays: null, allowsDocumentWaiver: false },
+        history: [],
+        gap: { days: 2, basis: "WORKING" },
+        holidays: new Set(),
+        leaveYear: null,
+        available: null,
+        requiresBalance: false,
+      }),
+  };
+});
+
 import { Prisma } from "@/generated/prisma/client";
 import { postLeaveCarryForwards } from "@/src/modules/hr/services/post-leave-carry-forward";
 import {

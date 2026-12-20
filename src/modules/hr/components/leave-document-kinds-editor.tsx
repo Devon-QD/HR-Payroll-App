@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Save, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { useToastAction, useToastFormAction } from "@/src/lib/use-toast-action";
@@ -27,6 +28,7 @@ function KindRow({ kind }: { kind: LeaveDocumentKindRow }) {
   const router = useRouter();
   const [save, saving] = useToastAction(saveLeaveDocumentKind, idle, () => router.refresh());
   const [remove, removing] = useToastAction(deleteLeaveDocumentKind, idle, () => router.refresh());
+  const [confirm, confirmDialog] = useConfirm();
   const busy = saving || removing;
   return (
     <li className="rounded-lg border border-border p-3" data-testid="leave-document-kind-row">
@@ -55,8 +57,14 @@ function KindRow({ kind }: { kind: LeaveDocumentKindRow }) {
             variant="ghost"
             aria-label={`Delete ${kind.name}`}
             disabled={busy}
-            onClick={() => {
-              if (!window.confirm(`Delete "${kind.name}"? Requests already sent keep the name.`)) return;
+            onClick={async () => {
+              const ok = await confirm({
+                title: `Delete "${kind.name}"?`,
+                description: "Requests already sent keep the name.",
+                confirmLabel: "Delete",
+                tone: "destructive",
+              });
+              if (!ok) return;
               const data = new FormData();
               data.set("id", kind.id);
               remove(data);
@@ -66,6 +74,7 @@ function KindRow({ kind }: { kind: LeaveDocumentKindRow }) {
           </Button>
         </div>
       </form>
+      {confirmDialog}
       <p className="mt-2 text-xs text-muted-foreground">
         {kind.usedBy.length > 0 ? `Asked for by ${kind.usedBy.join(", ")}.` : "No leave type asks for it yet."}
       </p>
