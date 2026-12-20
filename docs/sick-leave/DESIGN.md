@@ -481,3 +481,33 @@ Tests at each step: pure tests for the evaluator and pay maths (exhausted and pa
 
   Everyone who can open the case sees it. The amounts are not medical.
 - **Not in this step.** Reminders (claim not started, deadline near, no decision after N weeks, confirmed amount not reconciled) are step 7. NI15 forms go on the case as documents (step 4) with a document kind.
+
+---
+
+## 19. As built: step 7 (reminders, reviews, closing and reopening)
+
+- **Reminders.** A pure rules file (`sick-case-alerts.ts`) works them out for each open case. Each has a fixed id (`sick-<kind>-<case>`), so it shows once and goes away when the thing is done.
+  - **Pay held until decided:** shown from a week before the first undecided extended day. It names the held days, and stays until a decision is applied; it is hidden while a decision waits for approval, because the engine's own task covers that.
+  - **Review due:** from the current stage's "review every N days". It counts from the start of the latest decided period with a stage, or from the last review, and shows N days ahead.
+  - **Certificate runs out:** the latest day a case document covers, but only while the sick leave goes on past it.
+  - **NIS claim not sent:** shown before the claim deadline (Pay rules: days to claim), until a claim is past Not started.
+  - **Ready to close:** shown N days after the last sick day, when nothing is undecided or waiting.
+- **Where reminders show.**
+  - **Home "Needs you":** under the existing Leave kind, so they rotate with leave alerts and the Customise Home switch covers them. No new rotation kind was added.
+  - **The shared calendar:** a new "Sick leave cases" kind with its own switch. Overdue reminders show on today. It shows only in the organisation-wide view, not team or department views.
+  - Both are only for `leave.medical.view` holders. No medical detail is shown: only names, dates and case numbers.
+- **Settings.** One setting, `hr.sickCaseAlerts`, edited under Sick leave policies → Case reminders:
+  - review: 7 days before;
+  - certificate: 3 days before;
+  - NIS claim: 3 days before;
+  - ready to close: 7 days after the last day.
+- **Reviews.** "Record a review" (medical holders, a note is required) logs a REVIEWED case event (one new enum value, migration `20270320090000_sick_case_reviews`). The next review falls due from it. Review notes are hidden from people without medical access.
+- **Closing.** Medical holders close a case with a reason. It is refused while a decision waits, while any extended day is undecided (its pay is still held), or before the last sick day has passed.
+  - After closing, a later sick request starts a new case.
+  - Decisions on a closed case are refused until it is reopened.
+- **Reopening.** Done with a reason. It is refused while the person has another open case, so one case is open at a time.
+- **Case page.** A "Case history" card shows open or closed, the close reason, every event (opened, joined, reviewed, closed, reopened) with who did it and when, and the actions.
+- **Not in this step.** Some alerts from §9.1 are not built:
+  - "Ordinary sick days almost used": the existing leave balance alerts cover it.
+  - "Pay class changed" messages: the decision subject already messages the employee.
+  - "Finance pay adjustment waiting": step 8's Finance view.

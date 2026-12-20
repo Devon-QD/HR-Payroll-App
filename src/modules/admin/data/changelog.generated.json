@@ -1,5 +1,82 @@
 [
   {
+    "version": "v0.230.0",
+    "title": "Sick leave case reminders, reviews, closing and reopening",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Step 7 of extended sick leave (docs/sick-leave/DESIGN.md §19)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Reminders on Home and the shared calendar** for people who decide sick leave:",
+                "children": [
+                  {
+                    "text": "**pay held until decided**, naming the held days;",
+                    "children": []
+                  },
+                  {
+                    "text": "**review due**, from each stage's \"review every\" days;",
+                    "children": []
+                  },
+                  {
+                    "text": "**certificate runs out** while the absence goes on;",
+                    "children": []
+                  },
+                  {
+                    "text": "**NIS claim not sent** as the deadline nears;",
+                    "children": []
+                  },
+                  {
+                    "text": "**ready to close** after the last sick day. On Home they show under Leave in \"Needs you\". The calendar gets a new \"Sick leave cases\" switch. Neither shows medical detail.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Timings are a setting:** Sick leave policies → Case reminders (7, 3, 3 and 7 days by default).",
+                "children": []
+              },
+              {
+                "text": "**The case page** gains a \"Case history\" card:",
+                "children": [
+                  {
+                    "text": "Record a review;",
+                    "children": []
+                  },
+                  {
+                    "text": "Close the case, with a reason, once the last sick day is past and nothing is undecided or waiting;",
+                    "children": []
+                  },
+                  {
+                    "text": "Reopen, with a reason, if the person has no other open case. Every event is listed with who did it and when.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**A later sick request after closing starts a new case.** Decisions on a closed case are refused until it is reopened.",
+                "children": []
+              },
+              {
+                "text": "Fixed an old note on Sick leave policies that said policies weren't used yet.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.229.0",
     "title": "NIS sickness benefit claims on sick leave cases",
     "sections": [
