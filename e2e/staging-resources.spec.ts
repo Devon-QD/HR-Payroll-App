@@ -67,7 +67,7 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   await expect(page.getByRole("heading", { level: 1, name: "Inventory" })).toBeVisible({ timeout: 30_000 });
 });
 
-test("stock to reorder reaches Home's Needs you, with one Resources count for assets and stock", async ({ page }) => {
+test("stock to reorder reaches Home's Needs you, and the header dot is not green", async ({ page }) => {
   await signIn(page);
   // Staging carries production's stock: check only when some of it needs ordering.
   await page.goto("/assets/overview");
@@ -76,11 +76,11 @@ test("stock to reorder reaches Home's Needs you, with one Resources count for as
   test.skip((await needing.count()) === 0, "no stock at or below its reorder point on this copy");
 
   await page.goto("/");
-  const chip = page.getByRole("link", { name: /^Resources \d+$/ }).first();
-  await expect(chip).toBeVisible({ timeout: 30_000 });
-  expect(await chip.getAttribute("href")).toMatch(/^\/assets\/(overview|inventory\?status=attention)$/);
-  await chip.click();
-  await expect(page).toHaveURL(/\/assets\/(overview|inventory\?status=attention)$/);
+  // Since v0.222.0 the header has one status dot instead of count bubbles; the detail is on the card.
+  await expect(page.getByTestId("needs-you-focus")).toHaveAttribute("data-item-ids", /(^| )stock-/, { timeout: 30_000 });
+  const dot = page.locator('[data-slot="page-header"] [data-testid="home-status-dot"]');
+  await expect(dot).toHaveAttribute("data-tone", /^(overdue|upcoming)$/);
+  await expect(page.getByRole("link", { name: /^Resources \d+$/ })).toHaveCount(0);
 });
 
 test("ask for stock, see it wait for a decision, and withdraw it", async ({ page }) => {
