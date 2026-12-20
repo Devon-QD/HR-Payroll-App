@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.221.0",
+    "title": "One spelling per model, and several of a model at once",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Add several of this model.** On an asset's page, the Same model card has a new button that opens Bulk receive with that machine's type, make, model, supplier, cost and currency already filled in. Add the dates and the serial numbers (typed, pasted from a spreadsheet column, or scanned) and send the batch for review. Each one also gets that machine's category details, department and description.",
+                "children": []
+              },
+              {
+                "text": "**One spelling per make and model.** The Make and Model boxes suggest the names already on the register. Typing one again with other capitals, spaces or dashes, or with the make inside the model, saves the register's spelling, so it joins the same model instead of starting a new one. A near miss (one letter off, or 0 for O) asks \"Did you mean …?\". Names already saved are not changed.",
+                "children": []
+              },
+              {
+                "text": "**Serials checked before a batch is sent.** Bulk receive counts the serials as you go, flags one entered twice, and shows any already on the register (archived machines too) or waiting in another review, ignoring spaces, dashes and capitals. The same checks run when the batch is sent and when it is approved.",
+                "children": []
+              },
+              {
+                "text": "Bulk receive also has a Supplier box, linked to the shared supplier list.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.220.0",
     "title": "Recorded sick leave counts for pay",
     "sections": [
