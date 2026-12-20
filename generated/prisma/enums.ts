@@ -1845,3 +1845,32 @@ export const SickStageDayBasis = {
 } as const
 
 export type SickStageDayBasis = (typeof SickStageDayBasis)[keyof typeof SickStageDayBasis]
+
+
+export const LeaveDayPortion = {
+  ORDINARY: 'ORDINARY',
+  EXTENDED: 'EXTENDED'
+} as const
+
+export type LeaveDayPortion = (typeof LeaveDayPortion)[keyof typeof LeaveDayPortion]
+
+
+export const SickCaseStatus = {
+  OPEN: 'OPEN',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  CLOSED: 'CLOSED'
+} as const
+
+export type SickCaseStatus = (typeof SickCaseStatus)[keyof typeof SickCaseStatus]
+
+
+export const SickCaseEventKind = {
+  OPENED: 'OPENED',
+  JOINED: 'JOINED',
+  LEFT: 'LEFT',
+  CLOSED: 'CLOSED',
+  REOPENED: 'REOPENED',
+  POLICY_MOVED: 'POLICY_MOVED'
+} as const
+
+export type SickCaseEventKind = (typeof SickCaseEventKind)[keyof typeof SickCaseEventKind]

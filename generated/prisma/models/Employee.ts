@@ -467,6 +467,7 @@ export type EmployeeWhereInput = {
   leaveOverrides?: Prisma.LeaveOverrideListRelationFilter
   absenceNotices?: Prisma.AbsenceNoticeListRelationFilter
   leaveCovers?: Prisma.LeaveRequestListRelationFilter
+  sickCases?: Prisma.SickCaseListRelationFilter
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementListRelationFilter
   correspondences?: Prisma.EmployeeCorrespondenceListRelationFilter
   credentials?: Prisma.EmployeeCredentialListRelationFilter
@@ -575,6 +576,7 @@ export type EmployeeOrderByWithRelationInput = {
   leaveOverrides?: Prisma.LeaveOverrideOrderByRelationAggregateInput
   absenceNotices?: Prisma.AbsenceNoticeOrderByRelationAggregateInput
   leaveCovers?: Prisma.LeaveRequestOrderByRelationAggregateInput
+  sickCases?: Prisma.SickCaseOrderByRelationAggregateInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementOrderByRelationAggregateInput
   correspondences?: Prisma.EmployeeCorrespondenceOrderByRelationAggregateInput
   credentials?: Prisma.EmployeeCredentialOrderByRelationAggregateInput
@@ -687,6 +689,7 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   leaveOverrides?: Prisma.LeaveOverrideListRelationFilter
   absenceNotices?: Prisma.AbsenceNoticeListRelationFilter
   leaveCovers?: Prisma.LeaveRequestListRelationFilter
+  sickCases?: Prisma.SickCaseListRelationFilter
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementListRelationFilter
   correspondences?: Prisma.EmployeeCorrespondenceListRelationFilter
   credentials?: Prisma.EmployeeCredentialListRelationFilter
@@ -871,6 +874,7 @@ export type EmployeeCreateInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -975,6 +979,7 @@ export type EmployeeUncheckedCreateInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -1079,6 +1084,7 @@ export type EmployeeUpdateInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -1183,6 +1189,7 @@ export type EmployeeUncheckedUpdateInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -2586,6 +2593,20 @@ export type EmployeeUpdateOneRequiredWithoutInventoryRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutInventoryRequestsInput, Prisma.EmployeeUpdateWithoutInventoryRequestsInput>, Prisma.EmployeeUncheckedUpdateWithoutInventoryRequestsInput>
 }
 
+export type EmployeeCreateNestedOneWithoutSickCasesInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutSickCasesInput, Prisma.EmployeeUncheckedCreateWithoutSickCasesInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutSickCasesInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneRequiredWithoutSickCasesNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutSickCasesInput, Prisma.EmployeeUncheckedCreateWithoutSickCasesInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutSickCasesInput
+  upsert?: Prisma.EmployeeUpsertWithoutSickCasesInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutSickCasesInput, Prisma.EmployeeUpdateWithoutSickCasesInput>, Prisma.EmployeeUncheckedUpdateWithoutSickCasesInput>
+}
+
 export type EmployeeCreateWithoutOrganizationInput = {
   id?: string
   employeeNumber: string
@@ -2667,6 +2688,7 @@ export type EmployeeCreateWithoutOrganizationInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -2770,6 +2792,7 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2940,6 +2963,7 @@ export type EmployeeCreateWithoutUserInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -3043,6 +3067,7 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3162,6 +3187,7 @@ export type EmployeeUpdateWithoutUserInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -3265,6 +3291,7 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3367,6 +3394,7 @@ export type EmployeeCreateWithoutDepartmentInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -3470,6 +3498,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3600,6 +3629,7 @@ export type EmployeeCreateWithoutDepartmentAssetRolesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -3703,6 +3733,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentAssetRolesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3822,6 +3853,7 @@ export type EmployeeUpdateWithoutDepartmentAssetRolesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -3925,6 +3957,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentAssetRolesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4027,6 +4060,7 @@ export type EmployeeCreateWithoutPositionInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -4130,6 +4164,7 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4259,6 +4294,7 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -4362,6 +4398,7 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4491,6 +4528,7 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -4594,6 +4632,7 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4713,6 +4752,7 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -4816,6 +4856,7 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4919,6 +4960,7 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -5022,6 +5064,7 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5141,6 +5184,7 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -5244,6 +5288,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5347,6 +5392,7 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -5450,6 +5496,7 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5569,6 +5616,7 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -5672,6 +5720,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5775,6 +5824,7 @@ export type EmployeeCreateWithoutLeaveOverridesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -5878,6 +5928,7 @@ export type EmployeeUncheckedCreateWithoutLeaveOverridesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5997,6 +6048,7 @@ export type EmployeeUpdateWithoutLeaveOverridesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -6100,6 +6152,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveOverridesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6203,6 +6256,7 @@ export type EmployeeCreateWithoutLeavePlanDraftsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -6306,6 +6360,7 @@ export type EmployeeUncheckedCreateWithoutLeavePlanDraftsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6425,6 +6480,7 @@ export type EmployeeUpdateWithoutLeavePlanDraftsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -6528,6 +6584,7 @@ export type EmployeeUncheckedUpdateWithoutLeavePlanDraftsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6631,6 +6688,7 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -6734,6 +6792,7 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6842,6 +6901,7 @@ export type EmployeeCreateWithoutLeaveCoversInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftCreateNestedManyWithoutEmployeeInput
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -6945,6 +7005,7 @@ export type EmployeeUncheckedCreateWithoutLeaveCoversInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedCreateNestedManyWithoutEmployeeInput
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7064,6 +7125,7 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -7167,6 +7229,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7281,6 +7344,7 @@ export type EmployeeUpdateWithoutLeaveCoversInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUpdateManyWithoutEmployeeNestedInput
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -7384,6 +7448,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveCoversInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7487,6 +7552,7 @@ export type EmployeeCreateWithoutDutySignOffsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -7590,6 +7656,7 @@ export type EmployeeUncheckedCreateWithoutDutySignOffsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7709,6 +7776,7 @@ export type EmployeeUpdateWithoutDutySignOffsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -7812,6 +7880,7 @@ export type EmployeeUncheckedUpdateWithoutDutySignOffsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7915,6 +7984,7 @@ export type EmployeeCreateWithoutAbsenceNoticesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftCreateNestedManyWithoutEmployeeInput
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -8018,6 +8088,7 @@ export type EmployeeUncheckedCreateWithoutAbsenceNoticesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedCreateNestedManyWithoutEmployeeInput
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8137,6 +8208,7 @@ export type EmployeeUpdateWithoutAbsenceNoticesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUpdateManyWithoutEmployeeNestedInput
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -8240,6 +8312,7 @@ export type EmployeeUncheckedUpdateWithoutAbsenceNoticesInput = {
   leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8344,6 +8417,7 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
   trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
@@ -8447,6 +8521,7 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8566,6 +8641,7 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
@@ -8669,6 +8745,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8772,6 +8849,7 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
   trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
@@ -8875,6 +8953,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8994,6 +9073,7 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
@@ -9097,6 +9177,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9200,6 +9281,7 @@ export type EmployeeCreateWithoutCredentialsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
@@ -9303,6 +9385,7 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9422,6 +9505,7 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
@@ -9525,6 +9609,7 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9628,6 +9713,7 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -9731,6 +9817,7 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9850,6 +9937,7 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -9953,6 +10041,7 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10056,6 +10145,7 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -10159,6 +10249,7 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10278,6 +10369,7 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -10381,6 +10473,7 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10484,6 +10577,7 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -10587,6 +10681,7 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10706,6 +10801,7 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -10809,6 +10905,7 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10912,6 +11009,7 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -11015,6 +11113,7 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11134,6 +11233,7 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -11237,6 +11337,7 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11340,6 +11441,7 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -11443,6 +11545,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11562,6 +11665,7 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -11665,6 +11769,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11767,6 +11872,7 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -11870,6 +11976,7 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11989,6 +12096,7 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -12092,6 +12200,7 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12195,6 +12304,7 @@ export type EmployeeCreateWithoutContractsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -12298,6 +12408,7 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12417,6 +12528,7 @@ export type EmployeeUpdateWithoutContractsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -12520,6 +12632,7 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12623,6 +12736,7 @@ export type EmployeeCreateWithoutJobChangesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -12726,6 +12840,7 @@ export type EmployeeUncheckedCreateWithoutJobChangesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12845,6 +12960,7 @@ export type EmployeeUpdateWithoutJobChangesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -12948,6 +13064,7 @@ export type EmployeeUncheckedUpdateWithoutJobChangesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13051,6 +13168,7 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -13154,6 +13272,7 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13273,6 +13392,7 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -13376,6 +13496,7 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13479,6 +13600,7 @@ export type EmployeeCreateWithoutLifecycleDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -13582,6 +13704,7 @@ export type EmployeeUncheckedCreateWithoutLifecycleDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13701,6 +13824,7 @@ export type EmployeeUpdateWithoutLifecycleDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -13804,6 +13928,7 @@ export type EmployeeUncheckedUpdateWithoutLifecycleDocumentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13908,6 +14033,7 @@ export type EmployeeCreateWithoutRegistrationInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -14011,6 +14137,7 @@ export type EmployeeUncheckedCreateWithoutRegistrationInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14130,6 +14257,7 @@ export type EmployeeUpdateWithoutRegistrationInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -14233,6 +14361,7 @@ export type EmployeeUncheckedUpdateWithoutRegistrationInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14336,6 +14465,7 @@ export type EmployeeCreateWithoutPreviousPeriodsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -14439,6 +14569,7 @@ export type EmployeeUncheckedCreateWithoutPreviousPeriodsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14558,6 +14689,7 @@ export type EmployeeUpdateWithoutPreviousPeriodsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -14661,6 +14793,7 @@ export type EmployeeUncheckedUpdateWithoutPreviousPeriodsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14764,6 +14897,7 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -14867,6 +15001,7 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14986,6 +15121,7 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -15089,6 +15225,7 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15192,6 +15329,7 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -15295,6 +15433,7 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -15414,6 +15553,7 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -15517,6 +15657,7 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15619,6 +15760,7 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -15722,6 +15864,7 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -15841,6 +15984,7 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -15944,6 +16088,7 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -16047,6 +16192,7 @@ export type EmployeeCreateWithoutTd1RevisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -16150,6 +16296,7 @@ export type EmployeeUncheckedCreateWithoutTd1RevisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -16269,6 +16416,7 @@ export type EmployeeUpdateWithoutTd1RevisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -16372,6 +16520,7 @@ export type EmployeeUncheckedUpdateWithoutTd1RevisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -16475,6 +16624,7 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -16578,6 +16728,7 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -16697,6 +16848,7 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -16800,6 +16952,7 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -16903,6 +17056,7 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -17006,6 +17160,7 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -17125,6 +17280,7 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -17228,6 +17384,7 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -17331,6 +17488,7 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -17434,6 +17592,7 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -17553,6 +17712,7 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -17656,6 +17816,7 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -17759,6 +17920,7 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -17862,6 +18024,7 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -17981,6 +18144,7 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -18084,6 +18248,7 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -18187,6 +18352,7 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -18290,6 +18456,7 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -18409,6 +18576,7 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -18512,6 +18680,7 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -18615,6 +18784,7 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -18718,6 +18888,7 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -18837,6 +19008,7 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -18940,6 +19112,7 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -19043,6 +19216,7 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -19146,6 +19320,7 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -19265,6 +19440,7 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -19368,6 +19544,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -19471,6 +19648,7 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -19574,6 +19752,7 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -19693,6 +19872,7 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -19796,6 +19976,7 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -19899,6 +20080,7 @@ export type EmployeeCreateWithoutPayrollSuspensionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -20002,6 +20184,7 @@ export type EmployeeUncheckedCreateWithoutPayrollSuspensionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -20121,6 +20304,7 @@ export type EmployeeUpdateWithoutPayrollSuspensionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -20224,6 +20408,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollSuspensionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -20327,6 +20512,7 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -20430,6 +20616,7 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -20549,6 +20736,7 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -20652,6 +20840,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -20755,6 +20944,7 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -20858,6 +21048,7 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -20977,6 +21168,7 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -21080,6 +21272,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -21183,6 +21376,7 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -21286,6 +21480,7 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -21405,6 +21600,7 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -21508,6 +21704,7 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -21611,6 +21808,7 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -21714,6 +21912,7 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -21833,6 +22032,7 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -21936,6 +22136,7 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -22039,6 +22240,7 @@ export type EmployeeCreateWithoutTimeSheetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -22142,6 +22344,7 @@ export type EmployeeUncheckedCreateWithoutTimeSheetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -22261,6 +22464,7 @@ export type EmployeeUpdateWithoutTimeSheetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -22364,6 +22568,7 @@ export type EmployeeUncheckedUpdateWithoutTimeSheetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -22467,6 +22672,7 @@ export type EmployeeCreateWithoutPayslipsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -22570,6 +22776,7 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -22689,6 +22896,7 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -22792,6 +23000,7 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -22895,6 +23104,7 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -22998,6 +23208,7 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -23117,6 +23328,7 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -23220,6 +23432,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -23323,6 +23536,7 @@ export type EmployeeCreateWithoutPayrollStandingInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -23426,6 +23640,7 @@ export type EmployeeUncheckedCreateWithoutPayrollStandingInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -23545,6 +23760,7 @@ export type EmployeeUpdateWithoutPayrollStandingInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -23648,6 +23864,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollStandingInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -23751,6 +23968,7 @@ export type EmployeeCreateWithoutBackPayDecisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -23854,6 +24072,7 @@ export type EmployeeUncheckedCreateWithoutBackPayDecisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -23973,6 +24192,7 @@ export type EmployeeUpdateWithoutBackPayDecisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -24076,6 +24296,7 @@ export type EmployeeUncheckedUpdateWithoutBackPayDecisionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -24179,6 +24400,7 @@ export type EmployeeCreateWithoutNisBenefitOffsetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -24282,6 +24504,7 @@ export type EmployeeUncheckedCreateWithoutNisBenefitOffsetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -24401,6 +24624,7 @@ export type EmployeeUpdateWithoutNisBenefitOffsetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -24504,6 +24728,7 @@ export type EmployeeUncheckedUpdateWithoutNisBenefitOffsetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -24607,6 +24832,7 @@ export type EmployeeCreateWithoutTd4EmployeeYearsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -24710,6 +24936,7 @@ export type EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -24829,6 +25056,7 @@ export type EmployeeUpdateWithoutTd4EmployeeYearsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -24932,6 +25160,7 @@ export type EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -25035,6 +25264,7 @@ export type EmployeeCreateWithoutTd4CertificatesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -25138,6 +25368,7 @@ export type EmployeeUncheckedCreateWithoutTd4CertificatesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -25257,6 +25488,7 @@ export type EmployeeUpdateWithoutTd4CertificatesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -25360,6 +25592,7 @@ export type EmployeeUncheckedUpdateWithoutTd4CertificatesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -25463,6 +25696,7 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -25566,6 +25800,7 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -25685,6 +25920,7 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -25788,6 +26024,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -25892,6 +26129,7 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -25995,6 +26233,7 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -26103,6 +26342,7 @@ export type EmployeeCreateWithoutSetAsideAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -26206,6 +26446,7 @@ export type EmployeeUncheckedCreateWithoutSetAsideAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -26325,6 +26566,7 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -26428,6 +26670,7 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -26542,6 +26785,7 @@ export type EmployeeUpdateWithoutSetAsideAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -26645,6 +26889,7 @@ export type EmployeeUncheckedUpdateWithoutSetAsideAssetsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -26748,6 +26993,7 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -26851,6 +27097,7 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -26970,6 +27217,7 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -27073,6 +27321,7 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -27176,6 +27425,7 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -27279,6 +27529,7 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -27398,6 +27649,7 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -27501,6 +27753,7 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -27603,6 +27856,7 @@ export type EmployeeCreateWithoutExpenseClaimsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -27706,6 +27960,7 @@ export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -27825,6 +28080,7 @@ export type EmployeeUpdateWithoutExpenseClaimsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -27928,6 +28184,7 @@ export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -28031,6 +28288,7 @@ export type EmployeeCreateWithoutEmergencyContactsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -28134,6 +28392,7 @@ export type EmployeeUncheckedCreateWithoutEmergencyContactsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -28253,6 +28512,7 @@ export type EmployeeUpdateWithoutEmergencyContactsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -28356,6 +28616,7 @@ export type EmployeeUncheckedUpdateWithoutEmergencyContactsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -28459,6 +28720,7 @@ export type EmployeeCreateWithoutPolicySignaturesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -28562,6 +28824,7 @@ export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -28681,6 +28944,7 @@ export type EmployeeUpdateWithoutPolicySignaturesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -28784,6 +29048,7 @@ export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -28887,6 +29152,7 @@ export type EmployeeCreateWithoutPolicyQuizAttemptsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -28990,6 +29256,7 @@ export type EmployeeUncheckedCreateWithoutPolicyQuizAttemptsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -29109,6 +29376,7 @@ export type EmployeeUpdateWithoutPolicyQuizAttemptsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -29212,6 +29480,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyQuizAttemptsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -29315,6 +29584,7 @@ export type EmployeeCreateWithoutPolicyQuestionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -29418,6 +29688,7 @@ export type EmployeeUncheckedCreateWithoutPolicyQuestionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -29537,6 +29808,7 @@ export type EmployeeUpdateWithoutPolicyQuestionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -29640,6 +29912,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyQuestionsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -29743,6 +30016,7 @@ export type EmployeeCreateWithoutPolicyRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -29846,6 +30120,7 @@ export type EmployeeUncheckedCreateWithoutPolicyRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -29965,6 +30240,7 @@ export type EmployeeUpdateWithoutPolicyRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -30068,6 +30344,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -30171,6 +30448,7 @@ export type EmployeeCreateWithoutCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -30274,6 +30552,7 @@ export type EmployeeUncheckedCreateWithoutCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -30382,6 +30661,7 @@ export type EmployeeCreateWithoutCasesAgainstInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -30485,6 +30765,7 @@ export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -30604,6 +30885,7 @@ export type EmployeeUpdateWithoutCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -30707,6 +30989,7 @@ export type EmployeeUncheckedUpdateWithoutCasesInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -30821,6 +31104,7 @@ export type EmployeeUpdateWithoutCasesAgainstInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -30924,6 +31208,7 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -31027,6 +31312,7 @@ export type EmployeeCreateWithoutEmploymentRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -31130,6 +31416,7 @@ export type EmployeeUncheckedCreateWithoutEmploymentRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -31249,6 +31536,7 @@ export type EmployeeUpdateWithoutEmploymentRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -31352,6 +31640,7 @@ export type EmployeeUncheckedUpdateWithoutEmploymentRecordsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -31456,6 +31745,7 @@ export type EmployeeCreateWithoutInventoryIssuedToInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -31559,6 +31849,7 @@ export type EmployeeUncheckedCreateWithoutInventoryIssuedToInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -31678,6 +31969,7 @@ export type EmployeeUpdateWithoutInventoryIssuedToInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -31781,6 +32073,7 @@ export type EmployeeUncheckedUpdateWithoutInventoryIssuedToInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -31884,6 +32177,7 @@ export type EmployeeCreateWithoutInventoryRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
@@ -31987,6 +32281,7 @@ export type EmployeeUncheckedCreateWithoutInventoryRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
   leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
   credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
@@ -32106,6 +32401,7 @@ export type EmployeeUpdateWithoutInventoryRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -32209,6 +32505,7 @@ export type EmployeeUncheckedUpdateWithoutInventoryRequestsInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -32228,6 +32525,438 @@ export type EmployeeUncheckedUpdateWithoutInventoryRequestsInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutSickCasesInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollStanding?: Prisma.EmployeePayrollStandingCreateNestedOneWithoutEmployeeInput
+  timeSheets?: Prisma.TimeSheetCreateNestedManyWithoutEmployeeInput
+  jobChanges?: Prisma.EmployeeJobChangeCreateNestedManyWithoutEmployeeInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentCreateNestedManyWithoutEmployeeInput
+  dutySignOffs?: Prisma.DutySignOffCreateNestedManyWithoutEmployeeInput
+  backPayDecisions?: Prisma.BackPayDecisionCreateNestedManyWithoutEmployeeInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptCreateNestedManyWithoutEmployeeInput
+  policyQuestions?: Prisma.PolicyQuestionCreateNestedManyWithoutEmployeeInput
+  policyRequests?: Prisma.PolicyRequestCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  payrollSuspensions?: Prisma.PayrollSuspensionCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactCreateNestedManyWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftCreateNestedManyWithoutEmployeeInput
+  leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
+  absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
+  leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
+  inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutSickCasesInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUncheckedCreateNestedOneWithoutEmployeeInput
+  timeSheets?: Prisma.TimeSheetUncheckedCreateNestedManyWithoutEmployeeInput
+  jobChanges?: Prisma.EmployeeJobChangeUncheckedCreateNestedManyWithoutEmployeeInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedCreateNestedManyWithoutEmployeeInput
+  backPayDecisions?: Prisma.BackPayDecisionUncheckedCreateNestedManyWithoutEmployeeInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUncheckedCreateNestedManyWithoutEmployeeInput
+  policyQuestions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutEmployeeInput
+  policyRequests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
+  inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutSickCasesInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutSickCasesInput, Prisma.EmployeeUncheckedCreateWithoutSickCasesInput>
+}
+
+export type EmployeeUpsertWithoutSickCasesInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutSickCasesInput, Prisma.EmployeeUncheckedUpdateWithoutSickCasesInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutSickCasesInput, Prisma.EmployeeUncheckedCreateWithoutSickCasesInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutSickCasesInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutSickCasesInput, Prisma.EmployeeUncheckedUpdateWithoutSickCasesInput>
+}
+
+export type EmployeeUpdateWithoutSickCasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUpdateOneWithoutEmployeeNestedInput
+  timeSheets?: Prisma.TimeSheetUpdateManyWithoutEmployeeNestedInput
+  jobChanges?: Prisma.EmployeeJobChangeUpdateManyWithoutEmployeeNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUpdateManyWithoutEmployeeNestedInput
+  dutySignOffs?: Prisma.DutySignOffUpdateManyWithoutEmployeeNestedInput
+  backPayDecisions?: Prisma.BackPayDecisionUpdateManyWithoutEmployeeNestedInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUpdateManyWithoutEmployeeNestedInput
+  policyQuestions?: Prisma.PolicyQuestionUpdateManyWithoutEmployeeNestedInput
+  policyRequests?: Prisma.PolicyRequestUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUpdateManyWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUpdateManyWithoutEmployeeNestedInput
+  leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
+  absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
+  leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
+  inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutSickCasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUncheckedUpdateOneWithoutEmployeeNestedInput
+  timeSheets?: Prisma.TimeSheetUncheckedUpdateManyWithoutEmployeeNestedInput
+  jobChanges?: Prisma.EmployeeJobChangeUncheckedUpdateManyWithoutEmployeeNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedUpdateManyWithoutEmployeeNestedInput
+  backPayDecisions?: Prisma.BackPayDecisionUncheckedUpdateManyWithoutEmployeeNestedInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyQuestions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyRequests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
+  inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateManyOrganizationInput = {
@@ -32347,6 +33076,7 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -32450,6 +33180,7 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -32625,6 +33356,7 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -32728,6 +33460,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -32903,6 +33636,7 @@ export type EmployeeUpdateWithoutPositionInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -33006,6 +33740,7 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -33181,6 +33916,7 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
@@ -33284,6 +34020,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
   correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
   credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -33392,6 +34129,7 @@ export type EmployeeCountOutputType = {
   leaveOverrides: number
   absenceNotices: number
   leaveCovers: number
+  sickCases: number
   leaveAcknowledgements: number
   correspondences: number
   credentials: number
@@ -33457,6 +34195,7 @@ export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   leaveOverrides?: boolean | EmployeeCountOutputTypeCountLeaveOverridesArgs
   absenceNotices?: boolean | EmployeeCountOutputTypeCountAbsenceNoticesArgs
   leaveCovers?: boolean | EmployeeCountOutputTypeCountLeaveCoversArgs
+  sickCases?: boolean | EmployeeCountOutputTypeCountSickCasesArgs
   leaveAcknowledgements?: boolean | EmployeeCountOutputTypeCountLeaveAcknowledgementsArgs
   correspondences?: boolean | EmployeeCountOutputTypeCountCorrespondencesArgs
   credentials?: boolean | EmployeeCountOutputTypeCountCredentialsArgs
@@ -33798,6 +34537,13 @@ export type EmployeeCountOutputTypeCountLeaveCoversArgs<ExtArgs extends runtime.
 /**
  * EmployeeCountOutputType without action
  */
+export type EmployeeCountOutputTypeCountSickCasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SickCaseWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
 export type EmployeeCountOutputTypeCountLeaveAcknowledgementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LeaveRequestAcknowledgementWhereInput
 }
@@ -34008,6 +34754,7 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   leaveOverrides?: boolean | Prisma.Employee$leaveOverridesArgs<ExtArgs>
   absenceNotices?: boolean | Prisma.Employee$absenceNoticesArgs<ExtArgs>
   leaveCovers?: boolean | Prisma.Employee$leaveCoversArgs<ExtArgs>
+  sickCases?: boolean | Prisma.Employee$sickCasesArgs<ExtArgs>
   leaveAcknowledgements?: boolean | Prisma.Employee$leaveAcknowledgementsArgs<ExtArgs>
   correspondences?: boolean | Prisma.Employee$correspondencesArgs<ExtArgs>
   credentials?: boolean | Prisma.Employee$credentialsArgs<ExtArgs>
@@ -34203,6 +34950,7 @@ export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   leaveOverrides?: boolean | Prisma.Employee$leaveOverridesArgs<ExtArgs>
   absenceNotices?: boolean | Prisma.Employee$absenceNoticesArgs<ExtArgs>
   leaveCovers?: boolean | Prisma.Employee$leaveCoversArgs<ExtArgs>
+  sickCases?: boolean | Prisma.Employee$sickCasesArgs<ExtArgs>
   leaveAcknowledgements?: boolean | Prisma.Employee$leaveAcknowledgementsArgs<ExtArgs>
   correspondences?: boolean | Prisma.Employee$correspondencesArgs<ExtArgs>
   credentials?: boolean | Prisma.Employee$credentialsArgs<ExtArgs>
@@ -34295,6 +35043,7 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      * Leave requests where this person covers the absent colleague.
      */
     leaveCovers: Prisma.$LeaveRequestPayload<ExtArgs>[]
+    sickCases: Prisma.$SickCasePayload<ExtArgs>[]
     leaveAcknowledgements: Prisma.$LeaveRequestAcknowledgementPayload<ExtArgs>[]
     correspondences: Prisma.$EmployeeCorrespondencePayload<ExtArgs>[]
     credentials: Prisma.$EmployeeCredentialPayload<ExtArgs>[]
@@ -34823,6 +35572,7 @@ export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends runtime
   leaveOverrides<T extends Prisma.Employee$leaveOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$leaveOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   absenceNotices<T extends Prisma.Employee$absenceNoticesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$absenceNoticesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AbsenceNoticePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveCovers<T extends Prisma.Employee$leaveCoversArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$leaveCoversArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sickCases<T extends Prisma.Employee$sickCasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$sickCasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveAcknowledgements<T extends Prisma.Employee$leaveAcknowledgementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$leaveAcknowledgementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestAcknowledgementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   correspondences<T extends Prisma.Employee$correspondencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$correspondencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCorrespondencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   credentials<T extends Prisma.Employee$credentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$credentialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -36474,6 +37224,30 @@ export type Employee$leaveCoversArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.LeaveRequestScalarFieldEnum | Prisma.LeaveRequestScalarFieldEnum[]
+}
+
+/**
+ * Employee.sickCases
+ */
+export type Employee$sickCasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SickCase
+   */
+  select?: Prisma.SickCaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SickCase
+   */
+  omit?: Prisma.SickCaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SickCaseInclude<ExtArgs> | null
+  where?: Prisma.SickCaseWhereInput
+  orderBy?: Prisma.SickCaseOrderByWithRelationInput | Prisma.SickCaseOrderByWithRelationInput[]
+  cursor?: Prisma.SickCaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SickCaseScalarFieldEnum | Prisma.SickCaseScalarFieldEnum[]
 }
 
 /**

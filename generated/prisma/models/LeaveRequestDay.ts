@@ -42,6 +42,7 @@ export type LeaveRequestDayMinAggregateOutputType = {
   isWorkingDay: boolean | null
   isPublicHoliday: boolean | null
   note: string | null
+  portion: $Enums.LeaveDayPortion | null
   createdAt: Date | null
 }
 
@@ -53,6 +54,7 @@ export type LeaveRequestDayMaxAggregateOutputType = {
   isWorkingDay: boolean | null
   isPublicHoliday: boolean | null
   note: string | null
+  portion: $Enums.LeaveDayPortion | null
   createdAt: Date | null
 }
 
@@ -64,6 +66,7 @@ export type LeaveRequestDayCountAggregateOutputType = {
   isWorkingDay: number
   isPublicHoliday: number
   note: number
+  portion: number
   createdAt: number
   _all: number
 }
@@ -85,6 +88,7 @@ export type LeaveRequestDayMinAggregateInputType = {
   isWorkingDay?: true
   isPublicHoliday?: true
   note?: true
+  portion?: true
   createdAt?: true
 }
 
@@ -96,6 +100,7 @@ export type LeaveRequestDayMaxAggregateInputType = {
   isWorkingDay?: true
   isPublicHoliday?: true
   note?: true
+  portion?: true
   createdAt?: true
 }
 
@@ -107,6 +112,7 @@ export type LeaveRequestDayCountAggregateInputType = {
   isWorkingDay?: true
   isPublicHoliday?: true
   note?: true
+  portion?: true
   createdAt?: true
   _all?: true
 }
@@ -205,6 +211,7 @@ export type LeaveRequestDayGroupByOutputType = {
   isWorkingDay: boolean
   isPublicHoliday: boolean
   note: string | null
+  portion: $Enums.LeaveDayPortion | null
   createdAt: Date
   _count: LeaveRequestDayCountAggregateOutputType | null
   _avg: LeaveRequestDayAvgAggregateOutputType | null
@@ -239,6 +246,7 @@ export type LeaveRequestDayWhereInput = {
   isWorkingDay?: Prisma.BoolFilter<"LeaveRequestDay"> | boolean
   isPublicHoliday?: Prisma.BoolFilter<"LeaveRequestDay"> | boolean
   note?: Prisma.StringNullableFilter<"LeaveRequestDay"> | string | null
+  portion?: Prisma.EnumLeaveDayPortionNullableFilter<"LeaveRequestDay"> | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestDay"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
 }
@@ -251,6 +259,7 @@ export type LeaveRequestDayOrderByWithRelationInput = {
   isWorkingDay?: Prisma.SortOrder
   isPublicHoliday?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  portion?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   leaveRequest?: Prisma.LeaveRequestOrderByWithRelationInput
 }
@@ -267,6 +276,7 @@ export type LeaveRequestDayWhereUniqueInput = Prisma.AtLeast<{
   isWorkingDay?: Prisma.BoolFilter<"LeaveRequestDay"> | boolean
   isPublicHoliday?: Prisma.BoolFilter<"LeaveRequestDay"> | boolean
   note?: Prisma.StringNullableFilter<"LeaveRequestDay"> | string | null
+  portion?: Prisma.EnumLeaveDayPortionNullableFilter<"LeaveRequestDay"> | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestDay"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
 }, "id" | "leaveRequestId_leaveDate">
@@ -279,6 +289,7 @@ export type LeaveRequestDayOrderByWithAggregationInput = {
   isWorkingDay?: Prisma.SortOrder
   isPublicHoliday?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  portion?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LeaveRequestDayCountOrderByAggregateInput
   _avg?: Prisma.LeaveRequestDayAvgOrderByAggregateInput
@@ -298,6 +309,7 @@ export type LeaveRequestDayScalarWhereWithAggregatesInput = {
   isWorkingDay?: Prisma.BoolWithAggregatesFilter<"LeaveRequestDay"> | boolean
   isPublicHoliday?: Prisma.BoolWithAggregatesFilter<"LeaveRequestDay"> | boolean
   note?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestDay"> | string | null
+  portion?: Prisma.EnumLeaveDayPortionNullableWithAggregatesFilter<"LeaveRequestDay"> | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequestDay"> | Date | string
 }
 
@@ -308,6 +320,7 @@ export type LeaveRequestDayCreateInput = {
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: string | null
+  portion?: $Enums.LeaveDayPortion | null
   createdAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutDaysInput
 }
@@ -320,6 +333,7 @@ export type LeaveRequestDayUncheckedCreateInput = {
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: string | null
+  portion?: $Enums.LeaveDayPortion | null
   createdAt?: Date | string
 }
 
@@ -330,6 +344,7 @@ export type LeaveRequestDayUpdateInput = {
   isWorkingDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublicHoliday?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portion?: Prisma.NullableEnumLeaveDayPortionFieldUpdateOperationsInput | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutDaysNestedInput
 }
@@ -342,6 +357,7 @@ export type LeaveRequestDayUncheckedUpdateInput = {
   isWorkingDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublicHoliday?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portion?: Prisma.NullableEnumLeaveDayPortionFieldUpdateOperationsInput | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -353,6 +369,7 @@ export type LeaveRequestDayCreateManyInput = {
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: string | null
+  portion?: $Enums.LeaveDayPortion | null
   createdAt?: Date | string
 }
 
@@ -363,6 +380,7 @@ export type LeaveRequestDayUpdateManyMutationInput = {
   isWorkingDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublicHoliday?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portion?: Prisma.NullableEnumLeaveDayPortionFieldUpdateOperationsInput | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -374,6 +392,7 @@ export type LeaveRequestDayUncheckedUpdateManyInput = {
   isWorkingDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublicHoliday?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portion?: Prisma.NullableEnumLeaveDayPortionFieldUpdateOperationsInput | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -400,6 +419,7 @@ export type LeaveRequestDayCountOrderByAggregateInput = {
   isWorkingDay?: Prisma.SortOrder
   isPublicHoliday?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  portion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -415,6 +435,7 @@ export type LeaveRequestDayMaxOrderByAggregateInput = {
   isWorkingDay?: Prisma.SortOrder
   isPublicHoliday?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  portion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -426,6 +447,7 @@ export type LeaveRequestDayMinOrderByAggregateInput = {
   isWorkingDay?: Prisma.SortOrder
   isPublicHoliday?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  portion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -475,6 +497,10 @@ export type LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestNestedInput = {
   deleteMany?: Prisma.LeaveRequestDayScalarWhereInput | Prisma.LeaveRequestDayScalarWhereInput[]
 }
 
+export type NullableEnumLeaveDayPortionFieldUpdateOperationsInput = {
+  set?: $Enums.LeaveDayPortion | null
+}
+
 export type LeaveRequestDayCreateWithoutLeaveRequestInput = {
   id?: string
   leaveDate: Date | string
@@ -482,6 +508,7 @@ export type LeaveRequestDayCreateWithoutLeaveRequestInput = {
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: string | null
+  portion?: $Enums.LeaveDayPortion | null
   createdAt?: Date | string
 }
 
@@ -492,6 +519,7 @@ export type LeaveRequestDayUncheckedCreateWithoutLeaveRequestInput = {
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: string | null
+  portion?: $Enums.LeaveDayPortion | null
   createdAt?: Date | string
 }
 
@@ -532,6 +560,7 @@ export type LeaveRequestDayScalarWhereInput = {
   isWorkingDay?: Prisma.BoolFilter<"LeaveRequestDay"> | boolean
   isPublicHoliday?: Prisma.BoolFilter<"LeaveRequestDay"> | boolean
   note?: Prisma.StringNullableFilter<"LeaveRequestDay"> | string | null
+  portion?: Prisma.EnumLeaveDayPortionNullableFilter<"LeaveRequestDay"> | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestDay"> | Date | string
 }
 
@@ -542,6 +571,7 @@ export type LeaveRequestDayCreateManyLeaveRequestInput = {
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: string | null
+  portion?: $Enums.LeaveDayPortion | null
   createdAt?: Date | string
 }
 
@@ -552,6 +582,7 @@ export type LeaveRequestDayUpdateWithoutLeaveRequestInput = {
   isWorkingDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublicHoliday?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portion?: Prisma.NullableEnumLeaveDayPortionFieldUpdateOperationsInput | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -562,6 +593,7 @@ export type LeaveRequestDayUncheckedUpdateWithoutLeaveRequestInput = {
   isWorkingDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublicHoliday?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portion?: Prisma.NullableEnumLeaveDayPortionFieldUpdateOperationsInput | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -572,6 +604,7 @@ export type LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestInput = {
   isWorkingDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublicHoliday?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portion?: Prisma.NullableEnumLeaveDayPortionFieldUpdateOperationsInput | $Enums.LeaveDayPortion | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -585,6 +618,7 @@ export type LeaveRequestDaySelect<ExtArgs extends runtime.Types.Extensions.Inter
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: boolean
+  portion?: boolean
   createdAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequestDay"]>
@@ -597,6 +631,7 @@ export type LeaveRequestDaySelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: boolean
+  portion?: boolean
   createdAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequestDay"]>
@@ -609,6 +644,7 @@ export type LeaveRequestDaySelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: boolean
+  portion?: boolean
   createdAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequestDay"]>
@@ -621,10 +657,11 @@ export type LeaveRequestDaySelectScalar = {
   isWorkingDay?: boolean
   isPublicHoliday?: boolean
   note?: boolean
+  portion?: boolean
   createdAt?: boolean
 }
 
-export type LeaveRequestDayOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "leaveRequestId" | "leaveDate" | "quantity" | "isWorkingDay" | "isPublicHoliday" | "note" | "createdAt", ExtArgs["result"]["leaveRequestDay"]>
+export type LeaveRequestDayOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "leaveRequestId" | "leaveDate" | "quantity" | "isWorkingDay" | "isPublicHoliday" | "note" | "portion" | "createdAt", ExtArgs["result"]["leaveRequestDay"]>
 export type LeaveRequestDayInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
 }
@@ -648,6 +685,11 @@ export type $LeaveRequestDayPayload<ExtArgs extends runtime.Types.Extensions.Int
     isWorkingDay: boolean
     isPublicHoliday: boolean
     note: string | null
+    /**
+     * ORDINARY (from the balance) or EXTENDED (past it, under a sick leave
+     * policy). Null = ordinary, as before v0.226.0.
+     */
+    portion: $Enums.LeaveDayPortion | null
     createdAt: Date
   }, ExtArgs["result"]["leaveRequestDay"]>
   composites: {}
@@ -1080,6 +1122,7 @@ export interface LeaveRequestDayFieldRefs {
   readonly isWorkingDay: Prisma.FieldRef<"LeaveRequestDay", 'Boolean'>
   readonly isPublicHoliday: Prisma.FieldRef<"LeaveRequestDay", 'Boolean'>
   readonly note: Prisma.FieldRef<"LeaveRequestDay", 'String'>
+  readonly portion: Prisma.FieldRef<"LeaveRequestDay", 'LeaveDayPortion'>
   readonly createdAt: Prisma.FieldRef<"LeaveRequestDay", 'DateTime'>
 }
     

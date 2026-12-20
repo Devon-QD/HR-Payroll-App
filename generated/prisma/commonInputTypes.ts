@@ -935,6 +935,23 @@ export type EnumLeaveRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumLeaveRequestStatusFilter<$PrismaModel>
 }
 
+export type EnumLeaveDayPortionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayPortion | Prisma.EnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveDayPortionNullableFilter<$PrismaModel> | $Enums.LeaveDayPortion | null
+}
+
+export type EnumLeaveDayPortionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayPortion | Prisma.EnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveDayPortionNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveDayPortion | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveDayPortionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveDayPortionNullableFilter<$PrismaModel>
+}
+
 export type EnumLeaveApprovalStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveApprovalStatus | Prisma.EnumLeaveApprovalStatusFieldRefInput<$PrismaModel>
   in?: $Enums.LeaveApprovalStatus[] | Prisma.ListEnumLeaveApprovalStatusFieldRefInput<$PrismaModel>
@@ -3400,6 +3417,40 @@ export type EnumSickStageDayBasisWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel>
 }
 
+export type EnumSickCaseStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseStatus | Prisma.EnumSickCaseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseStatusFilter<$PrismaModel> | $Enums.SickCaseStatus
+}
+
+export type EnumSickCaseStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseStatus | Prisma.EnumSickCaseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickCaseStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickCaseStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickCaseStatusFilter<$PrismaModel>
+}
+
+export type EnumSickCaseEventKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseEventKind | Prisma.EnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel> | $Enums.SickCaseEventKind
+}
+
+export type EnumSickCaseEventKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseEventKind | Prisma.EnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseEventKindWithAggregatesFilter<$PrismaModel> | $Enums.SickCaseEventKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4278,6 +4329,23 @@ export type NestedEnumLeaveRequestStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaveRequestStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaveRequestStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveDayPortionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayPortion | Prisma.EnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveDayPortionNullableFilter<$PrismaModel> | $Enums.LeaveDayPortion | null
+}
+
+export type NestedEnumLeaveDayPortionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayPortion | Prisma.EnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveDayPortion[] | Prisma.ListEnumLeaveDayPortionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveDayPortionNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveDayPortion | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveDayPortionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveDayPortionNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumLeaveApprovalStatusFilter<$PrismaModel = never> = {
@@ -6743,6 +6811,40 @@ export type NestedEnumSickStageDayBasisWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel>
+}
+
+export type NestedEnumSickCaseStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseStatus | Prisma.EnumSickCaseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseStatusFilter<$PrismaModel> | $Enums.SickCaseStatus
+}
+
+export type NestedEnumSickCaseStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseStatus | Prisma.EnumSickCaseStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseStatus[] | Prisma.ListEnumSickCaseStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickCaseStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickCaseStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickCaseStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSickCaseEventKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseEventKind | Prisma.EnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel> | $Enums.SickCaseEventKind
+}
+
+export type NestedEnumSickCaseEventKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickCaseEventKind | Prisma.EnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickCaseEventKind[] | Prisma.ListEnumSickCaseEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickCaseEventKindWithAggregatesFilter<$PrismaModel> | $Enums.SickCaseEventKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel>
 }
 
 

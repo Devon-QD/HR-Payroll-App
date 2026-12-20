@@ -319,7 +319,9 @@ export const ModelName = {
   SickPolicy: 'SickPolicy',
   SickPolicyVersion: 'SickPolicyVersion',
   SickPolicyScope: 'SickPolicyScope',
-  SickPolicyStage: 'SickPolicyStage'
+  SickPolicyStage: 'SickPolicyStage',
+  SickCase: 'SickCase',
+  SickCaseEvent: 'SickCaseEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1121,6 +1123,9 @@ export const LeaveRequestScalarFieldEnum = {
   documentWaivedAt: 'documentWaivedAt',
   documentWaivedByUserId: 'documentWaivedByUserId',
   documentWaiverReason: 'documentWaiverReason',
+  extendedQuantity: 'extendedQuantity',
+  extendedFrom: 'extendedFrom',
+  sickCaseId: 'sickCaseId',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1221,6 +1226,7 @@ export const LeaveRequestDayScalarFieldEnum = {
   isWorkingDay: 'isWorkingDay',
   isPublicHoliday: 'isPublicHoliday',
   note: 'note',
+  portion: 'portion',
   createdAt: 'createdAt'
 } as const
 
@@ -5998,6 +6004,38 @@ export const SickPolicyStageScalarFieldEnum = {
 } as const
 
 export type SickPolicyStageScalarFieldEnum = (typeof SickPolicyStageScalarFieldEnum)[keyof typeof SickPolicyStageScalarFieldEnum]
+
+
+export const SickCaseScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  caseNumber: 'caseNumber',
+  policyVersionId: 'policyVersionId',
+  status: 'status',
+  firstDay: 'firstDay',
+  openedByUserId: 'openedByUserId',
+  closedAt: 'closedAt',
+  closedByUserId: 'closedByUserId',
+  closeReason: 'closeReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SickCaseScalarFieldEnum = (typeof SickCaseScalarFieldEnum)[keyof typeof SickCaseScalarFieldEnum]
+
+
+export const SickCaseEventScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  kind: 'kind',
+  leaveRequestId: 'leaveRequestId',
+  note: 'note',
+  byUserId: 'byUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type SickCaseEventScalarFieldEnum = (typeof SickCaseEventScalarFieldEnum)[keyof typeof SickCaseEventScalarFieldEnum]
 
 
 export const SortOrder = {

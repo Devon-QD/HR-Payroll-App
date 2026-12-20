@@ -1578,3 +1578,17 @@ export type SickPolicyScope = Prisma.SickPolicyScopeModel
  * One stage of a structured or hybrid policy, in order.
  */
 export type SickPolicyStage = Prisma.SickPolicyStageModel
+/**
+ * Model SickCase
+ * One continuing illness of one person, past the ordinary sick leave
+ * (extended sick leave, step 3). Opens when a sick request first goes past
+ * the balance under a policy; later requests that continue it join it.
+ * Holds references only: the requests, days and decisions stay where they are.
+ */
+export type SickCase = Prisma.SickCaseModel
+/**
+ * Model SickCaseEvent
+ * What happened to a case, with who and why: opened, a request joined or
+ * left, closed, reopened, moved to another policy version.
+ */
+export type SickCaseEvent = Prisma.SickCaseEventModel

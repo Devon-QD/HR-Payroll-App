@@ -754,6 +754,7 @@ model Organization {
   sickPayClasses        SickPayClass[]
   collectiveAgreements  CollectiveAgreement[]
   sickPolicies          SickPolicy[]
+  sickCases             SickCase[]
   leaveEntitlementRules LeaveEntitlementRule[]
   organizationHolidays  OrganizationHoliday[]
   leaveWorkflowProfiles LeaveWorkflowProfile[]
@@ -1774,6 +1775,7 @@ model Employee {
   absenceNotices AbsenceNotice[]
   /// Leave requests where this person covers the absent colleague.
   leaveCovers   LeaveRequest[] @relation("LeaveRequestCover")
+  sickCases     SickCase[]
   leaveAcknowledgements LeaveRequestAcknowledgement[]
   correspondences EmployeeCorrespondence[]
   credentials     EmployeeCredential[]
@@ -2227,6 +2229,14 @@ model LeaveRequest {
   documentWaivedAt        DateTime?
   documentWaivedByUserId  String?
   documentWaiverReason    String?
+  /// Extended sick leave (step 3): days past the ordinary balance, under a
+  /// sick leave policy. They are the request's last days, from extendedFrom;
+  /// only requestedQuantity minus extendedQuantity is drawn from the balance.
+  /// Null = none (every request before v0.226.0).
+  extendedQuantity        Decimal?  @db.Decimal(7, 2)
+  extendedFrom            DateTime? @db.Date
+  /// The sick leave case this request belongs to (one case per request).
+  sickCaseId              String?
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
@@ -2249,6 +2259,8 @@ model LeaveRequest {
   changes          LeaveChangeRequest[]
   dutySignOff      DutySignOff?
   nisBenefitOffset NisBenefitOffset?
+  sickCase         SickCase?             @relation(fields: [sickCaseId], references: [id], onDelete: SetNull)
+  sickCaseEvents   SickCaseEvent[]
 
   @@unique([organizationId, requestNumber])
   @@index([organizationId, status, createdAt])
@@ -2266,6 +2278,7 @@ model LeaveRequest {
   @@index([physicalDocumentReceivedByUserId])
   @@index([returnConfirmedByUserId])
   @@index([documentWaivedByUserId])
+  @@index([sickCaseId])
   @@map("leave_requests")
   @@schema("hr")
 }
@@ -2413,6 +2426,9 @@ model LeaveRequestDay {
   isWorkingDay    Boolean  @default(true)
   isPublicHoliday Boolean  @default(false)
   note            String?
+  /// ORDINARY (from the balance) or EXTENDED (past it, under a sick leave
+  /// policy). Null = ordinary, as before v0.226.0.
+  portion         LeaveDayPortion?
   createdAt       DateTime @default(now())
 
   leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
@@ -11008,6 +11024,7 @@ model SickPolicyVersion {
   policy SickPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
   scopes SickPolicyScope[]
   stages SickPolicyStage[]
+  cases  SickCase[]
 
   @@unique([policyId, version])
   @@index([status, effectiveFrom])
@@ -11055,5 +11072,86 @@ model SickPolicyStage {
   @@unique([versionId, sortOrder])
   @@index([payClassId])
   @@map("sick_policy_stages")
+  @@schema("hr")
+}
+
+enum LeaveDayPortion {
+  ORDINARY
+  EXTENDED
+
+  @@schema("hr")
+}
+
+enum SickCaseStatus {
+  OPEN
+  UNDER_REVIEW
+  CLOSED
+
+  @@schema("hr")
+}
+
+enum SickCaseEventKind {
+  OPENED
+  JOINED
+  LEFT
+  CLOSED
+  REOPENED
+  POLICY_MOVED
+
+  @@schema("hr")
+}
+
+/// One continuing illness of one person, past the ordinary sick leave
+/// (extended sick leave, step 3). Opens when a sick request first goes past
+/// the balance under a policy; later requests that continue it join it.
+/// Holds references only: the requests, days and decisions stay where they are.
+model SickCase {
+  id               String         @id @default(cuid())
+  organizationId   String
+  employeeId       String
+  /// SLC-YYYY-NNNN, per organisation.
+  caseNumber       String
+  /// The policy version it started on; kept unless an officer moves it.
+  policyVersionId  String
+  status           SickCaseStatus @default(OPEN)
+  /// The first day of the absence (the first linked request's first day).
+  firstDay         DateTime       @db.Date
+  openedByUserId   String?
+  closedAt         DateTime?
+  closedByUserId   String?
+  closeReason      String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee      Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  policyVersion SickPolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+  requests      LeaveRequest[]
+  events        SickCaseEvent[]
+
+  @@unique([organizationId, caseNumber])
+  @@index([employeeId, status])
+  @@index([policyVersionId])
+  @@map("sick_cases")
+  @@schema("hr")
+}
+
+/// What happened to a case, with who and why: opened, a request joined or
+/// left, closed, reopened, moved to another policy version.
+model SickCaseEvent {
+  id             String            @id @default(cuid())
+  caseId         String
+  kind           SickCaseEventKind
+  leaveRequestId String?
+  note           String?
+  byUserId       String?
+  createdAt      DateTime          @default(now())
+
+  sickCase     SickCase      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  leaveRequest LeaveRequest? @relation(fields: [leaveRequestId], references: [id], onDelete: SetNull)
+
+  @@index([caseId, createdAt])
+  @@index([leaveRequestId])
+  @@map("sick_case_events")
   @@schema("hr")
 }
