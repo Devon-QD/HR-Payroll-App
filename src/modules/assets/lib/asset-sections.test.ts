@@ -32,6 +32,7 @@ describe("asset sections", () => {
       "lists",
       "access",
       "classify",
+      "names",
     ]);
   });
 });

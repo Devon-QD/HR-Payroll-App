@@ -38,6 +38,8 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/assets/data/get-employee-assigned-assets.ts":
     "Takes the scope from its caller; only offboarding clearance (people.manage) passes none, to see every open obligation.",
   "src/modules/assets/data/get-holder-assignment-history.ts": "Requires the scope as a parameter.",
+  "src/modules/assets/data/get-name-groups.ts": "Names only (no records), for Model names, which requires edit on the whole register.",
+  "src/modules/assets/actions/tidy-model-names.ts": "Renames across the register; refused unless the person may edit every asset.",
   "src/modules/assets/lib/asset-custody.ts": "In-transaction helper called after the scoped asset check.",
   "src/modules/assets/lib/asset-kit.ts": "In-transaction helper; callers check every kit child is in scope first.",
   "src/modules/assets/lib/employee-open-custody.ts": "Clearance obligation count (offboarding must see every open item).",

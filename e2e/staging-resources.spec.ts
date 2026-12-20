@@ -267,6 +267,31 @@ test("several of one model: Bulk receive opens filled in, keeps one spelling, an
   await expect(form.getByTestId("bulk-serials")).not.toHaveValue("");
 });
 
+test("Model names lists names written more than one way and writes the chosen spelling", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets/setup/names");
+  await expect(page.getByRole("heading", { level: 1, name: "Model names" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: "Model names" }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByTestId("name-groups-makes")).toBeVisible();
+  await expect(page.getByTestId("name-groups-models")).toBeVisible();
+
+  const group = page.getByTestId("name-group").first();
+  test.skip((await group.count()) === 0, "every name is written one way on this copy");
+  const apply = group.getByTestId("name-apply");
+  // Unticking every spelling to change leaves nothing to save.
+  for (const box of await group.getByRole("checkbox").all()) await box.uncheck();
+  await expect(apply).toBeDisabled();
+  await expect(apply).toHaveText("Tick a spelling to change");
+  // Ticking one says how many assets it writes, in the spelling kept.
+  await group.getByRole("checkbox").first().check();
+  await expect(apply).toHaveText(/^Write \d+ assets? as ".+"$/);
+  const before = await page.getByTestId("name-group").count();
+  await apply.click();
+  await expect(page.getByText(/assets? now says? "/)).toBeVisible({ timeout: 30_000 });
+  // A group whose spellings are now one leaves the list.
+  await expect.poll(async () => page.getByTestId("name-group").count(), { timeout: 30_000 }).toBeLessThanOrEqual(before);
+});
+
 test("Deploy from store opens, and a model with machines on the shelf lists them to hand out", async ({ page }) => {
   await signIn(page);
   await page.goto("/assets/deploy");

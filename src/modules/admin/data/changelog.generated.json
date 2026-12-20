@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.223.0",
+    "title": "Tidy model names",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Model names** (Assets → Asset setup → Model names). Lists every make and model on the register that is written more than one way, such as \"HP\" and \"hp\", or \"LaserJet Pro M404\" and \"LaserJet Pro M4O4\", so the same printer no longer counts as two models. Pick the spelling to keep (or type a better one), tick the spellings that are really the same name, and save. Every asset with those spellings, archived ones too, then uses the one kept, and toner and stock fits follow. Each asset's history records the old spelling.",
+                "children": []
+              },
+              {
+                "text": "Names that only look alike (one letter apart, or 0 for O) start unticked, because \"M404\" and \"M405\" can be two printers. **These are different names** stops offering them as one.",
+                "children": []
+              },
+              {
+                "text": "Nothing changes until you save. The page is for people who may edit every asset.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.222.0",
     "title": "Calmer Needs you card and one status dot on Home",
     "sections": [

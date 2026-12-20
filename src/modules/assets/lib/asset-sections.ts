@@ -5,14 +5,14 @@
  */
 
 export type AssetSectionKey = "overview" | "register" | "inventory" | "locations" | "departments" | "verification" | "setup";
-export type AssetSetupKey = "groups" | "lists" | "access" | "classify";
+export type AssetSetupKey = "groups" | "lists" | "access" | "classify" | "names";
 
 export type AssetNavLink<K extends string> = { key: K; label: string; href: string };
 
 /** The parts of AssetAccess the navigation needs (kept structural for tests). */
 export type AssetNavAccess = {
   can(action: "edit"): boolean;
-  canEverywhere(action: "view" | "verify" | "configure_categories" | "manage_permissions"): boolean;
+  canEverywhere(action: "view" | "verify" | "configure_categories" | "manage_permissions" | "edit"): boolean;
   /** Role permissions, for Inventory (inventory.view). */
   capabilities?: { can(permission: string): boolean };
 };
@@ -30,6 +30,9 @@ export function assetSetupLinks(access: AssetNavAccess): AssetNavLink<AssetSetup
       : null,
     access.can("edit")
       ? { key: "classify" as const, label: "Classify records", href: "/assets/setup/classify" }
+      : null,
+    access.canEverywhere("edit")
+      ? { key: "names" as const, label: "Model names", href: "/assets/setup/names" }
       : null,
   ].filter((link): link is AssetNavLink<AssetSetupKey> => link !== null);
 }
