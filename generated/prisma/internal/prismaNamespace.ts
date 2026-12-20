@@ -667,7 +667,10 @@ export const ModelName = {
   SickPolicyScope: 'SickPolicyScope',
   SickPolicyStage: 'SickPolicyStage',
   SickCase: 'SickCase',
-  SickCaseEvent: 'SickCaseEvent'
+  SickCaseEvent: 'SickCaseEvent',
+  SickCasePeriod: 'SickCasePeriod',
+  SickCaseDecision: 'SickCaseDecision',
+  SickCaseDocument: 'SickCaseDocument'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -683,7 +686,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent" | "sickCasePeriod" | "sickCaseDecision" | "sickCaseDocument"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -20741,6 +20744,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SickCasePeriod: {
+      payload: Prisma.$SickCasePeriodPayload<ExtArgs>
+      fields: Prisma.SickCasePeriodFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SickCasePeriodFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SickCasePeriodFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>
+        }
+        findFirst: {
+          args: Prisma.SickCasePeriodFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SickCasePeriodFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>
+        }
+        findMany: {
+          args: Prisma.SickCasePeriodFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>[]
+        }
+        create: {
+          args: Prisma.SickCasePeriodCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>
+        }
+        createMany: {
+          args: Prisma.SickCasePeriodCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SickCasePeriodCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>[]
+        }
+        delete: {
+          args: Prisma.SickCasePeriodDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>
+        }
+        update: {
+          args: Prisma.SickCasePeriodUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>
+        }
+        deleteMany: {
+          args: Prisma.SickCasePeriodDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SickCasePeriodUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SickCasePeriodUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>[]
+        }
+        upsert: {
+          args: Prisma.SickCasePeriodUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCasePeriodPayload>
+        }
+        aggregate: {
+          args: Prisma.SickCasePeriodAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSickCasePeriod>
+        }
+        groupBy: {
+          args: Prisma.SickCasePeriodGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SickCasePeriodGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SickCasePeriodCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SickCasePeriodCountAggregateOutputType> | number
+        }
+      }
+    }
+    SickCaseDecision: {
+      payload: Prisma.$SickCaseDecisionPayload<ExtArgs>
+      fields: Prisma.SickCaseDecisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SickCaseDecisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SickCaseDecisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>
+        }
+        findFirst: {
+          args: Prisma.SickCaseDecisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SickCaseDecisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>
+        }
+        findMany: {
+          args: Prisma.SickCaseDecisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>[]
+        }
+        create: {
+          args: Prisma.SickCaseDecisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>
+        }
+        createMany: {
+          args: Prisma.SickCaseDecisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SickCaseDecisionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>[]
+        }
+        delete: {
+          args: Prisma.SickCaseDecisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>
+        }
+        update: {
+          args: Prisma.SickCaseDecisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.SickCaseDecisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SickCaseDecisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SickCaseDecisionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>[]
+        }
+        upsert: {
+          args: Prisma.SickCaseDecisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDecisionPayload>
+        }
+        aggregate: {
+          args: Prisma.SickCaseDecisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSickCaseDecision>
+        }
+        groupBy: {
+          args: Prisma.SickCaseDecisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SickCaseDecisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SickCaseDecisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SickCaseDecisionCountAggregateOutputType> | number
+        }
+      }
+    }
+    SickCaseDocument: {
+      payload: Prisma.$SickCaseDocumentPayload<ExtArgs>
+      fields: Prisma.SickCaseDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SickCaseDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SickCaseDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.SickCaseDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SickCaseDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.SickCaseDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.SickCaseDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.SickCaseDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SickCaseDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.SickCaseDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>
+        }
+        update: {
+          args: Prisma.SickCaseDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.SickCaseDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SickCaseDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SickCaseDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.SickCaseDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SickCaseDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.SickCaseDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSickCaseDocument>
+        }
+        groupBy: {
+          args: Prisma.SickCaseDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SickCaseDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SickCaseDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SickCaseDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -26478,6 +26703,62 @@ export const SickCaseEventScalarFieldEnum = {
 export type SickCaseEventScalarFieldEnum = (typeof SickCaseEventScalarFieldEnum)[keyof typeof SickCaseEventScalarFieldEnum]
 
 
+export const SickCasePeriodScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  payClassId: 'payClassId',
+  stageNumber: 'stageNumber',
+  status: 'status',
+  decisionId: 'decisionId',
+  replacedById: 'replacedById',
+  createdAt: 'createdAt'
+} as const
+
+export type SickCasePeriodScalarFieldEnum = (typeof SickCasePeriodScalarFieldEnum)[keyof typeof SickCasePeriodScalarFieldEnum]
+
+
+export const SickCaseDecisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  caseId: 'caseId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  status: 'status',
+  periods: 'periods',
+  reason: 'reason',
+  authorityName: 'authorityName',
+  authorityReference: 'authorityReference',
+  authorityDecidedOn: 'authorityDecidedOn',
+  requestType: 'requestType',
+  requestedByUserId: 'requestedByUserId',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SickCaseDecisionScalarFieldEnum = (typeof SickCaseDecisionScalarFieldEnum)[keyof typeof SickCaseDecisionScalarFieldEnum]
+
+
+export const SickCaseDocumentScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  decisionId: 'decisionId',
+  kindId: 'kindId',
+  fileName: 'fileName',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  coversFrom: 'coversFrom',
+  coversTo: 'coversTo',
+  uploadedByUserId: 'uploadedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type SickCaseDocumentScalarFieldEnum = (typeof SickCaseDocumentScalarFieldEnum)[keyof typeof SickCaseDocumentScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -29004,6 +29285,48 @@ export type ListEnumSickCaseEventKindFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'SickPeriodStatus'
+ */
+export type EnumSickPeriodStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SickPeriodStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SickPeriodStatus[]'
+ */
+export type ListEnumSickPeriodStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SickPeriodStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SickDecisionKind'
+ */
+export type EnumSickDecisionKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SickDecisionKind'>
+    
+
+
+/**
+ * Reference to a field of type 'SickDecisionKind[]'
+ */
+export type ListEnumSickDecisionKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SickDecisionKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SickDecisionStatus'
+ */
+export type EnumSickDecisionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SickDecisionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SickDecisionStatus[]'
+ */
+export type ListEnumSickDecisionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SickDecisionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -29438,6 +29761,9 @@ export type GlobalOmitConfig = {
   sickPolicyStage?: Prisma.SickPolicyStageOmit
   sickCase?: Prisma.SickCaseOmit
   sickCaseEvent?: Prisma.SickCaseEventOmit
+  sickCasePeriod?: Prisma.SickCasePeriodOmit
+  sickCaseDecision?: Prisma.SickCaseDecisionOmit
+  sickCaseDocument?: Prisma.SickCaseDocumentOmit
 }
 
 /* Types for Logging */

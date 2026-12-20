@@ -5,7 +5,10 @@ import { expect, test, type Page } from "playwright/test";
  * a sick request past the ordinary balance is accepted; only the ordinary
  * days come off the balance, the rest are extended days with proposed
  * stages and pay held, and a case opens. Without a policy the same request
- * is refused as before. The request is withdrawn and the policy archived.
+ * is refused as before. Step 4: an HR officer decides the pay of the
+ * extended days within the policy, is refused an exception without a reason
+ * or a workflow, records an outside authority's decision and adds a document.
+ * The request is withdrawn and the policy archived.
  *
  * The staging employee has 14 sick days in the contract year from
  * 2027-01-12. Sick Leave charges the weekends inside an absence, so 1–26
@@ -13,6 +16,8 @@ import { expect, test, type Page } from "playwright/test";
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+/** An HR officer: holds leave.medical.view (step 4), which administrators do not get. */
+const MEDICAL = process.env.E2E_CASES_HR_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SETTLE = 30_000;
 const FROM = "2027-03-01";
@@ -105,6 +110,65 @@ test("extended sick leave: refused without a policy, accepted under one", async 
   await expect(page.getByTestId("sick-extended-stages")).toContainText("Stage 2: 9 days");
   await expect(page.getByTestId("sick-extended-stages")).toContainText("Half pay");
   await expect(card).toContainText(/Case SLC-2027-\d{4} · open/);
+  const requestUrl = page.url();
+  const requestId = new URL(requestUrl).pathname.split("/").filter(Boolean).at(-1)!;
+
+  if (MEDICAL) {
+    // Step 4: the HR officer decides the pay on the case page.
+    await signIn(page, MEDICAL);
+    await page.goto(`/people/leave/${requestId}`);
+    await page.getByTestId("sick-case-link").click();
+    await page.waitForURL(/\/people\/leave\/sick-cases\/[^/]+$/, { timeout: SETTLE });
+    const periods = page.getByTestId("sick-case-periods");
+    await expect(periods).toContainText("15 Mar 2027 to 26 Mar 2027");
+    await expect(periods).toContainText("Not decided · pay held");
+    const decide = page.getByTestId("sick-case-decide");
+    const rows = decide.getByTestId("sick-case-decide-row");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0).getByLabel("Pay class")).toHaveValue(/.+/);
+    // Within the policy, and no workflow chosen for it: decided at once.
+    await decide.getByRole("button", { name: "Ask for this decision" }).click();
+    await expect(page.getByText(/^Decided\./).first()).toBeVisible({ timeout: SETTLE });
+    await expect(periods).toContainText("Full pay (100%)", { timeout: SETTLE });
+    await expect(periods).toContainText("Half pay (50%)");
+    await expect(periods).not.toContainText("Not decided");
+
+    // Full pay on days the policy gives half pay is an exception.
+    await rows.nth(1).getByLabel("Pay class").selectOption({ label: "Full pay (100%)" });
+    await decide.getByRole("button", { name: "Ask for this decision" }).click();
+    await expect(page.getByText("This is outside the policy, so give a reason.")).toBeVisible({ timeout: SETTLE });
+    await decide.getByLabel("Reason").fill("E2E exception");
+    await decide.getByRole("button", { name: "Ask for this decision" }).click();
+    await expect(page.getByText(/Decisions outside the policy need a workflow/)).toBeVisible({ timeout: SETTLE });
+
+    // An outside authority's decision is recorded and applied.
+    await decide.getByTestId("sick-case-outside").check();
+    await decide.getByLabel("Who decided").fill("Chief Personnel Officer");
+    await decide.getByLabel("Their reference").fill("CPO/E2E/1");
+    await decide.getByLabel("Date of the decision").fill(new Date().toISOString().slice(0, 10));
+    await decide.getByRole("button", { name: "Record the decision" }).click();
+    await expect(page.getByText(/^Decided\./).first()).toBeVisible({ timeout: SETTLE });
+    const decisions = page.getByTestId("sick-case-decisions");
+    await expect(decisions).toContainText("Outside authority", { timeout: SETTLE });
+    await expect(decisions).toContainText("Decided by Chief Personnel Officer, reference CPO/E2E/1");
+    await expect(decisions).toContainText("Within the policy");
+    await expect(periods).not.toContainText("Half pay");
+
+    // A document on the case opens for the HR officer, and is logged.
+    const documents = page.getByTestId("sick-case-documents");
+    await documents.getByLabel("File").setInputFiles({ name: "medical-board.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e board report\n%%EOF\n") });
+    await documents.getByRole("button", { name: "Add document" }).click();
+    await expect(documents.getByRole("link", { name: "medical-board.pdf" })).toBeVisible({ timeout: SETTLE });
+    const href = await documents.getByRole("link", { name: "medical-board.pdf" }).getAttribute("href");
+    expect((await page.request.get(href!)).status()).toBe(200);
+
+    // The employee cannot open the case or its documents.
+    await signIn(page, EMPLOYEE);
+    expect((await page.request.get(href!)).status()).toBe(404);
+    const caseResponse = await page.goto(href!.replace(/\/documents\/.*$/, ""));
+    expect(caseResponse?.status()).toBe(404);
+    await page.goto(requestUrl);
+  }
 
   // Put things back: withdraw the request, archive the policy.
   const withdraw = page.getByRole("button", { name: "Withdraw", exact: true });

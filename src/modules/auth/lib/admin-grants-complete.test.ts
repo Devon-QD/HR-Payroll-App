@@ -51,6 +51,8 @@ const NON_PERMISSION_KEYS = new Set([
   "leave.change",
   "leave.cancellation",
   "leave.return",
+  "leave.sick.classify",
+  "leave.sick.exception",
 ]);
 
 function collectFiles(target: string, out: string[] = []): string[] {

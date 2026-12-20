@@ -3451,6 +3451,57 @@ export type EnumSickCaseEventKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel>
 }
 
+export type EnumSickPeriodStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPeriodStatus | Prisma.EnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPeriodStatusFilter<$PrismaModel> | $Enums.SickPeriodStatus
+}
+
+export type EnumSickPeriodStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPeriodStatus | Prisma.EnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPeriodStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickPeriodStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPeriodStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPeriodStatusFilter<$PrismaModel>
+}
+
+export type EnumSickDecisionKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionKind | Prisma.EnumSickDecisionKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionKindFilter<$PrismaModel> | $Enums.SickDecisionKind
+}
+
+export type EnumSickDecisionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionStatus | Prisma.EnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel> | $Enums.SickDecisionStatus
+}
+
+export type EnumSickDecisionKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionKind | Prisma.EnumSickDecisionKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionKindWithAggregatesFilter<$PrismaModel> | $Enums.SickDecisionKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickDecisionKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickDecisionKindFilter<$PrismaModel>
+}
+
+export type EnumSickDecisionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionStatus | Prisma.EnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickDecisionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -6845,6 +6896,57 @@ export type NestedEnumSickCaseEventKindWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSickCaseEventKindFilter<$PrismaModel>
+}
+
+export type NestedEnumSickPeriodStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPeriodStatus | Prisma.EnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPeriodStatusFilter<$PrismaModel> | $Enums.SickPeriodStatus
+}
+
+export type NestedEnumSickPeriodStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPeriodStatus | Prisma.EnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPeriodStatus[] | Prisma.ListEnumSickPeriodStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPeriodStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickPeriodStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPeriodStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPeriodStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSickDecisionKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionKind | Prisma.EnumSickDecisionKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionKindFilter<$PrismaModel> | $Enums.SickDecisionKind
+}
+
+export type NestedEnumSickDecisionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionStatus | Prisma.EnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel> | $Enums.SickDecisionStatus
+}
+
+export type NestedEnumSickDecisionKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionKind | Prisma.EnumSickDecisionKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionKind[] | Prisma.ListEnumSickDecisionKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionKindWithAggregatesFilter<$PrismaModel> | $Enums.SickDecisionKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickDecisionKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickDecisionKindFilter<$PrismaModel>
+}
+
+export type NestedEnumSickDecisionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickDecisionStatus | Prisma.EnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickDecisionStatus[] | Prisma.ListEnumSickDecisionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickDecisionStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickDecisionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel>
 }
 
 

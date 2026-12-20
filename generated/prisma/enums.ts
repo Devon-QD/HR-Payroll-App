@@ -1874,3 +1874,31 @@ export const SickCaseEventKind = {
 } as const
 
 export type SickCaseEventKind = (typeof SickCaseEventKind)[keyof typeof SickCaseEventKind]
+
+
+export const SickPeriodStatus = {
+  DECIDED: 'DECIDED',
+  REPLACED: 'REPLACED'
+} as const
+
+export type SickPeriodStatus = (typeof SickPeriodStatus)[keyof typeof SickPeriodStatus]
+
+
+export const SickDecisionKind = {
+  CLASSIFY: 'CLASSIFY',
+  EXCEPTION: 'EXCEPTION',
+  OUTSIDE: 'OUTSIDE'
+} as const
+
+export type SickDecisionKind = (typeof SickDecisionKind)[keyof typeof SickDecisionKind]
+
+
+export const SickDecisionStatus = {
+  PENDING: 'PENDING',
+  APPLIED: 'APPLIED',
+  REJECTED: 'REJECTED',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type SickDecisionStatus = (typeof SickDecisionStatus)[keyof typeof SickDecisionStatus]

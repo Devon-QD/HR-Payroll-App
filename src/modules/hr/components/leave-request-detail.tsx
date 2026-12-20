@@ -332,8 +332,11 @@ export function LeaveRequestDetailView({
   pendingChange = null,
   changes = null,
   duty = null,
+  caseHref = null,
 }: {
   request: LeaveRequestDetail;
+  /** The sick leave case page, for those who may open it. */
+  caseHref?: string | null;
   /** A change waiting on this leave, shown first. */
   pendingChange?: ReactNode;
   /** Asking for new dates, and earlier changes. */
@@ -759,7 +762,7 @@ export function LeaveRequestDetailView({
       </CalmCard>
       )}
 
-      {request.sick ? <SickLeaveRequestCard sick={request.sick} /> : null}
+      {request.sick ? <SickLeaveRequestCard sick={request.sick} caseHref={caseHref} /> : null}
 
       {showDocumentation ? (
         <DisclosureSection

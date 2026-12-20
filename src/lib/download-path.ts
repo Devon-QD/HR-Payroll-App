@@ -25,6 +25,7 @@ const DOWNLOAD_PATHS: readonly RegExp[] = [
   /^\/assets\/inventory\/(items|movements)\/[^/]+\/files\/[^/]+$/,
   /^\/change-requests\/[^/]+\/document$/,
   /^\/expenses\/[^/]+\/receipt$/,
+  /^\/people\/leave\/sick-cases\/[^/]+\/documents\/[^/]+$/,
   /^\/settings\/backups\/(download\/[^/]+|restore\/upload)$/,
   /^\/(brand-logo|login-backdrop)$/,
   /\/(file|attachment)$/,

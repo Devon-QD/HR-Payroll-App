@@ -544,6 +544,14 @@ export const permissions = [
     name: "Manage confidential disciplinary and grievance cases",
     moduleKey: "hr",
   },
+  // --- Extended sick leave decisions and medical documents. Added by migration
+  // 20270317090000_sick_case_decisions. HR Officer only, never automatic for
+  // administrators.
+  {
+    code: "leave.medical.view",
+    name: "Open medical documents and decide extended sick leave",
+    moduleKey: "hr",
+  },
   // --- Administrative Registry and official numbering. Added by migration
   // 20261227090000_registry_numbering; granted to SYSTEM_ADMINISTRATOR only.
   // Each organisation decides which roles issue and view references.
@@ -633,6 +641,13 @@ export const messagesPermissionCodes = ["messages.use"] as const
  * 20261213090000_employee_cases. Never automatic for administrators.
  */
 export const casePermissionCodes = ["cases.manage"] as const
+
+/**
+ * Medical documents on sick leave cases, and proposing pay decisions on
+ * extended sick days: granted additively to HR_OFFICER only by
+ * 20270317090000_sick_case_decisions. Never automatic for administrators.
+ */
+export const medicalPermissionCodes = ["leave.medical.view"] as const
 
 /**
  * Who's Out visibility: see everyone's leave whatever the setting. Granted
@@ -999,6 +1014,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "desk.hr.handle",
       "desk.confidential",
       ...casePermissionCodes,
+      ...medicalPermissionCodes,
     ],
   },
   {

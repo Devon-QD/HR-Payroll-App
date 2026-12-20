@@ -1568,3 +1568,25 @@ export type SickCase = Prisma.SickCaseModel
  * left, closed, reopened, moved to another policy version.
  */
 export type SickCaseEvent = Prisma.SickCaseEventModel
+/**
+ * Model SickCasePeriod
+ * A decided stretch of extended sick days in a case, with its pay class
+ * (extended sick leave, step 4). Never deleted: a later decision replaces it.
+ * Decided periods in one case never overlap (checked under a lock when a
+ * decision is applied).
+ */
+export type SickCasePeriod = Prisma.SickCasePeriodModel
+/**
+ * Model SickCaseDecision
+ * A decision on the pay of extended sick days: proposed by HR, then run
+ * through the workflow (subject SickCaseDecision), or recorded from an
+ * outside authority. The periods it asks for are kept exactly as signed.
+ */
+export type SickCaseDecision = Prisma.SickCaseDecisionModel
+/**
+ * Model SickCaseDocument
+ * A document on a sick leave case (certificate, outside authority's letter,
+ * Medical Board report). Opened only with leave.medical.view; every view is
+ * logged. Existing leave attachments stay on their requests.
+ */
+export type SickCaseDocument = Prisma.SickCaseDocumentModel

@@ -10,6 +10,7 @@ import {
   catalogueRoleTemplates,
   messagesPermissionCodes,
   casePermissionCodes,
+  medicalPermissionCodes,
   leaveViewAllPermissionCodes,
   inventoryPermissionCodes,
   occasionsPermissionCodes,
@@ -285,6 +286,7 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
       ...announcementPermissionCodes,
       ...deskPermissionCodes,
       ...casePermissionCodes,
+      ...medicalPermissionCodes,
       ...employmentConfigPermissionCodes,
       ...leaveViewAllPermissionCodes,
       ...occasionsPermissionCodes,
@@ -587,3 +589,34 @@ describe("migration 20270212090000_occasions_permission", () => {
     expect(statements).not.toContain("DO UPDATE");
   });
 });
+
+describe("migration 20270317090000_sick_case_decisions", () => {
+  const sql = readFileSync(path.join(REPO_ROOT, "prisma/migrations/20270317090000_sick_case_decisions/migration.sql"), "utf8");
+  const statements = sql
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+
+  it("grants leave.medical.view to exactly the catalogue templates that hold it (HR Officer)", () => {
+    const body = sql.match(/-- 2\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/)?.[1] ?? "";
+    const fromSql = [...body.matchAll(/\('([^']+)', '([^']+)'\)/g)].map((m) => `${m[1]}|${m[2]}`).sort();
+    const codes = new Set<string>(medicalPermissionCodes);
+    const fromCatalog = catalogueRoleTemplates.flatMap((t) => t.permissionCodes.filter((code) => codes.has(code)).map((code) => `${t.code}|${code}`)).sort();
+    expect(fromSql).toEqual(fromCatalog);
+    expect(fromCatalog).toEqual(["HR_OFFICER|leave.medical.view"]);
+  });
+
+  it("never gives medical documents to administrators automatically", () => {
+    for (const code of ["ADMINISTRATOR", "SUPER_ADMINISTRATOR", "AUDITOR", "EXECUTIVE"]) {
+      expect(grants(code), code).not.toContain("leave.medical.view");
+    }
+    expect(statements).not.toContain("SYSTEM_ADMINISTRATOR");
+    expect(allPermissionCodes).toContain("leave.medical.view");
+  });
+
+  it("is additive only", () => {
+    expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE)\b/m);
+    expect(statements).not.toMatch(/ALTER TABLE "hr"\."(leave_requests|sick_cases|sick_pay_classes|leave_document_kinds)"/);
+  });
+});
+

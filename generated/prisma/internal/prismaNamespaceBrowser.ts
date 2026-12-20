@@ -321,7 +321,10 @@ export const ModelName = {
   SickPolicyScope: 'SickPolicyScope',
   SickPolicyStage: 'SickPolicyStage',
   SickCase: 'SickCase',
-  SickCaseEvent: 'SickCaseEvent'
+  SickCaseEvent: 'SickCaseEvent',
+  SickCasePeriod: 'SickCasePeriod',
+  SickCaseDecision: 'SickCaseDecision',
+  SickCaseDocument: 'SickCaseDocument'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -6036,6 +6039,62 @@ export const SickCaseEventScalarFieldEnum = {
 } as const
 
 export type SickCaseEventScalarFieldEnum = (typeof SickCaseEventScalarFieldEnum)[keyof typeof SickCaseEventScalarFieldEnum]
+
+
+export const SickCasePeriodScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  payClassId: 'payClassId',
+  stageNumber: 'stageNumber',
+  status: 'status',
+  decisionId: 'decisionId',
+  replacedById: 'replacedById',
+  createdAt: 'createdAt'
+} as const
+
+export type SickCasePeriodScalarFieldEnum = (typeof SickCasePeriodScalarFieldEnum)[keyof typeof SickCasePeriodScalarFieldEnum]
+
+
+export const SickCaseDecisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  caseId: 'caseId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  status: 'status',
+  periods: 'periods',
+  reason: 'reason',
+  authorityName: 'authorityName',
+  authorityReference: 'authorityReference',
+  authorityDecidedOn: 'authorityDecidedOn',
+  requestType: 'requestType',
+  requestedByUserId: 'requestedByUserId',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SickCaseDecisionScalarFieldEnum = (typeof SickCaseDecisionScalarFieldEnum)[keyof typeof SickCaseDecisionScalarFieldEnum]
+
+
+export const SickCaseDocumentScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  decisionId: 'decisionId',
+  kindId: 'kindId',
+  fileName: 'fileName',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  coversFrom: 'coversFrom',
+  coversTo: 'coversTo',
+  uploadedByUserId: 'uploadedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type SickCaseDocumentScalarFieldEnum = (typeof SickCaseDocumentScalarFieldEnum)[keyof typeof SickCaseDocumentScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -165,6 +165,7 @@ export default async function LeaveRequestPage({
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
       <LeaveRequestDetailView
         request={request}
+        caseHref={request.sick?.caseId && (canManageLeave || capabilities?.can("leave.medical.view")) ? `/people/leave/sick-cases/${request.sick.caseId}` : null}
         coverOptions={coverOptions}
         duty={{
           replaces: dutyState.replaces,

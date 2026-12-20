@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HeartPulse } from "lucide-react";
 
 import { formatDisplayDate } from "@/src/lib/format";
@@ -12,8 +13,11 @@ const CASE_STATUS: Record<string, string> = { OPEN: "open", UNDER_REVIEW: "under
  */
 export function SickLeaveRequestCard({
   sick,
+  caseHref = null,
 }: {
   sick: { evaluation: SickLeaveEvaluation | null; caseNumber: string | null; caseStatus: string | null };
+  /** The case page, for those who may open it. */
+  caseHref?: string | null;
 }) {
   const evaluation = sick.evaluation;
   return (
@@ -51,7 +55,7 @@ export function SickLeaveRequestCard({
             </p>
           ) : null}
           <p className="rounded-md bg-warning-bg px-3 py-2 text-sm text-warning-ink">
-            Pay for these days is held until their pay is decided. Once decided, what is owed is paid on the next payslip.
+            Pay for these days is held until their pay is decided.
           </p>
         </>
       ) : (
@@ -59,7 +63,13 @@ export function SickLeaveRequestCard({
       )}
       {sick.caseNumber ? (
         <p className="text-sm text-muted-foreground">
-          Case {sick.caseNumber}
+          {caseHref ? (
+            <Link href={caseHref} className="font-medium text-foreground underline-offset-4 hover:underline" data-testid="sick-case-link">
+              Case {sick.caseNumber}
+            </Link>
+          ) : (
+            <>Case {sick.caseNumber}</>
+          )}
           {sick.caseStatus ? ` · ${CASE_STATUS[sick.caseStatus] ?? sick.caseStatus}` : ""}
         </p>
       ) : null}

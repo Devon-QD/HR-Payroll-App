@@ -283,6 +283,7 @@ export type SickPayClassWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SickPayClass"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   stages?: Prisma.SickPolicyStageListRelationFilter
+  periods?: Prisma.SickCasePeriodListRelationFilter
 }
 
 export type SickPayClassOrderByWithRelationInput = {
@@ -300,6 +301,7 @@ export type SickPayClassOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   stages?: Prisma.SickPolicyStageOrderByRelationAggregateInput
+  periods?: Prisma.SickCasePeriodOrderByRelationAggregateInput
 }
 
 export type SickPayClassWhereUniqueInput = Prisma.AtLeast<{
@@ -321,6 +323,7 @@ export type SickPayClassWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SickPayClass"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   stages?: Prisma.SickPolicyStageListRelationFilter
+  periods?: Prisma.SickCasePeriodListRelationFilter
 }, "id" | "organizationId_name">
 
 export type SickPayClassOrderByWithAggregationInput = {
@@ -375,6 +378,7 @@ export type SickPayClassCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSickPayClassesInput
   stages?: Prisma.SickPolicyStageCreateNestedManyWithoutPayClassInput
+  periods?: Prisma.SickCasePeriodCreateNestedManyWithoutPayClassInput
 }
 
 export type SickPayClassUncheckedCreateInput = {
@@ -391,6 +395,7 @@ export type SickPayClassUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutPayClassInput
+  periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutPayClassInput
 }
 
 export type SickPayClassUpdateInput = {
@@ -407,6 +412,7 @@ export type SickPayClassUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSickPayClassesNestedInput
   stages?: Prisma.SickPolicyStageUpdateManyWithoutPayClassNestedInput
+  periods?: Prisma.SickCasePeriodUpdateManyWithoutPayClassNestedInput
 }
 
 export type SickPayClassUncheckedUpdateInput = {
@@ -423,6 +429,7 @@ export type SickPayClassUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutPayClassNestedInput
+  periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutPayClassNestedInput
 }
 
 export type SickPayClassCreateManyInput = {
@@ -602,6 +609,20 @@ export type SickPayClassUpdateOneRequiredWithoutStagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SickPayClassUpdateToOneWithWhereWithoutStagesInput, Prisma.SickPayClassUpdateWithoutStagesInput>, Prisma.SickPayClassUncheckedUpdateWithoutStagesInput>
 }
 
+export type SickPayClassCreateNestedOneWithoutPeriodsInput = {
+  create?: Prisma.XOR<Prisma.SickPayClassCreateWithoutPeriodsInput, Prisma.SickPayClassUncheckedCreateWithoutPeriodsInput>
+  connectOrCreate?: Prisma.SickPayClassCreateOrConnectWithoutPeriodsInput
+  connect?: Prisma.SickPayClassWhereUniqueInput
+}
+
+export type SickPayClassUpdateOneRequiredWithoutPeriodsNestedInput = {
+  create?: Prisma.XOR<Prisma.SickPayClassCreateWithoutPeriodsInput, Prisma.SickPayClassUncheckedCreateWithoutPeriodsInput>
+  connectOrCreate?: Prisma.SickPayClassCreateOrConnectWithoutPeriodsInput
+  upsert?: Prisma.SickPayClassUpsertWithoutPeriodsInput
+  connect?: Prisma.SickPayClassWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SickPayClassUpdateToOneWithWhereWithoutPeriodsInput, Prisma.SickPayClassUpdateWithoutPeriodsInput>, Prisma.SickPayClassUncheckedUpdateWithoutPeriodsInput>
+}
+
 export type SickPayClassCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -615,6 +636,7 @@ export type SickPayClassCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   stages?: Prisma.SickPolicyStageCreateNestedManyWithoutPayClassInput
+  periods?: Prisma.SickCasePeriodCreateNestedManyWithoutPayClassInput
 }
 
 export type SickPayClassUncheckedCreateWithoutOrganizationInput = {
@@ -630,6 +652,7 @@ export type SickPayClassUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutPayClassInput
+  periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutPayClassInput
 }
 
 export type SickPayClassCreateOrConnectWithoutOrganizationInput = {
@@ -689,6 +712,7 @@ export type SickPayClassCreateWithoutStagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSickPayClassesInput
+  periods?: Prisma.SickCasePeriodCreateNestedManyWithoutPayClassInput
 }
 
 export type SickPayClassUncheckedCreateWithoutStagesInput = {
@@ -704,6 +728,7 @@ export type SickPayClassUncheckedCreateWithoutStagesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutPayClassInput
 }
 
 export type SickPayClassCreateOrConnectWithoutStagesInput = {
@@ -735,6 +760,7 @@ export type SickPayClassUpdateWithoutStagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSickPayClassesNestedInput
+  periods?: Prisma.SickCasePeriodUpdateManyWithoutPayClassNestedInput
 }
 
 export type SickPayClassUncheckedUpdateWithoutStagesInput = {
@@ -750,6 +776,87 @@ export type SickPayClassUncheckedUpdateWithoutStagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutPayClassNestedInput
+}
+
+export type SickPayClassCreateWithoutPeriodsInput = {
+  id?: string
+  name: string
+  colour?: string | null
+  payPercent: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisSupported?: boolean
+  topUpToPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  countsAsService?: boolean
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSickPayClassesInput
+  stages?: Prisma.SickPolicyStageCreateNestedManyWithoutPayClassInput
+}
+
+export type SickPayClassUncheckedCreateWithoutPeriodsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  colour?: string | null
+  payPercent: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisSupported?: boolean
+  topUpToPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  countsAsService?: boolean
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutPayClassInput
+}
+
+export type SickPayClassCreateOrConnectWithoutPeriodsInput = {
+  where: Prisma.SickPayClassWhereUniqueInput
+  create: Prisma.XOR<Prisma.SickPayClassCreateWithoutPeriodsInput, Prisma.SickPayClassUncheckedCreateWithoutPeriodsInput>
+}
+
+export type SickPayClassUpsertWithoutPeriodsInput = {
+  update: Prisma.XOR<Prisma.SickPayClassUpdateWithoutPeriodsInput, Prisma.SickPayClassUncheckedUpdateWithoutPeriodsInput>
+  create: Prisma.XOR<Prisma.SickPayClassCreateWithoutPeriodsInput, Prisma.SickPayClassUncheckedCreateWithoutPeriodsInput>
+  where?: Prisma.SickPayClassWhereInput
+}
+
+export type SickPayClassUpdateToOneWithWhereWithoutPeriodsInput = {
+  where?: Prisma.SickPayClassWhereInput
+  data: Prisma.XOR<Prisma.SickPayClassUpdateWithoutPeriodsInput, Prisma.SickPayClassUncheckedUpdateWithoutPeriodsInput>
+}
+
+export type SickPayClassUpdateWithoutPeriodsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisSupported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topUpToPercent?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  countsAsService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSickPayClassesNestedInput
+  stages?: Prisma.SickPolicyStageUpdateManyWithoutPayClassNestedInput
+}
+
+export type SickPayClassUncheckedUpdateWithoutPeriodsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisSupported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topUpToPercent?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  countsAsService?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutPayClassNestedInput
 }
 
 export type SickPayClassCreateManyOrganizationInput = {
@@ -779,6 +886,7 @@ export type SickPayClassUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stages?: Prisma.SickPolicyStageUpdateManyWithoutPayClassNestedInput
+  periods?: Prisma.SickCasePeriodUpdateManyWithoutPayClassNestedInput
 }
 
 export type SickPayClassUncheckedUpdateWithoutOrganizationInput = {
@@ -794,6 +902,7 @@ export type SickPayClassUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutPayClassNestedInput
+  periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutPayClassNestedInput
 }
 
 export type SickPayClassUncheckedUpdateManyWithoutOrganizationInput = {
@@ -817,10 +926,12 @@ export type SickPayClassUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type SickPayClassCountOutputType = {
   stages: number
+  periods: number
 }
 
 export type SickPayClassCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   stages?: boolean | SickPayClassCountOutputTypeCountStagesArgs
+  periods?: boolean | SickPayClassCountOutputTypeCountPeriodsArgs
 }
 
 /**
@@ -840,6 +951,13 @@ export type SickPayClassCountOutputTypeCountStagesArgs<ExtArgs extends runtime.T
   where?: Prisma.SickPolicyStageWhereInput
 }
 
+/**
+ * SickPayClassCountOutputType without action
+ */
+export type SickPayClassCountOutputTypeCountPeriodsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SickCasePeriodWhereInput
+}
+
 
 export type SickPayClassSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -856,6 +974,7 @@ export type SickPayClassSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   stages?: boolean | Prisma.SickPayClass$stagesArgs<ExtArgs>
+  periods?: boolean | Prisma.SickPayClass$periodsArgs<ExtArgs>
   _count?: boolean | Prisma.SickPayClassCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sickPayClass"]>
 
@@ -910,6 +1029,7 @@ export type SickPayClassOmit<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type SickPayClassInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   stages?: boolean | Prisma.SickPayClass$stagesArgs<ExtArgs>
+  periods?: boolean | Prisma.SickPayClass$periodsArgs<ExtArgs>
   _count?: boolean | Prisma.SickPayClassCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SickPayClassIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -924,6 +1044,7 @@ export type $SickPayClassPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     stages: Prisma.$SickPolicyStagePayload<ExtArgs>[]
+    periods: Prisma.$SickCasePeriodPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1349,6 +1470,7 @@ export interface Prisma__SickPayClassClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   stages<T extends Prisma.SickPayClass$stagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickPayClass$stagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickPolicyStagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  periods<T extends Prisma.SickPayClass$periodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickPayClass$periodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCasePeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1812,6 +1934,30 @@ export type SickPayClass$stagesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.SickPolicyStageScalarFieldEnum | Prisma.SickPolicyStageScalarFieldEnum[]
+}
+
+/**
+ * SickPayClass.periods
+ */
+export type SickPayClass$periodsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SickCasePeriod
+   */
+  select?: Prisma.SickCasePeriodSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SickCasePeriod
+   */
+  omit?: Prisma.SickCasePeriodOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SickCasePeriodInclude<ExtArgs> | null
+  where?: Prisma.SickCasePeriodWhereInput
+  orderBy?: Prisma.SickCasePeriodOrderByWithRelationInput | Prisma.SickCasePeriodOrderByWithRelationInput[]
+  cursor?: Prisma.SickCasePeriodWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SickCasePeriodScalarFieldEnum | Prisma.SickCasePeriodScalarFieldEnum[]
 }
 
 /**

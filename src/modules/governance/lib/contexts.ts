@@ -10,6 +10,8 @@ export const DEFAULT_CONTEXTS: readonly (ContextType & { description: string })[
   { code: "leave", name: "All leave", parentCode: "administrative", description: "Used by every leave type without its own officer." },
   { code: "leave.vacation", name: "Vacation leave", parentCode: "leave", description: "" },
   { code: "leave.sick", name: "Sick leave", parentCode: "leave", description: "" },
+  { code: "leave.sick.classify", name: "Sick leave decisions", parentCode: "leave.sick", description: "Deciding the pay of sick days past the ordinary balance, within the sick leave policy." },
+  { code: "leave.sick.exception", name: "Sick leave exceptions", parentCode: "leave.sick", description: "A pay decision on extended sick days outside the sick leave policy. Needs a workflow." },
   { code: "leave.personal", name: "Personal leave", parentCode: "leave", description: "" },
   { code: "leave.other", name: "Other leave", parentCode: "leave", description: "" },
   { code: "leave.notice", name: "Absence notices", parentCode: "leave", description: "Telling the office about an absence, before any leave is applied for." },
@@ -38,6 +40,8 @@ export const CONDITION_FIELDS: readonly { field: string; label: string; type: "n
   { field: "belowMinimumStaffing", label: "Department below its minimum", type: "yesno" },
   { field: "subjectIsOfficer", label: "The employee signs for others", type: "yesno" },
   { field: "noticeDays", label: "Days of notice given", type: "number" },
+  { field: "payPercent", label: "Lowest pay % decided (sick leave)", type: "number" },
+  { field: "isException", label: "Outside the sick leave policy", type: "yesno" },
 ];
 
 export function leaveRequestType(category: string | null | undefined): string {

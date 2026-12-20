@@ -396,3 +396,28 @@ Tests at each step: pure tests for the evaluator and pay maths (exhausted and pa
 - A request names its case directly (`leave_requests.sickCaseId`; one case per request) instead of a separate `sick_case_requests` table. `sick_case_events` records opened and joined.
 - Pay is held (Q1) from step 3: payroll reads the extended part of paid sick leave as unpaid leave, and stepped pay stops at the first extended day. Step 5 pays decided days as back pay.
 - Deferred: one request crossing a leave year (the new year's request joins the case instead), and daily/hourly staff (refused with a message, Q7).
+
+## 16. Step 4 as built (v0.227.0)
+
+- **Decided periods** (`sick_case_periods`): dated stretches of a case's extended days with a pay class and, when it came from the policy, its stage. Never deleted. A later decision replaces the periods it touches. Where an old period reaches outside the new one, that part stays decided with its old class.
+- **Decisions** (`sick_case_decisions`): HR proposes periods on the case page. The server works out the kind:
+  - **Within the policy:** every day keeps the class the policy proposed. Days past the last stage, or under a policy where an officer decides, may take any class. These go to request type `leave.sick.classify`.
+  - **Exception:** anything else. It needs a reason and goes to `leave.sick.exception`.
+  - **Outside authority:** recorded by HR with who decided, their reference and the date, and applied at once.
+- **Workflows:**
+  - Only a workflow chosen for that request type itself is used; the `leave.sick` route is not inherited, so sick requests keep their own route.
+  - With none chosen, a decision within the policy is applied at once in the HR officer's name, and an exception is refused.
+  - Approvers see dates and pay classes, never documents or the reason.
+  - One waiting decision per case; it can be withdrawn.
+  - When a decision applies, the engine re-checks that the periods still fall on extended days.
+- **Condition fields:** `payPercent` (the lowest decided) and `isException`, plus the existing `days` and `leaveCategory`.
+- **`leave.medical.view`:**
+  - Granted to the HR Officer catalogue role only (one person in production). Never automatic for administrators.
+  - Only holders propose decisions, see reasons, and add, open or delete case documents.
+  - Every view and download is logged. Leave managers see the case without documents or reasons.
+- **Case documents** (`sick_case_documents`): a file with a kind and the dates it covers. Request attachments stay on their requests.
+- **Deferred:**
+  - Payroll still holds every extended day; step 5 pays decided periods.
+  - Periods decided on days of a request later withdrawn stay recorded; step 5 uses only periods that fall on live extended days.
+  - The request types `leave.sick.extended`, `leave.sick.extension`, `leave.sick.retro` and `leave.sick.return` come with steps 5 and 7.
+  - Starter workflow templates come later.
