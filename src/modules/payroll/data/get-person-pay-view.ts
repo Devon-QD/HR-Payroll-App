@@ -1,3 +1,4 @@
+import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import { prisma } from "@/lib/prisma";
 import type { DidStep } from "@/src/lib/who-did-what";
 import { findBackPay } from "@/src/modules/payroll/data/get-back-pay";
@@ -30,12 +31,12 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
     prisma.payslip.findFirst({ where: { organizationId, employeeId, status: "POSTED", netPay: { gt: 0 } }, orderBy: { payrollPeriod: { periodStart: "asc" } }, select: { payrollPeriod: { select: { name: true } } } }),
     findBackPay(prisma, organizationId, [employeeId]),
     isOwnRecord(viewerUserId, employeeId),
-    // Approved leave of types that take the NIS benefit off pay, last two years.
+    // Approved or recorded leave of types that take the NIS benefit off pay, last two years.
     prisma.leaveRequest.findMany({
       where: {
         organizationId,
         employeeId,
-        status: "APPROVED",
+        status: leaveCountsForPayWhere(),
         leaveType: { offsetsNisBenefit: true },
         endDate: { gte: new Date(Date.now() - 2 * 366 * 86_400_000) },
       },

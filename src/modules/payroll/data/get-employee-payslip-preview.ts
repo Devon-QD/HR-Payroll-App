@@ -1,3 +1,4 @@
+import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import type { Prisma } from "@/generated/prisma/client";
 import { holidayNames, loadPeriodHours, type PeriodHours } from "@/src/modules/payroll/data/get-period-hours";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
@@ -481,7 +482,7 @@ async function loadPayslipPreviewInputs(
         id: true,
         leaveRequests: {
           where: {
-            status: "APPROVED",
+            status: leaveCountsForPayWhere(),
             leaveType: { isPaid: false },
             startDate: { lte: periodEnd },
             endDate: { gte: periodStart },
@@ -524,7 +525,7 @@ async function loadPayslipPreviewInputs(
         nisBenefitOffsets: {
           where: {
             paidPayRunId: null,
-            leaveRequest: { status: "APPROVED", endDate: { lte: periodEnd }, leaveType: { offsetsNisBenefit: true } },
+            leaveRequest: { status: leaveCountsForPayWhere(), endDate: { lte: periodEnd }, leaveType: { offsetsNisBenefit: true } },
           },
           select: { id: true, amount: true, leaveRequest: { select: { startDate: true, endDate: true, leaveType: { select: { name: true } } } } },
         },

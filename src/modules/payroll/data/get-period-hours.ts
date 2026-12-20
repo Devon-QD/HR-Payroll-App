@@ -3,6 +3,7 @@
  * the shared holiday list and the overtime rules. Used by the payslip
  * builder (and so by every pay run) and the hours screen.
  */
+import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import { prisma } from "@/lib/prisma";
 import { holidaysInYear } from "@/src/modules/hr/lib/tt-public-holidays";
 import { getOvertimeRules } from "@/src/modules/payroll/data/get-overtime-rules";
@@ -78,7 +79,7 @@ export async function loadPeriodHours(input: {
       where: {
         organizationId: input.organizationId,
         employeeId: { in: ids },
-        status: "APPROVED",
+        status: leaveCountsForPayWhere(),
         leaveType: { isPaid: true },
         startDate: { lte: input.periodEnd },
         endDate: { gte: input.periodStart },

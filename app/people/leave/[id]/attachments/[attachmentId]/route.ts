@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { prisma } from "@/lib/prisma";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { canAccessLeaveRequestAttachments } from "@/src/modules/hr/data/can-access-leave-attachments";
 import { resolveLeaveAttachmentAbsolutePath } from "@/src/modules/hr/lib/store-leave-attachment";
@@ -58,6 +59,7 @@ export async function GET(
       storageKey: true,
       mimeType: true,
       fileSize: true,
+      leaveRequest: { select: { requestNumber: true } },
     },
   });
 
@@ -87,6 +89,28 @@ export async function GET(
     dispositionParam === "attachment" || !canInline(attachment.mimeType)
       ? "attachment"
       : "inline";
+
+  // Leave documents are often medical certificates: log every view and download.
+  const metadata = await getAuditRequestMetadata();
+  try {
+    await prisma.auditEvent.create({
+      data: {
+        userId: user.id,
+        organizationId: user.organizationId,
+        moduleKey: "hr",
+        action: disposition === "attachment" ? "DOWNLOAD" : "VIEW",
+        entityType: "LeaveAttachment",
+        entityId: attachmentId,
+        description: `${disposition === "attachment" ? "Downloaded" : "Viewed"} leave document “${attachment.fileName}”${attachment.leaveRequest.requestNumber ? ` (${attachment.leaveRequest.requestNumber})` : ""}`,
+        newValues: { leaveRequestId },
+        ipAddress: metadata.ipAddress,
+        userAgent: metadata.userAgent,
+        clientHostName: metadata.clientHostName,
+      },
+    });
+  } catch (error) {
+    console.error("Leave attachment audit failed:", error);
+  }
 
   return new Response(new Uint8Array(bytes), {
     status: 200,

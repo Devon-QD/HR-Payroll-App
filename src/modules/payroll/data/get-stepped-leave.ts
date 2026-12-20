@@ -1,3 +1,4 @@
+import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { parseLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
@@ -17,7 +18,7 @@ const iso10 = (date: Date) => date.toISOString().slice(0, 10);
 const YEAR_MS = 400 * 86_400_000;
 
 /**
- * Approved paid leave in the period, of leave types that pay in steps, by
+ * Approved or recorded paid leave in the period, of leave types that pay in steps, by
  * person. For counting over the leave year, the year is the person's leave
  * balance cycle for that leave (or the calendar year when there is none).
  */
@@ -32,7 +33,7 @@ export async function loadSteppedLeave(input: {
   const inPeriod = await prisma.leaveRequest.findMany({
     where: {
       employeeId: { in: input.employeeIds },
-      status: "APPROVED",
+      status: leaveCountsForPayWhere(),
       startDate: { lte: input.periodEnd },
       endDate: { gte: input.periodStart },
       leaveType: steppedTypes,
@@ -48,7 +49,7 @@ export async function loadSteppedLeave(input: {
       where: {
         employeeId: { in: employeeIds },
         leaveTypeId: { in: typeIds },
-        status: "APPROVED",
+        status: leaveCountsForPayWhere(),
         startDate: { lte: input.periodEnd },
         endDate: { gte: new Date(input.periodStart.getTime() - YEAR_MS) },
       },

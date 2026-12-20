@@ -2,6 +2,7 @@
  * Pay engine: the hours screen. Who is paid by the day or the hour in a
  * month, how far their hours have got, and one person's month in full.
  */
+import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { prisma } from "@/lib/prisma";
@@ -214,7 +215,7 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
       preferredName: true,
       employeeNumber: true,
       leaveRequests: {
-        where: { status: "APPROVED", startDate: { lte: bounds.periodEnd }, endDate: { gte: bounds.periodStart } },
+        where: { status: leaveCountsForPayWhere(), startDate: { lte: bounds.periodEnd }, endDate: { gte: bounds.periodStart } },
         select: { startDate: true, endDate: true, leaveType: { select: { name: true, isPaid: true } } },
       },
     },

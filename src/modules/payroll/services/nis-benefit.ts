@@ -1,3 +1,4 @@
+import { leaveCountsForPay } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import { prisma } from "@/lib/prisma";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { checkNisBenefitAmount } from "@/src/modules/payroll/lib/nis-benefit";
@@ -25,7 +26,7 @@ export async function saveNisBenefit(
   const leave = await findLeave(actor, input.leaveRequestId);
   if (!leave) return { ok: false, message: "We couldn't find this leave. It may have been cancelled — refresh the page." };
   if (await isOwnRecord(actor.userId, leave.employeeId)) return { ok: false, message: "Somebody else has to record this for you." };
-  if (leave.status !== "APPROVED") return { ok: false, message: "Only approved leave can have an NIS benefit." };
+  if (!leaveCountsForPay(leave.status)) return { ok: false, message: "Only approved or recorded leave can have an NIS benefit." };
   if (!leave.leaveType.offsetsNisBenefit) return { ok: false, message: `${leave.leaveType.name} doesn't take the NIS benefit off pay. Turn it on for the leave type first.` };
   if (leave.nisBenefitOffset?.paidPayRunId) return { ok: false, message: TAKEN };
   const checked = checkNisBenefitAmount(input.amount);
