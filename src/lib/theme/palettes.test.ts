@@ -48,7 +48,8 @@ describe("organisation palettes", () => {
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     for (const palette of THEME_PALETTES) {
-      for (const colour of [palette.primary, palette.primaryHover]) {
+      const colours = [palette.primary, palette.primaryHover, palette.action, palette.actionHover];
+      for (const colour of colours.filter((c): c is string => Boolean(c))) {
         expect(1.05 / (lum(colour) + 0.05), `${palette.id} ${colour}`).toBeGreaterThanOrEqual(4.5);
       }
     }
@@ -67,6 +68,12 @@ describe("organisation palettes", () => {
       expect(block).toContain(`--palette-tint: ${palette.tint};`);
       expect(block).toContain(`--palette-canvas: ${palette.canvas};`);
       expect(block).toContain(`--palette-heading: ${palette.heading};`);
+      if (palette.action) {
+        expect(block).toContain(`--palette-action: ${palette.action};`);
+        expect(block).toContain(`--palette-action-hover: ${palette.actionHover};`);
+      } else {
+        expect(block).not.toContain("--palette-action:");
+      }
     }
   });
 

@@ -32,6 +32,15 @@ export type ThemePalette = {
   description: string;
   primary: string;
   primaryHover: string;
+  /**
+   * Primary action colour (default and link buttons) when the hero colour
+   * sits too close to the danger red for "Save" and "Delete" to differ at a
+   * glance. Bands, tint and highlights keep the hero colour. Mirrored as
+   * `--palette-action(-hover)` in globals.css; absent means buttons use
+   * the primary.
+   */
+  action?: string;
+  actionHover?: string;
   tint: string;
   canvas: string;
   heading: string;
@@ -125,6 +134,9 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
     description: "Warm, confident · on a blush white",
     primary: "#8c4256",
     primaryHover: "#713444",
+    // Deep wine: rose stays in bands and tint, buttons stay clear of red.
+    action: "#6a3750",
+    actionHover: "#562d41",
     tint: "#f5eaed",
     canvas: "#fbf8f8",
     heading: "#3a1c25",
@@ -135,6 +147,9 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
     description: "Warm, welcoming",
     primary: "#a6533a",
     primaryHover: "#87422e",
+    // Deep umber: terracotta stays in bands and tint, buttons stay clear of red.
+    action: "#60432b",
+    actionHover: "#4e3623",
     tint: "#f8ede6",
     canvas: "#fcf9f6",
     heading: "#432c25",

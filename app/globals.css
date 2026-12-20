@@ -64,6 +64,16 @@
   --popover-foreground: #161d29;
   --primary: var(--palette-primary);
   --primary-hover: var(--palette-primary-hover);
+  /*
+   * Primary action (default buttons, link buttons). It follows --primary
+   * (button utilities read var(--action, var(--primary))) except in themes
+   * whose hero colour sits near the danger red: Warm Terracotta and Rosewood
+   * set --palette-action to a deep umber / wine so "Save" never looks like
+   * "Delete". Unset everywhere else, so --action is invalid and falls back.
+   * Area pages reset it (the area accent is the action colour there).
+   */
+  --action: var(--palette-action);
+  --action-hover: var(--palette-action-hover);
   --tint: var(--palette-tint);
   /* Headings stay a neutral ink so they suit every theme and area. */
   --heading: #1c2433;
@@ -303,6 +313,9 @@
 [data-theme="rosewood"] {
   --palette-primary: #8c4256;
   --palette-primary-hover: #713444;
+  /* Buttons: deep wine (OKLCH h350, 40° from danger red), 9.23:1 white. */
+  --palette-action: #6a3750;
+  --palette-action-hover: #562d41;
   --palette-tint: #f5eaed;
   --palette-canvas: #fbf8f8;
   --palette-heading: #3a1c25;
@@ -310,6 +323,9 @@
 [data-theme="terracotta"] {
   --palette-primary: #a6533a;
   --palette-primary-hover: #87422e;
+  /* Buttons: deep umber (OKLCH h60, 30° from danger red), 8.99:1 white. */
+  --palette-action: #60432b;
+  --palette-action-hover: #4e3623;
   --palette-tint: #f8ede6;
   --palette-canvas: #fcf9f6;
   --palette-heading: #432c25;
@@ -338,9 +354,9 @@
   --area-hr-hover: #095a74;
   --area-hr-tint: #e7f0f3;
   --area-hr-foreground: #ffffff;
-  --area-payroll-accent: #0f7a55;
-  --area-payroll-hover: #0d6647;
-  --area-payroll-tint: #e7f2ee;
+  --area-payroll-accent: #006d70;
+  --area-payroll-hover: #005c5e;
+  --area-payroll-tint: #e6f0f1;
   --area-payroll-foreground: #ffffff;
   --area-assets-accent: #5b4bc4;
   --area-assets-hover: #4c3fa5;
@@ -378,6 +394,9 @@ html[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"
   --primary: var(--area-accent);
   --primary-hover: var(--area-hover);
   --primary-foreground: var(--area-foreground);
+  /* The area accent is the action colour inside an area. */
+  --action: initial;
+  --action-hover: initial;
   --tint: var(--area-tint);
   --ring: var(--area-accent);
   --brand: color-mix(in srgb, var(--area-accent) 82%, #ffffff);
@@ -394,6 +413,8 @@ html[data-area-colours="on"] [data-area="none"] {
   --primary: var(--palette-primary);
   --primary-hover: var(--palette-primary-hover);
   --primary-foreground: #ffffff;
+  --action: var(--palette-action);
+  --action-hover: var(--palette-action-hover);
   --tint: var(--palette-tint);
   --ring: var(--palette-primary);
   --brand: color-mix(in srgb, var(--palette-primary) 82%, #ffffff);
@@ -414,6 +435,8 @@ html:has([data-print-document]) {
   --palette-tint: #ffffff;
   --palette-canvas: #f3f4f6;
   --palette-heading: #1b2635;
+  --action: initial;
+  --action-hover: initial;
   --brand: #0d9488;
   --chart-1: #0d9488;
   --sidebar: #ffffff;
@@ -484,6 +507,9 @@ html:has([data-print-document]) body {
     --primary: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
     --primary-hover: color-mix(in srgb, var(--palette-primary) 35%, #ffffff);
     --primary-foreground: #121418;
+    /* Invalid (so buttons follow --primary) unless the theme sets an action. */
+    --action: color-mix(in srgb, var(--palette-action) 45%, #ffffff);
+    --action-hover: color-mix(in srgb, var(--palette-action) 35%, #ffffff);
     --tint: color-mix(in srgb, var(--palette-primary) 26%, #26272b);
     --heading: #f3f4f6;
     --brand: var(--primary);
@@ -605,6 +631,8 @@ html:has([data-print-document]) body {
     --primary: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
     --primary-hover: color-mix(in srgb, var(--area-accent) 35%, #ffffff);
     --primary-foreground: #121418;
+    --action: initial;
+    --action-hover: initial;
     --tint: color-mix(in srgb, var(--area-accent) 26%, #26272b);
     --ring: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
     --brand: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
@@ -616,6 +644,8 @@ html:has([data-print-document]) body {
     --primary: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
     --primary-hover: color-mix(in srgb, var(--palette-primary) 35%, #ffffff);
     --primary-foreground: #121418;
+    --action: color-mix(in srgb, var(--palette-action) 45%, #ffffff);
+    --action-hover: color-mix(in srgb, var(--palette-action) 35%, #ffffff);
     --tint: color-mix(in srgb, var(--palette-primary) 26%, #26272b);
     --ring: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
     --brand: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
@@ -651,6 +681,8 @@ html:has([data-print-document]) body {
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-action: var(--action, var(--primary));
+  --color-action-hover: var(--action-hover, var(--primary-hover));
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-bg: var(--destructive-bg);

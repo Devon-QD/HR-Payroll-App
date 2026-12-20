@@ -236,8 +236,14 @@ export function PayRunMoneySplit({
         aria-label={`Net pay ${netShare.toFixed(1)}%, deductions ${deductionShare.toFixed(1)}% of gross`}
       >
         <span
-          className="nx-viz-grow-x block h-full bg-primary"
-          style={{ width: `${netShare}%`, "--i": 0 } as CSSProperties}
+          className="nx-viz-grow-x block h-full"
+          style={
+            {
+              width: `${netShare}%`,
+              background: "var(--viz-1)",
+              "--i": 0,
+            } as CSSProperties
+          }
         />
         <span
           className="nx-viz-grow-x block h-full"
@@ -252,7 +258,11 @@ export function PayRunMoneySplit({
       </div>
       <ul className="grid gap-1 text-xs text-muted-foreground">
         <li className="flex items-center gap-1.5">
-          <span className="size-2 rounded-sm bg-primary" aria-hidden />
+          <span
+            className="size-2 rounded-sm"
+            style={{ background: "var(--viz-1)" }}
+            aria-hidden
+          />
           Net {money(net, currency)} · {Math.round(netShare)}%
         </li>
         <li className="flex items-center gap-1.5">
@@ -330,7 +340,7 @@ export function PayRunGrossTrend({
       >
         <path
           d={area}
-          fill="var(--primary)"
+          fill="var(--viz-1)"
           opacity={0.08}
           className="nx-viz-fade"
         />
@@ -338,7 +348,7 @@ export function PayRunGrossTrend({
           d={path}
           pathLength={1}
           fill="none"
-          stroke="var(--primary)"
+          stroke="var(--viz-1)"
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -348,11 +358,11 @@ export function PayRunGrossTrend({
           cx={lastX}
           cy={lastY}
           r={4}
-          fill="var(--primary)"
+          fill="var(--viz-1)"
           className="nx-viz-halo"
           aria-hidden
         />
-        <circle cx={lastX} cy={lastY} r={3} fill="var(--primary)" />
+        <circle cx={lastX} cy={lastY} r={3} fill="var(--viz-1)" />
       </svg>
       <p className="flex justify-between text-xs text-muted-foreground">
         <span className="truncate">{points[0]!.label}</span>
