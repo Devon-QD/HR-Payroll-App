@@ -165,8 +165,10 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     // The employee cannot open the case or its documents.
     await signIn(page, EMPLOYEE);
     expect((await page.request.get(href!)).status()).toBe(404);
-    const caseResponse = await page.goto(href!.replace(/\/documents\/.*$/, ""));
-    expect(caseResponse?.status()).toBe(404);
+    // The page streams, so "not found" comes with status 200: check what shows.
+    await page.goto(href!.replace(/\/documents\/.*$/, ""));
+    await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
+    await expect(page.getByTestId("sick-case-periods")).toHaveCount(0);
     await page.goto(requestUrl);
   }
 

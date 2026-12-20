@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.227.0",
+    "title": "Deciding extended sick leave pay",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Step 4 of extended sick leave (docs/sick-leave/DESIGN.md §16)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A sick leave case page** (open it from the case number on a sick request): the extended days, which are decided and which are not, the requests in the case, decisions so far, the approval route, and the documents.",
+                "children": []
+              },
+              {
+                "text": "**Deciding the pay of extended days.** HR picks periods and pay classes. The form starts from the undecided days, with the classes the policy proposes.",
+                "children": [
+                  {
+                    "text": "**Within the policy:** goes through the workflow chosen for \"Sick leave decisions\". With none chosen, it is applied at once in the HR officer's name.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Outside the policy (an exception):** needs a reason and a workflow chosen for \"Sick leave exceptions\". Without one it is refused.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Decided by an outside authority** (for example the Chief Personnel Officer): HR records who, their reference and the date. It is applied at once.",
+                    "children": []
+                  },
+                  {
+                    "text": "A new decision replaces the periods it covers. Nothing is deleted, and every decision is kept with who asked and when.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Workflow Studio:** two new request types (Sick leave decisions, Sick leave exceptions) and two new conditions (lowest pay % decided; outside the sick leave policy). Approvers see the dates and pay classes, never the documents or the reason.",
+                "children": []
+              },
+              {
+                "text": "**Medical documents on the case:** certificates, Medical Board reports and letters, with their kind and the dates they cover. Opening, adding and deleting them, and seeing reasons, needs the new permission **Open medical documents and decide extended sick leave** (`leave.medical.view`).",
+                "children": [
+                  {
+                    "text": "It is given to the HR Officer role only, never automatically to administrators.",
+                    "children": []
+                  },
+                  {
+                    "text": "Every view and download is logged.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Pay is unchanged in this release:** every extended day is still held. Step 5 pays the decided periods.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.226.0",
     "title": "Sick leave past the balance",
     "sections": [
