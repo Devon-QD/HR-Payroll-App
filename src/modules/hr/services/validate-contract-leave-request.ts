@@ -11,6 +11,7 @@ import {
 } from "@/src/modules/hr/lib/leave-rules";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
+import { planExtendedSickLeave } from "@/src/modules/hr/services/plan-extended-sick-leave";
 import { leaveBalanceCycleKey } from "@/src/modules/hr/lib/leave-balance-cycle-key";
 import {
   assertPersonalLeaveSliceFits,
@@ -46,6 +47,8 @@ export type ValidatedContractLeaveRequest = {
     quantity: Prisma.Decimal;
     isWorkingDay: boolean;
     isPublicHoliday: boolean;
+    /** Sick leave past the balance: EXTENDED from the first day past it. */
+    portion?: "ORDINARY" | "EXTENDED" | null;
   }[];
   /**
    * Quantity also reserved/taken on the VACATION balance for PERSONAL slice
@@ -55,6 +58,16 @@ export type ValidatedContractLeaveRequest = {
   vacationSliceQuantity: Prisma.Decimal | null;
   /** Vacation balance id when vacationSliceQuantity is set; else null. */
   vacationLeaveBalanceId: string | null;
+  /**
+   * Sick leave (step 3): the open case it carries on, and the days past the
+   * balance under a sick leave policy. Null for every other leave.
+   */
+  sick: {
+    joinCaseId: string | null;
+    extendedQuantity: Prisma.Decimal | null;
+    extendedFrom: Date | null;
+    openCaseVersionId: string | null;
+  } | null;
 };
 
 type ContractLeaveYearRow = {
@@ -400,11 +413,37 @@ export async function validateContractLeaveRequest({
     );
   }
 
+  // Sick leave past its balance: extended days under a sick leave policy
+  // (refused below as before when none covers the person). Also finds the
+  // open sick leave case this request carries on.
+  const sickPlan =
+    leaveType.category === "SICK"
+      ? await planExtendedSickLeave({
+          organizationId: contract.employee.organizationId,
+          employeeId,
+          contractId,
+          leaveTypeName: leaveType.name,
+          startDate,
+          endDate,
+          days: calculation.days,
+          available: balance && available ? available : null,
+          mayGoPast: leaveType.requiresBalance && !leaveType.allowsNegativeBalance && balance != null,
+          excludeRequestId: requestId,
+        })
+      : null;
+  const days = sickPlan?.portions
+    ? calculation.days.map((day, index) => ({ ...day, portion: sickPlan.portions![index] }))
+    : calculation.days;
+  // What this request takes from its balance (extended days take nothing).
+  const drawnQuantity = sickPlan?.extended
+    ? calculation.requestedQuantity.minus(sickPlan.extended.quantity)
+    : calculation.requestedQuantity;
+
   if (
     leaveType.requiresBalance &&
     balance &&
     !leaveType.allowsNegativeBalance &&
-    calculation.requestedQuantity.gt(available!)
+    drawnQuantity.gt(available!)
   ) {
     throw new Error(
       `The requested leave exceeds the available balance of ${available!.toString()} days` +
@@ -430,6 +469,7 @@ export async function validateContractLeaveRequest({
     available: balance && available ? Number(available.toString()) : null,
     requiresBalance: leaveType.requiresBalance,
   });
+  if (sickPlan?.extended) evaluation.sick = sickPlan.extended.evaluation;
 
   const leaveYears = await loadContractLeaveYears(contractId);
 
@@ -462,7 +502,7 @@ export async function validateContractLeaveRequest({
     });
     const yearMessage = eachYearWaitMessage({
       leaveTypeName: leaveType.name,
-      requested: Number(calculation.requestedQuantity.toString()),
+      requested: Number(drawnQuantity.toString()),
       available: Number(available.toString()),
       lockedDays: locked.lockedDays,
       opensOn: locked.opensOn,
@@ -542,9 +582,17 @@ export async function validateContractLeaveRequest({
     leaveBalanceId: balance?.id ?? null,
     requestedQuantity: calculation.requestedQuantity,
     evaluation,
-    days: calculation.days,
+    days,
     vacationSliceQuantity,
     vacationLeaveBalanceId,
     shortNotice,
+    sick: sickPlan
+      ? {
+          joinCaseId: sickPlan.joinCaseId,
+          extendedQuantity: sickPlan.extended?.quantity ?? null,
+          extendedFrom: sickPlan.extended?.from ?? null,
+          openCaseVersionId: sickPlan.extended?.openCaseVersionId ?? null,
+        }
+      : null,
   };
 }

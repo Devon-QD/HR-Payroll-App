@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { balanceDaysOf } from "@/src/modules/hr/lib/sick-case";
 import { LeaveRequestStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isLeavePeriodStarted } from "@/src/modules/hr/lib/leave-balance-math";
@@ -32,6 +33,7 @@ async function loadEmployeeLeaveYearUsage(
     select: {
       startDate: true,
       requestedQuantity: true,
+      extendedQuantity: true,
       vacationSliceQuantity: true,
       status: true,
       leaveType: {
@@ -44,7 +46,8 @@ async function loadEmployeeLeaveYearUsage(
   });
 
   return requests.map((request) => {
-    const quantity = Number(request.requestedQuantity.toString());
+    // Extended sick days take nothing from the balance.
+    const quantity = balanceDaysOf(request);
     const slice =
       request.vacationSliceQuantity == null
         ? null

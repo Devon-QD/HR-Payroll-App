@@ -5,6 +5,7 @@
  * leave and gives the unused days back. Starting a form again or removing it
  * keeps what it said in the activity log.
  */
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { ConfigurationStatus, Prisma, SettingDataType } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -379,10 +380,10 @@ async function planLastDay(organizationId: string, leaveRequestId: string, pick:
   const last = leave && (await pick(leave));
   if (!leave || !last) return null;
   const endDate = at(last);
-  const plan = await validateContractLeaveRequest({ employeeId: leave.employeeId, contractId: leave.contractId, leaveTypeId: leave.leaveTypeId, startDate: leave.startDate, endDate, skipNotice: true, approved: { startDate: leave.startDate, endDate: approvedEnd ?? leave.endDate }, givesBack: { leaveBalanceId: leave.leaveBalanceId, quantity: leave.requestedQuantity, vacationSliceQuantity: leave.vacationSliceQuantity }, requestId: leave.id });
+  const plan = await validateContractLeaveRequest({ employeeId: leave.employeeId, contractId: leave.contractId, leaveTypeId: leave.leaveTypeId, startDate: leave.startDate, endDate, skipNotice: true, approved: { startDate: leave.startDate, endDate: approvedEnd ?? leave.endDate }, givesBack: { leaveBalanceId: leave.leaveBalanceId, quantity: balanceQuantity(leave), vacationSliceQuantity: leave.vacationSliceQuantity }, requestId: leave.id });
   // Leave that was never taken from a balance (entered from old records) still isn't.
   const same = leave.leaveBalanceId ? {} : { leaveBalanceId: null, vacationSliceQuantity: null, vacationLeaveBalanceId: null };
-  const to = { ...plan, ...same, startDate: leave.startDate, endDate };
+  const to = { ...plan, ...same, extendedQuantity: plan.sick?.extendedQuantity ?? null, extendedFrom: plan.sick?.extendedFrom ?? null, startDate: leave.startDate, endDate };
   if (to.leaveBalanceId !== leave.leaveBalanceId) throw new Error("Its days came from a balance that has since been replaced.");
   return { leave, to };
 }
@@ -406,7 +407,8 @@ async function planEarlyEnd(form: Loaded, day: string): Promise<DatesPlan | null
 async function saveDay(actor: DutyActor, form: Loaded, day: string, plan: DatesPlan | null, data: (byHr: boolean) => Prisma.DutySignOffUncheckedUpdateManyInput, log: { action: string; description: string; values?: Prisma.InputJsonObject }): Promise<{ saved: boolean; returned: number | null }> {
   const resumed = recordResumed(form, day, actor);
   if (plan) {
-    const returned = plan.leave.leaveBalanceId ? plan.leave.requestedQuantity.minus(plan.to.requestedQuantity) : new Prisma.Decimal(0);
+    // Back to the balance: only ordinary days were taken from it.
+    const returned = plan.leave.leaveBalanceId ? balanceQuantity(plan.leave).minus(balanceQuantity(plan.to)) : new Prisma.Decimal(0);
     try {
       const saved = await step(
         actor, form,

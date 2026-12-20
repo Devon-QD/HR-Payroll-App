@@ -1,4 +1,5 @@
 /** Asking to cancel leave, change its dates, or confirm a return. */
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
@@ -67,10 +68,10 @@ export async function askForLeaveChange(actor: Actor, input: { leaveRequestId: s
         actorUserId: actor.userId,
         // Same first day, earlier last day: days only go back, never refused for timing.
         approved: { startDate: r.startDate, endDate: r.endDate },
-        givesBack: { leaveBalanceId: r.leaveBalanceId, quantity: r.requestedQuantity, vacationSliceQuantity: r.vacationSliceQuantity },
+        givesBack: { leaveBalanceId: r.leaveBalanceId, quantity: balanceQuantity(r), vacationSliceQuantity: r.vacationSliceQuantity },
         requestId: r.id,
       });
-      const plan: ChangePlan = { evaluation: v.evaluation, requestType: input.workflow.requestType, leaveBalanceId: v.leaveBalanceId, vacationSliceQuantity: v.vacationSliceQuantity?.toString() ?? null, vacationLeaveBalanceId: v.vacationLeaveBalanceId, days: v.days.map((d) => ({ leaveDate: d.leaveDate.toISOString(), quantity: d.quantity.toString(), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })) };
+      const plan: ChangePlan = { evaluation: v.evaluation, requestType: input.workflow.requestType, leaveBalanceId: v.leaveBalanceId, vacationSliceQuantity: v.vacationSliceQuantity?.toString() ?? null, vacationLeaveBalanceId: v.vacationLeaveBalanceId, extendedQuantity: v.sick?.extendedQuantity?.toString() ?? null, extendedFrom: v.sick?.extendedFrom?.toISOString() ?? null, days: v.days.map((d) => ({ leaveDate: d.leaveDate.toISOString(), quantity: d.quantity.toString(), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday, portion: d.portion ?? null })) };
       dates = { newStartDate: from, newEndDate: to, newQuantity: v.requestedQuantity, plan: plan as unknown as Prisma.InputJsonValue };
     } catch (error) {
       return refuse(error instanceof Error ? error.message : "The new dates could not be checked.");

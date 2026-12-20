@@ -1,5 +1,6 @@
 "use server";
 
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { revalidatePath } from "next/cache";
 
@@ -364,7 +365,7 @@ export async function acknowledgeLeaveRequest(
             );
           }
 
-          const quantity = request.requestedQuantity.toString();
+          const quantity = balanceQuantity(request).toString();
           const snapshot = {
             reserved: balance.reserved.toString(),
             taken: balance.taken.toString(),
@@ -401,7 +402,7 @@ export async function acknowledgeLeaveRequest(
               leaveTypeId: request.leaveTypeId,
               leaveBalanceId: balance.id,
               transactionType: LeaveBalanceTransactionType.LEAVE_TAKEN,
-              quantity: request.requestedQuantity,
+              quantity: balanceQuantity(request),
               balanceBefore: balance.availableBalance,
               balanceAfter: new Prisma.Decimal(next.availableBalance),
               effectiveDate: request.startDate,

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SickLeaveRequestCard } from "@/src/modules/hr/components/sick-leave-request-card";
 import Link from "next/link";
 import {
   CalendarDays,
@@ -757,6 +758,8 @@ export function LeaveRequestDetailView({
         ) : null}
       </CalmCard>
       )}
+
+      {request.sick ? <SickLeaveRequestCard sick={request.sick} /> : null}
 
       {showDocumentation ? (
         <DisclosureSection

@@ -1,4 +1,5 @@
 import { LeaveRequestStatus, Prisma } from "@/generated/prisma/client";
+import { balanceDaysOf } from "@/src/modules/hr/lib/sick-case";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isCurrentContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
@@ -600,6 +601,7 @@ export async function getContractLeaveBalances(
         leaveTypeId: true,
         startDate: true,
         requestedQuantity: true,
+        extendedQuantity: true,
       },
     }),
   ]);
@@ -612,7 +614,8 @@ export async function getContractLeaveBalances(
       continue;
     }
 
-    const quantity = Number(request.requestedQuantity.toString());
+    // Extended sick days take nothing from the balance.
+    const quantity = balanceDaysOf(request);
 
     if (!Number.isFinite(quantity) || quantity <= 0) {
       continue;

@@ -1,5 +1,6 @@
 "use server";
 
+import { linkSickCase } from "@/src/modules/hr/services/sick-cases";
 import { todayIsoDate } from "@/src/lib/today";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -644,6 +645,9 @@ export async function createLeaveRequest(
           startDate: startDate!,
           endDate: endDate!,
           requestedQuantity: validated.requestedQuantity,
+          // Sick leave past the balance: the extended part (not from the balance).
+          extendedQuantity: validated.sick?.extendedQuantity ?? null,
+          extendedFrom: validated.sick?.extendedFrom ?? null,
           // Persisted at create so later approve/reject/cancel do not re-read year rows.
           vacationSliceQuantity: validated.vacationSliceQuantity,
           reason,
@@ -680,6 +684,7 @@ export async function createLeaveRequest(
               quantity: day.quantity,
               isWorkingDay: day.isWorkingDay,
               isPublicHoliday: day.isPublicHoliday,
+              portion: day.portion ?? null,
             })),
           },
           ...(approvalStepsCreate.length > 0
@@ -729,7 +734,21 @@ export async function createLeaveRequest(
         });
       }
 
-      if (validated.leaveBalanceId) {
+      const sickCase = await linkSickCase(transaction, {
+        organizationId: targetEmployee.organizationId,
+        employeeId: targetEmployee.id,
+        leaveRequestId: created.id,
+        startDate: startDate!,
+        sick: validated.sick,
+        actorUserId: actorUser.id,
+      });
+
+      // Extended sick days take nothing from the balance.
+      const drawnQuantity = validated.sick?.extendedQuantity
+        ? validated.requestedQuantity.minus(validated.sick.extendedQuantity)
+        : validated.requestedQuantity;
+
+      if (validated.leaveBalanceId && drawnQuantity.gt(0)) {
         const balance = await transaction.employeeLeaveBalance.findUnique({
           where: {
             id: validated.leaveBalanceId,
@@ -753,7 +772,7 @@ export async function createLeaveRequest(
           taken: balance.taken.toString(),
           availableBalance: balance.availableBalance.toString(),
         };
-        const quantity = validated.requestedQuantity.toString();
+        const quantity = drawnQuantity.toString();
         const next = historicalRecord
           ? applyLeaveTakeDirect(snapshot, quantity)
           : applyLeaveReserve(snapshot, quantity);
@@ -790,7 +809,7 @@ export async function createLeaveRequest(
             transactionType: historicalRecord
               ? LeaveBalanceTransactionType.LEAVE_TAKEN
               : LeaveBalanceTransactionType.REQUEST_RESERVED,
-            quantity: validated.requestedQuantity,
+            quantity: drawnQuantity,
             balanceBefore: balance.availableBalance,
             balanceAfter: new Prisma.Decimal(next.availableBalance),
             effectiveDate: startDate!,
@@ -859,6 +878,8 @@ export async function createLeaveRequest(
             endDate: endDate!.toISOString(),
             coverEmployeeId,
             requestedQuantity: validated.requestedQuantity.toString(),
+            extendedQuantity: validated.sick?.extendedQuantity?.toString() ?? null,
+            sickCase: sickCase ? { number: sickCase.caseNumber, opened: sickCase.opened } : null,
             status: initialStatus,
             pipelineKind: pipelineSnapshot?.kind ?? null,
             pipelineCategory: pipelineSnapshot?.category ?? null,

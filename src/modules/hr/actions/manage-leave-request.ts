@@ -1,5 +1,6 @@
 "use server";
 
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
@@ -313,7 +314,7 @@ export async function withdrawLeaveRequest(
 
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
-  const quantity = request.requestedQuantity.toString();
+  const quantity = balanceQuantity(request).toString();
 
   try {
     let governed = false;
@@ -422,7 +423,7 @@ export async function withdrawLeaveRequest(
             leaveTypeId: request.leaveTypeId,
             leaveBalanceId: balance.id,
             transactionType: LeaveBalanceTransactionType.REQUEST_RELEASED,
-            quantity: request.requestedQuantity,
+            quantity: balanceQuantity(request),
             balanceBefore: balance.availableBalance,
             balanceAfter: new Prisma.Decimal(next.availableBalance),
             effectiveDate: now,
@@ -595,7 +596,7 @@ export async function cancelLeaveRequest(
 
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
-  const quantity = request.requestedQuantity.toString();
+  const quantity = balanceQuantity(request).toString();
 
   // Where the organisation set a workflow for cancelling, it decides.
   const workflow = await changeWorkflow({
@@ -691,7 +692,7 @@ export async function cancelLeaveRequest(
             leaveTypeId: request.leaveTypeId,
             leaveBalanceId: balance.id,
             transactionType: LeaveBalanceTransactionType.REVERSAL,
-            quantity: request.requestedQuantity,
+            quantity: balanceQuantity(request),
             balanceBefore: balance.availableBalance,
             balanceAfter: new Prisma.Decimal(next.availableBalance),
             effectiveDate: now,
@@ -939,7 +940,7 @@ export async function deleteLeaveRequest(
 
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
-  const quantity = request.requestedQuantity.toString();
+  const quantity = balanceQuantity(request).toString();
   const restoreKind = leaveDeleteBalanceRestore(request.status);
   const attachmentKeys = request.attachments.map((item) => item.storageKey);
   const requestNumber = request.requestNumber;
@@ -1012,7 +1013,7 @@ export async function deleteLeaveRequest(
               restoreKind === "release"
                 ? LeaveBalanceTransactionType.REQUEST_RELEASED
                 : LeaveBalanceTransactionType.REVERSAL,
-            quantity: request.requestedQuantity,
+            quantity: balanceQuantity(request),
             balanceBefore: balance.availableBalance,
             balanceAfter: new Prisma.Decimal(next.availableBalance),
             effectiveDate: now,

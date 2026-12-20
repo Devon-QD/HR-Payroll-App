@@ -153,6 +153,29 @@ export type LeaveEvaluation = {
   };
   gap: AbsenceGapRule;
   rules: LeaveDocumentRule[];
+  /** Extended sick leave (step 3): days past the balance under a policy. Absent: none. */
+  sick?: SickLeaveEvaluation;
+};
+
+/** The part of a sick request past the ordinary balance, as worked out at submit. */
+export type SickLeaveEvaluation = {
+  extendedQuantity: number;
+  extendedFrom: string;
+  policyId: string;
+  policyName: string;
+  policyVersionId: string;
+  policyVersion: number;
+  model: "STRUCTURED" | "DISCRETIONARY" | "HYBRID";
+  counting: "CONTINUOUS" | "CUMULATIVE";
+  /** OPEN: this request opens a case. JOIN: it carries on an open one. */
+  caseAction: "OPEN" | "JOIN";
+  caseNumber: string | null;
+  /** Proposed stages for the extended days (empty when an officer decides). */
+  parts: { stage: number; stageName: string | null; from: string; to: string; days: number; payClassName: string }[];
+  /** Days past the policy's last stage: an officer decides them. */
+  pastLastStage: number;
+  /** Pay for extended days waits for a decision (owner, 2026-12-20). */
+  payHeld: true;
 };
 
 export const ANY_DOCUMENT_LABEL = "Supporting document";

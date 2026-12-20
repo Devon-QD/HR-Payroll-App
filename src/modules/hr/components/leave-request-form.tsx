@@ -919,7 +919,9 @@ export function LeaveRequestForm({
                     }
                     hint={
                       balanceForecast?.shortfall
-                        ? "Forecast exceeds available balance"
+                        ? isSick
+                          ? "Past the balance: allowed only where a sick leave policy covers you; pay for those days waits for a decision"
+                          : "Forecast exceeds available balance"
                         : "Read-only forecast if submitted"
                     }
                     tone={balanceForecast?.shortfall ? "warning" : "neutral"}

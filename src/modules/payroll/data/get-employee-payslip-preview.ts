@@ -1,4 +1,5 @@
 import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
+import { unpaidLeaveParts } from "@/src/modules/payroll/lib/held-extended-sick-leave";
 import type { Prisma } from "@/generated/prisma/client";
 import { holidayNames, loadPeriodHours, type PeriodHours } from "@/src/modules/payroll/data/get-period-hours";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
@@ -453,7 +454,7 @@ async function loadPayslipPreviewInputs(
     setups,
     statutoryBundle,
     organization,
-    employeeExtrasRows,
+    employeeExtrasRowsRaw,
     contractRows,
     recurringItemsByEmployee,
     postedEmployerYtdByEmployee,
@@ -483,7 +484,8 @@ async function loadPayslipPreviewInputs(
         leaveRequests: {
           where: {
             status: leaveCountsForPayWhere(),
-            leaveType: { isPaid: false },
+            // Unpaid leave, and sick days past the balance (pay held until decided).
+            OR: [{ leaveType: { isPaid: false } }, { extendedQuantity: { gt: 0 } }],
             startDate: { lte: periodEnd },
             endDate: { gte: periodStart },
           },
@@ -491,7 +493,9 @@ async function loadPayslipPreviewInputs(
             startDate: true,
             endDate: true,
             requestedQuantity: true,
-            leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true } },
+            extendedQuantity: true,
+            extendedFrom: true,
+            leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true, isPaid: true } },
           },
         },
         // Retrenchment: an exit for redundancy whose last day is in the period.
@@ -555,6 +559,7 @@ async function loadPayslipPreviewInputs(
     getSessionPayslipPresentation(),
   ]);
 
+  const employeeExtrasRows = employeeExtrasRowsRaw.map((row) => ({ ...row, leaveRequests: unpaidLeaveParts(row.leaveRequests) }));
   const employeeExtrasById = new Map(
     employeeExtrasRows.map((row) => [row.id, row]),
   );

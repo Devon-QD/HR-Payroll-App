@@ -1,5 +1,6 @@
 "use server";
 
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { revalidatePath } from "next/cache";
 
@@ -348,6 +349,8 @@ export async function decideLeaveRequest(
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
   const quantity = request.requestedQuantity.toString();
+  // Extended sick days take nothing from the balance.
+  const balanceDays = balanceQuantity(request).toString();
   const staffingSnapshot = await captureLeaveStaffingSnapshot({
     employeeId: request.employeeId,
     organizationId: request.organizationId,
@@ -693,8 +696,8 @@ export async function decideLeaveRequest(
 
         const next =
           outcome.applyBalance === "approve"
-            ? applyLeaveApprove(snapshot, quantity)
-            : applyLeaveRelease(snapshot, quantity);
+            ? applyLeaveApprove(snapshot, balanceDays)
+            : applyLeaveRelease(snapshot, balanceDays);
 
         const balanceResult = await transaction.employeeLeaveBalance.updateMany(
           {
@@ -729,7 +732,7 @@ export async function decideLeaveRequest(
               outcome.applyBalance === "approve"
                 ? LeaveBalanceTransactionType.LEAVE_TAKEN
                 : LeaveBalanceTransactionType.REQUEST_RELEASED,
-            quantity: request.requestedQuantity,
+            quantity: balanceQuantity(request),
             balanceBefore: balance.availableBalance,
             balanceAfter: new Prisma.Decimal(next.availableBalance),
             effectiveDate: approved ? request.startDate : now,

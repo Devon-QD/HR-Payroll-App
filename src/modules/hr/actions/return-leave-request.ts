@@ -1,5 +1,6 @@
 "use server";
 
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -204,7 +205,7 @@ export async function returnLeaveRequest(
 
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
-  const quantity = request.requestedQuantity.toString();
+  const quantity = balanceQuantity(request).toString();
   const stepNote = `Returned for correction: ${comment}`;
 
   try {
@@ -271,7 +272,7 @@ export async function returnLeaveRequest(
             leaveTypeId: request.leaveTypeId,
             leaveBalanceId: balance.id,
             transactionType: LeaveBalanceTransactionType.REQUEST_RELEASED,
-            quantity: request.requestedQuantity,
+            quantity: balanceQuantity(request),
             balanceBefore: balance.availableBalance,
             balanceAfter: new Prisma.Decimal(next.availableBalance),
             effectiveDate: now,

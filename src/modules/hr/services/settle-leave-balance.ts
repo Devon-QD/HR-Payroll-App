@@ -3,6 +3,7 @@
  * governance engine. Same arithmetic, ledger and concurrency check as the
  * earlier leave actions.
  */
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { LeaveBalanceTransactionType, Prisma } from "@/generated/prisma/client";
 import { applyLeaveApprove, applyLeaveCancelTaken, applyLeaveRelease, applyLeaveTakeDirect } from "@/src/modules/hr/lib/leave-balance-math";
 import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
@@ -17,6 +18,8 @@ export type SettledLeave = {
   requestNumber: string | null;
   startDate: Date;
   requestedQuantity: Prisma.Decimal;
+  /** Sick days past the balance (take nothing from it); null = none. */
+  extendedQuantity: Prisma.Decimal | null;
   vacationSliceQuantity: Prisma.Decimal | null;
 };
 
@@ -44,7 +47,7 @@ export async function settleLeaveBalance(
     if (!balance) throw new Error("We couldn't find the leave balance for this request. Refresh the page, or ask HR to check the balance.");
     const next = move.math(
       { reserved: balance.reserved.toString(), taken: balance.taken.toString(), availableBalance: balance.availableBalance.toString() },
-      request.requestedQuantity.toString(),
+      balanceQuantity(request).toString(),
     );
     const moved = await tx.employeeLeaveBalance.updateMany({
       where: { id: balance.id, reserved: balance.reserved, taken: balance.taken, availableBalance: balance.availableBalance },
@@ -63,7 +66,7 @@ export async function settleLeaveBalance(
         leaveTypeId: request.leaveTypeId,
         leaveBalanceId: balance.id,
         transactionType: move.type,
-        quantity: request.requestedQuantity,
+        quantity: balanceQuantity(request),
         balanceBefore: balance.availableBalance,
         balanceAfter: new Prisma.Decimal(next.availableBalance),
         effectiveDate,

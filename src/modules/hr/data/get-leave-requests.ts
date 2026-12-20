@@ -19,7 +19,7 @@ import {
   type StepActorAuthority,
 } from "@/src/modules/hr/lib/workflow-step-authority";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
-import { canAddLeaveDocument, leaveDocumentStatus, leaveDocumentWaivable } from "@/src/modules/hr/lib/leave-document-rules";
+import { canAddLeaveDocument, leaveDocumentStatus, leaveDocumentWaivable, parseLeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules";
 import {
   assertLeaveRequestSameOrganization,
   isActorOwnLeaveRequest,
@@ -132,6 +132,7 @@ function serializeRequest(request: {
     lastName: string;
   } | null;
   evaluation?: unknown;
+  sickCase?: { id: string; caseNumber: string; status: string } | null;
   documentWaivedAt?: Date | null;
   documentWaiverReason?: string | null;
   documentWaivedBy?: {
@@ -157,9 +158,20 @@ function serializeRequest(request: {
   });
   const documentRequired = documents.required;
   const documentSatisfied = documents.satisfied;
+  // Extended sick leave: the part past the balance, as worked out when sent.
+  const sickEvaluation = parseLeaveEvaluation(request.evaluation)?.sick ?? null;
+  const sick = sickEvaluation || request.sickCase
+    ? {
+        evaluation: sickEvaluation,
+        caseId: request.sickCase?.id ?? null,
+        caseNumber: request.sickCase?.caseNumber ?? sickEvaluation?.caseNumber ?? null,
+        caseStatus: request.sickCase?.status ?? null,
+      }
+    : null;
 
   return {
     id: request.id,
+    sick,
     requestNumber: request.requestNumber,
     startDate: formatDate(request.startDate),
     endDate: formatDate(request.endDate),
@@ -280,6 +292,7 @@ const requestSelect = {
   physicalDocumentReceivedAt: true,
   physicalDocumentNote: true,
   evaluation: true,
+  sickCase: { select: { id: true, caseNumber: true, status: true } },
   documentWaivedAt: true,
   documentWaiverReason: true,
   documentWaivedBy: { select: { firstName: true, lastName: true } },
@@ -435,6 +448,7 @@ const listRequestSelect = {
   physicalDocumentReceivedAt: true,
   physicalDocumentNote: true,
   evaluation: true,
+  sickCase: { select: { id: true, caseNumber: true, status: true } },
   documentWaivedAt: true,
   documentWaiverReason: true,
   documentWaivedBy: { select: { firstName: true, lastName: true } },

@@ -3,6 +3,7 @@
  * on its own workflow. Nothing on the leave request moves until the outcome.
  * A change applies the days that were signed, not days worked out again later.
  */
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { Prisma } from "@/generated/prisma/client";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
@@ -24,7 +25,10 @@ export type ChangePlan = {
   leaveBalanceId: string | null;
   vacationSliceQuantity: string | null;
   vacationLeaveBalanceId: string | null;
-  days: { leaveDate: string; quantity: string; isWorkingDay: boolean; isPublicHoliday: boolean }[];
+  days: { leaveDate: string; quantity: string; isWorkingDay: boolean; isPublicHoliday: boolean; portion?: "ORDINARY" | "EXTENDED" | null }[];
+  /** Sick days past the balance for the new dates (missing before v0.226.0 = none). */
+  extendedQuantity?: string | null;
+  extendedFrom?: string | null;
   /** The leave rules check for the new dates (missing on changes asked before v0.222.0). */
   evaluation?: unknown;
 };
@@ -92,8 +96,9 @@ export const leaveChangeSubject: WorkflowSubject = {
     const balance = plan.leaveBalanceId ? await tx.employeeLeaveBalance.findUnique({ where: { id: plan.leaveBalanceId }, select: { availableBalance: true } }) : null;
     if (plan.leaveBalanceId && !balance) return "The leave balance for these dates no longer exists.";
     if (balance) {
-      const free = balance.availableBalance.plus(plan.leaveBalanceId === r.leaveBalanceId ? r.requestedQuantity : 0);
-      if (free.lt(c.newQuantity!)) return `Only ${free.toString()} days are left for these dates.`;
+      const free = balance.availableBalance.plus(plan.leaveBalanceId === r.leaveBalanceId ? balanceQuantity(r) : 0);
+      const drawn = plan.extendedQuantity ? c.newQuantity!.minus(plan.extendedQuantity) : c.newQuantity!;
+      if (free.lt(drawn)) return `Only ${free.toString()} days are left for these dates.`;
     }
     return leaveGate(tx, r.id, { from: c.newStartDate!, to: c.newEndDate! });
   },
@@ -129,15 +134,15 @@ export const leaveChangeSubject: WorkflowSubject = {
       await claim({ status: "CANCELLED", cancelledAt: now });
       await settleLeaveBalance(tx, r, { movement: "cancelTaken", actorUserId: by, now, because: "cancelled" });
       await audit("CANCEL", `Cancelled approved ${what} after approval.`, { changeId: id, status: "CANCELLED", comment: c.reason });
-      return { title: "Leave cancelled", message: `${what} is cancelled and ${Number(r.requestedQuantity)} days are back in your balance.`, severity: "SUCCESS" };
+      return { title: "Leave cancelled", message: `${what} is cancelled and ${Number(balanceQuantity(r))} days are back in your balance.`, severity: "SUCCESS" };
     }
     const plan = c.plan as unknown as ChangePlan;
     const slice = plan.vacationSliceQuantity == null ? null : new Prisma.Decimal(plan.vacationSliceQuantity);
     if (r.status !== was.status || iso(r.startDate) !== was.startDate.slice(0, 10) || iso(r.endDate) !== was.endDate.slice(0, 10) || !r.requestedQuantity.equals(was.quantity)) throw new Error("The leave changed since this was asked for.");
     // The earlier dates stay in `before` and the audit.
     await applyLeaveDates(tx, r, {
-      startDate: c.newStartDate!, endDate: c.newEndDate!, requestedQuantity: c.newQuantity!, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice, vacationLeaveBalanceId: plan.vacationLeaveBalanceId,
-      days: plan.days.map((d) => ({ leaveDate: new Date(d.leaveDate), quantity: new Prisma.Decimal(d.quantity), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })),
+      startDate: c.newStartDate!, endDate: c.newEndDate!, requestedQuantity: c.newQuantity!, extendedQuantity: plan.extendedQuantity ? new Prisma.Decimal(plan.extendedQuantity) : null, extendedFrom: plan.extendedFrom ? new Date(plan.extendedFrom) : null, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice, vacationLeaveBalanceId: plan.vacationLeaveBalanceId,
+      days: plan.days.map((d) => ({ leaveDate: new Date(d.leaveDate), quantity: new Prisma.Decimal(d.quantity), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday, portion: d.portion ?? null })),
       evaluation: plan.evaluation ?? null,
     }, { actorUserId: by, now, because: "changed", clearReturn: true });
     await audit("UPDATE", `Changed the dates of ${what} after approval.`, { changeId: id, startDate: c.newStartDate!.toISOString(), endDate: c.newEndDate!.toISOString(), quantity: c.newQuantity!.toString() });

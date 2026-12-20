@@ -1,4 +1,5 @@
 import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
+import { balanceDaysOf } from "@/src/modules/hr/lib/sick-case";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { parseLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
@@ -61,6 +62,8 @@ export async function loadSteppedLeave(input: {
         startDate: true,
         endDate: true,
         requestedQuantity: true,
+        extendedQuantity: true,
+        extendedFrom: true,
         leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true, paySteps: true } },
       },
     }),
@@ -85,12 +88,15 @@ export async function loadSteppedLeave(input: {
     for (const request of own) {
       const steps = parseLeavePaySteps(request.leaveType.paySteps);
       if (!steps) continue;
+      // Sick days past the balance are held as unpaid leave, not paid in steps.
+      const ordinary = balanceDaysOf(request);
+      if (ordinary <= 0) continue;
       const start = iso10(request.startDate);
-      const end = iso10(request.endDate);
+      const end = request.extendedFrom && request.extendedQuantity ? iso10(new Date(request.extendedFrom.getTime() - 86_400_000)) : iso10(request.endDate);
       const asRequest: PaidLeaveRequest = {
         startDate: start,
         endDate: end,
-        quantity: Number(request.requestedQuantity.toString()),
+        quantity: ordinary,
         unit: request.leaveType.unit,
         name: request.leaveType.name,
         category: request.leaveType.category,

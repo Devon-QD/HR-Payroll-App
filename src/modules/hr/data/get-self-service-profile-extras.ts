@@ -1,4 +1,5 @@
 import { LeaveRequestStatus } from "@/generated/prisma/client";
+import { balanceDaysOf } from "@/src/modules/hr/lib/sick-case";
 import { prisma } from "@/lib/prisma";
 import { isCurrentContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
 import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
@@ -118,6 +119,7 @@ export async function getSelfServiceProfileExtras(
         leaveTypeId: true,
         startDate: true,
         requestedQuantity: true,
+        extendedQuantity: true,
       },
     }),
     getVacationForfeitureWarningForEmployee(employeeId),
@@ -174,7 +176,8 @@ export async function getSelfServiceProfileExtras(
       continue;
     }
 
-    const quantity = Number(request.requestedQuantity.toString());
+    // Extended sick days take nothing from the balance.
+    const quantity = balanceDaysOf(request);
 
     if (!Number.isFinite(quantity) || quantity <= 0) {
       continue;
