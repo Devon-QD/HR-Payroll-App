@@ -442,6 +442,9 @@ export function LeaveWorkspace({
                   label: "Leave balances",
                   href: "/people/leave/balances",
                 },
+                ...(data.canSeeSickCases
+                  ? [{ key: "sick-cases", label: "Sick leave cases", href: "/people/leave/sick-cases" }]
+                  : []),
               ]}
             />
           </div>

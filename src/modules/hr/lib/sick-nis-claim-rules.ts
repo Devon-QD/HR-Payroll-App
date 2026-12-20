@@ -119,3 +119,14 @@ export function checkNisClaim(input: ClaimInput): { ok: true; claim: CheckedClai
 export function overlapsAnother(claim: { coversFrom: string; coversTo: string }, others: readonly { coversFrom: string; coversTo: string }[]): boolean {
   return others.some((other) => claim.coversFrom <= other.coversTo && other.coversFrom <= claim.coversTo);
 }
+
+/**
+ * Whether a claim's confirmed amount comes off pay: only through the leave's
+ * NIS benefit offset, which exists only when the leave type takes the benefit
+ * off pay. NONE: nothing comes off; WAITING: the next regular payslip takes it
+ * off; TAKEN: a posted payslip did.
+ */
+export function nisClaimPay(confirmed: boolean, offset: { paidPayRunId: string | null } | undefined): "NONE" | "WAITING" | "TAKEN" {
+  if (!confirmed || !offset) return "NONE";
+  return offset.paidPayRunId ? "TAKEN" : "WAITING";
+}

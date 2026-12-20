@@ -288,6 +288,29 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await expect(page.getByText(/The sick leave goes on to/).first()).toBeVisible({ timeout: SETTLE });
     await expect(history).not.toContainText("Closed");
 
+    // Step 8: the register lists the case with its days and pay class; the
+    // reports and their Excel downloads open. No medical detail on any of them.
+    const caseNumber = (await page.getByRole("heading", { level: 1 }).first().textContent())?.match(/SLC-\d{4}-\d{4}/)?.[0];
+    expect(caseNumber).toBeTruthy();
+    await page.goto("/people/leave/sick-cases");
+    const register = page.getByTestId("sick-register");
+    const row = register.locator("tr", { has: page.getByRole("link", { name: caseNumber! }) });
+    await expect(row).toContainText("Full pay", { timeout: SETTLE });
+    await expect(row).not.toContainText("E2E: phased return discussed");
+    await page.goto("/people/leave/sick-cases?tab=closed");
+    await expect(page.getByRole("link", { name: caseNumber! })).toHaveCount(0);
+    const registerXlsx = await page.request.get("/people/leave/sick-cases/export?tab=all&format=xlsx");
+    expect(registerXlsx.status()).toBe(200);
+    expect(registerXlsx.headers()["content-type"]).toContain("spreadsheetml");
+
+    await signIn(page, ADMIN);
+    await page.goto("/reports/people/sick-leave?from=2027-03-01&to=2027-03-31");
+    await expect(page.getByTestId("sick-leave-report")).toContainText("Full pay", { timeout: SETTLE });
+    expect((await page.request.get("/reports/people/sick-leave/export?from=2027-03-01&to=2027-03-31&format=xlsx")).status()).toBe(200);
+    await page.goto("/reports/payroll/sick-leave-pay");
+    await expect(page.getByRole("heading", { name: "Sick leave pay" })).toBeVisible({ timeout: SETTLE });
+    expect((await page.request.get("/reports/payroll/sick-leave-pay/export?format=xlsx")).status()).toBe(200);
+
     // The employee cannot open the case or its documents.
     await signIn(page, EMPLOYEE);
     expect((await page.request.get(href!)).status()).toBe(404);
@@ -295,6 +318,9 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await page.goto(caseHref);
     await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
     await expect(page.getByTestId("sick-case-periods")).toHaveCount(0);
+    await page.goto("/people/leave/sick-cases");
+    await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
+    await expect(page.getByTestId("sick-register")).toHaveCount(0);
     await page.goto(requestUrl);
   }
 

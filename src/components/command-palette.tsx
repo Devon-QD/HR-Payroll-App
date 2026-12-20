@@ -170,6 +170,16 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     icon: ClipboardList,
   },
   {
+    id: "sick-cases",
+    label: "Sick leave cases",
+    href: "/people/leave/sick-cases",
+    group: "Actions",
+    keywords: "sick leave cases extended medical register pay held decide review",
+    detail: "Every sick leave case and what it needs next",
+    anyOf: ["leave.medical.view", "leave.manage", "payroll.view"],
+    icon: ClipboardList,
+  },
+  {
     id: "new-employee",
     label: "Hire employee",
     href: "/people/employees/new",

@@ -90,3 +90,31 @@ export async function loadExtendedSickPay(input: { employeeIds: string[]; period
   }
   return out;
 }
+
+/**
+ * By month, for one sick leave case's requests: what posted payslips held,
+ * what the decided periods say should be held now, and the difference the
+ * next regular payslip settles (positive = pay back, negative = overpaid).
+ */
+export function sickPayByMonth(sickPay: ExtendedSickPayInputs | undefined, requestIds: ReadonlySet<string>): { month: string; held: number; shouldHold: number; difference: number }[] {
+  const months = new Map<string, { month: string; held: number; now: number }>();
+  for (const row of sickPay?.held ?? []) {
+    if (!requestIds.has(row.leaveRequestId)) continue;
+    const month = row.date.slice(0, 7);
+    const entry = months.get(month) ?? { month, held: 0, now: 0 };
+    entry.held += row.share * row.dayValue;
+    months.set(month, entry);
+  }
+  // "now" counts each day once, whatever number of settlements it had.
+  const seenDays = new Set<string>();
+  for (const row of sickPay?.held ?? []) {
+    const key = `${row.leaveRequestId}|${row.date}`;
+    if (!requestIds.has(row.leaveRequestId) || seenDays.has(key)) continue;
+    seenDays.add(key);
+    months.get(row.date.slice(0, 7))!.now += sickPay!.targetOf(row.leaveRequestId, row.date) * row.dayValue;
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return [...months.values()]
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .map((m) => ({ month: m.month, held: round(m.held), shouldHold: round(m.now), difference: round(m.held - m.now) }));
+}

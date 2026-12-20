@@ -6,10 +6,10 @@ import { getGovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { addDays, isoDay, undecidedStretches } from "@/src/modules/hr/lib/sick-decision-rules";
 import { loadCaseDecisionContext, parseDecisionPeriods, SICK_DECISION } from "@/src/modules/hr/services/sick-decision-subject";
 import { MEDICAL_PERMISSION } from "@/src/modules/hr/services/sick-decisions";
-import { loadExtendedSickPay } from "@/src/modules/payroll/data/load-extended-sick-pay";
+import { loadExtendedSickPay, sickPayByMonth } from "@/src/modules/payroll/data/load-extended-sick-pay";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
-import { claimDeadline } from "@/src/modules/hr/lib/sick-nis-claim-rules";
+import { claimDeadline, nisClaimPay } from "@/src/modules/hr/lib/sick-nis-claim-rules";
 
 /**
  * A sick leave case for the case page. Leave managers, and whoever must act
@@ -88,24 +88,7 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
   // what the decided periods say now. The next regular payslip settles the difference.
   const requestIds = new Set(details.requests.map((r) => r.id));
   const sickPay = (await loadExtendedSickPay({ employeeIds: [sickCase.employeeId], periodStart: new Date("9999-12-31T00:00:00.000Z"), periodEnd: new Date("9999-12-31T00:00:00.000Z") })).get(sickCase.employeeId);
-  const months = new Map<string, { month: string; held: number; now: number }>();
-  for (const row of sickPay?.held ?? []) {
-    if (!requestIds.has(row.leaveRequestId)) continue;
-    const month = row.date.slice(0, 7);
-    const entry = months.get(month) ?? { month, held: 0, now: 0 };
-    entry.held += row.share * row.dayValue;
-    months.set(month, entry);
-  }
-  // "now" counts each day once, whatever number of settlements it had.
-  const seenDays = new Set<string>();
-  for (const row of sickPay?.held ?? []) {
-    const key = `${row.leaveRequestId}|${row.date}`;
-    if (!requestIds.has(row.leaveRequestId) || seenDays.has(key)) continue;
-    seenDays.add(key);
-    months.get(row.date.slice(0, 7))!.now += sickPay!.targetOf(row.leaveRequestId, row.date) * row.dayValue;
-  }
-  const round = (n: number) => Math.round(n * 100) / 100;
-  const pay = [...months.values()].sort((a, b) => a.month.localeCompare(b.month)).map((m) => ({ month: m.month, held: round(m.held), shouldHold: round(m.now), difference: round(m.held - m.now) }));
+  const pay = sickPayByMonth(sickPay, requestIds);
 
   // Payslip previews for each month with extended days, for payroll.
   const payslipMonths = payroll
@@ -156,7 +139,7 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
           confirmedAmount: c.confirmedAmount == null ? null : Number(c.confirmedAmount),
           note: c.note,
           /** NONE: nothing comes off; WAITING: comes off the next regular payslip; TAKEN: taken off a posted payslip. */
-          pay: c.confirmedAmount == null ? ("NONE" as const) : !offset ? ("NONE" as const) : offset.paidPayRunId ? ("TAKEN" as const) : ("WAITING" as const),
+          pay: nisClaimPay(c.confirmedAmount != null, offset),
         };
       }),
     },

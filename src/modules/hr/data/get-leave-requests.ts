@@ -1,4 +1,5 @@
 import { todayIsoDate } from "@/src/lib/today";
+import { canSeeSickRegister } from "@/src/modules/hr/data/get-sick-case-register";
 import { prisma } from "@/lib/prisma";
 import { governedLeaveAccess, governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
 import { canChangeLeaveCover } from "@/src/modules/hr/lib/leave-cover-rules";
@@ -933,6 +934,7 @@ export async function getLeaveWorkspace(options?: {
     },
     canApprove,
     canManageLeave,
+    canSeeSickCases: capabilities ? canSeeSickRegister(capabilities) : false,
     statsScope,
     stats: {
       daysTaken: daysTakenAggregate._sum.taken?.toString() ?? "0",

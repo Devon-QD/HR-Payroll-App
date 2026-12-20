@@ -202,6 +202,7 @@ const PATH_LABELS: Record<string, string> = {
   "/administration/access/role-migration": "Role migration",
   "/people/leave/calendar": "Who’s Out",
   "/people/leave/balances": "Balances",
+  "/people/leave/sick-cases": "Sick leave cases",
   "/payroll/settings": "Payroll settings",
   "/payroll/settings/ach": "ACH salary file",
   "/payroll/settings/components": "Deduction & earning types",

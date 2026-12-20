@@ -7,6 +7,7 @@ import {
   ClipboardList,
   FileClock,
   FileWarning,
+  HeartPulse,
   Landmark,
   ListChecks,
   LineChart,
@@ -75,6 +76,16 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     href: "/reports/payroll/td4",
     category: "payroll",
     icon: CalendarDays,
+    permissions: PAYROLL_VIEW_CAPABILITIES,
+  },
+  {
+    id: "sick-leave-pay",
+    title: "Sick leave pay",
+    description:
+      "Extended sick days held with no pay until decided, what the next regular payslip settles, and NIS sickness benefit still to confirm or take off.",
+    href: "/reports/payroll/sick-leave-pay",
+    category: "payroll",
+    icon: HeartPulse,
     permissions: PAYROLL_VIEW_CAPABILITIES,
   },
   {
@@ -236,6 +247,16 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     category: "people",
     icon: ListChecks,
     permissions: ["leave.manage", "people.manage", "leave.approve"],
+  },
+  {
+    id: "sick-leave",
+    title: "Sick leave",
+    description:
+      "Ordinary and extended sick days by department, month and pay class, what is not decided yet and who is on extended sick leave today. No medical detail.",
+    href: "/reports/people/sick-leave",
+    category: "people",
+    icon: HeartPulse,
+    permissions: ["leave.manage"],
   },
   {
     id: "contract-expiry",
