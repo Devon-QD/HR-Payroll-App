@@ -421,3 +421,23 @@ Tests at each step: pure tests for the evaluator and pay maths (exhausted and pa
   - Periods decided on days of a request later withdrawn stay recorded; step 5 uses only periods that fall on live extended days.
   - The request types `leave.sick.extended`, `leave.sick.extension`, `leave.sick.retro` and `leave.sick.return` come with steps 5 and 7.
   - Starter workflow templates come later.
+
+## 17. Step 5 as built (v0.228.0)
+
+- **Payslips read the decided periods.**
+  - Each extended sick day in the pay period is held in full until decided, then by the share its pay class does not pay: (100 − pay %), or (100 − top-up %) for a class that tops up NIS.
+  - The NIS top-up is paid in full now (Q6); the confirmed benefit comes off later through the leave's existing NIS benefit offset.
+  - There is one line per leave type and class: "Sick Leave at 50% (Half pay)" or "Sick Leave past the balance (pay held until decided)". A day is valued as unpaid leave is (Pay rules: calendar days, working days or hours; allowances when chosen). The lines follow the unpaid-leave tax rule.
+- **Held days decided later** (`payroll.sick_pay_charges`):
+  - Every posted regular run records, per extended day, the share it held and the value of a day.
+  - The next regular payslip compares what has been held with what the decided periods say now. It pays back the difference as "Sick leave back pay (decided since paid)", a taxable earning taxed when paid, or recovers it as "Sick leave overpaid (decided since paid)", a leave line.
+  - It records what it settled, so the shares always add up to what was paid and nothing is settled twice.
+  - A withdrawn or shortened request holds nothing for its old days, so what was held for them is paid back.
+- **Case page:** a "Pay so far" table (per month: held on posted payslips, should be held now, difference), and payslip preview links for payroll. People with `payroll.view` can open the case without documents or reasons.
+- **The step 3 helper is removed:** extended days no longer reach payroll as unpaid leave.
+- **Deferred:**
+  - A recovery larger than the deduction limit is not split over months; with leave before tax (the default) the limit does not apply.
+  - The `leave.sick.retro` workflow is not used; the next payslip settles a change by itself.
+  - Correction runs record nothing; only regular runs do.
+  - Service and gratuity (`countsAsService`) are not read yet.
+  - Days held before v0.228.0 on posted payslips have no record, so they are not settled by themselves. There were none in production.

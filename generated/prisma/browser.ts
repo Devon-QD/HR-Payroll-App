@@ -1590,3 +1590,11 @@ export type SickCaseDecision = Prisma.SickCaseDecisionModel
  * logged. Existing leave attachments stay on their requests.
  */
 export type SickCaseDocument = Prisma.SickCaseDocumentModel
+/**
+ * Model SickPayCharge
+ * What a posted regular payslip held back for one extended sick day
+ * (extended sick leave, step 5). The shares for a day add up to what has been
+ * held so far; a later payslip pays back or recovers the difference from what
+ * the decided periods say now, and records it here. Never changed or deleted.
+ */
+export type SickPayCharge = Prisma.SickPayChargeModel

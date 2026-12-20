@@ -170,7 +170,7 @@ export const sickDecisionSubject: WorkflowSubject = {
       const context = await applyDecision(tx, id, actorUserId, now);
       return {
         title: "Sick leave decided",
-        message: `The pay for your extended sick leave (case ${d.sickCase.caseNumber}) has been decided: ${describePeriods(parseDecisionPeriods(d.periods), context.classes)}. HR will tell you when it reaches your pay.`,
+        message: `The pay for your extended sick leave (case ${d.sickCase.caseNumber}) has been decided: ${describePeriods(parseDecisionPeriods(d.periods), context.classes)}. Your next payslip uses it, and pays back anything held for days already paid.`,
         severity: "INFORMATION",
       };
     }

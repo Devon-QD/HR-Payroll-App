@@ -12,6 +12,7 @@ import { decrementRecurringBalancesForPayRun } from "@/src/modules/payroll/servi
 import { recordLeavePayoutsForPayRun } from "@/src/modules/payroll/services/record-leave-payouts";
 import { recordBackPayPaidForPayRun } from "@/src/modules/payroll/services/record-back-pay-paid";
 import { recordNisBenefitTakenForPayRun } from "@/src/modules/payroll/services/record-nis-benefit-taken";
+import { recordSickPayChargesForPayRun } from "@/src/modules/payroll/services/record-sick-pay-charges";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 
 type DecimalLike = { toString(): string };
@@ -186,6 +187,13 @@ export async function postPayRunInTransaction(
       runNumber: input.payRun.runNumber,
       postedAt: input.postedAt,
     });
+  }
+
+  // Extended sick days held back or settled on a regular run: recorded once,
+  // so a later decision pays back or recovers only the difference.
+  if (runKind === "REGULAR" && transaction.sickPayCharge) {
+    const run = await transaction.payRun.findUnique({ where: { id: input.payRun.id }, select: { organizationId: true } });
+    if (run) await recordSickPayChargesForPayRun(transaction, { payRunId: input.payRun.id, organizationId: run.organizationId });
   }
 
   // Back pay taxed when paid, carried by these payslips, is now paid.

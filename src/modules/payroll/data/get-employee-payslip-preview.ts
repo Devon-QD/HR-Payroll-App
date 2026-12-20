@@ -1,5 +1,6 @@
 import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
-import { unpaidLeaveParts } from "@/src/modules/payroll/lib/held-extended-sick-leave";
+import { loadExtendedSickPay, type ExtendedSickPayInputs } from "@/src/modules/payroll/data/load-extended-sick-pay";
+import { extendedSickLines, settleHeldDays, type SickPayDay } from "@/src/modules/payroll/lib/extended-sick-pay";
 import type { Prisma } from "@/generated/prisma/client";
 import { holidayNames, loadPeriodHours, type PeriodHours } from "@/src/modules/payroll/data/get-period-hours";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
@@ -416,6 +417,8 @@ type PayslipPreviewInputs = {
   leavePayout: Map<string, ContractLeavePayout>;
   /** Paid leave in the period of leave types that pay in steps. */
   steppedLeave: SteppedLeaveGroup[];
+  /** Sick days past the balance (extended sick leave). */
+  extendedSick: ExtendedSickPayInputs | null;
 };
 
 type SharedPayslipPreviewInputs = {
@@ -484,8 +487,7 @@ async function loadPayslipPreviewInputs(
         leaveRequests: {
           where: {
             status: leaveCountsForPayWhere(),
-            // Unpaid leave, and sick days past the balance (pay held until decided).
-            OR: [{ leaveType: { isPaid: false } }, { extendedQuantity: { gt: 0 } }],
+            leaveType: { isPaid: false },
             startDate: { lte: periodEnd },
             endDate: { gte: periodStart },
           },
@@ -493,9 +495,7 @@ async function loadPayslipPreviewInputs(
             startDate: true,
             endDate: true,
             requestedQuantity: true,
-            extendedQuantity: true,
-            extendedFrom: true,
-            leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true, isPaid: true } },
+            leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true } },
           },
         },
         // Retrenchment: an exit for redundancy whose last day is in the period.
@@ -559,7 +559,7 @@ async function loadPayslipPreviewInputs(
     getSessionPayslipPresentation(),
   ]);
 
-  const employeeExtrasRows = employeeExtrasRowsRaw.map((row) => ({ ...row, leaveRequests: unpaidLeaveParts(row.leaveRequests) }));
+  const employeeExtrasRows = employeeExtrasRowsRaw;
   const employeeExtrasById = new Map(
     employeeExtrasRows.map((row) => [row.id, row]),
   );
@@ -576,6 +576,8 @@ async function loadPayslipPreviewInputs(
   // Paid leave that pays in steps: its days are counted from the leave's (or leave year's) start.
   const steppedLeave = await loadSteppedLeave({ employeeIds: ids, periodStart, periodEnd });
   const steppedRequests = [...steppedLeave.values()].flat().flatMap((group) => group.requests);
+  // Sick days past the balance: decided periods, and what posted payslips held.
+  const extendedSick = await loadExtendedSickPay({ employeeIds: ids, periodStart, periodEnd });
   const holidayRanges = [
     ...(payRules.unpaidLeave !== "CALENDAR_DAYS"
       ? unpaidLeave.map((request) => ({ from: iso10(request.startDate), to: iso10(request.endDate) }))
@@ -621,6 +623,7 @@ async function loadPayslipPreviewInputs(
       hours: periodHours.byEmployee.get(employeeId) ?? null,
       leavePayout,
       steppedLeave: steppedLeave.get(employeeId) ?? [],
+      extendedSick: extendedSick.get(employeeId) ?? null,
     });
   }
 
@@ -664,6 +667,7 @@ function buildEmployeePayslipPreview(
     hours,
     leavePayout,
     steppedLeave,
+    extendedSick,
   } = inputs;
   const {
     statutoryBundle,
@@ -1169,12 +1173,38 @@ function buildEmployeePayslipPreview(
         ];
       });
 
+  // Sick days past the balance (extended sick leave): held in full until
+  // decided, then the part the pay class does not pay. Days held on posted
+  // payslips and decided since are paid back (taxed when paid) or recovered.
+  // Each day's share is recorded when the run posts (SickPayCharge).
+  const sickDayValue = (date: string) => {
+    const day = new Date(`${date}T12:00:00.000Z`);
+    const monthly = monthlyForLeave(day);
+    if (rules.unpaidLeave === "CALENDAR_DAYS") return coverage.periodDays > 0 ? monthly / coverage.periodDays : 0;
+    if (rules.unpaidLeave === "WORKING_DAYS") {
+      const workingDays = weekdaysBetween(periodFrom, periodTo);
+      return workingDays > 0 ? monthly / workingDays : 0;
+    }
+    const hourly = salariedHourlyRate({ monthly, hoursPerWeek: hoursPerWeekOn(day), rules, month: periodTo });
+    return (hourly * hoursPerWeekOn(day)) / 5;
+  };
+  const sickLines = allByTime || !extendedSick ? [] : extendedSickLines({ days: extendedSick.days, decisionOn: extendedSick.decisionOn, dayValueOn: sickDayValue, suffix: withAllowances });
+  const sickSettled = allByTime || !extendedSick || monthAlreadyPaid ? { backPay: null, recovery: null } : settleHeldDays({ held: extendedSick.held, targetOf: extendedSick.targetOf });
+  const sickPayDays: SickPayDay[] = [...sickLines.flatMap((line) => line.days), ...(sickSettled.backPay?.days ?? []), ...(sickSettled.recovery?.days ?? [])];
+  if (sickSettled.backPay) {
+    earnings.push({ label: sickSettled.backPay.label, amount: sickSettled.backPay.amount, frequency: "Monthly", isTaxable: true, source: "VARIABLE_EARNING", code: "OTHER_EARNING", detail: `${sickSettled.backPay.detail} · taxed when paid` });
+  }
+  const extendedSickLeaveLines = [...sickLines, ...(sickSettled.recovery ? [sickSettled.recovery] : [])]
+    .filter((line) => line.amount > 0)
+    .map((line) => ({ label: line.label, amount: line.amount, detail: line.detail, code: "UNPAID_LEAVE" as const }));
+
   // Pay rules: unpaid leave and leave at reduced pay come off before tax (a
   // minus line under earnings, so PAYE, NIS and Health Surcharge are on what
   // is paid) or after it (a deduction, as before v0.165.0).
   const leaveLines: Array<{ label: string; amount: number; detail: string; code?: "UNPAID_LEAVE"; nisBenefit?: { offsetId: string } }> = [
     ...unpaidLeaveDeductions,
     ...steppedLeaveDeductions,
+    ...extendedSickLeaveLines,
     ...nisBenefitLines,
   ];
   const leaveBeforeTax = rules.unpaidLeaveTax !== "AFTER_TAX";
@@ -1266,6 +1296,7 @@ function buildEmployeePayslipPreview(
       : readiness;
 
   const payslip = assemblePayslipPreview({
+    ...(sickPayDays.length > 0 ? { sickPay: sickPayDays } : {}),
     employee: {
       id: setup.employee.id,
       employeeNumber: setup.employee.employeeNumber,

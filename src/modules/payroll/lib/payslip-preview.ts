@@ -96,6 +96,7 @@ import {
   sumMoney,
   toCents,
 } from "@/src/modules/payroll/lib/money";
+import type { SickPayDay } from "@/src/modules/payroll/lib/extended-sick-pay";
 
 export type PayslipLineItem = {
   label: string;
@@ -252,6 +253,8 @@ export type PayslipBankAccountInput = {
 };
 
 export type AssemblePayslipPreviewInput = {
+  /** Extended sick days this payslip holds back or settles (carried into the result). */
+  sickPay?: SickPayDay[];
   employee: {
     id: string;
     employeeNumber: string;
@@ -418,6 +421,8 @@ export type PayslipPreview = {
   contractPeriods?: PayslipContractPeriodBreakdown[];
   /** Calendar days in the pay period with no contract coverage (unpaid). */
   unpaidGapDays?: number;
+  /** Extended sick days this payslip holds back or settles; recorded when a regular run posts. */
+  sickPay?: SickPayDay[];
 };
 
 const PAYSLIP_PERIOD_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
@@ -2083,6 +2088,7 @@ export function assemblePayslipPreview(
   const uniqueWarnings = [...new Set(warnings)];
 
   return {
+    ...(input.sickPay && input.sickPay.length > 0 ? { sickPay: input.sickPay } : {}),
     employee: {
       id: input.employee.id,
       employeeNumber: input.employee.employeeNumber,

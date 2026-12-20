@@ -255,6 +255,8 @@ src/modules/payroll/components/statutory-rate-form.tsx
 src/modules/payroll/data/get-employee-payment-history.ts
 src/modules/payroll/data/get-statutory-rates.ts
 src/modules/payroll/lib/delete-employee-payroll-history.ts
+src/modules/payroll/lib/held-extended-sick-leave.test.ts
+src/modules/payroll/lib/held-extended-sick-leave.ts
 src/modules/payroll/lib/payslip-pdf-size.test.ts
 src/modules/payroll/lib/payslip-pdf.tsx
 src/modules/payroll/lib/statutory-rate-types.ts

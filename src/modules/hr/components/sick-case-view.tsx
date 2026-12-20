@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { FileText, Gavel, ListChecks, Plus, Trash2, Waypoints } from "lucide-react";
+import { Banknote, FileText, Gavel, ListChecks, Plus, Trash2, Waypoints } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -53,9 +53,11 @@ export function SickCaseView({ sickCase }: { sickCase: View }) {
                 </li>
               ))}
           </ul>
-          <p className="text-xs text-muted-foreground">Pay for extended days stays held until payroll starts using decided periods (the next step of this work).</p>
+          <p className="text-xs text-muted-foreground">Payslips hold back the whole day until it is decided, then the part its pay class does not pay. Days decided after they were paid are settled on the next regular payslip.</p>
         </div>
       </CalmCard>
+
+      <PayCard sickCase={sickCase} />
 
       {sickCase.workflow?.act ? (
         <CalmCard icon={Gavel} title="Decision waiting for you">
@@ -313,3 +315,58 @@ function DocumentsCard({ sickCase }: { sickCase: View }) {
     </CalmCard>
   );
 }
+
+const money = (n: number) => n.toLocaleString("en-TT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const monthName = (ym: string) => new Date(`${ym}-01T00:00:00.000Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** Finance view: what posted payslips held for the case's days, and what the next payslip settles. */
+function PayCard({ sickCase }: { sickCase: View }) {
+  const total = sickCase.pay.reduce((sum, m) => sum + m.difference, 0);
+  return (
+    <CalmCard icon={Banknote} title="Pay so far">
+      {sickCase.payslipLinks.length > 0 ? (
+        <p className="mb-2 flex flex-wrap gap-3 text-sm" data-testid="sick-case-payslips">
+          {sickCase.payslipLinks.map((link) => (
+            <Link key={link.month} href={link.href} className="underline-offset-4 hover:underline">
+              Payslip preview, {monthName(link.month)}
+            </Link>
+          ))}
+        </p>
+      ) : null}
+      {sickCase.pay.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No posted payslip has held pay for these days yet.</p>
+      ) : (
+        <div className="space-y-2 text-sm" data-testid="sick-case-pay">
+          <table className="w-full text-left">
+            <thead className="text-xs text-muted-foreground">
+              <tr>
+                <th className="py-1 font-medium">Month</th>
+                <th className="py-1 text-right font-medium">Held on posted payslips</th>
+                <th className="py-1 text-right font-medium">Should be held now</th>
+                <th className="py-1 text-right font-medium">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sickCase.pay.map((m) => (
+                <tr key={m.month} className="border-t border-border">
+                  <td className="py-1">{monthName(m.month)}</td>
+                  <td className="py-1 text-right tabular-nums">{money(m.held)}</td>
+                  <td className="py-1 text-right tabular-nums">{money(m.shouldHold)}</td>
+                  <td className="py-1 text-right tabular-nums">{money(m.difference)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={total === 0 ? "text-muted-foreground" : "font-medium"}>
+            {total > 0
+              ? `${money(total)} to pay back on the next regular payslip, taxed when paid.`
+              : total < 0
+                ? `${money(-total)} overpaid, to come off the next regular payslip.`
+                : "Nothing to settle."}
+          </p>
+        </div>
+      )}
+    </CalmCard>
+  );
+}
+

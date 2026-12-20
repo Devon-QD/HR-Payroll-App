@@ -6,6 +6,7 @@ import { getGovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { addDays, isoDay, undecidedStretches } from "@/src/modules/hr/lib/sick-decision-rules";
 import { loadCaseDecisionContext, parseDecisionPeriods, SICK_DECISION } from "@/src/modules/hr/services/sick-decision-subject";
 import { MEDICAL_PERMISSION } from "@/src/modules/hr/services/sick-decisions";
+import { loadExtendedSickPay } from "@/src/modules/payroll/data/load-extended-sick-pay";
 
 /**
  * A sick leave case for the case page. Leave managers, and whoever must act
@@ -15,11 +16,12 @@ import { MEDICAL_PERMISSION } from "@/src/modules/hr/services/sick-decisions";
 export async function getSickCase(viewer: UserCapabilities, organizationId: string, caseId: string) {
   const medical = viewer.can(MEDICAL_PERMISSION);
   const manages = viewer.can("leave.manage");
+  const payroll = viewer.can("payroll.view");
   const context = await loadCaseDecisionContext(prisma, organizationId, caseId);
   if (!context) return null;
   const waiting = await prisma.sickCaseDecision.findFirst({ where: { caseId, status: "PENDING" }, select: { id: true } });
   const workflow = waiting ? await getGovernedRequest({ userId: viewer.userId, organizationId, permissions: viewer.permissions }, SICK_DECISION, waiting.id, manages) : null;
-  if (!medical && !manages && !workflow?.act) return null;
+  if (!medical && !manages && !payroll && !workflow?.act) return null;
   const { sickCase, ranges, proposed, classes, decided } = context;
   const [details, decisions, documents, kinds] = await Promise.all([
     prisma.sickCase.findUniqueOrThrow({
@@ -66,7 +68,37 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
     return rows;
   });
 
+  // Finance view: what posted payslips held for these days, by month, against
+  // what the decided periods say now. The next regular payslip settles the difference.
+  const requestIds = new Set(details.requests.map((r) => r.id));
+  const sickPay = (await loadExtendedSickPay({ employeeIds: [sickCase.employeeId], periodStart: new Date("9999-12-31T00:00:00.000Z"), periodEnd: new Date("9999-12-31T00:00:00.000Z") })).get(sickCase.employeeId);
+  const months = new Map<string, { month: string; held: number; now: number }>();
+  for (const row of sickPay?.held ?? []) {
+    if (!requestIds.has(row.leaveRequestId)) continue;
+    const month = row.date.slice(0, 7);
+    const entry = months.get(month) ?? { month, held: 0, now: 0 };
+    entry.held += row.share * row.dayValue;
+    months.set(month, entry);
+  }
+  // "now" counts each day once, whatever number of settlements it had.
+  const seenDays = new Set<string>();
+  for (const row of sickPay?.held ?? []) {
+    const key = `${row.leaveRequestId}|${row.date}`;
+    if (!requestIds.has(row.leaveRequestId) || seenDays.has(key)) continue;
+    seenDays.add(key);
+    months.get(row.date.slice(0, 7))!.now += sickPay!.targetOf(row.leaveRequestId, row.date) * row.dayValue;
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const pay = [...months.values()].sort((a, b) => a.month.localeCompare(b.month)).map((m) => ({ month: m.month, held: round(m.held), shouldHold: round(m.now), difference: round(m.held - m.now) }));
+
+  // Payslip previews for each month with extended days, for payroll.
+  const payslipMonths = payroll
+    ? [...new Set(ranges.flatMap((r) => { const out: string[] = []; for (let m = r.from.slice(0, 7); m <= r.to.slice(0, 7); m = addDays(`${m}-28`, 7).slice(0, 7)) out.push(m); return out; }))].sort()
+    : [];
+
   return {
+    pay,
+    payslipLinks: payslipMonths.map((month) => ({ month, href: `/payroll/employees/${sickCase.employeeId}/payslip?period=${month}` })),
     id: sickCase.id,
     caseNumber: sickCase.caseNumber,
     status: sickCase.status,

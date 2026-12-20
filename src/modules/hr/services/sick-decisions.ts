@@ -9,7 +9,7 @@
  * with who decided, their reference and the date, and applied at once.
  *
  * An applied decision replaces the decided periods it touches (never deleted).
- * Pay stays held until step 5 reads the decided periods.
+ * Payroll reads the decided periods (step 5).
  */
 import { prisma } from "@/lib/prisma";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
@@ -113,7 +113,7 @@ export async function proposeSickDecision(actor: Actor, input: ProposeDecisionIn
     throw error;
   }
   await deliverSoon(actor.organizationId);
-  return { ok: true, ...result, message: result.applied ? "Decided. Pay for these days stays held until payroll uses decided periods." : "Sent for approval." };
+  return { ok: true, ...result, message: result.applied ? "Decided. The next payslip uses it." : "Sent for approval." };
 }
 
 export async function withdrawSickDecision(actor: Actor, decisionId: string): Promise<Result> {

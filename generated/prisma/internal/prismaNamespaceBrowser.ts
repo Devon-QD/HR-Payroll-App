@@ -324,7 +324,8 @@ export const ModelName = {
   SickCaseEvent: 'SickCaseEvent',
   SickCasePeriod: 'SickCasePeriod',
   SickCaseDecision: 'SickCaseDecision',
-  SickCaseDocument: 'SickCaseDocument'
+  SickCaseDocument: 'SickCaseDocument',
+  SickPayCharge: 'SickPayCharge'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -6095,6 +6096,21 @@ export const SickCaseDocumentScalarFieldEnum = {
 } as const
 
 export type SickCaseDocumentScalarFieldEnum = (typeof SickCaseDocumentScalarFieldEnum)[keyof typeof SickCaseDocumentScalarFieldEnum]
+
+
+export const SickPayChargeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  leaveRequestId: 'leaveRequestId',
+  day: 'day',
+  share: 'share',
+  dayValue: 'dayValue',
+  payRunId: 'payRunId',
+  createdAt: 'createdAt'
+} as const
+
+export type SickPayChargeScalarFieldEnum = (typeof SickPayChargeScalarFieldEnum)[keyof typeof SickPayChargeScalarFieldEnum]
 
 
 export const SortOrder = {

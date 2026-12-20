@@ -11287,3 +11287,27 @@ model SickCaseDocument {
   @@map("sick_case_documents")
   @@schema("hr")
 }
+
+/// What a posted regular payslip held back for one extended sick day
+/// (extended sick leave, step 5). The shares for a day add up to what has been
+/// held so far; a later payslip pays back or recovers the difference from what
+/// the decided periods say now, and records it here. Never changed or deleted.
+model SickPayCharge {
+  id             String   @id @default(cuid())
+  organizationId String
+  employeeId     String
+  leaveRequestId String
+  day            DateTime @db.Date
+  /// Share of a day's pay held back (a half day held in full is 0.5); negative when paid back.
+  share          Decimal  @db.Decimal(6, 4)
+  /// A full day's pay when it was first charged.
+  dayValue       Decimal  @db.Decimal(14, 2)
+  payRunId       String
+  createdAt      DateTime @default(now())
+
+  @@unique([leaveRequestId, day, payRunId])
+  @@index([employeeId, day])
+  @@index([payRunId])
+  @@map("sick_pay_charges")
+  @@schema("payroll")
+}

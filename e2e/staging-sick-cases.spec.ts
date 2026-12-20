@@ -114,11 +114,23 @@ test("extended sick leave: refused without a policy, accepted under one", async 
   const requestId = new URL(requestUrl).pathname.split("/").filter(Boolean).at(-1)!;
 
   if (MEDICAL) {
-    // Step 4: the HR officer decides the pay on the case page.
-    await signIn(page, MEDICAL);
+    // Step 5: before any decision, March's payslip holds back the extended days in full.
+    await signIn(page, ADMIN);
     await page.goto(`/people/leave/${requestId}`);
     await page.getByTestId("sick-case-link").click();
     await page.waitForURL(/\/people\/leave\/sick-cases\/[^/]+$/, { timeout: SETTLE });
+    const caseUrl = page.url();
+    const marchPayslip = async () => {
+      await page.goto(caseUrl);
+      await page.getByTestId("sick-case-payslips").getByRole("link", { name: "Payslip preview, March 2027" }).click();
+      await page.waitForURL(/\/payslip\?period=2027-03/, { timeout: SETTLE });
+    };
+    await marchPayslip();
+    await expect(page.getByText("Sick Leave past the balance (pay held until decided)").first()).toBeVisible({ timeout: SETTLE });
+
+    // Step 4: the HR officer decides the pay on the case page.
+    await signIn(page, MEDICAL);
+    await page.goto(caseUrl);
     const periods = page.getByTestId("sick-case-periods");
     await expect(periods).toContainText("15 Mar 2027 to 26 Mar 2027");
     await expect(periods).toContainText("Not decided · pay held");
@@ -132,6 +144,14 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await expect(periods).toContainText("Full pay (100%)", { timeout: SETTLE });
     await expect(periods).toContainText("Half pay (50%)");
     await expect(periods).not.toContainText("Not decided");
+
+    // Step 5: now March holds back half of the nine Half pay days, and nothing else.
+    await signIn(page, ADMIN);
+    await marchPayslip();
+    await expect(page.getByText("Sick Leave at 50% (Half pay)").first()).toBeVisible({ timeout: SETTLE });
+    await expect(page.getByText("Sick Leave past the balance (pay held until decided)")).toHaveCount(0);
+    await signIn(page, MEDICAL);
+    await page.goto(caseUrl);
 
     // Full pay on days the policy gives half pay is an exception.
     await rows.nth(1).getByLabel("Pay class").selectOption({ label: "Full pay (100%)" });
@@ -161,6 +181,12 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await expect(documents.getByRole("link", { name: "medical-board.pdf" })).toBeVisible({ timeout: SETTLE });
     const href = await documents.getByRole("link", { name: "medical-board.pdf" }).getAttribute("href");
     expect((await page.request.get(href!)).status()).toBe(200);
+
+    // Step 5: after the outside decision every extended day is Full pay, so March holds nothing back.
+    await signIn(page, ADMIN);
+    await marchPayslip();
+    await expect(page.getByText("Sick Leave at 50% (Half pay)")).toHaveCount(0);
+    await expect(page.getByText(/past the balance \(pay held until decided\)/)).toHaveCount(0);
 
     // The employee cannot open the case or its documents.
     await signIn(page, EMPLOYEE);
