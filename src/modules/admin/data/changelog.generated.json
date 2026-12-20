@@ -1,5 +1,99 @@
 [
   {
+    "version": "v0.229.0",
+    "title": "NIS sickness benefit claims on sick leave cases",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Step 6 of extended sick leave (docs/sick-leave/DESIGN.md §18)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A new \"NIS sickness benefit\" card on each sick leave case.** It shows the claim deadline and the claims. For each claim:",
+                "children": [
+                  {
+                    "text": "status: Not started, Submitted, Queried, Approved, Refused or Paid;",
+                    "children": []
+                  },
+                  {
+                    "text": "the NIS reference;",
+                    "children": []
+                  },
+                  {
+                    "text": "the days it covers;",
+                    "children": []
+                  },
+                  {
+                    "text": "when it was sent and when NIS decided;",
+                    "children": []
+                  },
+                  {
+                    "text": "an estimate;",
+                    "children": []
+                  },
+                  {
+                    "text": "the confirmed amount. Claims stay within the case's approved or recorded days and never cover a day twice.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**The estimate is only a guide,** shown with how it was worked out, from the salary and Pay rules.",
+                "children": []
+              },
+              {
+                "text": "**Only the confirmed amount reduces pay, and only payroll enters it,** from NIS's decision.",
+                "children": [
+                  {
+                    "text": "It becomes the leave's NIS benefit offset (the total of its confirmed claims), taken off the next regular payslip after the leave ends, once.",
+                    "children": []
+                  },
+                  {
+                    "text": "It is locked once a posted payslip has taken it.",
+                    "children": []
+                  },
+                  {
+                    "text": "If the leave type doesn't take the NIS benefit off pay, nothing comes off and the person is told so. This is the case for Sick Leave in production today.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Pay rules gain three dated settings:**",
+                "children": [
+                  {
+                    "text": "NIS sickness waiting days: 3;",
+                    "children": []
+                  },
+                  {
+                    "text": "benefit: 60%;",
+                    "children": []
+                  },
+                  {
+                    "text": "days to claim: 7. These defaults are still to be confirmed with NIBTT.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Who keeps claims:** HR officers who decide sick leave, and payroll. Everyone who can open the case sees the card.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.228.0",
     "title": "Payslips pay decided extended sick leave",
     "sections": [
