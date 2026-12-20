@@ -441,3 +441,43 @@ Tests at each step: pure tests for the evaluator and pay maths (exhausted and pa
   - Correction runs record nothing; only regular runs do.
   - Service and gratuity (`countsAsService`) are not read yet.
   - Days held before v0.228.0 on posted payslips have no record, so they are not settled by themselves. There were none in production.
+
+---
+
+## 18. As built: step 6 (NIS sickness claims)
+
+- **Settings.** Pay rules (dated, editable) gain three NIS sickness values. Defaults, still to be confirmed with NIBTT:
+  - waiting days: 3;
+  - benefit: 60% of average weekly insurable earnings;
+  - claim within: 7 days of the first sick day.
+
+  Old saved versions read these defaults.
+- **Table.** `hr.sick_nis_claims` (migration `20270319090000_sick_nis_claims`, additive) holds one row per claim on a case:
+  - status (Not started, Submitted, Queried, Approved, Refused, Paid);
+  - NIS reference;
+  - the days it covers, which must lie within the case's approved or recorded requests;
+  - sent and decided dates;
+  - estimate and its basis;
+  - confirmed amount, note, and the leave request it links to.
+
+  Claims may not cover the same day twice.
+- **Estimate (guidance only).** It is worked out when the claim is saved:
+  - weekly pay = salary on the first covered day, capped at the top NIS band's monthly floor, × 12 ÷ 52;
+  - × the benefit %, ÷ 7 per calendar day;
+  - for the covered days, after the waiting days;
+  - waiting days come off the case's first claim only.
+
+  It is shown with its basis, for example "11 days after 3 waiting at 60% of 1,200.00 a week".
+- **Confirmed amount.** Only payroll (`payroll.manage`) enters it, and only on an Approved or Paid claim, from NIBTT's decision. It is the only figure that reduces pay:
+  - Each request's existing NIS benefit offset is set to the total of the confirmed claims linked to it. The link is the request holding the claim's last day.
+  - It goes through the existing NIS benefit rules: it is not on your own record, it comes off the next regular payslip after the leave ends, it is taken once, and it is locked once a posted payslip took it.
+  - If the leave type does not take the NIS benefit off pay, the amount is kept and the person is told nothing comes off.
+- **Who keeps claims.** HR officers who decide sick leave (`leave.medical.view`) or payroll. A claim with a confirmed amount is deleted only by payroll, and never once its benefit was taken off a posted payslip. Deleting also needs record deletion to be allowed.
+- **Case page.** A new "NIS sickness benefit" card shows:
+  - the claim deadline;
+  - the defaults in use;
+  - each claim: status, reference, dates, estimate and confirmed amount, and whether the amount comes off the next payslip or was taken already;
+  - add, change and delete.
+
+  Everyone who can open the case sees it. The amounts are not medical.
+- **Not in this step.** Reminders (claim not started, deadline near, no decision after N weeks, confirmed amount not reconciled) are step 7. NI15 forms go on the case as documents (step 4) with a document kind.
