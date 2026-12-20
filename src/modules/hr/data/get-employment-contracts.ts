@@ -385,6 +385,7 @@ export type EmploymentContractProfile = EmploymentContractListRecord & {
   /** False when the contract pays no overtime (daily and hourly pay). */
   overtimePaid: boolean;
   jobDescriptionId: string | null;
+  collectiveAgreementId: string | null;
   positionId: string | null;
   approvedAt: string | null;
   employeeSignedAt: string | null;
@@ -468,6 +469,7 @@ export async function getEmploymentContractProfile(
       standardHoursPerDay: true,
       overtimePaid: true,
       jobDescriptionId: true,
+      collectiveAgreementId: true,
       positionId: true,
       approvedAt: true,
       employeeSignedAt: true,
@@ -660,6 +662,7 @@ export async function getEmploymentContractProfile(
     standardHoursPerDay: contract.standardHoursPerDay?.toString() ?? null,
     overtimePaid: contract.overtimePaid,
     jobDescriptionId: contract.jobDescriptionId,
+    collectiveAgreementId: contract.collectiveAgreementId,
     positionId: contract.positionId ?? contract.employee.positionId,
     approvedAt: contract.approvedAt?.toISOString() ?? null,
     employeeSignedAt: contract.employeeSignedAt?.toISOString() ?? null,

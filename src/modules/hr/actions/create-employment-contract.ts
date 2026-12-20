@@ -818,6 +818,26 @@ export async function createEmploymentContract(
     };
   }
 
+  // Collective agreement: only when the form has the field (an edit that
+  // doesn't show it keeps what the contract had). Must be this organisation's.
+  const collectiveAgreementId = formData.has("collectiveAgreementId")
+    ? nullableText(formData, "collectiveAgreementId")
+    : undefined;
+  if (collectiveAgreementId) {
+    const agreement = await prisma.collectiveAgreement.findFirst({
+      where: { id: collectiveAgreementId, organizationId: employee.organizationId },
+      select: { id: true },
+    });
+    if (!agreement) {
+      return {
+        status: "error",
+        message: "The collective agreement chosen no longer exists. Choose it again.",
+      };
+    }
+  }
+  const collectiveAgreementData =
+    collectiveAgreementId === undefined ? {} : { collectiveAgreementId };
+
   const workflowSetting = await prisma.domainSetting.findFirst({
     where: {
       organizationId: employee.organizationId,
@@ -854,6 +874,7 @@ export async function createEmploymentContract(
             positionId: selectedPosition?.id ?? employee.positionId,
             departmentId:
               selectedPosition?.departmentId ?? employee.departmentId,
+            ...collectiveAgreementData,
             fte,
             standardHoursPerWeek,
             payBasis: payBasis ?? "SALARIED",
@@ -1278,6 +1299,7 @@ export async function createEmploymentContract(
             departmentId:
               selectedPosition?.departmentId ?? employee.departmentId,
             jobDescriptionId,
+            ...collectiveAgreementData,
             fte,
             standardHoursPerWeek,
             payBasis: payBasis ?? "SALARIED",

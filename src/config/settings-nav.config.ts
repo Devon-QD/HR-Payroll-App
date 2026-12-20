@@ -16,6 +16,7 @@ import {
   FileSpreadsheet,
   FileText,
   Gift,
+  Handshake,
   Hash,
   Headset,
   HeartPulse,
@@ -184,6 +185,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ["employment_config.view", "employment_config.manage"],
       },
       {
+        label: "Collective agreements",
+        description:
+          "Agreements a contract can fall under, for sick leave policies.",
+        href: "/people/collective-agreements",
+        icon: Handshake,
+        anyOf: PEOPLE_MANAGE,
+      },
+      {
         label: "Letter templates",
         description:
           "Standard letters generated for employees.",
@@ -229,6 +238,18 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/people/leave/document-kinds",
         icon: FileCheck2,
         anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Sick leave policies",
+        description:
+          "How sick leave past the ordinary entitlement is handled: stages, pay and who each policy covers.",
+        href: "/people/leave/sick-policies",
+        icon: HeartPulse,
+        anyOf: LEAVE_MANAGE,
+        tabs: [
+          { label: "Policies", href: "/people/leave/sick-policies" },
+          { label: "Pay classes", href: "/people/leave/sick-pay-classes" },
+        ],
       },
       {
         label: "Leave rules",

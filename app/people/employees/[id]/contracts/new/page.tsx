@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCollectiveAgreementOptions } from "@/src/modules/hr/data/get-collective-agreement-options";
 import { notFound } from "next/navigation";
 
 import { getContractFormEmploymentSetup } from "@/src/modules/employment-config/data/get-employment-form-setup";
@@ -68,6 +69,7 @@ export default async function NewEmploymentContractPage({
       mode="create"
       employment={employmentSetup}
       gratuityPolicy={gratuityPolicy}
+      collectiveAgreements={await getCollectiveAgreementOptions(null)}
     />
   );
 }

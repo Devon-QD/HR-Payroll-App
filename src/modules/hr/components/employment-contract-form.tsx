@@ -276,6 +276,7 @@ export function EmploymentContractForm({
   mode = "create",
   gratuityPolicy,
   employment,
+  collectiveAgreements = [],
 }: {
   history: EmployeeContractHistory;
   sourceContract?: EmploymentContractProfile | null;
@@ -287,6 +288,8 @@ export function EmploymentContractForm({
   gratuityPolicy: GratuityPolicyInput;
   /** Published employment configuration (model, capture rules, custom fields). */
   employment?: EmploymentFormSetup;
+  /** Settings → People & HR → Collective agreements. None set up: the field is not shown. */
+  collectiveAgreements?: { id: string; name: string; isActive: boolean }[];
 }) {
   const router = useRouter();
   const resolvedMode: EmploymentContractFormMode =
@@ -1623,6 +1626,28 @@ export function EmploymentContractForm({
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
+          {collectiveAgreements.length > 0 ? (
+            <div>
+              <label htmlFor="collectiveAgreementId" className="text-sm font-medium">
+                Collective agreement
+              </label>
+              <select
+                id="collectiveAgreementId"
+                name="collectiveAgreementId"
+                defaultValue={isInPlaceEdit || isFollowOn ? (sourceContract?.collectiveAgreementId ?? "") : ""}
+                className="mt-2 h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+              >
+                <option value="">None</option>
+                {collectiveAgreements.map((agreement) => (
+                  <option key={agreement.id} value={agreement.id}>
+                    {agreement.name}
+                    {agreement.isActive ? "" : " (no longer offered)"}
+                  </option>
+                ))}
+              </select>
+              <FieldHint>Sick leave policies can be set for the people under an agreement.</FieldHint>
+            </div>
+          ) : null}
           {showsField("fte") ? (
           <div>
             <label htmlFor="fte" className="text-sm font-medium">
