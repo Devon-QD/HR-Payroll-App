@@ -63,7 +63,7 @@
       }
     ],
     "deployedOn": "2026-12-20",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.219.0",
