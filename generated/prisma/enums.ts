@@ -1790,3 +1790,58 @@ export const ApprovalPolicyStatus = {
 } as const
 
 export type ApprovalPolicyStatus = (typeof ApprovalPolicyStatus)[keyof typeof ApprovalPolicyStatus]
+
+
+export const SickPolicyVersionStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVATED: 'ACTIVATED',
+  DISCARDED: 'DISCARDED'
+} as const
+
+export type SickPolicyVersionStatus = (typeof SickPolicyVersionStatus)[keyof typeof SickPolicyVersionStatus]
+
+
+export const SickPolicyModel = {
+  STRUCTURED: 'STRUCTURED',
+  DISCRETIONARY: 'DISCRETIONARY',
+  HYBRID: 'HYBRID'
+} as const
+
+export type SickPolicyModel = (typeof SickPolicyModel)[keyof typeof SickPolicyModel]
+
+
+export const SickPolicyCounting = {
+  CONTINUOUS: 'CONTINUOUS',
+  CUMULATIVE: 'CUMULATIVE'
+} as const
+
+export type SickPolicyCounting = (typeof SickPolicyCounting)[keyof typeof SickPolicyCounting]
+
+
+export const SickPolicyScopeKind = {
+  EMPLOYMENT_TYPE: 'EMPLOYMENT_TYPE',
+  CONTRACT_TYPE: 'CONTRACT_TYPE',
+  DEPARTMENT: 'DEPARTMENT',
+  JOB_CLASSIFICATION: 'JOB_CLASSIFICATION',
+  LOCATION: 'LOCATION',
+  COLLECTIVE_AGREEMENT: 'COLLECTIVE_AGREEMENT'
+} as const
+
+export type SickPolicyScopeKind = (typeof SickPolicyScopeKind)[keyof typeof SickPolicyScopeKind]
+
+
+export const SickStageUnit = {
+  DAYS: 'DAYS',
+  WEEKS: 'WEEKS',
+  MONTHS: 'MONTHS'
+} as const
+
+export type SickStageUnit = (typeof SickStageUnit)[keyof typeof SickStageUnit]
+
+
+export const SickStageDayBasis = {
+  WORKING: 'WORKING',
+  CALENDAR: 'CALENDAR'
+} as const
+
+export type SickStageDayBasis = (typeof SickStageDayBasis)[keyof typeof SickStageDayBasis]

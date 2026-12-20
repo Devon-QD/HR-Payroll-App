@@ -3298,6 +3298,108 @@ export type EnumAppraisalRoundStatusWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumAppraisalRoundStatusFilter<$PrismaModel>
 }
 
+export type EnumSickPolicyVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyVersionStatus | Prisma.EnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyVersionStatusFilter<$PrismaModel> | $Enums.SickPolicyVersionStatus
+}
+
+export type EnumSickPolicyModelFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyModel | Prisma.EnumSickPolicyModelFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyModelFilter<$PrismaModel> | $Enums.SickPolicyModel
+}
+
+export type EnumSickPolicyCountingFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyCounting | Prisma.EnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyCountingFilter<$PrismaModel> | $Enums.SickPolicyCounting
+}
+
+export type EnumSickPolicyVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyVersionStatus | Prisma.EnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyVersionStatusFilter<$PrismaModel>
+}
+
+export type EnumSickPolicyModelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyModel | Prisma.EnumSickPolicyModelFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyModelWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyModel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyModelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyModelFilter<$PrismaModel>
+}
+
+export type EnumSickPolicyCountingWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyCounting | Prisma.EnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyCountingWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyCounting
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyCountingFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyCountingFilter<$PrismaModel>
+}
+
+export type EnumSickPolicyScopeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyScopeKind | Prisma.EnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyScopeKindFilter<$PrismaModel> | $Enums.SickPolicyScopeKind
+}
+
+export type EnumSickPolicyScopeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyScopeKind | Prisma.EnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyScopeKindWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyScopeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyScopeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyScopeKindFilter<$PrismaModel>
+}
+
+export type EnumSickStageUnitFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageUnit | Prisma.EnumSickStageUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageUnitFilter<$PrismaModel> | $Enums.SickStageUnit
+}
+
+export type EnumSickStageDayBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageDayBasis | Prisma.EnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel> | $Enums.SickStageDayBasis
+}
+
+export type EnumSickStageUnitWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageUnit | Prisma.EnumSickStageUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageUnitWithAggregatesFilter<$PrismaModel> | $Enums.SickStageUnit
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickStageUnitFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickStageUnitFilter<$PrismaModel>
+}
+
+export type EnumSickStageDayBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageDayBasis | Prisma.EnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageDayBasisWithAggregatesFilter<$PrismaModel> | $Enums.SickStageDayBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -6539,6 +6641,108 @@ export type NestedEnumAppraisalRoundStatusWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAppraisalRoundStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAppraisalRoundStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSickPolicyVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyVersionStatus | Prisma.EnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyVersionStatusFilter<$PrismaModel> | $Enums.SickPolicyVersionStatus
+}
+
+export type NestedEnumSickPolicyModelFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyModel | Prisma.EnumSickPolicyModelFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyModelFilter<$PrismaModel> | $Enums.SickPolicyModel
+}
+
+export type NestedEnumSickPolicyCountingFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyCounting | Prisma.EnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyCountingFilter<$PrismaModel> | $Enums.SickPolicyCounting
+}
+
+export type NestedEnumSickPolicyVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyVersionStatus | Prisma.EnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyVersionStatus[] | Prisma.ListEnumSickPolicyVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyVersionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSickPolicyModelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyModel | Prisma.EnumSickPolicyModelFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyModel[] | Prisma.ListEnumSickPolicyModelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyModelWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyModel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyModelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyModelFilter<$PrismaModel>
+}
+
+export type NestedEnumSickPolicyCountingWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyCounting | Prisma.EnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyCounting[] | Prisma.ListEnumSickPolicyCountingFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyCountingWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyCounting
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyCountingFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyCountingFilter<$PrismaModel>
+}
+
+export type NestedEnumSickPolicyScopeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyScopeKind | Prisma.EnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyScopeKindFilter<$PrismaModel> | $Enums.SickPolicyScopeKind
+}
+
+export type NestedEnumSickPolicyScopeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickPolicyScopeKind | Prisma.EnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickPolicyScopeKind[] | Prisma.ListEnumSickPolicyScopeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickPolicyScopeKindWithAggregatesFilter<$PrismaModel> | $Enums.SickPolicyScopeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickPolicyScopeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickPolicyScopeKindFilter<$PrismaModel>
+}
+
+export type NestedEnumSickStageUnitFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageUnit | Prisma.EnumSickStageUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageUnitFilter<$PrismaModel> | $Enums.SickStageUnit
+}
+
+export type NestedEnumSickStageDayBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageDayBasis | Prisma.EnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel> | $Enums.SickStageDayBasis
+}
+
+export type NestedEnumSickStageUnitWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageUnit | Prisma.EnumSickStageUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageUnit[] | Prisma.ListEnumSickStageUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageUnitWithAggregatesFilter<$PrismaModel> | $Enums.SickStageUnit
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickStageUnitFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickStageUnitFilter<$PrismaModel>
+}
+
+export type NestedEnumSickStageDayBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickStageDayBasis | Prisma.EnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickStageDayBasis[] | Prisma.ListEnumSickStageDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickStageDayBasisWithAggregatesFilter<$PrismaModel> | $Enums.SickStageDayBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickStageDayBasisFilter<$PrismaModel>
 }
 
 

@@ -1544,3 +1544,37 @@ export type InventoryRequestLine = Prisma.InventoryRequestLineModel
  * RELEASE movements are the record, this is where they belong.
  */
 export type InventoryReservation = Prisma.InventoryReservationModel
+/**
+ * Model SickPayClass
+ * How a sick day beyond the ordinary entitlement is paid: full, half, none,
+ * NIS with a top-up. The organisation's own list; starting rows are editable.
+ */
+export type SickPayClass = Prisma.SickPayClassModel
+/**
+ * Model CollectiveAgreement
+ * A collective agreement contracts can fall under.
+ */
+export type CollectiveAgreement = Prisma.CollectiveAgreementModel
+/**
+ * Model SickPolicy
+ * How sick leave beyond the ordinary entitlement is handled for the people
+ * it covers. The rules live on its versions.
+ */
+export type SickPolicy = Prisma.SickPolicyModel
+/**
+ * Model SickPolicyVersion
+ * One version of a sick leave policy. Edited as a draft, checked, then
+ * activated from a date; an activated version is never edited.
+ */
+export type SickPolicyVersion = Prisma.SickPolicyVersionModel
+/**
+ * Model SickPolicyScope
+ * Who a version covers: within one kind any value matches, across kinds all
+ * must. No scopes = everyone not covered by a higher-ranked policy.
+ */
+export type SickPolicyScope = Prisma.SickPolicyScopeModel
+/**
+ * Model SickPolicyStage
+ * One stage of a structured or hybrid policy, in order.
+ */
+export type SickPolicyStage = Prisma.SickPolicyStageModel

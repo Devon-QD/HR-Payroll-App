@@ -313,7 +313,13 @@ export const ModelName = {
   InventoryStocktakeLine: 'InventoryStocktakeLine',
   InventoryRequest: 'InventoryRequest',
   InventoryRequestLine: 'InventoryRequestLine',
-  InventoryReservation: 'InventoryReservation'
+  InventoryReservation: 'InventoryReservation',
+  SickPayClass: 'SickPayClass',
+  CollectiveAgreement: 'CollectiveAgreement',
+  SickPolicy: 'SickPolicy',
+  SickPolicyVersion: 'SickPolicyVersion',
+  SickPolicyScope: 'SickPolicyScope',
+  SickPolicyStage: 'SickPolicyStage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1635,6 +1641,7 @@ export const EmploymentContractScalarFieldEnum = {
   positionId: 'positionId',
   departmentId: 'departmentId',
   jobDescriptionId: 'jobDescriptionId',
+  collectiveAgreementId: 'collectiveAgreementId',
   fte: 'fte',
   standardHoursPerWeek: 'standardHoursPerWeek',
   payBasis: 'payBasis',
@@ -5892,6 +5899,105 @@ export const InventoryReservationScalarFieldEnum = {
 } as const
 
 export type InventoryReservationScalarFieldEnum = (typeof InventoryReservationScalarFieldEnum)[keyof typeof InventoryReservationScalarFieldEnum]
+
+
+export const SickPayClassScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  colour: 'colour',
+  payPercent: 'payPercent',
+  nisSupported: 'nisSupported',
+  topUpToPercent: 'topUpToPercent',
+  countsAsService: 'countsAsService',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SickPayClassScalarFieldEnum = (typeof SickPayClassScalarFieldEnum)[keyof typeof SickPayClassScalarFieldEnum]
+
+
+export const CollectiveAgreementScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  code: 'code',
+  description: 'description',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CollectiveAgreementScalarFieldEnum = (typeof CollectiveAgreementScalarFieldEnum)[keyof typeof CollectiveAgreementScalarFieldEnum]
+
+
+export const SickPolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  isArchived: 'isArchived',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SickPolicyScalarFieldEnum = (typeof SickPolicyScalarFieldEnum)[keyof typeof SickPolicyScalarFieldEnum]
+
+
+export const SickPolicyVersionScalarFieldEnum = {
+  id: 'id',
+  policyId: 'policyId',
+  version: 'version',
+  status: 'status',
+  rank: 'rank',
+  model: 'model',
+  counting: 'counting',
+  windowMonths: 'windowMonths',
+  minimumServiceMonths: 'minimumServiceMonths',
+  maxPeriodDays: 'maxPeriodDays',
+  allowedPayClassIds: 'allowedPayClassIds',
+  officerMayChange: 'officerMayChange',
+  allowsExceptions: 'allowsExceptions',
+  changeNote: 'changeNote',
+  effectiveFrom: 'effectiveFrom',
+  createdByUserId: 'createdByUserId',
+  activatedByUserId: 'activatedByUserId',
+  activatedAt: 'activatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SickPolicyVersionScalarFieldEnum = (typeof SickPolicyVersionScalarFieldEnum)[keyof typeof SickPolicyVersionScalarFieldEnum]
+
+
+export const SickPolicyScopeScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  kind: 'kind',
+  value: 'value'
+} as const
+
+export type SickPolicyScopeScalarFieldEnum = (typeof SickPolicyScopeScalarFieldEnum)[keyof typeof SickPolicyScopeScalarFieldEnum]
+
+
+export const SickPolicyStageScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  sortOrder: 'sortOrder',
+  name: 'name',
+  length: 'length',
+  unit: 'unit',
+  dayBasis: 'dayBasis',
+  payClassId: 'payClassId',
+  decisionNeeded: 'decisionNeeded',
+  reviewEveryDays: 'reviewEveryDays',
+  documentKindIds: 'documentKindIds'
+} as const
+
+export type SickPolicyStageScalarFieldEnum = (typeof SickPolicyStageScalarFieldEnum)[keyof typeof SickPolicyStageScalarFieldEnum]
 
 
 export const SortOrder = {

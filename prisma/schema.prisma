@@ -751,6 +751,9 @@ model Organization {
 
   leaveTypes            LeaveType[]
   leaveDocumentKinds    LeaveDocumentKind[]
+  sickPayClasses        SickPayClass[]
+  collectiveAgreements  CollectiveAgreement[]
+  sickPolicies          SickPolicy[]
   leaveEntitlementRules LeaveEntitlementRule[]
   organizationHolidays  OrganizationHoliday[]
   leaveWorkflowProfiles LeaveWorkflowProfile[]
@@ -3113,6 +3116,8 @@ model EmploymentContract {
   departmentId      String?
   /// Job description attached for this contract term (may be shared across employees).
   jobDescriptionId  String?
+  /// The collective agreement this contract falls under (sick leave policies can be scoped by it).
+  collectiveAgreementId String?
   fte               Decimal?                 @db.Decimal(5, 2)
   standardHoursPerWeek Decimal?              @db.Decimal(6, 2)
   /// SALARIED: baseSalary is a month's salary. DAILY / HOURLY: it is the
@@ -3163,6 +3168,7 @@ model EmploymentContract {
   position       Position?                     @relation(fields: [positionId], references: [id], onDelete: SetNull)
   department     Department?                   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   jobDescription PositionJobDescription?       @relation(fields: [jobDescriptionId], references: [id], onDelete: SetNull)
+  collectiveAgreement CollectiveAgreement?     @relation(fields: [collectiveAgreementId], references: [id], onDelete: SetNull)
   approvedBy     User?                         @relation("ContractApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
   storedFile     StoredFile?                   @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
 
@@ -3190,6 +3196,7 @@ model EmploymentContract {
   @@index([positionId])
   @@index([departmentId])
   @@index([jobDescriptionId])
+  @@index([collectiveAgreementId])
   @@index([approvedByUserId])
   @@index([storedFileId])
   @@map("employment_contracts")
@@ -10833,3 +10840,220 @@ model InventoryReservation {
   @@schema("inventory")
 }
 
+
+// ---------------------------------------------------------------------------
+// Extended sick leave (step 2): pay classes, collective agreements, policies
+// ---------------------------------------------------------------------------
+
+/// How a sick day beyond the ordinary entitlement is paid: full, half, none,
+/// NIS with a top-up. The organisation's own list; starting rows are editable.
+model SickPayClass {
+  id               String   @id @default(cuid())
+  organizationId   String
+  name             String
+  /// #rrggbb, for the case timeline.
+  colour           String?
+  /// Share of normal pay, 0–100.
+  payPercent       Decimal  @db.Decimal(5, 2)
+  /// An NIS sickness claim is expected for these days.
+  nisSupported     Boolean  @default(false)
+  /// The employer tops NIS up to this % of normal pay; null = no top-up.
+  topUpToPercent   Decimal? @db.Decimal(5, 2)
+  /// These days count as service (gratuity, seniority).
+  countsAsService  Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages       SickPolicyStage[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, isActive])
+  @@map("sick_pay_classes")
+  @@schema("hr")
+}
+
+/// A collective agreement contracts can fall under.
+model CollectiveAgreement {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  code           String?
+  description    String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contracts    EmploymentContract[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, isActive])
+  @@map("collective_agreements")
+  @@schema("hr")
+}
+
+enum SickPolicyVersionStatus {
+  /// Being edited; changes nothing.
+  DRAFT
+  /// Activated: in force from effectiveFrom until a later activated version starts. Never edited.
+  ACTIVATED
+  /// A draft thrown away. Kept for history.
+  DISCARDED
+
+  @@schema("hr")
+}
+
+enum SickPolicyModel {
+  /// Ordered stages give the length and pay class.
+  STRUCTURED
+  /// An authorised officer sets each period, within the limits.
+  DISCRETIONARY
+  /// Stages give the default; the officer may change it.
+  HYBRID
+
+  @@schema("hr")
+}
+
+enum SickPolicyCounting {
+  /// One illness: the stages run through one continuing absence.
+  CONTINUOUS
+  /// All extended sick leave in a rolling window counts together.
+  CUMULATIVE
+
+  @@schema("hr")
+}
+
+enum SickPolicyScopeKind {
+  EMPLOYMENT_TYPE
+  CONTRACT_TYPE
+  DEPARTMENT
+  JOB_CLASSIFICATION
+  LOCATION
+  COLLECTIVE_AGREEMENT
+
+  @@schema("hr")
+}
+
+enum SickStageUnit {
+  DAYS
+  WEEKS
+  MONTHS
+
+  @@schema("hr")
+}
+
+enum SickStageDayBasis {
+  WORKING
+  CALENDAR
+
+  @@schema("hr")
+}
+
+/// How sick leave beyond the ordinary entitlement is handled for the people
+/// it covers. The rules live on its versions.
+model SickPolicy {
+  id              String   @id @default(cuid())
+  organizationId  String
+  name            String
+  description     String?
+  /// Archived policies cover nobody and cannot be activated.
+  isArchived      Boolean  @default(false)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions     SickPolicyVersion[]
+
+  @@unique([organizationId, name])
+  @@map("sick_policies")
+  @@schema("hr")
+}
+
+/// One version of a sick leave policy. Edited as a draft, checked, then
+/// activated from a date; an activated version is never edited.
+model SickPolicyVersion {
+  id                 String                  @id @default(cuid())
+  policyId           String
+  version            Int
+  status             SickPolicyVersionStatus @default(DRAFT)
+  /// When several policies cover a person, the highest rank wins. Two
+  /// activated policies of the same rank may not cover the same person.
+  rank               Int                     @default(0)
+  model              SickPolicyModel         @default(STRUCTURED)
+  counting           SickPolicyCounting      @default(CONTINUOUS)
+  /// CUMULATIVE: the rolling window in months.
+  windowMonths       Int?
+  /// Eligibility on top of the ordinary entitlement; null = none.
+  minimumServiceMonths Int?
+  /// DISCRETIONARY / HYBRID: the longest period an officer may set, in days.
+  maxPeriodDays      Int?
+  /// DISCRETIONARY / HYBRID: pay classes an officer may choose; empty = any.
+  allowedPayClassIds String[]                @default([])
+  /// HYBRID: the officer may change a stage's length or pay class.
+  officerMayChange   Boolean                 @default(true)
+  /// Waivers and other exceptions may be requested under this version.
+  allowsExceptions   Boolean                 @default(true)
+  changeNote         String?
+  effectiveFrom      DateTime?               @db.Date
+  createdByUserId    String?
+  activatedByUserId  String?
+  activatedAt        DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  policy SickPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  scopes SickPolicyScope[]
+  stages SickPolicyStage[]
+
+  @@unique([policyId, version])
+  @@index([status, effectiveFrom])
+  @@map("sick_policy_versions")
+  @@schema("hr")
+}
+
+/// Who a version covers: within one kind any value matches, across kinds all
+/// must. No scopes = everyone not covered by a higher-ranked policy.
+model SickPolicyScope {
+  id        String              @id @default(cuid())
+  versionId String
+  kind      SickPolicyScopeKind
+  /// An enum value (employment or contract type) or the id of a department,
+  /// job classification, location or collective agreement.
+  value     String
+
+  version SickPolicyVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, kind, value])
+  @@map("sick_policy_scopes")
+  @@schema("hr")
+}
+
+/// One stage of a structured or hybrid policy, in order.
+model SickPolicyStage {
+  id               String            @id @default(cuid())
+  versionId        String
+  sortOrder        Int
+  name             String?
+  length           Decimal           @db.Decimal(7, 2)
+  unit             SickStageUnit     @default(DAYS)
+  dayBasis         SickStageDayBasis @default(WORKING)
+  payClassId       String
+  /// Entering this stage needs a decision (the next stage is only proposed until then).
+  decisionNeeded   Boolean           @default(true)
+  /// Review the case every N days while in this stage; null = no review.
+  reviewEveryDays  Int?
+  /// Leave document kinds needed in this stage.
+  documentKindIds  String[]          @default([])
+
+  version  SickPolicyVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  payClass SickPayClass      @relation(fields: [payClassId], references: [id], onDelete: Restrict)
+
+  @@unique([versionId, sortOrder])
+  @@index([payClassId])
+  @@map("sick_policy_stages")
+  @@schema("hr")
+}
