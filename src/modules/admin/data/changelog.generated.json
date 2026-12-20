@@ -1,5 +1,103 @@
 [
   {
+    "version": "v0.226.0",
+    "title": "Sick leave past the balance",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A sick request can go past the ordinary balance when a sick leave policy covers the person.** The days up to the balance come off it as before. The days past it are *extended* sick leave and take nothing from the balance. Without a policy, the request is refused as before, and the message now says no policy covers them.",
+                "children": []
+              },
+              {
+                "text": "**Pay for extended days is held until decided** (owner's choice, 2026-12-20). Payroll treats them as unpaid leave from the first extended day; the payslip line reads \"Sick Leave past the balance (pay held until decided)\". Deciding the pay comes in step 4, and paying what is owed in step 5.",
+                "children": []
+              },
+              {
+                "text": "**The request shows what was worked out** when it was sent:",
+                "children": [
+                  {
+                    "text": "how many days are past the balance, and from when;",
+                    "children": []
+                  },
+                  {
+                    "text": "the policy and version;",
+                    "children": []
+                  },
+                  {
+                    "text": "the stages the policy proposes, with their pay classes;",
+                    "children": []
+                  },
+                  {
+                    "text": "any days past the last stage;",
+                    "children": []
+                  },
+                  {
+                    "text": "that pay is held. The same is saved on the request.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Sick leave cases.** The first sick request to go past the balance opens a case (SLC-2027-0001 and so on). A later sick request that carries on the same absence joins it, using the gap on Leave rules (2 working days to start with). A case keeps the policy version it started on.",
+                "children": []
+              },
+              {
+                "text": "**Stage counting follows the policy.**",
+                "children": [
+                  {
+                    "text": "For \"one illness\", earlier extended days in the same case count first.",
+                    "children": []
+                  },
+                  {
+                    "text": "For \"over a period\", all extended days in the window count.",
+                    "children": []
+                  },
+                  {
+                    "text": "Working-day stages count leave days; calendar, week and month stages count calendar days. In a proposal, a month is 30 days.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Balances everywhere use only the ordinary days.** That covers approving, rejecting, withdrawing, cancelling, deleting, changing dates, an early return and the balance figures shown. Leave that pays in steps stops at the first extended day.",
+                "children": []
+              },
+              {
+                "text": "**Not yet in this release:**",
+                "children": [
+                  {
+                    "text": "Daily and hourly paid staff: their extended sick leave is refused with a plain message (owner, Q7: later).",
+                    "children": []
+                  },
+                  {
+                    "text": "One request crossing into a new leave year: the new year's request joins the same case instead.",
+                    "children": []
+                  },
+                  {
+                    "text": "Deciding pay classes, and closing or reopening cases: steps 4 and 7.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Step 3 of the extended sick leave work (design in `docs/sick-leave/DESIGN.md`).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.225.0",
     "title": "Sick leave policies",
     "sections": [

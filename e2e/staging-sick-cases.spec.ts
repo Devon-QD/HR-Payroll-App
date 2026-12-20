@@ -8,7 +8,8 @@ import { expect, test, type Page } from "playwright/test";
  * is refused as before. The request is withdrawn and the policy archived.
  *
  * The staging employee has 14 sick days in the contract year from
- * 2027-01-12; 1–26 March 2027 is 20 working days: 14 ordinary, 6 extended.
+ * 2027-01-12. Sick Leave charges the weekends inside an absence, so 1–26
+ * March 2027 is 26 days: 1–14 March ordinary, 12 extended from 15 March.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
@@ -40,7 +41,7 @@ async function sendSickRequest(page: Page): Promise<"sent" | string> {
   await form.getByLabel("Start date").fill(FROM);
   await form.getByLabel("End date").fill(TO);
   await form.getByRole("button", { name: "Continue" }).click();
-  await expect(form.getByText("Chargeable days")).toBeVisible({ timeout: SETTLE });
+  await expect(form.getByText("Chargeable days").first()).toBeVisible({ timeout: SETTLE });
   await form.getByRole("button", { name: "Continue" }).click();
   // Supporting info: the medical certificate for an absence longer than 2 days.
   const attachment = form.locator('input[type="file"][name="attachment"]');
@@ -90,18 +91,18 @@ test("extended sick leave: refused without a policy, accepted under one", async 
   await activate.getByRole("button", { name: "Activate version 1" }).click();
   await expect(page.getByText("Version 1 is in force from today.")).toBeVisible({ timeout: SETTLE });
 
-  // The same request now goes through: 6 days past the balance, a case opens.
+  // The same request now goes through: 12 days past the balance, a case opens.
   await signIn(page, EMPLOYEE);
   expect(await sendSickRequest(page)).toBe("sent");
   const card = page.getByTestId("sick-extended-card");
   await expect(card).toBeVisible({ timeout: SETTLE });
-  await expect(card).toContainText("6 days from");
+  await expect(card).toContainText("12 days from 15 Mar 2027");
   await expect(card).toContainText(name);
   await expect(card).toContainText("They take nothing from the balance.");
   await expect(card).toContainText("Pay for these days is held until their pay is decided.");
   await expect(page.getByTestId("sick-extended-stages")).toContainText("Stage 1: 3 days");
   await expect(page.getByTestId("sick-extended-stages")).toContainText("Full pay");
-  await expect(page.getByTestId("sick-extended-stages")).toContainText("Stage 2: 3 days");
+  await expect(page.getByTestId("sick-extended-stages")).toContainText("Stage 2: 9 days");
   await expect(page.getByTestId("sick-extended-stages")).toContainText("Half pay");
   await expect(card).toContainText(/Case SLC-2027-\d{4} · open/);
 
