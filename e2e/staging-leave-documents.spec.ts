@@ -54,7 +54,7 @@ test("leave documents: starting kinds, add, rename and delete", async ({ page })
 test("leave documents: sick leave's rule counts the whole absence", async ({ page }) => {
   await signIn(page);
   await page.goto("/people/leave/types");
-  await expect(page.getByText("One absence longer than 2 days → Medical certificate").first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("row", { name: /Open Sick Leave.*One absence longer than 2 days → Medical certificate/ })).toBeVisible({ timeout: SETTLE });
 
   await page.getByRole("link", { name: /Open Sick Leave/ }).first().click();
   await page.waitForURL(/\/people\/leave\/types\/[^/]+$/, { timeout: SETTLE });
