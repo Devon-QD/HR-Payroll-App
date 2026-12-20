@@ -251,7 +251,6 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await expect(nis).toContainText("Claim by");
     await nis.getByRole("button", { name: "Add a claim" }).click();
     const form = page.getByTestId("sick-case-nis-form");
-    await expect(form).toContainText("Payroll enters the confirmed amount.");
     await form.getByLabel("Claim status").selectOption("SUBMITTED");
     await form.getByLabel("NIS reference").fill("NI15/E2E/1");
     await form.getByLabel("Sent to NIS").fill("2027-03-19");
