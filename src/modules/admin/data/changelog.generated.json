@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.222.0",
+    "title": "Calmer Needs you card and one status dot on Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One status dot in Home's header instead of count bubbles.** The Needs attention, Probation, Resources and Alerts bubbles are gone. A single dot beside the date glows softly: red when something is overdue, yellow when something is waiting or coming up, and green when all is clear. Pressing it opens the inbox. The Needs you card below still has the detail.",
+                "children": []
+              },
+              {
+                "text": "**The space between a person's photo and their name on the Needs you card is now always the same.** With a long name the photo used to slide under the words.",
+                "children": []
+              },
+              {
+                "text": "**Similar items on the Needs you card take turns more gently.** The last one fades away slowly as the next drifts in, the photo and words arrive together, and each stays a second longer.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.221.0",
     "title": "One spelling per model, and several of a model at once",
     "sections": [

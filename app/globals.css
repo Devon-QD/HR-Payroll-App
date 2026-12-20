@@ -1022,24 +1022,6 @@ html:has([data-print-document]) body {
   padding-top: 0.15rem;
 }
 
-.nx-attention-dot {
-  display: inline-block;
-  width: 0.55rem;
-  height: 0.55rem;
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-
-.nx-attention-dot--clear {
-  background: var(--health-on-track);
-}
-
-.nx-attention-dot--pulse {
-  background: var(--health-at-risk);
-  /* Static ring instead of a looping pulse (no decorative animation). */
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--health-at-risk) 22%, transparent);
-}
-
 .nx-dashboard-stream-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1104,7 +1086,6 @@ html:has([data-print-document]) body {
   color: var(--muted-foreground);
 }
 
-[data-reduce-motion] .nx-attention-dot--pulse,
 [data-reduce-motion] .nx-dashboard-stream-row {
   animation: none;
 }
@@ -2581,4 +2562,50 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
     font-variant-numeric: tabular-nums;
   }
 }
+}
+
+/*
+ * Home's header status: one dot that glows softly. Red when something is
+ * overdue, yellow when something is waiting or coming up, green when clear.
+ * A pale ring keeps it visible on every theme's header band.
+ */
+.nx-home-status {
+  --status: var(--success);
+  position: relative;
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.625rem;
+  vertical-align: -0.05em;
+  border-radius: 999px;
+  background: var(--status);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--card) 85%, transparent),
+    0 0 0.5rem 0.125rem color-mix(in srgb, var(--status) 55%, transparent);
+  animation: nx-home-status-glow 2.8s ease-in-out infinite;
+}
+
+.nx-home-status[data-tone="overdue"] {
+  --status: var(--destructive);
+}
+
+.nx-home-status[data-tone="upcoming"] {
+  --status: var(--warning);
+}
+
+a.nx-home-status:focus-visible {
+  outline: 2px solid var(--primary-foreground);
+  outline-offset: 3px;
+}
+
+@keyframes nx-home-status-glow {
+  50% {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--card) 85%, transparent),
+      0 0 0.875rem 0.3rem color-mix(in srgb, var(--status) 70%, transparent);
+  }
+}
+
+:root[data-reduce-motion] .nx-home-status {
+  animation: none;
 }

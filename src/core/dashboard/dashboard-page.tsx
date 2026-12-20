@@ -22,6 +22,7 @@ import { getTeamCards } from "@/src/core/dashboard/get-team-cards";
 import { ApprovalsAuthorityCard, TeamAvailabilityCard } from "@/src/core/dashboard/team-cards";
 import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
 import { localDateLabel, localGreeting } from "@/src/core/dashboard/greeting";
+import { HOME_STATUS_LABEL, homeStatusTone } from "@/src/core/dashboard/home-status";
 import { quietMorningLine } from "@/src/core/dashboard/spotlight-model";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
@@ -74,7 +75,15 @@ export async function DashboardPage() {
     dashboard.canViewContracts ||
     dashboard.canViewAssets;
 
-  const hasAttention = needsYou.attentionTotal > 0;
+  const statusTone = homeStatusTone({
+    dueInDays: needsYou.actions.map((action) => action.dueInDays),
+    attentionTotal: needsYou.attentionTotal,
+    unreadAlertCount,
+  });
+  // The inbox has every waiting decision; with none, it opens on the unread alerts.
+  const statusHref = notificationInboxFilterHref({
+    kind: needsYou.attentionTotal > 0 ? "needs-you" : "unread",
+  });
 
   const capabilities = await getUserCapabilities();
   const summary = await getDashboardSummary({
@@ -142,6 +151,26 @@ export async function DashboardPage() {
           {greeting}, {dashboard.firstName}
         </h1>
         <p className="mt-1.5 text-[0.9375rem] text-primary-foreground/85">
+          {/* One dot says how things stand; the Needs you card below has the detail. */}
+          {statusTone === "clear" ? (
+            <span
+              role="img"
+              className="nx-home-status"
+              data-tone={statusTone}
+              aria-label={HOME_STATUS_LABEL[statusTone]}
+              title={HOME_STATUS_LABEL[statusTone]}
+              data-testid="home-status-dot"
+            />
+          ) : (
+            <Link
+              href={statusHref}
+              className="nx-home-status"
+              data-tone={statusTone}
+              aria-label={HOME_STATUS_LABEL[statusTone]}
+              title={HOME_STATUS_LABEL[statusTone]}
+              data-testid="home-status-dot"
+            />
+          )}
           {todayLabel} · {chrome.organizationName}
           {needsYou.attentionTotal > 0 ? (
             <>
@@ -159,38 +188,6 @@ export async function DashboardPage() {
             </>
           ) : null}
         </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        {hasAttention || unreadAlertCount > 0 ? (
-          <>
-            <span className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 font-semibold text-health-at-risk">
-              <span className="nx-attention-dot nx-attention-dot--pulse" aria-hidden />
-              Needs attention
-            </span>
-            {needsYou.categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={cat.href}
-                className="rounded-full bg-primary-foreground/15 px-3 py-1 text-primary-foreground transition-colors duration-hover hover:bg-primary-foreground/25"
-              >
-                {cat.label} <span className="font-semibold tabular-nums">{cat.count}</span>
-              </Link>
-            ))}
-            {unreadAlertCount > 0 ? (
-              <Link
-                href={notificationInboxFilterHref({ kind: "unread" })}
-                className="rounded-full bg-primary-foreground/15 px-3 py-1 text-primary-foreground transition-colors duration-hover hover:bg-primary-foreground/25"
-              >
-                Alerts <span className="font-semibold tabular-nums">{unreadAlertCount}</span>
-              </Link>
-            ) : null}
-          </>
-        ) : (
-          <span className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 font-semibold text-success">
-            <span className="nx-attention-dot nx-attention-dot--clear" aria-hidden />
-            All clear
-          </span>
-        )}
       </div>
     </header>
   );

@@ -55,6 +55,17 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   expect(new Set(tileTops).size).toBeLessThanOrEqual(1);
   const actionTops = await page.locator(".nx-home-actions > li").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(actionTops).size).toBeLessThanOrEqual(1);
+  // The header has one status dot, no count bubbles: staging has things waiting, so it is not green.
+  const status = page.locator('[data-slot="page-header"] [data-testid="home-status-dot"]');
+  await expect(status).toHaveCount(1);
+  await expect(status).toHaveAttribute("data-tone", /^(overdue|upcoming)$/);
+  await expect(page.locator('[data-slot="page-header"] a.rounded-full')).toHaveCount(0);
+  // The photo never shrinks beside a long name, so the gap to the words holds.
+  const gap = await card(page).locator('.nx-focus-item[data-state="current"]').evaluate((item) => {
+    const photo = item.querySelector(".nx-person-avatar")!.getBoundingClientRect();
+    return Math.round(item.querySelector(".nx-focus-words")!.getBoundingClientRect().left - photo.right);
+  });
+  expect(gap).toBeGreaterThanOrEqual(16);
   await page.waitForTimeout(400);
   await shot(page, "desktop");
 
