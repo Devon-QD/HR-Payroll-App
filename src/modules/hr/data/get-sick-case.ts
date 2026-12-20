@@ -7,6 +7,9 @@ import { addDays, isoDay, undecidedStretches } from "@/src/modules/hr/lib/sick-d
 import { loadCaseDecisionContext, parseDecisionPeriods, SICK_DECISION } from "@/src/modules/hr/services/sick-decision-subject";
 import { MEDICAL_PERMISSION } from "@/src/modules/hr/services/sick-decisions";
 import { loadExtendedSickPay } from "@/src/modules/payroll/data/load-extended-sick-pay";
+import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
+import { claimDeadline } from "@/src/modules/hr/lib/sick-nis-claim-rules";
 
 /**
  * A sick leave case for the case page. Leave managers, and whoever must act
@@ -23,7 +26,7 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
   const workflow = waiting ? await getGovernedRequest({ userId: viewer.userId, organizationId, permissions: viewer.permissions }, SICK_DECISION, waiting.id, manages) : null;
   if (!medical && !manages && !payroll && !workflow?.act) return null;
   const { sickCase, ranges, proposed, classes, decided } = context;
-  const [details, decisions, documents, kinds] = await Promise.all([
+  const [details, decisions, documents, kinds, claims, payRules] = await Promise.all([
     prisma.sickCase.findUniqueOrThrow({
       where: { id: caseId },
       select: {
@@ -45,7 +48,18 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
       ? prisma.sickCaseDocument.findMany({ where: { caseId }, orderBy: { createdAt: "desc" }, select: { id: true, fileName: true, mimeType: true, coversFrom: true, coversTo: true, createdAt: true, kind: { select: { name: true } } } })
       : Promise.resolve([]),
     medical ? prisma.leaveDocumentKind.findMany({ where: { organizationId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }) : Promise.resolve([]),
+    prisma.sickNisClaim.findMany({
+      where: { caseId },
+      orderBy: { coversFrom: "asc" },
+      select: { id: true, status: true, reference: true, coversFrom: true, coversTo: true, submittedOn: true, decidedOn: true, estimatedAmount: true, estimateBasis: true, confirmedAmount: true, note: true, leaveRequestId: true },
+    }),
+    getPayRules(organizationId),
   ]);
+  const offsets = claims.some((c) => c.leaveRequestId)
+    ? await prisma.nisBenefitOffset.findMany({ where: { leaveRequestId: { in: claims.map((c) => c.leaveRequestId).filter((id): id is string => Boolean(id)) } }, select: { leaveRequestId: true, amount: true, paidPayRunId: true } })
+    : [];
+  const offsetOf = new Map(offsets.map((o) => [o.leaveRequestId, o]));
+  const claimRules = payRulesOn(payRules.versions, isoDay(details.firstDay));
   const userIds = [...new Set(decisions.map((d) => d.requestedByUserId).filter((id): id is string => Boolean(id)))];
   const users = userIds.length ? await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, firstName: true, lastName: true, email: true } }) : [];
   const userName = new Map(users.map((u) => [u.id, `${u.firstName} ${u.lastName}`.trim() || u.email]));
@@ -109,6 +123,31 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
     policyVersion: details.policyVersion.version,
     medical,
     workflow,
+    nis: {
+      deadline: claimDeadline(isoDay(details.firstDay), claimRules.nisSickClaimDays),
+      waitingDays: claimRules.nisSickWaitingDays,
+      benefitPercent: claimRules.nisSickBenefitPercent,
+      canEdit: medical || viewer.can("payroll.manage"),
+      canConfirm: viewer.can("payroll.manage"),
+      claims: claims.map((c) => {
+        const offset = c.leaveRequestId ? offsetOf.get(c.leaveRequestId) : undefined;
+        return {
+          id: c.id,
+          status: c.status,
+          reference: c.reference,
+          coversFrom: isoDay(c.coversFrom),
+          coversTo: isoDay(c.coversTo),
+          submittedOn: c.submittedOn ? isoDay(c.submittedOn) : null,
+          decidedOn: c.decidedOn ? isoDay(c.decidedOn) : null,
+          estimatedAmount: c.estimatedAmount == null ? null : Number(c.estimatedAmount),
+          estimateBasis: c.estimateBasis,
+          confirmedAmount: c.confirmedAmount == null ? null : Number(c.confirmedAmount),
+          note: c.note,
+          /** NONE: nothing comes off; WAITING: comes off the next regular payslip; TAKEN: taken off a posted payslip. */
+          pay: c.confirmedAmount == null ? ("NONE" as const) : !offset ? ("NONE" as const) : offset.paidPayRunId ? ("TAKEN" as const) : ("WAITING" as const),
+        };
+      }),
+    },
     requests: details.requests.map((r) => ({
       id: r.id,
       requestNumber: r.requestNumber,

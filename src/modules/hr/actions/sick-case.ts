@@ -9,6 +9,8 @@ import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
 import { deleteLeaveAttachmentFile, storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 import { MEDICAL_PERMISSION, proposeSickDecision, withdrawSickDecision } from "@/src/modules/hr/services/sick-decisions";
+import { deleteNisClaim, saveNisClaim, type ClaimActor } from "@/src/modules/hr/services/sick-nis-claims";
+import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const day = (v: unknown) => (typeof v === "string" && ISO.test(v) && !Number.isNaN(Date.parse(v)) ? new Date(`${v}T00:00:00.000Z`) : null);
@@ -105,4 +107,61 @@ export async function deleteSickCaseDocument(input: { documentId: string }): Pro
   await deleteLeaveAttachmentFile(row.storageKey);
   refresh(row.caseId);
   return { ok: true, message: "Document deleted." };
+}
+
+/** HR (medical) or payroll keep NIS sickness claims; only payroll confirms amounts. */
+async function claimActor(): Promise<ClaimActor | null> {
+  const user = await assertSession().catch(() => null);
+  const capabilities = user ? await getUserCapabilities() : null;
+  if (!user || !capabilities) return null;
+  const canManagePayroll = capabilities.can("payroll.manage");
+  if (!canManagePayroll && !capabilities.can(MEDICAL_PERMISSION)) return null;
+  return { userId: user.id, organizationId: user.organizationId, audit: await getAuditRequestMetadata(), canManagePayroll };
+}
+
+const money = (v: unknown) => {
+  if (v == null || v === "") return null;
+  const n = Number(String(v).replace(/,/g, ""));
+  return Number.isFinite(n) ? n : NaN;
+};
+
+export async function saveSickNisClaim(input: {
+  caseId: string;
+  claimId: string | null;
+  status: string;
+  coversFrom: string;
+  coversTo: string;
+  reference: string;
+  submittedOn: string;
+  decidedOn: string;
+  confirmedAmount: string;
+  note: string;
+}): Promise<Result<{ claimId: string; note: string | null }>> {
+  const actor = await claimActor();
+  if (!actor) return refuse("Only HR officers who decide sick leave, or payroll, keep NIS claims.");
+  if (typeof input?.caseId !== "string") return refuse("Check the claim.");
+  const result = await saveNisClaim(actor, {
+    caseId: input.caseId,
+    claimId: text(input.claimId, 60),
+    status: text(input.status, 20) ?? "",
+    coversFrom: text(input.coversFrom, 10) ?? "",
+    coversTo: text(input.coversTo, 10) ?? "",
+    reference: text(input.reference, 80),
+    submittedOn: text(input.submittedOn, 10),
+    decidedOn: text(input.decidedOn, 10),
+    confirmedAmount: money(input.confirmedAmount),
+    note: text(input.note, 300),
+  });
+  if (result.ok) refresh(input.caseId);
+  return result;
+}
+
+export async function deleteSickNisClaim(input: { caseId: string; claimId: string }): Promise<Result> {
+  const actor = await claimActor();
+  if (!actor) return refuse("Only HR officers who decide sick leave, or payroll, keep NIS claims.");
+  const deletion = await assertSessionRecordDeletionAllowed();
+  if (!deletion.ok) return refuse(deletion.message);
+  const result = await deleteNisClaim(actor, { caseId: text(input?.caseId, 60) ?? "", claimId: text(input?.claimId, 60) ?? "" });
+  if (result.ok) refresh(input.caseId);
+  return result;
 }

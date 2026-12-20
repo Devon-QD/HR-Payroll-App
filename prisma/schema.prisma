@@ -11135,6 +11135,7 @@ model SickCase {
   periods       SickCasePeriod[]
   decisions     SickCaseDecision[]
   documents     SickCaseDocument[]
+  nisClaims     SickNisClaim[]
 
   @@unique([organizationId, caseNumber])
   @@index([employeeId, status])
@@ -11311,3 +11312,50 @@ model SickPayCharge {
   @@map("sick_pay_charges")
   @@schema("payroll")
 }
+
+enum SickNisClaimStatus {
+  NOT_STARTED
+  SUBMITTED
+  QUERIED
+  APPROVED
+  REFUSED
+  PAID
+
+  @@schema("hr")
+}
+
+/// An NIS sickness benefit claim on a sick leave case (extended sick leave,
+/// step 6). Only the confirmed amount (typed from NIBTT's decision) ever
+/// reduces pay: it feeds the leave's NisBenefitOffset, which payroll takes off
+/// once. The estimate is for guidance only.
+model SickNisClaim {
+  id               String             @id @default(cuid())
+  organizationId   String
+  caseId           String
+  /// The request whose NIS benefit offset the confirmed amount goes on.
+  leaveRequestId   String?
+  status           SickNisClaimStatus @default(NOT_STARTED)
+  reference        String?
+  coversFrom       DateTime           @db.Date
+  coversTo         DateTime           @db.Date
+  submittedOn      DateTime?          @db.Date
+  decidedOn        DateTime?          @db.Date
+  /// Worked out when saved, from pay and the dated Pay rules; guidance only.
+  estimatedAmount  Decimal?           @db.Decimal(14, 2)
+  estimateBasis    String?
+  confirmedAmount  Decimal?           @db.Decimal(14, 2)
+  note             String?
+  createdByUserId  String?
+  updatedByUserId  String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  sickCase SickCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@index([organizationId, status])
+  @@index([leaveRequestId])
+  @@map("sick_nis_claims")
+  @@schema("hr")
+}
+

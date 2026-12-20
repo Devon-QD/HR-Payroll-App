@@ -138,6 +138,12 @@ export type PayRulesVersion = {
   longDayHours: number;
   /** Payroll and HR are reminded when a gratuity contract ends within these days. */
   gratuityReminderDays: number[];
+  /** NIS sickness benefit: days of an illness it does not pay (extended sick leave estimates). */
+  nisSickWaitingDays: number;
+  /** NIS sickness benefit: share of average weekly insurable earnings, in %. */
+  nisSickBenefitPercent: number;
+  /** NIS sickness benefit: days from the first sick day to claim it. */
+  nisSickClaimDays: number;
 };
 
 export const PAY_RULES_SETTING_CODE = "payroll.payRules";
@@ -155,6 +161,10 @@ export const DEFAULT_FILING_DUE_DAY = 15;
 export const DEFAULT_TD4_DUE = "02-28";
 export const DEFAULT_LONG_DAY_HOURS = 16;
 export const DEFAULT_GRATUITY_REMINDER_DAYS: readonly number[] = [30, 60, 90];
+/** NIS sickness benefit defaults, to be confirmed with NIBTT: 3 waiting days, 60%, claim within 7 days. */
+export const DEFAULT_NIS_SICK_WAITING_DAYS = 3;
+export const DEFAULT_NIS_SICK_BENEFIT_PERCENT = 60;
+export const DEFAULT_NIS_SICK_CLAIM_DAYS = 7;
 
 /** The day a month's NIS, PAYE and Health Surcharge are due ("YYYY-MM" → "YYYY-MM-DD"). */
 export function monthlyDueDate(periodKey: string, dueDay: number = DEFAULT_FILING_DUE_DAY): string | null {
@@ -228,6 +238,9 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     td4Due: DEFAULT_TD4_DUE,
     longDayHours: DEFAULT_LONG_DAY_HOURS,
     gratuityReminderDays: [...DEFAULT_GRATUITY_REMINDER_DAYS],
+    nisSickWaitingDays: DEFAULT_NIS_SICK_WAITING_DAYS,
+    nisSickBenefitPercent: DEFAULT_NIS_SICK_BENEFIT_PERCENT,
+    nisSickClaimDays: DEFAULT_NIS_SICK_CLAIM_DAYS,
   },
 ];
 
@@ -424,6 +437,13 @@ export function checkPayRulesVersion(value: unknown): Checked {
   }
   const reminders = checkGratuityReminderDays(raw.gratuityReminderDays);
   if (!reminders.ok) return reminders;
+  const whole = (value: unknown, fallback: number) => (value == null || value === "" ? fallback : Number(value));
+  const nisSickWaitingDays = whole(raw.nisSickWaitingDays, DEFAULT_NIS_SICK_WAITING_DAYS);
+  if (!Number.isInteger(nisSickWaitingDays) || nisSickWaitingDays < 0 || nisSickWaitingDays > 30) return { ok: false, message: "NIS sickness waiting days must be a whole number from 0 to 30." };
+  const nisSickBenefitPercent = whole(raw.nisSickBenefitPercent, DEFAULT_NIS_SICK_BENEFIT_PERCENT);
+  if (!Number.isFinite(nisSickBenefitPercent) || nisSickBenefitPercent < 0 || nisSickBenefitPercent > 100) return { ok: false, message: "The NIS sickness benefit must be from 0 to 100%." };
+  const nisSickClaimDays = whole(raw.nisSickClaimDays, DEFAULT_NIS_SICK_CLAIM_DAYS);
+  if (!Number.isInteger(nisSickClaimDays) || nisSickClaimDays < 1 || nisSickClaimDays > 365) return { ok: false, message: "Days to claim NIS sickness benefit must be a whole number from 1 to 365." };
   return {
     ok: true,
     version: {
@@ -452,6 +472,9 @@ export function checkPayRulesVersion(value: unknown): Checked {
       td4Due,
       longDayHours: Math.round(longDayHours * 100) / 100,
       gratuityReminderDays: reminders.days,
+      nisSickWaitingDays,
+      nisSickBenefitPercent: Math.round(nisSickBenefitPercent * 100) / 100,
+      nisSickClaimDays,
     },
   };
 }

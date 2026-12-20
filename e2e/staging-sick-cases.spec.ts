@@ -244,11 +244,40 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await expect(page.getByText("Sick Leave at 50% (Half pay)")).toHaveCount(0);
     await expect(page.getByText("Sick Leave past the balance (pay held until decided)")).toHaveCount(0);
 
+    // NIS sickness claim: the HR officer starts it; payroll confirms NIBTT's amount.
+    const caseHref = href!.replace(/\/documents\/.*$/, "");
+    await page.goto(caseHref);
+    const nis = page.getByTestId("sick-case-nis");
+    await expect(nis).toContainText("Claim by");
+    await nis.getByRole("button", { name: "Add a claim" }).click();
+    const form = page.getByTestId("sick-case-nis-form");
+    await expect(form).toContainText("Payroll enters the confirmed amount.");
+    await form.getByLabel("Claim status").selectOption("SUBMITTED");
+    await form.getByLabel("NIS reference").fill("NI15/E2E/1");
+    await form.getByLabel("Sent to NIS").fill("2027-03-19");
+    await form.getByRole("button", { name: "Save claim" }).click();
+    const claim = page.getByTestId("sick-case-nis-claim");
+    await expect(claim).toContainText("Submitted", { timeout: SETTLE });
+    await expect(claim).toContainText("Ref NI15/E2E/1");
+    await expect(claim).toContainText("Estimate");
+
+    await signIn(page, ADMIN);
+    await page.goto(caseHref);
+    await page.getByRole("button", { name: /^Change the claim for/ }).click();
+    await form.getByLabel("Claim status").selectOption("APPROVED");
+    await form.getByLabel("NIS decided").fill("2027-04-02");
+    await form.getByLabel("Confirmed amount").fill("1500");
+    await form.getByRole("button", { name: "Save claim" }).click();
+    // Staging's Sick Leave does not take the NIS benefit off pay: nothing changes.
+    await expect(page.getByText(/doesn't take the NIS benefit off pay/).first()).toBeVisible({ timeout: SETTLE });
+    await expect(page.getByTestId("sick-case-nis-confirmed")).toContainText("Confirmed 1,500.00");
+    await expect(page.getByTestId("sick-case-nis-confirmed")).not.toContainText("next regular payslip");
+
     // The employee cannot open the case or its documents.
     await signIn(page, EMPLOYEE);
     expect((await page.request.get(href!)).status()).toBe(404);
     // The page streams, so "not found" comes with status 200: check what shows.
-    await page.goto(href!.replace(/\/documents\/.*$/, ""));
+    await page.goto(caseHref);
     await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
     await expect(page.getByTestId("sick-case-periods")).toHaveCount(0);
     await page.goto(requestUrl);

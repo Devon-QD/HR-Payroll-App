@@ -1598,3 +1598,11 @@ export type SickCaseDocument = Prisma.SickCaseDocumentModel
  * the decided periods say now, and records it here. Never changed or deleted.
  */
 export type SickPayCharge = Prisma.SickPayChargeModel
+/**
+ * Model SickNisClaim
+ * An NIS sickness benefit claim on a sick leave case (extended sick leave,
+ * step 6). Only the confirmed amount (typed from NIBTT's decision) ever
+ * reduces pay: it feeds the leave's NisBenefitOffset, which payroll takes off
+ * once. The estimate is for guidance only.
+ */
+export type SickNisClaim = Prisma.SickNisClaimModel

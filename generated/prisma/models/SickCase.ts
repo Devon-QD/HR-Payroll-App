@@ -257,6 +257,7 @@ export type SickCaseWhereInput = {
   periods?: Prisma.SickCasePeriodListRelationFilter
   decisions?: Prisma.SickCaseDecisionListRelationFilter
   documents?: Prisma.SickCaseDocumentListRelationFilter
+  nisClaims?: Prisma.SickNisClaimListRelationFilter
 }
 
 export type SickCaseOrderByWithRelationInput = {
@@ -281,6 +282,7 @@ export type SickCaseOrderByWithRelationInput = {
   periods?: Prisma.SickCasePeriodOrderByRelationAggregateInput
   decisions?: Prisma.SickCaseDecisionOrderByRelationAggregateInput
   documents?: Prisma.SickCaseDocumentOrderByRelationAggregateInput
+  nisClaims?: Prisma.SickNisClaimOrderByRelationAggregateInput
 }
 
 export type SickCaseWhereUniqueInput = Prisma.AtLeast<{
@@ -309,6 +311,7 @@ export type SickCaseWhereUniqueInput = Prisma.AtLeast<{
   periods?: Prisma.SickCasePeriodListRelationFilter
   decisions?: Prisma.SickCaseDecisionListRelationFilter
   documents?: Prisma.SickCaseDocumentListRelationFilter
+  nisClaims?: Prisma.SickNisClaimListRelationFilter
 }, "id" | "organizationId_caseNumber">
 
 export type SickCaseOrderByWithAggregationInput = {
@@ -368,6 +371,7 @@ export type SickCaseCreateInput = {
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateInput = {
@@ -389,6 +393,7 @@ export type SickCaseUncheckedCreateInput = {
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUpdateInput = {
@@ -410,6 +415,7 @@ export type SickCaseUpdateInput = {
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateInput = {
@@ -431,6 +437,7 @@ export type SickCaseUncheckedUpdateInput = {
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseCreateManyInput = {
@@ -753,6 +760,20 @@ export type SickCaseUpdateOneRequiredWithoutDocumentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SickCaseUpdateToOneWithWhereWithoutDocumentsInput, Prisma.SickCaseUpdateWithoutDocumentsInput>, Prisma.SickCaseUncheckedUpdateWithoutDocumentsInput>
 }
 
+export type SickCaseCreateNestedOneWithoutNisClaimsInput = {
+  create?: Prisma.XOR<Prisma.SickCaseCreateWithoutNisClaimsInput, Prisma.SickCaseUncheckedCreateWithoutNisClaimsInput>
+  connectOrCreate?: Prisma.SickCaseCreateOrConnectWithoutNisClaimsInput
+  connect?: Prisma.SickCaseWhereUniqueInput
+}
+
+export type SickCaseUpdateOneRequiredWithoutNisClaimsNestedInput = {
+  create?: Prisma.XOR<Prisma.SickCaseCreateWithoutNisClaimsInput, Prisma.SickCaseUncheckedCreateWithoutNisClaimsInput>
+  connectOrCreate?: Prisma.SickCaseCreateOrConnectWithoutNisClaimsInput
+  upsert?: Prisma.SickCaseUpsertWithoutNisClaimsInput
+  connect?: Prisma.SickCaseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SickCaseUpdateToOneWithWhereWithoutNisClaimsInput, Prisma.SickCaseUpdateWithoutNisClaimsInput>, Prisma.SickCaseUncheckedUpdateWithoutNisClaimsInput>
+}
+
 export type SickCaseCreateWithoutOrganizationInput = {
   id?: string
   caseNumber: string
@@ -771,6 +792,7 @@ export type SickCaseCreateWithoutOrganizationInput = {
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutOrganizationInput = {
@@ -791,6 +813,7 @@ export type SickCaseUncheckedCreateWithoutOrganizationInput = {
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutOrganizationInput = {
@@ -856,6 +879,7 @@ export type SickCaseCreateWithoutEmployeeInput = {
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutEmployeeInput = {
@@ -876,6 +900,7 @@ export type SickCaseUncheckedCreateWithoutEmployeeInput = {
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutEmployeeInput = {
@@ -922,6 +947,7 @@ export type SickCaseCreateWithoutRequestsInput = {
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutRequestsInput = {
@@ -942,6 +968,7 @@ export type SickCaseUncheckedCreateWithoutRequestsInput = {
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutRequestsInput = {
@@ -978,6 +1005,7 @@ export type SickCaseUpdateWithoutRequestsInput = {
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutRequestsInput = {
@@ -998,6 +1026,7 @@ export type SickCaseUncheckedUpdateWithoutRequestsInput = {
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseCreateWithoutPolicyVersionInput = {
@@ -1018,6 +1047,7 @@ export type SickCaseCreateWithoutPolicyVersionInput = {
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutPolicyVersionInput = {
@@ -1038,6 +1068,7 @@ export type SickCaseUncheckedCreateWithoutPolicyVersionInput = {
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutPolicyVersionInput = {
@@ -1084,6 +1115,7 @@ export type SickCaseCreateWithoutEventsInput = {
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutEventsInput = {
@@ -1104,6 +1136,7 @@ export type SickCaseUncheckedCreateWithoutEventsInput = {
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutEventsInput = {
@@ -1140,6 +1173,7 @@ export type SickCaseUpdateWithoutEventsInput = {
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutEventsInput = {
@@ -1160,6 +1194,7 @@ export type SickCaseUncheckedUpdateWithoutEventsInput = {
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseCreateWithoutPeriodsInput = {
@@ -1180,6 +1215,7 @@ export type SickCaseCreateWithoutPeriodsInput = {
   events?: Prisma.SickCaseEventCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutPeriodsInput = {
@@ -1200,6 +1236,7 @@ export type SickCaseUncheckedCreateWithoutPeriodsInput = {
   events?: Prisma.SickCaseEventUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutPeriodsInput = {
@@ -1236,6 +1273,7 @@ export type SickCaseUpdateWithoutPeriodsInput = {
   events?: Prisma.SickCaseEventUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutPeriodsInput = {
@@ -1256,6 +1294,7 @@ export type SickCaseUncheckedUpdateWithoutPeriodsInput = {
   events?: Prisma.SickCaseEventUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseCreateWithoutDecisionsInput = {
@@ -1276,6 +1315,7 @@ export type SickCaseCreateWithoutDecisionsInput = {
   events?: Prisma.SickCaseEventCreateNestedManyWithoutSickCaseInput
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutDecisionsInput = {
@@ -1296,6 +1336,7 @@ export type SickCaseUncheckedCreateWithoutDecisionsInput = {
   events?: Prisma.SickCaseEventUncheckedCreateNestedManyWithoutSickCaseInput
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutDecisionsInput = {
@@ -1332,6 +1373,7 @@ export type SickCaseUpdateWithoutDecisionsInput = {
   events?: Prisma.SickCaseEventUpdateManyWithoutSickCaseNestedInput
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutDecisionsInput = {
@@ -1352,6 +1394,7 @@ export type SickCaseUncheckedUpdateWithoutDecisionsInput = {
   events?: Prisma.SickCaseEventUncheckedUpdateManyWithoutSickCaseNestedInput
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseCreateWithoutDocumentsInput = {
@@ -1372,6 +1415,7 @@ export type SickCaseCreateWithoutDocumentsInput = {
   events?: Prisma.SickCaseEventCreateNestedManyWithoutSickCaseInput
   periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseUncheckedCreateWithoutDocumentsInput = {
@@ -1392,6 +1436,7 @@ export type SickCaseUncheckedCreateWithoutDocumentsInput = {
   events?: Prisma.SickCaseEventUncheckedCreateNestedManyWithoutSickCaseInput
   periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
   decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
+  nisClaims?: Prisma.SickNisClaimUncheckedCreateNestedManyWithoutSickCaseInput
 }
 
 export type SickCaseCreateOrConnectWithoutDocumentsInput = {
@@ -1428,6 +1473,7 @@ export type SickCaseUpdateWithoutDocumentsInput = {
   events?: Prisma.SickCaseEventUpdateManyWithoutSickCaseNestedInput
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutDocumentsInput = {
@@ -1448,6 +1494,107 @@ export type SickCaseUncheckedUpdateWithoutDocumentsInput = {
   events?: Prisma.SickCaseEventUncheckedUpdateManyWithoutSickCaseNestedInput
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
+}
+
+export type SickCaseCreateWithoutNisClaimsInput = {
+  id?: string
+  caseNumber: string
+  status?: $Enums.SickCaseStatus
+  firstDay: Date | string
+  openedByUserId?: string | null
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  closeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSickCasesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutSickCasesInput
+  policyVersion: Prisma.SickPolicyVersionCreateNestedOneWithoutCasesInput
+  requests?: Prisma.LeaveRequestCreateNestedManyWithoutSickCaseInput
+  events?: Prisma.SickCaseEventCreateNestedManyWithoutSickCaseInput
+  periods?: Prisma.SickCasePeriodCreateNestedManyWithoutSickCaseInput
+  decisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutSickCaseInput
+  documents?: Prisma.SickCaseDocumentCreateNestedManyWithoutSickCaseInput
+}
+
+export type SickCaseUncheckedCreateWithoutNisClaimsInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  caseNumber: string
+  policyVersionId: string
+  status?: $Enums.SickCaseStatus
+  firstDay: Date | string
+  openedByUserId?: string | null
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  closeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutSickCaseInput
+  events?: Prisma.SickCaseEventUncheckedCreateNestedManyWithoutSickCaseInput
+  periods?: Prisma.SickCasePeriodUncheckedCreateNestedManyWithoutSickCaseInput
+  decisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutSickCaseInput
+  documents?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutSickCaseInput
+}
+
+export type SickCaseCreateOrConnectWithoutNisClaimsInput = {
+  where: Prisma.SickCaseWhereUniqueInput
+  create: Prisma.XOR<Prisma.SickCaseCreateWithoutNisClaimsInput, Prisma.SickCaseUncheckedCreateWithoutNisClaimsInput>
+}
+
+export type SickCaseUpsertWithoutNisClaimsInput = {
+  update: Prisma.XOR<Prisma.SickCaseUpdateWithoutNisClaimsInput, Prisma.SickCaseUncheckedUpdateWithoutNisClaimsInput>
+  create: Prisma.XOR<Prisma.SickCaseCreateWithoutNisClaimsInput, Prisma.SickCaseUncheckedCreateWithoutNisClaimsInput>
+  where?: Prisma.SickCaseWhereInput
+}
+
+export type SickCaseUpdateToOneWithWhereWithoutNisClaimsInput = {
+  where?: Prisma.SickCaseWhereInput
+  data: Prisma.XOR<Prisma.SickCaseUpdateWithoutNisClaimsInput, Prisma.SickCaseUncheckedUpdateWithoutNisClaimsInput>
+}
+
+export type SickCaseUpdateWithoutNisClaimsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  caseNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSickCaseStatusFieldUpdateOperationsInput | $Enums.SickCaseStatus
+  firstDay?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSickCasesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutSickCasesNestedInput
+  policyVersion?: Prisma.SickPolicyVersionUpdateOneRequiredWithoutCasesNestedInput
+  requests?: Prisma.LeaveRequestUpdateManyWithoutSickCaseNestedInput
+  events?: Prisma.SickCaseEventUpdateManyWithoutSickCaseNestedInput
+  periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
+  decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
+  documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+}
+
+export type SickCaseUncheckedUpdateWithoutNisClaimsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  caseNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersionId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSickCaseStatusFieldUpdateOperationsInput | $Enums.SickCaseStatus
+  firstDay?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutSickCaseNestedInput
+  events?: Prisma.SickCaseEventUncheckedUpdateManyWithoutSickCaseNestedInput
+  periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
+  decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
+  documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseCreateManyOrganizationInput = {
@@ -1483,6 +1630,7 @@ export type SickCaseUpdateWithoutOrganizationInput = {
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutOrganizationInput = {
@@ -1503,6 +1651,7 @@ export type SickCaseUncheckedUpdateWithoutOrganizationInput = {
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1553,6 +1702,7 @@ export type SickCaseUpdateWithoutEmployeeInput = {
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutEmployeeInput = {
@@ -1573,6 +1723,7 @@ export type SickCaseUncheckedUpdateWithoutEmployeeInput = {
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateManyWithoutEmployeeInput = {
@@ -1623,6 +1774,7 @@ export type SickCaseUpdateWithoutPolicyVersionInput = {
   periods?: Prisma.SickCasePeriodUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateWithoutPolicyVersionInput = {
@@ -1643,6 +1795,7 @@ export type SickCaseUncheckedUpdateWithoutPolicyVersionInput = {
   periods?: Prisma.SickCasePeriodUncheckedUpdateManyWithoutSickCaseNestedInput
   decisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutSickCaseNestedInput
   documents?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutSickCaseNestedInput
+  nisClaims?: Prisma.SickNisClaimUncheckedUpdateManyWithoutSickCaseNestedInput
 }
 
 export type SickCaseUncheckedUpdateManyWithoutPolicyVersionInput = {
@@ -1671,6 +1824,7 @@ export type SickCaseCountOutputType = {
   periods: number
   decisions: number
   documents: number
+  nisClaims: number
 }
 
 export type SickCaseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1679,6 +1833,7 @@ export type SickCaseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   periods?: boolean | SickCaseCountOutputTypeCountPeriodsArgs
   decisions?: boolean | SickCaseCountOutputTypeCountDecisionsArgs
   documents?: boolean | SickCaseCountOutputTypeCountDocumentsArgs
+  nisClaims?: boolean | SickCaseCountOutputTypeCountNisClaimsArgs
 }
 
 /**
@@ -1726,6 +1881,13 @@ export type SickCaseCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.SickCaseDocumentWhereInput
 }
 
+/**
+ * SickCaseCountOutputType without action
+ */
+export type SickCaseCountOutputTypeCountNisClaimsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SickNisClaimWhereInput
+}
+
 
 export type SickCaseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1749,6 +1911,7 @@ export type SickCaseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   periods?: boolean | Prisma.SickCase$periodsArgs<ExtArgs>
   decisions?: boolean | Prisma.SickCase$decisionsArgs<ExtArgs>
   documents?: boolean | Prisma.SickCase$documentsArgs<ExtArgs>
+  nisClaims?: boolean | Prisma.SickCase$nisClaimsArgs<ExtArgs>
   _count?: boolean | Prisma.SickCaseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sickCase"]>
 
@@ -1816,6 +1979,7 @@ export type SickCaseInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   periods?: boolean | Prisma.SickCase$periodsArgs<ExtArgs>
   decisions?: boolean | Prisma.SickCase$decisionsArgs<ExtArgs>
   documents?: boolean | Prisma.SickCase$documentsArgs<ExtArgs>
+  nisClaims?: boolean | Prisma.SickCase$nisClaimsArgs<ExtArgs>
   _count?: boolean | Prisma.SickCaseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SickCaseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1840,6 +2004,7 @@ export type $SickCasePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     periods: Prisma.$SickCasePeriodPayload<ExtArgs>[]
     decisions: Prisma.$SickCaseDecisionPayload<ExtArgs>[]
     documents: Prisma.$SickCaseDocumentPayload<ExtArgs>[]
+    nisClaims: Prisma.$SickNisClaimPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2266,6 +2431,7 @@ export interface Prisma__SickCaseClient<T, Null = never, ExtArgs extends runtime
   periods<T extends Prisma.SickCase$periodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickCase$periodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCasePeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   decisions<T extends Prisma.SickCase$decisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickCase$decisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCaseDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.SickCase$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickCase$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCaseDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  nisClaims<T extends Prisma.SickCase$nisClaimsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickCase$nisClaimsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickNisClaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2826,6 +2992,30 @@ export type SickCase$documentsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.SickCaseDocumentScalarFieldEnum | Prisma.SickCaseDocumentScalarFieldEnum[]
+}
+
+/**
+ * SickCase.nisClaims
+ */
+export type SickCase$nisClaimsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SickNisClaim
+   */
+  select?: Prisma.SickNisClaimSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SickNisClaim
+   */
+  omit?: Prisma.SickNisClaimOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SickNisClaimInclude<ExtArgs> | null
+  where?: Prisma.SickNisClaimWhereInput
+  orderBy?: Prisma.SickNisClaimOrderByWithRelationInput | Prisma.SickNisClaimOrderByWithRelationInput[]
+  cursor?: Prisma.SickNisClaimWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SickNisClaimScalarFieldEnum | Prisma.SickNisClaimScalarFieldEnum[]
 }
 
 /**

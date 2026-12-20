@@ -71,8 +71,13 @@ describe("pay rules versions", () => {
         td4Due: "02-28",
         longDayHours: 16,
         gratuityReminderDays: [30, 60, 90],
+        nisSickWaitingDays: 3,
+        nisSickBenefitPercent: 60,
+        nisSickClaimDays: 7,
       },
     });
+    expect(checkPayRulesVersion({ from: "2027-01-01", nisSickBenefitPercent: 120 })).toEqual({ ok: false, message: "The NIS sickness benefit must be from 0 to 100%." });
+    expect(checkPayRulesVersion({ from: "2027-01-01", nisSickWaitingDays: 1.5 })).toMatchObject({ ok: false });
     expect(checkPayRulesVersion({ from: "", salariedHourly: "WEEKLY_HOURS" })).toMatchObject({ ok: false });
     expect(checkPayRulesVersion({ from: "2027-01-01", averageWeeks: 0 })).toEqual({ ok: false, message: "Weeks to average must be a whole number from 1 to 52." });
     expect(checkPayRulesVersion({ from: "2027-01-01", monthlyHours: 0 })).toEqual({ ok: false, message: "Hours a month must be between 1 and 744." });

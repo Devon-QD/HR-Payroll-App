@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Banknote, FileText, Gavel, ListChecks, Plus, Trash2, Waypoints } from "lucide-react";
+import { Banknote, FileText, Gavel, HandCoins, ListChecks, Pencil, Plus, Trash2, Waypoints } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,8 @@ import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { DecisionForm } from "@/src/modules/governance/components/decision-forms";
 import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
-import { addSickCaseDocument, decideSickCase, deleteSickCaseDocument, withdrawSickCaseDecision } from "@/src/modules/hr/actions/sick-case";
+import { addSickCaseDocument, decideSickCase, deleteSickCaseDocument, deleteSickNisClaim, saveSickNisClaim, withdrawSickCaseDecision } from "@/src/modules/hr/actions/sick-case";
+import { NIS_CLAIM_STATUS_LABEL, NIS_CLAIM_STATUSES, type NisClaimStatus } from "@/src/modules/hr/lib/sick-nis-claim-rules";
 import type { SickCaseView as View } from "@/src/modules/hr/data/get-sick-case";
 
 const span = (from: string, to: string) => (from === to ? formatDisplayDate(from) : `${formatDisplayDate(from)} to ${formatDisplayDate(to)}`);
@@ -123,6 +124,7 @@ export function SickCaseView({ sickCase }: { sickCase: View }) {
         </ul>
       </CalmCard>
 
+      <NisClaimsCard sickCase={sickCase} />
       {sickCase.medical ? <DocumentsCard sickCase={sickCase} /> : null}
     </div>
   );
@@ -366,6 +368,184 @@ function PayCard({ sickCase }: { sickCase: View }) {
           </p>
         </div>
       )}
+    </CalmCard>
+  );
+}
+
+const CLAIM_VARIANT: Record<NisClaimStatus, "success" | "warning" | "secondary" | "destructive"> = {
+  NOT_STARTED: "secondary",
+  SUBMITTED: "warning",
+  QUERIED: "warning",
+  APPROVED: "success",
+  REFUSED: "destructive",
+  PAID: "success",
+};
+const CLAIM_PAY: Record<"NONE" | "WAITING" | "TAKEN", string | null> = {
+  NONE: null,
+  WAITING: "Comes off their next regular payslip after the leave ends",
+  TAKEN: "Taken off a posted payslip",
+};
+
+type Claim = View["nis"]["claims"][number];
+
+function NisClaimsCard({ sickCase }: { sickCase: View }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [confirm, dialog] = useConfirm();
+  const [editing, setEditing] = useState<Claim | "new" | null>(null);
+  const { nis } = sickCase;
+  const firstFrom = sickCase.requests[0]?.from ?? sickCase.firstDay;
+  const lastTo = sickCase.requests.reduce((last, r) => (r.to > last ? r.to : last), firstFrom);
+  const save = (formData: FormData) =>
+    start(async () => {
+      const claim = editing && editing !== "new" ? editing : null;
+      const value = (name: string) => String(formData.get(name) ?? "");
+      const result = await saveSickNisClaim({
+        caseId: sickCase.id,
+        claimId: claim?.id ?? null,
+        status: value("status"),
+        coversFrom: value("coversFrom"),
+        coversTo: value("coversTo"),
+        reference: value("reference"),
+        submittedOn: value("submittedOn"),
+        decidedOn: value("decidedOn"),
+        confirmedAmount: nis.canConfirm ? value("confirmedAmount") : claim?.confirmedAmount == null ? "" : String(claim.confirmedAmount),
+        note: value("note"),
+      });
+      if (result.ok) {
+        toast.success(result.message);
+        setEditing(null);
+        router.refresh();
+      } else toast.error(result.message);
+    });
+  const current = editing && editing !== "new" ? editing : null;
+  return (
+    <CalmCard
+      icon={HandCoins}
+      title="NIS sickness benefit"
+      meta={<span className="text-xs text-muted-foreground">Claim by {formatDisplayDate(nis.deadline)}</span>}
+    >
+      <div className="space-y-3 text-sm" data-testid="sick-case-nis">
+        <p className="text-muted-foreground">
+          Only the confirmed amount from NIS&rsquo;s decision comes off pay, once. Estimates are a guide: {nis.benefitPercent}% after {nis.waitingDays} waiting day{nis.waitingDays === 1 ? "" : "s"}, from Pay rules.
+        </p>
+        {nis.claims.length === 0 ? <p className="text-muted-foreground">No claims yet.</p> : null}
+        <ul className="space-y-2">
+          {nis.claims.map((claim) => {
+            const status = claim.status as NisClaimStatus;
+            return (
+              <li key={claim.id} className="rounded-lg border border-border/70 p-3" data-testid="sick-case-nis-claim">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{span(claim.coversFrom, claim.coversTo)}</span>
+                  <Badge variant={CLAIM_VARIANT[status] ?? "secondary"}>{NIS_CLAIM_STATUS_LABEL[status] ?? claim.status}</Badge>
+                  {claim.reference ? <span className="text-muted-foreground">Ref {claim.reference}</span> : null}
+                  {nis.canEdit ? (
+                    <span className="ml-auto flex gap-1">
+                      <Button type="button" variant="ghost" size="icon" aria-label={`Change the claim for ${span(claim.coversFrom, claim.coversTo)}`} disabled={pending} onClick={() => setEditing(claim)}>
+                        <Pencil className="size-4" aria-hidden />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete the claim for ${span(claim.coversFrom, claim.coversTo)}`}
+                        disabled={pending}
+                        onClick={async () => {
+                          if (!(await confirm({ title: "Delete this claim?", description: "Its confirmed amount no longer comes off pay.", confirmLabel: "Delete", tone: "destructive" }))) return;
+                          start(async () => {
+                            const result = await deleteSickNisClaim({ caseId: sickCase.id, claimId: claim.id });
+                            if (result.ok) {
+                              toast.success(result.message);
+                              router.refresh();
+                            } else toast.error(result.message);
+                          });
+                        }}
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                      </Button>
+                    </span>
+                  ) : null}
+                </div>
+                <dl className="mt-1 grid gap-x-4 gap-y-0.5 text-muted-foreground sm:grid-cols-2">
+                  {claim.submittedOn ? <div>Sent {formatDisplayDate(claim.submittedOn)}</div> : null}
+                  {claim.decidedOn ? <div>Decided {formatDisplayDate(claim.decidedOn)}</div> : null}
+                  {claim.estimatedAmount != null ? (
+                    <div title={claim.estimateBasis ?? undefined}>
+                      Estimate {money(claim.estimatedAmount)} <span className="text-xs">({claim.estimateBasis})</span>
+                    </div>
+                  ) : null}
+                  {claim.confirmedAmount != null ? (
+                    <div className="font-medium text-foreground" data-testid="sick-case-nis-confirmed">
+                      Confirmed {money(claim.confirmedAmount)}
+                      {CLAIM_PAY[claim.pay] ? <span className="font-normal text-muted-foreground"> · {CLAIM_PAY[claim.pay]}</span> : null}
+                    </div>
+                  ) : null}
+                </dl>
+                {claim.note ? <p className="mt-1 text-muted-foreground">{claim.note}</p> : null}
+              </li>
+            );
+          })}
+        </ul>
+        {nis.canEdit && editing ? (
+          <form key={current?.id ?? "new"} action={save} className="grid gap-2 rounded-lg border border-border/70 p-3 sm:grid-cols-2" data-testid="sick-case-nis-form">
+            <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">Covers from</span>
+              <Input type="date" name="coversFrom" aria-label="Claim from" defaultValue={current?.coversFrom ?? firstFrom} required />
+            </label>
+            <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">Covers to</span>
+              <Input type="date" name="coversTo" aria-label="Claim to" defaultValue={current?.coversTo ?? lastTo} required />
+            </label>
+            <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">Status</span>
+              <select name="status" aria-label="Claim status" className={SELECT} defaultValue={current?.status ?? "NOT_STARTED"}>
+                {NIS_CLAIM_STATUSES.map((value) => (
+                  <option key={value} value={value}>
+                    {NIS_CLAIM_STATUS_LABEL[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">NIS reference</span>
+              <Input name="reference" aria-label="NIS reference" defaultValue={current?.reference ?? ""} />
+            </label>
+            <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">Sent to NIS</span>
+              <Input type="date" name="submittedOn" aria-label="Sent to NIS" defaultValue={current?.submittedOn ?? ""} />
+            </label>
+            <label className="space-y-1">
+              <span className="text-xs text-muted-foreground">NIS decided</span>
+              <Input type="date" name="decidedOn" aria-label="NIS decided" defaultValue={current?.decidedOn ?? ""} />
+            </label>
+            {nis.canConfirm ? (
+              <label className="space-y-1">
+                <span className="text-xs text-muted-foreground">Confirmed amount (from NIS&rsquo;s decision)</span>
+                <Input name="confirmedAmount" aria-label="Confirmed amount" inputMode="decimal" defaultValue={current?.confirmedAmount ?? ""} />
+              </label>
+            ) : (
+              <p className="self-end text-xs text-muted-foreground">Payroll enters the confirmed amount.</p>
+            )}
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-xs text-muted-foreground">Note</span>
+              <Textarea name="note" aria-label="Claim note" rows={2} defaultValue={current?.note ?? ""} />
+            </label>
+            <div className="flex gap-2 sm:col-span-2">
+              <Button type="submit" size="sm" disabled={pending}>
+                Save claim
+              </Button>
+              <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => setEditing(null)}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        ) : nis.canEdit ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => setEditing("new")} disabled={pending}>
+            <Plus className="size-4" aria-hidden /> Add a claim
+          </Button>
+        ) : null}
+      </div>
+      {dialog}
     </CalmCard>
   );
 }

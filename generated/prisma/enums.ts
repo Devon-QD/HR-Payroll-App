@@ -1902,3 +1902,15 @@ export const SickDecisionStatus = {
 } as const
 
 export type SickDecisionStatus = (typeof SickDecisionStatus)[keyof typeof SickDecisionStatus]
+
+
+export const SickNisClaimStatus = {
+  NOT_STARTED: 'NOT_STARTED',
+  SUBMITTED: 'SUBMITTED',
+  QUERIED: 'QUERIED',
+  APPROVED: 'APPROVED',
+  REFUSED: 'REFUSED',
+  PAID: 'PAID'
+} as const
+
+export type SickNisClaimStatus = (typeof SickNisClaimStatus)[keyof typeof SickNisClaimStatus]

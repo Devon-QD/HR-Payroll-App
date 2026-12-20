@@ -3502,6 +3502,23 @@ export type EnumSickDecisionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel>
 }
 
+export type EnumSickNisClaimStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickNisClaimStatus | Prisma.EnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel> | $Enums.SickNisClaimStatus
+}
+
+export type EnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickNisClaimStatus | Prisma.EnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickNisClaimStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -6947,6 +6964,23 @@ export type NestedEnumSickDecisionStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSickDecisionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSickNisClaimStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickNisClaimStatus | Prisma.EnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel> | $Enums.SickNisClaimStatus
+}
+
+export type NestedEnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SickNisClaimStatus | Prisma.EnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SickNisClaimStatus[] | Prisma.ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel> | $Enums.SickNisClaimStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
 }
 
 

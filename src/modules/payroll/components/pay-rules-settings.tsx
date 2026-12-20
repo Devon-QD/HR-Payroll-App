@@ -76,6 +76,9 @@ type Draft = {
   filingDueDay: string;
   td4Due: string;
   longDayHours: string;
+  nisSickWaitingDays: string;
+  nisSickBenefitPercent: string;
+  nisSickClaimDays: string;
   gratuityReminderDays: string;
   travelLimit: string;
   deductionLimit: DeductionLimitMethod;
@@ -136,6 +139,9 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   filingDueDay: String(version.filingDueDay),
   td4Due: version.td4Due,
   longDayHours: String(version.longDayHours),
+  nisSickWaitingDays: String(version.nisSickWaitingDays),
+  nisSickBenefitPercent: String(version.nisSickBenefitPercent),
+  nisSickClaimDays: String(version.nisSickClaimDays),
   gratuityReminderDays: version.gratuityReminderDays.join(", "),
   travelLimit: String(version.travelLimit),
   deductionLimit: version.deductionLimit,
@@ -286,6 +292,10 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               </dd>
               <dt className="text-muted-foreground">Long day</dt>
               <dd data-testid="pay-rules-long-day">Over {version.longDayHours} hours in a day asks to be confirmed</dd>
+              <dt className="text-muted-foreground">NIS sickness benefit</dt>
+              <dd data-testid="pay-rules-nis-sick">
+                {version.nisSickBenefitPercent}% after {version.nisSickWaitingDays} waiting day{version.nisSickWaitingDays === 1 ? "" : "s"}; claim within {version.nisSickClaimDays} days of the first sick day
+              </dd>
               <dt className="text-muted-foreground">Gratuity reminders</dt>
               <dd data-testid="pay-rules-gratuity-reminders">
                 {version.gratuityReminderDays.join(", ")} days before a contract with gratuity ends
@@ -665,6 +675,21 @@ function PayRulesEditor({
               onChange={(event) => setDraft({ ...draft, longDayHours: event.target.value })}
             />
             <p className="text-xs text-muted-foreground">A time sheet day over this asks to be confirmed; 16 by default.</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="pr-nis-sick-waiting" className="text-sm">NIS sickness: waiting days</label>
+            <Input id="pr-nis-sick-waiting" className="w-28" inputMode="numeric" data-testid="pay-rules-nis-sick-waiting-input" value={draft.nisSickWaitingDays} onChange={(event) => setDraft({ ...draft, nisSickWaitingDays: event.target.value })} />
+            <p className="text-xs text-muted-foreground">Days of an illness NIS does not pay; 3 by default (confirm with NIBTT).</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="pr-nis-sick-percent" className="text-sm">NIS sickness: benefit (%)</label>
+            <Input id="pr-nis-sick-percent" className="w-28" inputMode="decimal" data-testid="pay-rules-nis-sick-percent-input" value={draft.nisSickBenefitPercent} onChange={(event) => setDraft({ ...draft, nisSickBenefitPercent: event.target.value })} />
+            <p className="text-xs text-muted-foreground">Of average weekly insurable earnings, for estimates only; 60 by default (confirm with NIBTT).</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="pr-nis-sick-claim" className="text-sm">NIS sickness: days to claim</label>
+            <Input id="pr-nis-sick-claim" className="w-28" inputMode="numeric" data-testid="pay-rules-nis-sick-claim-input" value={draft.nisSickClaimDays} onChange={(event) => setDraft({ ...draft, nisSickClaimDays: event.target.value })} />
+            <p className="text-xs text-muted-foreground">From the first sick day; 7 by default (confirm with NIBTT).</p>
           </div>
           <div className="space-y-1">
             <label htmlFor="pr-gratuity-days" className="text-sm">Gratuity reminders (days before the end)</label>
