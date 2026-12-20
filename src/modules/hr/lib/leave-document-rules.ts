@@ -496,6 +496,7 @@ export function leaveDocumentStatus(input: {
   documentKinds: string[];
   mode: LeaveMissingDocumentMode;
   dueOn: string | null;
+  reminderDays: number | null;
   allowsWaiver: boolean;
   holdsFinal: boolean;
 } {
@@ -515,6 +516,7 @@ export function leaveDocumentStatus(input: {
     documentKinds: evaluation?.documents.documentKinds ?? (required ? [ANY_DOCUMENT_LABEL] : []),
     mode,
     dueOn: evaluation?.documents.dueOn ?? null,
+    reminderDays: evaluation?.documents.reminderDays ?? null,
     allowsWaiver: evaluation?.documents.allowsWaiver ?? false,
     holdsFinal: !satisfied && mode === "BEFORE_FINAL",
   };
@@ -602,3 +604,26 @@ export const LEAVE_DOCUMENT_RULES_SELECT = {
   orderBy: [{ sortOrder: "asc" as const }, { createdAt: "asc" as const }],
   select: { kind: true, days: true, count: true, dayBasis: true, period: true, periodMonths: true, documentKindId: true, documentKind: { select: { name: true } } },
 } satisfies { orderBy: unknown[]; select: unknown };
+
+const DAY = 86_400_000;
+
+/**
+ * What the daily job owes one request with a missing document: the next
+ * reminder (numbered, so each is sent once) or the overdue notice (once).
+ * Reminders run every `reminderDays` from the later of the day the request
+ * was sent and the first day of leave, up to the due day; the overdue notice
+ * the day after. Null: nothing today.
+ */
+export function leaveDocumentNoticeDue(input: {
+  dueOn: string;
+  sentOn: string;
+  reminderDays: number | null;
+  today: string;
+}): { kind: "remind"; number: number } | { kind: "overdue" } | null {
+  if (input.today > input.dueOn) return { kind: "overdue" };
+  const every = input.reminderDays ?? 0;
+  if (every <= 0) return null;
+  const since = Math.floor((Date.parse(`${input.today}T00:00:00Z`) - Date.parse(`${input.sentOn}T00:00:00Z`)) / DAY);
+  if (since < every) return null;
+  return { kind: "remind", number: Math.floor(since / every) };
+}

@@ -47,8 +47,6 @@ export type LeaveCalendarEntry = {
    * OTHER uses type colour (hex) or amber. Never medical content.
    */
   leaveTypeColour: string;
-  /** True when supporting docs may exist; calendar never surfaces them. */
-  requiresDocument: boolean;
   status: string;
   startDate: string;
   endDate: string;
@@ -237,7 +235,6 @@ export async function getLeaveCalendar(input?: {
           code: true,
           category: true,
           colour: true,
-          requiresDocument: true,
         },
       },
       employee: {
@@ -279,7 +276,6 @@ export async function getLeaveCalendar(input?: {
         leaveTypeCode: row.leaveType.code,
         leaveTypeName: row.leaveType.name,
       }),
-      requiresDocument: row.leaveType.requiresDocument,
       status: row.status,
       startDate: isoDay(row.startDate),
       endDate: isoDay(row.endDate),
@@ -459,7 +455,6 @@ function limitEntry(entry: LeaveCalendarEntry): LeaveCalendarEntry {
     leaveTypeCode: "LEAVE",
     leaveTypeCategory: "OTHER",
     leaveTypeColour: "#64748b",
-    requiresDocument: false,
     decidedByName: null,
     coverEmployeeId: null,
     coverName: null,

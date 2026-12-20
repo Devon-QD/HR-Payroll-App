@@ -457,6 +457,8 @@ function LeaveRegisterDetail({
                           <Badge variant="success">Attached</Badge>
                         ) : row.document === "received" ? (
                           <Badge variant="success">Received on paper</Badge>
+                        ) : row.document === "waived" ? (
+                          <Badge variant="secondary">Waived</Badge>
                         ) : row.document === "missing" ? (
                           <Badge variant="warning">Missing</Badge>
                         ) : (

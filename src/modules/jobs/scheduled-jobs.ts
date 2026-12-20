@@ -1,4 +1,5 @@
 import { purgeExpiredRateLimits } from "@/src/modules/auth/services/auth-rate-limit";
+import { notifyLeaveDocumentReminders } from "@/src/modules/hr/services/notify-leave-documents";
 import { purgeStaleUserSessions } from "@/src/modules/auth/services/user-sessions";
 import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
 import { notifyAssetLoanOverdueReminders } from "@/src/modules/assets/services/notify-asset-loan-overdue";
@@ -151,6 +152,11 @@ const jobs: ScheduledJob[] = [
     // Carried-over leave reaching its take-by date: must be taken or lost.
     name: "carried-over-leave-reminders",
     run: () => notifyCarriedOverLeaveExpiryReminders(),
+  },
+  {
+    // Missing leave documents: reminders until the due date, then overdue (once).
+    name: "leave-document-reminders",
+    run: () => notifyLeaveDocumentReminders(),
   },
   {
     // A waiting period ended today: the person can now apply (once).

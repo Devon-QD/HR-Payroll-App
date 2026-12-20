@@ -27,7 +27,7 @@ import {
 import type { LeaveCalendarEntry, LeaveCalendarTeam } from "@/src/modules/hr/data/get-leave-calendar";
 import type { NewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import type { LeavePlanAccess } from "@/src/modules/hr/data/get-leave-plan-access";
-import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
+import { previewLeaveDocuments } from "@/src/modules/hr/lib/leave-document-preview";
 import { forecastLeave } from "@/src/modules/hr/lib/leave-forecast";
 import { planCover, type PlanRange } from "@/src/modules/hr/lib/leave-plan";
 import {
@@ -196,14 +196,19 @@ export function LeavePlanner({
   const weekendDays = forecast?.chargeableDays.filter((d) => !d.isWorkingDay && !d.isPublicHoliday).length ?? 0;
   const charged = forecast?.workingDays ?? 0;
 
-  const documentRequired = Boolean(
-    balance &&
-      isLeaveDocumentRequired({
-        requiresDocument: balance.requiresDocument,
-        documentRequiredAfter: balance.documentRequiredAfter,
-        requestedQuantity: charged,
-      }),
-  );
+  // Leave rules: a document that must come with the request means the full form.
+  const documentCheck =
+    data && range
+      ? previewLeaveDocuments({
+          context: data.documentContext,
+          balance,
+          startDate: range.start,
+          endDate: range.end,
+          quantity: charged,
+          available: forecast?.balanceForecast?.available ?? null,
+        })
+      : null;
+  const documentRequired = Boolean(documentCheck?.documents.required && documentCheck.documents.mode === "BEFORE_SUBMIT");
   const noticeDays = balance?.minimumNoticeDays ?? 0;
   const daysAhead = range ? Math.round((Date.parse(range.start) - Date.parse(today)) / 86_400_000) : 0;
   const shortNotice = Boolean(range && noticeDays > 0 && daysAhead >= 0 && daysAhead < noticeDays);
@@ -229,7 +234,7 @@ export function LeavePlanner({
       : charged <= 0
         ? "These days are all weekends or holidays, so there is nothing to book."
         : documentRequired
-          ? "This many days needs a supporting document. Add it on the full form."
+          ? `${documentCheck?.documents.documentKinds.join(", ") || "A supporting document"} has to come with this request. Add it on the full form.`
           : shortfall
             ? `Not enough ${balance?.leaveTypeName ?? "leave"} left for these days.`
             : null;

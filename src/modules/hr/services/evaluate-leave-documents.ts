@@ -7,6 +7,7 @@ import {
   LEAVE_DOCUMENT_RULES_SELECT,
   toLeaveDocumentRule,
   evaluateLeaveApplication,
+  type AbsenceGapRule,
   type LeaveAbsenceRecord,
   type LeaveDocumentRuleSet,
   type LeaveEvaluation,
@@ -73,12 +74,57 @@ export async function evaluateLeaveDocuments(input: {
     loadLeaveDocumentRuleSet(input.leaveTypeId),
     getLeaveRules(input.organizationId),
   ]);
-  const months = historyMonthsFor(ruleSet);
-  const from = new Date(input.startDate.getTime() - months * 31 * DAY_MS);
+  const context = await loadLeaveDocumentContext({
+    organizationId: input.organizationId,
+    employeeId: input.employeeId,
+    months: historyMonthsFor(ruleSet),
+    around: { start: input.startDate, end: input.endDate },
+    excludeRequestId: input.excludeRequestId ?? null,
+    rules,
+  });
+  return evaluateLeaveApplication({
+    request: {
+      leaveTypeId: input.leaveTypeId,
+      leaveTypeName: input.leaveTypeName,
+      category: input.category,
+      startDate: iso(input.startDate),
+      endDate: iso(input.endDate),
+      quantity: input.quantity,
+    },
+    ruleSet,
+    history: context.history,
+    gap: context.gap,
+    holidays: new Set(context.holidays),
+    leaveYear: input.leaveYear ? { start: iso(input.leaveYear.start), end: iso(input.leaveYear.end) } : null,
+    available: input.available,
+    requiresBalance: input.requiresBalance,
+    today: context.today,
+  });
+}
+
+/**
+ * What the document rules need about one person: their other leave (pending
+ * or final) in the window, public holidays, the gap that still counts as one
+ * absence, and today. Shared by the server check and the request form, so
+ * both judge the same way.
+ */
+export async function loadLeaveDocumentContext(input: {
+  organizationId: string;
+  employeeId: string;
+  months: number;
+  /** The dates being asked for; null for the form (it does not know them yet). */
+  around: { start: Date; end: Date } | null;
+  excludeRequestId?: string | null;
+  rules?: Awaited<ReturnType<typeof getLeaveRules>>;
+}): Promise<{ history: LeaveAbsenceRecord[]; holidays: string[]; gap: AbsenceGapRule; today: string }> {
+  const rules = input.rules ?? (await getLeaveRules(input.organizationId));
   const today = todayIsoDate();
   const todayDate = new Date(`${today}T00:00:00.000Z`);
-  const latest = input.endDate > todayDate ? input.endDate : todayDate;
-  const to = new Date(latest.getTime() + 120 * DAY_MS);
+  const start = input.around && input.around.start < todayDate ? input.around.start : todayDate;
+  const end = input.around && input.around.end > todayDate ? input.around.end : todayDate;
+  const from = new Date(start.getTime() - input.months * 31 * DAY_MS);
+  // The form looks a year ahead; a request looks a few months past its end.
+  const to = new Date(end.getTime() + (input.around ? 120 : 400) * DAY_MS);
   const [rows, holidays] = await Promise.all([
     prisma.leaveRequest.findMany({
       where: {
@@ -88,7 +134,6 @@ export async function evaluateLeaveDocuments(input: {
         ...(input.excludeRequestId ? { id: { not: input.excludeRequestId } } : {}),
         endDate: { gte: from },
         startDate: { lte: to },
-        OR: [{ leaveTypeId: input.leaveTypeId }, { leaveType: { category: input.category as never } }],
       },
       select: {
         leaveTypeId: true,
@@ -100,29 +145,16 @@ export async function evaluateLeaveDocuments(input: {
     }),
     getOrganizationHolidayDatesInRange({ organizationId: input.organizationId, startDate: from, endDate: to }),
   ]);
-  const history: LeaveAbsenceRecord[] = rows.map((row) => ({
-    leaveTypeId: row.leaveTypeId,
-    category: row.leaveType.category,
-    startDate: iso(row.startDate),
-    endDate: iso(row.endDate),
-    quantity: Number(row.requestedQuantity.toString()),
-  }));
-  return evaluateLeaveApplication({
-    request: {
-      leaveTypeId: input.leaveTypeId,
-      leaveTypeName: input.leaveTypeName,
-      category: input.category,
-      startDate: iso(input.startDate),
-      endDate: iso(input.endDate),
-      quantity: input.quantity,
-    },
-    ruleSet,
-    history,
+  return {
+    history: rows.map((row) => ({
+      leaveTypeId: row.leaveTypeId,
+      category: row.leaveType.category,
+      startDate: iso(row.startDate),
+      endDate: iso(row.endDate),
+      quantity: Number(row.requestedQuantity.toString()),
+    })),
+    holidays: [...holidays],
     gap: { days: rules.absenceGapDays, basis: rules.absenceGapBasis },
-    holidays: new Set(holidays),
-    leaveYear: input.leaveYear ? { start: iso(input.leaveYear.start), end: iso(input.leaveYear.end) } : null,
-    available: input.available,
-    requiresBalance: input.requiresBalance,
     today,
-  });
+  };
 }

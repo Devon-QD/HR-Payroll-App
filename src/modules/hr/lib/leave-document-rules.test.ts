@@ -8,6 +8,12 @@ import {
   evaluateLeaveApplication,
   groupAbsences,
   leaveDocumentOutstanding,
+  canAddLeaveDocument,
+  describeLeaveDocumentRule,
+  leaveDocumentNoticeDue,
+  leaveDocumentStatus,
+  leaveDocumentWaivable,
+  summariseLeaveDocumentRules,
   type LeaveDocumentRule,
   type LeaveDocumentRuleSet,
   type LeaveEvaluationInput,
@@ -236,5 +242,67 @@ describe("checking a typed rule", () => {
     expect(checkLeaveDocumentRule({ kind: "ABSENCES_OVER", count: "1.5" }).ok).toBe(false);
     expect(checkLeaveDocumentRule({ kind: "TOTAL_OVER", days: 3, period: "LAST_MONTHS" }).ok).toBe(false);
     expect(checkLeaveDocumentRule({ kind: "NOPE" }).ok).toBe(false);
+  });
+});
+
+describe("request page status", () => {
+  const legacy = { requiresDocument: true, documentRequiredAfter: "2", requestedQuantity: "3" };
+  const files = { attachmentCount: 0, physicalDocumentReceived: false, waived: false };
+
+  it("judges requests sent before the leave rules by the old setting", () => {
+    expect(leaveDocumentStatus({ evaluation: null, legacy, ...files })).toMatchObject({ required: true, outstanding: true, mode: "BEFORE_SUBMIT", holdsFinal: false });
+    expect(leaveDocumentStatus({ evaluation: null, legacy: { ...legacy, requestedQuantity: "2" }, ...files }).required).toBe(false);
+  });
+
+  it("uses the saved evaluation when there is one, and a waiver satisfies it", () => {
+    const evaluation = evaluateLeaveApplication(input({ request: { ...input().request, endDate: "2027-03-05", quantity: 3 }, today: "2027-03-05" }));
+    const status = leaveDocumentStatus({ evaluation, legacy: { ...legacy, requiresDocument: false }, ...files });
+    expect(status).toMatchObject({ required: true, outstanding: true, holdsFinal: true, documentKinds: ["Medical certificate"], reminderDays: 2 });
+    expect(status.dueOn).toBe("2027-03-12");
+    expect(leaveDocumentStatus({ evaluation, legacy, ...files, waived: true }).outstanding).toBe(false);
+  });
+});
+
+describe("who can add or waive", () => {
+  it("lets the person, HR or the route add while the leave is live", () => {
+    expect(canAddLeaveDocument({ status: "APPROVED", isOwner: true, canManageLeave: false, isOnRoute: false })).toBe(true);
+    expect(canAddLeaveDocument({ status: "PENDING_APPROVAL", isOwner: false, canManageLeave: false, isOnRoute: true })).toBe(true);
+    expect(canAddLeaveDocument({ status: "REJECTED", isOwner: true, canManageLeave: true, isOnRoute: true })).toBe(false);
+    expect(canAddLeaveDocument({ status: "APPROVED", isOwner: false, canManageLeave: false, isOnRoute: false })).toBe(false);
+  });
+
+  it("waives only where the leave type allows it and something is missing", () => {
+    expect(leaveDocumentWaivable({ status: "RECEIVED", outstanding: true, allowsWaiver: true })).toBe(true);
+    expect(leaveDocumentWaivable({ status: "RECEIVED", outstanding: true, allowsWaiver: false })).toBe(false);
+    expect(leaveDocumentWaivable({ status: "RECEIVED", outstanding: false, allowsWaiver: true })).toBe(false);
+    expect(leaveDocumentWaivable({ status: "CANCELLED", outstanding: true, allowsWaiver: true })).toBe(false);
+  });
+});
+
+describe("reminders and overdue", () => {
+  const base = { dueOn: "2027-03-12", sentOn: "2027-03-05", reminderDays: 2 };
+
+  it("reminds every few days, numbered so each is sent once", () => {
+    expect(leaveDocumentNoticeDue({ ...base, today: "2027-03-06" })).toBeNull();
+    expect(leaveDocumentNoticeDue({ ...base, today: "2027-03-07" })).toEqual({ kind: "remind", number: 1 });
+    expect(leaveDocumentNoticeDue({ ...base, today: "2027-03-08" })).toEqual({ kind: "remind", number: 1 });
+    expect(leaveDocumentNoticeDue({ ...base, today: "2027-03-09" })).toEqual({ kind: "remind", number: 2 });
+  });
+
+  it("is overdue the day after the due date, and reminders can be off", () => {
+    expect(leaveDocumentNoticeDue({ ...base, today: "2027-03-12" })).toEqual({ kind: "remind", number: 3 });
+    expect(leaveDocumentNoticeDue({ ...base, today: "2027-03-13" })).toEqual({ kind: "overdue" });
+    expect(leaveDocumentNoticeDue({ ...base, reminderDays: 0, today: "2027-03-09" })).toBeNull();
+  });
+});
+
+describe("rules in plain words", () => {
+  it("describes each rule and a set", () => {
+    const absence = rule({ kind: "CONTINUOUS_OVER", days: 2, documentKindName: "Medical certificate" });
+    const total = rule({ kind: "TOTAL_OVER", days: 10, period: "LAST_MONTHS", periodMonths: 12, dayBasis: "CALENDAR" });
+    expect(describeLeaveDocumentRule(absence)).toBe("One absence longer than 2 days → Medical certificate");
+    expect(describeLeaveDocumentRule(total)).toBe("More than 10 calendar days in 12 months → Supporting document");
+    expect(summariseLeaveDocumentRules({ match: "ANY", rules: [] })).toBe("No document required");
+    expect(summariseLeaveDocumentRules({ match: "ALL", rules: [absence, total] })).toMatch(/^All of: /);
   });
 });

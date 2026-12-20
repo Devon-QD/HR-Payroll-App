@@ -40,6 +40,8 @@ import {
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { LEAVE_DOCUMENT_RULES_SELECT, toLeaveDocumentRule, type LeaveDocumentRuleSet } from "@/src/modules/hr/lib/leave-document-rules";
+import { historyMonthsFor, loadLeaveDocumentContext } from "@/src/modules/hr/services/evaluate-leave-documents";
 
 export type GetNewLeaveRequestDataOptions = {
   /** Employee the leave request is for. */
@@ -130,8 +132,12 @@ export async function getNewLeaveRequestData(
             code: true,
             name: true,
             category: true,
-            requiresDocument: true,
-            documentRequiredAfter: true,
+            documentRulesMatch: true,
+            missingDocumentMode: true,
+            documentDueDays: true,
+            documentReminderDays: true,
+            allowsDocumentWaiver: true,
+            documentRules: LEAVE_DOCUMENT_RULES_SELECT,
             minimumNoticeDays: true,
             maximumConsecutiveDays: true,
             requiresBalance: true,
@@ -456,8 +462,19 @@ export async function getNewLeaveRequestData(
     employeeId: employee.id,
   });
 
+  // The form shows what document is needed as the dates are chosen, judged
+  // the same way the server judges it when the request is sent.
+  const documentContext = await loadLeaveDocumentContext({
+    organizationId: employee.organizationId,
+    employeeId: employee.id,
+    months: Math.max(13, ...dedupedBalances.map((balance) => historyMonthsFor(toRuleSet(balance.leaveType)))),
+    around: null,
+    rules: leaveRules,
+  });
+
   return {
     mode: options.mode,
+    documentContext,
     personalFromVacation: leaveRules.personalFromVacation,
     // First-months rule: ISO first day after the personal-leave months of the
     // live contract (null for the other rules or without a contract).
@@ -553,9 +570,7 @@ export async function getNewLeaveRequestData(
         leaveTypeCategory: balance.leaveType.category,
         /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
         leaveTypeChargesWeekendBetween: balance.leaveType.chargesWeekendBetween,
-        requiresDocument: balance.leaveType.requiresDocument,
-        documentRequiredAfter:
-          balance.leaveType.documentRequiredAfter?.toString() ?? null,
+        documentRuleSet: toRuleSet(balance.leaveType),
         minimumNoticeDays: balance.leaveType.minimumNoticeDays,
         maximumConsecutiveDays:
           balance.leaveType.maximumConsecutiveDays?.toString() ?? null,
@@ -598,6 +613,24 @@ export async function getNewLeaveRequestData(
               .slice(0, 10) ?? null),
       };
     }),
+  };
+}
+
+function toRuleSet(type: {
+  documentRulesMatch: LeaveDocumentRuleSet["match"];
+  missingDocumentMode: LeaveDocumentRuleSet["missingDocumentMode"];
+  documentDueDays: number | null;
+  documentReminderDays: number | null;
+  allowsDocumentWaiver: boolean;
+  documentRules: Parameters<typeof toLeaveDocumentRule>[0][];
+}): LeaveDocumentRuleSet {
+  return {
+    match: type.documentRulesMatch,
+    missingDocumentMode: type.missingDocumentMode,
+    documentDueDays: type.documentDueDays,
+    documentReminderDays: type.documentReminderDays,
+    allowsDocumentWaiver: type.allowsDocumentWaiver,
+    rules: type.documentRules.map(toLeaveDocumentRule),
   };
 }
 

@@ -124,6 +124,28 @@ async function main() {
     },
   })
 
+  // Sick leave: a medical certificate for one absence longer than 2 days
+  // (requests next to each other count as one). Added only when the type
+  // has no document rules yet, so rules an administrator changed are kept.
+  const sickRuleCount = await prisma.leaveDocumentRule.count({
+    where: { leaveTypeId: sick.id },
+  })
+  if (sickRuleCount === 0) {
+    const certificate = await prisma.leaveDocumentKind.findFirst({
+      where: { organizationId: organization.id, name: "Medical certificate" },
+      select: { id: true },
+    })
+    await prisma.leaveDocumentRule.create({
+      data: {
+        leaveTypeId: sick.id,
+        kind: "CONTINUOUS_OVER",
+        days: 2,
+        dayBasis: "CHARGEABLE",
+        documentKindId: certificate?.id ?? null,
+      },
+    })
+  }
+
   // Personal leave is a contract-year allowance that slices vacation when
   // personalDays are set on the contract. Entitlement comes from the contract
   // leave-year rows — do not seed a universal annual rule.

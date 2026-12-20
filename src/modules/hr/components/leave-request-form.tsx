@@ -38,7 +38,8 @@ import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { forecastLeave, type LeaveYearWindowRow } from "@/src/modules/hr/lib/leave-forecast";
 import { availablePersonalLeave } from "@/src/modules/hr/lib/personal-leave-from-vacation";
-import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
+import { previewLeaveDocuments } from "@/src/modules/hr/lib/leave-document-preview";
+import { LEAVE_MISSING_DOCUMENT_LABELS } from "@/src/modules/hr/lib/leave-document-rules";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { todayIsoDate } from "@/src/lib/today";
@@ -224,20 +225,26 @@ export function LeaveRequestForm({
   );
   const isSick = category === "SICK";
 
-  const documentRequired = Boolean(
-    !historicalRecord &&
-      selectedBalance &&
-      isLeaveDocumentRequired({
-        requiresDocument: selectedBalance.requiresDocument,
-        documentRequiredAfter: selectedBalance.documentRequiredAfter,
-        requestedQuantity: workingDays,
-      }),
+  // Leave rules: which document, why, and whether it must come now. The
+  // server runs the same check again when the request is sent.
+  const documentCheck = useMemo(
+    () =>
+      historicalRecord
+        ? null
+        : previewLeaveDocuments({
+            context: data.documentContext,
+            balance: selectedBalance,
+            startDate,
+            endDate,
+            quantity: workingDays,
+            available: Number(availableForDates),
+          }),
+    [historicalRecord, data.documentContext, selectedBalance, startDate, endDate, workingDays, availableForDates],
   );
-
-  const documentThresholdLabel =
-    selectedBalance?.documentRequiredAfter != null
-      ? Number(selectedBalance.documentRequiredAfter)
-      : null;
+  const documentNeeded = Boolean(documentCheck?.documents.required);
+  // Only "must come with the request" makes the file required on the form.
+  const documentRequired = documentNeeded && documentCheck?.documents.mode === "BEFORE_SUBMIT";
+  const documentKindsLabel = documentCheck?.documents.documentKinds.join(", ") || "Supporting document";
 
   const sandwichCallout = useMemo(() => {
     if (!isSick || !startDate || !endDate || endDate < startDate) {
@@ -1036,23 +1043,25 @@ export function LeaveRequestForm({
                 </h2>
               ) : null}
               <div className="grid gap-5">
-                {step === "support" && documentRequired ? (
-                  <div className="rounded-xl border border-border px-3 py-2.5 text-sm">
-                    <p className="font-medium">Supporting documentation required</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Sick leave of more than{" "}
-                      {documentThresholdLabel ?? 2} calculated working day
-                      {(documentThresholdLabel ?? 2) === 1 ? "" : "s"} requires
-                      proof. This request is{" "}
-                      <span className="font-medium text-foreground tabular-nums">
-                        {formatQuantity(workingDays)}
-                      </span>{" "}
-                      day{workingDays === 1 ? "" : "s"}
-                      {sandwichCallout
-                        ? " (includes sandwich weekend days)"
-                        : ""}
-                      . Upload a file, or confirm that a physical document has
-                      been presented.
+                {step === "support" && documentNeeded && documentCheck ? (
+                  <div className="rounded-xl border border-border px-3 py-2.5 text-sm" data-testid="leave-document-needed">
+                    <p className="font-medium">{documentKindsLabel} needed</p>
+                    <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                      {documentCheck.documents.reasons.map((item) => (
+                        <li key={item.text}>{item.text}</li>
+                      ))}
+                    </ul>
+                    {sandwichCallout ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {formatQuantity(workingDays)} day{workingDays === 1 ? "" : "s"} include sandwich weekend days.
+                      </p>
+                    ) : null}
+                    <p className="mt-2 text-xs">
+                      {documentRequired
+                        ? "Upload it, or confirm that a paper copy has been presented."
+                        : `${LEAVE_MISSING_DOCUMENT_LABELS[documentCheck.documents.mode]}.${
+                            documentCheck.documents.dueOn ? ` Due by ${formatDisplayDate(documentCheck.documents.dueOn)}.` : ""
+                          } You can upload it now or add it to the request later.`}
                     </p>
                   </div>
                 ) : null}
@@ -1415,17 +1424,21 @@ export function LeaveRequestForm({
                       </dd>
                     </div>
                   )}
-                  {selectedBalance?.requiresDocument ? (
+                  {selectedBalance && selectedBalance.documentRuleSet.rules.length > 0 ? (
                     <div className="sm:col-span-2">
                       <dt className="text-xs text-muted-foreground">
                         Supporting documentation
                       </dt>
                       <dd className="mt-1 font-medium">
-                        {documentRequired
-                          ? physicalDocumentReceived
-                            ? "Required — physical document marked received"
-                            : "Required — upload a file on the Supporting info step (or mark physical received)"
-                          : `Not required (≤ ${documentThresholdLabel ?? 2} calculated days)`}
+                        {!documentNeeded
+                          ? "Not needed for these dates"
+                          : physicalDocumentReceived
+                            ? `${documentKindsLabel} — paper copy marked received`
+                            : documentRequired
+                              ? `${documentKindsLabel} — upload it on the Supporting info step (or mark the paper copy received)`
+                              : `${documentKindsLabel} — can follow${
+                                  documentCheck?.documents.dueOn ? `, due by ${formatDisplayDate(documentCheck.documents.dueOn)}` : ""
+                                }`}
                       </dd>
                     </div>
                   ) : null}

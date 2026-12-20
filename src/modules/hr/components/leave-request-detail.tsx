@@ -39,6 +39,8 @@ import { LeaveLifecycleActions } from "@/src/modules/hr/components/leave-lifecyc
 import { LeaveCoverField } from "@/src/modules/hr/components/leave-cover-field";
 import type { LeaveCoverOption } from "@/src/modules/hr/data/leave-cover";
 import { LeavePhysicalDocumentForm } from "@/src/modules/hr/components/leave-physical-document-form";
+import { AddLeaveDocumentForm, WaiveLeaveDocumentForm } from "@/src/modules/hr/components/leave-document-actions";
+import { LEAVE_MISSING_DOCUMENT_LABELS } from "@/src/modules/hr/lib/leave-document-rules";
 import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import type { LeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
@@ -378,10 +380,13 @@ export function LeaveRequestDetailView({
       ? [
           request.hasDigitalAttachment ? "Uploaded" : null,
           request.physicalDocumentReceived ? "Physical received" : null,
+          request.documentWaivedAt ? "Waived" : null,
         ]
           .filter(Boolean)
           .join(" · ") || "Satisfied"
-      : "Required — missing";
+      : request.documents.dueOn
+        ? `Required — due ${formatDate(request.documents.dueOn)}`
+        : "Required — missing";
   const calendarHref = `/people/leave/calendar?view=week&anchor=${request.startDate}`;
   const employeeHref = `/people/employees/${request.employeeId}`;
   const current = governed?.stages.find((s) => s.status === "CURRENT" || s.status === "HELD");
@@ -618,9 +623,13 @@ export function LeaveRequestDetailView({
               label="Supporting documents"
               value={
                 request.documentRequired
-                  ? request.documentSatisfied
-                    ? "On file"
-                    : "Required — missing"
+                  ? request.documentWaivedAt && !request.hasDigitalAttachment && !request.physicalDocumentReceived
+                    ? "Waived"
+                    : request.documentSatisfied
+                      ? "On file"
+                      : request.documents.dueOn
+                        ? `Required — due ${formatDate(request.documents.dueOn)}`
+                        : "Required — missing"
                   : "On file"
               }
             />
@@ -758,26 +767,31 @@ export function LeaveRequestDetailView({
           <div className="space-y-4">
             <DetailList columns={2}>
               <DetailItem
-                label="Policy"
+                label="Needed"
                 value={
                   request.documentRequired
-                    ? "Documentation required"
-                    : "Not required for this duration"
+                    ? request.documents.documentKinds.join(", ") || "Supporting document"
+                    : "Not required for this request"
                 }
                 hint={
                   request.documentRequired
-                    ? `${formatQuantity(request.requestedQuantity)} calculated day${dayLabel === "day" ? "" : "s"} (includes sandwich weekends when applicable)`
+                    ? request.documents.reasons.join(" ") ||
+                      `${formatQuantity(request.requestedQuantity)} calculated day${dayLabel === "day" ? "" : "s"} (includes sandwich weekends when applicable)`
                     : undefined
                 }
               />
               <DetailItem
                 label="Status"
                 value={
-                  request.documentSatisfied
-                    ? "Satisfied"
-                    : request.documentRequired
-                      ? "Outstanding"
-                      : "—"
+                  request.documentWaivedAt && !request.hasDigitalAttachment && !request.physicalDocumentReceived
+                    ? "Waived"
+                    : request.documentSatisfied
+                      ? "Satisfied"
+                      : request.documentRequired
+                        ? request.documents.dueOn
+                          ? `Outstanding — due ${formatDate(request.documents.dueOn)}`
+                          : "Outstanding"
+                        : "—"
                 }
                 hint={
                   [
@@ -793,6 +807,25 @@ export function LeaveRequestDetailView({
                 }
               />
             </DetailList>
+
+            {request.documents.outstanding && request.documents.mode !== "BEFORE_SUBMIT" ? (
+              <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground" data-testid="leave-document-mode">
+                {request.documents.holdsFinal
+                  ? "The final decision waits for this document."
+                  : LEAVE_MISSING_DOCUMENT_LABELS[request.documents.mode]}
+              </p>
+            ) : null}
+
+            {request.documentWaivedAt ? (
+              <div className="rounded-lg border border-border px-3 py-2.5" data-testid="leave-document-waived">
+                <p className="text-xs text-muted-foreground">Document waived</p>
+                <p className="mt-1 text-sm font-medium">
+                  {formatDateTime(request.documentWaivedAt)}
+                  {request.documentWaivedByName ? ` · ${request.documentWaivedByName}` : ""}
+                </p>
+                {request.documentWaiverReason ? <p className="mt-2 text-sm whitespace-pre-wrap">{request.documentWaiverReason}</p> : null}
+              </div>
+            ) : null}
 
             {request.physicalDocumentReceived ? (
               <div className="rounded-lg border border-border px-3 py-2.5">
@@ -877,10 +910,14 @@ export function LeaveRequestDetailView({
               </ListFrame>
             ) : null}
 
+            {request.canAddDocument ? <AddLeaveDocumentForm leaveRequestId={request.id} /> : null}
+
             {request.canRecordPhysicalDocument &&
             !request.physicalDocumentReceived ? (
               <LeavePhysicalDocumentForm leaveRequestId={request.id} />
             ) : null}
+
+            {request.canWaiveDocument ? <WaiveLeaveDocumentForm leaveRequestId={request.id} /> : null}
           </div>
         </DisclosureSection>
       ) : null}

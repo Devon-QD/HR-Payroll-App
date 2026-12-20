@@ -41,7 +41,7 @@ export type ReportLeaveRequest = {
   approvedAt: string | null;
   approvedByName: string | null;
   /** Supporting document (medical certificate) for leave types that ask for one. */
-  document?: "attached" | "received" | "missing" | "not-needed";
+  document?: "attached" | "received" | "waived" | "missing" | "not-needed";
 };
 
 export type ReportPeriod = { from: string; to: string };

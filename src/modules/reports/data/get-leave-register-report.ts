@@ -1,4 +1,5 @@
 import { LeaveRequestStatus, type Prisma } from "@/generated/prisma/client";
+import { leaveDocumentStatus } from "@/src/modules/hr/lib/leave-document-rules";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -510,6 +511,8 @@ export async function getLeaveRegisterReport(
         receivedAt: true,
         leaveTypeId: true,
         physicalDocumentReceivedAt: true,
+        evaluation: true,
+        documentWaivedAt: true,
         finalDecisionBy: { select: { firstName: true, lastName: true } },
         employee: {
           select: {
@@ -537,8 +540,18 @@ export async function getLeaveRegisterReport(
           total,
         );
       }
-      const threshold = type?.documentRequiredAfter == null ? null : Number(type.documentRequiredAfter.toString());
-      const needsDocument = Boolean(type?.requiresDocument) && (threshold == null || total > threshold);
+      const documents = leaveDocumentStatus({
+        evaluation: request.evaluation,
+        legacy: {
+          requiresDocument: Boolean(type?.requiresDocument),
+          documentRequiredAfter: type?.documentRequiredAfter?.toString() ?? null,
+          requestedQuantity: String(total),
+        },
+        attachmentCount: request._count.attachments,
+        physicalDocumentReceived: request.physicalDocumentReceivedAt != null,
+        waived: request.documentWaivedAt != null,
+      });
+      const needsDocument = documents.required;
       return {
         id: request.id,
         requestNumber: request.requestNumber,
@@ -561,7 +574,9 @@ export async function getLeaveRegisterReport(
             ? "attached"
             : request.physicalDocumentReceivedAt
               ? "received"
-              : "missing",
+              : request.documentWaivedAt
+                ? "waived"
+                : "missing",
       };
     });
     return {
