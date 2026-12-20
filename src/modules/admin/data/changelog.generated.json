@@ -1,5 +1,94 @@
 [
   {
+    "version": "v0.225.0",
+    "title": "Sick leave policies",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Settings → Leave → Sick leave policies.** A policy says what happens when someone's sick leave runs past the ordinary entitlement. Choose:",
+                "children": [
+                  {
+                    "text": "the model: stages; an officer decides; or both;",
+                    "children": []
+                  },
+                  {
+                    "text": "how it counts: one illness, or all extended sick leave over a rolling window of months;",
+                    "children": []
+                  },
+                  {
+                    "text": "minimum service;",
+                    "children": []
+                  },
+                  {
+                    "text": "a rank;",
+                    "children": []
+                  },
+                  {
+                    "text": "whether an officer may change a stage, and whether exceptions are allowed.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Stages.** Each stage has a length (working days, calendar days, weeks or months), a pay class, whether it needs a decision, how often it is reviewed, and which documents it asks for. Stages can be added, moved and removed.",
+                "children": []
+              },
+              {
+                "text": "**Who a policy covers.** Choose by employment type, contract type, department, job classification, location or collective agreement. If you choose none, the policy covers everyone. Several values of one kind mean any of them; different kinds must all match. The page counts and names the people it covers today.",
+                "children": []
+              },
+              {
+                "text": "**Check, then activate from a date.** As you type, the page lists what is missing and shows a worked example of how many days fall in each stage. Activation is refused while a policy of the same rank covers the same person; the message names them. An activated version is never edited: start a new version, which copies it, and give it a later start date. Earlier versions stay in the history. A policy never activated can be deleted; one that was activated can only be archived.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Leave → Sick pay classes.** These say how a day past the ordinary entitlement is paid. Four to start with:",
+                "children": [
+                  {
+                    "text": "Full pay",
+                    "children": []
+                  },
+                  {
+                    "text": "Half pay",
+                    "children": []
+                  },
+                  {
+                    "text": "No pay",
+                    "children": []
+                  },
+                  {
+                    "text": "NIS + top-up to full pay You can add, change, switch off or delete them; one used by a policy can't be deleted.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Settings → People & HR → Collective agreements**, and a Collective agreement field on the contract form, which is shown once an agreement exists. Amendments and renewals start with the same agreement.",
+                "children": []
+              },
+              {
+                "text": "**Nothing reads the policies yet.** Sick leave requests, pay and balances work exactly as before. Step 3 links policies to requests.",
+                "children": []
+              },
+              {
+                "text": "Step 2 of the extended sick leave work (design in `docs/sick-leave/DESIGN.md`).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.224.0",
     "title": "Leave document rules",
     "sections": [
