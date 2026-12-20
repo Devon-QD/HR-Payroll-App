@@ -274,6 +274,16 @@ export type LeaveRequestAcknowledgement = Prisma.LeaveRequestAcknowledgementMode
  */
 export type LeaveAttachment = Prisma.LeaveAttachmentModel
 /**
+ * Model LeaveDocumentKind
+ * Kinds of supporting document (medical certificate, fitness to work...).
+ */
+export type LeaveDocumentKind = Prisma.LeaveDocumentKindModel
+/**
+ * Model LeaveDocumentRule
+ * One condition under which a leave type asks for a supporting document.
+ */
+export type LeaveDocumentRule = Prisma.LeaveDocumentRuleModel
+/**
  * Model EmployeeCorrespondence
  * HR correspondence / employee file letters (recommendations, discipline, etc.).
  */

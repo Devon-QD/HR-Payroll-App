@@ -371,6 +371,7 @@ export type OrganizationWhereInput = {
   registryApiKeys?: Prisma.RegistryApiKeyListRelationFilter
   registryApprovalSteps?: Prisma.RegistryApprovalStepListRelationFilter
   leaveTypes?: Prisma.LeaveTypeListRelationFilter
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindListRelationFilter
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleListRelationFilter
   organizationHolidays?: Prisma.OrganizationHolidayListRelationFilter
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileListRelationFilter
@@ -518,6 +519,7 @@ export type OrganizationOrderByWithRelationInput = {
   registryApiKeys?: Prisma.RegistryApiKeyOrderByRelationAggregateInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepOrderByRelationAggregateInput
   leaveTypes?: Prisma.LeaveTypeOrderByRelationAggregateInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindOrderByRelationAggregateInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleOrderByRelationAggregateInput
   organizationHolidays?: Prisma.OrganizationHolidayOrderByRelationAggregateInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileOrderByRelationAggregateInput
@@ -668,6 +670,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   registryApiKeys?: Prisma.RegistryApiKeyListRelationFilter
   registryApprovalSteps?: Prisma.RegistryApprovalStepListRelationFilter
   leaveTypes?: Prisma.LeaveTypeListRelationFilter
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindListRelationFilter
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleListRelationFilter
   organizationHolidays?: Prisma.OrganizationHolidayListRelationFilter
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileListRelationFilter
@@ -867,6 +870,7 @@ export type OrganizationCreateInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -1014,6 +1018,7 @@ export type OrganizationUncheckedCreateInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1161,6 +1166,7 @@ export type OrganizationUpdateInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -1308,6 +1314,7 @@ export type OrganizationUncheckedUpdateInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1806,6 +1813,20 @@ export type OrganizationUpdateOneRequiredWithoutDutySignOffsNestedInput = {
   upsert?: Prisma.OrganizationUpsertWithoutDutySignOffsInput
   connect?: Prisma.OrganizationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDutySignOffsInput, Prisma.OrganizationUpdateWithoutDutySignOffsInput>, Prisma.OrganizationUncheckedUpdateWithoutDutySignOffsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutLeaveDocumentKindsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutLeaveDocumentKindsInput, Prisma.OrganizationUncheckedCreateWithoutLeaveDocumentKindsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutLeaveDocumentKindsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutLeaveDocumentKindsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutLeaveDocumentKindsInput, Prisma.OrganizationUncheckedCreateWithoutLeaveDocumentKindsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutLeaveDocumentKindsInput
+  upsert?: Prisma.OrganizationUpsertWithoutLeaveDocumentKindsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutLeaveDocumentKindsInput, Prisma.OrganizationUpdateWithoutLeaveDocumentKindsInput>, Prisma.OrganizationUncheckedUpdateWithoutLeaveDocumentKindsInput>
 }
 
 export type OrganizationCreateNestedOneWithoutEmployeeCorrespondencesInput = {
@@ -3397,6 +3418,7 @@ export type OrganizationCreateWithoutOrganizationHolidaysInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
   workflowDefinitions?: Prisma.WorkflowDefinitionCreateNestedManyWithoutOrganizationInput
@@ -3543,6 +3565,7 @@ export type OrganizationUncheckedCreateWithoutOrganizationHolidaysInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3705,6 +3728,7 @@ export type OrganizationUpdateWithoutOrganizationHolidaysInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUpdateManyWithoutOrganizationNestedInput
@@ -3851,6 +3875,7 @@ export type OrganizationUncheckedUpdateWithoutOrganizationHolidaysInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3996,6 +4021,7 @@ export type OrganizationCreateWithoutUsersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -4142,6 +4168,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4304,6 +4331,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -4450,6 +4478,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4596,6 +4625,7 @@ export type OrganizationCreateWithoutRolesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -4742,6 +4772,7 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4904,6 +4935,7 @@ export type OrganizationUpdateWithoutRolesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -5050,6 +5082,7 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5196,6 +5229,7 @@ export type OrganizationCreateWithoutBusinessUnitsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -5342,6 +5376,7 @@ export type OrganizationUncheckedCreateWithoutBusinessUnitsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5504,6 +5539,7 @@ export type OrganizationUpdateWithoutBusinessUnitsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -5650,6 +5686,7 @@ export type OrganizationUncheckedUpdateWithoutBusinessUnitsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5796,6 +5833,7 @@ export type OrganizationCreateWithoutLocationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -5942,6 +5980,7 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6104,6 +6143,7 @@ export type OrganizationUpdateWithoutLocationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -6250,6 +6290,7 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6396,6 +6437,7 @@ export type OrganizationCreateWithoutReferenceDataSetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -6542,6 +6584,7 @@ export type OrganizationUncheckedCreateWithoutReferenceDataSetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6704,6 +6747,7 @@ export type OrganizationUpdateWithoutReferenceDataSetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -6850,6 +6894,7 @@ export type OrganizationUncheckedUpdateWithoutReferenceDataSetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6996,6 +7041,7 @@ export type OrganizationCreateWithoutFeatureControlsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -7142,6 +7188,7 @@ export type OrganizationUncheckedCreateWithoutFeatureControlsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7304,6 +7351,7 @@ export type OrganizationUpdateWithoutFeatureControlsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -7450,6 +7498,7 @@ export type OrganizationUncheckedUpdateWithoutFeatureControlsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7596,6 +7645,7 @@ export type OrganizationCreateWithoutDomainSettingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -7742,6 +7792,7 @@ export type OrganizationUncheckedCreateWithoutDomainSettingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7904,6 +7955,7 @@ export type OrganizationUpdateWithoutDomainSettingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -8050,6 +8102,7 @@ export type OrganizationUncheckedUpdateWithoutDomainSettingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8196,6 +8249,7 @@ export type OrganizationCreateWithoutNumberingSequencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -8342,6 +8396,7 @@ export type OrganizationUncheckedCreateWithoutNumberingSequencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8504,6 +8559,7 @@ export type OrganizationUpdateWithoutNumberingSequencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -8650,6 +8706,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingSequencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8796,6 +8853,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -8942,6 +9000,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9104,6 +9163,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -9250,6 +9310,7 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9396,6 +9457,7 @@ export type OrganizationCreateWithoutEmployeesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -9542,6 +9604,7 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9704,6 +9767,7 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -9850,6 +9914,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9997,6 +10062,7 @@ export type OrganizationCreateWithoutLeaveWorkflowProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   workflowDefinitions?: Prisma.WorkflowDefinitionCreateNestedManyWithoutOrganizationInput
@@ -10143,6 +10209,7 @@ export type OrganizationUncheckedCreateWithoutLeaveWorkflowProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10305,6 +10372,7 @@ export type OrganizationUpdateWithoutLeaveWorkflowProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUpdateManyWithoutOrganizationNestedInput
@@ -10451,6 +10519,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveWorkflowProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10596,6 +10665,7 @@ export type OrganizationCreateWithoutLeaveTypesInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateCreateNestedManyWithoutOrganizationInput
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -10742,6 +10812,7 @@ export type OrganizationUncheckedCreateWithoutLeaveTypesInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedCreateNestedManyWithoutOrganizationInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10904,6 +10975,7 @@ export type OrganizationUpdateWithoutLeaveTypesInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUpdateManyWithoutOrganizationNestedInput
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -11050,6 +11122,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveTypesInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11197,6 +11270,7 @@ export type OrganizationCreateWithoutLeaveEntitlementRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
   workflowDefinitions?: Prisma.WorkflowDefinitionCreateNestedManyWithoutOrganizationInput
@@ -11343,6 +11417,7 @@ export type OrganizationUncheckedCreateWithoutLeaveEntitlementRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11505,6 +11580,7 @@ export type OrganizationUpdateWithoutLeaveEntitlementRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUpdateManyWithoutOrganizationNestedInput
@@ -11651,6 +11727,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveEntitlementRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11797,6 +11874,7 @@ export type OrganizationCreateWithoutLeaveRequestsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -11943,6 +12021,7 @@ export type OrganizationUncheckedCreateWithoutLeaveRequestsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12105,6 +12184,7 @@ export type OrganizationUpdateWithoutLeaveRequestsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -12251,6 +12331,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveRequestsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12397,6 +12478,7 @@ export type OrganizationCreateWithoutDutySignOffsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -12543,6 +12625,7 @@ export type OrganizationUncheckedCreateWithoutDutySignOffsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12705,6 +12788,7 @@ export type OrganizationUpdateWithoutDutySignOffsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -12851,6 +12935,7 @@ export type OrganizationUncheckedUpdateWithoutDutySignOffsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12886,6 +12971,610 @@ export type OrganizationUncheckedUpdateWithoutDutySignOffsInput = {
   employeeFilePacks?: Prisma.EmployeeFilePackUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  appraisalRounds?: Prisma.AppraisalRoundUncheckedUpdateManyWithoutOrganizationNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetClassifications?: Prisma.AssetClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutLeaveDocumentKindsInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryCreateNestedManyWithoutOrganizationInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionCreateNestedManyWithoutOrganizationInput
+  employmentModels?: Prisma.EmploymentModelCreateNestedManyWithoutOrganizationInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionCreateNestedManyWithoutOrganizationInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutOrganizationInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionCreateNestedManyWithoutOrganizationInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutOrganizationInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutOrganizationInput
+  numberingCounters?: Prisma.NumberingCounterCreateNestedManyWithoutOrganizationInput
+  numberIssuances?: Prisma.NumberIssuanceCreateNestedManyWithoutOrganizationInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutOrganizationInput
+  registryDestinations?: Prisma.RegistryDestinationCreateNestedManyWithoutOrganizationInput
+  registryCategories?: Prisma.RegistryCategoryCreateNestedManyWithoutOrganizationInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutOrganizationInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutOrganizationInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutOrganizationInput
+  registryLinks?: Prisma.RegistryLinkCreateNestedManyWithoutOrganizationInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceCreateNestedManyWithoutOrganizationInput
+  registryMeetings?: Prisma.RegistryMeetingCreateNestedManyWithoutOrganizationInput
+  registryDecisions?: Prisma.RegistryDecisionCreateNestedManyWithoutOrganizationInput
+  registryActions?: Prisma.RegistryActionCreateNestedManyWithoutOrganizationInput
+  registryRequisitions?: Prisma.RegistryRequisitionCreateNestedManyWithoutOrganizationInput
+  registryImportBatches?: Prisma.RegistryImportBatchCreateNestedManyWithoutOrganizationInput
+  registrySavedViews?: Prisma.RegistrySavedViewCreateNestedManyWithoutOrganizationInput
+  registryExpenditures?: Prisma.RegistryExpenditureCreateNestedManyWithoutOrganizationInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateCreateNestedManyWithoutOrganizationInput
+  registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionCreateNestedManyWithoutOrganizationInput
+  workflowInstances?: Prisma.WorkflowInstanceCreateNestedManyWithoutOrganizationInput
+  workflowDelegations?: Prisma.WorkflowDelegationCreateNestedManyWithoutOrganizationInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideCreateNestedManyWithoutOrganizationInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverCreateNestedManyWithoutOrganizationInput
+  expenseCategories?: Prisma.ExpenseCategoryCreateNestedManyWithoutOrganizationInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutOrganizationInput
+  policies?: Prisma.PolicyCreateNestedManyWithoutOrganizationInput
+  employeeCases?: Prisma.EmployeeCaseCreateNestedManyWithoutOrganizationInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionCreateNestedManyWithoutOrganizationInput
+  jobClassifications?: Prisma.JobClassificationCreateNestedManyWithoutOrganizationInput
+  relationshipTypes?: Prisma.RelationshipTypeCreateNestedManyWithoutOrganizationInput
+  governanceRules?: Prisma.GovernanceRuleCreateNestedManyWithoutOrganizationInput
+  signingAuthorities?: Prisma.SigningAuthorityCreateNestedManyWithoutOrganizationInput
+  authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
+  announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateCreateNestedManyWithoutOrganizationInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentCreateNestedManyWithoutOrganizationInput
+  dutySignOffs?: Prisma.DutySignOffCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutOrganizationInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutOrganizationInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutOrganizationInput
+  td4Certificates?: Prisma.Td4CertificateCreateNestedManyWithoutOrganizationInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileCreateNestedManyWithoutOrganizationInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
+  emailDeliveries?: Prisma.EmailDeliveryCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutOrganizationInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutOrganizationInput
+  assetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutOrganizationInput
+  appraisalTemplates?: Prisma.AppraisalTemplateCreateNestedManyWithoutOrganizationInput
+  appraisalRounds?: Prisma.AppraisalRoundCreateNestedManyWithoutOrganizationInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutOrganizationInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutOrganizationInput
+  assetManagementGroups?: Prisma.AssetManagementGroupCreateNestedManyWithoutOrganizationInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutOrganizationInput
+  assetClassifications?: Prisma.AssetClassificationCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutLeaveDocumentKindsInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlUncheckedCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentModels?: Prisma.EmploymentModelUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingCounters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  numberIssuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutOrganizationInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDestinations?: Prisma.RegistryDestinationUncheckedCreateNestedManyWithoutOrganizationInput
+  registryCategories?: Prisma.RegistryCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
+  registryLinks?: Prisma.RegistryLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
+  registryMeetings?: Prisma.RegistryMeetingUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDecisions?: Prisma.RegistryDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryActions?: Prisma.RegistryActionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRequisitions?: Prisma.RegistryRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryImportBatches?: Prisma.RegistryImportBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  registrySavedViews?: Prisma.RegistrySavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  registryExpenditures?: Prisma.RegistryExpenditureUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowInstances?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowDelegations?: Prisma.WorkflowDelegationUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUncheckedCreateNestedManyWithoutOrganizationInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutOrganizationInput
+  policies?: Prisma.PolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  jobClassifications?: Prisma.JobClassificationUncheckedCreateNestedManyWithoutOrganizationInput
+  relationshipTypes?: Prisma.RelationshipTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  governanceRules?: Prisma.GovernanceRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  signingAuthorities?: Prisma.SigningAuthorityUncheckedCreateNestedManyWithoutOrganizationInput
+  authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutOrganizationInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedCreateNestedManyWithoutOrganizationInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutOrganizationInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutOrganizationInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  appraisalRounds?: Prisma.AppraisalRoundUncheckedCreateNestedManyWithoutOrganizationInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutOrganizationInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUncheckedCreateNestedManyWithoutOrganizationInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  assetClassifications?: Prisma.AssetClassificationUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutLeaveDocumentKindsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutLeaveDocumentKindsInput, Prisma.OrganizationUncheckedCreateWithoutLeaveDocumentKindsInput>
+}
+
+export type OrganizationUpsertWithoutLeaveDocumentKindsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutLeaveDocumentKindsInput, Prisma.OrganizationUncheckedUpdateWithoutLeaveDocumentKindsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutLeaveDocumentKindsInput, Prisma.OrganizationUncheckedCreateWithoutLeaveDocumentKindsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutLeaveDocumentKindsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutLeaveDocumentKindsInput, Prisma.OrganizationUncheckedUpdateWithoutLeaveDocumentKindsInput>
+}
+
+export type OrganizationUpdateWithoutLeaveDocumentKindsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUpdateManyWithoutOrganizationNestedInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUpdateManyWithoutOrganizationNestedInput
+  employmentModels?: Prisma.EmploymentModelUpdateManyWithoutOrganizationNestedInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUpdateManyWithoutOrganizationNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutOrganizationNestedInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUpdateManyWithoutOrganizationNestedInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutOrganizationNestedInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutOrganizationNestedInput
+  numberingCounters?: Prisma.NumberingCounterUpdateManyWithoutOrganizationNestedInput
+  numberIssuances?: Prisma.NumberIssuanceUpdateManyWithoutOrganizationNestedInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutOrganizationNestedInput
+  registryDestinations?: Prisma.RegistryDestinationUpdateManyWithoutOrganizationNestedInput
+  registryCategories?: Prisma.RegistryCategoryUpdateManyWithoutOrganizationNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutOrganizationNestedInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUpdateManyWithoutOrganizationNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutOrganizationNestedInput
+  registryLinks?: Prisma.RegistryLinkUpdateManyWithoutOrganizationNestedInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUpdateManyWithoutOrganizationNestedInput
+  registryMeetings?: Prisma.RegistryMeetingUpdateManyWithoutOrganizationNestedInput
+  registryDecisions?: Prisma.RegistryDecisionUpdateManyWithoutOrganizationNestedInput
+  registryActions?: Prisma.RegistryActionUpdateManyWithoutOrganizationNestedInput
+  registryRequisitions?: Prisma.RegistryRequisitionUpdateManyWithoutOrganizationNestedInput
+  registryImportBatches?: Prisma.RegistryImportBatchUpdateManyWithoutOrganizationNestedInput
+  registrySavedViews?: Prisma.RegistrySavedViewUpdateManyWithoutOrganizationNestedInput
+  registryExpenditures?: Prisma.RegistryExpenditureUpdateManyWithoutOrganizationNestedInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUpdateManyWithoutOrganizationNestedInput
+  registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUpdateManyWithoutOrganizationNestedInput
+  workflowInstances?: Prisma.WorkflowInstanceUpdateManyWithoutOrganizationNestedInput
+  workflowDelegations?: Prisma.WorkflowDelegationUpdateManyWithoutOrganizationNestedInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUpdateManyWithoutOrganizationNestedInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUpdateManyWithoutOrganizationNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUpdateManyWithoutOrganizationNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutOrganizationNestedInput
+  policies?: Prisma.PolicyUpdateManyWithoutOrganizationNestedInput
+  employeeCases?: Prisma.EmployeeCaseUpdateManyWithoutOrganizationNestedInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUpdateManyWithoutOrganizationNestedInput
+  jobClassifications?: Prisma.JobClassificationUpdateManyWithoutOrganizationNestedInput
+  relationshipTypes?: Prisma.RelationshipTypeUpdateManyWithoutOrganizationNestedInput
+  governanceRules?: Prisma.GovernanceRuleUpdateManyWithoutOrganizationNestedInput
+  signingAuthorities?: Prisma.SigningAuthorityUpdateManyWithoutOrganizationNestedInput
+  authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
+  announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUpdateManyWithoutOrganizationNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUpdateManyWithoutOrganizationNestedInput
+  dutySignOffs?: Prisma.DutySignOffUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutOrganizationNestedInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutOrganizationNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutOrganizationNestedInput
+  td4Certificates?: Prisma.Td4CertificateUpdateManyWithoutOrganizationNestedInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUpdateManyWithoutOrganizationNestedInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutOrganizationNestedInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutOrganizationNestedInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutOrganizationNestedInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUpdateManyWithoutOrganizationNestedInput
+  appraisalRounds?: Prisma.AppraisalRoundUpdateManyWithoutOrganizationNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutOrganizationNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutOrganizationNestedInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUpdateManyWithoutOrganizationNestedInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUpdateManyWithoutOrganizationNestedInput
+  assetClassifications?: Prisma.AssetClassificationUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutLeaveDocumentKindsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUncheckedUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentModels?: Prisma.EmploymentModelUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingCounters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberIssuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDestinations?: Prisma.RegistryDestinationUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryCategories?: Prisma.RegistryCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryLinks?: Prisma.RegistryLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryMeetings?: Prisma.RegistryMeetingUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDecisions?: Prisma.RegistryDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryActions?: Prisma.RegistryActionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRequisitions?: Prisma.RegistryRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryImportBatches?: Prisma.RegistryImportBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  registrySavedViews?: Prisma.RegistrySavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryExpenditures?: Prisma.RegistryExpenditureUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowInstances?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowDelegations?: Prisma.WorkflowDelegationUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUncheckedUpdateManyWithoutOrganizationNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutOrganizationNestedInput
+  policies?: Prisma.PolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobClassifications?: Prisma.JobClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  relationshipTypes?: Prisma.RelationshipTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  governanceRules?: Prisma.GovernanceRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  signingAuthorities?: Prisma.SigningAuthorityUncheckedUpdateManyWithoutOrganizationNestedInput
+  authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   nisEarningsClasses?: Prisma.NisEarningsClassUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12997,6 +13686,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -13143,6 +13833,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13305,6 +13996,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -13451,6 +14143,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondencesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13597,6 +14290,7 @@ export type OrganizationCreateWithoutCorrespondenceTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -13743,6 +14437,7 @@ export type OrganizationUncheckedCreateWithoutCorrespondenceTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13905,6 +14600,7 @@ export type OrganizationUpdateWithoutCorrespondenceTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -14051,6 +14747,7 @@ export type OrganizationUncheckedUpdateWithoutCorrespondenceTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14197,6 +14894,7 @@ export type OrganizationCreateWithoutEmployeeCredentialsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -14343,6 +15041,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCredentialsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -14505,6 +15204,7 @@ export type OrganizationUpdateWithoutEmployeeCredentialsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -14651,6 +15351,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCredentialsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14797,6 +15498,7 @@ export type OrganizationCreateWithoutEmployeeTrainingRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -14943,6 +15645,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -15105,6 +15808,7 @@ export type OrganizationUpdateWithoutEmployeeTrainingRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -15251,6 +15955,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -15397,6 +16102,7 @@ export type OrganizationCreateWithoutEmployeeQualificationDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -15543,6 +16249,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeQualificationDocumentsInpu
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -15705,6 +16412,7 @@ export type OrganizationUpdateWithoutEmployeeQualificationDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -15851,6 +16559,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeQualificationDocumentsInpu
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -15997,6 +16706,7 @@ export type OrganizationCreateWithoutEmployeeFileChecklistItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -16143,6 +16853,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileChecklistItemsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -16305,6 +17016,7 @@ export type OrganizationUpdateWithoutEmployeeFileChecklistItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -16451,6 +17163,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -16597,6 +17310,7 @@ export type OrganizationCreateWithoutEmployeeFileUpdateRequestsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -16743,6 +17457,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileUpdateRequestsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -16905,6 +17620,7 @@ export type OrganizationUpdateWithoutEmployeeFileUpdateRequestsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -17051,6 +17767,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileUpdateRequestsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -17197,6 +17914,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondenceResponsesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -17343,6 +18061,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondenceResponsesInp
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -17505,6 +18224,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondenceResponsesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -17651,6 +18371,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondenceResponsesInp
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -17796,6 +18517,7 @@ export type OrganizationCreateWithoutAllowanceCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -17942,6 +18664,7 @@ export type OrganizationUncheckedCreateWithoutAllowanceCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -18104,6 +18827,7 @@ export type OrganizationUpdateWithoutAllowanceCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -18250,6 +18974,7 @@ export type OrganizationUncheckedUpdateWithoutAllowanceCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -18396,6 +19121,7 @@ export type OrganizationCreateWithoutAllowanceCategoryTaxRevisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -18542,6 +19268,7 @@ export type OrganizationUncheckedCreateWithoutAllowanceCategoryTaxRevisionsInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -18704,6 +19431,7 @@ export type OrganizationUpdateWithoutAllowanceCategoryTaxRevisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -18850,6 +19578,7 @@ export type OrganizationUncheckedUpdateWithoutAllowanceCategoryTaxRevisionsInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -18997,6 +19726,7 @@ export type OrganizationCreateWithoutStoredFilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -19143,6 +19873,7 @@ export type OrganizationUncheckedCreateWithoutStoredFilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -19305,6 +20036,7 @@ export type OrganizationUpdateWithoutStoredFilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -19451,6 +20183,7 @@ export type OrganizationUncheckedUpdateWithoutStoredFilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -19597,6 +20330,7 @@ export type OrganizationCreateWithoutEmployeeProfilePhotosInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -19743,6 +20477,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeProfilePhotosInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -19905,6 +20640,7 @@ export type OrganizationUpdateWithoutEmployeeProfilePhotosInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -20051,6 +20787,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeProfilePhotosInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -20197,6 +20934,7 @@ export type OrganizationCreateWithoutEmployeeFilePacksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -20343,6 +21081,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFilePacksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -20505,6 +21244,7 @@ export type OrganizationUpdateWithoutEmployeeFilePacksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -20651,6 +21391,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFilePacksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -20797,6 +21538,7 @@ export type OrganizationCreateWithoutEmployeeLifecycleTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -20943,6 +21685,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeLifecycleTemplatesInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -21105,6 +21848,7 @@ export type OrganizationUpdateWithoutEmployeeLifecycleTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -21251,6 +21995,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeLifecycleTemplatesInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -21397,6 +22142,7 @@ export type OrganizationCreateWithoutLifecycleDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -21543,6 +22289,7 @@ export type OrganizationUncheckedCreateWithoutLifecycleDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -21705,6 +22452,7 @@ export type OrganizationUpdateWithoutLifecycleDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -21851,6 +22599,7 @@ export type OrganizationUncheckedUpdateWithoutLifecycleDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -21997,6 +22746,7 @@ export type OrganizationCreateWithoutEmployeeOnboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -22143,6 +22893,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOnboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -22305,6 +23056,7 @@ export type OrganizationUpdateWithoutEmployeeOnboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -22451,6 +23203,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOnboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -22597,6 +23350,7 @@ export type OrganizationCreateWithoutEmployeeOffboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -22743,6 +23497,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOffboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -22905,6 +23660,7 @@ export type OrganizationUpdateWithoutEmployeeOffboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -23051,6 +23807,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOffboardingCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -23197,6 +23954,7 @@ export type OrganizationCreateWithoutEmployeeTaxProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -23343,6 +24101,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -23505,6 +24264,7 @@ export type OrganizationUpdateWithoutEmployeeTaxProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -23651,6 +24411,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -23797,6 +24558,7 @@ export type OrganizationCreateWithoutEmployeeTd1RevisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -23943,6 +24705,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTd1RevisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -24105,6 +24868,7 @@ export type OrganizationUpdateWithoutEmployeeTd1RevisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -24251,6 +25015,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTd1RevisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -24397,6 +25162,7 @@ export type OrganizationCreateWithoutEmployeePriorEmploymentYtdsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -24543,6 +25309,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentYtdsInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -24705,6 +25472,7 @@ export type OrganizationUpdateWithoutEmployeePriorEmploymentYtdsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -24851,6 +25619,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentYtdsInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -24997,6 +25766,7 @@ export type OrganizationCreateWithoutEmployeeOpeningYtdBalancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -25143,6 +25913,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOpeningYtdBalancesInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -25305,6 +26076,7 @@ export type OrganizationUpdateWithoutEmployeeOpeningYtdBalancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -25451,6 +26223,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOpeningYtdBalancesInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -25597,6 +26370,7 @@ export type OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -25743,6 +26517,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsIn
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -25905,6 +26680,7 @@ export type OrganizationUpdateWithoutEmployeePriorEmploymentDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -26051,6 +26827,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentDocumentsIn
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -26197,6 +26974,7 @@ export type OrganizationCreateWithoutEmployeePayrollStatutoryOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -26343,6 +27121,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollStatutoryOverridesI
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -26505,6 +27284,7 @@ export type OrganizationUpdateWithoutEmployeePayrollStatutoryOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -26651,6 +27431,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollStatutoryOverridesI
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -26797,6 +27578,7 @@ export type OrganizationCreateWithoutEmployeeAnnualPayrollProjectionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -26943,6 +27725,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeAnnualPayrollProjectionsIn
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -27105,6 +27888,7 @@ export type OrganizationUpdateWithoutEmployeeAnnualPayrollProjectionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -27251,6 +28035,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeAnnualPayrollProjectionsIn
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -27397,6 +28182,7 @@ export type OrganizationCreateWithoutEmployeeTaxYearAdjustmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -27543,6 +28329,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxYearAdjustmentsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -27705,6 +28492,7 @@ export type OrganizationUpdateWithoutEmployeeTaxYearAdjustmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -27851,6 +28639,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxYearAdjustmentsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -27997,6 +28786,7 @@ export type OrganizationCreateWithoutEmployeeEarningTreatmentOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -28143,6 +28933,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeEarningTreatmentOverridesI
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -28305,6 +29096,7 @@ export type OrganizationUpdateWithoutEmployeeEarningTreatmentOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -28451,6 +29243,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeEarningTreatmentOverridesI
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -28597,6 +29390,7 @@ export type OrganizationCreateWithoutEmployeeBankAccountsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -28743,6 +29537,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeBankAccountsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -28905,6 +29700,7 @@ export type OrganizationUpdateWithoutEmployeeBankAccountsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -29051,6 +29847,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeBankAccountsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -29197,6 +29994,7 @@ export type OrganizationCreateWithoutEmployeePayrollAllocationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -29343,6 +30141,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollAllocationsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -29505,6 +30304,7 @@ export type OrganizationUpdateWithoutEmployeePayrollAllocationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -29651,6 +30451,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollAllocationsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -29797,6 +30598,7 @@ export type OrganizationCreateWithoutPayrollPaymentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -29943,6 +30745,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPaymentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -30105,6 +30908,7 @@ export type OrganizationUpdateWithoutPayrollPaymentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -30251,6 +31055,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPaymentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -30397,6 +31202,7 @@ export type OrganizationCreateWithoutBankExportProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -30543,6 +31349,7 @@ export type OrganizationUncheckedCreateWithoutBankExportProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -30705,6 +31512,7 @@ export type OrganizationUpdateWithoutBankExportProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -30851,6 +31659,7 @@ export type OrganizationUncheckedUpdateWithoutBankExportProfilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -30997,6 +31806,7 @@ export type OrganizationCreateWithoutAchPaymentBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -31143,6 +31953,7 @@ export type OrganizationUncheckedCreateWithoutAchPaymentBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -31305,6 +32116,7 @@ export type OrganizationUpdateWithoutAchPaymentBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -31451,6 +32263,7 @@ export type OrganizationUncheckedUpdateWithoutAchPaymentBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -31597,6 +32410,7 @@ export type OrganizationCreateWithoutNisEarningsClassesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -31743,6 +32557,7 @@ export type OrganizationUncheckedCreateWithoutNisEarningsClassesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -31905,6 +32720,7 @@ export type OrganizationUpdateWithoutNisEarningsClassesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -32051,6 +32867,7 @@ export type OrganizationUncheckedUpdateWithoutNisEarningsClassesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -32197,6 +33014,7 @@ export type OrganizationCreateWithoutNisClassZRatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -32343,6 +33161,7 @@ export type OrganizationUncheckedCreateWithoutNisClassZRatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -32505,6 +33324,7 @@ export type OrganizationUpdateWithoutNisClassZRatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -32651,6 +33471,7 @@ export type OrganizationUncheckedUpdateWithoutNisClassZRatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -32797,6 +33618,7 @@ export type OrganizationCreateWithoutNisEligibilityConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -32943,6 +33765,7 @@ export type OrganizationUncheckedCreateWithoutNisEligibilityConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -33105,6 +33928,7 @@ export type OrganizationUpdateWithoutNisEligibilityConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -33251,6 +34075,7 @@ export type OrganizationUncheckedUpdateWithoutNisEligibilityConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -33397,6 +34222,7 @@ export type OrganizationCreateWithoutPayeTaxConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -33543,6 +34369,7 @@ export type OrganizationUncheckedCreateWithoutPayeTaxConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -33705,6 +34532,7 @@ export type OrganizationUpdateWithoutPayeTaxConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -33851,6 +34679,7 @@ export type OrganizationUncheckedUpdateWithoutPayeTaxConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -33997,6 +34826,7 @@ export type OrganizationCreateWithoutHealthSurchargeConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -34143,6 +34973,7 @@ export type OrganizationUncheckedCreateWithoutHealthSurchargeConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -34305,6 +35136,7 @@ export type OrganizationUpdateWithoutHealthSurchargeConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -34451,6 +35283,7 @@ export type OrganizationUncheckedUpdateWithoutHealthSurchargeConfigsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -34597,6 +35430,7 @@ export type OrganizationCreateWithoutGratuityPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -34743,6 +35577,7 @@ export type OrganizationUncheckedCreateWithoutGratuityPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -34905,6 +35740,7 @@ export type OrganizationUpdateWithoutGratuityPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -35051,6 +35887,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35197,6 +36034,7 @@ export type OrganizationCreateWithoutGratuitySettlementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -35343,6 +36181,7 @@ export type OrganizationUncheckedCreateWithoutGratuitySettlementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -35505,6 +36344,7 @@ export type OrganizationUpdateWithoutGratuitySettlementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -35651,6 +36491,7 @@ export type OrganizationUncheckedUpdateWithoutGratuitySettlementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35797,6 +36638,7 @@ export type OrganizationCreateWithoutGratuityAccrualEntriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -35943,6 +36785,7 @@ export type OrganizationUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36105,6 +36948,7 @@ export type OrganizationUpdateWithoutGratuityAccrualEntriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -36251,6 +37095,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36397,6 +37242,7 @@ export type OrganizationCreateWithoutPayrollPeriodsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -36543,6 +37389,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPeriodsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36705,6 +37552,7 @@ export type OrganizationUpdateWithoutPayrollPeriodsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -36851,6 +37699,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPeriodsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36997,6 +37846,7 @@ export type OrganizationCreateWithoutStatutoryRemittanceLedgerEntriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -37143,6 +37993,7 @@ export type OrganizationUncheckedCreateWithoutStatutoryRemittanceLedgerEntriesIn
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -37305,6 +38156,7 @@ export type OrganizationUpdateWithoutStatutoryRemittanceLedgerEntriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -37451,6 +38303,7 @@ export type OrganizationUncheckedUpdateWithoutStatutoryRemittanceLedgerEntriesIn
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37597,6 +38450,7 @@ export type OrganizationCreateWithoutPayRunsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -37743,6 +38597,7 @@ export type OrganizationUncheckedCreateWithoutPayRunsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -37905,6 +38760,7 @@ export type OrganizationUpdateWithoutPayRunsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -38051,6 +38907,7 @@ export type OrganizationUncheckedUpdateWithoutPayRunsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38197,6 +39054,7 @@ export type OrganizationCreateWithoutPayslipsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -38343,6 +39201,7 @@ export type OrganizationUncheckedCreateWithoutPayslipsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38505,6 +39364,7 @@ export type OrganizationUpdateWithoutPayslipsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -38651,6 +39511,7 @@ export type OrganizationUncheckedUpdateWithoutPayslipsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38797,6 +39658,7 @@ export type OrganizationCreateWithoutPayrollLineItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -38943,6 +39805,7 @@ export type OrganizationUncheckedCreateWithoutPayrollLineItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -39105,6 +39968,7 @@ export type OrganizationUpdateWithoutPayrollLineItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -39251,6 +40115,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollLineItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -39397,6 +40262,7 @@ export type OrganizationCreateWithoutTd4EmployeeYearsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -39543,6 +40409,7 @@ export type OrganizationUncheckedCreateWithoutTd4EmployeeYearsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -39705,6 +40572,7 @@ export type OrganizationUpdateWithoutTd4EmployeeYearsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -39851,6 +40719,7 @@ export type OrganizationUncheckedUpdateWithoutTd4EmployeeYearsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -39997,6 +40866,7 @@ export type OrganizationCreateWithoutTd4CertificatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -40143,6 +41013,7 @@ export type OrganizationUncheckedCreateWithoutTd4CertificatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -40305,6 +41176,7 @@ export type OrganizationUpdateWithoutTd4CertificatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -40451,6 +41323,7 @@ export type OrganizationUncheckedUpdateWithoutTd4CertificatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -40597,6 +41470,7 @@ export type OrganizationCreateWithoutTd4EmployerFilingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -40743,6 +41617,7 @@ export type OrganizationUncheckedCreateWithoutTd4EmployerFilingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -40905,6 +41780,7 @@ export type OrganizationUpdateWithoutTd4EmployerFilingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -41051,6 +41927,7 @@ export type OrganizationUncheckedUpdateWithoutTd4EmployerFilingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -41197,6 +42074,7 @@ export type OrganizationCreateWithoutPayrollComponentDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -41343,6 +42221,7 @@ export type OrganizationUncheckedCreateWithoutPayrollComponentDefinitionsInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -41505,6 +42384,7 @@ export type OrganizationUpdateWithoutPayrollComponentDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -41651,6 +42531,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollComponentDefinitionsInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -41797,6 +42678,7 @@ export type OrganizationCreateWithoutEmployeePayrollRecurringItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -41943,6 +42825,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollRecurringItemsInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -42105,6 +42988,7 @@ export type OrganizationUpdateWithoutEmployeePayrollRecurringItemsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -42251,6 +43135,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollRecurringItemsInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -42397,6 +43282,7 @@ export type OrganizationCreateWithoutEmailDeliveriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -42543,6 +43429,7 @@ export type OrganizationUncheckedCreateWithoutEmailDeliveriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -42705,6 +43592,7 @@ export type OrganizationUpdateWithoutEmailDeliveriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -42851,6 +43739,7 @@ export type OrganizationUncheckedUpdateWithoutEmailDeliveriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -42997,6 +43886,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -43143,6 +44033,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -43305,6 +44196,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -43451,6 +44343,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -43597,6 +44490,7 @@ export type OrganizationCreateWithoutAssetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -43743,6 +44637,7 @@ export type OrganizationUncheckedCreateWithoutAssetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -43905,6 +44800,7 @@ export type OrganizationUpdateWithoutAssetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -44051,6 +44947,7 @@ export type OrganizationUncheckedUpdateWithoutAssetsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -44197,6 +45094,7 @@ export type OrganizationCreateWithoutAssetAssignmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -44343,6 +45241,7 @@ export type OrganizationUncheckedCreateWithoutAssetAssignmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -44505,6 +45404,7 @@ export type OrganizationUpdateWithoutAssetAssignmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -44651,6 +45551,7 @@ export type OrganizationUncheckedUpdateWithoutAssetAssignmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -44797,6 +45698,7 @@ export type OrganizationCreateWithoutAssetEssReportsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -44943,6 +45845,7 @@ export type OrganizationUncheckedCreateWithoutAssetEssReportsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -45105,6 +46008,7 @@ export type OrganizationUpdateWithoutAssetEssReportsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -45251,6 +46155,7 @@ export type OrganizationUncheckedUpdateWithoutAssetEssReportsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -45397,6 +46302,7 @@ export type OrganizationCreateWithoutAssetDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -45543,6 +46449,7 @@ export type OrganizationUncheckedCreateWithoutAssetDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -45705,6 +46612,7 @@ export type OrganizationUpdateWithoutAssetDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -45851,6 +46759,7 @@ export type OrganizationUncheckedUpdateWithoutAssetDocumentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -45997,6 +46906,7 @@ export type OrganizationCreateWithoutAssetVerificationCampaignsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -46143,6 +47053,7 @@ export type OrganizationUncheckedCreateWithoutAssetVerificationCampaignsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -46305,6 +47216,7 @@ export type OrganizationUpdateWithoutAssetVerificationCampaignsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -46451,6 +47363,7 @@ export type OrganizationUncheckedUpdateWithoutAssetVerificationCampaignsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -46597,6 +47510,7 @@ export type OrganizationCreateWithoutAssetVerificationLinesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -46743,6 +47657,7 @@ export type OrganizationUncheckedCreateWithoutAssetVerificationLinesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -46905,6 +47820,7 @@ export type OrganizationUpdateWithoutAssetVerificationLinesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -47051,6 +47967,7 @@ export type OrganizationUncheckedUpdateWithoutAssetVerificationLinesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -47197,6 +48114,7 @@ export type OrganizationCreateWithoutWorkflowDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -47343,6 +48261,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -47505,6 +48424,7 @@ export type OrganizationUpdateWithoutWorkflowDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -47651,6 +48571,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -47797,6 +48718,7 @@ export type OrganizationCreateWithoutWorkflowInstancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -47943,6 +48865,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowInstancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -48105,6 +49028,7 @@ export type OrganizationUpdateWithoutWorkflowInstancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -48251,6 +49175,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowInstancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -48397,6 +49322,7 @@ export type OrganizationCreateWithoutWorkflowDelegationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -48543,6 +49469,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowDelegationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -48705,6 +49632,7 @@ export type OrganizationUpdateWithoutWorkflowDelegationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -48851,6 +49779,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowDelegationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -48997,6 +49926,7 @@ export type OrganizationCreateWithoutWorkflowApproverOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -49143,6 +50073,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowApproverOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -49305,6 +50236,7 @@ export type OrganizationUpdateWithoutWorkflowApproverOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -49451,6 +50383,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowApproverOverridesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -49597,6 +50530,7 @@ export type OrganizationCreateWithoutWorkflowBackupApproversInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -49743,6 +50677,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowBackupApproversInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -49905,6 +50840,7 @@ export type OrganizationUpdateWithoutWorkflowBackupApproversInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -50051,6 +50987,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowBackupApproversInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -50197,6 +51134,7 @@ export type OrganizationCreateWithoutExpenseCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -50343,6 +51281,7 @@ export type OrganizationUncheckedCreateWithoutExpenseCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -50505,6 +51444,7 @@ export type OrganizationUpdateWithoutExpenseCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -50651,6 +51591,7 @@ export type OrganizationUncheckedUpdateWithoutExpenseCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -50797,6 +51738,7 @@ export type OrganizationCreateWithoutExpenseClaimsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -50943,6 +51885,7 @@ export type OrganizationUncheckedCreateWithoutExpenseClaimsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -51105,6 +52048,7 @@ export type OrganizationUpdateWithoutExpenseClaimsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -51251,6 +52195,7 @@ export type OrganizationUncheckedUpdateWithoutExpenseClaimsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -51397,6 +52342,7 @@ export type OrganizationCreateWithoutAnnouncementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -51543,6 +52489,7 @@ export type OrganizationUncheckedCreateWithoutAnnouncementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -51705,6 +52652,7 @@ export type OrganizationUpdateWithoutAnnouncementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -51851,6 +52799,7 @@ export type OrganizationUncheckedUpdateWithoutAnnouncementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -51997,6 +52946,7 @@ export type OrganizationCreateWithoutAssetAccessGrantsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -52143,6 +53093,7 @@ export type OrganizationUncheckedCreateWithoutAssetAccessGrantsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -52305,6 +53256,7 @@ export type OrganizationUpdateWithoutAssetAccessGrantsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -52451,6 +53403,7 @@ export type OrganizationUncheckedUpdateWithoutAssetAccessGrantsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -52597,6 +53550,7 @@ export type OrganizationCreateWithoutPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -52743,6 +53697,7 @@ export type OrganizationUncheckedCreateWithoutPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -52905,6 +53860,7 @@ export type OrganizationUpdateWithoutPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -53051,6 +54007,7 @@ export type OrganizationUncheckedUpdateWithoutPoliciesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -53197,6 +54154,7 @@ export type OrganizationCreateWithoutEmployeeCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -53343,6 +54301,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -53505,6 +54464,7 @@ export type OrganizationUpdateWithoutEmployeeCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -53651,6 +54611,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCasesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -53797,6 +54758,7 @@ export type OrganizationCreateWithoutApprovalPolicyVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -53943,6 +54905,7 @@ export type OrganizationUncheckedCreateWithoutApprovalPolicyVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -54105,6 +55068,7 @@ export type OrganizationUpdateWithoutApprovalPolicyVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -54251,6 +55215,7 @@ export type OrganizationUncheckedUpdateWithoutApprovalPolicyVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -54397,6 +55362,7 @@ export type OrganizationCreateWithoutAppraisalTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -54543,6 +55509,7 @@ export type OrganizationUncheckedCreateWithoutAppraisalTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -54705,6 +55672,7 @@ export type OrganizationUpdateWithoutAppraisalTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -54851,6 +55819,7 @@ export type OrganizationUncheckedUpdateWithoutAppraisalTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -54997,6 +55966,7 @@ export type OrganizationCreateWithoutAppraisalRoundsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -55143,6 +56113,7 @@ export type OrganizationUncheckedCreateWithoutAppraisalRoundsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -55305,6 +56276,7 @@ export type OrganizationUpdateWithoutAppraisalRoundsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -55451,6 +56423,7 @@ export type OrganizationUncheckedUpdateWithoutAppraisalRoundsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -55597,6 +56570,7 @@ export type OrganizationCreateWithoutPositionJobDescriptionFilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -55743,6 +56717,7 @@ export type OrganizationUncheckedCreateWithoutPositionJobDescriptionFilesInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -55905,6 +56880,7 @@ export type OrganizationUpdateWithoutPositionJobDescriptionFilesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -56051,6 +57027,7 @@ export type OrganizationUncheckedUpdateWithoutPositionJobDescriptionFilesInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -56197,6 +57174,7 @@ export type OrganizationCreateWithoutAssetManagementGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -56343,6 +57321,7 @@ export type OrganizationUncheckedCreateWithoutAssetManagementGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -56505,6 +57484,7 @@ export type OrganizationUpdateWithoutAssetManagementGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -56651,6 +57631,7 @@ export type OrganizationUncheckedUpdateWithoutAssetManagementGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -56797,6 +57778,7 @@ export type OrganizationCreateWithoutAssetCategoryDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -56943,6 +57925,7 @@ export type OrganizationUncheckedCreateWithoutAssetCategoryDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -57105,6 +58088,7 @@ export type OrganizationUpdateWithoutAssetCategoryDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -57251,6 +58235,7 @@ export type OrganizationUncheckedUpdateWithoutAssetCategoryDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -57397,6 +58382,7 @@ export type OrganizationCreateWithoutAssetClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -57543,6 +58529,7 @@ export type OrganizationUncheckedCreateWithoutAssetClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -57705,6 +58692,7 @@ export type OrganizationUpdateWithoutAssetClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -57851,6 +58839,7 @@ export type OrganizationUncheckedUpdateWithoutAssetClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -57996,6 +58985,7 @@ export type OrganizationCreateWithoutEmploymentModelsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -58142,6 +59132,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentModelsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -58304,6 +59295,7 @@ export type OrganizationUpdateWithoutEmploymentModelsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -58450,6 +59442,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentModelsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -58596,6 +59589,7 @@ export type OrganizationCreateWithoutEmploymentFieldDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -58742,6 +59736,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentFieldDefinitionsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -58904,6 +59899,7 @@ export type OrganizationUpdateWithoutEmploymentFieldDefinitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -59050,6 +60046,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentFieldDefinitionsInput = 
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -59196,6 +60193,7 @@ export type OrganizationCreateWithoutEmploymentRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -59342,6 +60340,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -59504,6 +60503,7 @@ export type OrganizationUpdateWithoutEmploymentRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -59650,6 +60650,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -59796,6 +60797,7 @@ export type OrganizationCreateWithoutEmploymentConfigVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -59942,6 +60944,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentConfigVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -60104,6 +61107,7 @@ export type OrganizationUpdateWithoutEmploymentConfigVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -60250,6 +61254,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentConfigVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -60396,6 +61401,7 @@ export type OrganizationCreateWithoutEmploymentRegisterUserViewsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -60542,6 +61548,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentRegisterUserViewsInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -60704,6 +61711,7 @@ export type OrganizationUpdateWithoutEmploymentRegisterUserViewsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -60850,6 +61858,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentRegisterUserViewsInput =
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -60996,6 +62005,7 @@ export type OrganizationCreateWithoutNumberingSchemeVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -61142,6 +62152,7 @@ export type OrganizationUncheckedCreateWithoutNumberingSchemeVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -61304,6 +62315,7 @@ export type OrganizationUpdateWithoutNumberingSchemeVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -61450,6 +62462,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingSchemeVersionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -61596,6 +62609,7 @@ export type OrganizationCreateWithoutNumberingCountersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -61742,6 +62756,7 @@ export type OrganizationUncheckedCreateWithoutNumberingCountersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -61904,6 +62919,7 @@ export type OrganizationUpdateWithoutNumberingCountersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -62050,6 +63066,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingCountersInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -62196,6 +63213,7 @@ export type OrganizationCreateWithoutNumberIssuancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -62342,6 +63360,7 @@ export type OrganizationUncheckedCreateWithoutNumberIssuancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -62504,6 +63523,7 @@ export type OrganizationUpdateWithoutNumberIssuancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -62650,6 +63670,7 @@ export type OrganizationUncheckedUpdateWithoutNumberIssuancesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -62796,6 +63817,7 @@ export type OrganizationCreateWithoutRegistryReferenceTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -62942,6 +63964,7 @@ export type OrganizationUncheckedCreateWithoutRegistryReferenceTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -63104,6 +64127,7 @@ export type OrganizationUpdateWithoutRegistryReferenceTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -63250,6 +64274,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryReferenceTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -63396,6 +64421,7 @@ export type OrganizationCreateWithoutRegistryDestinationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -63542,6 +64568,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDestinationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -63704,6 +64731,7 @@ export type OrganizationUpdateWithoutRegistryDestinationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -63850,6 +64878,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDestinationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -63996,6 +65025,7 @@ export type OrganizationCreateWithoutRegistryCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -64142,6 +65172,7 @@ export type OrganizationUncheckedCreateWithoutRegistryCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -64304,6 +65335,7 @@ export type OrganizationUpdateWithoutRegistryCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -64450,6 +65482,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryCategoriesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -64596,6 +65629,7 @@ export type OrganizationCreateWithoutRegistryRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -64742,6 +65776,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -64904,6 +65939,7 @@ export type OrganizationUpdateWithoutRegistryRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -65050,6 +66086,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -65196,6 +66233,7 @@ export type OrganizationCreateWithoutRegistryImportBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -65342,6 +66380,7 @@ export type OrganizationUncheckedCreateWithoutRegistryImportBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -65504,6 +66543,7 @@ export type OrganizationUpdateWithoutRegistryImportBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -65650,6 +66690,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryImportBatchesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -65796,6 +66837,7 @@ export type OrganizationCreateWithoutRegistryExpendituresInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -65942,6 +66984,7 @@ export type OrganizationUncheckedCreateWithoutRegistryExpendituresInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -66104,6 +67147,7 @@ export type OrganizationUpdateWithoutRegistryExpendituresInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -66250,6 +67294,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryExpendituresInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -66396,6 +67441,7 @@ export type OrganizationCreateWithoutRegistryDocumentTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -66542,6 +67588,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDocumentTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -66704,6 +67751,7 @@ export type OrganizationUpdateWithoutRegistryDocumentTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -66850,6 +67898,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDocumentTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -66996,6 +68045,7 @@ export type OrganizationCreateWithoutRegistryApiKeysInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -67142,6 +68192,7 @@ export type OrganizationUncheckedCreateWithoutRegistryApiKeysInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -67304,6 +68355,7 @@ export type OrganizationUpdateWithoutRegistryApiKeysInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -67450,6 +68502,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryApiKeysInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -67596,6 +68649,7 @@ export type OrganizationCreateWithoutRegistrySavedViewsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -67742,6 +68796,7 @@ export type OrganizationUncheckedCreateWithoutRegistrySavedViewsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -67904,6 +68959,7 @@ export type OrganizationUpdateWithoutRegistrySavedViewsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -68050,6 +69106,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrySavedViewsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -68196,6 +69253,7 @@ export type OrganizationCreateWithoutRegistryCorrespondenceInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -68342,6 +69400,7 @@ export type OrganizationUncheckedCreateWithoutRegistryCorrespondenceInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -68504,6 +69563,7 @@ export type OrganizationUpdateWithoutRegistryCorrespondenceInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -68650,6 +69710,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryCorrespondenceInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -68796,6 +69857,7 @@ export type OrganizationCreateWithoutRegistryMeetingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -68942,6 +70004,7 @@ export type OrganizationUncheckedCreateWithoutRegistryMeetingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -69104,6 +70167,7 @@ export type OrganizationUpdateWithoutRegistryMeetingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -69250,6 +70314,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryMeetingsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -69396,6 +70461,7 @@ export type OrganizationCreateWithoutRegistryDecisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -69542,6 +70608,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDecisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -69704,6 +70771,7 @@ export type OrganizationUpdateWithoutRegistryDecisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -69850,6 +70918,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDecisionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -69996,6 +71065,7 @@ export type OrganizationCreateWithoutRegistryRequisitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -70142,6 +71212,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRequisitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -70304,6 +71375,7 @@ export type OrganizationUpdateWithoutRegistryRequisitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -70450,6 +71522,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRequisitionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -70596,6 +71669,7 @@ export type OrganizationCreateWithoutRegistryApprovalStepsInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateCreateNestedManyWithoutOrganizationInput
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -70742,6 +71816,7 @@ export type OrganizationUncheckedCreateWithoutRegistryApprovalStepsInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedCreateNestedManyWithoutOrganizationInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -70904,6 +71979,7 @@ export type OrganizationUpdateWithoutRegistryApprovalStepsInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUpdateManyWithoutOrganizationNestedInput
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -71050,6 +72126,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryApprovalStepsInput = {
   registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -71196,6 +72273,7 @@ export type OrganizationCreateWithoutRegistryActionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -71342,6 +72420,7 @@ export type OrganizationUncheckedCreateWithoutRegistryActionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -71504,6 +72583,7 @@ export type OrganizationUpdateWithoutRegistryActionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -71650,6 +72730,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryActionsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -71796,6 +72877,7 @@ export type OrganizationCreateWithoutRegistryLinksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -71942,6 +73024,7 @@ export type OrganizationUncheckedCreateWithoutRegistryLinksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -72104,6 +73187,7 @@ export type OrganizationUpdateWithoutRegistryLinksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -72250,6 +73334,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryLinksInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -72396,6 +73481,7 @@ export type OrganizationCreateWithoutRegistryRecordActivitiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -72542,6 +73628,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordActivitiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -72704,6 +73791,7 @@ export type OrganizationUpdateWithoutRegistryRecordActivitiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -72850,6 +73938,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordActivitiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -72996,6 +74085,7 @@ export type OrganizationCreateWithoutRegistryRecordAttachmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -73142,6 +74232,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordAttachmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -73304,6 +74395,7 @@ export type OrganizationUpdateWithoutRegistryRecordAttachmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -73450,6 +74542,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordAttachmentsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -73597,6 +74690,7 @@ export type OrganizationCreateWithoutJobClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -73743,6 +74837,7 @@ export type OrganizationUncheckedCreateWithoutJobClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -73905,6 +75000,7 @@ export type OrganizationUpdateWithoutJobClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -74051,6 +75147,7 @@ export type OrganizationUncheckedUpdateWithoutJobClassificationsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -74197,6 +75294,7 @@ export type OrganizationCreateWithoutRelationshipTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -74343,6 +75441,7 @@ export type OrganizationUncheckedCreateWithoutRelationshipTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -74505,6 +75604,7 @@ export type OrganizationUpdateWithoutRelationshipTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -74651,6 +75751,7 @@ export type OrganizationUncheckedUpdateWithoutRelationshipTypesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -74797,6 +75898,7 @@ export type OrganizationCreateWithoutGovernanceRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -74943,6 +76045,7 @@ export type OrganizationUncheckedCreateWithoutGovernanceRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -75105,6 +76208,7 @@ export type OrganizationUpdateWithoutGovernanceRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -75251,6 +76355,7 @@ export type OrganizationUncheckedUpdateWithoutGovernanceRulesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -75397,6 +76502,7 @@ export type OrganizationCreateWithoutSigningAuthoritiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -75543,6 +76649,7 @@ export type OrganizationUncheckedCreateWithoutSigningAuthoritiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -75705,6 +76812,7 @@ export type OrganizationUpdateWithoutSigningAuthoritiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -75851,6 +76959,7 @@ export type OrganizationUncheckedUpdateWithoutSigningAuthoritiesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -75997,6 +77106,7 @@ export type OrganizationCreateWithoutAuthorityGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -76143,6 +77253,7 @@ export type OrganizationUncheckedCreateWithoutAuthorityGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -76305,6 +77416,7 @@ export type OrganizationUpdateWithoutAuthorityGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -76451,6 +77563,7 @@ export type OrganizationUncheckedUpdateWithoutAuthorityGroupsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -76597,6 +77710,7 @@ export type OrganizationCreateWithoutCoverageRequirementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -76743,6 +77857,7 @@ export type OrganizationUncheckedCreateWithoutCoverageRequirementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -76905,6 +78020,7 @@ export type OrganizationUpdateWithoutCoverageRequirementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -77051,6 +78167,7 @@ export type OrganizationUncheckedUpdateWithoutCoverageRequirementsInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -77197,6 +78314,7 @@ export type OrganizationCreateWithoutWorkflowTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -77343,6 +78461,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -77505,6 +78624,7 @@ export type OrganizationUpdateWithoutWorkflowTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -77651,6 +78771,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowTemplatesInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -77797,6 +78918,7 @@ export type OrganizationCreateWithoutGovernanceOutboxInput = {
   registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
@@ -77943,6 +79065,7 @@ export type OrganizationUncheckedCreateWithoutGovernanceOutboxInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
   leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
@@ -78105,6 +79228,7 @@ export type OrganizationUpdateWithoutGovernanceOutboxInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
@@ -78251,6 +79375,7 @@ export type OrganizationUncheckedUpdateWithoutGovernanceOutboxInput = {
   registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -78383,6 +79508,7 @@ export type OrganizationCountOutputType = {
   registryApiKeys: number
   registryApprovalSteps: number
   leaveTypes: number
+  leaveDocumentKinds: number
   leaveEntitlementRules: number
   organizationHolidays: number
   leaveWorkflowProfiles: number
@@ -78511,6 +79637,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   registryApiKeys?: boolean | OrganizationCountOutputTypeCountRegistryApiKeysArgs
   registryApprovalSteps?: boolean | OrganizationCountOutputTypeCountRegistryApprovalStepsArgs
   leaveTypes?: boolean | OrganizationCountOutputTypeCountLeaveTypesArgs
+  leaveDocumentKinds?: boolean | OrganizationCountOutputTypeCountLeaveDocumentKindsArgs
   leaveEntitlementRules?: boolean | OrganizationCountOutputTypeCountLeaveEntitlementRulesArgs
   organizationHolidays?: boolean | OrganizationCountOutputTypeCountOrganizationHolidaysArgs
   leaveWorkflowProfiles?: boolean | OrganizationCountOutputTypeCountLeaveWorkflowProfilesArgs
@@ -78880,6 +80007,13 @@ export type OrganizationCountOutputTypeCountRegistryApprovalStepsArgs<ExtArgs ex
  */
 export type OrganizationCountOutputTypeCountLeaveTypesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LeaveTypeWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountLeaveDocumentKindsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveDocumentKindWhereInput
 }
 
 /**
@@ -79544,6 +80678,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   registryApiKeys?: boolean | Prisma.Organization$registryApiKeysArgs<ExtArgs>
   registryApprovalSteps?: boolean | Prisma.Organization$registryApprovalStepsArgs<ExtArgs>
   leaveTypes?: boolean | Prisma.Organization$leaveTypesArgs<ExtArgs>
+  leaveDocumentKinds?: boolean | Prisma.Organization$leaveDocumentKindsArgs<ExtArgs>
   leaveEntitlementRules?: boolean | Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs>
   organizationHolidays?: boolean | Prisma.Organization$organizationHolidaysArgs<ExtArgs>
   leaveWorkflowProfiles?: boolean | Prisma.Organization$leaveWorkflowProfilesArgs<ExtArgs>
@@ -79740,6 +80875,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   registryApiKeys?: boolean | Prisma.Organization$registryApiKeysArgs<ExtArgs>
   registryApprovalSteps?: boolean | Prisma.Organization$registryApprovalStepsArgs<ExtArgs>
   leaveTypes?: boolean | Prisma.Organization$leaveTypesArgs<ExtArgs>
+  leaveDocumentKinds?: boolean | Prisma.Organization$leaveDocumentKindsArgs<ExtArgs>
   leaveEntitlementRules?: boolean | Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs>
   organizationHolidays?: boolean | Prisma.Organization$organizationHolidaysArgs<ExtArgs>
   leaveWorkflowProfiles?: boolean | Prisma.Organization$leaveWorkflowProfilesArgs<ExtArgs>
@@ -79873,6 +81009,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     registryApiKeys: Prisma.$RegistryApiKeyPayload<ExtArgs>[]
     registryApprovalSteps: Prisma.$RegistryApprovalStepPayload<ExtArgs>[]
     leaveTypes: Prisma.$LeaveTypePayload<ExtArgs>[]
+    leaveDocumentKinds: Prisma.$LeaveDocumentKindPayload<ExtArgs>[]
     leaveEntitlementRules: Prisma.$LeaveEntitlementRulePayload<ExtArgs>[]
     organizationHolidays: Prisma.$OrganizationHolidayPayload<ExtArgs>[]
     leaveWorkflowProfiles: Prisma.$LeaveWorkflowProfilePayload<ExtArgs>[]
@@ -80413,6 +81550,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   registryApiKeys<T extends Prisma.Organization$registryApiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$registryApiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   registryApprovalSteps<T extends Prisma.Organization$registryApprovalStepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$registryApprovalStepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryApprovalStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveTypes<T extends Prisma.Organization$leaveTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$leaveTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  leaveDocumentKinds<T extends Prisma.Organization$leaveDocumentKindsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$leaveDocumentKindsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveDocumentKindPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveEntitlementRules<T extends Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveEntitlementRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organizationHolidays<T extends Prisma.Organization$organizationHolidaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$organizationHolidaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationHolidayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveWorkflowProfiles<T extends Prisma.Organization$leaveWorkflowProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$leaveWorkflowProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveWorkflowProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -81873,6 +83011,30 @@ export type Organization$leaveTypesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.LeaveTypeScalarFieldEnum | Prisma.LeaveTypeScalarFieldEnum[]
+}
+
+/**
+ * Organization.leaveDocumentKinds
+ */
+export type Organization$leaveDocumentKindsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveDocumentKind
+   */
+  select?: Prisma.LeaveDocumentKindSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveDocumentKind
+   */
+  omit?: Prisma.LeaveDocumentKindOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveDocumentKindInclude<ExtArgs> | null
+  where?: Prisma.LeaveDocumentKindWhereInput
+  orderBy?: Prisma.LeaveDocumentKindOrderByWithRelationInput | Prisma.LeaveDocumentKindOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveDocumentKindWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveDocumentKindScalarFieldEnum | Prisma.LeaveDocumentKindScalarFieldEnum[]
 }
 
 /**

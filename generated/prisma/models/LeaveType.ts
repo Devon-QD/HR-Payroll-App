@@ -33,6 +33,8 @@ export type LeaveTypeAvgAggregateOutputType = {
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
   waitBeforeUseMonths: number | null
+  documentDueDays: number | null
+  documentReminderDays: number | null
   sortOrder: number | null
 }
 
@@ -43,6 +45,8 @@ export type LeaveTypeSumAggregateOutputType = {
   carryForwardLimit: runtime.Decimal | null
   carryForwardExpiryDays: number | null
   waitBeforeUseMonths: number | null
+  documentDueDays: number | null
+  documentReminderDays: number | null
   sortOrder: number | null
 }
 
@@ -70,6 +74,11 @@ export type LeaveTypeMinAggregateOutputType = {
   payOutAtContractEnd: boolean | null
   offsetsNisBenefit: boolean | null
   chargesWeekendBetween: boolean | null
+  documentRulesMatch: $Enums.LeaveRuleMatch | null
+  missingDocumentMode: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays: number | null
+  documentReminderDays: number | null
+  allowsDocumentWaiver: boolean | null
   leaveYearBasis: $Enums.LeaveYearBasis | null
   colour: string | null
   sortOrder: number | null
@@ -103,6 +112,11 @@ export type LeaveTypeMaxAggregateOutputType = {
   payOutAtContractEnd: boolean | null
   offsetsNisBenefit: boolean | null
   chargesWeekendBetween: boolean | null
+  documentRulesMatch: $Enums.LeaveRuleMatch | null
+  missingDocumentMode: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays: number | null
+  documentReminderDays: number | null
+  allowsDocumentWaiver: boolean | null
   leaveYearBasis: $Enums.LeaveYearBasis | null
   colour: string | null
   sortOrder: number | null
@@ -137,6 +151,11 @@ export type LeaveTypeCountAggregateOutputType = {
   paySteps: number
   offsetsNisBenefit: number
   chargesWeekendBetween: number
+  documentRulesMatch: number
+  missingDocumentMode: number
+  documentDueDays: number
+  documentReminderDays: number
+  allowsDocumentWaiver: number
   leaveYearBasis: number
   colour: number
   sortOrder: number
@@ -155,6 +174,8 @@ export type LeaveTypeAvgAggregateInputType = {
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
   waitBeforeUseMonths?: true
+  documentDueDays?: true
+  documentReminderDays?: true
   sortOrder?: true
 }
 
@@ -165,6 +186,8 @@ export type LeaveTypeSumAggregateInputType = {
   carryForwardLimit?: true
   carryForwardExpiryDays?: true
   waitBeforeUseMonths?: true
+  documentDueDays?: true
+  documentReminderDays?: true
   sortOrder?: true
 }
 
@@ -192,6 +215,11 @@ export type LeaveTypeMinAggregateInputType = {
   payOutAtContractEnd?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
+  documentRulesMatch?: true
+  missingDocumentMode?: true
+  documentDueDays?: true
+  documentReminderDays?: true
+  allowsDocumentWaiver?: true
   leaveYearBasis?: true
   colour?: true
   sortOrder?: true
@@ -225,6 +253,11 @@ export type LeaveTypeMaxAggregateInputType = {
   payOutAtContractEnd?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
+  documentRulesMatch?: true
+  missingDocumentMode?: true
+  documentDueDays?: true
+  documentReminderDays?: true
+  allowsDocumentWaiver?: true
   leaveYearBasis?: true
   colour?: true
   sortOrder?: true
@@ -259,6 +292,11 @@ export type LeaveTypeCountAggregateInputType = {
   paySteps?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
+  documentRulesMatch?: true
+  missingDocumentMode?: true
+  documentDueDays?: true
+  documentReminderDays?: true
+  allowsDocumentWaiver?: true
   leaveYearBasis?: true
   colour?: true
   sortOrder?: true
@@ -380,6 +418,11 @@ export type LeaveTypeGroupByOutputType = {
   paySteps: runtime.JsonValue | null
   offsetsNisBenefit: boolean
   chargesWeekendBetween: boolean | null
+  documentRulesMatch: $Enums.LeaveRuleMatch
+  missingDocumentMode: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays: number | null
+  documentReminderDays: number | null
+  allowsDocumentWaiver: boolean
   leaveYearBasis: $Enums.LeaveYearBasis | null
   colour: string | null
   sortOrder: number
@@ -437,6 +480,11 @@ export type LeaveTypeWhereInput = {
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFilter<"LeaveType"> | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.EnumLeaveMissingDocumentModeNullableFilter<"LeaveType"> | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  documentReminderDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  allowsDocumentWaiver?: Prisma.BoolFilter<"LeaveType"> | boolean
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -449,6 +497,7 @@ export type LeaveTypeWhereInput = {
   balances?: Prisma.EmployeeLeaveBalanceListRelationFilter
   transactions?: Prisma.LeaveBalanceTransactionListRelationFilter
   overrides?: Prisma.LeaveOverrideListRelationFilter
+  documentRules?: Prisma.LeaveDocumentRuleListRelationFilter
   requests?: Prisma.LeaveRequestListRelationFilter
 }
 
@@ -477,6 +526,11 @@ export type LeaveTypeOrderByWithRelationInput = {
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentRulesMatch?: Prisma.SortOrder
+  missingDocumentMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentDueDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentReminderDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowsDocumentWaiver?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   colour?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -489,6 +543,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   balances?: Prisma.EmployeeLeaveBalanceOrderByRelationAggregateInput
   transactions?: Prisma.LeaveBalanceTransactionOrderByRelationAggregateInput
   overrides?: Prisma.LeaveOverrideOrderByRelationAggregateInput
+  documentRules?: Prisma.LeaveDocumentRuleOrderByRelationAggregateInput
   requests?: Prisma.LeaveRequestOrderByRelationAggregateInput
 }
 
@@ -522,6 +577,11 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFilter<"LeaveType"> | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.EnumLeaveMissingDocumentModeNullableFilter<"LeaveType"> | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  documentReminderDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  allowsDocumentWaiver?: Prisma.BoolFilter<"LeaveType"> | boolean
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -534,6 +594,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   balances?: Prisma.EmployeeLeaveBalanceListRelationFilter
   transactions?: Prisma.LeaveBalanceTransactionListRelationFilter
   overrides?: Prisma.LeaveOverrideListRelationFilter
+  documentRules?: Prisma.LeaveDocumentRuleListRelationFilter
   requests?: Prisma.LeaveRequestListRelationFilter
 }, "id" | "organizationId_code" | "organizationId_name">
 
@@ -562,6 +623,11 @@ export type LeaveTypeOrderByWithAggregationInput = {
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentRulesMatch?: Prisma.SortOrder
+  missingDocumentMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentDueDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentReminderDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowsDocumentWaiver?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   colour?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -604,6 +670,11 @@ export type LeaveTypeScalarWhereWithAggregatesInput = {
   paySteps?: Prisma.JsonNullableWithAggregatesFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableWithAggregatesFilter<"LeaveType"> | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchWithAggregatesFilter<"LeaveType"> | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.EnumLeaveMissingDocumentModeNullableWithAggregatesFilter<"LeaveType"> | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.IntNullableWithAggregatesFilter<"LeaveType"> | number | null
+  documentReminderDays?: Prisma.IntNullableWithAggregatesFilter<"LeaveType"> | number | null
+  allowsDocumentWaiver?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableWithAggregatesFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableWithAggregatesFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"LeaveType"> | number
@@ -637,6 +708,11 @@ export type LeaveTypeCreateInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -649,6 +725,7 @@ export type LeaveTypeCreateInput = {
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -677,6 +754,11 @@ export type LeaveTypeUncheckedCreateInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -688,6 +770,7 @@ export type LeaveTypeUncheckedCreateInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -715,6 +798,11 @@ export type LeaveTypeUpdateInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -727,6 +815,7 @@ export type LeaveTypeUpdateInput = {
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -755,6 +844,11 @@ export type LeaveTypeUncheckedUpdateInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -766,6 +860,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -794,6 +889,11 @@ export type LeaveTypeCreateManyInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -827,6 +927,11 @@ export type LeaveTypeUpdateManyMutationInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -861,6 +966,11 @@ export type LeaveTypeUncheckedUpdateManyInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -915,6 +1025,11 @@ export type LeaveTypeCountOrderByAggregateInput = {
   paySteps?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
+  documentRulesMatch?: Prisma.SortOrder
+  missingDocumentMode?: Prisma.SortOrder
+  documentDueDays?: Prisma.SortOrder
+  documentReminderDays?: Prisma.SortOrder
+  allowsDocumentWaiver?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrder
   colour?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -931,6 +1046,8 @@ export type LeaveTypeAvgOrderByAggregateInput = {
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
   waitBeforeUseMonths?: Prisma.SortOrder
+  documentDueDays?: Prisma.SortOrder
+  documentReminderDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -958,6 +1075,11 @@ export type LeaveTypeMaxOrderByAggregateInput = {
   payOutAtContractEnd?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
+  documentRulesMatch?: Prisma.SortOrder
+  missingDocumentMode?: Prisma.SortOrder
+  documentDueDays?: Prisma.SortOrder
+  documentReminderDays?: Prisma.SortOrder
+  allowsDocumentWaiver?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrder
   colour?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -991,6 +1113,11 @@ export type LeaveTypeMinOrderByAggregateInput = {
   payOutAtContractEnd?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
+  documentRulesMatch?: Prisma.SortOrder
+  missingDocumentMode?: Prisma.SortOrder
+  documentDueDays?: Prisma.SortOrder
+  documentReminderDays?: Prisma.SortOrder
+  allowsDocumentWaiver?: Prisma.SortOrder
   leaveYearBasis?: Prisma.SortOrder
   colour?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -1007,6 +1134,8 @@ export type LeaveTypeSumOrderByAggregateInput = {
   carryForwardLimit?: Prisma.SortOrder
   carryForwardExpiryDays?: Prisma.SortOrder
   waitBeforeUseMonths?: Prisma.SortOrder
+  documentDueDays?: Prisma.SortOrder
+  documentReminderDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -1075,6 +1204,14 @@ export type NullableDecimalFieldUpdateOperationsInput = {
 
 export type NullableBoolFieldUpdateOperationsInput = {
   set?: boolean | null
+}
+
+export type EnumLeaveRuleMatchFieldUpdateOperationsInput = {
+  set?: $Enums.LeaveRuleMatch
+}
+
+export type NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput = {
+  set?: $Enums.LeaveMissingDocumentMode | null
 }
 
 export type NullableEnumLeaveYearBasisFieldUpdateOperationsInput = {
@@ -1151,6 +1288,20 @@ export type LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveTypeUpdateToOneWithWhereWithoutRequestsInput, Prisma.LeaveTypeUpdateWithoutRequestsInput>, Prisma.LeaveTypeUncheckedUpdateWithoutRequestsInput>
 }
 
+export type LeaveTypeCreateNestedOneWithoutDocumentRulesInput = {
+  create?: Prisma.XOR<Prisma.LeaveTypeCreateWithoutDocumentRulesInput, Prisma.LeaveTypeUncheckedCreateWithoutDocumentRulesInput>
+  connectOrCreate?: Prisma.LeaveTypeCreateOrConnectWithoutDocumentRulesInput
+  connect?: Prisma.LeaveTypeWhereUniqueInput
+}
+
+export type LeaveTypeUpdateOneRequiredWithoutDocumentRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveTypeCreateWithoutDocumentRulesInput, Prisma.LeaveTypeUncheckedCreateWithoutDocumentRulesInput>
+  connectOrCreate?: Prisma.LeaveTypeCreateOrConnectWithoutDocumentRulesInput
+  upsert?: Prisma.LeaveTypeUpsertWithoutDocumentRulesInput
+  connect?: Prisma.LeaveTypeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveTypeUpdateToOneWithWhereWithoutDocumentRulesInput, Prisma.LeaveTypeUpdateWithoutDocumentRulesInput>, Prisma.LeaveTypeUncheckedUpdateWithoutDocumentRulesInput>
+}
+
 export type LeaveTypeCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -1175,6 +1326,11 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1186,6 +1342,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1213,6 +1370,11 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1224,6 +1386,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1281,6 +1444,11 @@ export type LeaveTypeScalarWhereInput = {
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFilter<"LeaveType"> | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.EnumLeaveMissingDocumentModeNullableFilter<"LeaveType"> | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  documentReminderDays?: Prisma.IntNullableFilter<"LeaveType"> | number | null
+  allowsDocumentWaiver?: Prisma.BoolFilter<"LeaveType"> | boolean
   leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"LeaveType"> | $Enums.LeaveYearBasis | null
   colour?: Prisma.StringNullableFilter<"LeaveType"> | string | null
   sortOrder?: Prisma.IntFilter<"LeaveType"> | number
@@ -1314,6 +1482,11 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1325,6 +1498,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1353,6 +1527,11 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1363,6 +1542,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1406,6 +1586,11 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1417,6 +1602,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1445,6 +1631,11 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1455,6 +1646,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1482,6 +1674,11 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1493,6 +1690,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1521,6 +1719,11 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1531,6 +1734,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1574,6 +1778,11 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1585,6 +1794,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1613,6 +1823,11 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1623,6 +1838,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1650,6 +1866,11 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1661,6 +1882,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1689,6 +1911,11 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1699,6 +1926,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1742,6 +1970,11 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1753,6 +1986,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1781,6 +2015,11 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1791,6 +2030,7 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1818,6 +2058,11 @@ export type LeaveTypeCreateWithoutOverridesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1829,6 +2074,7 @@ export type LeaveTypeCreateWithoutOverridesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1857,6 +2103,11 @@ export type LeaveTypeUncheckedCreateWithoutOverridesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1867,6 +2118,7 @@ export type LeaveTypeUncheckedCreateWithoutOverridesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1910,6 +2162,11 @@ export type LeaveTypeUpdateWithoutOverridesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1921,6 +2178,7 @@ export type LeaveTypeUpdateWithoutOverridesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1949,6 +2207,11 @@ export type LeaveTypeUncheckedUpdateWithoutOverridesInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1959,6 +2222,7 @@ export type LeaveTypeUncheckedUpdateWithoutOverridesInput = {
   entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1986,6 +2250,11 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -1998,6 +2267,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
 }
 
 export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
@@ -2025,6 +2295,11 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -2036,6 +2311,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
 export type LeaveTypeCreateOrConnectWithoutRequestsInput = {
@@ -2078,6 +2354,11 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2090,6 +2371,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
 }
 
 export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
@@ -2117,6 +2399,11 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2128,6 +2415,199 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+}
+
+export type LeaveTypeCreateWithoutDocumentRulesInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  category?: $Enums.LeaveTypeCategory
+  unit?: $Enums.LeaveUnit
+  isPaid?: boolean
+  requiresBalance?: boolean
+  requiresDocument?: boolean
+  documentRequiredAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: number
+  maximumConsecutiveDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: boolean
+  allowsNegativeBalance?: boolean
+  carryForwardAllowed?: boolean
+  carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
+  waitCountsEachYear?: boolean
+  payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  colour?: string | null
+  sortOrder?: number
+  isSystem?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLeaveTypesInput
+  entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
+  balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
+  transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
+}
+
+export type LeaveTypeUncheckedCreateWithoutDocumentRulesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  category?: $Enums.LeaveTypeCategory
+  unit?: $Enums.LeaveUnit
+  isPaid?: boolean
+  requiresBalance?: boolean
+  requiresDocument?: boolean
+  documentRequiredAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: number
+  maximumConsecutiveDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: boolean
+  allowsNegativeBalance?: boolean
+  carryForwardAllowed?: boolean
+  carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
+  waitCountsEachYear?: boolean
+  payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  colour?: string | null
+  sortOrder?: number
+  isSystem?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
+}
+
+export type LeaveTypeCreateOrConnectWithoutDocumentRulesInput = {
+  where: Prisma.LeaveTypeWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeaveTypeCreateWithoutDocumentRulesInput, Prisma.LeaveTypeUncheckedCreateWithoutDocumentRulesInput>
+}
+
+export type LeaveTypeUpsertWithoutDocumentRulesInput = {
+  update: Prisma.XOR<Prisma.LeaveTypeUpdateWithoutDocumentRulesInput, Prisma.LeaveTypeUncheckedUpdateWithoutDocumentRulesInput>
+  create: Prisma.XOR<Prisma.LeaveTypeCreateWithoutDocumentRulesInput, Prisma.LeaveTypeUncheckedCreateWithoutDocumentRulesInput>
+  where?: Prisma.LeaveTypeWhereInput
+}
+
+export type LeaveTypeUpdateToOneWithWhereWithoutDocumentRulesInput = {
+  where?: Prisma.LeaveTypeWhereInput
+  data: Prisma.XOR<Prisma.LeaveTypeUpdateWithoutDocumentRulesInput, Prisma.LeaveTypeUncheckedUpdateWithoutDocumentRulesInput>
+}
+
+export type LeaveTypeUpdateWithoutDocumentRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
+  unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentRequiredAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumConsecutiveDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsNegativeBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveTypesNestedInput
+  entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
+  balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
+  transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
+}
+
+export type LeaveTypeUncheckedUpdateWithoutDocumentRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
+  unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentRequiredAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumConsecutiveDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsNegativeBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
 export type LeaveTypeCreateManyOrganizationInput = {
@@ -2154,6 +2634,11 @@ export type LeaveTypeCreateManyOrganizationInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: $Enums.LeaveYearBasis | null
   colour?: string | null
   sortOrder?: number
@@ -2187,6 +2672,11 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2198,6 +2688,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2225,6 +2716,11 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2236,6 +2732,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2263,6 +2760,11 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationInput = {
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2282,6 +2784,7 @@ export type LeaveTypeCountOutputType = {
   balances: number
   transactions: number
   overrides: number
+  documentRules: number
   requests: number
 }
 
@@ -2290,6 +2793,7 @@ export type LeaveTypeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   balances?: boolean | LeaveTypeCountOutputTypeCountBalancesArgs
   transactions?: boolean | LeaveTypeCountOutputTypeCountTransactionsArgs
   overrides?: boolean | LeaveTypeCountOutputTypeCountOverridesArgs
+  documentRules?: boolean | LeaveTypeCountOutputTypeCountDocumentRulesArgs
   requests?: boolean | LeaveTypeCountOutputTypeCountRequestsArgs
 }
 
@@ -2334,6 +2838,13 @@ export type LeaveTypeCountOutputTypeCountOverridesArgs<ExtArgs extends runtime.T
 /**
  * LeaveTypeCountOutputType without action
  */
+export type LeaveTypeCountOutputTypeCountDocumentRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveDocumentRuleWhereInput
+}
+
+/**
+ * LeaveTypeCountOutputType without action
+ */
 export type LeaveTypeCountOutputTypeCountRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LeaveRequestWhereInput
 }
@@ -2364,6 +2875,11 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
+  documentRulesMatch?: boolean
+  missingDocumentMode?: boolean
+  documentDueDays?: boolean
+  documentReminderDays?: boolean
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2376,6 +2892,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   balances?: boolean | Prisma.LeaveType$balancesArgs<ExtArgs>
   transactions?: boolean | Prisma.LeaveType$transactionsArgs<ExtArgs>
   overrides?: boolean | Prisma.LeaveType$overridesArgs<ExtArgs>
+  documentRules?: boolean | Prisma.LeaveType$documentRulesArgs<ExtArgs>
   requests?: boolean | Prisma.LeaveType$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveTypeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveType"]>
@@ -2405,6 +2922,11 @@ export type LeaveTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
+  documentRulesMatch?: boolean
+  missingDocumentMode?: boolean
+  documentDueDays?: boolean
+  documentReminderDays?: boolean
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2440,6 +2962,11 @@ export type LeaveTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
+  documentRulesMatch?: boolean
+  missingDocumentMode?: boolean
+  documentDueDays?: boolean
+  documentReminderDays?: boolean
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2475,6 +3002,11 @@ export type LeaveTypeSelectScalar = {
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
+  documentRulesMatch?: boolean
+  missingDocumentMode?: boolean
+  documentDueDays?: boolean
+  documentReminderDays?: boolean
+  allowsDocumentWaiver?: boolean
   leaveYearBasis?: boolean
   colour?: boolean
   sortOrder?: boolean
@@ -2484,13 +3016,14 @@ export type LeaveTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "waitBeforeUseMonths" | "waitCountsEachYear" | "payOutAtContractEnd" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
+export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "waitBeforeUseMonths" | "waitCountsEachYear" | "payOutAtContractEnd" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "documentRulesMatch" | "missingDocumentMode" | "documentDueDays" | "documentReminderDays" | "allowsDocumentWaiver" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
 export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
   balances?: boolean | Prisma.LeaveType$balancesArgs<ExtArgs>
   transactions?: boolean | Prisma.LeaveType$transactionsArgs<ExtArgs>
   overrides?: boolean | Prisma.LeaveType$overridesArgs<ExtArgs>
+  documentRules?: boolean | Prisma.LeaveType$documentRulesArgs<ExtArgs>
   requests?: boolean | Prisma.LeaveType$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveTypeCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2509,6 +3042,7 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     balances: Prisma.$EmployeeLeaveBalancePayload<ExtArgs>[]
     transactions: Prisma.$LeaveBalanceTransactionPayload<ExtArgs>[]
     overrides: Prisma.$LeaveOverridePayload<ExtArgs>[]
+    documentRules: Prisma.$LeaveDocumentRulePayload<ExtArgs>[]
     requests: Prisma.$LeaveRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2558,6 +3092,26 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * Charge a weekend that falls between two days of this leave. Null: only for sick leave (as before).
      */
     chargesWeekendBetween: boolean | null
+    /**
+     * How this type's document rules combine: ANY rule asks for a document, or only when ALL do.
+     */
+    documentRulesMatch: $Enums.LeaveRuleMatch
+    /**
+     * When a needed document may still be missing. Null = before submitting (as before).
+     */
+    missingDocumentMode: $Enums.LeaveMissingDocumentMode | null
+    /**
+     * Working days after submitting to bring a missing document. Null = 5.
+     */
+    documentDueDays: number | null
+    /**
+     * Remind the person every N days while a document is missing. Null = 2; 0 = never.
+     */
+    documentReminderDays: number | null
+    /**
+     * HR may waive a needed document on one request, with a reason.
+     */
+    allowsDocumentWaiver: boolean
     /**
      * Null = follow the organisation's leave year setting.
      */
@@ -2967,6 +3521,7 @@ export interface Prisma__LeaveTypeClient<T, Null = never, ExtArgs extends runtim
   balances<T extends Prisma.LeaveType$balancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$balancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeLeaveBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactions<T extends Prisma.LeaveType$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveBalanceTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   overrides<T extends Prisma.LeaveType$overridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$overridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documentRules<T extends Prisma.LeaveType$documentRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$documentRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveDocumentRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requests<T extends Prisma.LeaveType$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3021,6 +3576,11 @@ export interface LeaveTypeFieldRefs {
   readonly paySteps: Prisma.FieldRef<"LeaveType", 'Json'>
   readonly offsetsNisBenefit: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly chargesWeekendBetween: Prisma.FieldRef<"LeaveType", 'Boolean'>
+  readonly documentRulesMatch: Prisma.FieldRef<"LeaveType", 'LeaveRuleMatch'>
+  readonly missingDocumentMode: Prisma.FieldRef<"LeaveType", 'LeaveMissingDocumentMode'>
+  readonly documentDueDays: Prisma.FieldRef<"LeaveType", 'Int'>
+  readonly documentReminderDays: Prisma.FieldRef<"LeaveType", 'Int'>
+  readonly allowsDocumentWaiver: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly leaveYearBasis: Prisma.FieldRef<"LeaveType", 'LeaveYearBasis'>
   readonly colour: Prisma.FieldRef<"LeaveType", 'String'>
   readonly sortOrder: Prisma.FieldRef<"LeaveType", 'Int'>
@@ -3522,6 +4082,30 @@ export type LeaveType$overridesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.LeaveOverrideScalarFieldEnum | Prisma.LeaveOverrideScalarFieldEnum[]
+}
+
+/**
+ * LeaveType.documentRules
+ */
+export type LeaveType$documentRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveDocumentRule
+   */
+  select?: Prisma.LeaveDocumentRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveDocumentRule
+   */
+  omit?: Prisma.LeaveDocumentRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveDocumentRuleInclude<ExtArgs> | null
+  where?: Prisma.LeaveDocumentRuleWhereInput
+  orderBy?: Prisma.LeaveDocumentRuleOrderByWithRelationInput | Prisma.LeaveDocumentRuleOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveDocumentRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveDocumentRuleScalarFieldEnum | Prisma.LeaveDocumentRuleScalarFieldEnum[]
 }
 
 /**

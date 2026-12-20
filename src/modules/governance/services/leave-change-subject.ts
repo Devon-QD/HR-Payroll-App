@@ -25,6 +25,8 @@ export type ChangePlan = {
   vacationSliceQuantity: string | null;
   vacationLeaveBalanceId: string | null;
   days: { leaveDate: string; quantity: string; isWorkingDay: boolean; isPublicHoliday: boolean }[];
+  /** The leave rules check for the new dates (missing on changes asked before v0.222.0). */
+  evaluation?: unknown;
 };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -136,6 +138,7 @@ export const leaveChangeSubject: WorkflowSubject = {
     await applyLeaveDates(tx, r, {
       startDate: c.newStartDate!, endDate: c.newEndDate!, requestedQuantity: c.newQuantity!, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice, vacationLeaveBalanceId: plan.vacationLeaveBalanceId,
       days: plan.days.map((d) => ({ leaveDate: new Date(d.leaveDate), quantity: new Prisma.Decimal(d.quantity), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })),
+      evaluation: plan.evaluation ?? null,
     }, { actorUserId: by, now, because: "changed", clearReturn: true });
     await audit("UPDATE", `Changed the dates of ${what} after approval.`, { changeId: id, startDate: c.newStartDate!.toISOString(), endDate: c.newEndDate!.toISOString(), quantity: c.newQuantity!.toString() });
     return { title: "Leave dates changed", message: `${what} is now ${dates(c.newStartDate!, c.newEndDate!)}, ${Number(c.newQuantity)} days.`, severity: "SUCCESS" };

@@ -68,8 +68,9 @@ export async function askForLeaveChange(actor: Actor, input: { leaveRequestId: s
         // Same first day, earlier last day: days only go back, never refused for timing.
         approved: { startDate: r.startDate, endDate: r.endDate },
         givesBack: { leaveBalanceId: r.leaveBalanceId, quantity: r.requestedQuantity, vacationSliceQuantity: r.vacationSliceQuantity },
+        requestId: r.id,
       });
-      const plan: ChangePlan = { requestType: input.workflow.requestType, leaveBalanceId: v.leaveBalanceId, vacationSliceQuantity: v.vacationSliceQuantity?.toString() ?? null, vacationLeaveBalanceId: v.vacationLeaveBalanceId, days: v.days.map((d) => ({ leaveDate: d.leaveDate.toISOString(), quantity: d.quantity.toString(), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })) };
+      const plan: ChangePlan = { evaluation: v.evaluation, requestType: input.workflow.requestType, leaveBalanceId: v.leaveBalanceId, vacationSliceQuantity: v.vacationSliceQuantity?.toString() ?? null, vacationLeaveBalanceId: v.vacationLeaveBalanceId, days: v.days.map((d) => ({ leaveDate: d.leaveDate.toISOString(), quantity: d.quantity.toString(), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday })) };
       dates = { newStartDate: from, newEndDate: to, newQuantity: v.requestedQuantity, plan: plan as unknown as Prisma.InputJsonValue };
     } catch (error) {
       return refuse(error instanceof Error ? error.message : "The new dates could not be checked.");

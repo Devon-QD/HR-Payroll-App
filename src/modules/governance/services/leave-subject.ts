@@ -5,6 +5,7 @@ import { leaveRequestType } from "@/src/modules/governance/lib/contexts";
 import { dayNumber } from "@/src/modules/governance/lib/model";
 import { leaveGate, staffingFor } from "@/src/modules/governance/services/leave-checks";
 import type { WorkflowSubject } from "@/src/modules/governance/services/subjects";
+import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
 
 const OPEN: LeaveRequestStatus[] = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"];
@@ -58,7 +59,8 @@ export const leaveSubject: WorkflowSubject = {
     };
   },
 
-  beforeFinal: (tx, id) => leaveGate(tx, id),
+  // The leave checks, then a needed document that is still missing (leave rules: BEFORE_FINAL).
+  beforeFinal: async (tx, id) => (await leaveGate(tx, id)) ?? leaveDocumentHold(tx, id),
 
   async apply(tx, id, { outcome, actorUserId, comment, now }) {
     const request = await tx.leaveRequest.findUniqueOrThrow({

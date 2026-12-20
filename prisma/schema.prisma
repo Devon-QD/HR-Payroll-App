@@ -750,6 +750,7 @@ model Organization {
   registryApprovalSteps       RegistryApprovalStep[]
 
   leaveTypes            LeaveType[]
+  leaveDocumentKinds    LeaveDocumentKind[]
   leaveEntitlementRules LeaveEntitlementRule[]
   organizationHolidays  OrganizationHoliday[]
   leaveWorkflowProfiles LeaveWorkflowProfile[]
@@ -900,6 +901,7 @@ model User {
   uploadedLeaveAttachments LeaveAttachment[]   @relation("LeaveAttachmentUploader")
   physicalLeaveDocumentsReceived LeaveRequest[] @relation("LeavePhysicalDocumentReceiver")
   returnToDutyConfirmations      LeaveRequest[] @relation("LeaveReturnConfirmedBy")
+  leaveDocumentWaivers           LeaveRequest[] @relation("LeaveDocumentWaivedBy")
 
   issuedCorrespondences              EmployeeCorrespondence[] @relation("CorrespondenceIssuer")
   acknowledgedCorrespondences        EmployeeCorrespondence[] @relation("CorrespondenceAcknowledger")
@@ -1967,6 +1969,16 @@ model LeaveType {
   offsetsNisBenefit      Boolean           @default(false)
   /// Charge a weekend that falls between two days of this leave. Null: only for sick leave (as before).
   chargesWeekendBetween  Boolean?
+  /// How this type's document rules combine: ANY rule asks for a document, or only when ALL do.
+  documentRulesMatch     LeaveRuleMatch    @default(ANY)
+  /// When a needed document may still be missing. Null = before submitting (as before).
+  missingDocumentMode    LeaveMissingDocumentMode?
+  /// Working days after submitting to bring a missing document. Null = 5.
+  documentDueDays        Int?
+  /// Remind the person every N days while a document is missing. Null = 2; 0 = never.
+  documentReminderDays   Int?
+  /// HR may waive a needed document on one request, with a reason.
+  allowsDocumentWaiver   Boolean           @default(false)
   /// Null = follow the organisation's leave year setting.
   leaveYearBasis         LeaveYearBasis?
   colour                 String?
@@ -1981,6 +1993,7 @@ model LeaveType {
   balances         EmployeeLeaveBalance[]
   transactions     LeaveBalanceTransaction[]
   overrides        LeaveOverride[]
+  documentRules    LeaveDocumentRule[]
 
   requests LeaveRequest[]
 
@@ -2204,6 +2217,13 @@ model LeaveRequest {
   returnToDutyRequired    Boolean   @default(false)
   returnConfirmedAt       DateTime?
   returnConfirmedByUserId String?
+  /// What the leave rules found at submit (documents needed and why, the
+  /// rules and settings used). Frozen like pipelineSnapshot; updated when the dates change.
+  evaluation              Json?
+  /// HR waived the needed document for this request (leave type allows it).
+  documentWaivedAt        DateTime?
+  documentWaivedByUserId  String?
+  documentWaiverReason    String?
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
@@ -2218,6 +2238,7 @@ model LeaveRequest {
   createdBy       User?                 @relation("LeaveRequestCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
   physicalDocumentReceivedBy User?      @relation("LeavePhysicalDocumentReceiver", fields: [physicalDocumentReceivedByUserId], references: [id], onDelete: SetNull)
   returnConfirmedBy          User?      @relation("LeaveReturnConfirmedBy", fields: [returnConfirmedByUserId], references: [id], onDelete: SetNull)
+  documentWaivedBy           User?      @relation("LeaveDocumentWaivedBy", fields: [documentWaivedByUserId], references: [id], onDelete: SetNull)
   days             LeaveRequestDay[]
   approvalSteps    LeaveApprovalStep[]
   acknowledgements LeaveRequestAcknowledgement[]
@@ -2241,6 +2262,7 @@ model LeaveRequest {
   @@index([createdByUserId])
   @@index([physicalDocumentReceivedByUserId])
   @@index([returnConfirmedByUserId])
+  @@index([documentWaivedByUserId])
   @@map("leave_requests")
   @@schema("hr")
 }
@@ -2472,6 +2494,112 @@ model LeaveAttachment {
   @@index([leaveRequestId])
   @@index([uploadedByUserId])
   @@map("leave_attachments")
+  @@schema("hr")
+}
+
+/// How a leave type's document rules combine.
+enum LeaveRuleMatch {
+  ANY
+  ALL
+
+  @@schema("hr")
+}
+
+/// When a needed document may still be missing.
+enum LeaveMissingDocumentMode {
+  /// It must come with the request (as before).
+  BEFORE_SUBMIT
+  /// The request can be sent; the final decision waits for it.
+  BEFORE_FINAL
+  /// The request can be decided or recorded; it stays flagged until it comes.
+  AFTER_FINAL
+
+  @@schema("hr")
+}
+
+/// What a document rule looks at.
+enum LeaveDocumentRuleKind {
+  /// Every request.
+  ALWAYS
+  /// One absence (requests joined by the gap rule in Leave rules) is longer than N days.
+  CONTINUOUS_OVER
+  /// This leave in the period comes to more than N days.
+  TOTAL_OVER
+  /// More than N separate absences of this leave in the period.
+  ABSENCES_OVER
+  /// The request uses up the last of the balance.
+  ORDINARY_USED_UP
+  /// The request carries on an earlier absence.
+  CONTINUES_EARLIER
+
+  @@schema("hr")
+}
+
+/// How days are counted for a rule.
+enum LeaveDayBasis {
+  /// The days charged to the balance (weekends and holidays left out, as the leave type counts them).
+  CHARGEABLE
+  /// Every calendar day.
+  CALENDAR
+
+  @@schema("hr")
+}
+
+/// The window a rule counts over.
+enum LeaveRulePeriod {
+  /// The leave year (balance year) the request falls in.
+  LEAVE_YEAR
+  /// The last N months up to the end of the request.
+  LAST_MONTHS
+
+  @@schema("hr")
+}
+
+/// Kinds of supporting document (medical certificate, fitness to work...).
+model LeaveDocumentKind {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rules        LeaveDocumentRule[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, isActive])
+  @@map("leave_document_kinds")
+  @@schema("hr")
+}
+
+/// One condition under which a leave type asks for a supporting document.
+model LeaveDocumentRule {
+  id             String                @id @default(cuid())
+  leaveTypeId    String
+  kind           LeaveDocumentRuleKind
+  /// Days for CONTINUOUS_OVER and TOTAL_OVER ("more than N days").
+  days           Decimal?              @db.Decimal(7, 2)
+  /// Absences for ABSENCES_OVER ("more than N absences").
+  count          Int?
+  dayBasis       LeaveDayBasis         @default(CHARGEABLE)
+  /// Window for TOTAL_OVER and ABSENCES_OVER.
+  period         LeaveRulePeriod?
+  /// Months for LAST_MONTHS.
+  periodMonths   Int?
+  /// The document asked for. Null = any supporting document.
+  documentKindId String?
+  sortOrder      Int                   @default(0)
+  createdAt      DateTime              @default(now())
+
+  leaveType    LeaveType          @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  documentKind LeaveDocumentKind? @relation(fields: [documentKindId], references: [id], onDelete: SetNull)
+
+  @@index([leaveTypeId])
+  @@index([documentKindId])
+  @@map("leave_document_rules")
   @@schema("hr")
 }
 

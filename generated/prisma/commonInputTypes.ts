@@ -755,6 +755,20 @@ export type BoolNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
 }
 
+export type EnumLeaveRuleMatchFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRuleMatch | Prisma.EnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveRuleMatchFilter<$PrismaModel> | $Enums.LeaveRuleMatch
+}
+
+export type EnumLeaveMissingDocumentModeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveMissingDocumentMode | Prisma.EnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveMissingDocumentModeNullableFilter<$PrismaModel> | $Enums.LeaveMissingDocumentMode | null
+}
+
 export type EnumLeaveYearBasisNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveYearBasis | Prisma.EnumLeaveYearBasisFieldRefInput<$PrismaModel> | null
   in?: $Enums.LeaveYearBasis[] | Prisma.ListEnumLeaveYearBasisFieldRefInput<$PrismaModel> | null
@@ -804,6 +818,26 @@ export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type EnumLeaveRuleMatchWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRuleMatch | Prisma.EnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveRuleMatchWithAggregatesFilter<$PrismaModel> | $Enums.LeaveRuleMatch
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveRuleMatchFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveRuleMatchFilter<$PrismaModel>
+}
+
+export type EnumLeaveMissingDocumentModeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveMissingDocumentMode | Prisma.EnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveMissingDocumentModeNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveMissingDocumentMode | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveMissingDocumentModeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveMissingDocumentModeNullableFilter<$PrismaModel>
 }
 
 export type EnumLeaveYearBasisNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -933,6 +967,57 @@ export type EnumLeaveAcknowledgementStatusWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaveAcknowledgementStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaveAcknowledgementStatusFilter<$PrismaModel>
+}
+
+export type EnumLeaveDocumentRuleKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDocumentRuleKind | Prisma.EnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDocumentRuleKindFilter<$PrismaModel> | $Enums.LeaveDocumentRuleKind
+}
+
+export type EnumLeaveDayBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayBasis | Prisma.EnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDayBasisFilter<$PrismaModel> | $Enums.LeaveDayBasis
+}
+
+export type EnumLeaveRulePeriodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRulePeriod | Prisma.EnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveRulePeriodNullableFilter<$PrismaModel> | $Enums.LeaveRulePeriod | null
+}
+
+export type EnumLeaveDocumentRuleKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDocumentRuleKind | Prisma.EnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDocumentRuleKindWithAggregatesFilter<$PrismaModel> | $Enums.LeaveDocumentRuleKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveDocumentRuleKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveDocumentRuleKindFilter<$PrismaModel>
+}
+
+export type EnumLeaveDayBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayBasis | Prisma.EnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDayBasisWithAggregatesFilter<$PrismaModel> | $Enums.LeaveDayBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveDayBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveDayBasisFilter<$PrismaModel>
+}
+
+export type EnumLeaveRulePeriodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRulePeriod | Prisma.EnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveRulePeriodNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveRulePeriod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveRulePeriodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveRulePeriodNullableFilter<$PrismaModel>
 }
 
 export type EnumCorrespondenceCategoryFilter<$PrismaModel = never> = {
@@ -3913,6 +3998,20 @@ export type NestedBoolNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
 }
 
+export type NestedEnumLeaveRuleMatchFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRuleMatch | Prisma.EnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveRuleMatchFilter<$PrismaModel> | $Enums.LeaveRuleMatch
+}
+
+export type NestedEnumLeaveMissingDocumentModeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveMissingDocumentMode | Prisma.EnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveMissingDocumentModeNullableFilter<$PrismaModel> | $Enums.LeaveMissingDocumentMode | null
+}
+
 export type NestedEnumLeaveYearBasisNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveYearBasis | Prisma.EnumLeaveYearBasisFieldRefInput<$PrismaModel> | null
   in?: $Enums.LeaveYearBasis[] | Prisma.ListEnumLeaveYearBasisFieldRefInput<$PrismaModel> | null
@@ -3962,6 +4061,26 @@ export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveRuleMatchWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRuleMatch | Prisma.EnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveRuleMatchWithAggregatesFilter<$PrismaModel> | $Enums.LeaveRuleMatch
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveRuleMatchFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveRuleMatchFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveMissingDocumentModeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveMissingDocumentMode | Prisma.EnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveMissingDocumentMode[] | Prisma.ListEnumLeaveMissingDocumentModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveMissingDocumentModeNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveMissingDocumentMode | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveMissingDocumentModeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveMissingDocumentModeNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumLeaveYearBasisNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -4091,6 +4210,57 @@ export type NestedEnumLeaveAcknowledgementStatusWithAggregatesFilter<$PrismaMode
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaveAcknowledgementStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaveAcknowledgementStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveDocumentRuleKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDocumentRuleKind | Prisma.EnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDocumentRuleKindFilter<$PrismaModel> | $Enums.LeaveDocumentRuleKind
+}
+
+export type NestedEnumLeaveDayBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayBasis | Prisma.EnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDayBasisFilter<$PrismaModel> | $Enums.LeaveDayBasis
+}
+
+export type NestedEnumLeaveRulePeriodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRulePeriod | Prisma.EnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveRulePeriodNullableFilter<$PrismaModel> | $Enums.LeaveRulePeriod | null
+}
+
+export type NestedEnumLeaveDocumentRuleKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDocumentRuleKind | Prisma.EnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDocumentRuleKind[] | Prisma.ListEnumLeaveDocumentRuleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDocumentRuleKindWithAggregatesFilter<$PrismaModel> | $Enums.LeaveDocumentRuleKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveDocumentRuleKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveDocumentRuleKindFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveDayBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveDayBasis | Prisma.EnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveDayBasis[] | Prisma.ListEnumLeaveDayBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveDayBasisWithAggregatesFilter<$PrismaModel> | $Enums.LeaveDayBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveDayBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveDayBasisFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveRulePeriodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveRulePeriod | Prisma.EnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveRulePeriod[] | Prisma.ListEnumLeaveRulePeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveRulePeriodNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveRulePeriod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveRulePeriodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveRulePeriodNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumCorrespondenceCategoryFilter<$PrismaModel = never> = {

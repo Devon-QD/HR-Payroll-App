@@ -387,16 +387,20 @@ export async function createLeaveRequest(
     formData.get("physicalDocumentReceived") === "true";
   const physicalDocumentNote = nullableText(formData, "physicalDocumentNote");
 
+  // Documents (leave rules): BEFORE_SUBMIT needs them now; the other modes
+  // let the request in and hold the final decision or flag it instead.
+  const documents = validated.evaluation.documents;
   if (
     !historicalRecord &&
-    validated.requiresDocument &&
+    documents.required &&
+    documents.mode === "BEFORE_SUBMIT" &&
     !attachmentFile &&
     !physicalDocumentReceived
   ) {
+    const why = documents.reasons.map((reason) => reason.text).join(" ");
     return {
       status: "error",
-      message:
-        "This leave type requires supporting documentation for the requested duration. Upload a file or confirm that a physical document has been received.",
+      message: `This leave needs a ${documents.documentKinds.join(", ").toLowerCase()}. ${why} Upload it, or confirm that a paper copy has been received.`,
       fieldErrors: {
         attachment:
           "Upload a supporting document, or mark that a physical document was received.",
@@ -660,6 +664,7 @@ export async function createLeaveRequest(
             ? (pipelineSnapshot as unknown as Prisma.InputJsonValue)
             : undefined,
           returnToDutyRequired: pipelineSnapshot?.returnToDutyRequired === true,
+          evaluation: validated.evaluation as unknown as Prisma.InputJsonValue,
           ...(historicalRecord
             ? {
                 approvedAt: new Date(),

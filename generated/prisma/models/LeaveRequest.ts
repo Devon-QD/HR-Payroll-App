@@ -70,6 +70,9 @@ export type LeaveRequestMinAggregateOutputType = {
   returnToDutyRequired: boolean | null
   returnConfirmedAt: Date | null
   returnConfirmedByUserId: string | null
+  documentWaivedAt: Date | null
+  documentWaivedByUserId: string | null
+  documentWaiverReason: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -107,6 +110,9 @@ export type LeaveRequestMaxAggregateOutputType = {
   returnToDutyRequired: boolean | null
   returnConfirmedAt: Date | null
   returnConfirmedByUserId: string | null
+  documentWaivedAt: Date | null
+  documentWaivedByUserId: string | null
+  documentWaiverReason: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -145,6 +151,10 @@ export type LeaveRequestCountAggregateOutputType = {
   returnToDutyRequired: number
   returnConfirmedAt: number
   returnConfirmedByUserId: number
+  evaluation: number
+  documentWaivedAt: number
+  documentWaivedByUserId: number
+  documentWaiverReason: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -196,6 +206,9 @@ export type LeaveRequestMinAggregateInputType = {
   returnToDutyRequired?: true
   returnConfirmedAt?: true
   returnConfirmedByUserId?: true
+  documentWaivedAt?: true
+  documentWaivedByUserId?: true
+  documentWaiverReason?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -233,6 +246,9 @@ export type LeaveRequestMaxAggregateInputType = {
   returnToDutyRequired?: true
   returnConfirmedAt?: true
   returnConfirmedByUserId?: true
+  documentWaivedAt?: true
+  documentWaivedByUserId?: true
+  documentWaiverReason?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -271,6 +287,10 @@ export type LeaveRequestCountAggregateInputType = {
   returnToDutyRequired?: true
   returnConfirmedAt?: true
   returnConfirmedByUserId?: true
+  evaluation?: true
+  documentWaivedAt?: true
+  documentWaivedByUserId?: true
+  documentWaiverReason?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -396,6 +416,10 @@ export type LeaveRequestGroupByOutputType = {
   returnToDutyRequired: boolean
   returnConfirmedAt: Date | null
   returnConfirmedByUserId: string | null
+  evaluation: runtime.JsonValue | null
+  documentWaivedAt: Date | null
+  documentWaivedByUserId: string | null
+  documentWaiverReason: string | null
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
@@ -457,6 +481,10 @@ export type LeaveRequestWhereInput = {
   returnToDutyRequired?: Prisma.BoolFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   returnConfirmedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  evaluation?: Prisma.JsonNullableFilter<"LeaveRequest">
+  documentWaivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
+  documentWaivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  documentWaiverReason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
@@ -470,6 +498,7 @@ export type LeaveRequestWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   physicalDocumentReceivedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   returnConfirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  documentWaivedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   days?: Prisma.LeaveRequestDayListRelationFilter
   approvalSteps?: Prisma.LeaveApprovalStepListRelationFilter
   acknowledgements?: Prisma.LeaveRequestAcknowledgementListRelationFilter
@@ -512,6 +541,10 @@ export type LeaveRequestOrderByWithRelationInput = {
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   returnConfirmedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  evaluation?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentWaivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentWaivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentWaiverReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -525,6 +558,7 @@ export type LeaveRequestOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   physicalDocumentReceivedBy?: Prisma.UserOrderByWithRelationInput
   returnConfirmedBy?: Prisma.UserOrderByWithRelationInput
+  documentWaivedBy?: Prisma.UserOrderByWithRelationInput
   days?: Prisma.LeaveRequestDayOrderByRelationAggregateInput
   approvalSteps?: Prisma.LeaveApprovalStepOrderByRelationAggregateInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementOrderByRelationAggregateInput
@@ -571,6 +605,10 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
   returnToDutyRequired?: Prisma.BoolFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   returnConfirmedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  evaluation?: Prisma.JsonNullableFilter<"LeaveRequest">
+  documentWaivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
+  documentWaivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  documentWaiverReason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
@@ -584,6 +622,7 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   physicalDocumentReceivedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   returnConfirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  documentWaivedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   days?: Prisma.LeaveRequestDayListRelationFilter
   approvalSteps?: Prisma.LeaveApprovalStepListRelationFilter
   acknowledgements?: Prisma.LeaveRequestAcknowledgementListRelationFilter
@@ -626,6 +665,10 @@ export type LeaveRequestOrderByWithAggregationInput = {
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   returnConfirmedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  evaluation?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentWaivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentWaivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentWaiverReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -672,6 +715,10 @@ export type LeaveRequestScalarWhereWithAggregatesInput = {
   returnToDutyRequired?: Prisma.BoolWithAggregatesFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   returnConfirmedByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
+  evaluation?: Prisma.JsonNullableWithAggregatesFilter<"LeaveRequest">
+  documentWaivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
+  documentWaivedByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
+  documentWaiverReason?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
@@ -701,6 +748,9 @@ export type LeaveRequestCreateInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -713,6 +763,7 @@ export type LeaveRequestCreateInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -755,6 +806,10 @@ export type LeaveRequestUncheckedCreateInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -791,6 +846,9 @@ export type LeaveRequestUpdateInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -803,6 +861,7 @@ export type LeaveRequestUpdateInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -845,6 +904,10 @@ export type LeaveRequestUncheckedUpdateInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -890,6 +953,10 @@ export type LeaveRequestCreateManyInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -919,6 +986,9 @@ export type LeaveRequestUpdateManyMutationInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -956,6 +1026,10 @@ export type LeaveRequestUncheckedUpdateManyInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1009,6 +1083,10 @@ export type LeaveRequestCountOrderByAggregateInput = {
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrder
   returnConfirmedByUserId?: Prisma.SortOrder
+  evaluation?: Prisma.SortOrder
+  documentWaivedAt?: Prisma.SortOrder
+  documentWaivedByUserId?: Prisma.SortOrder
+  documentWaiverReason?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1052,6 +1130,9 @@ export type LeaveRequestMaxOrderByAggregateInput = {
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrder
   returnConfirmedByUserId?: Prisma.SortOrder
+  documentWaivedAt?: Prisma.SortOrder
+  documentWaivedByUserId?: Prisma.SortOrder
+  documentWaiverReason?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1089,6 +1170,9 @@ export type LeaveRequestMinOrderByAggregateInput = {
   returnToDutyRequired?: Prisma.SortOrder
   returnConfirmedAt?: Prisma.SortOrder
   returnConfirmedByUserId?: Prisma.SortOrder
+  documentWaivedAt?: Prisma.SortOrder
+  documentWaivedByUserId?: Prisma.SortOrder
+  documentWaiverReason?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1180,6 +1264,13 @@ export type LeaveRequestCreateNestedManyWithoutReturnConfirmedByInput = {
   connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
 }
 
+export type LeaveRequestCreateNestedManyWithoutDocumentWaivedByInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput> | Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput[] | Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput | Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput[]
+  createMany?: Prisma.LeaveRequestCreateManyDocumentWaivedByInputEnvelope
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+}
+
 export type LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput = {
   create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCreatedByInput, Prisma.LeaveRequestUncheckedCreateWithoutCreatedByInput> | Prisma.LeaveRequestCreateWithoutCreatedByInput[] | Prisma.LeaveRequestUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutCreatedByInput | Prisma.LeaveRequestCreateOrConnectWithoutCreatedByInput[]
@@ -1205,6 +1296,13 @@ export type LeaveRequestUncheckedCreateNestedManyWithoutReturnConfirmedByInput =
   create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutReturnConfirmedByInput, Prisma.LeaveRequestUncheckedCreateWithoutReturnConfirmedByInput> | Prisma.LeaveRequestCreateWithoutReturnConfirmedByInput[] | Prisma.LeaveRequestUncheckedCreateWithoutReturnConfirmedByInput[]
   connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutReturnConfirmedByInput | Prisma.LeaveRequestCreateOrConnectWithoutReturnConfirmedByInput[]
   createMany?: Prisma.LeaveRequestCreateManyReturnConfirmedByInputEnvelope
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+}
+
+export type LeaveRequestUncheckedCreateNestedManyWithoutDocumentWaivedByInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput> | Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput[] | Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput | Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput[]
+  createMany?: Prisma.LeaveRequestCreateManyDocumentWaivedByInputEnvelope
   connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
 }
 
@@ -1264,6 +1362,20 @@ export type LeaveRequestUpdateManyWithoutReturnConfirmedByNestedInput = {
   deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
 }
 
+export type LeaveRequestUpdateManyWithoutDocumentWaivedByNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput> | Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput[] | Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput | Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput[]
+  upsert?: Prisma.LeaveRequestUpsertWithWhereUniqueWithoutDocumentWaivedByInput | Prisma.LeaveRequestUpsertWithWhereUniqueWithoutDocumentWaivedByInput[]
+  createMany?: Prisma.LeaveRequestCreateManyDocumentWaivedByInputEnvelope
+  set?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  disconnect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  delete?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  update?: Prisma.LeaveRequestUpdateWithWhereUniqueWithoutDocumentWaivedByInput | Prisma.LeaveRequestUpdateWithWhereUniqueWithoutDocumentWaivedByInput[]
+  updateMany?: Prisma.LeaveRequestUpdateManyWithWhereWithoutDocumentWaivedByInput | Prisma.LeaveRequestUpdateManyWithWhereWithoutDocumentWaivedByInput[]
+  deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
+}
+
 export type LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput = {
   create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCreatedByInput, Prisma.LeaveRequestUncheckedCreateWithoutCreatedByInput> | Prisma.LeaveRequestCreateWithoutCreatedByInput[] | Prisma.LeaveRequestUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutCreatedByInput | Prisma.LeaveRequestCreateOrConnectWithoutCreatedByInput[]
@@ -1317,6 +1429,20 @@ export type LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByNestedInput =
   connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
   update?: Prisma.LeaveRequestUpdateWithWhereUniqueWithoutReturnConfirmedByInput | Prisma.LeaveRequestUpdateWithWhereUniqueWithoutReturnConfirmedByInput[]
   updateMany?: Prisma.LeaveRequestUpdateManyWithWhereWithoutReturnConfirmedByInput | Prisma.LeaveRequestUpdateManyWithWhereWithoutReturnConfirmedByInput[]
+  deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
+}
+
+export type LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput> | Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput[] | Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput | Prisma.LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput[]
+  upsert?: Prisma.LeaveRequestUpsertWithWhereUniqueWithoutDocumentWaivedByInput | Prisma.LeaveRequestUpsertWithWhereUniqueWithoutDocumentWaivedByInput[]
+  createMany?: Prisma.LeaveRequestCreateManyDocumentWaivedByInputEnvelope
+  set?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  disconnect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  delete?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  update?: Prisma.LeaveRequestUpdateWithWhereUniqueWithoutDocumentWaivedByInput | Prisma.LeaveRequestUpdateWithWhereUniqueWithoutDocumentWaivedByInput[]
+  updateMany?: Prisma.LeaveRequestUpdateManyWithWhereWithoutDocumentWaivedByInput | Prisma.LeaveRequestUpdateManyWithWhereWithoutDocumentWaivedByInput[]
   deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
 }
 
@@ -1658,6 +1784,9 @@ export type LeaveRequestCreateWithoutOrganizationInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
@@ -1669,6 +1798,7 @@ export type LeaveRequestCreateWithoutOrganizationInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -1710,6 +1840,10 @@ export type LeaveRequestUncheckedCreateWithoutOrganizationInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1784,6 +1918,10 @@ export type LeaveRequestScalarWhereInput = {
   returnToDutyRequired?: Prisma.BoolFilter<"LeaveRequest"> | boolean
   returnConfirmedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   returnConfirmedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  evaluation?: Prisma.JsonNullableFilter<"LeaveRequest">
+  documentWaivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
+  documentWaivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  documentWaiverReason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
@@ -1813,6 +1951,9 @@ export type LeaveRequestCreateWithoutCreatedByInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1824,6 +1965,7 @@ export type LeaveRequestCreateWithoutCreatedByInput = {
   finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -1866,6 +2008,10 @@ export type LeaveRequestUncheckedCreateWithoutCreatedByInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   days?: Prisma.LeaveRequestDayUncheckedCreateNestedManyWithoutLeaveRequestInput
@@ -1911,6 +2057,9 @@ export type LeaveRequestCreateWithoutFinalDecisionByInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1922,6 +2071,7 @@ export type LeaveRequestCreateWithoutFinalDecisionByInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -1963,6 +2113,10 @@ export type LeaveRequestUncheckedCreateWithoutFinalDecisionByInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2009,6 +2163,9 @@ export type LeaveRequestCreateWithoutPhysicalDocumentReceivedByInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2020,6 +2177,7 @@ export type LeaveRequestCreateWithoutPhysicalDocumentReceivedByInput = {
   finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2061,6 +2219,10 @@ export type LeaveRequestUncheckedCreateWithoutPhysicalDocumentReceivedByInput = 
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2107,6 +2269,9 @@ export type LeaveRequestCreateWithoutReturnConfirmedByInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2118,6 +2283,7 @@ export type LeaveRequestCreateWithoutReturnConfirmedByInput = {
   finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2159,6 +2325,10 @@ export type LeaveRequestUncheckedCreateWithoutReturnConfirmedByInput = {
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2178,6 +2348,112 @@ export type LeaveRequestCreateOrConnectWithoutReturnConfirmedByInput = {
 
 export type LeaveRequestCreateManyReturnConfirmedByInputEnvelope = {
   data: Prisma.LeaveRequestCreateManyReturnConfirmedByInput | Prisma.LeaveRequestCreateManyReturnConfirmedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type LeaveRequestCreateWithoutDocumentWaivedByInput = {
+  id?: string
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
+  returnToDutyRequired?: boolean
+  returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
+  contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
+  leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
+  leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
+  finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
+  physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
+  returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
+  approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
+  attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
+  changes?: Prisma.LeaveChangeRequestCreateNestedManyWithoutLeaveRequestInput
+  dutySignOff?: Prisma.DutySignOffCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetCreateNestedOneWithoutLeaveRequestInput
+}
+
+export type LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  contractId: string
+  leaveTypeId: string
+  leaveBalanceId?: string | null
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionByUserId?: string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentReceivedByUserId?: string | null
+  physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
+  coverEmployeeId?: string | null
+  returnToDutyRequired?: boolean
+  returnConfirmedAt?: Date | string | null
+  returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  days?: Prisma.LeaveRequestDayUncheckedCreateNestedManyWithoutLeaveRequestInput
+  approvalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutLeaveRequestInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutLeaveRequestInput
+  attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
+  changes?: Prisma.LeaveChangeRequestUncheckedCreateNestedManyWithoutLeaveRequestInput
+  dutySignOff?: Prisma.DutySignOffUncheckedCreateNestedOneWithoutLeaveRequestInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedCreateNestedOneWithoutLeaveRequestInput
+}
+
+export type LeaveRequestCreateOrConnectWithoutDocumentWaivedByInput = {
+  where: Prisma.LeaveRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput>
+}
+
+export type LeaveRequestCreateManyDocumentWaivedByInputEnvelope = {
+  data: Prisma.LeaveRequestCreateManyDocumentWaivedByInput | Prisma.LeaveRequestCreateManyDocumentWaivedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -2245,6 +2521,22 @@ export type LeaveRequestUpdateManyWithWhereWithoutReturnConfirmedByInput = {
   data: Prisma.XOR<Prisma.LeaveRequestUpdateManyMutationInput, Prisma.LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByInput>
 }
 
+export type LeaveRequestUpsertWithWhereUniqueWithoutDocumentWaivedByInput = {
+  where: Prisma.LeaveRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedUpdateWithoutDocumentWaivedByInput>
+  create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput>
+}
+
+export type LeaveRequestUpdateWithWhereUniqueWithoutDocumentWaivedByInput = {
+  where: Prisma.LeaveRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutDocumentWaivedByInput, Prisma.LeaveRequestUncheckedUpdateWithoutDocumentWaivedByInput>
+}
+
+export type LeaveRequestUpdateManyWithWhereWithoutDocumentWaivedByInput = {
+  where: Prisma.LeaveRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.LeaveRequestUpdateManyMutationInput, Prisma.LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByInput>
+}
+
 export type LeaveRequestCreateWithoutEmployeeInput = {
   id?: string
   requestNumber?: string | null
@@ -2269,6 +2561,9 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2280,6 +2575,7 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2321,6 +2617,10 @@ export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2367,6 +2667,9 @@ export type LeaveRequestCreateWithoutCoverEmployeeInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2378,6 +2681,7 @@ export type LeaveRequestCreateWithoutCoverEmployeeInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2419,6 +2723,10 @@ export type LeaveRequestUncheckedCreateWithoutCoverEmployeeInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2497,6 +2805,9 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2508,6 +2819,7 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2549,6 +2861,10 @@ export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2611,6 +2927,9 @@ export type LeaveRequestCreateWithoutLeaveBalanceInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2622,6 +2941,7 @@ export type LeaveRequestCreateWithoutLeaveBalanceInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2663,6 +2983,10 @@ export type LeaveRequestUncheckedCreateWithoutLeaveBalanceInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2725,6 +3049,9 @@ export type LeaveRequestCreateWithoutChangesInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2737,6 +3064,7 @@ export type LeaveRequestCreateWithoutChangesInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2778,6 +3106,10 @@ export type LeaveRequestUncheckedCreateWithoutChangesInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2829,6 +3161,9 @@ export type LeaveRequestUpdateWithoutChangesInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2841,6 +3176,7 @@ export type LeaveRequestUpdateWithoutChangesInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -2882,6 +3218,10 @@ export type LeaveRequestUncheckedUpdateWithoutChangesInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2917,6 +3257,9 @@ export type LeaveRequestCreateWithoutDutySignOffInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2929,6 +3272,7 @@ export type LeaveRequestCreateWithoutDutySignOffInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -2970,6 +3314,10 @@ export type LeaveRequestUncheckedCreateWithoutDutySignOffInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3021,6 +3369,9 @@ export type LeaveRequestUpdateWithoutDutySignOffInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -3033,6 +3384,7 @@ export type LeaveRequestUpdateWithoutDutySignOffInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -3074,6 +3426,10 @@ export type LeaveRequestUncheckedUpdateWithoutDutySignOffInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3109,6 +3465,9 @@ export type LeaveRequestCreateWithoutDaysInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -3121,6 +3480,7 @@ export type LeaveRequestCreateWithoutDaysInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
@@ -3162,6 +3522,10 @@ export type LeaveRequestUncheckedCreateWithoutDaysInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3213,6 +3577,9 @@ export type LeaveRequestUpdateWithoutDaysInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -3225,6 +3592,7 @@ export type LeaveRequestUpdateWithoutDaysInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
@@ -3266,6 +3634,10 @@ export type LeaveRequestUncheckedUpdateWithoutDaysInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3301,6 +3673,9 @@ export type LeaveRequestCreateWithoutApprovalStepsInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -3313,6 +3688,7 @@ export type LeaveRequestCreateWithoutApprovalStepsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
@@ -3354,6 +3730,10 @@ export type LeaveRequestUncheckedCreateWithoutApprovalStepsInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3405,6 +3785,9 @@ export type LeaveRequestUpdateWithoutApprovalStepsInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -3417,6 +3800,7 @@ export type LeaveRequestUpdateWithoutApprovalStepsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
@@ -3458,6 +3842,10 @@ export type LeaveRequestUncheckedUpdateWithoutApprovalStepsInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3493,6 +3881,9 @@ export type LeaveRequestCreateWithoutAcknowledgementsInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -3505,6 +3896,7 @@ export type LeaveRequestCreateWithoutAcknowledgementsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
@@ -3546,6 +3938,10 @@ export type LeaveRequestUncheckedCreateWithoutAcknowledgementsInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3597,6 +3993,9 @@ export type LeaveRequestUpdateWithoutAcknowledgementsInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -3609,6 +4008,7 @@ export type LeaveRequestUpdateWithoutAcknowledgementsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
@@ -3650,6 +4050,10 @@ export type LeaveRequestUncheckedUpdateWithoutAcknowledgementsInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3685,6 +4089,9 @@ export type LeaveRequestCreateWithoutAttachmentsInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -3697,6 +4104,7 @@ export type LeaveRequestCreateWithoutAttachmentsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -3738,6 +4146,10 @@ export type LeaveRequestUncheckedCreateWithoutAttachmentsInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3789,6 +4201,9 @@ export type LeaveRequestUpdateWithoutAttachmentsInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -3801,6 +4216,7 @@ export type LeaveRequestUpdateWithoutAttachmentsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -3842,6 +4258,10 @@ export type LeaveRequestUncheckedUpdateWithoutAttachmentsInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3877,6 +4297,9 @@ export type LeaveRequestCreateWithoutContractInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -3888,6 +4311,7 @@ export type LeaveRequestCreateWithoutContractInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -3929,6 +4353,10 @@ export type LeaveRequestUncheckedCreateWithoutContractInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3991,6 +4419,9 @@ export type LeaveRequestCreateWithoutNisBenefitOffsetInput = {
   shortNoticeDaysGiven?: number | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -4003,6 +4434,7 @@ export type LeaveRequestCreateWithoutNisBenefitOffsetInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
   physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
   returnConfirmedBy?: Prisma.UserCreateNestedOneWithoutReturnToDutyConfirmationsInput
+  documentWaivedBy?: Prisma.UserCreateNestedOneWithoutLeaveDocumentWaiversInput
   days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
   approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
@@ -4044,6 +4476,10 @@ export type LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4095,6 +4531,9 @@ export type LeaveRequestUpdateWithoutNisBenefitOffsetInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -4107,6 +4546,7 @@ export type LeaveRequestUpdateWithoutNisBenefitOffsetInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -4148,6 +4588,10 @@ export type LeaveRequestUncheckedUpdateWithoutNisBenefitOffsetInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4191,6 +4635,10 @@ export type LeaveRequestCreateManyOrganizationInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4220,6 +4668,9 @@ export type LeaveRequestUpdateWithoutOrganizationInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -4231,6 +4682,7 @@ export type LeaveRequestUpdateWithoutOrganizationInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -4272,6 +4724,10 @@ export type LeaveRequestUncheckedUpdateWithoutOrganizationInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4316,6 +4772,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutOrganizationInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4354,6 +4814,10 @@ export type LeaveRequestCreateManyCreatedByInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4390,6 +4854,10 @@ export type LeaveRequestCreateManyFinalDecisionByInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4427,6 +4895,10 @@ export type LeaveRequestCreateManyPhysicalDocumentReceivedByInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4464,6 +4936,51 @@ export type LeaveRequestCreateManyReturnConfirmedByInput = {
   coverEmployeeId?: string | null
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LeaveRequestCreateManyDocumentWaivedByInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  contractId: string
+  leaveTypeId: string
+  leaveBalanceId?: string | null
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionByUserId?: string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentReceivedByUserId?: string | null
+  physicalDocumentNote?: string | null
+  shortNoticeReason?: string | null
+  shortNoticeDaysGiven?: number | null
+  coverEmployeeId?: string | null
+  returnToDutyRequired?: boolean
+  returnConfirmedAt?: Date | string | null
+  returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4493,6 +5010,9 @@ export type LeaveRequestUpdateWithoutCreatedByInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -4504,6 +5024,7 @@ export type LeaveRequestUpdateWithoutCreatedByInput = {
   finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -4546,6 +5067,10 @@ export type LeaveRequestUncheckedUpdateWithoutCreatedByInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   days?: Prisma.LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestNestedInput
@@ -4590,6 +5115,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutCreatedByInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4618,6 +5147,9 @@ export type LeaveRequestUpdateWithoutFinalDecisionByInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -4629,6 +5161,7 @@ export type LeaveRequestUpdateWithoutFinalDecisionByInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -4670,6 +5203,10 @@ export type LeaveRequestUncheckedUpdateWithoutFinalDecisionByInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4714,6 +5251,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4743,6 +5284,9 @@ export type LeaveRequestUpdateWithoutPhysicalDocumentReceivedByInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -4754,6 +5298,7 @@ export type LeaveRequestUpdateWithoutPhysicalDocumentReceivedByInput = {
   finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -4795,6 +5340,10 @@ export type LeaveRequestUncheckedUpdateWithoutPhysicalDocumentReceivedByInput = 
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4839,6 +5388,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByInpu
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4868,6 +5421,9 @@ export type LeaveRequestUpdateWithoutReturnConfirmedByInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -4879,6 +5435,7 @@ export type LeaveRequestUpdateWithoutReturnConfirmedByInput = {
   finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -4920,6 +5477,10 @@ export type LeaveRequestUncheckedUpdateWithoutReturnConfirmedByInput = {
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4964,6 +5525,147 @@ export type LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByInput = {
   coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LeaveRequestUpdateWithoutDocumentWaivedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
+  contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
+  leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
+  finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
+  physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
+  returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
+  approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
+  attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
+  changes?: Prisma.LeaveChangeRequestUpdateManyWithoutLeaveRequestNestedInput
+  dutySignOff?: Prisma.DutySignOffUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUpdateOneWithoutLeaveRequestNestedInput
+}
+
+export type LeaveRequestUncheckedUpdateWithoutDocumentWaivedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  contractId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveBalanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  days?: Prisma.LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  approvalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  changes?: Prisma.LeaveChangeRequestUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  dutySignOff?: Prisma.DutySignOffUncheckedUpdateOneWithoutLeaveRequestNestedInput
+  nisBenefitOffset?: Prisma.NisBenefitOffsetUncheckedUpdateOneWithoutLeaveRequestNestedInput
+}
+
+export type LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  contractId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveBalanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5001,6 +5703,10 @@ export type LeaveRequestCreateManyEmployeeInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5038,6 +5744,10 @@ export type LeaveRequestCreateManyCoverEmployeeInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5067,6 +5777,9 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -5078,6 +5791,7 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -5119,6 +5833,10 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5163,6 +5881,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5192,6 +5914,9 @@ export type LeaveRequestUpdateWithoutCoverEmployeeInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -5203,6 +5928,7 @@ export type LeaveRequestUpdateWithoutCoverEmployeeInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -5244,6 +5970,10 @@ export type LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5288,6 +6018,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5325,6 +6059,10 @@ export type LeaveRequestCreateManyLeaveTypeInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5354,6 +6092,9 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -5365,6 +6106,7 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -5406,6 +6148,10 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5450,6 +6196,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5487,6 +6237,10 @@ export type LeaveRequestCreateManyLeaveBalanceInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5516,6 +6270,9 @@ export type LeaveRequestUpdateWithoutLeaveBalanceInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -5527,6 +6284,7 @@ export type LeaveRequestUpdateWithoutLeaveBalanceInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -5568,6 +6326,10 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveBalanceInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5612,6 +6374,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5649,6 +6415,10 @@ export type LeaveRequestCreateManyContractInput = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: Date | string | null
   returnConfirmedByUserId?: string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Date | string | null
+  documentWaivedByUserId?: string | null
+  documentWaiverReason?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5678,6 +6448,9 @@ export type LeaveRequestUpdateWithoutContractInput = {
   shortNoticeDaysGiven?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -5689,6 +6462,7 @@ export type LeaveRequestUpdateWithoutContractInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
   physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
   returnConfirmedBy?: Prisma.UserUpdateOneWithoutReturnToDutyConfirmationsNestedInput
+  documentWaivedBy?: Prisma.UserUpdateOneWithoutLeaveDocumentWaiversNestedInput
   days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
   approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
   acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
@@ -5730,6 +6504,10 @@ export type LeaveRequestUncheckedUpdateWithoutContractInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5774,6 +6552,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutContractInput = {
   returnToDutyRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   returnConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evaluation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentWaivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documentWaivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentWaiverReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5879,6 +6661,10 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
   returnConfirmedByUserId?: boolean
+  evaluation?: boolean
+  documentWaivedAt?: boolean
+  documentWaivedByUserId?: boolean
+  documentWaiverReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -5892,6 +6678,7 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdBy?: boolean | Prisma.LeaveRequest$createdByArgs<ExtArgs>
   physicalDocumentReceivedBy?: boolean | Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs>
   returnConfirmedBy?: boolean | Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs>
+  documentWaivedBy?: boolean | Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs>
   days?: boolean | Prisma.LeaveRequest$daysArgs<ExtArgs>
   approvalSteps?: boolean | Prisma.LeaveRequest$approvalStepsArgs<ExtArgs>
   acknowledgements?: boolean | Prisma.LeaveRequest$acknowledgementsArgs<ExtArgs>
@@ -5935,6 +6722,10 @@ export type LeaveRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
   returnConfirmedByUserId?: boolean
+  evaluation?: boolean
+  documentWaivedAt?: boolean
+  documentWaivedByUserId?: boolean
+  documentWaiverReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -5948,6 +6739,7 @@ export type LeaveRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   createdBy?: boolean | Prisma.LeaveRequest$createdByArgs<ExtArgs>
   physicalDocumentReceivedBy?: boolean | Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs>
   returnConfirmedBy?: boolean | Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs>
+  documentWaivedBy?: boolean | Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequest"]>
 
 export type LeaveRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -5983,6 +6775,10 @@ export type LeaveRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
   returnConfirmedByUserId?: boolean
+  evaluation?: boolean
+  documentWaivedAt?: boolean
+  documentWaivedByUserId?: boolean
+  documentWaiverReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -5996,6 +6792,7 @@ export type LeaveRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   createdBy?: boolean | Prisma.LeaveRequest$createdByArgs<ExtArgs>
   physicalDocumentReceivedBy?: boolean | Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs>
   returnConfirmedBy?: boolean | Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs>
+  documentWaivedBy?: boolean | Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequest"]>
 
 export type LeaveRequestSelectScalar = {
@@ -6031,12 +6828,16 @@ export type LeaveRequestSelectScalar = {
   returnToDutyRequired?: boolean
   returnConfirmedAt?: boolean
   returnConfirmedByUserId?: boolean
+  evaluation?: boolean
+  documentWaivedAt?: boolean
+  documentWaivedByUserId?: boolean
+  documentWaiverReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "shortNoticeReason" | "shortNoticeDaysGiven" | "coverEmployeeId" | "returnToDutyRequired" | "returnConfirmedAt" | "returnConfirmedByUserId" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
+export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "shortNoticeReason" | "shortNoticeDaysGiven" | "coverEmployeeId" | "returnToDutyRequired" | "returnConfirmedAt" | "returnConfirmedByUserId" | "evaluation" | "documentWaivedAt" | "documentWaivedByUserId" | "documentWaiverReason" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
 export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -6048,6 +6849,7 @@ export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.Interna
   createdBy?: boolean | Prisma.LeaveRequest$createdByArgs<ExtArgs>
   physicalDocumentReceivedBy?: boolean | Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs>
   returnConfirmedBy?: boolean | Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs>
+  documentWaivedBy?: boolean | Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs>
   days?: boolean | Prisma.LeaveRequest$daysArgs<ExtArgs>
   approvalSteps?: boolean | Prisma.LeaveRequest$approvalStepsArgs<ExtArgs>
   acknowledgements?: boolean | Prisma.LeaveRequest$acknowledgementsArgs<ExtArgs>
@@ -6068,6 +6870,7 @@ export type LeaveRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types
   createdBy?: boolean | Prisma.LeaveRequest$createdByArgs<ExtArgs>
   physicalDocumentReceivedBy?: boolean | Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs>
   returnConfirmedBy?: boolean | Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs>
+  documentWaivedBy?: boolean | Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs>
 }
 export type LeaveRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -6080,6 +6883,7 @@ export type LeaveRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdBy?: boolean | Prisma.LeaveRequest$createdByArgs<ExtArgs>
   physicalDocumentReceivedBy?: boolean | Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs>
   returnConfirmedBy?: boolean | Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs>
+  documentWaivedBy?: boolean | Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs>
 }
 
 export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6095,6 +6899,7 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     physicalDocumentReceivedBy: Prisma.$UserPayload<ExtArgs> | null
     returnConfirmedBy: Prisma.$UserPayload<ExtArgs> | null
+    documentWaivedBy: Prisma.$UserPayload<ExtArgs> | null
     days: Prisma.$LeaveRequestDayPayload<ExtArgs>[]
     approvalSteps: Prisma.$LeaveApprovalStepPayload<ExtArgs>[]
     acknowledgements: Prisma.$LeaveRequestAcknowledgementPayload<ExtArgs>[]
@@ -6160,6 +6965,17 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     returnToDutyRequired: boolean
     returnConfirmedAt: Date | null
     returnConfirmedByUserId: string | null
+    /**
+     * What the leave rules found at submit (documents needed and why, the
+     * rules and settings used). Frozen like pipelineSnapshot; updated when the dates change.
+     */
+    evaluation: runtime.JsonValue | null
+    /**
+     * HR waived the needed document for this request (leave type allows it).
+     */
+    documentWaivedAt: Date | null
+    documentWaivedByUserId: string | null
+    documentWaiverReason: string | null
     createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -6567,6 +7383,7 @@ export interface Prisma__LeaveRequestClient<T, Null = never, ExtArgs extends run
   createdBy<T extends Prisma.LeaveRequest$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   physicalDocumentReceivedBy<T extends Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   returnConfirmedBy<T extends Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$returnConfirmedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  documentWaivedBy<T extends Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$documentWaivedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   days<T extends Prisma.LeaveRequest$daysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$daysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvalSteps<T extends Prisma.LeaveRequest$approvalStepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$approvalStepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveApprovalStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   acknowledgements<T extends Prisma.LeaveRequest$acknowledgementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$acknowledgementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestAcknowledgementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6635,6 +7452,10 @@ export interface LeaveRequestFieldRefs {
   readonly returnToDutyRequired: Prisma.FieldRef<"LeaveRequest", 'Boolean'>
   readonly returnConfirmedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly returnConfirmedByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
+  readonly evaluation: Prisma.FieldRef<"LeaveRequest", 'Json'>
+  readonly documentWaivedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
+  readonly documentWaivedByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
+  readonly documentWaiverReason: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
@@ -7137,6 +7958,25 @@ export type LeaveRequest$physicalDocumentReceivedByArgs<ExtArgs extends runtime.
  * LeaveRequest.returnConfirmedBy
  */
 export type LeaveRequest$returnConfirmedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * LeaveRequest.documentWaivedBy
+ */
+export type LeaveRequest$documentWaivedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

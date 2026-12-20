@@ -17,6 +17,9 @@ import {
 import { saveLeaveRules, type LeaveRulesFormState } from "@/src/modules/hr/actions/save-leave-rules";
 import type { LeaveForfeitureSettings } from "@/src/modules/hr/lib/leave-forfeiture-settings";
 import {
+  ABSENCE_GAP_BASIS_LABELS,
+  ABSENCE_GAP_DAYS_MAX,
+  type AbsenceGapBasis,
   SHORT_NOTICE_LABELS,
   SHORT_NOTICE_MINIMUM_DAYS_MAX,
   type ShortNoticeMode,
@@ -207,6 +210,57 @@ function ShortNoticeRule({ rules }: { rules: LeaveRulesSettings }) {
   );
 }
 
+function AbsenceGapRule({ rules }: { rules: LeaveRulesSettings }) {
+  const [state, action, pending] = useKeepValuesFormAction(saveLeaveRules, idle);
+  const [basis, setBasis] = useState<AbsenceGapBasis>(rules.absenceGapBasis);
+  useResult(state);
+  return (
+    <form onSubmit={action} className="space-y-4" data-testid="leave-rules-absence-form">
+      <input type="hidden" name="section" value="absences" />
+      <SectionHeading>When separate requests count as one absence</SectionHeading>
+      <p className="text-sm text-muted-foreground">
+        Two requests of the same kind of leave (for example two sick leave requests) count as one absence when the
+        person was back at work for no more than this many days in between. Document rules on each leave type count
+        the whole absence, so an illness split into short requests still needs its certificate.
+      </p>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium">Days back at work that still count as the same absence</span>
+        <Input
+          type="number"
+          name="absenceGapDays"
+          min={0}
+          max={ABSENCE_GAP_DAYS_MAX}
+          step={1}
+          defaultValue={rules.absenceGapDays}
+          className="w-28"
+          required
+        />
+        <span className="block text-xs text-muted-foreground">0 = only requests that follow straight on.</span>
+      </label>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Count those days as</legend>
+        {(Object.keys(ABSENCE_GAP_BASIS_LABELS) as AbsenceGapBasis[]).map((option) => (
+          <label key={option} className="flex items-start gap-3">
+            <input
+              type="radio"
+              name="absenceGapBasis"
+              value={option}
+              checked={basis === option}
+              onChange={() => setBasis(option)}
+              className="mt-1 size-4"
+            />
+            <span className="text-sm">{ABSENCE_GAP_BASIS_LABELS[option]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <Button type="submit" disabled={pending}>
+        <Save />
+        {pending ? "Saving…" : "Save absence rule"}
+      </Button>
+    </form>
+  );
+}
+
 function WaitingPeriods({ leaveTypes }: { leaveTypes: LeaveRulesWaitRow[] }) {
   return (
     <section className="space-y-3" data-testid="leave-rules-waiting">
@@ -357,6 +411,9 @@ export function LeaveRulesSettingsPanel({
       </section>
       <section className="rounded-xl border border-border bg-card p-5">
         <ShortNoticeRule rules={rules} />
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5">
+        <AbsenceGapRule rules={rules} />
       </section>
       <WaitingPeriods leaveTypes={leaveTypes} />
       <section className="rounded-xl border border-border bg-card p-5">

@@ -734,6 +734,51 @@ export const UserMfaFactorStatus = {
 export type UserMfaFactorStatus = (typeof UserMfaFactorStatus)[keyof typeof UserMfaFactorStatus]
 
 
+export const LeaveRuleMatch = {
+  ANY: 'ANY',
+  ALL: 'ALL'
+} as const
+
+export type LeaveRuleMatch = (typeof LeaveRuleMatch)[keyof typeof LeaveRuleMatch]
+
+
+export const LeaveMissingDocumentMode = {
+  BEFORE_SUBMIT: 'BEFORE_SUBMIT',
+  BEFORE_FINAL: 'BEFORE_FINAL',
+  AFTER_FINAL: 'AFTER_FINAL'
+} as const
+
+export type LeaveMissingDocumentMode = (typeof LeaveMissingDocumentMode)[keyof typeof LeaveMissingDocumentMode]
+
+
+export const LeaveDocumentRuleKind = {
+  ALWAYS: 'ALWAYS',
+  CONTINUOUS_OVER: 'CONTINUOUS_OVER',
+  TOTAL_OVER: 'TOTAL_OVER',
+  ABSENCES_OVER: 'ABSENCES_OVER',
+  ORDINARY_USED_UP: 'ORDINARY_USED_UP',
+  CONTINUES_EARLIER: 'CONTINUES_EARLIER'
+} as const
+
+export type LeaveDocumentRuleKind = (typeof LeaveDocumentRuleKind)[keyof typeof LeaveDocumentRuleKind]
+
+
+export const LeaveDayBasis = {
+  CHARGEABLE: 'CHARGEABLE',
+  CALENDAR: 'CALENDAR'
+} as const
+
+export type LeaveDayBasis = (typeof LeaveDayBasis)[keyof typeof LeaveDayBasis]
+
+
+export const LeaveRulePeriod = {
+  LEAVE_YEAR: 'LEAVE_YEAR',
+  LAST_MONTHS: 'LAST_MONTHS'
+} as const
+
+export type LeaveRulePeriod = (typeof LeaveRulePeriod)[keyof typeof LeaveRulePeriod]
+
+
 export const AllowanceTaxClassification = {
   TAXABLE: 'TAXABLE',
   NON_TAXABLE: 'NON_TAXABLE',

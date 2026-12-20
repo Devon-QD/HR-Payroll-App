@@ -70,7 +70,36 @@ export type LeaveRulesSettings = {
   personalFirstMonths: number;
   /** FIRST_MONTHS only: what happens after those months. */
   personalAfterFirstMonths: PersonalAfterFirstMonths;
+  /**
+   * Requests of the same kind of leave separated by no more than this many
+   * days back at work count as one absence (document rules).
+   */
+  absenceGapDays: number;
+  /** WORKING: weekends and holidays in the gap are not counted; CALENDAR: every day is. */
+  absenceGapBasis: AbsenceGapBasis;
 };
+
+export type AbsenceGapBasis = "WORKING" | "CALENDAR";
+
+export const ABSENCE_GAP_BASIS_LABELS: Record<AbsenceGapBasis, string> = {
+  WORKING: "Working days (weekends and public holidays in between don't count)",
+  CALENDAR: "Calendar days (every day in between counts)",
+};
+
+export const ABSENCE_GAP_DAYS_DEFAULT = 2;
+export const ABSENCE_GAP_DAYS_MAX = 30;
+
+export function isAbsenceGapBasis(value: unknown): value is AbsenceGapBasis {
+  return value === "WORKING" || value === "CALENDAR";
+}
+
+/** Whole days 0–30; anything else is null. */
+export function parseAbsenceGapDays(value: unknown): number | null {
+  if (value == null || value === "") return null;
+  const number = typeof value === "number" ? value : Number(value);
+  if (!Number.isInteger(number) || number < 0 || number > ABSENCE_GAP_DAYS_MAX) return null;
+  return number;
+}
 
 export const DEFAULT_LEAVE_RULES: LeaveRulesSettings = {
   shortNotice: "REFUSE",
@@ -78,6 +107,8 @@ export const DEFAULT_LEAVE_RULES: LeaveRulesSettings = {
   personalFromVacation: "CONTRACT",
   personalFirstMonths: PERSONAL_FIRST_MONTHS_DEFAULT,
   personalAfterFirstMonths: "NOT_ALLOWED",
+  absenceGapDays: ABSENCE_GAP_DAYS_DEFAULT,
+  absenceGapBasis: "WORKING",
 };
 
 export function isPersonalFromVacationMode(value: unknown): value is PersonalFromVacationMode {
@@ -127,6 +158,8 @@ export function parseLeaveRulesSettings(value: unknown): LeaveRulesSettings {
     personalAfterFirstMonths: isPersonalAfterFirstMonths(record.personalAfterFirstMonths)
       ? record.personalAfterFirstMonths
       : DEFAULT_LEAVE_RULES.personalAfterFirstMonths,
+    absenceGapDays: parseAbsenceGapDays(record.absenceGapDays) ?? DEFAULT_LEAVE_RULES.absenceGapDays,
+    absenceGapBasis: isAbsenceGapBasis(record.absenceGapBasis) ? record.absenceGapBasis : DEFAULT_LEAVE_RULES.absenceGapBasis,
   };
 }
 

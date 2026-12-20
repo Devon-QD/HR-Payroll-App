@@ -1,5 +1,6 @@
 "use server";
 
+import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -640,6 +641,10 @@ export async function decideLeaveRequest(
           ? LeaveRequestStatus.APPROVED
           : LeaveRequestStatus.REJECTED;
       const approved = outcome.requestStatus === "APPROVED";
+      if (approved) {
+        const held = await leaveDocumentHold(transaction, request.id);
+        if (held) throw new Error(held);
+      }
 
       const requestResult = await transaction.leaveRequest.updateMany({
         where: {

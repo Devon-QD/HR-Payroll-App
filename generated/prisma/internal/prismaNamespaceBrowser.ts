@@ -97,6 +97,8 @@ export const ModelName = {
   LeaveApprovalStep: 'LeaveApprovalStep',
   LeaveRequestAcknowledgement: 'LeaveRequestAcknowledgement',
   LeaveAttachment: 'LeaveAttachment',
+  LeaveDocumentKind: 'LeaveDocumentKind',
+  LeaveDocumentRule: 'LeaveDocumentRule',
   EmployeeCorrespondence: 'EmployeeCorrespondence',
   CorrespondenceTemplate: 'CorrespondenceTemplate',
   EmployeeCredential: 'EmployeeCredential',
@@ -949,6 +951,11 @@ export const LeaveTypeScalarFieldEnum = {
   paySteps: 'paySteps',
   offsetsNisBenefit: 'offsetsNisBenefit',
   chargesWeekendBetween: 'chargesWeekendBetween',
+  documentRulesMatch: 'documentRulesMatch',
+  missingDocumentMode: 'missingDocumentMode',
+  documentDueDays: 'documentDueDays',
+  documentReminderDays: 'documentReminderDays',
+  allowsDocumentWaiver: 'allowsDocumentWaiver',
   leaveYearBasis: 'leaveYearBasis',
   colour: 'colour',
   sortOrder: 'sortOrder',
@@ -1104,6 +1111,10 @@ export const LeaveRequestScalarFieldEnum = {
   returnToDutyRequired: 'returnToDutyRequired',
   returnConfirmedAt: 'returnConfirmedAt',
   returnConfirmedByUserId: 'returnConfirmedByUserId',
+  evaluation: 'evaluation',
+  documentWaivedAt: 'documentWaivedAt',
+  documentWaivedByUserId: 'documentWaivedByUserId',
+  documentWaiverReason: 'documentWaiverReason',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1259,6 +1270,37 @@ export const LeaveAttachmentScalarFieldEnum = {
 } as const
 
 export type LeaveAttachmentScalarFieldEnum = (typeof LeaveAttachmentScalarFieldEnum)[keyof typeof LeaveAttachmentScalarFieldEnum]
+
+
+export const LeaveDocumentKindScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaveDocumentKindScalarFieldEnum = (typeof LeaveDocumentKindScalarFieldEnum)[keyof typeof LeaveDocumentKindScalarFieldEnum]
+
+
+export const LeaveDocumentRuleScalarFieldEnum = {
+  id: 'id',
+  leaveTypeId: 'leaveTypeId',
+  kind: 'kind',
+  days: 'days',
+  count: 'count',
+  dayBasis: 'dayBasis',
+  period: 'period',
+  periodMonths: 'periodMonths',
+  documentKindId: 'documentKindId',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type LeaveDocumentRuleScalarFieldEnum = (typeof LeaveDocumentRuleScalarFieldEnum)[keyof typeof LeaveDocumentRuleScalarFieldEnum]
 
 
 export const EmployeeCorrespondenceScalarFieldEnum = {

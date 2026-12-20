@@ -9,6 +9,9 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
+  ABSENCE_GAP_DAYS_MAX,
+  isAbsenceGapBasis,
+  parseAbsenceGapDays,
   isPersonalAfterFirstMonths,
   isPersonalFromVacationMode,
   isShortNoticeMode,
@@ -41,7 +44,17 @@ export async function saveLeaveRules(
   const current = parseLeaveRulesSettings(organizationRules?.value);
   let value: LeaveRulesSettings;
 
-  if (formData.get("section") === "notice") {
+  if (formData.get("section") === "absences") {
+    const absenceGapBasis = formData.get("absenceGapBasis");
+    if (!isAbsenceGapBasis(absenceGapBasis)) {
+      return { status: "error", message: "Choose whether the gap counts working days or calendar days." };
+    }
+    const absenceGapDays = parseAbsenceGapDays(formData.get("absenceGapDays"));
+    if (absenceGapDays == null) {
+      return { status: "error", message: `Enter the days back at work, from 0 to ${ABSENCE_GAP_DAYS_MAX}.` };
+    }
+    value = { ...current, absenceGapDays, absenceGapBasis };
+  } else if (formData.get("section") === "notice") {
     const shortNotice = formData.get("shortNotice");
     if (!isShortNoticeMode(shortNotice)) {
       return { status: "error", message: "Choose whether leave can be asked for at short notice." };
@@ -95,7 +108,7 @@ export async function saveLeaveRules(
         settingCode: LEAVE_RULES_SETTING_CODE,
         moduleKey: "leave",
         name: "Leave rules",
-        description: "Personal leave and vacation, and leave asked for at short notice.",
+        description: "Personal leave and vacation, leave asked for at short notice, and when separate requests count as one absence.",
         dataType: SettingDataType.JSON,
         value,
         status: ConfigurationStatus.ACTIVE,

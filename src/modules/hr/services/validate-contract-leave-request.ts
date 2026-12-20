@@ -16,7 +16,8 @@ import {
   assertPersonalLeaveSliceFits,
   planPersonalLeaveFromVacation,
 } from "@/src/modules/hr/lib/personal-leave-from-vacation";
-import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
+import type { LeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules";
+import { evaluateLeaveDocuments } from "@/src/modules/hr/services/evaluate-leave-documents";
 import { calculateLeaveDays } from "@/src/modules/hr/services/calculate-leave-days";
 import {
   findContractVacationLeaveBalance,
@@ -38,7 +39,8 @@ export type ValidatedContractLeaveRequest = {
   leaveTypeId: string;
   leaveBalanceId: string | null;
   requestedQuantity: Prisma.Decimal;
-  requiresDocument: boolean;
+  /** The leave rules check (documents needed and why), saved on the request. */
+  evaluation: LeaveEvaluation;
   days: {
     leaveDate: Date;
     quantity: Prisma.Decimal;
@@ -213,6 +215,7 @@ export async function validateContractLeaveRequest({
   actorUserId = null,
   givesBack = null,
   approved = null,
+  requestId = null,
 }: {
   employeeId: string;
   contractId: string;
@@ -241,6 +244,8 @@ export async function validateContractLeaveRequest({
    * the first-months rule) are not asked again. Balance and limits still are.
    */
   approved?: { startDate: Date; endDate: Date } | null;
+  /** Changing an existing request: it is left out of its own leave history. */
+  requestId?: string | null;
 }): Promise<ValidatedContractLeaveRequest> {
   const shortens = shortensApprovedLeave({ startDate, endDate }, approved);
 
@@ -288,8 +293,6 @@ export async function validateContractLeaveRequest({
       allowsNegativeBalance: true,
       chargesWeekendBetween: true,
       maximumConsecutiveDays: true,
-      requiresDocument: true,
-      documentRequiredAfter: true,
       minimumNoticeDays: true,
       name: true,
       waitBeforeUseMonths: true,
@@ -367,14 +370,6 @@ export async function validateContractLeaveRequest({
     );
   }
 
-  // Threshold uses calculated leave quantity (SICK sandwich included), not
-  // calendar span. documentRequiredAfter means strictly after N days (> N).
-  const documentRequired = isLeaveDocumentRequired({
-    requiresDocument: leaveType.requiresDocument,
-    documentRequiredAfter: leaveType.documentRequiredAfter?.toString() ?? null,
-    requestedQuantity: calculation.requestedQuantity.toString(),
-  });
-
   // Leave dated in a later leave/contract year of this contract: that year's
   // balances are opened now (only missing rows; audited) so it can be booked.
   await openLeaveYearForDate(contractId, startDate, { actorUserId });
@@ -419,6 +414,22 @@ export async function validateContractLeaveRequest({
           : "."),
     );
   }
+
+  // Documents: the leave type's rules over the whole absence (Leave rules).
+  const evaluation = await evaluateLeaveDocuments({
+    organizationId: contract.employee.organizationId,
+    employeeId,
+    leaveTypeId,
+    leaveTypeName: leaveType.name,
+    category: leaveType.category,
+    startDate,
+    endDate,
+    quantity: Number(calculation.requestedQuantity.toString()),
+    excludeRequestId: requestId,
+    leaveYear: balance ? { start: balance.cycleStart, end: balance.cycleEnd } : null,
+    available: balance && available ? Number(available.toString()) : null,
+    requiresBalance: leaveType.requiresBalance,
+  });
 
   const leaveYears = await loadContractLeaveYears(contractId);
 
@@ -530,7 +541,7 @@ export async function validateContractLeaveRequest({
     leaveTypeId,
     leaveBalanceId: balance?.id ?? null,
     requestedQuantity: calculation.requestedQuantity,
-    requiresDocument: documentRequired,
+    evaluation,
     days: calculation.days,
     vacationSliceQuantity,
     vacationLeaveBalanceId,

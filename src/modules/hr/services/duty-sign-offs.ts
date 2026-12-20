@@ -379,7 +379,7 @@ async function planLastDay(organizationId: string, leaveRequestId: string, pick:
   const last = leave && (await pick(leave));
   if (!leave || !last) return null;
   const endDate = at(last);
-  const plan = await validateContractLeaveRequest({ employeeId: leave.employeeId, contractId: leave.contractId, leaveTypeId: leave.leaveTypeId, startDate: leave.startDate, endDate, skipNotice: true, approved: { startDate: leave.startDate, endDate: approvedEnd ?? leave.endDate }, givesBack: { leaveBalanceId: leave.leaveBalanceId, quantity: leave.requestedQuantity, vacationSliceQuantity: leave.vacationSliceQuantity } });
+  const plan = await validateContractLeaveRequest({ employeeId: leave.employeeId, contractId: leave.contractId, leaveTypeId: leave.leaveTypeId, startDate: leave.startDate, endDate, skipNotice: true, approved: { startDate: leave.startDate, endDate: approvedEnd ?? leave.endDate }, givesBack: { leaveBalanceId: leave.leaveBalanceId, quantity: leave.requestedQuantity, vacationSliceQuantity: leave.vacationSliceQuantity }, requestId: leave.id });
   // Leave that was never taken from a balance (entered from old records) still isn't.
   const same = leave.leaveBalanceId ? {} : { leaveBalanceId: null, vacationSliceQuantity: null, vacationLeaveBalanceId: null };
   const to = { ...plan, ...same, startDate: leave.startDate, endDate };

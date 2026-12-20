@@ -1,5 +1,6 @@
 "use server";
 
+import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { revalidatePath } from "next/cache";
 
 import {
@@ -324,6 +325,8 @@ export async function acknowledgeLeaveRequest(
       const complete = allAcknowledgementsComplete(remaining);
 
       if (complete && isCategoryAckPipeline) {
+        const held = await leaveDocumentHold(transaction, request.id);
+        if (held) throw new Error(held);
         const terminal = resolveCategoryAcknowledgeTerminal();
         const requestResult = await transaction.leaveRequest.updateMany({
           where: {

@@ -19,7 +19,7 @@ import {
   type StepActorAuthority,
 } from "@/src/modules/hr/lib/workflow-step-authority";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
-import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
+import { canAddLeaveDocument, leaveDocumentStatus, leaveDocumentWaivable } from "@/src/modules/hr/lib/leave-document-rules";
 import {
   assertLeaveRequestSameOrganization,
   isActorOwnLeaveRequest,
@@ -131,20 +131,32 @@ function serializeRequest(request: {
     firstName: string;
     lastName: string;
   } | null;
+  evaluation?: unknown;
+  documentWaivedAt?: Date | null;
+  documentWaiverReason?: string | null;
+  documentWaivedBy?: {
+    firstName: string;
+    lastName: string;
+  } | null;
   _count?: {
     attachments: number;
   };
 }) {
-  const documentRequired = isLeaveDocumentRequired({
-    requiresDocument: request.leaveType.requiresDocument ?? false,
-    documentRequiredAfter:
-      request.leaveType.documentRequiredAfter?.toString() ?? null,
-    requestedQuantity: request.requestedQuantity.toString(),
-  });
   const hasDigitalAttachment = (request._count?.attachments ?? 0) > 0;
   const physicalDocumentReceived = Boolean(request.physicalDocumentReceivedAt);
-  const documentSatisfied =
-    !documentRequired || hasDigitalAttachment || physicalDocumentReceived;
+  const documents = leaveDocumentStatus({
+    evaluation: request.evaluation,
+    legacy: {
+      requiresDocument: request.leaveType.requiresDocument ?? false,
+      documentRequiredAfter: request.leaveType.documentRequiredAfter?.toString() ?? null,
+      requestedQuantity: request.requestedQuantity.toString(),
+    },
+    attachmentCount: request._count?.attachments ?? 0,
+    physicalDocumentReceived,
+    waived: request.documentWaivedAt != null,
+  });
+  const documentRequired = documents.required;
+  const documentSatisfied = documents.satisfied;
 
   return {
     id: request.id,
@@ -168,6 +180,13 @@ function serializeRequest(request: {
     createdAt: request.createdAt.toISOString(),
     documentRequired,
     documentSatisfied,
+    /** Why a document is needed, which, by when, and whether the decision waits for it. */
+    documents,
+    documentWaivedAt: request.documentWaivedAt?.toISOString() ?? null,
+    documentWaiverReason: request.documentWaiverReason ?? null,
+    documentWaivedByName: request.documentWaivedBy
+      ? `${request.documentWaivedBy.firstName} ${request.documentWaivedBy.lastName}`
+      : null,
     hasDigitalAttachment,
     physicalDocumentReceived,
     physicalDocumentReceivedAt:
@@ -260,6 +279,10 @@ const requestSelect = {
   createdAt: true,
   physicalDocumentReceivedAt: true,
   physicalDocumentNote: true,
+  evaluation: true,
+  documentWaivedAt: true,
+  documentWaiverReason: true,
+  documentWaivedBy: { select: { firstName: true, lastName: true } },
   returnToDutyRequired: true,
   returnConfirmedAt: true,
   returnConfirmedBy: {
@@ -411,6 +434,10 @@ const listRequestSelect = {
   createdAt: true,
   physicalDocumentReceivedAt: true,
   physicalDocumentNote: true,
+  evaluation: true,
+  documentWaivedAt: true,
+  documentWaiverReason: true,
+  documentWaivedBy: { select: { firstName: true, lastName: true } },
   physicalDocumentReceivedBy: {
     select: {
       firstName: true,
@@ -1103,8 +1130,9 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       })
     : "none";
 
+  const serialized = serializeRequest(request);
   return {
-    ...serializeRequest(request),
+    ...serialized,
     submittedByName: request.createdBy ? `${request.createdBy.firstName} ${request.createdBy.lastName}`.trim() : null,
     attachments: (hideDocuments ? [] : request.attachments).map((attachment) => ({
       id: attachment.id,
@@ -1174,6 +1202,21 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     cancelByHr: request.status === "APPROVED" && canManageLeave && !isOwner,
     /** Admin hard-delete (leave.manage) — restores balance when still consumed. */
     canDelete: canManageLeave,
+    /** The person, HR or anyone on the route may add a document while the leave is open or taken. */
+    canAddDocument: canAddLeaveDocument({
+      status: request.status,
+      isOwner,
+      canManageLeave,
+      isOnRoute:
+        governed.documents ||
+        request.approvalSteps.some((step) => step.approverUserId === user.id) ||
+        request.acknowledgements.some((item) => item.acknowledgerUserId === user.id),
+    }),
+    /** HR may waive a missing document where the leave type allows it (never on their own leave). */
+    canWaiveDocument:
+      canManageLeave &&
+      !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
+      leaveDocumentWaivable({ status: request.status, outstanding: serialized.documents.outstanding, allowsWaiver: serialized.documents.allowsWaiver }),
     /** HR / assigned workflow actor may record a physical supporting document. */
     canRecordPhysicalDocument:
       !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
