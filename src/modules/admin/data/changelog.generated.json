@@ -1,5 +1,82 @@
 [
   {
+    "version": "v0.231.0",
+    "title": "Sick leave register, Sick leave report and Sick leave pay",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Step 8a of extended sick leave (docs/sick-leave/DESIGN.md §20)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**People → Leave → Sick leave cases:** every case in one list.",
+                "children": [
+                  {
+                    "text": "**Tabs:** Open, Waiting decision, Review due, Closed, All.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Filters:** department, policy, and when the case started.",
+                    "children": []
+                  },
+                  {
+                    "text": "**For each case:** ordinary, extended and not-decided working days, the pay class now, and what it needs next with the date.",
+                    "children": []
+                  },
+                  {
+                    "text": "Download Excel and Print.",
+                    "children": []
+                  },
+                  {
+                    "text": "Opened from the Leave page's \"Leave actions\" menu, or Ctrl+K.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Reports → Sick leave:** ordinary and extended sick days for any dates, by department, by month and by pay class. It shows days not decided yet and who is on extended sick leave today. The Excel download has three sheets.",
+                "children": []
+              },
+              {
+                "text": "**Reports → Sick leave pay (for Finance):** each case with something for pay:",
+                "children": [
+                  {
+                    "text": "days held with no pay until decided;",
+                    "children": []
+                  },
+                  {
+                    "text": "what posted payslips held;",
+                    "children": []
+                  },
+                  {
+                    "text": "what the next regular payslip settles (back pay is taxed when paid);",
+                    "children": []
+                  },
+                  {
+                    "text": "NIS sickness benefit still to confirm or take off.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "None of them show medical detail.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.230.0",
     "title": "Sick leave case reminders, reviews, closing and reopening",
     "sections": [

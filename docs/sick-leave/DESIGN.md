@@ -511,3 +511,37 @@ Tests at each step: pure tests for the evaluator and pay maths (exhausted and pa
   - "Ordinary sick days almost used": the existing leave balance alerts cover it.
   - "Pay class changed" messages: the decision subject already messages the employee.
   - "Finance pay adjustment waiting": step 8's Finance view.
+
+## 20. As built: step 8a (register, reports and the Finance view)
+
+Step 8 is split in two. 8a (v0.231.0) is the register and the reports; 8b is the policy templates and policy import/export.
+
+- **One loader.** `get-sick-case-register.ts` reads every case once: leave days (with their ORDINARY/EXTENDED portion), decided periods with pay class, and the same case facts the reminders use. Those facts now come from one shared function, `sickCaseFactsOf` in `get-sick-case-alerts.ts`, so Home, the calendar and the register agree.
+- **Pure rules.** `sick-register.ts` (tested) works out each row:
+  - ordinary, extended and not-decided **working days**, from the leave days, not calendar days;
+  - the pay class now, from the latest decided period;
+  - the next thing the case needs, from the same reminder rules with a longer look-ahead;
+  - which tabs a case belongs to.
+
+  It also adds up the report totals (by month, pay class and department, and who is on extended leave today) and Finance's rows.
+- **People → Leave → Sick leave cases** (`/people/leave/sick-cases`):
+  - tabs: Open, Waiting decision (a decision waits or days are undecided), Review due, Closed, All;
+  - filters: department, policy, and the case's first day;
+  - columns: case and status, person, since/to, ordinary, extended, not decided, pay class now (colour dot), next and when;
+  - Download Excel, CSV and Print;
+  - who can see it: `leave.medical.view`, `leave.manage` or `payroll.view`, the same people who can open a case without a workflow task. It is linked from the Leave page's "Leave actions" menu and the Ctrl+K palette.
+- **Reports → People & HR → Sick leave:**
+  - a date range (default 1 January to today) and a department filter;
+  - tiles, then tables by department, by month (ordinary against extended) and extended days by pay class, with "Not decided yet" last;
+  - the Excel file has three sheets;
+  - permission `leave.manage` (plus `reports.view`, as for every report). Medical-only and payroll-only viewers use the register instead, so the Reports menu's permissions do not change.
+- **Reports → Payroll → Sick leave pay** (the design's Finance view). Each case with something for pay:
+  - extended days held with no pay until decided;
+  - held on posted payslips so far;
+  - what the next regular payslip settles (pay back, or overpaid), using the case page's own monthly sum, now shared as `sickPayByMonth`;
+  - NIS claims still to confirm, with their estimate;
+  - confirmed NIS still to take off. This counts only where the leave has a NIS benefit offset; that rule is now one function, `nisClaimPay`, used by the case page too.
+
+  Payroll view permissions.
+- **No medical detail** appears anywhere: no reasons, review notes or documents.
+- **Left for 8b:** the five policy templates (imported as drafts with empty numbers, Q8) and policy export and import as JSON.
