@@ -1,5 +1,60 @@
 [
   {
+    "version": "v0.224.0",
+    "title": "Leave document rules",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Each leave type says when a document is needed, in rules.** On the leave type page, under Supporting documents, add one or more rules: every request; one absence longer than N days; more than N days of this leave in the leave year or the last N months; more than N separate absences in a period; the balance is used up; or the request carries on an earlier absence. With more than one rule, choose \"any\" or \"all\". Each rule says which document it asks for.",
+                "children": []
+              },
+              {
+                "text": "**Requests next to each other count as one absence.** Two sick requests with only a short gap back at work between them (Leave rules → \"When separate requests count as one absence\", 2 working days to start with) are judged as one absence, so an illness sent as several short requests still needs its certificate.",
+                "children": []
+              },
+              {
+                "text": "**What happens while the document is missing is a choice per leave type:** it must come with the request (how it worked before), the request can be sent and the final decision waits for it, or the request can be decided and stays flagged until it comes. New leave types start on \"the final decision waits for it\", with 5 working days after the leave ends to bring it and a reminder every 2 days.",
+                "children": []
+              },
+              {
+                "text": "**The request form shows what is needed and why** while the dates are chosen, using the same check the server runs when the request is sent. Plan my leave sends people to the full form only when the document must come with the request.",
+                "children": []
+              },
+              {
+                "text": "**Documents can be added later.** The person, HR or anyone on the approval route can add a file to a request after it was sent. HR can waive a missing document on one request, with a reason, where the leave type allows it; the reason and who waived it are on the request and in the audit log.",
+                "children": []
+              },
+              {
+                "text": "**Reminders and an overdue notice.** A daily job reminds the person until the due date, then tells them and HR once that it is overdue.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Leave → Leave documents:** the documents rules can ask for. Four to start with: Medical certificate, Continuing medical certificate, Fitness to work certificate, Other supporting document. Add, rename, stop offering or delete them (one still asked for by a rule cannot be deleted).",
+                "children": []
+              },
+              {
+                "text": "The leave register reads the same rules, and shows \"Waived\" where a document was waived.",
+                "children": []
+              },
+              {
+                "text": "Step 1 of the extended sick leave work (design and the owner's decisions in `docs/sick-leave/DESIGN.md`).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.223.0",
     "title": "Tidy model names",
     "sections": [
