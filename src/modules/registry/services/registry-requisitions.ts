@@ -7,6 +7,7 @@ import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { canEditRecord, canSeeRecord, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { isCancelledOrVoided } from "@/src/modules/registry/lib/registry-rules";
 import {
   REQUISITION_MAX_LINES,
   capabilityOn,
@@ -170,7 +171,7 @@ async function loadForChange(tx: Tx, viewer: RegistryViewer, recordId: string) {
   const requester = record.requisition.requesterUserId === viewer.userId;
   if (!requester && !canEditRecord(viewer, record)) throw new RegistryError("Only the requester or someone who can edit the reference can change it.");
   if (record.legalHold) throw new RegistryError("This reference is on legal hold, so it can't be changed. Ask a Registry manager to lift the hold first.");
-  if (record.adminStatus === "CANCELLED") throw new RegistryError("This reference has been cancelled, so it can't be changed.");
+  if (isCancelledOrVoided(record.issuanceStatus)) throw new RegistryError("This reference has been cancelled or voided, so its requisition can't be changed.");
   return { record, requisition: record.requisition };
 }
 

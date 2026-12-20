@@ -84,6 +84,11 @@ export function coerceConfidentiality(value: unknown): Confidentiality {
 }
 
 /** Reference status (what happened to the number itself). */
+/** A reference that was cancelled or voided: kept in the register, never changed again. */
+export function isCancelledOrVoided(issuanceStatus: string): boolean {
+  return issuanceStatus === "CANCELLED" || issuanceStatus === "VOIDED";
+}
+
 export const ISSUANCE_STATUSES = [
   "DRAFT",
   "RESERVED",

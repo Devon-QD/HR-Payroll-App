@@ -1,5 +1,28 @@
 [
   {
+    "version": "v0.219.0",
+    "title": "Cancelled references stay unchanged",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A cancelled or voided reference's requisition can no longer be changed.** The check that should have stopped this was looking in the wrong place, so after cancelling a reference its requisition lines, approvals and other details could still be edited. Now anyone who tries is told the reference was cancelled or voided. Nothing already saved is changed.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.218.0",
     "title": "Safeguards in the database",
     "sections": [
