@@ -121,7 +121,7 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   await shot(page, "phone");
 });
 
-const TURN = 4_500;
+const TURN = 5_500;
 const position = (page: Page) => card(page).locator(".nx-focus-position");
 const button = (page: Page, name: string) => card(page).getByRole("button", { name, exact: true });
 

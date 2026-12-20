@@ -18,7 +18,15 @@ export function PersonAvatar({
   employeeId?: string;
 }) {
   const avatar = <Avatar name={name} photoUrl={photoUrl} size={size} />;
-  return employeeId ? <PersonPreview employeeId={employeeId}>{avatar}</PersonPreview> : avatar;
+  // The wrapper never shrinks: squeezed beside a long name, the photo would spill
+  // past it and the gap to the words would close.
+  return employeeId ? (
+    <PersonPreview employeeId={employeeId} className="shrink-0">
+      {avatar}
+    </PersonPreview>
+  ) : (
+    avatar
+  );
 }
 
 function Avatar({

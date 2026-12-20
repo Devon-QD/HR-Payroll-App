@@ -43,8 +43,8 @@ import "./dashboard-spotlight.css";
 import "./needs-you-focus.css";
 
 const QUEUE_SIZE = 5;
-/** Long enough to read a name, a job and a date. */
-const TURN_MS = 4500;
+/** Long enough to read a name, a job and a date, with an unhurried hand-over. */
+const TURN_MS = 5500;
 
 const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
   leave: CalendarDays,
