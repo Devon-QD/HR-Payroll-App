@@ -23,7 +23,8 @@ import {
 import { createAsset } from "@/src/modules/assets/actions/manage-asset";
 import { checkSubmittedCategoryValues } from "@/src/modules/assets/data/get-asset-categories";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
-import { describeIdentifierMatch, findIdentifierMatches } from "@/src/modules/assets/data/find-identifier-matches";
+import { describeIdentifierMatch, findIdentifierMatches, findSerialBatchMatches } from "@/src/modules/assets/data/find-identifier-matches";
+import { batchSerialProblems, parseSerialLines } from "@/src/modules/assets/lib/serial-lines";
 import { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -101,6 +102,18 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
       await getAssetAccess(),
     );
     for (const match of matches) fieldErrors[match.field] ??= describeIdentifierMatch(match);
+  } else if (kind === "ASSET") {
+    // A batch is checked now too: serials repeated inside it, already on the
+    // register (archived ones included) or waiting in another review.
+    const primary = parseSerialLines(draftValue(payload, "serialNumbers"));
+    const accessory = draftValue(payload, "pairAccessories") === "1" ? parseSerialLines(draftValue(payload, "accessorySerialNumbers")) : [];
+    const inBatch = batchSerialProblems(primary, accessory);
+    const resubmittedId = typeof formData.get("draftId") === "string" ? String(formData.get("draftId")) : null;
+    const onFile = inBatch.length ? [] : await findSerialBatchMatches(organizationId, [...primary, ...accessory], { excludeDraftId: resubmittedId }, await getAssetAccess());
+    const problems = [...inBatch.map((p) => p.message), ...onFile.map((m) => m.message)];
+    if (problems.length) {
+      fieldErrors.serialNumbers = problems.length === 1 ? problems[0] : `${problems.length} serials need a look: ${problems.slice(0, 5).join(" ")}${problems.length > 5 ? " …" : ""}`;
+    }
   }
   if (Object.keys(fieldErrors).length) {
     const first = Object.values(fieldErrors)[0];

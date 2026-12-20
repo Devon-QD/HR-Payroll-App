@@ -45,6 +45,8 @@ import {
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { ModelNameFields } from "@/src/modules/assets/components/model-name-fields";
+import type { ModelNameOptions } from "@/src/modules/assets/data/get-model-names";
 import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import {
   AdvancedOnly,
@@ -108,6 +110,7 @@ export function AssetForm({
   classificationOptions = [],
   categoryDefaults = {},
   supplierNames = [],
+  modelNames = { makes: [], models: [] },
   notice = null,
 }: {
   asset?: AssetDetail | null;
@@ -126,6 +129,8 @@ export function AssetForm({
   categoryDefaults?: Record<string, CategoryClassificationDefaults>;
   /** The shared supplier register's names, suggested as you type. */
   supplierNames?: string[];
+  /** The register's makes and models, suggested as you type (one spelling each). */
+  modelNames?: ModelNameOptions;
   /** A line under the title, such as "Filled in from another HP LaserJet". */
   notice?: React.ReactNode;
 }) {
@@ -285,15 +290,12 @@ export function AssetForm({
               </select>
             </label>
 
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Manufacturer / brand</span>
-              <Input name="manufacturer" defaultValue={asset?.manufacturer ?? ""} placeholder="e.g. Dell" />
-            </label>
-
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Model</span>
-              <Input name="modelName" defaultValue={asset?.modelName ?? ""} placeholder="e.g. Latitude 5540" />
-            </label>
+            <ModelNameFields
+              options={modelNames}
+              defaultMake={asset?.manufacturer ?? ""}
+              defaultModel={asset?.modelName ?? ""}
+              testIdPrefix="asset-names"
+            />
 
             <IdentifierInput
               name="serialNumber"

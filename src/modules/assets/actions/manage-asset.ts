@@ -13,6 +13,7 @@ import {
   type ClassificationKind,
 } from "@/src/modules/assets/lib/asset-classification-lists";
 import { supplierIdFor } from "@/src/modules/inventory/services/supplier-link";
+import { settleModelNames } from "@/src/modules/assets/data/get-model-names";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { refreshExits } from "@/src/modules/hr/services/refresh-exits";
 import { receiveWhileLeaving } from "@/src/modules/assets/services/exit-assets";
@@ -692,6 +693,8 @@ export async function createAsset(
   if (!organizationId) {
     return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
   }
+  // One spelling per make and model: "hp laserjet  m404" is saved as the register's "HP" "LaserJet M404".
+  Object.assign(validation.values, await settleModelNames(organizationId, validation.values));
   const resolved = await resolveAssetCategory(
     organizationId,
     formData,
@@ -838,11 +841,19 @@ export async function updateAsset(
       usageClassificationId: true,
       mobilityClassificationId: true,
       ownershipClassificationId: true,
+      manufacturer: true,
+      modelName: true,
     },
   });
 
   if (!existing) {
     return { status: "error", message: ASSET_NOT_FOUND };
+  }
+  // A make or model changed here is saved in the register's spelling; one left as it was stays untouched.
+  if (validation.values.manufacturer !== existing.manufacturer || validation.values.modelName !== existing.modelName) {
+    const settled = await settleModelNames(organizationId, validation.values);
+    if (validation.values.manufacturer !== existing.manufacturer) validation.values.manufacturer = settled.manufacturer;
+    if (validation.values.modelName !== existing.modelName) validation.values.modelName = settled.modelName;
   }
 
   const resolved = await resolveAssetCategory(

@@ -1,5 +1,6 @@
 import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
 import type { Metadata } from "next";
+import { getModelNameOptions } from "@/src/modules/assets/data/get-model-names";
 import { notFound, redirect } from "next/navigation";
 
 import { DraftPrefill } from "@/src/modules/admin/components/draft-prefill";
@@ -37,7 +38,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
   if (!capabilities) redirect("/login");
   if (!capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit)) notFound();
 
-  const [locations, categories, departments, classificationOptions, categoryDefaults, draft, supplierNames] = await Promise.all([
+  const [locations, categories, departments, classificationOptions, categoryDefaults, draft, supplierNames, modelNames] = await Promise.all([
     getAssetLocations(),
     organizationId ? getRegistrationCategories(organizationId) : Promise.resolve([]),
     organizationId ? getDepartmentOptions(organizationId) : Promise.resolve([]),
@@ -47,6 +48,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
       ? getReturnedDraftForEdit(organizationId, "ASSET", params.draft, capabilities.userId)
       : Promise.resolve(null),
     organizationId ? listSupplierNames(organizationId) : Promise.resolve([]),
+    organizationId ? getModelNameOptions(organizationId) : Promise.resolve({ makes: [], models: [] }),
   ]);
   // "Add another of this model": the shared details of the machine named, scoped to what this person may see.
   const access = !draft && params.like ? await getAssetAccess() : null;
@@ -62,6 +64,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
         categoryDefaults={categoryDefaults}
         draftId={draft?.id}
         supplierNames={supplierNames}
+        modelNames={modelNames}
         notice={
           like ? (
             <p className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground" data-testid="asset-like-note">

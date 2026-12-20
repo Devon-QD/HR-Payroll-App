@@ -4,6 +4,8 @@
  * it, approves). Client-safe and pure.
  */
 
+import { parseSerialLines } from "@/src/modules/assets/lib/serial-lines";
+
 export type DraftKind = "EMPLOYEE" | "ASSET";
 
 /** Who may enter a draft, and who may approve one (approvers can also enter). */
@@ -55,10 +57,7 @@ export function isBulkReceiveDraft(payload: DraftPayload): boolean {
 }
 
 export function bulkReceiveCount(payload: DraftPayload): number {
-  return first(payload, "serialNumbers")
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean).length;
+  return parseSerialLines(first(payload, "serialNumbers")).length;
 }
 
 export function draftTitle(kind: DraftKind, payload: DraftPayload): string {

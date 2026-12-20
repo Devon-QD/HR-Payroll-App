@@ -1,4 +1,4 @@
-import { Copy, Layers, Send } from "lucide-react";
+import { Copy, CopyPlus, Layers, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
@@ -10,7 +10,8 @@ import { modelStockLine } from "@/src/modules/assets/lib/model-stock";
 
 /**
  * On an asset's page: every machine of the same model, where each one is and
- * the stock issued to it (heaviest first), plus "Add another of this model".
+ * the stock issued to it (heaviest first), plus "Add another of this model"
+ * and "Add several of this model" (Bulk receive, details filled in).
  */
 export function SameModelCard({
   assetId,
@@ -32,10 +33,16 @@ export function SameModelCard({
   const others = view.rows.filter((r) => !r.isThis).length;
   if (others === 0 && !canAdd) return null;
   const addButton = canAdd ? (
-    <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/assets/new?like=${assetId}`} />} data-testid="add-same-model">
-      <Copy aria-hidden />
-      Add another of this model
-    </Button>
+    <span className="flex flex-wrap gap-2">
+      <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/assets/new?like=${assetId}`} />} data-testid="add-same-model">
+        <Copy aria-hidden />
+        Add another of this model
+      </Button>
+      <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/assets/receive?like=${assetId}`} />} data-testid="add-several-same-model">
+        <CopyPlus aria-hidden />
+        Add several of this model
+      </Button>
+    </span>
   ) : null;
   return (
     <CalmCard

@@ -219,6 +219,54 @@ test("same model: the asset page lists its twins and adds another with the model
   await expect(form.locator('[name="serialNumber"]')).toHaveValue("");
 });
 
+test("several of one model: Bulk receive opens filled in, keeps one spelling, and catches repeated serials", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/assets");
+  const first = page.locator('a[href^="/assets?"][href*="asset="]').filter({ visible: true }).first();
+  await first.waitFor({ timeout: 30_000 }).catch(() => undefined);
+  test.skip((await first.count()) === 0, "no asset on this copy");
+  const assetId = new URL((await first.getAttribute("href"))!, "https://x").searchParams.get("asset");
+  await page.goto(`/assets/${assetId}`);
+  await expect(page.getByRole("heading", { name: "Custody" })).toBeVisible({ timeout: 30_000 });
+  const card = page.getByTestId("same-model");
+  test.skip((await card.count()) === 0, "this asset has no model recorded");
+
+  await card.getByTestId("add-several-same-model").click();
+  await expect(page).toHaveURL(new RegExp(`/assets/receive\\?like=${assetId}`), { timeout: 30_000 });
+  await expect(page.getByTestId("bulk-like-note")).toBeVisible({ timeout: 30_000 });
+  const form = page.getByTestId("bulk-receive-form");
+  const model = form.getByTestId("bulk-names-model");
+  await expect(model).not.toHaveValue("", { timeout: 10_000 });
+  const spelling = await model.inputValue();
+
+  // Typed again with other capitals and spaces: the register's spelling comes back.
+  await model.fill(`  ${spelling.toLowerCase().replace(/ /g, "  ")} `);
+  await form.getByTestId("bulk-serials").click();
+  await expect(model).toHaveValue(spelling);
+  await expect(form.getByTestId("bulk-names-model-hint")).toHaveAttribute("data-kind", "same");
+
+  // One letter off: "Did you mean …?", and one click puts the register's name back.
+  if (spelling.replace(/[^A-Za-z0-9]/g, "").length >= 4) {
+    await model.fill(`${spelling}Q`);
+    await form.getByTestId("bulk-serials").click();
+    const hint = form.getByTestId("bulk-names-model-hint");
+    await expect(hint).toHaveAttribute("data-kind", "close");
+    await hint.getByRole("button", { name: spelling, exact: true }).click();
+    await expect(model).toHaveValue(spelling);
+  }
+
+  // Serials: counted as you go; the same one twice (dashes and capitals aside) is caught before sending.
+  const stamp = Date.now().toString(36).toUpperCase();
+  await form.getByTestId("bulk-serials").fill(`E2E-${stamp}-1\nE2E-${stamp}-2\ne2e ${stamp} 1`);
+  await expect(form.getByTestId("bulk-serials-count")).toHaveText("3 serials");
+  await expect(form.getByTestId("bulk-serials-problems")).toContainText(`is the same serial as E2E-${stamp}-1`);
+  // Sending is refused with the same reason, and nothing goes to review.
+  await form.getByRole("button", { name: "Submit for review" }).first().click();
+  await expect(page.getByRole("alert").filter({ hasText: "same serial" })).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/assets\/receive/);
+  await expect(form.getByTestId("bulk-serials")).not.toHaveValue("");
+});
+
 test("Deploy from store opens, and a model with machines on the shelf lists them to hand out", async ({ page }) => {
   await signIn(page);
   await page.goto("/assets/deploy");

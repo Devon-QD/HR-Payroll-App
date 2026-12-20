@@ -8,6 +8,10 @@ import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
 import { AssetBulkReceiveForm } from "@/src/modules/assets/components/asset-bulk-receive-form";
 import { getAssetLocations } from "@/src/modules/assets/data/get-assets";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { getModelNameOptions } from "@/src/modules/assets/data/get-model-names";
+import { getModelTemplate } from "@/src/modules/assets/data/get-same-model";
+import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** A batch is entered for review; a second person on the assets team approves it. */
-export default async function AssetBulkReceivePage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
+export default async function AssetBulkReceivePage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string }> }) {
   const [enabled, capabilities, organizationId, params] = await Promise.all([
     isFeatureEnabled("assets"),
     getUserCapabilities(),
@@ -29,12 +33,20 @@ export default async function AssetBulkReceivePage({ searchParams }: { searchPar
   if (!capabilities) redirect("/login");
   if (!capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit)) notFound();
 
-  const [locations, draft] = await Promise.all([
+  const [locations, draft, modelNames, supplierNames] = await Promise.all([
     getAssetLocations(),
     params.draft && organizationId
       ? getReturnedDraftForEdit(organizationId, "ASSET", params.draft, capabilities.userId)
       : Promise.resolve(null),
+    organizationId ? getModelNameOptions(organizationId) : Promise.resolve({ makes: [], models: [] }),
+    organizationId ? listSupplierNames(organizationId) : Promise.resolve([]),
   ]);
+  // "Add several of this model": the shared details of the machine named, scoped to what this person may see.
+  const access = !draft && params.like ? await getAssetAccess() : null;
+  const template = access && params.like ? await getModelTemplate(access, params.like) : null;
+  // A returned batch keeps the machine it was filled in from.
+  const draftLike = typeof draft?.payload.likeAssetId === "string" ? draft.payload.likeAssetId : null;
+  const like = template && params.like ? { assetId: params.like, payload: template.payload } : draftLike ? { assetId: draftLike, payload: {} } : null;
 
   return (
     <PageShell>
@@ -42,6 +54,17 @@ export default async function AssetBulkReceivePage({ searchParams }: { searchPar
         locations={locations}
         draftId={draft?.id}
         initialPairAccessories={draft?.payload.pairAccessories === "1"}
+        modelNames={modelNames}
+        supplierNames={supplierNames}
+        like={like}
+        notice={
+          template ? (
+            <p className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground" data-testid="bulk-like-note">
+              Filled in from <span className="font-medium text-foreground">{template.label}</span>. Its category details, department and
+              description are copied to each one. Check the dates and cost, then add the serial numbers.
+            </p>
+          ) : null
+        }
       />
       {draft ? <DraftPrefill formTestId="bulk-receive-form" payload={draft.payload} /> : null}
     </PageShell>

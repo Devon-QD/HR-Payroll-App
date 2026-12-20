@@ -12,6 +12,11 @@ import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { findSerialBatchMatches } from "@/src/modules/assets/data/find-identifier-matches";
+import { settleModelNames } from "@/src/modules/assets/data/get-model-names";
+import { batchSerialProblems, parseSerialLines } from "@/src/modules/assets/lib/serial-lines";
+import { supplierIdFor } from "@/src/modules/inventory/services/supplier-link";
 import {
   parseAssetCategory,
   parseAssetCondition,
@@ -57,12 +62,6 @@ function parseOptionalDecimal(value: string | null): Prisma.Decimal | null {
   return new Prisma.Decimal(value);
 }
 
-function parseSerialLines(raw: string): string[] {
-  return raw
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-}
 
 function revalidateAssetPaths(assetId?: string) {
   revalidatePath("/assets");
@@ -296,8 +295,10 @@ export async function bulkReceiveAssets(
   const assetType = parseAssetType(textValue(formData, "assetType"));
   const condition =
     parseAssetCondition(textValue(formData, "condition")) ?? "NEW";
-  const manufacturer = nullableText(formData, "manufacturer");
-  const modelName = nullableText(formData, "modelName");
+  const typedManufacturer = nullableText(formData, "manufacturer");
+  const typedModelName = nullableText(formData, "modelName");
+  const supplierName = nullableText(formData, "supplierName")?.replace(/\s+/g, " ") ?? null;
+  const likeAssetId = nullableText(formData, "likeAssetId");
   const locationId = nullableText(formData, "locationId");
   const currencyCode = nullableText(formData, "currencyCode") ?? "TTD";
   const purchaseReference = nullableText(formData, "purchaseReference");
@@ -333,13 +334,6 @@ export async function bulkReceiveAssets(
     };
   }
 
-  const uniquePrimary = new Set(primarySerials.map((s) => s.toLowerCase()));
-  if (uniquePrimary.size !== primarySerials.length) {
-    return {
-      status: "error",
-      message: "Primary serial numbers must be unique within this batch.",
-    };
-  }
 
   const costMode = textValue(formData, "costMode") || "each";
   const purchaseCostRaw = nullableText(formData, "purchaseCost");
@@ -382,23 +376,12 @@ export async function bulkReceiveAssets(
         message: `Enter exactly ${primarySerials.length} accessory serials (one per primary item, same order).`,
       };
     }
-    const uniqueAccessory = new Set(
-      accessorySerials.map((s) => s.toLowerCase()),
-    );
-    if (uniqueAccessory.size !== accessorySerials.length) {
-      return {
-        status: "error",
-        message: "Accessory serial numbers must be unique within this batch.",
-      };
-    }
-    for (const serial of accessorySerials) {
-      if (uniquePrimary.has(serial.toLowerCase())) {
-        return {
-          status: "error",
-          message: `Serial ${serial} appears in both primary and accessory lists.`,
-        };
-      }
-    }
+  }
+
+  // Spaces, dashes and case ignored, across both lists, as the database does.
+  const inBatch = batchSerialProblems(primarySerials, pairAccessories ? accessorySerials : []);
+  if (inBatch.length > 0) {
+    return { status: "error", message: inBatch.map((p) => p.message).join(" ") };
   }
 
   const organizationId = await getDefaultOrganizationId();
@@ -420,23 +403,40 @@ export async function bulkReceiveAssets(
     ...primarySerials,
     ...(pairAccessories ? accessorySerials : []),
   ];
-  const existing = await prisma.asset.findMany({
-    where: {
-      organizationId,
-      archivedAt: null,
-      serialNumber: { in: allSerials },
-    },
-    select: { serialNumber: true },
-  });
+  // Archived machines count too: the database keeps serials unique across them.
+  const existing = await findSerialBatchMatches(organizationId, allSerials, {}, await getAssetAccess());
   if (existing.length > 0) {
-    return {
-      status: "error",
-      message: `These serials are already registered: ${existing
-        .map((row) => row.serialNumber)
-        .filter(Boolean)
-        .join(", ")}`,
-    };
+    return { status: "error", message: existing.map((m) => m.message).join(" ") };
   }
+
+  // One spelling per make and model, as for one asset.
+  const { manufacturer, modelName } = await settleModelNames(organizationId, {
+    manufacturer: typedManufacturer,
+    modelName: typedModelName,
+  });
+  const accessoryNames = pairAccessories
+    ? await settleModelNames(organizationId, {
+        manufacturer: accessoryManufacturer ?? manufacturer,
+        modelName: accessoryModelName ?? modelName,
+      })
+    : null;
+
+  // "Add several of this model": the configured category, its details, the
+  // responsible department and the description come from that machine.
+  const like = likeAssetId
+    ? await prisma.asset.findFirst({
+        where: { id: likeAssetId, organizationId },
+        select: { categoryDefinitionId: true, attributes: true, responsibleDepartmentId: true, description: true, category: true },
+      })
+    : null;
+  const likeShared = like && like.category === category
+    ? {
+        categoryDefinitionId: like.categoryDefinitionId,
+        attributes: (like.attributes ?? undefined) as Prisma.InputJsonValue | undefined,
+        responsibleDepartmentId: like.responsibleDepartmentId,
+        description: like.description,
+      }
+    : {};
 
   const primaryShared: BulkLineShared = {
     category,
@@ -458,8 +458,8 @@ export async function bulkReceiveAssets(
         category: accessoryCategory,
         assetType: accessoryType!,
         condition,
-        manufacturer: accessoryManufacturer ?? manufacturer,
-        modelName: accessoryModelName ?? modelName,
+        manufacturer: accessoryNames?.manufacturer ?? null,
+        modelName: accessoryNames?.modelName ?? null,
         purchaseDate,
         receivedDate,
         warrantyEndsOn,
@@ -475,6 +475,7 @@ export async function bulkReceiveAssets(
   try {
     const createdIds = await prisma.$transaction(async (tx) => {
       const ids: string[] = [];
+      const supplierId = await supplierIdFor(tx, organizationId, supplierName);
 
       for (let index = 0; index < primarySerials.length; index += 1) {
         const primaryNumber = await allocateAssetNumber(organizationId, tx);
@@ -496,6 +497,9 @@ export async function bulkReceiveAssets(
             currencyCode: primaryShared.currencyCode,
             purchaseCost: primaryShared.unitCost,
             notes: primaryShared.notes,
+            supplierName,
+            supplierId,
+            ...likeShared,
             assignedEmployeeId: null,
             parentAssetId: null,
           },
