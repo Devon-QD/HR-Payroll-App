@@ -370,3 +370,22 @@ Tests at each step: pure tests for the evaluator and pay maths (exhausted and pa
 **Q9. PDF exports:** reports today export Excel and print from the browser. (a) Keep print-to-PDF for reports (recommended for now), (b) build server PDFs for reports (as payslips do), a larger piece of work.
 
 **Q10. Who signs off on payroll classifications:** should Finance always see and acknowledge a pay class decision before it reaches a pay run (recommended: add a Finance acknowledgement stage to the starter workflow, removable), or only see the summary?
+
+---
+
+## 14. Decisions (owner, 2026-12-20: "held no pay until decided, use the recommended for the rest")
+
+| | Decision |
+|---|---|
+| Q1 | **Held: no pay until decided.** Extended days whose pay class is not decided are paid nothing. Once decided, what is owed goes on the next regular payslip as back pay, taxed when paid. Because a slow decision now leaves someone unpaid, step 7's "decision waiting" alert names the pay that is held, and escalates by the workflow's own timings. |
+| Q2 | Steps in order, 0 and 1 first, each its own release. Each is published; the owner presses Install (as with v0.220.0). |
+| Q3 | Add a simple **Collective agreement** list; contracts may name one (step 2). |
+| Q4 | Default: up to **2 working days** back at work still counts as the same absence; weekends and holidays in between do not break it. A setting. |
+| Q5 | Default for new leave types: **Submit, pending document**; the final decision is blocked until it arrives; **5 working days** to bring it; reminder **every 2 days**. Existing leave types keep today's behaviour (document needed before submitting) until an administrator changes them. |
+| Q6 | NIS top-up before the benefit is confirmed: pay full, recover the confirmed benefit later. |
+| Q7 | Daily and hourly paid staff: **later** (after step 5), so the salaried case is right first. |
+| Q8 | Templates ship with empty numbers until the owner sends the policy text. |
+| Q9 | Reports: print-to-PDF from the browser for now. |
+| Q10 | The starter workflow has a **Finance acknowledgement** stage before a pay class reaches a pay run; an administrator can remove it. |
+
+**Change to the build steps:** document kinds move from step 2 to step 1, because step 1's document rules name the kind they ask for.
