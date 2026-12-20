@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.218.0",
+    "title": "Safeguards in the database",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Old audit entries are complete.** Audit entries saved before v0.217.0 without an organisation now carry it (production: 672 of 4,080). Nothing else in them changes.",
+                "children": []
+              },
+              {
+                "text": "**No double bookings, even by mistake.** The database itself now refuses a second open assignment for the same asset, and a second open joining or leaving case for the same person. The screens already prevented this; now a bug can't get round it.",
+                "children": []
+              },
+              {
+                "text": "**Status values are checked.** Nine status fields (exit asset checks, gratuity part months, appraisal queries, probation authority, bank file type, registry admin status, signing authority holder) only accept the values the app uses. Existing rows were checked on production first and all fit.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Left as they are, by the owner's choice: date fields keep their current storage; information stored twice keeps both copies; old emails, notifications and messages are all kept."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.217.0",
     "title": "Tidier data underneath",
     "sections": [
