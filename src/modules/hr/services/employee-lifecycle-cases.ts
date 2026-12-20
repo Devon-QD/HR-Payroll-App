@@ -5,7 +5,7 @@ import type {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { dbOrDefault } from "@/src/lib/db-or-default";
-import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
+import { isUniqueConstraintError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import {
   defaultLifecycleTaskDueAt,
   lifecycleTaskProgress,
@@ -52,6 +52,24 @@ async function withLifecycleCaseLock<T>(
   }
   await lockAdvisoryXact(client, "lifecycle-case", organizationId, prefix);
   return fn(client);
+}
+
+/**
+ * The database keeps one open case per person (partial unique indexes). If a
+ * second open slips past the check above, our own transaction was rolled
+ * back, so hand back the case that is already open, as the check would have.
+ * Inside a caller's transaction nothing can be read any more: rethrow.
+ */
+async function openCaseAfterUniqueViolation<T>(
+  client: Tx,
+  error: unknown,
+  findOpen: () => Promise<T | null>,
+): Promise<T> {
+  if ("$transaction" in client && isUniqueConstraintError(error)) {
+    const open = await findOpen();
+    if (open) return open;
+  }
+  throw error;
 }
 
 async function allocateLifecycleCaseNumber(
@@ -261,6 +279,14 @@ export async function openEmployeeOnboardingCase(input: {
       });
       return { existing: null, created };
     },
+  ).catch((error: unknown) =>
+    openCaseAfterUniqueViolation(client, error, async () => {
+      const open = await client.employeeOnboardingCase.findFirst({
+        where: { employeeId: input.employeeId, status: { in: ["OPEN", "READY"] } },
+        select: { id: true },
+      });
+      return open ? { existing: open, created: null } : null;
+    }),
   );
 
   if (opened.existing !== null) {
@@ -505,6 +531,13 @@ export async function openEmployeeOffboardingCase(input: {
       await recomputeCase(tx, "offboarding", opened.id);
       return opened;
     },
+  ).catch((error: unknown) =>
+    openCaseAfterUniqueViolation(client, error, () =>
+      client.employeeOffboardingCase.findFirst({
+        where: { employeeId: input.employeeId, status: { in: ["OPEN", "CLEARED"] } },
+        select: { id: true },
+      }),
+    ),
   );
 }
 

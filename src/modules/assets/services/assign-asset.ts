@@ -2,10 +2,10 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { ConcurrentChangeError } from "@/src/lib/db-concurrency";
+import { ConcurrentChangeError, isUniqueConstraintError } from "@/src/lib/db-concurrency";
 import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
 import type { AssetAccess } from "@/src/modules/assets/authz/get-asset-access";
-import { lockAssetCustody, pairedChildAssignRefusal } from "@/src/modules/assets/lib/asset-custody";
+import { CUSTODY_CHANGED_MESSAGE, lockAssetCustody, pairedChildAssignRefusal } from "@/src/modules/assets/lib/asset-custody";
 import { parseAssetAssignmentType, type parseAssetCondition } from "@/src/modules/assets/lib/asset-enums";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
 import { assignSetAsideRefusal } from "@/src/modules/assets/lib/set-aside";
@@ -261,6 +261,10 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
     });
   } catch (error) {
     if (error instanceof ConcurrentChangeError) return { ok: false, message: error.message };
+    // The database keeps one open assignment per asset; a second at once lands here.
+    if (isUniqueConstraintError(error)) {
+      return { ok: false, message: CUSTODY_CHANGED_MESSAGE };
+    }
     if (error instanceof Error) {
       if (error.message === "PREVIOUS_RETURN_BEFORE_ASSIGN") {
         return { ok: false, message: "The previous return date cannot be before an open assignment started (including a paired item)." };

@@ -14,7 +14,10 @@ import { describe, expect, it } from "vitest";
  */
 const MIGRATIONS = path.resolve(__dirname, "../../prisma/migrations");
 const FROM = "20270312000000";
-const ALLOWED = new Set<string>([]);
+const ALLOWED = new Set<string>([
+  // owner approved 2026-12-20: fill organisation on old audit entries (one-organisation installs only)
+  "20270313090000_audit_events_fill_organization",
+]);
 
 /** SQL without comments, split into statements (dollar-quoted bodies kept whole). */
 function statements(sql: string): string[] {

@@ -27,6 +27,7 @@ import {
   ConcurrentChangeError,
   STALE_EDIT_MESSAGE,
   assertClaimed,
+  isUniqueConstraintError,
   lockAdvisoryXact,
   parseExpectedUpdatedAt,
 } from "@/src/lib/db-concurrency";
@@ -116,6 +117,10 @@ function parseRequiredDate(
   }
   return { ok: true, value: parsed };
 }
+
+/** One open assignment per asset (also kept by the database). */
+const ANOTHER_OPEN_ASSIGNMENT_MESSAGE =
+  "Another open assignment already exists. Return or close it before reopening this one.";
 
 /**
  * When custody began (phase C). An exact date is the assignment date, as
@@ -1347,8 +1352,7 @@ export async function updateAssetAssignment(
     if (otherOpen) {
       return {
         status: "error",
-        message:
-          "Another open assignment already exists. Return or close it before reopening this one.",
+        message: ANOTHER_OPEN_ASSIGNMENT_MESSAGE,
       };
     }
   }
@@ -1447,6 +1451,10 @@ export async function updateAssetAssignment(
   } catch (error) {
     if (error instanceof ConcurrentChangeError) {
       return { status: "error", message: error.message };
+    }
+    // The database also keeps one open assignment per asset.
+    if (isUniqueConstraintError(error)) {
+      return { status: "error", message: ANOTHER_OPEN_ASSIGNMENT_MESSAGE };
     }
     throw error;
   }
