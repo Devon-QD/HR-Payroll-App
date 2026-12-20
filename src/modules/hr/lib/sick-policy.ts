@@ -270,3 +270,30 @@ export function exampleStageSplit(
   if (left > 0) out.leftOver = left;
   return out;
 }
+
+export type SickPolicyVersionState = "DRAFT" | "DISCARDED" | "SCHEDULED" | "IN_FORCE" | "SUPERSEDED";
+
+export const SICK_POLICY_VERSION_STATE_LABELS: Record<SickPolicyVersionState, string> = {
+  DRAFT: "Draft",
+  DISCARDED: "Discarded",
+  SCHEDULED: "Starts later",
+  IN_FORCE: "In force",
+  SUPERSEDED: "Replaced",
+};
+
+/** Where one version stands today, among its policy's versions. */
+export function sickPolicyVersionState(
+  version: { id: string; status: "DRAFT" | "ACTIVATED" | "DISCARDED"; effectiveFrom: string | null; version: number },
+  all: readonly { id: string; status: "DRAFT" | "ACTIVATED" | "DISCARDED"; effectiveFrom: string | null; version: number }[],
+  today: string,
+): SickPolicyVersionState {
+  if (version.status === "DRAFT") return "DRAFT";
+  if (version.status === "DISCARDED") return "DISCARDED";
+  if (!version.effectiveFrom || version.effectiveFrom > today) return "SCHEDULED";
+  const activated = all.filter((other) => other.status === "ACTIVATED" && other.effectiveFrom != null) as { id: string; effectiveFrom: string; version: number }[];
+  const current = versionsInForce(
+    activated.map((other) => ({ ...other, versionId: other.id, policyId: "p", policyName: "", rank: 0, scopes: [] })),
+    today,
+  )[0];
+  return current?.versionId === version.id ? "IN_FORCE" : "SUPERSEDED";
+}
