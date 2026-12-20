@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,8 @@ function useTidyAction(action: (s: TidyNamesState, f: FormData) => Promise<TidyN
  * look alike start unticked, because "M404" and "M405" are two printers.
  */
 export function NameGroupCard({ group }: { group: NameGroup }) {
+  // Radio group name: the signature holds separators a form field name can't carry.
+  const radioName = `keep-${useId()}`;
   const [keep, setKeep] = useState(group.spellings[0].value);
   const [custom, setCustom] = useState("");
   const target = tidyName(custom) ?? keep;
@@ -81,7 +83,7 @@ export function NameGroupCard({ group }: { group: NameGroup }) {
                   <td className="py-1.5">
                     <input
                       type="radio"
-                      name={`keep-${group.signature}`}
+                      name={radioName}
                       checked={kept}
                       onChange={() => {
                         setKeep(s.value);
