@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.216.0",
+    "title": "Colours that mean one thing",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Payroll no longer looks \"approved\".** Payroll's default area colour was a green very close to the Approved green. It is now a deep teal that doesn't look like any status colour. If you chose your own Payroll colour in Settings → Appearance → Area colours, it is kept; press Reset there to use the new default.",
+                "children": []
+              },
+              {
+                "text": "**Save no longer looks like Delete** in the Terracotta and Rosewood themes. Their buttons are now deep umber (Terracotta) and deep wine (Rosewood), so red is kept for Delete. The theme's colour stays on bands, highlights and the menu.",
+                "children": []
+              },
+              {
+                "text": "**Pay run charts** use the same chart colours as the rest of the app.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.215.0",
     "title": "One way to delete, one way pages look",
     "sections": [
@@ -36,7 +67,7 @@
       }
     ],
     "deployedOn": "2026-12-19",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.214.0",
