@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.220.0",
+    "title": "Recorded sick leave counts for pay",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Recorded leave now counts for pay, the same as approved leave.** Sick leave normally ends as \"Recorded\" rather than \"Approved\", and payroll was only looking at approved leave. So pay in steps, taking the NIS benefit off pay, unpaid leave, paid leave hours for daily and hourly staff, and time sheets all skipped recorded sick leave. They now use one shared rule that counts both. HR can also now record the NIS benefit on recorded leave.",
+                "children": []
+              },
+              {
+                "text": "**Opening a leave document is logged.** Leave documents are often medical certificates, so every view and download is now written to the audit log, the same way confidential correspondence already is.",
+                "children": []
+              },
+              {
+                "text": "This is step 0 of the extended sick leave work (design in `docs/sick-leave/DESIGN.md`).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.219.0",
     "title": "Cancelled references stay unchanged",
     "sections": [
