@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.217.0",
+    "title": "Tidier data underneath",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Faster lookups.** 60 links between tables that had no index now have one (registry, inventory, policies and others).",
+                "children": []
+              },
+              {
+                "text": "**Names are up to date.** \"Who did what\" lines and the audit trail show the person's current name from their record, so a name change shows everywhere.",
+                "children": []
+              },
+              {
+                "text": "**Dates in Trinidad time everywhere.** Reminders, warranty and stock checks, gratuity notices and the organisation overview work out \"today\" in Trinidad time, not the server's.",
+                "children": []
+              },
+              {
+                "text": "**Each organisation sees its own records.** New audit entries and new emails record which organisation they belong to. On an install with one organisation you still see all your past history; on a shared install, older entries without an organisation are shown to system administrators.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": false
+  },
+  {
     "version": "v0.216.0",
     "title": "Colours that mean one thing",
     "sections": [
@@ -28,7 +63,7 @@
       }
     ],
     "deployedOn": "2026-12-20",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.215.0",

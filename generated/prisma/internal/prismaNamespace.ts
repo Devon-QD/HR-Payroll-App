@@ -23045,6 +23045,7 @@ export type NotificationRecipientScalarFieldEnum = (typeof NotificationRecipient
 
 export const EmailDeliveryScalarFieldEnum = {
   id: 'id',
+  organizationId: 'organizationId',
   notificationId: 'notificationId',
   templateKey: 'templateKey',
   moduleKey: 'moduleKey',

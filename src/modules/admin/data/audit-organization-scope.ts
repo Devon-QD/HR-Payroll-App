@@ -21,7 +21,7 @@ export function auditOrganizationWhere(input: {
   if (!input.organizationId) {
     return { id: { in: [] } };
   }
-  if (input.isSystemAdmin || input.singleOrganization) {
+  if (input.singleOrganization || input.isSystemAdmin) {
     return {
       OR: [{ organizationId: input.organizationId }, { organizationId: null }],
     };
