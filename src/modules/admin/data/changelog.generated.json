@@ -1,5 +1,78 @@
 [
   {
+    "version": "v0.228.0",
+    "title": "Payslips pay decided extended sick leave",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Step 5 of extended sick leave (docs/sick-leave/DESIGN.md §17)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Payslips now use the decided pay of extended sick days.**",
+                "children": [
+                  {
+                    "text": "A day not decided yet is still held in full (owner's choice).",
+                    "children": []
+                  },
+                  {
+                    "text": "Once decided, only the part its pay class does not pay is held back.",
+                    "children": []
+                  },
+                  {
+                    "text": "Several classes in one month give one line each, for example \"Sick Leave at 50% (Half pay)\".",
+                    "children": []
+                  },
+                  {
+                    "text": "Days are valued as unpaid leave is under Pay rules, and come off before or after tax as unpaid leave does.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**NIS top-up classes** pay the topped-up level now. The confirmed NIS benefit comes off later through the existing NIS benefit offset on the leave (owner's choice).",
+                "children": []
+              },
+              {
+                "text": "**Days decided after they were paid are settled once, on the next regular payslip:**",
+                "children": [
+                  {
+                    "text": "**Underpaid** becomes \"Sick leave back pay (decided since paid)\", taxed when paid.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Overpaid** becomes \"Sick leave overpaid (decided since paid)\", taken off.",
+                    "children": []
+                  },
+                  {
+                    "text": "Each posted regular payslip records what it held for each day, so nothing is paid or recovered twice. A withdrawn request's held days are paid back.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**The sick leave case page shows \"Pay so far\":** per month, what posted payslips held, what should be held now, and the difference the next payslip settles. For payroll, it also links to the payslip preview for each month. People with payroll access can open the case page, without documents or reasons.",
+                "children": []
+              },
+              {
+                "text": "**Nothing changes for anyone without extended sick leave.** In production there is none yet.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.227.0",
     "title": "Deciding extended sick leave pay",
     "sections": [
