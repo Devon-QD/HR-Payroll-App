@@ -426,8 +426,8 @@ function NisClaimsCard({ sickCase }: { sickCase: View }) {
       meta={<span className="text-xs text-muted-foreground">Claim by {formatDisplayDate(nis.deadline)}</span>}
     >
       <div className="space-y-3 text-sm" data-testid="sick-case-nis">
-        <p className="text-muted-foreground">
-          Only the confirmed amount from NIS&rsquo;s decision comes off pay, once. Estimates are a guide: {nis.benefitPercent}% after {nis.waitingDays} waiting day{nis.waitingDays === 1 ? "" : "s"}, from Pay rules.
+        <p className="text-muted-foreground" data-testid="sick-case-nis-deadline">
+          Claim by {formatDisplayDate(nis.deadline)}, {nis.claimDays} days from the first sick day. Only the confirmed amount from NIS&rsquo;s decision comes off pay, once. Estimates are a guide: {nis.benefitPercent}% after {nis.waitingDays} waiting day{nis.waitingDays === 1 ? "" : "s"}, from Pay rules.
         </p>
         {nis.claims.length === 0 ? <p className="text-muted-foreground">No claims yet.</p> : null}
         <ul className="space-y-2">

@@ -125,6 +125,7 @@ export async function getSickCase(viewer: UserCapabilities, organizationId: stri
     workflow,
     nis: {
       deadline: claimDeadline(isoDay(details.firstDay), claimRules.nisSickClaimDays),
+      claimDays: claimRules.nisSickClaimDays,
       waitingDays: claimRules.nisSickWaitingDays,
       benefitPercent: claimRules.nisSickBenefitPercent,
       canEdit: medical || viewer.can("payroll.manage"),
