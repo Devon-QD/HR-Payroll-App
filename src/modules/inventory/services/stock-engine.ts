@@ -18,6 +18,7 @@ import {
   type TransactionType,
 } from "@/src/modules/inventory/lib/ledger-rules";
 import { fromMilli, toBaseUnits, toMilli, type Milli } from "@/src/modules/inventory/lib/quantity";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 /**
  * The stock engine: the only code that writes inventory balances.
@@ -400,7 +401,7 @@ async function findByKey(db: Tx | typeof prisma, organizationId: string, key: st
 }
 
 async function nextNumber(tx: Tx, organizationId: string, prefix: string, at: Date): Promise<string> {
-  const year = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port_of_Spain", year: "numeric" }).format(at));
+  const year = Number(new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE, year: "numeric" }).format(at));
   const [row] = await tx.$queryRaw<{ lastValue: number }[]>`
     INSERT INTO "inventory"."sequences" ("organizationId", "kind", "year", "lastValue")
     VALUES (${organizationId}, ${prefix}, ${year}, 1)

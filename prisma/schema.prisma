@@ -822,6 +822,7 @@ model Organization {
   bankExportProfiles       BankExportProfile[]
   statutoryRemittanceLedgerEntries StatutoryRemittanceLedgerEntry[]
   auditEvents              AuditEvent[]
+  emailDeliveries          EmailDelivery[]
   assets                   Asset[]
   assetAssignments         AssetAssignment[]
   assetDocuments           AssetDocument[]
@@ -1084,6 +1085,7 @@ model UserMfaFactor {
   revokedBy User? @relation("UserMfaFactorResetBy", fields: [revokedByUserId], references: [id], onDelete: SetNull)
 
   @@index([userId, status])
+  @@index([revokedByUserId])
   @@map("user_mfa_factors")
   @@schema("core")
 }
@@ -1120,6 +1122,7 @@ model UserAuthToken {
   createdBy User? @relation("UserAuthTokenIssuer", fields: [createdByUserId], references: [id], onDelete: SetNull)
 
   @@index([userId, purpose, usedAt])
+  @@index([createdByUserId])
   @@map("user_auth_tokens")
   @@schema("core")
 }
@@ -1543,6 +1546,7 @@ model Department {
   @@unique([organizationId, name])
   @@unique([organizationId, code])
   @@index([parentId])
+  @@index([managerPositionId])
   @@map("departments")
   @@schema("hr")
 }
@@ -2130,6 +2134,7 @@ model LeaveOverride {
   @@index([organizationId])
   @@index([employeeId, createdAt])
   @@index([contractId, leaveTypeId, kind])
+  @@index([leaveTypeId])
   @@map("leave_overrides")
   @@schema("hr")
 }
@@ -2914,6 +2919,7 @@ model PerformanceAppraisal {
   @@index([reviewDueDate])
   @@index([roundId])
   @@index([stage])
+  @@index([templateId])
   @@map("performance_appraisals")
   @@schema("hr")
 }
@@ -3241,6 +3247,8 @@ model EmploymentProbationDecision {
   @@index([contractId, createdAt])
   @@index([outcome, appliedAt, lastWorkingDay])
   @@index([registryRecordId])
+  @@index([decidedByUserId])
+  @@index([voidedByUserId])
   @@map("employment_probation_decisions")
   @@schema("hr")
 }
@@ -6018,6 +6026,7 @@ model BackPayDecision {
 
   @@index([organizationId, employeeId])
   @@index([payrollPeriodId])
+  @@index([employeeId])
   @@map("back_pay_decisions")
   @@schema("payroll")
 }
@@ -6044,6 +6053,7 @@ model NisBenefitOffset {
   leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, employeeId])
+  @@index([employeeId])
   @@map("nis_benefit_offsets")
   @@schema("payroll")
 }
@@ -6272,6 +6282,8 @@ model NotificationRecipient {
 
 model EmailDelivery {
   id                  String              @id @default(cuid())
+  /// Null on rows queued before v0.217.0; those are matched through the recipient's account.
+  organizationId      String?
   notificationId      String?
   templateKey         String?
   moduleKey           String?
@@ -6304,8 +6316,10 @@ model EmailDelivery {
   /// SetNull keeps SMTP history when bell notifications are purged.
   notification  Notification? @relation(fields: [notificationId], references: [id], onDelete: SetNull)
   recipientUser User?         @relation("EmailDeliveryRecipientUser", fields: [recipientUserId], references: [id], onDelete: SetNull)
+  organization  Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
   @@index([status, nextAttemptAt])
+  @@index([organizationId, createdAt])
   @@index([recipientUserId])
   @@index([recipientEmail])
   @@index([notificationId])
@@ -6704,6 +6718,7 @@ model AssetEssReport {
   @@index([assignmentId])
   @@index([employeeId, createdAt])
   @@index([reportedByUserId])
+  @@index([assetId])
   @@map("asset_ess_reports")
   @@schema("assets")
 }
@@ -6845,6 +6860,7 @@ model AssetVerificationLine {
   @@index([campaignId, isUnexpected])
   @@index([observedByUserId])
   @@index([reconciledByUserId])
+  @@index([assetId])
   @@map("asset_verification_lines")
   @@schema("assets")
 }
@@ -7042,6 +7058,7 @@ model WorkflowInstance {
   @@index([engineVersion, status])
   @@index([subjectEmployeeId])
   @@index([resubmissionOfSubjectId])
+  @@index([definitionId])
   @@map("workflow_instances")
   @@schema("core")
 }
@@ -7167,6 +7184,7 @@ model WorkflowDelegation {
   @@unique([organizationId, reference])
   @@index([toUserId])
   @@index([leaveRequestId])
+  @@index([sourceAuthorityId])
   @@map("workflow_delegations")
   @@schema("core")
 }
@@ -7299,6 +7317,7 @@ model ExpenseClaim {
   @@index([employeeId])
   @@index([approverUserId])
   @@index([payRunId])
+  @@index([categoryId])
   @@map("expense_claims")
   @@schema("payroll")
 }
@@ -8209,6 +8228,7 @@ model PolicyQuizAttempt {
   employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([policyVersionId, employeeId])
+  @@index([employeeId])
   @@map("policy_quiz_attempts")
   @@schema("hr")
 }
@@ -8234,6 +8254,7 @@ model PolicyQuestion {
 
   @@index([organizationId, status])
   @@index([policyId, employeeId])
+  @@index([employeeId])
   @@map("policy_questions")
   @@schema("hr")
 }
@@ -8282,6 +8303,7 @@ model PolicyRequest {
   @@unique([campaignId, policyId, employeeId])
   @@index([organizationId, employeeId])
   @@index([policyId])
+  @@index([employeeId])
   @@map("policy_requests")
   @@schema("hr")
 }
@@ -8697,6 +8719,9 @@ model AssetCategoryDefinition {
   @@unique([organizationId, legacyCategory])
   @@index([parentId])
   @@index([managementGroupId])
+  @@index([defaultUsageClassificationId])
+  @@index([defaultMobilityClassificationId])
+  @@index([defaultOwnershipClassificationId])
   @@map("asset_category_definitions")
   @@schema("assets")
 }
@@ -8949,6 +8974,8 @@ model EmploymentRecord {
   @@index([employmentModelId])
   @@index([substantiveRecordId])
   @@index([organizationId, needsReview])
+  @@index([positionId])
+  @@index([departmentId])
   @@map("employment_records")
   @@schema("hr")
 }
@@ -9146,6 +9173,7 @@ model NumberIssuance {
   @@unique([organizationId, idempotencyKey])
   @@unique([sequenceId, periodKey, scopeKey, sequenceValue])
   @@index([sequenceId, issuedAt])
+  @@index([schemeVersionId])
   @@map("number_issuances")
   @@schema("core")
 }
@@ -9187,6 +9215,9 @@ model RegistryReferenceType {
 
   @@unique([organizationId, code])
   @@index([organizationId, isActive])
+  @@index([sequenceId])
+  @@index([defaultDestinationId])
+  @@index([defaultCategoryId])
   @@map("registry_reference_types")
   @@schema("core")
 }
@@ -9362,6 +9393,15 @@ model RegistryRecord {
   @@index([organizationId, departmentId])
   @@index([organizationId, createdByUserId])
   @@index([importBatchId])
+  @@index([referenceTypeId])
+  @@index([departmentId])
+  @@index([destinationId])
+  @@index([categoryId])
+  @@index([issuingAuthorityId])
+  @@index([locationId])
+  @@index([businessUnitId])
+  @@index([responsibleDepartmentId])
+  @@index([supersededByRecordId])
   @@map("registry_records")
   @@schema("core")
 }
@@ -9415,6 +9455,7 @@ model RegistryExpenditure {
 
   @@index([organizationId, authorityRecordId])
   @@index([requisitionRecordId])
+  @@index([authorityRecordId])
   @@map("registry_expenditures")
   @@schema("core")
 }
@@ -9525,6 +9566,7 @@ model RegistryCorrespondence {
   @@index([organizationId, direction, transmittedOn])
   @@index([organizationId, responseRequired, respondedAt, responseDueDate])
   @@index([assignedToUserId])
+  @@index([responseRecordId])
   @@map("registry_correspondence")
   @@schema("core")
 }
@@ -9572,6 +9614,7 @@ model RegistryDecision {
 
   @@index([meetingRecordId])
   @@index([submissionRecordId])
+  @@index([organizationId])
   @@map("registry_decisions")
   @@schema("core")
 }
@@ -9737,6 +9780,7 @@ model RegistryRecordActivity {
   record       RegistryRecord @relation(fields: [recordId], references: [id], onDelete: Restrict)
 
   @@index([recordId, createdAt])
+  @@index([organizationId])
   @@map("registry_record_activities")
   @@schema("core")
 }
@@ -9760,6 +9804,7 @@ model RegistryRecordAttachment {
 
   @@index([recordId, createdAt])
   @@index([organizationId])
+  @@index([storedFileId])
   @@map("registry_record_attachments")
   @@schema("core")
 }
@@ -9849,6 +9894,7 @@ model GovernanceRule {
   @@index([organizationId, scopeType, scopeId])
   @@index([targetPositionId])
   @@index([targetUserId])
+  @@index([templateId])
   @@map("governance_rules")
   @@schema("core")
 }
@@ -10045,6 +10091,7 @@ model GovernanceOutbox {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([deliveredAt, failedAt, nextAttemptAt])
+  @@index([organizationId])
   @@map("governance_outbox")
   @@schema("core")
 }
@@ -10100,6 +10147,7 @@ model InventoryFieldDefinition {
 
   category InventoryCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
+  @@index([categoryId])
   @@unique([organizationId, categoryId, key])
   @@map("field_definitions")
   @@schema("inventory")
@@ -10173,6 +10221,9 @@ model InventoryItem {
   @@index([organizationId, status])
   @@index([categoryId])
   @@index([responsibleDepartmentId])
+  @@index([baseUnitId])
+  @@index([photoFileId])
+  @@index([mergedIntoId])
   @@map("items")
   @@schema("inventory")
 }
@@ -10189,6 +10240,7 @@ model InventoryItemUnit {
   item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
   unit InventoryUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
 
+  @@index([unitId])
   @@unique([itemId, unitId])
   @@map("item_units")
   @@schema("inventory")
@@ -10208,6 +10260,7 @@ model InventoryItemDocument {
   storedFile StoredFile    @relation("InventoryItemDocument", fields: [storedFileId], references: [id], onDelete: Restrict)
 
   @@index([itemId])
+  @@index([storedFileId])
   @@map("item_documents")
   @@schema("inventory")
 }
@@ -10331,6 +10384,8 @@ model InventoryBalance {
 
   @@unique([itemId, locationId, batchId])
   @@index([organizationId, locationId])
+  @@index([locationId])
+  @@index([batchId])
   @@map("balances")
   @@schema("inventory")
 }
@@ -10391,6 +10446,8 @@ model InventoryTransaction {
   @@index([recipientEmployeeId])
   @@index([recipientDepartmentId])
   @@index([requestId])
+  @@index([recipientLocationId])
+  @@index([supplierId])
   @@map("transactions")
   @@schema("inventory")
 }
@@ -10425,6 +10482,8 @@ model InventoryTransactionLine {
   @@index([itemId])
   @@index([fromLocationId])
   @@index([toLocationId])
+  @@index([batchId])
+  @@index([enteredUnitId])
   @@map("transaction_lines")
   @@schema("inventory")
 }
@@ -10442,6 +10501,7 @@ model InventoryTransactionDocument {
   storedFile  StoredFile           @relation("InventoryTransactionDocument", fields: [storedFileId], references: [id], onDelete: Restrict)
 
   @@index([transactionId])
+  @@index([storedFileId])
   @@map("transaction_documents")
   @@schema("inventory")
 }
@@ -10470,6 +10530,8 @@ model InventoryReorderPolicy {
 
   @@unique([organizationId, categoryId, itemId, locationId])
   @@index([itemId])
+  @@index([categoryId])
+  @@index([locationId])
   @@map("reorder_policies")
   @@schema("inventory")
 }
@@ -10551,6 +10613,7 @@ model InventoryStocktakeLine {
   @@unique([stocktakeId, itemId, locationId, batchId])
   @@index([itemId])
   @@index([locationId])
+  @@index([batchId])
   @@map("stocktake_lines")
   @@schema("inventory")
 }
@@ -10590,6 +10653,7 @@ model InventoryRequest {
   @@unique([organizationId, number])
   @@index([organizationId, status])
   @@index([employeeId])
+  @@index([locationId])
   @@map("requests")
   @@schema("inventory")
 }
@@ -10636,6 +10700,7 @@ model InventoryReservation {
 
   @@unique([requestLineId, locationId, batchId])
   @@index([locationId])
+  @@index([batchId])
   @@map("reservations")
   @@schema("inventory")
 }

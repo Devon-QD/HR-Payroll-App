@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getAuditOrganizationScope } from "@/src/modules/admin/data/audit-organization-scope";
 
 import {
   getAuditEvents,
@@ -8,6 +8,7 @@ import {
 } from "@/src/modules/admin/data/get-audit-events";
 import { isUncertainBankExport, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import { resolveAuditLabels } from "@/src/modules/admin/data/resolve-audit-labels";
+import { actorDisplayName, actorNameSelect } from "@/src/lib/actor-name";
 import {
   formatAuditAction,
   formatAuditEntityType,
@@ -41,16 +42,12 @@ export async function getAuditEventsForExport(
   headers: string[];
   rows: string[][];
 }> {
-  const user = await getCurrentUser();
-  const organizationId = user?.organizationId ?? null;
+  // Own organisation only; rows with no organisation for system administrators.
+  const orgScope = await getAuditOrganizationScope();
 
   const query = filters.query?.trim();
   const dateFrom = parseStartDate(filters.dateFrom);
   const dateTo = parseEndDate(filters.dateTo);
-
-  const orgScope = organizationId
-    ? { OR: [{ organizationId }, { organizationId: null }] }
-    : null;
 
   const queryScope = query
     ? {
@@ -80,7 +77,7 @@ export async function getAuditEventsForExport(
 
   const where = {
     AND: [
-      ...(orgScope ? [orgScope] : []),
+      orgScope,
       ...(filters.moduleKey ? [{ moduleKey: filters.moduleKey }] : []),
       ...(filters.action ? [{ action: filters.action }] : []),
       ...(filters.entityType ? [{ entityType: filters.entityType }] : []),
@@ -116,8 +113,7 @@ export async function getAuditEventsForExport(
       user: {
         select: {
           email: true,
-          firstName: true,
-          lastName: true,
+          ...actorNameSelect,
         },
       },
     },
@@ -152,9 +148,7 @@ export async function getAuditEventsForExport(
         ? (labelsMap.get(event.entityId) ?? event.entityId)
         : "";
 
-    const userName = event.user
-      ? `${event.user.firstName} ${event.user.lastName}`.trim()
-      : "";
+    const userName = event.user ? actorDisplayName(event.user) : "";
 
     return [
       event.createdAt.toISOString(),

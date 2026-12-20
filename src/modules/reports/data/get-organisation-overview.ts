@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { isoDateInTimeZone } from "@/src/lib/today";
 
 export type OverviewPayrollMonth = {
   period: string;
@@ -43,7 +44,8 @@ export async function getOrganisationOverview(
   options: { includePayroll: boolean; includeAssets: boolean },
   now = new Date(),
 ): Promise<OrganisationOverview> {
-  const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+  const todayIso = isoDateInTimeZone(now);
+  const yearStart = new Date(Date.UTC(Number(todayIso.slice(0, 4)), 0, 1));
   const in90 = new Date(now.getTime() + 90 * 86_400_000);
   const activeStaff = {
     organizationId,
@@ -73,7 +75,7 @@ export async function getOrganisationOverview(
         organizationId,
         status: { in: [...APPROVED_LEAVE] },
         startDate: { lte: now },
-        endDate: { gte: new Date(now.toISOString().slice(0, 10)) },
+        endDate: { gte: new Date(todayIso) },
         employee: staffOnlyEmployeeWhere(),
       },
     }),

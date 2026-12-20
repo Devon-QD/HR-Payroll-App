@@ -5,6 +5,7 @@ import {
   isLeaveTypeCategory,
   type InferredLeaveTypeCategory,
 } from "@/src/modules/hr/lib/infer-leave-type-category";
+import { isoDateInTimeZone } from "@/src/lib/today";
 
 /** Months before contract end treated as the renew / ending-soon window. */
 export const CONTRACT_END_SOON_MONTHS = 3;
@@ -447,7 +448,7 @@ export function buildEmploymentSpanModel(
   today: Date = new Date(),
 ): EmploymentSpanModel | null {
   const todayMs =
-    parseIsoDay(today.toISOString().slice(0, 10)) ??
+    parseIsoDay(isoDateInTimeZone(today)) ??
     Date.UTC(
       today.getUTCFullYear(),
       today.getUTCMonth(),

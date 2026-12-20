@@ -8,6 +8,7 @@ import { normalizeReference } from "@/src/modules/numbering/lib/reference-normal
 import type { RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { DEFAULT_REGISTRY_SETTINGS, REGISTRY_SETTING_CODE, parseRegistrySettings } from "@/src/modules/registry/lib/registry-rules";
 import { REGISTRY_MODULE_KEY, RegistryError, generateReference } from "@/src/modules/registry/services/registry-service";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 /**
  * Registry integration API (R4d): versioned HTTP endpoints under
@@ -166,7 +167,7 @@ export async function authenticateApiKey(header: string | null, needed: ApiScope
     userId: user.id,
     organizationId: key.organizationId,
     departmentId: null,
-    timeZone: organization?.defaultTimeZone ?? "America/Port_of_Spain",
+    timeZone: organization?.defaultTimeZone ?? APP_TIME_ZONE,
     settings,
     canGenerate: scopes.includes("GENERATE"),
     canViewDepartment: false,

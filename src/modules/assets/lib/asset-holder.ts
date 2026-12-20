@@ -15,6 +15,7 @@ import {
   BOARD_WORKFORCE_CATEGORY,
   isBoardMember,
 } from "@/src/modules/hr/lib/staff-only";
+import { isoDateInTimeZone } from "@/src/lib/today";
 
 export const BOARD_ASSETS_ALLOWED_REASON =
   "assets are tracked for Board members (owner decision 2 Dec 2026)";
@@ -122,7 +123,7 @@ export function boardTermState(
   },
   today: Date = new Date(),
 ): BoardTermState {
-  const todayIso = today.toISOString().slice(0, 10);
+  const todayIso = isoDateInTimeZone(today);
   const terminationIso = isoDay(input.terminationDate);
   if (LEFT_STATUSES.has(input.employmentStatus) || (terminationIso && terminationIso <= todayIso)) {
     return { kind: "left", leftOn: terminationIso };

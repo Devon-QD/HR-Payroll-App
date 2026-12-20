@@ -1,3 +1,4 @@
+import { APP_TIME_ZONE } from "@/src/lib/today";
 /**
  * "Since the start of the month" hints for the Assets tiles, from the
  * monthly snapshot. Client-safe and pure.
@@ -19,5 +20,5 @@ export function trendHint(current: number, baseline: number | null | undefined, 
 
 /** "1 Dec" for a snapshot taken on the 1st, else its actual day ("3 Dec"). */
 export function sinceLabel(takenAt: Date): string {
-  return takenAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "America/Port_of_Spain" });
+  return takenAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: APP_TIME_ZONE });
 }

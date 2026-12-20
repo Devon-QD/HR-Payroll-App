@@ -147,6 +147,7 @@ export async function retryPayRunPayslipEmailDeliveryCore(input: {
       const employeeName = employeeDisplayName(slip);
       const url = buildPayslipSecureUrl(slip.id, input.baseUrl);
       await queueEmail({
+        organizationId: payRun.organizationId,
         templateKey: "payroll.payslip.released",
         moduleKey: "payroll",
         relatedType: "Payslip",
@@ -176,6 +177,7 @@ export async function retryPayRunPayslipEmailDeliveryCore(input: {
     const employeeName = employeeDisplayName(slip);
     const url = buildPayslipSecureUrl(slip.id, input.baseUrl);
     await queueEmail({
+      organizationId: payRun.organizationId,
       templateKey: "payroll.payslip.released",
       moduleKey: "payroll",
       relatedType: "Payslip",

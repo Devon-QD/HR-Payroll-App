@@ -1,5 +1,6 @@
 "use server";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 import { revalidatePath } from "next/cache";
 
@@ -51,6 +52,7 @@ export async function sendSystemTestEmail(
     const brandName = chrome.organizationName;
 
     await queueEmail({
+      organizationId: await getSessionOrganizationId(),
       moduleKey: "administration",
       relatedType: "SMTP_TEST",
       recipientEmail,

@@ -38,6 +38,7 @@ import {
 } from "@/src/modules/communication/helpdesk/services/help-desk-directory";
 import { notifyWithPreferences } from "@/src/modules/communication/inbox/services/notification-preference-service";
 import { purgeNotificationsForRelatedEntities } from "@/src/modules/notifications/services/purge-related-notifications";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 export const HELPDESK_MODULE_KEY = "helpdesk";
 export const HELPDESK_ENTITY = "HelpDeskTicket";
@@ -146,7 +147,7 @@ export async function createTicket(actor: DeskActor, input: NewTicketInput): Pro
   const now = new Date();
   const holidays = await loadHolidaySet(actor.organizationId, now);
   const targets = targetsFor(category, settings);
-  const year = Number(now.toLocaleDateString("en-CA", { timeZone: "America/Port_of_Spain" }).slice(0, 4));
+  const year = Number(now.toLocaleDateString("en-CA", { timeZone: APP_TIME_ZONE }).slice(0, 4));
 
   const created = await prisma.$transaction(async (tx) => {
     const lockKey = `helpdesk:${actor.organizationId}:${input.desk}:${year}`;

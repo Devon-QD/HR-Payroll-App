@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isAppraisalStage, joinSentKeys, parseSentKeys, remindersDue } from "@/src/modules/appraisals/lib/appraisal-flow";
 import { notifyAppraisal } from "@/src/modules/appraisals/services/appraisal-notifications";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { isoDateInTimeZone } from "@/src/lib/today";
 
 export type AppraisalRoundReminderResult = { considered: number; notified: number };
 
@@ -22,7 +23,7 @@ const STEP_TEXT: Record<string, string> = {
  * once (keys kept on the appraisal).
  */
 export async function notifyAppraisalRoundReminders(now = new Date()): Promise<AppraisalRoundReminderResult> {
-  const today = now.toISOString().slice(0, 10);
+  const today = isoDateInTimeZone(now);
   const rows = await prisma.performanceAppraisal.findMany({
     where: {
       roundId: { not: null },

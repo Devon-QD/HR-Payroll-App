@@ -7,6 +7,7 @@ import {
   formatPayslipPeriodLabel,
   payslipPeriodToAsOfDate,
 } from "@/src/modules/payroll/lib/payslip-preview";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 const PERIOD_KEY_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
@@ -72,7 +73,7 @@ export function defaultMonthlyPeriodKey(referenceDate = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-TT", {
     month: "2-digit",
     year: "numeric",
-    timeZone: "America/Port_of_Spain",
+    timeZone: APP_TIME_ZONE,
   }).formatToParts(referenceDate);
 
   const year = Number(parts.find((part) => part.type === "year")?.value);

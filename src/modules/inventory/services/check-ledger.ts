@@ -1,4 +1,5 @@
 import { reconcileBalances } from "@/src/modules/inventory/services/stock-engine";
+import { isoDateInTimeZone } from "@/src/lib/today";
 
 let lastRunDay: string | null = null;
 
@@ -9,7 +10,7 @@ let lastRunDay: string | null = null;
  * here, so a person decides any correction (an adjustment, with a reason).
  */
 export async function checkInventoryLedger(now = new Date()): Promise<{ checked: boolean; mismatches: number }> {
-  const today = now.toISOString().slice(0, 10);
+  const today = isoDateInTimeZone(now);
   if (lastRunDay === today) return { checked: false, mismatches: 0 };
   lastRunDay = today;
   const mismatches = await reconcileBalances();

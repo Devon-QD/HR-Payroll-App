@@ -7,6 +7,7 @@ import { SettingsSectionChrome } from "@/src/components/settings/settings-sectio
 import { prisma } from "@/lib/prisma";
 import type { HealthProblem } from "@/src/modules/admin/lib/system-health";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 export const metadata: Metadata = {
   title: "System health",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 function when(date: Date): string {
-  return date.toLocaleString("en-GB", { timeZone: "America/Port_of_Spain", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString("en-GB", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 async function loadHealth() {

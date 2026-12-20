@@ -13,6 +13,7 @@ import { requestBackupRun, saveBackupSettings, type BackupFormState } from "@/sr
 import type { BackupPageData, BackupRunRow } from "@/src/modules/admin/data/backup-settings";
 import { BACKUP_RUN_LABELS, copyStateLabel, displayShare } from "@/src/modules/admin/lib/backup-settings";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 const idle: BackupFormState = { status: "idle", message: "" };
 
@@ -229,7 +230,7 @@ export function BackupRunsTable({ runs }: { runs: BackupRunRow[] }) {
                 <td className="py-2 pr-3 whitespace-nowrap tabular-nums">
                   {formatDisplayDate(run.requestedAt)}{" "}
                   <span className="text-muted-foreground">
-                    {new Date(run.requestedAt).toLocaleTimeString("en-TT", { hour: "2-digit", minute: "2-digit", timeZone: "America/Port_of_Spain" })}
+                    {new Date(run.requestedAt).toLocaleTimeString("en-TT", { hour: "2-digit", minute: "2-digit", timeZone: APP_TIME_ZONE })}
                   </span>
                 </td>
                 <td className="py-2 pr-3">

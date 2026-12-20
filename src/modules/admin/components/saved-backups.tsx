@@ -13,6 +13,7 @@ import type { SavedBackupRow } from "@/src/modules/admin/lib/saved-backups";
 import type { RestoreRunView } from "@/src/modules/admin/lib/backup-restore";
 import { copyStateLabel } from "@/src/modules/admin/lib/backup-settings";
 import type { ActiveOperationHold } from "@/src/modules/admin/services/operation-holds";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 const TIER_LABEL = { daily: "Daily", weekly: "Weekly", monthly: "Monthly" } as const;
 
@@ -21,7 +22,7 @@ function size(bytes: number) {
 }
 
 function time(iso: string) {
-  return new Date(iso).toLocaleTimeString("en-TT", { hour: "2-digit", minute: "2-digit", timeZone: "America/Port_of_Spain" });
+  return new Date(iso).toLocaleTimeString("en-TT", { hour: "2-digit", minute: "2-digit", timeZone: APP_TIME_ZONE });
 }
 
 /**

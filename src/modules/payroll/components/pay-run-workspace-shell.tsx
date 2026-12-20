@@ -44,6 +44,7 @@ import {
   PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
   PAYROLL_SHELL_SIZE,
 } from "@/src/modules/payroll/lib/payroll-shell";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 const PayRunHeaderActionsSlotContext = createContext<string | null>(null);
 
@@ -114,7 +115,7 @@ function formatStamp(value: string | null): string | null {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: process.env.NEXT_PUBLIC_APP_TIME_ZONE || "America/Port_of_Spain",
+    timeZone: APP_TIME_ZONE,
   }).format(new Date(value));
 }
 

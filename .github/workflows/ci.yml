@@ -56,6 +56,49 @@ jobs:
           npx prisma migrate status
         continue-on-error: true
 
+  # schema.prisma must match what the migrations build. Replays every
+  # migration into an empty throw-away Postgres (the service below) and
+  # compares; holds no real data.
+  schema-drift:
+    name: Schema matches migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: shadow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d shadow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compare schema with migrations
+        env:
+          # The default "postgres" database is only a placeholder; the diff
+          # runs in "shadow", which Prisma may wipe.
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/postgres
+          SHADOW_DATABASE_URL: postgresql://ci:ci@localhost:5432/shadow
+        run: npm run check:schema-drift
+
   # Playwright smoke — manual (workflow_dispatch) or when E2E_BASE_URL is configured.
   # Not required for merge; skipped on ordinary PR/push without the secret.
   e2e-smoke:

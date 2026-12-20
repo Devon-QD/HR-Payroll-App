@@ -1,4 +1,5 @@
 import { productBrand } from "@/src/config/brand";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 /**
  * Build-time defaults for product chrome.
@@ -55,7 +56,7 @@ export function buildDescription(): string {
     ? new Date(appConfig.buildTime).toLocaleString("en-TT", {
         dateStyle: "medium",
         timeStyle: "short",
-        timeZone: "America/Port_of_Spain",
+        timeZone: APP_TIME_ZONE,
       })
     : "unknown time";
   return `Version ${appConfig.version}, commit ${appConfig.buildCommit}, built ${built}`;

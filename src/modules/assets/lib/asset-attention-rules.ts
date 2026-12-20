@@ -1,3 +1,5 @@
+import { isoDateInTimeZone } from "@/src/lib/today";
+
 /**
  * Attention flags that already have a stored rule.
  * Warranty "expiring soon" uses the 90-day window shared by the register
@@ -26,8 +28,8 @@ export function warrantyAttention(
   const end = new Date(`${endsOn}T00:00:00`);
   if (Number.isNaN(end.getTime())) return null;
 
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
+  // Today's calendar date in the business time zone, not the server's.
+  const today = new Date(`${isoDateInTimeZone(now)}T00:00:00`);
   const daysUntilEnd = Math.round(
     (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
@@ -62,7 +64,7 @@ export function warrantyRegisterLabel(
   return { kind: "active", endsOn };
 }
 
-/** Open loan is overdue only when a return date was stored and is before today (UTC). */
+/** Open loan is overdue only when a return date was stored and is before today (business time zone). */
 export function isOpenLoanOverdue(
   expectedReturnAt: string | null | undefined,
   now: Date = new Date(),
@@ -70,6 +72,5 @@ export function isOpenLoanOverdue(
   if (!expectedReturnAt) return false;
   const due = expectedReturnAt.slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return false;
-  const todayUtc = now.toISOString().slice(0, 10);
-  return due < todayUtc;
+  return due < isoDateInTimeZone(now);
 }

@@ -10,6 +10,7 @@ import {
   calculatorMonthBounds,
   isCalculatorMonth,
 } from "@/src/modules/payroll/lib/payroll-calculator";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 export const metadata: Metadata = {
   title: "Payroll · Calculator",
@@ -59,7 +60,7 @@ export default async function PayrollCalculatorPage({
   await requirePayrollViewAccess();
   const params = await searchParams;
   const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Port_of_Spain",
+    timeZone: APP_TIME_ZONE,
   }).format(new Date());
   const months = monthOptions(Number(today.slice(0, 4)));
   const month =

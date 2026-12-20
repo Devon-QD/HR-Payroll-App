@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getAuditOrganizationScope } from "@/src/modules/admin/data/audit-organization-scope";
 
 import { resolveAuditLabels } from "@/src/modules/admin/data/resolve-audit-labels";
+import { actorNameSelect, withActorNames } from "@/src/lib/actor-name";
 
 const PAGE_SIZE = 25;
 
@@ -80,18 +81,12 @@ export async function getAuditEvents(
       ? Number(filters.page)
       : 1;
 
-  const user = await getCurrentUser();
-  const organizationId = user?.organizationId ?? null;
+  // Own organisation only; rows with no organisation for system administrators.
+  const orgScope = await getAuditOrganizationScope();
 
   const query = filters.query?.trim();
   const dateFrom = parseStartDate(filters.dateFrom);
   const dateTo = parseEndDate(filters.dateTo);
-
-  const orgScope = organizationId
-    ? {
-        OR: [{ organizationId }, { organizationId: null }],
-      }
-    : null;
 
   const queryScope = query
     ? {
@@ -152,7 +147,7 @@ export async function getAuditEvents(
 
   const where = {
     AND: [
-      ...(orgScope ? [orgScope] : []),
+      orgScope,
       ...(filters.moduleKey ? [{ moduleKey: filters.moduleKey }] : []),
       ...(filters.action ? [{ action: filters.action }] : []),
       ...(filters.entityType ? [{ entityType: filters.entityType }] : []),
@@ -196,8 +191,7 @@ export async function getAuditEvents(
           select: {
             id: true,
             email: true,
-            firstName: true,
-            lastName: true,
+            ...actorNameSelect,
           },
         },
       },
@@ -208,6 +202,7 @@ export async function getAuditEvents(
     }),
 
     prisma.auditEvent.findMany({
+      where: orgScope,
       distinct: ["moduleKey"],
       orderBy: {
         moduleKey: "asc",
@@ -218,6 +213,7 @@ export async function getAuditEvents(
     }),
 
     prisma.auditEvent.findMany({
+      where: orgScope,
       distinct: ["action"],
       orderBy: {
         action: "asc",
@@ -228,6 +224,7 @@ export async function getAuditEvents(
     }),
 
     prisma.auditEvent.findMany({
+      where: orgScope,
       distinct: ["entityType"],
       orderBy: {
         entityType: "asc",
@@ -256,6 +253,8 @@ export async function getAuditEvents(
   return {
     events: events.map((event) => ({
       ...event,
+      // The linked person's current name, else the account's own.
+      user: event.user ? withActorNames(event.user) : null,
       entityLabel: event.entityId
         ? (labelMap.get(event.entityId) ?? null)
         : null,

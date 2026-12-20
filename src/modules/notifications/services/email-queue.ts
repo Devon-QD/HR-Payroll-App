@@ -2,6 +2,11 @@ import { EmailPriority, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export type QueueEmailInput = {
+  /**
+   * The organisation the email belongs to. When left out it is taken from
+   * the recipient's account (recipientUserId), if there is one.
+   */
+  organizationId?: string | null;
   notificationId?: string | null;
   templateKey?: string | null;
   moduleKey?: string | null;
@@ -38,8 +43,20 @@ export async function queueEmail(input: QueueEmailInput) {
     throw new Error("An email text body or HTML body is required.");
   }
 
+  const organizationId =
+    input.organizationId ??
+    (input.recipientUserId
+      ? ((
+          await prisma.user.findUnique({
+            where: { id: input.recipientUserId },
+            select: { organizationId: true },
+          })
+        )?.organizationId ?? null)
+      : null);
+
   return prisma.emailDelivery.create({
     data: {
+      organizationId,
       notificationId: input.notificationId ?? null,
       templateKey: input.templateKey ?? null,
       moduleKey: input.moduleKey ?? null,

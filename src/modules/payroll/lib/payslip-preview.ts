@@ -70,6 +70,7 @@ import {
   type PayeTaxConfigInput,
 } from "@/src/modules/payroll/lib/paye-contribution";
 import type { PayslipContractPeriodBreakdown } from "@/src/modules/payroll/lib/payslip-contract-periods";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 export type { PayslipContractPeriodBreakdown };
 export type { NisCoverageSegmentResult };
@@ -1021,7 +1022,7 @@ function getTrinidadMonthParts(referenceDate: Date): {
   const parts = new Intl.DateTimeFormat("en-TT", {
     month: "2-digit",
     year: "numeric",
-    timeZone: "America/Port_of_Spain",
+    timeZone: APP_TIME_ZONE,
   }).formatToParts(referenceDate);
 
   const year = Number(parts.find((part) => part.type === "year")?.value);
@@ -1099,7 +1100,7 @@ function periodLabel(asOf: Date): string {
   return new Intl.DateTimeFormat("en-TT", {
     month: "long",
     year: "numeric",
-    timeZone: "America/Port_of_Spain",
+    timeZone: APP_TIME_ZONE,
   }).format(asOf);
 }
 

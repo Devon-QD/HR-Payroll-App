@@ -327,6 +327,7 @@ export async function promoteEmploymentContractToCurrentInTransaction(
   await transaction.auditEvent.create({
     data: {
       userId: input.actorUserId,
+      organizationId: input.organizationId,
       moduleKey: "hr",
       action,
       entityType: "EmploymentContract",
@@ -505,6 +506,7 @@ export async function activateEmploymentContractInTransaction(
     await transaction.auditEvent.create({
       data: {
         userId: input.actorUserId,
+        organizationId: input.organizationId,
         moduleKey: "hr",
         action: "ACTIVATE",
         entityType: "EmploymentContract",
@@ -563,6 +565,7 @@ export async function activateEmploymentContractInTransaction(
     await transaction.auditEvent.create({
       data: {
         userId: input.actorUserId,
+        organizationId: input.organizationId,
         moduleKey: "hr",
         action: "ACTIVATE",
         entityType: "EmploymentContract",

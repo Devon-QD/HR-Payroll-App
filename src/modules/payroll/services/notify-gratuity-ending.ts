@@ -8,11 +8,11 @@ import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { gratuityEnd } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { todayIsoDate } from "@/src/lib/today";
 
-function startOfUtcDay(value = new Date()): Date {
-  return new Date(
-    Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()),
-  );
+/** Today's calendar date in the business time zone, as UTC midnight (how dates are stored). */
+function startOfBusinessDay(): Date {
+  return new Date(`${todayIsoDate()}T00:00:00.000Z`);
 }
 
 function addUtcDays(value: Date, days: number): Date {
@@ -33,7 +33,7 @@ export type GratuityEndingReminderResult = {
  * without a PAID settlement.
  */
 export async function notifyGratuityEndingReminders(): Promise<GratuityEndingReminderResult> {
-  const today = startOfUtcDay();
+  const today = startOfBusinessDay();
   // The widest a Pay rules reminder can be; each organisation's own days apply below.
   const windowEnd = addUtcDays(today, 365);
   const reminderDaysByOrg = new Map<string, number[]>();

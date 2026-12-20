@@ -128,6 +128,7 @@ export async function releasePayRunPayslipsCore(input: {
     const url = buildPayslipSecureUrl(slip.id, input.baseUrl);
 
     await queueEmail({
+      organizationId: payRun.organizationId,
       templateKey: "payroll.payslip.released",
       moduleKey: "payroll",
       relatedType: "Payslip",

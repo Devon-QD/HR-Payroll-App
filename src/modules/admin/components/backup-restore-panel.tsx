@@ -14,6 +14,7 @@ import { RESTORE_CHUNK_BYTES, RESTORE_UPLOAD_HEADER, restoreProgressLabel, type 
 import { NO_BACKUP_HELPER_MESSAGE, toRestoreProgress } from "@/src/modules/admin/lib/restore-progress";
 import { RestoreProgressDialog } from "@/src/modules/admin/components/restore-progress-dialog";
 import type { ActiveOperationHold } from "@/src/modules/admin/services/operation-holds";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 const idle: RestoreFormState = { status: "idle", message: "" };
 
@@ -28,7 +29,7 @@ function withToast(action: (previous: RestoreFormState, formData: FormData) => P
 }
 
 function when(iso: string) {
-  const time = new Date(iso).toLocaleTimeString("en-TT", { hour: "2-digit", minute: "2-digit", timeZone: "America/Port_of_Spain" });
+  const time = new Date(iso).toLocaleTimeString("en-TT", { hour: "2-digit", minute: "2-digit", timeZone: APP_TIME_ZONE });
   return `${formatDisplayDate(iso)} ${time}`;
 }
 

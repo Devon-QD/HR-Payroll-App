@@ -12,7 +12,7 @@ import {
   safeStoredFileName,
   storeUploadedFile,
 } from "@/src/lib/stored-file";
-import { todayIsoDate } from "@/src/lib/today";
+import { APP_TIME_ZONE, todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -456,7 +456,7 @@ export async function submitBankChangeRequest(
     exceptUserIds: [actor.userId],
     exceptEmployeeId: employee.id,
     title: "Bank account change to review",
-    message: `${employee.firstName} ${employee.lastName} asked to ${summary}. It can be approved from ${availableFrom.toLocaleDateString("en-TT", { timeZone: "America/Port_of_Spain", day: "numeric", month: "short" })}.`,
+    message: `${employee.firstName} ${employee.lastName} asked to ${summary}. It can be approved from ${availableFrom.toLocaleDateString("en-TT", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short" })}.`,
     actionUrl: "/payroll/bank-changes",
     requestId: request.id,
   });

@@ -22,6 +22,7 @@ import { personInitials, personInitialsFromDisplayName } from "@/src/lib/person-
 import type { EmployeeRecordSummary } from "@/src/modules/hr/data/get-employee-record-summary";
 import { ProfilePhotoEditor } from "@/src/modules/hr/components/profile-photo-editor";
 import { enumSentence } from "@/src/modules/hr/lib/employee-overview-facts";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 export function employmentStatusTone(status: string): RecordChipTone {
   switch (status) {
@@ -43,9 +44,6 @@ const dateFormat = new Intl.DateTimeFormat("en-TT", {
   year: "numeric",
   timeZone: "UTC",
 });
-
-const APP_TIME_ZONE =
-  process.env.NEXT_PUBLIC_APP_TIME_ZONE || "America/Port_of_Spain";
 
 function supervisorName(summary: EmployeeRecordSummary): string | null {
   const supervisor = summary.supervisor;

@@ -9,15 +9,22 @@ import {
 export async function getEmailAdministrationData() {
   const organizationId = await getSessionOrganizationId();
   // Fail closed: with no organisation in the session, match nothing.
-  // Deliveries have no organisation column; they belong to an organisation
-  // through their recipient's account. Emails with no linked account (SMTP
-  // tests, sign-in email change notices) cannot be traced to one, so they
-  // stay visible (the mail server is set up once per installation).
+  // Deliveries queued since v0.217.0 carry their organisation. Older rows
+  // (organizationId null) belong to one through their recipient's account;
+  // old rows with no linked account (SMTP tests, sign-in email change
+  // notices) cannot be traced, so they stay visible (the mail server is set
+  // up once per installation).
   const scope: Prisma.EmailDeliveryWhereInput = organizationId
     ? {
         OR: [
-          { recipientUser: { organizationId } },
-          { recipientUserId: null },
+          { organizationId },
+          {
+            organizationId: null,
+            OR: [
+              { recipientUser: { organizationId } },
+              { recipientUserId: null },
+            ],
+          },
         ],
       }
     : { id: { in: [] } };

@@ -5,6 +5,11 @@ import {
   resolveDatabaseTransactionOptions,
 } from "@/src/lib/database-pool-config";
 import { hideDeletedEmployees } from "@/src/lib/prisma-soft-delete";
+import {
+  cachedUserOrganization,
+  withAuditOrganization,
+  type AuditOrganizationLookups,
+} from "@/src/lib/audit-organization";
 
 /**
  * The type Prisma builds a transaction from, by its own name: the defaults of
@@ -67,7 +72,45 @@ const PRISMA_SCHEMA_CANARY = [
   Prisma.EmployeeScalarFieldEnum.deletedAt,
   Prisma.EmployeeCredentialScalarFieldEnum.storedFileId,
   Prisma.EmployeeQualificationDocumentScalarFieldEnum.storedFileId,
+  Prisma.EmailDeliveryScalarFieldEnum.organizationId,
 ].join("|");
+
+/** Passes on Next.js control-flow errors (redirect, dynamic bail-out); swallows the rest. */
+async function rethrowFrameworkSignal(error: unknown): Promise<void> {
+  let rethrow: ((value: unknown) => void) | null = null;
+  try {
+    rethrow = (await import("next/navigation")).unstable_rethrow;
+  } catch {
+    return; // Outside Next.js (scripts): nothing to pass on.
+  }
+  rethrow(error);
+}
+
+function auditOrganizationLookups(
+  loadUserOrganization: (userId: string) => Promise<string | null>,
+): AuditOrganizationLookups {
+  return {
+    userOrganization: cachedUserOrganization(async (userId) => {
+      try {
+        return await loadUserOrganization(userId);
+      } catch {
+        return null;
+      }
+    }),
+    sessionOrganization: async () => {
+      try {
+        // Imported when needed: organization-scope itself imports this file.
+        const { getSessionOrganizationId } = await import(
+          "@/src/modules/auth/lib/organization-scope"
+        );
+        return await getSessionOrganizationId();
+      } catch (error) {
+        await rethrowFrameworkSignal(error);
+        return null; // Scripts and background jobs have no session.
+      }
+    },
+  };
+}
 
 function createPrismaClient(): AppPrismaClient {
   const client = new PrismaClient({
@@ -80,14 +123,40 @@ function createPrismaClient(): AppPrismaClient {
           ? ["query", "error", "warn"]
           : ["error", "warn"],
   });
+  // Every new audit entry carries its organisation: when a write names only
+  // the user (or nobody), the user's or the session's organisation is added.
+  const auditLookups = auditOrganizationLookups(async (userId) => {
+    const user = await client.user.findUnique({
+      where: { id: userId },
+      select: { organizationId: true },
+    });
+    return user?.organizationId ?? null;
+  });
   // Deleted people (added in error) are hidden from every Employee read.
   // The extended client keeps the PrismaClient surface; only Employee reads
   // gain `deletedAt: null`, so the cast is safe.
+  // Audit writes keep their shape; only a missing organisation is added.
   return client.$extends({
     query: {
       employee: {
         $allOperations({ operation, args, query }) {
           return query(hideDeletedEmployees(operation, args));
+        },
+      },
+      auditEvent: {
+        async create({ args, query }) {
+          return query({
+            ...args,
+            data: await withAuditOrganization(args.data, auditLookups),
+          });
+        },
+        async createMany({ args, query }) {
+          const data = Array.isArray(args.data)
+            ? await Promise.all(
+                args.data.map((row) => withAuditOrganization(row, auditLookups)),
+              )
+            : await withAuditOrganization(args.data, auditLookups);
+          return query({ ...args, data });
         },
       },
     },

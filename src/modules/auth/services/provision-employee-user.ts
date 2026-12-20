@@ -155,6 +155,7 @@ export async function syncEmployeeUserLoginEmail(
     },
     select: {
       email: true,
+      organizationId: true,
     },
   });
 
@@ -185,6 +186,7 @@ export async function syncEmployeeUserLoginEmail(
   // so a changed email can't quietly be used to take the account over.
   await revokeAllUserSessions(userId, "account_status_changed", { db });
   await queueEmail({
+    organizationId: currentUser.organizationId,
     templateKey: "auth.login_email_changed",
     moduleKey: "auth",
     relatedType: "User",

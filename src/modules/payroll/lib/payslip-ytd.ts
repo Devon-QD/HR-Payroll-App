@@ -16,6 +16,7 @@
 import { sumMoney } from "@/src/modules/payroll/lib/money";
 import type { PriorEmploymentYtdTotals } from "@/src/modules/payroll/lib/prior-employment-ytd";
 import { emptyPriorEmploymentYtdTotals } from "@/src/modules/payroll/lib/prior-employment-ytd";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 export type PayslipYtdContribution = {
   grossPay: number;
@@ -198,7 +199,7 @@ export function periodKeyFromAsOf(asOf: string | Date): string | null {
   const parts = new Intl.DateTimeFormat("en-TT", {
     month: "2-digit",
     year: "numeric",
-    timeZone: "America/Port_of_Spain",
+    timeZone: APP_TIME_ZONE,
   }).formatToParts(date);
 
   const year = parts.find((part) => part.type === "year")?.value;

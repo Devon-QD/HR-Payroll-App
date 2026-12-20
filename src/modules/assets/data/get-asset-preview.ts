@@ -6,6 +6,7 @@ import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { getProfilePhotoSrcMap } from "@/src/modules/hr/data/profile-photo";
 import { personInitials } from "@/src/lib/person-initials";
+import { isoDateInTimeZone } from "@/src/lib/today";
 
 export type AssetPreviewActivity = { at: string; text: string };
 
@@ -118,7 +119,7 @@ export async function getAssetPreview(id: string, now = new Date()): Promise<Ass
     currencyCode: asset.currencyCode,
     serialNumber: asset.serialNumber,
     loanDue,
-    loanOverdue: Boolean(loanDue && loanDue.slice(0, 10) < now.toISOString().slice(0, 10)),
+    loanOverdue: Boolean(loanDue && loanDue.slice(0, 10) < isoDateInTimeZone(now)),
     lastVerified: verification?.observedAt
       ? { at: verification.observedAt.toISOString(), outcome: verification.observation }
       : null,

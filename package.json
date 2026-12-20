@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "node --max-old-space-size=6144 node_modules/typescript/bin/tsc --noEmit",
+    "check:schema-drift": "node scripts/check-schema-drift.mjs",
     "check:custody": "npx tsx --env-file=.env scripts/check-asset-custody-integrity.ts",
     "check:employment-records": "npx tsx --env-file=.env scripts/check-employment-records.ts",
     "report:asset-classification": "npx tsx --env-file=.env scripts/report-asset-classification.ts",

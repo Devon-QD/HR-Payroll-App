@@ -14,6 +14,7 @@ import {
   type LinkTargetType,
   type RegistrySettings,
 } from "@/src/modules/registry/lib/registry-rules";
+import { APP_TIME_ZONE } from "@/src/lib/today";
 
 /** Any of these opens the Registry workspace (when it is switched on). */
 export const REGISTRY_WORKSPACE_PERMISSIONS = [
@@ -92,7 +93,7 @@ export const getRegistryViewer = cache(async (): Promise<RegistryViewer | null> 
     userId: user.id,
     organizationId: user.organizationId,
     departmentId: employee?.departmentId ?? null,
-    timeZone: organization?.defaultTimeZone ?? "America/Port_of_Spain",
+    timeZone: organization?.defaultTimeZone ?? APP_TIME_ZONE,
     settings,
     canGenerate: can("registry.generate"),
     canViewDepartment: can("registry.view_department"),

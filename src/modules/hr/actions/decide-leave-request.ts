@@ -479,6 +479,7 @@ export async function decideLeaveRequest(
         await transaction.auditEvent.create({
           data: {
             userId: user.id,
+            organizationId: request.organizationId,
             moduleKey: "hr",
             action: "APPROVE",
             entityType: "LeaveRequest",
@@ -541,6 +542,7 @@ export async function decideLeaveRequest(
         await transaction.auditEvent.create({
           data: {
             userId: user.id,
+            organizationId: request.organizationId,
             moduleKey: "hr",
             action: "APPROVE",
             entityType: "LeaveRequest",
@@ -611,6 +613,7 @@ export async function decideLeaveRequest(
         await transaction.auditEvent.create({
           data: {
             userId: user.id,
+            organizationId: request.organizationId,
             moduleKey: "hr",
             action: "APPROVE",
             entityType: "LeaveRequest",
@@ -758,6 +761,7 @@ export async function decideLeaveRequest(
       await transaction.auditEvent.create({
         data: {
           userId: user.id,
+          organizationId: request.organizationId,
           moduleKey: "hr",
           action: approved ? "APPROVE" : "REJECT",
           entityType: "LeaveRequest",

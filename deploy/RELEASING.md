@@ -27,6 +27,8 @@
 2. **Verify in code**
    - `npm test`, `npm run typecheck` and `npm run lint` pass.
    - The migration list is reviewed for anything other than `CREATE` / `ADD COLUMN … DEFAULT` / `INSERT … WHERE NOT EXISTS`.
+   - `npm run check:schema-drift` passes when the release adds a migration or changes `prisma/schema.prisma` (CI runs it too). It needs `SHADOW_DATABASE_URL` set to an **empty throw-away database** that Prisma may wipe; never staging or production. Hand-written partial and expression indexes are expected and ignored; any other statement it prints is drift.
+   - `npm test` includes a guard that refuses new migrations with `UPDATE`/`DELETE` without `WHERE`, `DROP TABLE`, `DROP COLUMN` or `TRUNCATE` (`src/lib/migrations-additive.test.ts`). If one is ever truly needed, the owner approves it first.
 3. **Verify on staging**
    - Build the candidate image through the host guard (one build at a time, memory check, logged): `~/.local/lib/host-guard/safe-build.sh -- -t turhc-connect-app:staging .` (see deploy/host-guard/README.md). Never run a plain `docker build` on this server.
    - Refresh staging: `deploy/staging/refresh-staging.sh` (fresh anonymised copy; migrations run on start).
