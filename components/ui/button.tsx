@@ -13,7 +13,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "border-primary bg-primary text-primary-foreground hover:border-primary-hover hover:bg-primary-hover active:not-aria-[haspopup]:opacity-90",
+          "border-action bg-action text-primary-foreground hover:border-action-hover hover:bg-action-hover active:not-aria-[haspopup]:opacity-90",
         outline:
           "border-border-strong bg-card text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_4%,var(--card))] hover:text-heading active:bg-[color-mix(in_srgb,var(--foreground)_8%,var(--card))] aria-expanded:bg-[color-mix(in_srgb,var(--foreground)_4%,var(--card))] aria-expanded:text-heading hover:[&_svg]:text-primary",
         secondary:
@@ -26,7 +26,7 @@ const buttonVariants = cva(
           "bg-warning text-warning-foreground hover:bg-warning/90 focus-visible:border-warning/40 focus-visible:ring-warning/25",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/25",
-        link: "nx-btn--link text-primary underline-offset-4 hover:underline",
+        link: "nx-btn--link text-action underline-offset-4 hover:underline",
       },
       size: {
         default:

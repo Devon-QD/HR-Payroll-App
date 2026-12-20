@@ -37,14 +37,28 @@ export const AREA_DESCRIPTIONS: Record<AppArea, string> = {
 };
 
 /**
- * Defaults: teal-blue, emerald and indigo-violet. Each passes AA (4.5:1)
+ * Defaults: teal-blue, deep teal and indigo-violet. Each passes AA (4.5:1)
  * with white text, so band titles and white button labels stay readable,
  * and as text on white (links, active tabs). Mirrored in app/globals.css.
+ *
+ * Payroll was emerald (#0f7a55, OKLCH hue 163) until v0.216.0: six degrees
+ * from the success green (#1b7449, hue 157), so every Payroll button read
+ * as "approved". Deep teal (hue 198) sits 41° from success, 29° from HR
+ * and well away from info blue, warning amber and danger red.
  */
 export const DEFAULT_AREA_COLOURS: Record<AppArea, string> = {
   hr: "#0b6b8a",
-  payroll: "#0f7a55",
+  payroll: "#006d70",
   assets: "#5b4bc4",
+};
+
+/**
+ * Earlier defaults. A saved setting that still holds one of these was saved
+ * unchanged from the defaults, so it is shown as today's default. The row
+ * itself is never rewritten.
+ */
+const RETIRED_AREA_DEFAULTS: Partial<Record<AppArea, readonly string[]>> = {
+  payroll: ["#0f7a55"],
 };
 
 export const AREA_COLOURS_SETTING_CODE = "ui.area_colours";
@@ -75,7 +89,7 @@ export function parseAreaColoursSetting(value: unknown): AreaColours {
   const colours = { ...DEFAULT_AREA_COLOURS };
   for (const area of APP_AREAS) {
     const hex = typeof raw[area] === "string" ? normalizeHex(raw[area] as string) : null;
-    if (hex) colours[area] = hex;
+    if (hex) colours[area] = RETIRED_AREA_DEFAULTS[area]?.includes(hex) ? DEFAULT_AREA_COLOURS[area] : hex;
   }
   return {
     enabled: raw.enabled !== false,
@@ -172,7 +186,7 @@ export function areaCssVars(area: AppArea, hex: string): Record<string, string> 
 // family. Stored choices are never rewritten: matching happens on display.
 
 /** Hue used when a picked colour is too grey to have one (e.g. near-black). */
-export const DEFAULT_AREA_HUES: Record<AppArea, number> = { hr: 235, payroll: 160, assets: 290 };
+export const DEFAULT_AREA_HUES: Record<AppArea, number> = { hr: 235, payroll: 198, assets: 290 };
 
 export type AreaFamily = { l: number; c: number };
 

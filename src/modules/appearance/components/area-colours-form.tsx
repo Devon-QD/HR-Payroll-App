@@ -35,6 +35,9 @@ function previewStyle(hex: string, enabled: boolean): CSSProperties {
     return {
       "--primary": "var(--palette-primary)",
       "--primary-hover": "var(--palette-primary-hover)",
+      // The theme's own action colour (Terracotta, Rosewood), if it has one.
+      "--action": "var(--palette-action)",
+      "--action-hover": "var(--palette-action-hover)",
       "--tint": "var(--palette-tint)",
       "--ring": "var(--palette-primary)",
     } as CSSProperties;

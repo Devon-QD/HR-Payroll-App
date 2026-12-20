@@ -77,6 +77,17 @@ describe("area colours", () => {
     expect(parseAreaColoursSetting({ assets: "#ABCDEF" }).enabled).toBe(true);
   });
 
+  it("shows a saved copy of the old emerald Payroll default as today's default", () => {
+    expect(parseAreaColoursSetting({ payroll: "#0F7A55" }).colours.payroll).toBe(DEFAULT_AREA_COLOURS.payroll);
+    // A colour the organisation picked itself is kept.
+    expect(parseAreaColoursSetting({ payroll: "#417e68" }).colours.payroll).toBe("#417e68");
+  });
+
+  it("keeps the Payroll default well away from the success green", () => {
+    expect(hueDistance(hexToOklch(DEFAULT_AREA_COLOURS.payroll)!.h, hexToOklch("#1b7449")!.h)).toBeGreaterThanOrEqual(30);
+    expect(closeAreaHues(DEFAULT_AREA_COLOURS)).toEqual([]);
+  });
+
   it("emits CSS only for colours that differ from the defaults", () => {
     expect(areaColoursCss(DEFAULT_AREA_SETTINGS)).toBe("");
     const css = areaColoursCss({

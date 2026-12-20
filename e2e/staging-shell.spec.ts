@@ -59,7 +59,7 @@ test("deep links, navigation memory, back/forward and shared destinations", asyn
   await expect(page.getByTestId("rail-assets")).toHaveAttribute("href", "/assets/locations");
   // The open app's rail entry goes back to its starting page.
   await page.goto("/assets/locations");
-  await expect(page.getByTestId("rail-assets")).toHaveAttribute("href", "/assets");
+  await expect(page.getByTestId("rail-assets")).toHaveAttribute("href", "/assets/overview");
 
   // Back and forward keep the rail and panel in step.
   await page.goto("/payroll/salaries");
