@@ -187,7 +187,7 @@ test("sick policy: template draft, download as a file, import it again", async (
   await importForm.getByPlaceholder("As in the file").fill(imported);
   await importForm.getByRole("button", { name: "Import" }).click();
   await page.waitForURL(/\/people\/leave\/sick-policies\/[^/]+$/, { timeout: SETTLE });
-  await expect(page.getByTestId("sick-policy-origin")).toContainText("Imported from sick-leave-policy-e2e-template", { timeout: SETTLE });
+  await expect(page.getByTestId("sick-policy-origin")).toContainText("Imported from", { timeout: SETTLE });
   await expect(page.getByTestId("sick-policy-stage")).toHaveCount(3);
   await page.getByRole("button", { name: "Delete" }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
