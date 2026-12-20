@@ -102,7 +102,7 @@ async function LeaveDetail({ item }: { item: InboxItem }) {
       leaveTypeName: request.leaveTypeName,
       leaveTypeCode: request.leaveTypeCode,
       startDate: request.startDate,
-      requestedQuantity: request.requestedQuantity,
+      requestedQuantity: request.balanceQuantity,
     }),
     awaiting && !request.isOwner
       ? requireSessionOrganizationId().then((organizationId) =>

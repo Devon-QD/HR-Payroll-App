@@ -36,6 +36,8 @@ function serializeRequest(request: {
   startDate: Date;
   endDate: Date;
   requestedQuantity: { toString(): string };
+  /** Sick days past the balance: they take nothing from it. */
+  extendedQuantity?: { toString(): string } | null;
   leaveBalanceId?: string | null;
   reason: string | null;
   employeeComment: string | null;
@@ -176,6 +178,8 @@ function serializeRequest(request: {
     startDate: formatDate(request.startDate),
     endDate: formatDate(request.endDate),
     requestedQuantity: request.requestedQuantity.toString(),
+    /** What the request takes from the balance (extended sick days take nothing). */
+    balanceQuantity: String(Math.max(0, Number(request.requestedQuantity.toString()) - Number(request.extendedQuantity?.toString() ?? 0))),
     leaveBalanceId: request.leaveBalanceId ?? null,
     reason: request.reason,
     employeeComment: request.employeeComment,
@@ -293,6 +297,7 @@ const requestSelect = {
   physicalDocumentNote: true,
   evaluation: true,
   sickCase: { select: { id: true, caseNumber: true, status: true } },
+      extendedQuantity: true,
   documentWaivedAt: true,
   documentWaiverReason: true,
   documentWaivedBy: { select: { firstName: true, lastName: true } },
@@ -449,6 +454,7 @@ const listRequestSelect = {
   physicalDocumentNote: true,
   evaluation: true,
   sickCase: { select: { id: true, caseNumber: true, status: true } },
+      extendedQuantity: true,
   documentWaivedAt: true,
   documentWaiverReason: true,
   documentWaivedBy: { select: { firstName: true, lastName: true } },

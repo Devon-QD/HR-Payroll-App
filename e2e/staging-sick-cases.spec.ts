@@ -37,6 +37,49 @@ async function signIn(page: Page, email: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
 }
 
+/**
+ * Payroll counts approved leave only. The route waits on the employee's own
+ * officers, who have no test login, so the admin hands each waiting stage to
+ * the HR officer (by name), who signs it. Returns false if it got stuck.
+ */
+async function approveRequest(page: Page, requestId: string, officerName: string): Promise<boolean> {
+  const approved = page.locator("main").getByText(/^(Approved|Received|Recorded)$/).first();
+  const decide = page.getByTestId("governed-decision");
+  for (let round = 0; round < 6; round += 1) {
+    // The HR officer signs every stage waiting for them (shared HR stages too).
+    await signIn(page, MEDICAL);
+    for (let stage = 0; stage < 4; stage += 1) {
+      await page.goto(`/people/leave/${requestId}`);
+      const state = await Promise.race([
+        decide.waitFor({ timeout: 15_000 }).then(() => "sign" as const),
+        approved.waitFor({ timeout: 15_000 }).then(() => "approved" as const),
+      ]).catch(() => "other" as const);
+      if (state === "approved") return true;
+      if (state === "other") break;
+      const before = await page.getByText(/^(Done)$/).count();
+      await decide.getByRole("button", { name: /^(approve|recommend|confirm|verify|acknowledge|process|complete)/i }).first().click();
+      await expect.poll(async () => { await page.reload(); return page.getByText(/^(Done)$/).count(); }, { timeout: SETTLE }).toBeGreaterThan(before);
+    }
+    // Otherwise the admin hands the waiting stage to the HR officer.
+    await signIn(page, ADMIN);
+    await page.goto(`/people/leave/${requestId}`);
+    const choose = page.getByRole("button", { name: "Choose officer" }).first();
+    const state = await Promise.race([
+      choose.waitFor({ timeout: SETTLE }).then(() => "waiting" as const),
+      approved.waitFor({ timeout: SETTLE }).then(() => "approved" as const),
+    ]).catch(() => "stuck" as const);
+    if (state === "approved") return true;
+    if (state === "stuck") return false;
+    await choose.click();
+    const drawer = page.getByRole("dialog");
+    await drawer.getByLabel("Officer").selectOption({ label: officerName });
+    await drawer.getByLabel("Reason").fill("E2E: the officer has no test login");
+    await drawer.getByRole("button", { name: "Send to officer" }).click();
+    await expect(drawer).toHaveCount(0, { timeout: SETTLE });
+  }
+  return false;
+}
+
 /** Fills the request form as far as sending it; returns the message shown when it is refused. */
 async function sendSickRequest(page: Page): Promise<"sent" | string> {
   await page.goto("/me/leave/new");
@@ -114,21 +157,19 @@ test("extended sick leave: refused without a policy, accepted under one", async 
   const requestId = new URL(requestUrl).pathname.split("/").filter(Boolean).at(-1)!;
 
   if (MEDICAL) {
-    // Step 5: before any decision, March's payslip holds back the extended days in full.
     await signIn(page, ADMIN);
     await page.goto(`/people/leave/${requestId}`);
     await page.getByTestId("sick-case-link").click();
     await page.waitForURL(/\/people\/leave\/sick-cases\/[^/]+$/, { timeout: SETTLE });
     const caseUrl = page.url();
     const marchPayslip = async () => {
+      await signIn(page, ADMIN);
       await page.goto(caseUrl);
       await page.getByTestId("sick-case-payslips").getByRole("link", { name: "Payslip preview, March 2027" }).click();
       await page.waitForURL(/\/payslip\?period=2027-03/, { timeout: SETTLE });
     };
-    await marchPayslip();
-    await expect(page.getByText("Sick Leave past the balance (pay held until decided)").first()).toBeVisible({ timeout: SETTLE });
 
-    // Step 4: the HR officer decides the pay on the case page.
+    // Step 4: the HR officer decides the first three days (Full pay) on the case page.
     await signIn(page, MEDICAL);
     await page.goto(caseUrl);
     const periods = page.getByTestId("sick-case-periods");
@@ -138,23 +179,40 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     const rows = decide.getByTestId("sick-case-decide-row");
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0).getByLabel("Pay class")).toHaveValue(/.+/);
+    await rows.nth(1).getByRole("button", { name: "Remove period" }).click();
     // Within the policy, and no workflow chosen for it: decided at once.
     await decide.getByRole("button", { name: "Ask for this decision" }).click();
     await expect(page.getByText(/^Decided\./).first()).toBeVisible({ timeout: SETTLE });
     await expect(periods).toContainText("Full pay (100%)", { timeout: SETTLE });
-    await expect(periods).toContainText("Half pay (50%)");
-    await expect(periods).not.toContainText("Not decided");
+    await expect(periods).toContainText("Not decided · pay held");
+    const decisions = page.getByTestId("sick-case-decisions");
+    const officerName = (await decisions.getByText(/^Asked for by /).first().innerText()).replace(/^Asked for by /, "").replace(/,.*$/, "").trim();
 
-    // Step 5: now March holds back half of the nine Half pay days, and nothing else.
-    await signIn(page, ADMIN);
+    // Payroll counts approved leave only.
+    expect(await approveRequest(page, requestId, officerName), "the request could be approved").toBe(true);
+
+    // Step 5: March holds back the undecided days in full, and nothing for the Full pay ones.
+    await marchPayslip();
+    await expect(page.getByText("Sick Leave past the balance (pay held until decided)").first()).toBeVisible({ timeout: SETTLE });
+    await expect(page.getByText("Sick Leave at 100% (Full pay)")).toHaveCount(0);
+
+    // The rest at Half pay, as the policy proposes: now half of those days is held back.
+    await signIn(page, MEDICAL);
+    await page.goto(caseUrl);
+    await expect(rows).toHaveCount(1);
+    await expect(rows.nth(0).getByLabel("From")).toHaveValue("2027-03-18");
+    await decide.getByRole("button", { name: "Ask for this decision" }).click();
+    await expect(page.getByText(/^Decided\./).first()).toBeVisible({ timeout: SETTLE });
+    await expect(periods).toContainText("Half pay (50%)", { timeout: SETTLE });
+    await expect(periods).not.toContainText("Not decided");
     await marchPayslip();
     await expect(page.getByText("Sick Leave at 50% (Half pay)").first()).toBeVisible({ timeout: SETTLE });
     await expect(page.getByText("Sick Leave past the balance (pay held until decided)")).toHaveCount(0);
-    await signIn(page, MEDICAL);
-    await page.goto(caseUrl);
 
     // Full pay on days the policy gives half pay is an exception.
-    await rows.nth(1).getByLabel("Pay class").selectOption({ label: "Full pay (100%)" });
+    await signIn(page, MEDICAL);
+    await page.goto(caseUrl);
+    await rows.nth(0).getByLabel("Pay class").selectOption({ label: "Full pay (100%)" });
     await decide.getByRole("button", { name: "Ask for this decision" }).click();
     await expect(page.getByText("This is outside the policy, so give a reason.")).toBeVisible({ timeout: SETTLE });
     await decide.getByLabel("Reason").fill("E2E exception");
@@ -168,7 +226,6 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await decide.getByLabel("Date of the decision").fill(new Date().toISOString().slice(0, 10));
     await decide.getByRole("button", { name: "Record the decision" }).click();
     await expect(page.getByText(/^Decided\./).first()).toBeVisible({ timeout: SETTLE });
-    const decisions = page.getByTestId("sick-case-decisions");
     await expect(decisions).toContainText("Outside authority", { timeout: SETTLE });
     await expect(decisions).toContainText("Decided by Chief Personnel Officer, reference CPO/E2E/1");
     await expect(decisions).toContainText("Within the policy");
@@ -182,11 +239,10 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     const href = await documents.getByRole("link", { name: "medical-board.pdf" }).getAttribute("href");
     expect((await page.request.get(href!)).status()).toBe(200);
 
-    // Step 5: after the outside decision every extended day is Full pay, so March holds nothing back.
-    await signIn(page, ADMIN);
+    // After the outside decision every extended day is Full pay: March holds nothing back.
     await marchPayslip();
     await expect(page.getByText("Sick Leave at 50% (Half pay)")).toHaveCount(0);
-    await expect(page.getByText(/past the balance \(pay held until decided\)/)).toHaveCount(0);
+    await expect(page.getByText("Sick Leave past the balance (pay held until decided)")).toHaveCount(0);
 
     // The employee cannot open the case or its documents.
     await signIn(page, EMPLOYEE);
@@ -198,11 +254,15 @@ test("extended sick leave: refused without a policy, accepted under one", async 
     await page.goto(requestUrl);
   }
 
-  // Put things back: withdraw the request, archive the policy.
+  // Put things back: withdraw the request while it waits (an approved one
+  // stays; staging is refreshed before each release run), archive the policy.
   const withdraw = page.getByRole("button", { name: "Withdraw", exact: true });
-  if (!(await withdraw.isVisible())) await page.getByText("Withdraw request").first().click();
-  await withdraw.click();
-  await expect(page.getByText(/withdrawn/i).first()).toBeVisible({ timeout: SETTLE });
+  const opener = page.getByText("Withdraw request").first();
+  if (!(await withdraw.isVisible()) && (await opener.isVisible().catch(() => false))) await opener.click();
+  if (await withdraw.isVisible().catch(() => false)) {
+    await withdraw.click();
+    await expect(page.getByText(/withdrawn/i).first()).toBeVisible({ timeout: SETTLE });
+  }
   await signIn(page, ADMIN);
   await page.goto(policyUrl);
   await page.getByLabel("Archived (covers nobody)").check();
