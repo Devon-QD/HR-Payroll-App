@@ -389,3 +389,10 @@ Tests at each step: pure tests for the evaluator and pay maths (exhausted and pa
 | Q10 | The starter workflow has a **Finance acknowledgement** stage before a pay class reaches a pay run; an administrator can remove it. |
 
 **Change to the build steps:** document kinds move from step 2 to step 1, because step 1's document rules name the kind they ask for.
+
+## 15. Step 3 as built (v0.226.0)
+
+- The part past the balance is two columns on the request (`extendedQuantity`, `extendedFrom`) plus `leave_request_days.portion`; every balance movement uses one helper (`balanceQuantity`) so only ordinary days move a balance.
+- A request names its case directly (`leave_requests.sickCaseId`; one case per request) instead of a separate `sick_case_requests` table. `sick_case_events` records opened and joined.
+- Pay is held (Q1) from step 3: payroll reads the extended part of paid sick leave as unpaid leave, and stepped pay stops at the first extended day. Step 5 pays decided days as back pay.
+- Deferred: one request crossing a leave year (the new year's request joins the case instead), and daily/hourly staff (refused with a message, Q7).
