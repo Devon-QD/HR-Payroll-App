@@ -9,7 +9,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { getActivatedSickPolicyVersions, getSickPolicyPeople } from "@/src/modules/hr/data/get-sick-policies";
+import { getActivatedSickPolicyVersions, getSickPolicyFileLookups, getSickPolicyPeople } from "@/src/modules/hr/data/get-sick-policies";
 import {
   checkSickPolicyVersion,
   SICK_POLICY_LIMITS,
@@ -19,6 +19,17 @@ import {
   type SickPolicyStageDraft,
   type SickPolicyVersionDraft,
 } from "@/src/modules/hr/lib/sick-policy";
+import {
+  buildSickPolicyFile,
+  parseSickPolicyFile,
+  SICK_POLICY_FILE_MAX_CHARS,
+  SICK_POLICY_REVIEW_SECTIONS,
+  sickPolicyFileMissing,
+  sickPolicyFileName,
+  sickPolicyFileToDraft,
+  type SickPolicyFile,
+} from "@/src/modules/hr/lib/sick-policy-file";
+import { findSickPolicyTemplate } from "@/src/modules/hr/lib/sick-policy-templates";
 
 export type SickPolicyState = { status: "idle" | "error" | "success"; message: string; policyId?: string };
 
@@ -133,7 +144,8 @@ async function writeDraftParts(tx: Prisma.TransactionClient, versionId: string, 
         versionId,
         sortOrder: index,
         name: stage.name,
-        length: new Prisma.Decimal(Number.isFinite(stage.length) && stage.length > 0 && stage.length <= SICK_POLICY_LIMITS.stageLength ? stage.length : 1),
+        // Not filled in yet (or not a usable length): kept empty; the activation check asks for it.
+        length: Number.isFinite(stage.length) && stage.length > 0 && stage.length <= SICK_POLICY_LIMITS.stageLength ? new Prisma.Decimal(stage.length) : null,
         unit: stage.unit,
         dayBasis: stage.dayBasis,
         payClassId: stage.payClassId,
@@ -361,7 +373,6 @@ export async function activateSickPolicyVersion(_previous: SickPolicyState, form
   const versionId = text(formData, "versionId");
   const effectiveFrom = text(formData, "effectiveFrom");
   const changeNote = text(formData, "changeNote") || null;
-  if (formData.get("reviewed") !== "on") return { status: "error", message: "Tick that you have checked the stages, who it covers and the worked example." };
   const today = todayIsoDate();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveFrom) || Number.isNaN(Date.parse(`${effectiveFrom}T00:00:00Z`))) return { status: "error", message: "Choose the day it starts." };
   if (effectiveFrom < today) return { status: "error", message: "A policy can start today or later, not in the past." };
@@ -383,6 +394,7 @@ export async function activateSickPolicyVersion(_previous: SickPolicyState, form
       allowedPayClassIds: true,
       officerMayChange: true,
       allowsExceptions: true,
+      origin: true,
       policy: { select: { name: true, isArchived: true } },
       scopes: { select: { kind: true, value: true } },
       stages: { orderBy: { sortOrder: "asc" }, select: { name: true, length: true, unit: true, dayBasis: true, payClassId: true, decisionNeeded: true, reviewEveryDays: true, documentKindIds: true } },
@@ -390,13 +402,20 @@ export async function activateSickPolicyVersion(_previous: SickPolicyState, form
   });
   if (!version) return { status: "error", message: "We couldn't find this draft. It may have been discarded — refresh the page." };
   if (version.status !== "DRAFT") return { status: "success", message: "This version is already activated." };
+  // A draft from a template or file is ticked section by section; one typed in, once for all.
+  if (version.origin) {
+    const unticked = SICK_POLICY_REVIEW_SECTIONS.filter((section) => formData.get(section.key) !== "on");
+    if (unticked.length > 0) return { status: "error", message: `This draft came from ${version.origin.startsWith("Template") ? "a template" : "a file"}. Tick each section as reviewed: ${unticked.map((section) => section.label).join(", ")}.` };
+  } else if (formData.get("reviewed") !== "on") {
+    return { status: "error", message: "Tick that you have checked the stages, who it covers and the worked example." };
+  }
   if (version.policy.isArchived) return { status: "error", message: "This policy is archived. Bring it back first." };
   const activePayClasses = new Set((await prisma.sickPayClass.findMany({ where: { organizationId: ctx.organizationId, isActive: true }, select: { id: true } })).map((row) => row.id));
   const problems = checkSickPolicyVersion(
     {
       ...version,
       scopes: version.scopes as SickPolicyScope[],
-      stages: version.stages.map((stage) => ({ ...stage, length: Number(stage.length) })),
+      stages: version.stages.map((stage) => ({ ...stage, length: stage.length == null ? Number.NaN : Number(stage.length) })),
     },
     activePayClasses,
   );
@@ -455,4 +474,162 @@ export async function deleteSickPolicy(_previous: SickPolicyState, formData: For
   });
   revalidate();
   return { status: "success", message: `"${policy.name}" deleted.` };
+}
+
+// ---------------------------------------------------------------------------
+// Templates, import and export (step 8b)
+// ---------------------------------------------------------------------------
+
+export type SickPolicyExport = SickPolicyState & { fileName?: string; json?: string };
+
+/** One version as a policy file (JSON). Pay classes, documents and named scopes go by name. */
+export async function exportSickPolicyVersion(_previous: SickPolicyExport, formData: FormData): Promise<SickPolicyExport> {
+  const ctx = await context();
+  if ("error" in ctx) return { status: "error", message: ctx.error ?? NO_ORG };
+  const versionId = text(formData, "versionId");
+  const row = await prisma.sickPolicyVersion.findFirst({
+    where: { id: versionId, policy: { organizationId: ctx.organizationId } },
+    select: {
+      version: true,
+      rank: true,
+      model: true,
+      counting: true,
+      windowMonths: true,
+      minimumServiceMonths: true,
+      maxPeriodDays: true,
+      allowedPayClassIds: true,
+      officerMayChange: true,
+      allowsExceptions: true,
+      policy: { select: { name: true, description: true } },
+      scopes: { select: { kind: true, value: true } },
+      stages: { orderBy: { sortOrder: "asc" }, select: { name: true, length: true, unit: true, dayBasis: true, payClassId: true, decisionNeeded: true, reviewEveryDays: true, documentKindIds: true } },
+    },
+  });
+  if (!row) return { status: "error", message: "We couldn't find this version. Refresh the page and try again." };
+  const lookups = await getSickPolicyFileLookups(ctx.organizationId);
+  const file = buildSickPolicyFile({
+    policy: row.policy,
+    version: {
+      ...row,
+      scopes: row.scopes as SickPolicyScope[],
+      stages: row.stages.map((stage) => ({ ...stage, length: stage.length == null ? Number.NaN : Number(stage.length) })),
+    },
+    lookups,
+    exportedAt: new Date().toISOString(),
+  });
+  const metadata = await getAuditRequestMetadata(formData);
+  await recordAuditEvent(prisma, {
+    userId: ctx.userId,
+    organizationId: ctx.organizationId,
+    moduleKey: "hr",
+    action: "EXPORT",
+    entityType: "SickPolicyVersion",
+    entityId: versionId,
+    description: `Downloaded "${row.policy.name}" version ${row.version} as a policy file.`,
+    ...metadata,
+  });
+  return { status: "success", message: "Policy file ready.", fileName: sickPolicyFileName(row.policy.name, row.version), json: JSON.stringify(file, null, 2) };
+}
+
+/**
+ * A new policy, as a draft, from one of the starting templates (templateKey)
+ * or a policy file (fileText). Pay classes and document kinds are matched by
+ * name; ones the organisation doesn't have are added, existing ones are never
+ * changed. The draft must be filled in and each section ticked before it can
+ * be activated.
+ */
+export async function importSickPolicy(_previous: SickPolicyState, formData: FormData): Promise<SickPolicyState> {
+  const ctx = await context();
+  if ("error" in ctx) return { status: "error", message: ctx.error ?? NO_ORG };
+  const templateKey = text(formData, "templateKey");
+  let file: SickPolicyFile;
+  let origin: string;
+  if (templateKey) {
+    const template = findSickPolicyTemplate(templateKey);
+    if (!template) return { status: "error", message: "Choose one of the templates." };
+    file = template.file;
+    origin = `Template: ${template.label}`;
+  } else {
+    const raw = formData.get("fileText");
+    if (typeof raw !== "string" || raw.trim() === "") return { status: "error", message: "Choose a policy file to import." };
+    if (raw.length > SICK_POLICY_FILE_MAX_CHARS) return { status: "error", message: "The file is too large to be a sick leave policy." };
+    const parsed = parseSickPolicyFile(raw);
+    if (!parsed.ok) return { status: "error", message: parsed.message };
+    file = parsed.file;
+    const fileName = text(formData, "fileName").replace(/[^\w .()-]/g, "").slice(0, 100);
+    origin = `Imported from ${fileName || "a policy file"}`;
+  }
+  const name = text(formData, "name") || file.policy.name;
+  if (name.length < 2 || name.length > 120) return { status: "error", message: "Give the policy a name of 2 to 120 characters." };
+  const clash = await prisma.sickPolicy.findFirst({ where: { organizationId: ctx.organizationId, name: { equals: name, mode: "insensitive" } }, select: { id: true } });
+  if (clash) return { status: "error", message: `There is already a policy called "${name}". Type another name for this one.` };
+
+  const metadata = await getAuditRequestMetadata(formData);
+  const result = await prisma.$transaction(async (tx) => {
+    const before = await getSickPolicyFileLookups(ctx.organizationId, tx);
+    const missing = sickPolicyFileMissing(file, before);
+    const added: string[] = [];
+    if (missing.payClasses.length > 0) {
+      const last = await tx.sickPayClass.aggregate({ where: { organizationId: ctx.organizationId }, _max: { sortOrder: true } });
+      let sortOrder = last._max.sortOrder ?? 0;
+      for (const row of missing.payClasses) {
+        sortOrder += 10;
+        const created = await tx.sickPayClass.create({
+          data: {
+            organizationId: ctx.organizationId,
+            name: row.name,
+            colour: row.colour,
+            payPercent: new Prisma.Decimal(row.payPercent),
+            nisSupported: row.nisSupported,
+            topUpToPercent: row.topUpToPercent == null ? null : new Prisma.Decimal(row.topUpToPercent),
+            countsAsService: row.countsAsService,
+            sortOrder,
+          },
+          select: { id: true },
+        });
+        await recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action: "CREATE", entityType: "SickPayClass", entityId: created.id, description: `Added the sick pay class "${row.name}" (needed by an imported policy).`, newValues: row, ...metadata });
+        added.push(`pay class "${row.name}" (${row.payPercent}%)`);
+      }
+    }
+    if (missing.documentKinds.length > 0) {
+      const last = await tx.leaveDocumentKind.aggregate({ where: { organizationId: ctx.organizationId }, _max: { sortOrder: true } });
+      let sortOrder = last._max.sortOrder ?? 0;
+      for (const row of missing.documentKinds) {
+        sortOrder += 1;
+        const created = await tx.leaveDocumentKind.create({ data: { organizationId: ctx.organizationId, name: row.name, description: row.description, sortOrder }, select: { id: true } });
+        await recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action: "CREATE", entityType: "LeaveDocumentKind", entityId: created.id, description: `Added the leave document kind "${row.name}" (needed by an imported policy).`, newValues: row, ...metadata });
+        added.push(`document "${row.name}"`);
+      }
+    }
+    const lookups = added.length > 0 ? await getSickPolicyFileLookups(ctx.organizationId, tx) : before;
+    const { draft, notes } = sickPolicyFileToDraft(file, lookups);
+    const policy = await tx.sickPolicy.create({
+      data: {
+        organizationId: ctx.organizationId,
+        name,
+        description: file.policy.description,
+        createdByUserId: ctx.userId,
+        versions: { create: { version: 1, createdByUserId: ctx.userId, origin, ...storable(draft) } },
+      },
+      select: { id: true, versions: { select: { id: true } } },
+    });
+    await writeDraftParts(tx, policy.versions[0]!.id, ctx.organizationId, draft);
+    await recordAuditEvent(tx, {
+      userId: ctx.userId,
+      organizationId: ctx.organizationId,
+      moduleKey: "hr",
+      action: "CREATE",
+      entityType: "SickPolicy",
+      entityId: policy.id,
+      description: `Added the sick leave policy "${name}" as a draft (${origin}).`,
+      newValues: { name, origin, file },
+      ...metadata,
+    });
+    return { policyId: policy.id, added, notes };
+  });
+  revalidate(result.policyId);
+  const parts = [`"${name}" added as a draft. Fill in every empty number, then tick each section as reviewed before activating.`];
+  if (result.added.length > 0) parts.push(`Also added: ${result.added.join(", ")}.`);
+  parts.push(...result.notes);
+  return { status: "success", message: parts.join(" "), policyId: result.policyId };
 }

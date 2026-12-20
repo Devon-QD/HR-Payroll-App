@@ -5,7 +5,7 @@ import { NotFoundState } from "@/src/components/app/states/states";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { todayIsoDate } from "@/src/lib/today";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { NewSickPolicyDraftButton, SickPolicyDetailsForm } from "@/src/modules/hr/components/sick-policy-forms";
+import { ExportSickPolicyButton, NewSickPolicyDraftButton, SickPolicyDetailsForm } from "@/src/modules/hr/components/sick-policy-forms";
 import { SickPolicyVersionEditor } from "@/src/modules/hr/components/sick-policy-version-editor";
 import {
   getActivatedSickPolicyVersions,
@@ -65,6 +65,7 @@ export default async function SickPolicyPage({ params }: { params: Promise<{ pol
               versionId={draft.id}
               version={draft.version}
               initial={draft}
+              origin={draft.origin}
               options={options}
               people={people}
               activated={activated}
@@ -98,6 +99,9 @@ export default async function SickPolicyPage({ params }: { params: Promise<{ pol
                           </ol>
                         ) : null}
                         {version.changeNote ? <p className="text-muted-foreground">Note: {version.changeNote}</p> : null}
+                        <div className="pt-1">
+                          <ExportSickPolicyButton versionId={version.id} label={`Download version ${version.version} as a file`} />
+                        </div>
                       </>
                     ) : null}
                   </li>

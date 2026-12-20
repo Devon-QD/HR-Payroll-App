@@ -1,11 +1,15 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test, type Page } from "playwright/test";
 
 /**
  * Sick leave policies on STAGING (extended sick leave, step 2): the starting
  * pay classes are there; agreements and pay classes can be added and
  * deleted; a policy can be drafted, checked, activated, given a new version
- * and archived; one never activated can be deleted. What it adds, it removes
- * or archives.
+ * and archived; one never activated can be deleted. Step 8b: a template
+ * arrives as a draft with empty lengths and is activated only with each
+ * section ticked; a draft downloads as a file that imports again. What it
+ * adds, it removes or archives.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -128,6 +132,70 @@ test("sick policy: draft, check, activate, new version, archive", async ({ page 
 
   // Activated policies are kept; archive instead.
   await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+  await page.getByLabel("Archived (covers nobody)").check();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Archived: it covers nobody now.")).toBeVisible({ timeout: SETTLE });
+});
+
+test("sick policy: template draft, download as a file, import it again", async ({ page }) => {
+  await signIn(page);
+  const stamp = Date.now();
+  const name = `E2E template ${stamp}`;
+  await page.goto("/people/leave/sick-policies");
+  const fromTemplate = page.getByTestId("sick-policy-template");
+  await expect(fromTemplate).toBeVisible({ timeout: SETTLE });
+  await fromTemplate.getByLabel("Template").selectOption({ label: "Civil Service" });
+  await fromTemplate.getByPlaceholder("Civil Service (template)").fill(name);
+  await fromTemplate.getByRole("button", { name: "Add from template" }).click();
+  await page.waitForURL(/\/people\/leave\/sick-policies\/[^/]+$/, { timeout: SETTLE });
+  const templateUrl = page.url();
+  const editor = page.getByTestId("sick-policy-editor");
+  await expect(page.getByTestId("sick-policy-origin")).toContainText("Template: Civil Service", { timeout: SETTLE });
+  await expect(page.getByTestId("sick-policy-stage")).toHaveCount(3);
+  // Every length is empty: it can't be activated as it came.
+  await expect(editor.getByLabel("Stage 1 length")).toHaveValue("");
+  await expect(page.getByTestId("sick-policy-problems")).toContainText("Full pay: give a length above 0");
+
+  // Download the draft as a file.
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download draft as a file" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^sick-leave-policy-e2e-template-\d+-v1\.json$/);
+  const file = JSON.parse(await readFile((await download.path())!, "utf8")) as { format: string; version: { stages: { payClass: string; length: number | null }[] } };
+  expect(file.format).toBe("turhc-sick-leave-policy");
+  expect(file.version.stages.map((stage) => [stage.payClass, stage.length])).toEqual([["Full pay", null], ["Half pay", null], ["No pay", null]]);
+
+  // Fill it in and activate, ticking each section.
+  await editor.locator('input[name="rank"]').fill(String(500 + (stamp % 400)));
+  for (const [index, length] of [[1, "10"], [2, "10"], [3, "5"]] as const) await editor.getByLabel(`Stage ${index} length`).fill(length);
+  await editor.getByLabel("Scope kind").selectOption("EMPLOYMENT_TYPE");
+  await editor.getByLabel("Scope value").selectOption("INTERN");
+  await editor.getByRole("button", { name: "Add", exact: true }).click();
+  await editor.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("Draft saved.")).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByText("Ready to activate.")).toBeVisible({ timeout: SETTLE });
+  const activate = page.getByTestId("sick-policy-activate");
+  await expect(activate.getByLabel(/I have checked/)).toHaveCount(0);
+  for (const section of ["How it works", "Stages", "Who it covers"]) await activate.getByLabel(`${section} reviewed`).check();
+  await activate.getByRole("button", { name: "Activate version 1" }).click();
+  await expect(page.getByText("Version 1 is in force from today.")).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("sick-policy-history")).toContainText("10 working days at Full pay");
+
+  // Import the downloaded file as another policy, then delete it (never activated).
+  const imported = `E2E imported ${stamp}`;
+  await page.goto("/people/leave/sick-policies");
+  const importForm = page.getByTestId("sick-policy-import");
+  await importForm.getByLabel("Policy file").setInputFiles((await download.path())!);
+  await importForm.getByPlaceholder("As in the file").fill(imported);
+  await importForm.getByRole("button", { name: "Import" }).click();
+  await page.waitForURL(/\/people\/leave\/sick-policies\/[^/]+$/, { timeout: SETTLE });
+  await expect(page.getByTestId("sick-policy-origin")).toContainText("Imported from sick-leave-policy-e2e-template", { timeout: SETTLE });
+  await expect(page.getByTestId("sick-policy-stage")).toHaveCount(3);
+  await page.getByRole("button", { name: "Delete" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await page.waitForURL(/\/people\/leave\/sick-policies$/, { timeout: SETTLE });
+  await expect(page.getByRole("link", { name: imported })).toHaveCount(0);
+
+  // The activated template policy is kept; archive it.
+  await page.goto(templateUrl);
   await page.getByLabel("Archived (covers nobody)").check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Archived: it covers nobody now.")).toBeVisible({ timeout: SETTLE });

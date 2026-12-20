@@ -224,7 +224,7 @@ export type SickPolicyStageGroupByOutputType = {
   versionId: string
   sortOrder: number
   name: string | null
-  length: runtime.Decimal
+  length: runtime.Decimal | null
   unit: $Enums.SickStageUnit
   dayBasis: $Enums.SickStageDayBasis
   payClassId: string
@@ -261,7 +261,7 @@ export type SickPolicyStageWhereInput = {
   versionId?: Prisma.StringFilter<"SickPolicyStage"> | string
   sortOrder?: Prisma.IntFilter<"SickPolicyStage"> | number
   name?: Prisma.StringNullableFilter<"SickPolicyStage"> | string | null
-  length?: Prisma.DecimalFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.DecimalNullableFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFilter<"SickPolicyStage"> | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFilter<"SickPolicyStage"> | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringFilter<"SickPolicyStage"> | string
@@ -277,7 +277,7 @@ export type SickPolicyStageOrderByWithRelationInput = {
   versionId?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
-  length?: Prisma.SortOrder
+  length?: Prisma.SortOrderInput | Prisma.SortOrder
   unit?: Prisma.SortOrder
   dayBasis?: Prisma.SortOrder
   payClassId?: Prisma.SortOrder
@@ -297,7 +297,7 @@ export type SickPolicyStageWhereUniqueInput = Prisma.AtLeast<{
   versionId?: Prisma.StringFilter<"SickPolicyStage"> | string
   sortOrder?: Prisma.IntFilter<"SickPolicyStage"> | number
   name?: Prisma.StringNullableFilter<"SickPolicyStage"> | string | null
-  length?: Prisma.DecimalFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.DecimalNullableFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFilter<"SickPolicyStage"> | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFilter<"SickPolicyStage"> | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringFilter<"SickPolicyStage"> | string
@@ -313,7 +313,7 @@ export type SickPolicyStageOrderByWithAggregationInput = {
   versionId?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
-  length?: Prisma.SortOrder
+  length?: Prisma.SortOrderInput | Prisma.SortOrder
   unit?: Prisma.SortOrder
   dayBasis?: Prisma.SortOrder
   payClassId?: Prisma.SortOrder
@@ -335,7 +335,7 @@ export type SickPolicyStageScalarWhereWithAggregatesInput = {
   versionId?: Prisma.StringWithAggregatesFilter<"SickPolicyStage"> | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"SickPolicyStage"> | number
   name?: Prisma.StringNullableWithAggregatesFilter<"SickPolicyStage"> | string | null
-  length?: Prisma.DecimalWithAggregatesFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.DecimalNullableWithAggregatesFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitWithAggregatesFilter<"SickPolicyStage"> | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisWithAggregatesFilter<"SickPolicyStage"> | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringWithAggregatesFilter<"SickPolicyStage"> | string
@@ -348,7 +348,7 @@ export type SickPolicyStageCreateInput = {
   id?: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   decisionNeeded?: boolean
@@ -363,7 +363,7 @@ export type SickPolicyStageUncheckedCreateInput = {
   versionId: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   payClassId: string
@@ -376,7 +376,7 @@ export type SickPolicyStageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   decisionNeeded?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -391,7 +391,7 @@ export type SickPolicyStageUncheckedUpdateInput = {
   versionId?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -405,7 +405,7 @@ export type SickPolicyStageCreateManyInput = {
   versionId: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   payClassId: string
@@ -418,7 +418,7 @@ export type SickPolicyStageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   decisionNeeded?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -431,7 +431,7 @@ export type SickPolicyStageUncheckedUpdateManyInput = {
   versionId?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -612,7 +612,7 @@ export type SickPolicyStageCreateWithoutPayClassInput = {
   id?: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   decisionNeeded?: boolean
@@ -626,7 +626,7 @@ export type SickPolicyStageUncheckedCreateWithoutPayClassInput = {
   versionId: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   decisionNeeded?: boolean
@@ -668,7 +668,7 @@ export type SickPolicyStageScalarWhereInput = {
   versionId?: Prisma.StringFilter<"SickPolicyStage"> | string
   sortOrder?: Prisma.IntFilter<"SickPolicyStage"> | number
   name?: Prisma.StringNullableFilter<"SickPolicyStage"> | string | null
-  length?: Prisma.DecimalFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.DecimalNullableFilter<"SickPolicyStage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFilter<"SickPolicyStage"> | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFilter<"SickPolicyStage"> | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringFilter<"SickPolicyStage"> | string
@@ -681,7 +681,7 @@ export type SickPolicyStageCreateWithoutVersionInput = {
   id?: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   decisionNeeded?: boolean
@@ -694,7 +694,7 @@ export type SickPolicyStageUncheckedCreateWithoutVersionInput = {
   id?: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   payClassId: string
@@ -734,7 +734,7 @@ export type SickPolicyStageCreateManyPayClassInput = {
   versionId: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   decisionNeeded?: boolean
@@ -746,7 +746,7 @@ export type SickPolicyStageUpdateWithoutPayClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   decisionNeeded?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -760,7 +760,7 @@ export type SickPolicyStageUncheckedUpdateWithoutPayClassInput = {
   versionId?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   decisionNeeded?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -773,7 +773,7 @@ export type SickPolicyStageUncheckedUpdateManyWithoutPayClassInput = {
   versionId?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   decisionNeeded?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -785,7 +785,7 @@ export type SickPolicyStageCreateManyVersionInput = {
   id?: string
   sortOrder: number
   name?: string | null
-  length: runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: $Enums.SickStageUnit
   dayBasis?: $Enums.SickStageDayBasis
   payClassId: string
@@ -798,7 +798,7 @@ export type SickPolicyStageUpdateWithoutVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   decisionNeeded?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -811,7 +811,7 @@ export type SickPolicyStageUncheckedUpdateWithoutVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -824,7 +824,7 @@ export type SickPolicyStageUncheckedUpdateManyWithoutVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  length?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  length?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.EnumSickStageUnitFieldUpdateOperationsInput | $Enums.SickStageUnit
   dayBasis?: Prisma.EnumSickStageDayBasisFieldUpdateOperationsInput | $Enums.SickStageDayBasis
   payClassId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -922,7 +922,10 @@ export type $SickPolicyStagePayload<ExtArgs extends runtime.Types.Extensions.Int
     versionId: string
     sortOrder: number
     name: string | null
-    length: runtime.Decimal
+    /**
+     * Null in a draft started from a template or file until it is filled in.
+     */
+    length: runtime.Decimal | null
     unit: $Enums.SickStageUnit
     dayBasis: $Enums.SickStageDayBasis
     payClassId: string

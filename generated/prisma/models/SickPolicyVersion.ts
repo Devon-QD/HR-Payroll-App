@@ -57,6 +57,7 @@ export type SickPolicyVersionMinAggregateOutputType = {
   officerMayChange: boolean | null
   allowsExceptions: boolean | null
   changeNote: string | null
+  origin: string | null
   effectiveFrom: Date | null
   createdByUserId: string | null
   activatedByUserId: string | null
@@ -79,6 +80,7 @@ export type SickPolicyVersionMaxAggregateOutputType = {
   officerMayChange: boolean | null
   allowsExceptions: boolean | null
   changeNote: string | null
+  origin: string | null
   effectiveFrom: Date | null
   createdByUserId: string | null
   activatedByUserId: string | null
@@ -102,6 +104,7 @@ export type SickPolicyVersionCountAggregateOutputType = {
   officerMayChange: number
   allowsExceptions: number
   changeNote: number
+  origin: number
   effectiveFrom: number
   createdByUserId: number
   activatedByUserId: number
@@ -142,6 +145,7 @@ export type SickPolicyVersionMinAggregateInputType = {
   officerMayChange?: true
   allowsExceptions?: true
   changeNote?: true
+  origin?: true
   effectiveFrom?: true
   createdByUserId?: true
   activatedByUserId?: true
@@ -164,6 +168,7 @@ export type SickPolicyVersionMaxAggregateInputType = {
   officerMayChange?: true
   allowsExceptions?: true
   changeNote?: true
+  origin?: true
   effectiveFrom?: true
   createdByUserId?: true
   activatedByUserId?: true
@@ -187,6 +192,7 @@ export type SickPolicyVersionCountAggregateInputType = {
   officerMayChange?: true
   allowsExceptions?: true
   changeNote?: true
+  origin?: true
   effectiveFrom?: true
   createdByUserId?: true
   activatedByUserId?: true
@@ -297,6 +303,7 @@ export type SickPolicyVersionGroupByOutputType = {
   officerMayChange: boolean
   allowsExceptions: boolean
   changeNote: string | null
+  origin: string | null
   effectiveFrom: Date | null
   createdByUserId: string | null
   activatedByUserId: string | null
@@ -343,6 +350,7 @@ export type SickPolicyVersionWhereInput = {
   officerMayChange?: Prisma.BoolFilter<"SickPolicyVersion"> | boolean
   allowsExceptions?: Prisma.BoolFilter<"SickPolicyVersion"> | boolean
   changeNote?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
+  origin?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
   effectiveFrom?: Prisma.DateTimeNullableFilter<"SickPolicyVersion"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
   activatedByUserId?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
@@ -370,6 +378,7 @@ export type SickPolicyVersionOrderByWithRelationInput = {
   officerMayChange?: Prisma.SortOrder
   allowsExceptions?: Prisma.SortOrder
   changeNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  origin?: Prisma.SortOrderInput | Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   activatedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -401,6 +410,7 @@ export type SickPolicyVersionWhereUniqueInput = Prisma.AtLeast<{
   officerMayChange?: Prisma.BoolFilter<"SickPolicyVersion"> | boolean
   allowsExceptions?: Prisma.BoolFilter<"SickPolicyVersion"> | boolean
   changeNote?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
+  origin?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
   effectiveFrom?: Prisma.DateTimeNullableFilter<"SickPolicyVersion"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
   activatedByUserId?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
@@ -428,6 +438,7 @@ export type SickPolicyVersionOrderByWithAggregationInput = {
   officerMayChange?: Prisma.SortOrder
   allowsExceptions?: Prisma.SortOrder
   changeNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  origin?: Prisma.SortOrderInput | Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   activatedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -459,6 +470,7 @@ export type SickPolicyVersionScalarWhereWithAggregatesInput = {
   officerMayChange?: Prisma.BoolWithAggregatesFilter<"SickPolicyVersion"> | boolean
   allowsExceptions?: Prisma.BoolWithAggregatesFilter<"SickPolicyVersion"> | boolean
   changeNote?: Prisma.StringNullableWithAggregatesFilter<"SickPolicyVersion"> | string | null
+  origin?: Prisma.StringNullableWithAggregatesFilter<"SickPolicyVersion"> | string | null
   effectiveFrom?: Prisma.DateTimeNullableWithAggregatesFilter<"SickPolicyVersion"> | Date | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"SickPolicyVersion"> | string | null
   activatedByUserId?: Prisma.StringNullableWithAggregatesFilter<"SickPolicyVersion"> | string | null
@@ -481,6 +493,7 @@ export type SickPolicyVersionCreateInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -508,6 +521,7 @@ export type SickPolicyVersionUncheckedCreateInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -533,6 +547,7 @@ export type SickPolicyVersionUpdateInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -560,6 +575,7 @@ export type SickPolicyVersionUncheckedUpdateInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -586,6 +602,7 @@ export type SickPolicyVersionCreateManyInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -608,6 +625,7 @@ export type SickPolicyVersionUpdateManyMutationInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -631,6 +649,7 @@ export type SickPolicyVersionUncheckedUpdateManyInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -669,6 +688,7 @@ export type SickPolicyVersionCountOrderByAggregateInput = {
   officerMayChange?: Prisma.SortOrder
   allowsExceptions?: Prisma.SortOrder
   changeNote?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   activatedByUserId?: Prisma.SortOrder
@@ -699,6 +719,7 @@ export type SickPolicyVersionMaxOrderByAggregateInput = {
   officerMayChange?: Prisma.SortOrder
   allowsExceptions?: Prisma.SortOrder
   changeNote?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   activatedByUserId?: Prisma.SortOrder
@@ -721,6 +742,7 @@ export type SickPolicyVersionMinOrderByAggregateInput = {
   officerMayChange?: Prisma.SortOrder
   allowsExceptions?: Prisma.SortOrder
   changeNote?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   activatedByUserId?: Prisma.SortOrder
@@ -861,6 +883,7 @@ export type SickPolicyVersionCreateWithoutPolicyInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -886,6 +909,7 @@ export type SickPolicyVersionUncheckedCreateWithoutPolicyInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -941,6 +965,7 @@ export type SickPolicyVersionScalarWhereInput = {
   officerMayChange?: Prisma.BoolFilter<"SickPolicyVersion"> | boolean
   allowsExceptions?: Prisma.BoolFilter<"SickPolicyVersion"> | boolean
   changeNote?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
+  origin?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
   effectiveFrom?: Prisma.DateTimeNullableFilter<"SickPolicyVersion"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
   activatedByUserId?: Prisma.StringNullableFilter<"SickPolicyVersion"> | string | null
@@ -963,6 +988,7 @@ export type SickPolicyVersionCreateWithoutScopesInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -989,6 +1015,7 @@ export type SickPolicyVersionUncheckedCreateWithoutScopesInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -1029,6 +1056,7 @@ export type SickPolicyVersionUpdateWithoutScopesInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1055,6 +1083,7 @@ export type SickPolicyVersionUncheckedUpdateWithoutScopesInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1079,6 +1108,7 @@ export type SickPolicyVersionCreateWithoutStagesInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -1105,6 +1135,7 @@ export type SickPolicyVersionUncheckedCreateWithoutStagesInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -1145,6 +1176,7 @@ export type SickPolicyVersionUpdateWithoutStagesInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1171,6 +1203,7 @@ export type SickPolicyVersionUncheckedUpdateWithoutStagesInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1195,6 +1228,7 @@ export type SickPolicyVersionCreateWithoutCasesInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -1221,6 +1255,7 @@ export type SickPolicyVersionUncheckedCreateWithoutCasesInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -1261,6 +1296,7 @@ export type SickPolicyVersionUpdateWithoutCasesInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1287,6 +1323,7 @@ export type SickPolicyVersionUncheckedUpdateWithoutCasesInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1311,6 +1348,7 @@ export type SickPolicyVersionCreateManyPolicyInput = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: string | null
+  origin?: string | null
   effectiveFrom?: Date | string | null
   createdByUserId?: string | null
   activatedByUserId?: string | null
@@ -1333,6 +1371,7 @@ export type SickPolicyVersionUpdateWithoutPolicyInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1358,6 +1397,7 @@ export type SickPolicyVersionUncheckedUpdateWithoutPolicyInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1383,6 +1423,7 @@ export type SickPolicyVersionUncheckedUpdateManyWithoutPolicyInput = {
   officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
   changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1455,6 +1496,7 @@ export type SickPolicyVersionSelect<ExtArgs extends runtime.Types.Extensions.Int
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: boolean
+  origin?: boolean
   effectiveFrom?: boolean
   createdByUserId?: boolean
   activatedByUserId?: boolean
@@ -1483,6 +1525,7 @@ export type SickPolicyVersionSelectCreateManyAndReturn<ExtArgs extends runtime.T
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: boolean
+  origin?: boolean
   effectiveFrom?: boolean
   createdByUserId?: boolean
   activatedByUserId?: boolean
@@ -1507,6 +1550,7 @@ export type SickPolicyVersionSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: boolean
+  origin?: boolean
   effectiveFrom?: boolean
   createdByUserId?: boolean
   activatedByUserId?: boolean
@@ -1531,6 +1575,7 @@ export type SickPolicyVersionSelectScalar = {
   officerMayChange?: boolean
   allowsExceptions?: boolean
   changeNote?: boolean
+  origin?: boolean
   effectiveFrom?: boolean
   createdByUserId?: boolean
   activatedByUserId?: boolean
@@ -1539,7 +1584,7 @@ export type SickPolicyVersionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SickPolicyVersionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "policyId" | "version" | "status" | "rank" | "model" | "counting" | "windowMonths" | "minimumServiceMonths" | "maxPeriodDays" | "allowedPayClassIds" | "officerMayChange" | "allowsExceptions" | "changeNote" | "effectiveFrom" | "createdByUserId" | "activatedByUserId" | "activatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sickPolicyVersion"]>
+export type SickPolicyVersionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "policyId" | "version" | "status" | "rank" | "model" | "counting" | "windowMonths" | "minimumServiceMonths" | "maxPeriodDays" | "allowedPayClassIds" | "officerMayChange" | "allowsExceptions" | "changeNote" | "origin" | "effectiveFrom" | "createdByUserId" | "activatedByUserId" | "activatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sickPolicyVersion"]>
 export type SickPolicyVersionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   policy?: boolean | Prisma.SickPolicyDefaultArgs<ExtArgs>
   scopes?: boolean | Prisma.SickPolicyVersion$scopesArgs<ExtArgs>
@@ -1599,6 +1644,11 @@ export type $SickPolicyVersionPayload<ExtArgs extends runtime.Types.Extensions.I
      */
     allowsExceptions: boolean
     changeNote: string | null
+    /**
+     * Where a draft came from when not typed in: "Template: …" or "Imported from …".
+     * Such a draft needs each section ticked as reviewed before it is activated.
+     */
+    origin: string | null
     effectiveFrom: Date | null
     createdByUserId: string | null
     activatedByUserId: string | null
@@ -2046,6 +2096,7 @@ export interface SickPolicyVersionFieldRefs {
   readonly officerMayChange: Prisma.FieldRef<"SickPolicyVersion", 'Boolean'>
   readonly allowsExceptions: Prisma.FieldRef<"SickPolicyVersion", 'Boolean'>
   readonly changeNote: Prisma.FieldRef<"SickPolicyVersion", 'String'>
+  readonly origin: Prisma.FieldRef<"SickPolicyVersion", 'String'>
   readonly effectiveFrom: Prisma.FieldRef<"SickPolicyVersion", 'DateTime'>
   readonly createdByUserId: Prisma.FieldRef<"SickPolicyVersion", 'String'>
   readonly activatedByUserId: Prisma.FieldRef<"SickPolicyVersion", 'String'>

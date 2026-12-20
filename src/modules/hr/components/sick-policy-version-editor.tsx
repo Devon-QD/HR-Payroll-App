@@ -15,6 +15,8 @@ import {
   type SickPolicyState,
 } from "@/src/modules/hr/actions/manage-sick-policies";
 import type { SickPolicyOptions } from "@/src/modules/hr/data/get-sick-policies";
+import { ExportSickPolicyButton } from "@/src/modules/hr/components/sick-policy-forms";
+import { SICK_POLICY_REVIEW_SECTIONS } from "@/src/modules/hr/lib/sick-policy-file";
 import {
   checkSickPolicyVersion,
   describeSickStage,
@@ -82,6 +84,7 @@ export function SickPolicyVersionEditor({
   versionId,
   version,
   initial,
+  origin = null,
   options,
   people,
   activated,
@@ -92,6 +95,8 @@ export function SickPolicyVersionEditor({
   versionId: string;
   version: number;
   initial: SickPolicyVersionDraft;
+  /** Set for a draft from a template or file: each section is ticked as reviewed before activating. */
+  origin?: string | null;
   options: SickPolicyOptions;
   people: SickPolicyPerson[];
   activated: SickPolicyVersionForCover[];
@@ -143,6 +148,11 @@ export function SickPolicyVersionEditor({
 
   return (
     <div className="space-y-6" data-testid="sick-policy-editor">
+      {origin ? (
+        <p className="rounded-xl border border-border bg-muted/40 p-4 text-sm" data-testid="sick-policy-origin">
+          <strong>{origin}.</strong> Check every setting against your own policy and fill in each empty number. Before activating, tick each section as reviewed.
+        </p>
+      ) : null}
       <section className="space-y-4 rounded-xl border border-border bg-card p-5">
         <h2 className="text-[0.9375rem] font-semibold text-heading">How it works</h2>
         <div className="grid gap-4 md:grid-cols-2">
@@ -423,7 +433,7 @@ export function SickPolicyVersionEditor({
           >
             Discard draft
           </Button>
-          {dirty ? <span className="text-sm text-muted-foreground">Unsaved changes. Save before activating.</span> : null}
+          {dirty ? <span className="text-sm text-muted-foreground">Unsaved changes. Save before activating.</span> : <ExportSickPolicyButton versionId={versionId} label="Download draft as a file" />}
         </div>
         <form
           className="flex flex-wrap items-end gap-3"
@@ -440,10 +450,22 @@ export function SickPolicyVersionEditor({
           <Field label="What changed (optional)" className="min-w-48 flex-1">
             <Input name="changeNote" maxLength={500} disabled={busy || dirty} />
           </Field>
-          <label className="flex h-9 items-center gap-2 text-sm">
-            <input type="checkbox" name="reviewed" className="size-4" disabled={busy || dirty} required />
-            I have checked the stages, who it covers and the example
-          </label>
+          {origin ? (
+            <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" data-testid="sick-policy-review-sections">
+              <legend className="sr-only">Sections reviewed</legend>
+              {SICK_POLICY_REVIEW_SECTIONS.map((section) => (
+                <label key={section.key} className="flex h-9 items-center gap-2">
+                  <input type="checkbox" name={section.key} className="size-4" disabled={busy || dirty} required />
+                  {section.label} reviewed
+                </label>
+              ))}
+            </fieldset>
+          ) : (
+            <label className="flex h-9 items-center gap-2 text-sm">
+              <input type="checkbox" name="reviewed" className="size-4" disabled={busy || dirty} required />
+              I have checked the stages, who it covers and the example
+            </label>
+          )}
           <Button type="submit" size="sm" disabled={busy || dirty || problems.length > 0 || clashes.length > 0}>
             Activate version {version}
           </Button>

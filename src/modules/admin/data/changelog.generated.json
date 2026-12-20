@@ -1,5 +1,65 @@
 [
   {
+    "version": "v0.232.0",
+    "title": "Sick leave policy templates, download and import",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Step 8b of extended sick leave (docs/sick-leave/DESIGN.md §21). This is the last step of the program."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Start from a template** (People → Leave → Sick leave policies). There are five:",
+                "children": [
+                  {
+                    "text": "Civil Service;",
+                    "children": []
+                  },
+                  {
+                    "text": "Government contract;",
+                    "children": []
+                  },
+                  {
+                    "text": "Statutory authority or state enterprise;",
+                    "children": []
+                  },
+                  {
+                    "text": "Private sector;",
+                    "children": []
+                  },
+                  {
+                    "text": "Collective agreement. Each gives the shape only: the stages, their pay classes and the documents each needs. Every length, window and limit is empty, and it covers nobody until you choose. No numbers from any regulation are filled in; send the policy text and they can be.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Download a policy as a file.** Any draft or activated version downloads as a JSON file.",
+                "children": []
+              },
+              {
+                "text": "**Import a policy file**, from this install or another. Pay classes and documents are matched by name. Any that are missing are added; yours are never changed, and the message says where yours pay differently.",
+                "children": []
+              },
+              {
+                "text": "**Review before activating.** A draft from a template or a file shows where it came from. It can be activated only once each section (How it works, Stages, Who it covers) is ticked as reviewed. This is checked on the server.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-20",
+    "live": true
+  },
+  {
     "version": "v0.231.0",
     "title": "Sick leave register, Sick leave report and Sick leave pay",
     "sections": [

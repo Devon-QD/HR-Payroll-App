@@ -5,7 +5,7 @@ import { NotFoundState } from "@/src/components/app/states/states";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { todayIsoDate } from "@/src/lib/today";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { CreateSickPolicyForm } from "@/src/modules/hr/components/sick-policy-forms";
+import { CreateSickPolicyForm, ImportSickPolicyForms } from "@/src/modules/hr/components/sick-policy-forms";
 import { getSickPolicyList } from "@/src/modules/hr/data/get-sick-policies";
 import { getSickCaseAlertSettings } from "@/src/modules/hr/data/get-sick-case-alerts";
 import { SickCaseAlertForm } from "@/src/modules/hr/components/sick-case-alert-form";
@@ -59,6 +59,9 @@ export default async function SickPoliciesPage() {
         )}
         <div className="border-t border-border pt-4">
           <CreateSickPolicyForm />
+        </div>
+        <div className="border-t border-border pt-4">
+          <ImportSickPolicyForms />
         </div>
         <p className="text-sm text-muted-foreground">
           Pay for each stage comes from <Link href="/people/leave/sick-pay-classes" className="text-primary hover:underline">Sick pay classes</Link>.

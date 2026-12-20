@@ -5973,6 +5973,7 @@ export const SickPolicyVersionScalarFieldEnum = {
   officerMayChange: 'officerMayChange',
   allowsExceptions: 'allowsExceptions',
   changeNote: 'changeNote',
+  origin: 'origin',
   effectiveFrom: 'effectiveFrom',
   createdByUserId: 'createdByUserId',
   activatedByUserId: 'activatedByUserId',

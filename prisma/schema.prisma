@@ -11018,6 +11018,9 @@ model SickPolicyVersion {
   /// Waivers and other exceptions may be requested under this version.
   allowsExceptions   Boolean                 @default(true)
   changeNote         String?
+  /// Where a draft came from when not typed in: "Template: …" or "Imported from …".
+  /// Such a draft needs each section ticked as reviewed before it is activated.
+  origin             String?
   effectiveFrom      DateTime?               @db.Date
   createdByUserId    String?
   activatedByUserId  String?
@@ -11059,7 +11062,8 @@ model SickPolicyStage {
   versionId        String
   sortOrder        Int
   name             String?
-  length           Decimal           @db.Decimal(7, 2)
+  /// Null in a draft started from a template or file until it is filled in.
+  length           Decimal?          @db.Decimal(7, 2)
   unit             SickStageUnit     @default(DAYS)
   dayBasis         SickStageDayBasis @default(WORKING)
   payClassId       String

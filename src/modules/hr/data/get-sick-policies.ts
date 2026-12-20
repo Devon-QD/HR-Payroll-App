@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -8,6 +9,7 @@ import type {
   SickPolicyVersionDraft,
   SickPolicyVersionForCover,
 } from "@/src/modules/hr/lib/sick-policy";
+import type { SickPolicyFileLookups } from "@/src/modules/hr/lib/sick-policy-file";
 
 function iso(value: Date | null): string | null {
   return value ? value.toISOString().slice(0, 10) : null;
@@ -73,6 +75,7 @@ const versionSelect = {
   officerMayChange: true,
   allowsExceptions: true,
   changeNote: true,
+  origin: true,
   effectiveFrom: true,
   activatedAt: true,
   createdAt: true,
@@ -94,6 +97,8 @@ export type SickPolicyVersionRecord = SickPolicyVersionDraft & {
   version: number;
   status: "DRAFT" | "ACTIVATED" | "DISCARDED";
   changeNote: string | null;
+  /** "Template: …" or "Imported from …": each section must be ticked as reviewed before activating. */
+  origin: string | null;
   effectiveFrom: string | null;
   activatedAt: string | null;
 };
@@ -113,13 +118,15 @@ function toRecord(row: VersionRow): SickPolicyVersionRecord {
     officerMayChange: row.officerMayChange,
     allowsExceptions: row.allowsExceptions,
     changeNote: row.changeNote,
+    origin: row.origin,
     effectiveFrom: iso(row.effectiveFrom),
     activatedAt: row.activatedAt?.toISOString() ?? null,
     scopes: row.scopes as SickPolicyScope[],
     stages: row.stages.map(
       (stage): SickPolicyStageDraft => ({
         name: stage.name,
-        length: Number(stage.length),
+        // Empty (a template's) reads as NaN: the editor shows a blank box.
+        length: stage.length == null ? Number.NaN : Number(stage.length),
         unit: stage.unit,
         dayBasis: stage.dayBasis,
         payClassId: stage.payClassId,
@@ -188,3 +195,31 @@ export async function getSickPolicyOptions(organizationId: string) {
 }
 
 export type SickPolicyOptions = Awaited<ReturnType<typeof getSickPolicyOptions>>;
+
+/** Everything a policy file is matched against, by name (export and import). */
+export async function getSickPolicyFileLookups(organizationId: string, db: Prisma.TransactionClient | typeof prisma = prisma): Promise<SickPolicyFileLookups> {
+  const [payClasses, documentKinds, departments, jobClassifications, locations, agreements] = await Promise.all([
+    db.sickPayClass.findMany({
+      where: { organizationId },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, colour: true, payPercent: true, nisSupported: true, topUpToPercent: true, countsAsService: true },
+    }),
+    db.leaveDocumentKind.findMany({ where: { organizationId }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, description: true } }),
+    db.department.findMany({ where: { organizationId }, select: { id: true, name: true } }),
+    db.jobClassification.findMany({ where: { organizationId }, select: { id: true, name: true } }),
+    db.location.findMany({ where: { organizationId }, select: { id: true, name: true } }),
+    db.collectiveAgreement.findMany({ where: { organizationId }, select: { id: true, name: true } }),
+  ]);
+  return {
+    payClasses: payClasses.map((row) => ({
+      ...row,
+      payPercent: Number(row.payPercent),
+      topUpToPercent: row.topUpToPercent == null ? null : Number(row.topUpToPercent),
+    })),
+    documentKinds,
+    departments,
+    jobClassifications,
+    locations,
+    agreements,
+  };
+}

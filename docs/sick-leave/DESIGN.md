@@ -545,3 +545,27 @@ Step 8 is split in two. 8a (v0.231.0) is the register and the reports; 8b is the
   Payroll view permissions.
 - **No medical detail** appears anywhere: no reasons, review notes or documents.
 - **Left for 8b:** the five policy templates (imported as drafts with empty numbers, Q8) and policy export and import as JSON.
+
+## 21. As built: step 8b (templates, import and export)
+
+- **One file format** (`sick-policy-file.ts`, tested) for export, import and the templates. A file holds one version: its settings, stages and who it covers, plus the pay classes and document kinds it uses. Everything that is an id in the database travels by name:
+  - pay classes and document kinds;
+  - departments, job classifications, locations and collective agreements;
+  - employment and contract types keep their value.
+- **Download.** Each draft ("Download draft as a file") and each activated version ("Download version N as a file") downloads as `sick-leave-policy-<name>-v<N>.json`. Audited as an export.
+- **Import** (Sick leave policies → Import a policy file). The whole file is checked first and refused in plain words if anything is wrong. Then, in one transaction:
+  - a pay class or document kind with no row of that name is added from the file;
+  - an existing one is used as it is, never changed. Where it pays differently, the message says so.
+  - a named scope with no match is left out, with a note.
+
+  The policy arrives as a new draft (version 1). It may be renamed on the way in, and a name already in use is refused.
+- **Templates** (`sick-policy-templates.ts`): Civil Service, Government contract, Statutory authority or state enterprise, Private sector, Collective agreement. Each is the shape only:
+  - stage names and pay classes (the starting Full / Half / No pay and NIS + top-up classes) and the documents each stage needs;
+  - every stage length, window, limit and review interval **empty**, and no scope.
+
+  They are imported through the same path as a file. No day counts or percentages from any regulation are written in (Q8). When the owner sends the policy text, fill them in and name the source in the description.
+- **Empty numbers.** `sick_policy_stages.length` may now be empty in a draft; the activation check already asks for it ("give a length above 0"). Saving a draft keeps an unusable length empty instead of writing 1.
+- **Review per section.** `sick_policy_versions.origin` records "Template: …" or "Imported from …". Such a draft shows a banner, and activation needs three ticks instead of one: How it works, Stages, Who it covers. This is checked on the server. A new version started from an activated one has no origin.
+- Migration `20270321090000_sick_policy_templates` is additive: one new nullable column, and one column that may now be empty. Existing rows are unchanged.
+- **Program complete.** Still open from earlier steps: daily and hourly staff (Q7); confirmed values for the NIS sickness settings (NIBTT); the template numbers (Q8).
+

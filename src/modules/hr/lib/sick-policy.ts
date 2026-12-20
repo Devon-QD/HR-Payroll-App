@@ -263,6 +263,7 @@ export function exampleStageSplit(
   stages.forEach((stage, stageIndex) => {
     if (left <= 0) return;
     const size = stage.length * perUnit[stage.unit];
+    if (!(size > 0)) return; // not filled in yet (a template's empty length)
     const days = Math.min(left, size);
     out.push({ stageIndex, days });
     left -= days;
