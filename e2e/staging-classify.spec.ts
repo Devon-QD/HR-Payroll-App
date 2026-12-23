@@ -57,7 +57,8 @@ test("the proposed category is confirmed for a group of assets", async ({ page }
 
   await page.goto("/assets/setup/classify?step=categories");
   const section = byTestId(page, "classify-category").first();
-  await expect(section).toContainText("proposed Computer equipment");
+  // With the office sub-categories (v0.237.0) the first group may be Laptops, Desktops or Mobile devices.
+  await expect(section).toContainText(/proposed \S/);
   const ticked = await section.locator('input[name="assetIds"]:checked').count();
   expect(ticked).toBeGreaterThan(0);
   await section.getByRole("button", { name: "Confirm category" }).click();

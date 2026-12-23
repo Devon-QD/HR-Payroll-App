@@ -23,6 +23,7 @@ import {
   wouldCreateCycle,
 } from "@/src/modules/assets/lib/asset-fields";
 import { findFieldTemplate, templateFieldsToAdd } from "@/src/modules/assets/lib/asset-field-templates";
+import { codeFromName, uniqueCode } from "@/src/modules/assets/lib/asset-category-code";
 import {
   CLASSIFICATION_CODE_PATTERN,
   CLASSIFICATION_DEFAULT_FIELD,
@@ -313,8 +314,10 @@ export async function createAssetCategory(
 ): Promise<AssetSetupFormState> {
   const actor = await requireSetupActor("configure_categories");
   if (!actor.ok) return fail(actor.message);
-  const code = text(formData, "code").toUpperCase();
   const name = text(formData, "name");
+  // The code is optional: made from the name ("Copiers" → COPIERS), kept unique.
+  const typed = text(formData, "code").toUpperCase();
+  const code = typed || (await freeCategoryCode(actor.organizationId, name));
   const description = text(formData, "description") || null;
   const parentId = text(formData, "parentId") || null;
   const managementGroupId = text(formData, "managementGroupId") || null;
@@ -533,9 +536,77 @@ export async function updateAssetField(
 
 // ── Starter set ───────────────────────────────────────────────────────────
 
+async function freeCategoryCode(organizationId: string, name: string): Promise<string> {
+  const taken = new Set((await prisma.assetCategoryDefinition.findMany({ where: { organizationId }, select: { code: true } })).map((c) => c.code));
+  return uniqueCode(codeFromName(name), taken);
+}
+
+type SetupTx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
 /**
- * Adds the suggested groups and one category per built-in category. Only
- * adds what is missing; never changes a group or category that exists.
+ * The suggested categories that are missing, top-level first, each under its
+ * parent, with its ready-made details. Never changes a category that exists.
+ */
+async function addStarterCategories(
+  tx: SetupTx,
+  organizationId: string,
+  existing: { id: string; code: string; legacyCategory: string | null }[],
+  groupId: Map<string, string>,
+): Promise<string[]> {
+  const idByCode = new Map(existing.map((c) => [c.code, c.id]));
+  const idByLegacy = new Map(existing.filter((c) => c.legacyCategory).map((c) => [c.legacyCategory!, c.id]));
+  const added: string[] = [];
+  for (const [index, category] of STARTER_CATEGORIES.entries()) {
+    if (idByCode.has(category.code)) continue;
+    if (category.legacyCategory && idByLegacy.has(category.legacyCategory)) {
+      // Already there under another code: children go under that one.
+      idByCode.set(category.code, idByLegacy.get(category.legacyCategory)!);
+      continue;
+    }
+    const parentId = category.parentCode ? (idByCode.get(category.parentCode) ?? null) : null;
+    const created = await tx.assetCategoryDefinition.create({
+      data: {
+        organizationId,
+        code: category.code,
+        name: category.name,
+        legacyCategory: category.legacyCategory,
+        parentId,
+        managementGroupId: category.groupCode ? (groupId.get(category.groupCode) ?? null) : null,
+        sortOrder: index,
+      },
+      select: { id: true },
+    });
+    idByCode.set(category.code, created.id);
+    added.push(category.code);
+    const template = category.templateCode ? findFieldTemplate(category.templateCode) : null;
+    if (template) {
+      const inherited = parentId ? await tx.assetFieldDefinition.findMany({ where: { categoryDefinitionId: parentId, isActive: true }, select: { key: true } }) : [];
+      const fields = templateFieldsToAdd(template, [], inherited.map((f) => f.key));
+      if (fields.length > 0) {
+        await tx.assetFieldDefinition.createMany({
+          data: fields.map((field, i) => ({
+            categoryDefinitionId: created.id,
+            key: field.key,
+            label: field.label,
+            fieldType: field.fieldType,
+            required: false,
+            options: field.options ?? [],
+            helpText: field.helpText ?? null,
+            entryLevel: field.entryLevel,
+            unit: field.unit ?? null,
+            sortOrder: i + 1,
+          })),
+        });
+      }
+    }
+  }
+  return added;
+}
+
+/**
+ * Adds the suggested groups and categories (the five built-in ones and the
+ * usual office kinds under them). Only adds what is missing; never changes a
+ * group or category that exists.
  */
 export async function addStarterAssetSetup(
   _previous: AssetSetupFormState,
@@ -551,7 +622,7 @@ export async function addStarterAssetSetup(
       }),
       tx.assetCategoryDefinition.findMany({
         where: { organizationId: actor.organizationId },
-        select: { code: true, legacyCategory: true },
+        select: { id: true, code: true, legacyCategory: true },
       }),
     ]);
     const groupId = new Map(groups.map((g) => [g.code, g.id]));
@@ -564,23 +635,7 @@ export async function addStarterAssetSetup(
       groupId.set(group.code, created.id);
       newGroups.push(group.code);
     }
-    const codes = new Set(categories.map((c) => c.code));
-    const legacy = new Set(categories.map((c) => c.legacyCategory).filter(Boolean));
-    const newCategories: string[] = [];
-    for (const [index, category] of STARTER_CATEGORIES.entries()) {
-      if (codes.has(category.code) || legacy.has(category.legacyCategory)) continue;
-      await tx.assetCategoryDefinition.create({
-        data: {
-          organizationId: actor.organizationId,
-          code: category.code,
-          name: category.name,
-          legacyCategory: category.legacyCategory,
-          managementGroupId: category.groupCode ? (groupId.get(category.groupCode) ?? null) : null,
-          sortOrder: index,
-        },
-      });
-      newCategories.push(category.code);
-    }
+    const newCategories = await addStarterCategories(tx, actor.organizationId, categories, groupId);
     if (newGroups.length + newCategories.length > 0) {
       await audit(tx, actor, formData, {
         action: "ASSET_SETUP_STARTER_ADDED",

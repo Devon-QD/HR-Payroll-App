@@ -1,5 +1,82 @@
 [
   {
+    "version": "v0.237.0",
+    "title": "Office asset categories, and adding your own by name",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Suggested office categories.** Assets → Setup → **Add suggested groups and categories** now also adds what a typical office has, under the five main categories:",
+                "children": [
+                  {
+                    "text": "Computer equipment: Laptops, Desktops, Monitors, Docking stations, Keyboards and mice, Servers, Network equipment, UPS and battery backup, Desk phones.",
+                    "children": []
+                  },
+                  {
+                    "text": "Mobile devices: Mobile phones, Tablets.",
+                    "children": []
+                  },
+                  {
+                    "text": "Office equipment: **Printers**, **Copiers and multifunction machines**, Scanners, Projectors and screens, TVs and displays, Conference equipment, Shredders, Laminators and binders, Kitchen appliances.",
+                    "children": []
+                  },
+                  {
+                    "text": "Furniture: Desks, Office chairs, Meeting tables, Filing cabinets, Shelving and bookcases, Safes and lockers.",
+                    "children": []
+                  },
+                  {
+                    "text": "Other: Air conditioners, Generators, Fire extinguishers and safety equipment, First aid kits, Vehicles, Software licences and subscriptions.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Ready-made details.** Where the app has a template, it is added with the category:",
+                "children": [
+                  {
+                    "text": "Printers and Copiers: print technology, colour, toner model, network address.",
+                    "children": []
+                  },
+                  {
+                    "text": "Laptops, Desktops and Servers: processor, memory, storage.",
+                    "children": []
+                  },
+                  {
+                    "text": "Phones and tablets: IMEI, number.",
+                    "children": []
+                  },
+                  {
+                    "text": "Air conditioners, Vehicles, Furniture and Software licences each get their own details.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Already set up?** The Setup page says how many suggested categories are missing, and the same button adds only those. It never changes a category you have.",
+                "children": []
+              },
+              {
+                "text": "**Your own categories.** Add category needs only a name and, if you like, where it goes, for example \"Plotters\" inside Office equipment. The code is made from the name. Code and built-in category are under More options.",
+                "children": []
+              },
+              {
+                "text": "**Issue stock** lists these categories as its equipment types. Classify proposes the matching one (Laptops for a laptop, Desktops for a desktop).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-23",
+    "live": false
+  },
+  {
     "version": "v0.236.0",
     "title": "NIS, BIR and ID numbers are encrypted when saved",
     "sections": [

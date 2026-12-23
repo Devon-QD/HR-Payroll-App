@@ -35,13 +35,14 @@ async function signIn(page: Page, email: string) {
 async function selectByText(page: Page, selector: string, text: string) {
   const value = await page
     .locator(selector)
+    .filter({ visible: true })
     .first()
     .evaluate((el, wanted) => {
       const option = [...(el as HTMLSelectElement).options].find((o) => o.text.includes(wanted));
       return option?.value ?? null;
     }, text);
   expect(value, `option containing "${text}" in ${selector}`).not.toBeNull();
-  await page.locator(selector).first().selectOption(value!);
+  await page.locator(selector).filter({ visible: true }).first().selectOption(value!);
 }
 
 test("before setup: the form keeps the built-in categories", async ({ page }) => {
@@ -99,12 +100,43 @@ test("setup: starter set, then a required field on Computer equipment", async ({
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-setup.png`, fullPage: true });
 });
 
+test("setup: the suggested office categories, and a category added by name only", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/assets/setup?view=categories");
+  const suggested = page.getByTestId("asset-setup-suggested");
+  if (await suggested.count()) {
+    await suggested.getByRole("button", { name: "Add suggested groups and categories" }).click();
+    await expect(page.getByText(/^Added \d+ group/).first()).toBeVisible({ timeout: 15_000 });
+  }
+  const list = page.getByTestId("asset-category-list");
+  for (const name of ["Printers", "Copiers and multifunction machines", "Laptops", "Desks", "Air conditioners"]) {
+    await expect(list.getByText(name, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+  }
+  // Copiers sit under Office equipment and come with the printer details.
+  await list.getByRole("link").filter({ has: page.getByText("Copiers and multifunction machines", { exact: true }) }).first().click();
+  const copiers = page.getByTestId("asset-setup-panel");
+  await expect(copiers.getByRole("heading", { name: "Copiers and multifunction machines" })).toBeVisible();
+  await expect(copiers).toContainText("print_technology");
+  await expect(page.getByTestId("asset-setup-suggested")).toHaveCount(0);
+
+  // A custom category needs only its name; the code is made from it.
+  const custom = `E2E Plotters ${Date.now().toString(36)}`;
+  await page.goto("/assets/setup?view=categories&add=1");
+  const form = page.getByTestId("new-category-form");
+  await form.locator('input[name="name"]').fill(custom);
+  await form.getByRole("button", { name: "Add category" }).click();
+  await expect(list.getByText(custom, { exact: true })).toBeVisible({ timeout: 15_000 });
+});
+
 test("category-aware registration: draft, approval, details on the asset page", async ({ page, browser }) => {
   await signIn(page, ADMIN);
   await page.goto("/assets/new");
   const form = page.getByTestId("asset-form").filter({ visible: true });
-  await selectByText(page, 'form[data-testid="asset-form"] select[name="categoryDefinitionId"]', "Computer equipment");
-  await expect(form.getByText("Looked after by ICT")).toBeVisible();
+  // The longer category list (v0.237.0) can hydrate after the first pick: pick again until it holds.
+  await expect(async () => {
+    await selectByText(page, 'form[data-testid="asset-form"] select[name="categoryDefinitionId"]', "Computer equipment");
+    await expect(form.getByText("Looked after by ICT")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   const ram = form.locator('input[name="attr.ram_gb"]');
   await expect(ram).toBeVisible();
   await form.locator('input[name="manufacturer"]').fill("E2E");

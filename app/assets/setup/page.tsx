@@ -33,6 +33,7 @@ import {
   StarterSetupForm,
 } from "@/src/modules/assets/components/asset-setup-forms";
 import { getAssetSetup, type AssetSetupCategory } from "@/src/modules/assets/data/get-asset-categories";
+import { STARTER_CATEGORIES } from "@/src/modules/assets/lib/asset-groups";
 import {
   loadCategoryClassificationDefaults,
   loadClassificationOptions,
@@ -87,6 +88,10 @@ export default async function AssetSetupPage({
     .map((group) => ({ id: group.id, label: group.name }));
   const groupName = new Map(setup.groups.map((group) => [group.id, group.name]));
   const empty = setup.groups.length === 0 && setup.categories.length === 0;
+  // Suggested categories not added yet (e.g. the office ones added in v0.237.0).
+  const haveCodes = new Set(setup.categories.map((c) => c.code));
+  const haveLegacy = new Set(setup.categories.map((c) => c.legacyCategory).filter(Boolean));
+  const missingSuggested = STARTER_CATEGORIES.filter((c) => !haveCodes.has(c.code) && !(c.legacyCategory && haveLegacy.has(c.legacyCategory))).length;
 
   const pickedGroup =
     view === "groups" && !params.add ? (setup.groups.find((group) => group.id === params.group) ?? null) : null;
@@ -308,12 +313,13 @@ export default async function AssetSetupPage({
       <AssetSectionTabs access={access} current="setup" />
       <AssetSetupTabs access={access} current="groups" />
 
-      {empty ? (
-        <section className="mt-6 space-y-3 rounded-xl border border-dashed border-border p-5">
+      {empty || missingSuggested > 0 ? (
+        <section className="mt-6 space-y-3 rounded-xl border border-dashed border-border p-5" data-testid="asset-setup-suggested">
           <p className="text-sm text-muted-foreground">
-            Nothing is set up yet, so registration uses the built-in categories. Start with the suggested set
-            (ICT, Furniture & Office Equipment, Facilities, Fleet, Health & Safety, and one category for each
-            built-in category), then adjust it.
+            {empty
+              ? "Nothing is set up yet, so registration uses the built-in categories. Start with the suggested set, then adjust it: the groups (ICT, Furniture & Office Equipment, Facilities, Fleet, Health & Safety) and the categories a typical office has, such as Laptops, Printers, Copiers and multifunction machines, Desks and Air conditioners."
+              : `${missingSuggested} suggested categor${missingSuggested === 1 ? "y is" : "ies are"} not added yet, such as the usual office kinds (Printers, Copiers and multifunction machines, Desks …). Adding them never changes a category you have.`}{" "}
+            Anything else you need, add with Add category.
           </p>
           <StarterSetupForm />
         </section>

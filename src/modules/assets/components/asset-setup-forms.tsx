@@ -258,23 +258,28 @@ export function NewCategoryForm({
   const { formAction, pending } = useSetupAction(createAssetCategory);
   const usedLegacy = new Set(categories.map((c) => c.legacyCategory).filter(Boolean));
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end">
-      <label className={labelClass}>
-        Code
-        <Input name="code" required placeholder="e.g. LAPTOPS" className="mt-1 uppercase" />
-      </label>
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end" data-testid="new-category-form">
       <CategoryFields categories={categories} groups={groups} />
-      <label className={labelClass}>
-        Stands for built-in category (optional)
-        <select name="legacyCategory" className={selectClass} defaultValue="">
-          <option value="">None</option>
-          {ASSET_CATEGORIES.filter((code) => !usedLegacy.has(code)).map((code) => (
-            <option key={code} value={code}>
-              {labelAssetEnum(code)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <details className="@xl:col-span-3">
+        <summary className="cursor-pointer text-sm text-muted-foreground">More options</summary>
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2">
+          <label className={labelClass}>
+            Code (optional)
+            <Input name="code" placeholder="Made from the name, e.g. COPIERS" className="mt-1 uppercase" />
+          </label>
+          <label className={labelClass}>
+            Stands for built-in category (optional)
+            <select name="legacyCategory" className={selectClass} defaultValue="">
+              <option value="">None</option>
+              {ASSET_CATEGORIES.filter((code) => !usedLegacy.has(code)).map((code) => (
+                <option key={code} value={code}>
+                  {labelAssetEnum(code)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </details>
       <div>
         <Button type="submit" disabled={pending}>
           {pending ? "Adding…" : "Add category"}
