@@ -7,6 +7,8 @@
 // differ are touched. Everything is one transaction; prints counts only,
 // never keys or values. Mirrors:
 //   bank      src/modules/payroll/lib/bank-account-crypto.ts   v1: base64url, sha256(m)
+//   identity  src/modules/hr/lib/identity-crypto.ts            id1: base64url, sha256("identity:"+bank m)
+//             (NIS/BIR/ID numbers in any text column of that name and inside any JSON column)
 //   mfa       src/modules/auth/lib/mfa-crypto.ts               mfa1: base64, sha256("enc:"+m)
 //   messages  src/modules/communication/messages/lib/message-crypto.ts (adds a wrapped key per conversation)
 //   smtp      src/modules/notifications/lib/smtp-secret-crypto.ts v1: base64url, sha256(m)
@@ -94,6 +96,50 @@ try {
         row.previousValues == null ? null : JSON.stringify(walk(row.previousValues)),
         row.id,
       ]);
+    }
+  }
+
+  // NIS, BIR and ID numbers: key derived from the bank material, so they move
+  // with it. Same places as scripts/identity-numbers.mjs: text columns named
+  // nisNumber/birNumber/idNumber and every string beneath those keys in JSON.
+  if (changed("bank")) {
+    const idKey = (m) => sha(`identity:${m}`);
+    const oldKey = idKey(KEYS.old.bank);
+    const newKey = idKey(KEYS.new.bank);
+    const ID_KEYS = new Set(["nisNumber", "birNumber", "idNumber"]);
+    const rekeyId = (value) => {
+      if (typeof value !== "string" || !value.startsWith("id1:")) return value;
+      const plain = openGcm(oldKey, Buffer.from(value.slice(4), "base64url"));
+      bump("identity", Boolean(plain));
+      return plain ? `id1:${sealGcm(newKey, plain).toString("base64url")}` : value;
+    };
+    const walk = (node, under = false) => {
+      if (typeof node === "string") return under ? rekeyId(node) : node;
+      if (Array.isArray(node)) return node.map((v) => walk(v, under));
+      if (node && typeof node === "object") return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, walk(v, under || ID_KEYS.has(k))]));
+      return node;
+    };
+    const { rows: targets } = await client.query(`
+      SELECT table_schema AS s, table_name AS t, column_name AS c, data_type IN ('json', 'jsonb') AS j
+        FROM information_schema.columns
+       WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+         AND ((column_name IN ('nisNumber', 'birNumber', 'idNumber') AND data_type IN ('text', 'character varying'))
+              OR data_type IN ('json', 'jsonb'))`);
+    for (const target of targets) {
+      const rel = `"${target.s}"."${target.t}"`;
+      const col = `"${target.c}"`;
+      const { rows } = await client.query(
+        target.j
+          ? `SELECT ctid::text AS ref, ${col} AS v FROM ${rel} WHERE ${col}::text LIKE '%"id1:%'`
+          : `SELECT ctid::text AS ref, ${col} AS v FROM ${rel} WHERE ${col} LIKE 'id1:%'`,
+      );
+      for (const row of rows) {
+        const next = target.j ? walk(row.v) : rekeyId(row.v);
+        const same = target.j ? JSON.stringify(next) === JSON.stringify(row.v) : next === row.v;
+        if (!same) {
+          await client.query(`UPDATE ${rel} SET ${col} = $1 WHERE ctid = $2::tid`, [target.j ? JSON.stringify(next) : next, row.ref]);
+        }
+      }
     }
   }
 

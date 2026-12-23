@@ -5,6 +5,7 @@ import {
   resolveDatabaseTransactionOptions,
 } from "@/src/lib/database-pool-config";
 import { hideDeletedEmployees } from "@/src/lib/prisma-soft-delete";
+import { withIdentityEncryption } from "@/src/lib/prisma-identity-encryption";
 import {
   cachedUserOrganization,
   withAuditOrganization,
@@ -136,7 +137,10 @@ function createPrismaClient(): AppPrismaClient {
   // The extended client keeps the PrismaClient surface; only Employee reads
   // gain `deletedAt: null`, so the cast is safe.
   // Audit writes keep their shape; only a missing organisation is added.
-  return client.$extends({
+  // NIS, BIR and ID numbers are encrypted on every write and decrypted on
+  // every result (src/lib/prisma-identity-encryption.ts). Innermost, so the
+  // other extensions and all callers only ever see plain numbers.
+  return withIdentityEncryption(client).$extends({
     query: {
       employee: {
         $allOperations({ operation, args, query }) {

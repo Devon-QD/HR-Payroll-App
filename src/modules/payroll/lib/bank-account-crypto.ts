@@ -19,7 +19,12 @@ const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
 
-function resolveEncryptionKeyMaterial(): string {
+/**
+ * The bank key material. Also the root of the identity-number key
+ * (src/modules/hr/lib/identity-crypto.ts derives its own key from it), so
+ * changing BANK_ACCOUNT_ENCRYPTION_KEY re-keys both.
+ */
+export function resolveEncryptionKeyMaterial(): string {
   const dedicated = process.env.BANK_ACCOUNT_ENCRYPTION_KEY?.trim();
   if (dedicated && dedicated.length >= 16) {
     return dedicated;

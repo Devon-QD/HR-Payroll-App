@@ -108,7 +108,7 @@ What `hr-restore.sh` does:
   - renames the live database to `<db>_pre_restore_<stamp>` (kept until you drop it) and the restored one into its place;
   - swaps the files;
   - runs the image's `--migrate-only`;
-  - converts encrypted fields with `rekey-restored.mjs` if the backup's keys differ (bank numbers, two-step secrets, message keys, SMTP and share passwords; recovery codes can't be converted);
+  - converts encrypted fields with `rekey-restored.mjs` if the backup's keys differ (bank numbers, NIS/BIR/ID numbers, two-step secrets, message keys, SMTP and share passwords; recovery codes can't be converted);
   - signs everyone out;
   - pauses jobs and email (`core.operation_holds`);
   - records the result, starts the app and checks its health.

@@ -10,12 +10,18 @@
  *   OLD_BANK_ACCOUNT_ENCRYPTION_KEY='…' node scripts/rotate-bank-account-key.mjs          # dry run
  *   OLD_BANK_ACCOUNT_ENCRYPTION_KEY='…' node scripts/rotate-bank-account-key.mjs --apply  # write
  *
+ * NIS, BIR and ID numbers are encrypted under a key derived from the bank key
+ * (src/modules/hr/lib/identity-crypto.ts), so they are re-encrypted in the
+ * same transaction by ./identity-numbers.mjs. Copy both files.
+ *
  * Rows already readable with the current key are left alone, so re-running is
  * safe. Everything is written in one transaction; any row that neither key can
  * read aborts the run without changes. Prints counts only — never values.
  */
 import crypto from "node:crypto";
 import { createRequire } from "node:module";
+
+import { identityKeyFrom, processIdentityNumbers } from "./identity-numbers.mjs";
 
 const require = createRequire(import.meta.url);
 const pg = require("pg");
@@ -110,6 +116,21 @@ async function main() {
       summary.push({ table, total: rows.length, alreadyCurrent, rotated, unreadable });
     }
 
+    let identitySummary;
+    try {
+      identitySummary = await processIdentityNumbers(client, {
+        mode: "rotate",
+        key: identityKeyFrom(newMaterial),
+        oldKey: identityKeyFrom(oldMaterial),
+        write: apply,
+      });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      console.table(summary);
+      if (error?.summary) console.table(error.summary);
+      throw new Error(`Identity numbers: ${error instanceof Error ? error.message : error}`);
+    }
+
     const unreadableTotal = summary.reduce((sum, s) => sum + s.unreadable, 0);
     if (unreadableTotal > 0) {
       await client.query("ROLLBACK");
@@ -121,6 +142,7 @@ async function main() {
 
     await client.query(apply ? "COMMIT" : "ROLLBACK");
     console.table(summary);
+    console.table(identitySummary);
     console.log(
       apply
         ? "Applied: values re-encrypted with the current BANK_ACCOUNT_ENCRYPTION_KEY."

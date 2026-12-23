@@ -169,6 +169,26 @@ case "$BANK_CHECK" in
   *" 0") echo "- Bank numbers: ${BANK_CHECK% *} encrypted values decrypt with the backed-up key" >> "$REPORT" ;;
   *) ISSUES+=("${BANK_CHECK#* } bank values do not decrypt with the backed-up key"); echo "- Bank numbers: ${BANK_CHECK#* } values do NOT decrypt" >> "$REPORT" ;;
 esac
+# NIS, BIR and ID numbers (id1:, key sha256("identity:" + bank key)) must decrypt too.
+IDENTITY_CHECK="$(docker exec -w /app "$APP" node -e '
+const crypto = require("node:crypto"); const pg = require("pg");
+const key = crypto.createHash("sha256").update("identity:" + (process.env.BANK_ACCOUNT_ENCRYPTION_KEY || "").trim(), "utf8").digest();
+const ok = (v) => { try { const p = Buffer.from(v.slice(4), "base64url");
+  const d = crypto.createDecipheriv("aes-256-gcm", key, p.subarray(0, 12)); d.setAuthTag(p.subarray(12, 28));
+  Buffer.concat([d.update(p.subarray(28)), d.final()]); return true; } catch { return false; } };
+(async () => { const c = new pg.Client({ connectionString: process.env.DATABASE_URL }); await c.connect();
+  let good = 0, bad = 0;
+  for (const [t, cols] of [["hr.employees", ["nisNumber", "birNumber", "idNumber"]], ["payroll.payslips", ["nisNumber", "birNumber"]]]) {
+    for (const col of cols) {
+      const { rows } = await c.query(`select "${col}" as v from ${t} where "${col}" like $1`, ["id1:%"]);
+      for (const r of rows) ok(r.v) ? good++ : bad++; } }
+  await c.end(); console.log(`${good} ${bad}`); })().catch(() => { console.log("error"); });
+' 2>/dev/null || echo error)"
+case "$IDENTITY_CHECK" in
+  error|"") ISSUES+=("could not run the identity number decryption check"); echo "- Identity numbers: check could not run" >> "$REPORT" ;;
+  *" 0") echo "- Identity numbers: ${IDENTITY_CHECK% *} encrypted values decrypt with the backed-up key" >> "$REPORT" ;;
+  *) ISSUES+=("${IDENTITY_CHECK#* } identity values do not decrypt with the backed-up key"); echo "- Identity numbers: ${IDENTITY_CHECK#* } values do NOT decrypt" >> "$REPORT" ;;
+esac
 if docker logs "$APP" 2>&1 | grep -q "No pending migrations"; then
   echo "- Schema: no pending migrations (backup matches the image's schema)" >> "$REPORT"
 elif docker logs "$APP" 2>&1 | grep -qi "migrations\? .*applied"; then
