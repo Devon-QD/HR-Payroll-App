@@ -1,10 +1,10 @@
 /** Changes to approved leave, and the switch, against a THROW-AWAY database. */
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { stage } from "@/src/modules/governance/lib/fixture";
 import { linearGraph } from "@/src/modules/governance/lib/graph";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { day, makeDbOrg, type Who } from "./db-fixture";
+import { day, makeDbOrg, NOW, type Who } from "./db-fixture";
 
 const url = process.env.HR_TEST_DATABASE_URL;
 
@@ -15,6 +15,10 @@ describe.skipIf(!url)("changing approved leave (database)", () => {
   let templates: typeof import("./templates");
   let setup: typeof import("./authority-setup");
   let activation: typeof import("./activation");
+  // The fixture's leave (21–23 Dec 2026) and balances (2026) are fixed dates:
+  // the clock stays on the fixture's day, so the leave is always still ahead.
+  beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"], now: NOW }); });
+  afterAll(() => { vi.useRealTimers(); });
   beforeAll(async () => {
     prisma = (await import("@/lib/prisma")).prisma;
     engine = await import("./engine");
