@@ -1,8 +1,8 @@
 # Plan: encrypt NIS, BIR and ID numbers at rest
 
-Status: **release A built** on branch `claude/identity-encryption`, not yet
-released. Step B (encrypting existing rows) not run anywhere. Written and
-built 2026-12-23.
+Status: **done.** Release A live as v0.236.0 (2026-12-23 17:36 UTC); step B
+run on production 2026-12-23 ~17:44 UTC: no NIS, BIR or ID number is stored
+as plain text.
 
 Owner's choices (2026-12-23): key derived from the bank key; posted payslips
 and old change requests are encrypted too; owner picks when step B runs on
