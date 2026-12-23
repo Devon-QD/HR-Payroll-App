@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.235.0",
+    "title": "Leave is never recorded twice for the same day",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "A person can no longer have two leave requests on the same day, whatever the leave type."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**When it applies:** applying for your own leave, HR or a manager applying on someone's behalf (including recording past leave), changing the dates of approved leave (both when the change is asked for and when it is agreed), and putting leave back after an early-return form is started again.",
+                "children": []
+              },
+              {
+                "text": "**What counts:** leave that is sent, waiting for acknowledgement or approval, approved, or recorded (sick leave). Rejected, cancelled, withdrawn and drafts don't count, and nor does leave sent back for correction.",
+                "children": []
+              },
+              {
+                "text": "**What you see:** as soon as you pick the dates, the form says which request already covers them, with its type, dates and status, and Continue stays off. For example: \"You already have Vacation Leave on these days: LR-20270203-0042, from 3 Feb 2027 to 7 Feb 2027 (Approved). Leave can't be recorded twice for the same day.\"",
+                "children": []
+              },
+              {
+                "text": "**Two at once:** the check runs again inside the save, one save at a time per person, so two requests sent at the same moment can't both get in.",
+                "children": []
+              },
+              {
+                "text": "Leave that ends on a Friday with more leave starting on Monday is still fine. Changing a request never clashes with the request itself.",
+                "children": []
+              },
+              {
+                "text": "Existing leave is not changed. There was no overlapping leave in production when this was released.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-23",
+    "live": false
+  },
+  {
     "version": "v0.234.0",
     "title": "Issue stock works the same everywhere",
     "sections": [
