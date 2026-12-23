@@ -6,12 +6,19 @@
 import { Prisma } from "@/generated/prisma/client";
 import type { ValidatedContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
 import { settleLeaveBalance, type SettledLeave } from "@/src/modules/hr/services/settle-leave-balance";
+import { refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
+
+/** The new dates share a day with the person's other leave; the message says which. */
+export class LeaveDaysTakenError extends Error {}
 
 export type LeaveWithDates = SettledLeave & { endDate: Date; status: Prisma.LeaveRequestUncheckedCreateInput["status"] };
 export type NewLeaveDates = Pick<ValidatedContractLeaveRequest, "leaveBalanceId" | "requestedQuantity" | "vacationSliceQuantity" | "vacationLeaveBalanceId" | "days"> & { /** Sick days past the balance for the new dates (null = none). */ extendedQuantity: Prisma.Decimal | null; extendedFrom: Date | null } & { startDate: Date; endDate: Date; /** The leave rules check for the new dates; null keeps the saved one. */ evaluation?: unknown };
 
 /** Throws when the leave is no longer as it was read. */
 export async function applyLeaveDates(tx: Prisma.TransactionClient, leave: LeaveWithDates, to: NewLeaveDates, by: { actorUserId: string; now: Date; because: string; /** The return stands, or has to be confirmed again. */ clearReturn: boolean }): Promise<void> {
+  // Never onto a day the person already has other leave on.
+  const clash = await refuseLeaveClashInTransaction(tx, { employeeId: leave.employeeId, exceptRequestId: leave.id, startDate: to.startDate, endDate: to.endDate });
+  if (clash) throw new LeaveDaysTakenError(clash);
   await settleLeaveBalance(tx, leave, { movement: "cancelTaken", actorUserId: by.actorUserId, now: by.now, because: by.because });
   const moved = await tx.leaveRequest.updateMany({
     where: { id: leave.id, status: leave.status, startDate: leave.startDate, endDate: leave.endDate, requestedQuantity: leave.requestedQuantity },

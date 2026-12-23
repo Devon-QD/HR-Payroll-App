@@ -34,7 +34,8 @@ import {
   applyLeaveReserve,
   applyLeaveTakeDirect,
 } from "@/src/modules/hr/lib/leave-balance-math";
-import { isLeaveOverlapBlockingStatus } from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
+import { leaveClashMessage } from "@/src/modules/hr/lib/leave-day-clash";
+import { findLeaveClash, refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
 import {
   isLeaveOnBehalfTargetAllowed,
   isLeaveRequestMode,
@@ -343,38 +344,18 @@ export async function createLeaveRequest(
     };
   }
 
-  const overlapping = await prisma.leaveRequest.findFirst({
-    where: {
-      employeeId: targetEmployee.id,
-      status: {
-        in: [
-          LeaveRequestStatus.SUBMITTED,
-          LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT,
-          LeaveRequestStatus.PENDING_APPROVAL,
-          LeaveRequestStatus.MANAGER_APPROVED,
-          LeaveRequestStatus.APPROVED,
-          LeaveRequestStatus.RECEIVED,
-        ].filter((status) => isLeaveOverlapBlockingStatus(status)),
-      },
-      startDate: {
-        lte: endDate!,
-      },
-      endDate: {
-        gte: startDate!,
-      },
-    },
-    select: {
-      id: true,
-      requestNumber: true,
-    },
+  const clashSelf = mode !== "onBehalf";
+  // Early answer; the save below looks again under the person's lock.
+  const earlyClash = await findLeaveClash(prisma, {
+    employeeId: targetEmployee.id,
+    startDate: startDate!,
+    endDate: endDate!,
   });
 
-  if (overlapping) {
+  if (earlyClash) {
     return {
       status: "error",
-      message: overlapping.requestNumber
-        ? `These dates overlap an existing leave request (${overlapping.requestNumber}).`
-        : "These dates overlap an existing leave request.",
+      message: leaveClashMessage(earlyClash, { self: clashSelf }),
     };
   }
 
@@ -591,37 +572,21 @@ export async function createLeaveRequest(
 
   try {
     const leaveRequest = await prisma.$transaction(async (transaction) => {
-      // Request numbers are `count + 1` and the overlap check above ran
-      // outside this transaction; serialise per org and re-check under lock.
+      // Request numbers are `count + 1`: serialise per org. The leave days
+      // are checked again under the person's own lock (same as date changes).
       await lockAdvisoryXact(
         transaction,
         "leave-request-create",
         targetEmployee.organizationId,
       );
-      const racedOverlap = await transaction.leaveRequest.findFirst({
-        where: {
-          employeeId: targetEmployee.id,
-          status: {
-            in: [
-              LeaveRequestStatus.SUBMITTED,
-              LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT,
-              LeaveRequestStatus.PENDING_APPROVAL,
-              LeaveRequestStatus.MANAGER_APPROVED,
-              LeaveRequestStatus.APPROVED,
-              LeaveRequestStatus.RECEIVED,
-            ],
-          },
-          startDate: { lte: endDate! },
-          endDate: { gte: startDate! },
-        },
-        select: { requestNumber: true },
+      const clash = await refuseLeaveClashInTransaction(transaction, {
+        employeeId: targetEmployee.id,
+        startDate: startDate!,
+        endDate: endDate!,
+        self: clashSelf,
       });
-      if (racedOverlap) {
-        throw new ConcurrentChangeError(
-          racedOverlap.requestNumber
-            ? `These dates overlap leave request ${racedOverlap.requestNumber}, which was just submitted. Refresh to see it.`
-            : "These dates overlap a leave request that was just submitted. Refresh to see it.",
-        );
+      if (clash) {
+        throw new ConcurrentChangeError(clash);
       }
 
       const sequence =

@@ -12,6 +12,7 @@ import { leaveGate, staffingFor } from "@/src/modules/governance/services/leave-
 import type { Tx, WorkflowSubject } from "@/src/modules/governance/services/subjects";
 import { applyLeaveDates } from "@/src/modules/hr/services/change-leave-dates";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
+import { refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
 
 export const LEAVE_CHANGE = "LeaveChange";
 export const CHANGE_KINDS = ["CANCEL", "DATES", "RETURN"] as const;
@@ -43,13 +44,9 @@ const find = (tx: Tx, id: string) =>
     include: { leaveRequest: { include: { leaveType: { select: { name: true, category: true, isPaid: true } }, leaveBalance: { select: { id: true, availableBalance: true } }, employee: { select: { firstName: true, lastName: true, departmentId: true, user: { select: { id: true } } } }, _count: { select: { attachments: true } } } } },
   });
 
-/** Another live request of the same person on these dates. */
-export async function overlapping(tx: Tx, employeeId: string, exceptId: string, from: Date, to: Date): Promise<string | null> {
-  const other = await tx.leaveRequest.findFirst({
-    where: { employeeId, id: { not: exceptId }, status: { in: ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED", "APPROVED", "RECEIVED"] }, startDate: { lte: to }, endDate: { gte: from } },
-    select: { requestNumber: true },
-  });
-  return other ? `The new dates overlap leave request ${other.requestNumber ?? ""}`.trim() + "." : null;
+/** Another live request of the same person on these dates (under the person's leave-days lock). */
+export async function overlapping(tx: Tx, employeeId: string, exceptId: string, from: Date, to: Date, self = false): Promise<string | null> {
+  return refuseLeaveClashInTransaction(tx, { employeeId, exceptRequestId: exceptId, startDate: from, endDate: to, self });
 }
 
 export const leaveChangeSubject: WorkflowSubject = {

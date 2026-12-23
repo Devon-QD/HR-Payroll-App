@@ -3,6 +3,7 @@
  * Keep free of Prisma — unit-tested status machine + step sequencing.
  */
 
+import { isLeaveTakenStatus } from "@/src/modules/hr/lib/leave-day-clash";
 import {
   parseLeaveCategoryPipelineSnapshot,
   type LeaveCategoryPipelineSnapshot,
@@ -117,13 +118,7 @@ export function isLeaveReceivedStatus(status: string): boolean {
 }
 
 /** Terminal statuses that consume leave dates (block overlaps). */
+/** Statuses that hold leave days. One list: see leave-day-clash. */
 export function isLeaveOverlapBlockingStatus(status: string): boolean {
-  return (
-    status === "SUBMITTED" ||
-    status === "AWAITING_ACKNOWLEDGEMENT" ||
-    status === "PENDING_APPROVAL" ||
-    status === "MANAGER_APPROVED" ||
-    status === "APPROVED" ||
-    status === "RECEIVED"
-  );
+  return isLeaveTakenStatus(status);
 }

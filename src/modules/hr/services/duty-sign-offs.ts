@@ -23,7 +23,9 @@ import {
 } from "@/src/modules/hr/lib/duty-sign-off";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
-import { applyLeaveDates, type LeaveWithDates, type NewLeaveDates } from "@/src/modules/hr/services/change-leave-dates";
+import { applyLeaveDates, LeaveDaysTakenError, type LeaveWithDates, type NewLeaveDates } from "@/src/modules/hr/services/change-leave-dates";
+import { leaveClashMessage } from "@/src/modules/hr/lib/leave-day-clash";
+import { findLeaveClash } from "@/src/modules/hr/services/leave-day-clash";
 import { completeOnboardingTask } from "@/src/modules/hr/services/employee-lifecycle-cases";
 import { tellAboutDuty } from "@/src/modules/hr/services/notify-duty-sign-offs";
 import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
@@ -588,10 +590,12 @@ export async function reopenDuty(actor: DutyActor, input: { id: string; reason: 
     } catch (error) {
       return no(`The leave can't go back to ending on ${formatDisplayDate(was)}. ${error instanceof Error ? error.message : ""}`.trim());
     }
-    const clash = back && (await prisma.leaveRequest.findFirst({ where: { employeeId: form.row.employeeId, id: { not: leaveRequestId }, status: { notIn: ["DRAFT", "REJECTED", "CANCELLED", "WITHDRAWN", "RETURNED"] }, startDate: { lte: back.to.endDate }, endDate: { gte: back.leave.startDate } }, select: { requestNumber: true } }));
-    if (clash) return no(`The leave can't go back to ending on ${formatDisplayDate(was)}: those days are now in leave request ${clash.requestNumber ?? ""}.`);
+    const clash = back && (await findLeaveClash(prisma, { employeeId: form.row.employeeId, exceptRequestId: leaveRequestId, startDate: back.leave.startDate, endDate: back.to.endDate }));
+    if (clash) return no(`The leave can't go back to ending on ${formatDisplayDate(was)}. ${leaveClashMessage(clash)}`);
   }
-  const saved = await step(actor, form, BLANK, { action: "UPDATE", description: `Started ${form.row.reference} again for ${form.details.name}.`, before, values: { reason: input.reason } }, async (tx) => {
+  let saved: boolean;
+  try {
+    saved = await step(actor, form, BLANK, { action: "UPDATE", description: `Started ${form.row.reference} again for ${form.details.name}.`, before, values: { reason: input.reason } }, async (tx) => {
     if (back) {
       await applyLeaveDates(tx, back.leave, back.to, { actorUserId: actor.userId, now: new Date(), because: "restored", clearReturn: false });
       await recordAuditEvent(tx, { userId: actor.userId, organizationId: actor.organizationId, moduleKey: "hr", action: "UPDATE", entityType: "LeaveRequest", entityId: back.leave.id, description: `Leave ${back.leave.requestNumber ?? ""} ends on ${formatDisplayDate(back.to.endDate)} again: ${form.row.reference} was started again.`, oldValues: { endDate: iso(back.leave.endDate) }, newValues: { endDate: iso(back.to.endDate) }, ...actor.audit });
@@ -599,6 +603,11 @@ export async function reopenDuty(actor: DutyActor, input: { id: string; reason: 
     // Only the confirmation this form made.
     if (leaveRequestId && confirmedOn) await tx.leaveRequest.updateMany({ where: { id: leaveRequestId, returnConfirmedAt: confirmedOn }, data: { returnConfirmedAt: null, returnConfirmedByUserId: null } });
   });
+  } catch (error) {
+    // Someone booked those days while this was being saved.
+    if (error instanceof LeaveDaysTakenError) return no(`The leave can't go back to ending on ${formatDisplayDate(form.row.leaveEndWas)}. ${error.message}`);
+    throw error;
+  }
   if (!saved) return no(CHANGED);
   if (leaveRequestId && confirmedOn) await followUp(form, actor);
   await tellAboutDuty(form.row.id, "STARTED");

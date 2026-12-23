@@ -28,7 +28,7 @@ import {
   createLeaveRequest,
   type LeaveRequestFormState,
 } from "@/src/modules/hr/actions/create-leave-request";
-import { fetchLeaveOverlapHints } from "@/src/modules/hr/actions/get-leave-overlap-hints";
+import { fetchLeaveOverlapHints, fetchOwnLeaveClash } from "@/src/modules/hr/actions/get-leave-overlap-hints";
 import {
   previewLeaveRequestRoute,
   type LeaveRequestRoutePreview,
@@ -202,6 +202,11 @@ export function LeaveRequestForm({
   const [overlapHints, setOverlapHints] = useState<
     Awaited<ReturnType<typeof fetchLeaveOverlapHints>>
   >([]);
+  // The person's own leave already on these days: never twice for one day.
+  const [ownClash, setOwnClash] = useState<{
+    key: string;
+    message: string | null;
+  } | null>(null);
   const [routePreview, setRoutePreview] =
     useState<LeaveRequestRoutePreview | null>(null);
   const [routePending, startRoutePreview] = useTransition();
@@ -282,11 +287,20 @@ export function LeaveRequestForm({
     }).then((hints) => {
       if (!cancelled) setOverlapHints(hints);
     });
+    const clashKey = `${startDate}|${endDate}`;
+    void fetchOwnLeaveClash({
+      employeeId: data.employee.id,
+      startDate,
+      endDate,
+      self: !isOnBehalf,
+    }).then((clash) => {
+      if (!cancelled) setOwnClash({ key: clashKey, message: clash?.message ?? null });
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [data.employee.id, startDate, endDate]);
+  }, [data.employee.id, startDate, endDate, isOnBehalf]);
 
   useEffect(() => {
     if (step !== "route" && step !== "review") {
@@ -341,9 +355,13 @@ export function LeaveRequestForm({
     noticeCheck?.status === "SHORT_ACCEPTED";
   const noticeBlocks =
     noticeCheck?.status === "REFUSED" || noticeCheck?.status === "NEEDS_REASON";
+  // Only the answer for the dates now shown counts.
+  const ownClashMessage =
+    ownClash && ownClash.key === `${startDate}|${endDate}` ? ownClash.message : null;
 
   const canSubmit =
     !noticeBlocks &&
+    !ownClashMessage &&
     data.balances.length > 0 &&
     Boolean(selectedBalance) &&
     Boolean(startDate) &&
@@ -370,7 +388,7 @@ export function LeaveRequestForm({
       case "type":
         return Boolean(selectedBalance);
       case "dates":
-        return Boolean(startDate && endDate && endDate >= startDate) && !noticeBlocks;
+        return Boolean(startDate && endDate && endDate >= startDate) && !noticeBlocks && !ownClashMessage;
       case "particulars":
         return workingDays > 0 || historicalRecord;
       case "support":
@@ -734,6 +752,15 @@ export function LeaveRequestForm({
                     ) : null}
                   </div>
                 </div>
+                {ownClashMessage ? (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm font-medium text-destructive"
+                    data-testid="leave-days-taken"
+                  >
+                    {ownClashMessage}
+                  </p>
+                ) : null}
                 {noticeCheck?.status === "REFUSED" ? (
                   <p
                     className="text-xs font-medium text-destructive"

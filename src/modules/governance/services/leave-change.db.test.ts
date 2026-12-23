@@ -91,6 +91,27 @@ describe.skipIf(!url)("changing approved leave (database)", () => {
     expect(await t.ask("DATES", "2026-12-21", "2026-12-22")).toMatchObject({ ok: true });
   });
 
+  it("never extends leave onto a day the person already has other leave on", async () => {
+    const t = await approved();
+    const other = await t.o.leave("ao1", { from: "2026-12-28", to: "2026-12-30", days: 3 });
+    expect(await t.ask("DATES", "2026-12-21", "2026-12-28")).toMatchObject({ ok: false, message: `You already have Vacation on these days: ${other.requestNumber}, from 28 Dec 2026 to 30 Dec 2026 (Pending Approval). Leave can't be recorded twice for the same day. Choose other dates, or change or cancel ${other.requestNumber} first.` });
+    // Up to the day before is fine.
+    expect(await t.ask("DATES", "2026-12-21", "2026-12-24")).toMatchObject({ ok: true });
+  });
+
+  it("refuses to agree a change when the days were booked after it was asked for", async () => {
+    const t = await approved();
+    const asked = await t.ask("DATES", "2026-12-21", "2026-12-28");
+    expect(asked).toMatchObject({ ok: true });
+    const other = await t.o.leave("ao1", { from: "2026-12-28", to: "2026-12-28", days: 1, status: "APPROVED" });
+    expect(await t.sign(idOf(asked), "sup")).toMatchObject({ ok: false, message: expect.stringContaining(`Ana One already has Vacation on these days: ${other.requestNumber}, on 28 Dec 2026 (Approved)`) });
+    expect(await t.now()).toMatchObject({ status: "APPROVED", endDate: day("2026-12-23") });
+    // Once that leave is cancelled, the change can be agreed.
+    await prisma.leaveRequest.update({ where: { id: other.id }, data: { status: "CANCELLED" } });
+    expect(await t.sign(idOf(asked), "sup")).toMatchObject({ ok: true, outcome: "APPROVED" });
+    expect(await t.now()).toMatchObject({ endDate: day("2026-12-28") });
+  });
+
   it("cancels through a workflow only where one was set, and gives the days back", async () => {
     expect(await (await approved()).ask("CANCEL")).toBeNull();
     const t = await approved("leave.cancellation");

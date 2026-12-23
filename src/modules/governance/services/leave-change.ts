@@ -48,7 +48,7 @@ export async function askForLeaveChange(actor: Actor, input: { leaveRequestId: s
   const now = input.now ?? new Date();
   if (input.workflow.status !== "FOUND") return refuse(input.workflow.message);
   const { definitionId } = input.workflow;
-  const r = await prisma.leaveRequest.findFirst({ where: { id: input.leaveRequestId, organizationId: actor.organizationId } });
+  const r = await prisma.leaveRequest.findFirst({ where: { id: input.leaveRequestId, organizationId: actor.organizationId }, include: { employee: { select: { user: { select: { id: true } } } } } });
   if (!r) return refuse("We couldn't find this leave request. It may have been deleted — refresh the page.");
   if (input.kind === "CANCEL" ? r.status !== "APPROVED" : r.status !== "APPROVED" && r.status !== "RECEIVED") return refuse("Only leave that is approved or recorded can be changed.");
 
@@ -83,7 +83,7 @@ export async function askForLeaveChange(actor: Actor, input: { leaveRequestId: s
   try {
     changeId = await prisma.$transaction(async (tx) => {
       if (dates) {
-        const clash = await overlapping(tx, r.employeeId, r.id, dates.newStartDate, dates.newEndDate);
+        const clash = await overlapping(tx, r.employeeId, r.id, dates.newStartDate, dates.newEndDate, r.employee.user?.id === actor.userId);
         if (clash) throw new WorkflowRefusal(clash);
       }
       const row = await tx.leaveChangeRequest.create({ data: { organizationId: r.organizationId, leaveRequestId: r.id, kind: input.kind, reason: input.reason, before: beforeOf(r), requestedByUserId: actor.userId, ...(dates ?? {}) } });
