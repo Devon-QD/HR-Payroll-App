@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.236.0",
+    "title": "NIS, BIR and ID numbers are encrypted when saved",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "NIS numbers, BIR numbers and ID numbers are now stored encrypted, the same way bank account numbers already are."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**What you see:** nothing changes. Numbers still show masked with Reveal on the record, and payslips, TD4, the NIS return and exports print the real number.",
+                "children": []
+              },
+              {
+                "text": "**What it protects:** anyone who gets a copy of the database or a backup file without the app's key sees scrambled text instead of the numbers.",
+                "children": []
+              },
+              {
+                "text": "**Where:** the employee record, each payslip and its saved copy, change requests, and anywhere else these numbers are saved.",
+                "children": []
+              },
+              {
+                "text": "**Numbers saved before this release** stay as they are until an administrator runs the one-off step below; both kinds keep working side by side.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-23",
+    "live": false
+  },
+  {
     "version": "v0.235.0",
     "title": "Leave is never recorded twice for the same day",
     "sections": [
