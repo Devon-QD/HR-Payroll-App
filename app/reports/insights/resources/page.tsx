@@ -224,6 +224,12 @@ export default async function ResourceInsightsPage({ searchParams }: { searchPar
                   <BarList title="Given out to" rows={s.byRecipient} valueFormat={value} color="blue" empty="No stock given out in this period." />
                 </div>
               </Panel>
+              <Panel>
+                <BarList title="Given to machines, by equipment type" rows={s.byEquipmentType} valueFormat={value} color="pink" empty="No stock given out to machines in this period." />
+                <div className="mt-4">
+                  <BarList title="Given to machines, by brand" rows={s.byBrand} valueFormat={value} color="amber" empty="No stock given out to machines in this period." />
+                </div>
+              </Panel>
             </>
           ) : null}
         </div>

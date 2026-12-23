@@ -8,6 +8,7 @@ import { getStockOverview } from "@/src/modules/assets/data/get-resource-overvie
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import { brandKeyOf, equipmentTypeOf } from "@/src/modules/inventory/lib/issue-chain";
 import type { Prisma } from "@/generated/prisma/client";
 import { countByMonth, lastMonths, sumByMonth, topWithOther, type MonthKey } from "@/src/modules/reports/lib/insights-math";
 import { periodWindow, yearEarlier, type InsightPeriod } from "@/src/modules/reports/lib/insights-story";
@@ -171,7 +172,9 @@ async function stockFacts(organizationId: string, showCost: boolean, w: Window):
             recipientAssetId: true,
             recipientDepartment: { select: { name: true } },
             recipientEmployee: { select: { department: { select: { name: true } } } },
-            recipientAsset: { select: { responsibleDepartment: { select: { name: true } } } },
+            recipientAsset: {
+              select: { manufacturer: true, assetType: true, categoryDefinitionId: true, categoryDefinition: { select: { name: true } }, responsibleDepartment: { select: { name: true } } },
+            },
           },
         },
       },
@@ -193,6 +196,9 @@ async function stockFacts(organizationId: string, showCost: boolean, w: Window):
   const topItems = new Map<string, LabelValue>();
   const byRecipient = new Map<string, LabelValue>();
   const byDepartment = new Map<string, LabelValue>();
+  const byEquipmentType = new Map<string, LabelValue>();
+  const byBrand = new Map<string, LabelValue>();
+  const brandSpelling = new Map<string, string>();
   for (const line of issued) {
     const t = line.transaction;
     issueDates.set(t.id, t.occurredAt.toISOString());
@@ -203,6 +209,13 @@ async function stockFacts(organizationId: string, showCost: boolean, w: Window):
     add(byRecipient, RECIPIENT_LABEL[kind] ?? "Other", value);
     const dept = t.recipientDepartment?.name ?? t.recipientEmployee?.department?.name ?? t.recipientAsset?.responsibleDepartment?.name ?? "No department";
     add(byDepartment, dept, value);
+    const asset = t.recipientAsset;
+    if (asset) {
+      add(byEquipmentType, equipmentTypeOf({ categoryId: asset.categoryDefinitionId, categoryName: asset.categoryDefinition?.name ?? null, assetType: asset.assetType }).label, value);
+      const key = brandKeyOf(asset.manufacturer);
+      if (key && !brandSpelling.has(key)) brandSpelling.set(key, asset.manufacturer!.trim());
+      add(byBrand, key ? brandSpelling.get(key)! : "No brand recorded", value);
+    }
   }
   const places = showCost ? 2 : 0;
   return {
@@ -218,6 +231,8 @@ async function stockFacts(organizationId: string, showCost: boolean, w: Window):
     topItems: ranked(topItems, 8, places),
     byRecipient: [...byRecipient.values()].map((r) => ({ ...r, value: Math.round(r.value * 10 ** places) / 10 ** places })).filter((r) => r.value > 0).sort((x, y) => y.value - x.value),
     byDepartment: ranked(byDepartment, 8, places),
+    byEquipmentType: ranked(byEquipmentType, 8, places),
+    byBrand: ranked(byBrand, 8, places),
   };
 }
 

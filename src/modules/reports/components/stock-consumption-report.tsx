@@ -9,13 +9,15 @@ import { spendingMoney } from "@/src/modules/reports/components/resource-spendin
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import { SPENDING_PERIOD_LABELS, SPENDING_PERIODS } from "@/src/modules/reports/lib/resource-spending";
 import { spendingRangeLabel } from "@/src/modules/reports/lib/resource-spending-export";
+import { CONSUMPTION_BY_LABELS, CONSUMPTION_BYS } from "@/src/modules/reports/lib/stock-consumption";
 
 const PERIOD_LABEL = (p: (typeof SPENDING_PERIODS)[number]) => (p === "all" ? "All time" : SPENDING_PERIOD_LABELS[p]);
 
 export function StockConsumptionReportView({ data }: { data: StockConsumptionReport }) {
   const byItem = data.by === "item";
   const href = (period: string, by: string) => `/reports/assets/consumption?period=${period}&by=${by}`;
-  const headers = [byItem ? "Item" : "Received by", ...(byItem ? ["Quantity"] : []), "Issues", ...(data.showsCost ? ["Value"] : [])];
+  const labels = CONSUMPTION_BY_LABELS[data.by];
+  const headers = [labels.header, ...(byItem ? ["Quantity"] : []), "Issues", ...(data.showsCost ? ["Value"] : [])];
   return (
     <ReportLayout
       title="Stock consumption"
@@ -24,7 +26,7 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
       filters={
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Showing <span className="font-medium text-foreground">{spendingRangeLabel(data, "All time")}</span>, by {byItem ? "item" : "who received it"}.
+            Showing <span className="font-medium text-foreground">{spendingRangeLabel(data, "All time")}</span>, by {labels.grouped.toLowerCase()}.
           </p>
           <div className="flex flex-wrap gap-2">
             {SPENDING_PERIODS.map((p) => (
@@ -33,13 +35,12 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button nativeButton={false} size="sm" variant={byItem ? "secondary" : "ghost"} render={<Link href={href(data.period, "item")} />}>
-              By item
-            </Button>
-            <Button nativeButton={false} size="sm" variant={byItem ? "ghost" : "secondary"} render={<Link href={href(data.period, "recipient")} />}>
-              By who received it
-            </Button>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Group by">
+            {CONSUMPTION_BYS.map((b) => (
+              <Button key={b} nativeButton={false} size="sm" variant={data.by === b ? "secondary" : "ghost"} aria-pressed={data.by === b} render={<Link href={href(data.period, b)} />}>
+                {CONSUMPTION_BY_LABELS[b].button}
+              </Button>
+            ))}
           </div>
         </div>
       }
@@ -47,7 +48,7 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
       <ReportSummaryGrid
         items={[
           { label: "Issues", value: data.totals.issues },
-          { label: byItem ? "Items" : "Received by", value: data.rows.length },
+          { label: byItem ? "Items" : labels.header, value: data.rows.length },
           ...(data.showsCost ? [{ label: "Value", value: spendingMoney(data.totals.value, "TTD") }] : []),
         ]}
       />

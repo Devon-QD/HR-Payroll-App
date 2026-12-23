@@ -6,7 +6,9 @@ import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import { colourOf, isColourField } from "@/src/modules/inventory/lib/issue-chain";
 import { spendingRange, type SpendingPeriod } from "@/src/modules/reports/lib/resource-spending";
+import { consumptionGroup, type ConsumptionBy } from "@/src/modules/reports/lib/stock-consumption";
 
 const num = (v: { toString(): string } | null | undefined) => (v === null || v === undefined ? 0 : Number(v.toString()));
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -24,8 +26,7 @@ function assetDetail(showWhere: boolean, a: {
   return ["Asset", [a.manufacturer, a.modelName].filter(Boolean).join(" ") || null, where].filter(Boolean).join(" · ");
 }
 
-export type ConsumptionBy = "item" | "recipient";
-export const parseConsumptionBy = (v: string | null | undefined): ConsumptionBy => (v === "recipient" ? "recipient" : "item");
+export { parseConsumptionBy, type ConsumptionBy } from "@/src/modules/reports/lib/stock-consumption";
 
 export type ConsumptionRow = { key: string; label: string; detail: string | null; quantity: number | null; unit: string | null; issues: number; value: number | null };
 
@@ -46,7 +47,8 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
   const showsCost = access.can("inventory.cost.view");
   // Who holds a machine is asset information: only for people who may see every asset.
   const showWhere = Boolean((await getAssetAccess())?.canEverywhere("view"));
-  const lines = await prisma.inventoryTransactionLine.findMany({
+  const [lines, fieldDefs] = await Promise.all([
+    prisma.inventoryTransactionLine.findMany({
     where: {
       transaction: {
         organizationId: access.organizationId,
@@ -61,12 +63,12 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
       quantity: true,
       unitCost: true,
       transactionId: true,
-      item: { select: { id: true, name: true, sku: true, baseUnit: { select: { name: true, plural: true } } } },
+      item: { select: { id: true, name: true, sku: true, attributes: true, baseUnit: { select: { name: true, plural: true } } } },
       transaction: {
         select: {
           recipientType: true,
           recipientText: true,
-          recipientEmployee: { select: { id: true, firstName: true, lastName: true, preferredName: true } },
+          recipientEmployee: { select: { id: true, firstName: true, lastName: true, preferredName: true, department: { select: { id: true, name: true } } } },
           recipientDepartment: { select: { id: true, name: true } },
           recipientLocation: { select: { id: true, name: true } },
           recipientAsset: {
@@ -75,6 +77,10 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
               assetNumber: true,
               manufacturer: true,
               modelName: true,
+              assetType: true,
+              categoryDefinitionId: true,
+              categoryDefinition: { select: { name: true } },
+              responsibleDepartment: { select: { id: true, name: true } },
               location: { select: { name: true } },
               assignments: { where: { returnedAt: null }, take: 1, select: { employee: { select: { firstName: true, lastName: true, preferredName: true } }, location: { select: { name: true } } } },
             },
@@ -82,23 +88,17 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
         },
       },
     },
-  });
+  }),
+    by === "colour"
+      ? prisma.inventoryFieldDefinition.findMany({ where: { organizationId: access.organizationId, isActive: true }, select: { key: true, label: true } })
+      : Promise.resolve([]),
+  ]);
+  const colourKeys = [...new Set(fieldDefs.filter(isColourField).map((f) => f.key))];
 
   const groups = new Map<string, ConsumptionRow & { tx: Set<string>; units: Set<string> }>();
   for (const l of lines) {
     const t = l.transaction;
-    const [key, label, detail] =
-      by === "item"
-        ? [l.item.id, l.item.name, l.item.sku]
-        : t.recipientEmployee
-          ? [`e:${t.recipientEmployee.id}`, who(t.recipientEmployee), "Person"]
-          : t.recipientDepartment
-            ? [`d:${t.recipientDepartment.id}`, t.recipientDepartment.name, "Department"]
-            : t.recipientAsset
-              ? [`a:${t.recipientAsset.id}`, t.recipientAsset.assetNumber, assetDetail(showWhere, t.recipientAsset)]
-              : t.recipientLocation
-                ? [`l:${t.recipientLocation.id}`, t.recipientLocation.name, "Place"]
-                : [`t:${t.recipientText ?? ""}`, t.recipientText ?? "Not recorded", t.recipientType === "PROJECT" ? "Project or event" : "Other"];
+    const [key, label, detail] = consumptionGroup(by, { ...t, item: l.item, colour: by === "colour" ? colourOf(l.item.attributes, colourKeys) : null }, (a) => assetDetail(showWhere, a));
     const g = groups.get(key) ?? { key, label, detail, quantity: 0, unit: null, issues: 0, value: 0, tx: new Set<string>(), units: new Set<string>() };
     g.quantity = (g.quantity ?? 0) + num(l.quantity);
     g.value = (g.value ?? 0) + num(l.quantity) * num(l.unitCost);

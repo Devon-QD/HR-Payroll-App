@@ -1,5 +1,60 @@
 [
   {
+    "version": "v0.233.0",
+    "title": "Issue stock by equipment type, brand and machine, with the department",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Issue stock, one choice at a time.** For a machine, choose the **equipment type** (your asset categories, such as Printers or Copiers; older assets without a category show under their built-in type), then the **brand** (optional), then the **asset**. Each list shows only what matches, with how many.",
+                "children": []
+              },
+              {
+                "text": "**Add your own types** in Assets → Setup (asset categories). The Issue form links there.",
+                "children": []
+              },
+              {
+                "text": "**Department is its own field.** It starts with the machine's department (or the person's) and can be changed, so one issue records both, for example a cyan toner to the Kyocera copier in Legal. \"The department only\" is still there for stock that goes to no machine or person.",
+                "children": []
+              },
+              {
+                "text": "**Only what fits.** Once a machine is chosen, the item search and the \"Fits this machine\" list show only the stock linked to that machine or its model. Narrow it by **colour** where items have a Colour field. **Show all stock** opens everything else, such as paper.",
+                "children": []
+              },
+              {
+                "text": "**Colour.** Add a choice field called \"Colour\" to a stock category (for example Toner: Black, Cyan, Magenta, Yellow) in Inventory settings. Items then show their colour when issuing and in reports.",
+                "children": []
+              },
+              {
+                "text": "**Records show both.** The movement list, the movement page and the printed Issue receipt show the machine, its equipment type and brand, and the department. The movements Excel download has Asset, Equipment type, Brand and Department columns. Movements can be searched by asset number, brand or model.",
+                "children": []
+              },
+              {
+                "text": "**Reports → Stock consumption** can now be grouped by machine, department, equipment type, brand and colour, as well as by item and by who received it (page, Excel and print).",
+                "children": []
+              },
+              {
+                "text": "**Reports → Resources insights** adds \"Given to machines, by equipment type\" and \"by brand\" (also in its Excel download).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Older issues are not changed. Where one recorded a machine but no department, the department reports count it under the machine's department."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-23",
+    "live": false
+  },
+  {
     "version": "v0.232.0",
     "title": "Sick leave policy templates, download and import",
     "sections": [

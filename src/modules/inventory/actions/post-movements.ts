@@ -19,6 +19,7 @@ import {
   parseMovementLines,
   type MovementKind,
   type MovementLine,
+  type RecipientType,
 } from "@/src/modules/inventory/lib/movements";
 import { storeInventoryMovementFile } from "@/src/modules/inventory/lib/store-item-file";
 import { averageCosts } from "@/src/modules/inventory/services/costing";
@@ -196,6 +197,30 @@ async function readRecipient(formData: FormData, organizationId: string, kind: M
   const id = text(formData, "recipientId", 40);
   const label = text(formData, "recipientText", 200);
   const missing = () => new FormError("Choose one from the list.", "recipientId");
+  if (kind === "issue") {
+    // Issue: the department is its own field, recorded with whatever the stock is for
+    // (a cyan toner to the Kyocera copier, in Legal).
+    const departmentId = text(formData, "departmentId", 40);
+    if (departmentId && !(await prisma.department.findFirst({ where: { id: departmentId, organizationId }, select: { id: true } }))) {
+      throw new FormError("Choose a department from the list.", "departmentId");
+    }
+    if (type === "DEPARTMENT") {
+      if (!departmentId) throw new FormError("Choose the department.", "departmentId");
+      return { type, departmentId };
+    }
+    const target = await readTarget(type, id, label, organizationId, missing);
+    return { ...target, departmentId: departmentId || null };
+  }
+  return readTarget(type, id, label, organizationId, missing);
+}
+
+async function readTarget(
+  type: RecipientType,
+  id: string | null,
+  label: string | null,
+  organizationId: string,
+  missing: () => FormError,
+): Promise<StockRecipient> {
   switch (type) {
     case "EMPLOYEE":
       if (!id || !(await prisma.employee.findFirst({ where: { id, organizationId, deletedAt: null, ...staffOnlyEmployeeWhere() }, select: { id: true } }))) throw missing();

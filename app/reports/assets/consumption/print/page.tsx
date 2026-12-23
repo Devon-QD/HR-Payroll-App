@@ -14,6 +14,7 @@ import { findReportDefinition } from "@/src/modules/reports/lib/report-definitio
 import { ReportPrintPage } from "@/src/modules/reports/lib/report-print-page";
 import { parseSpendingPeriod } from "@/src/modules/reports/lib/resource-spending";
 import { spendingRangeLabel } from "@/src/modules/reports/lib/resource-spending-export";
+import { CONSUMPTION_BY_LABELS } from "@/src/modules/reports/lib/stock-consumption";
 
 export const metadata: Metadata = { title: "Print stock consumption" };
 export const dynamic = "force-dynamic";
@@ -23,13 +24,14 @@ export default async function StockConsumptionPrintPage({ searchParams }: { sear
   const params = await searchParams;
   const data = await getStockConsumptionReport(parseSpendingPeriod(params.period), parseConsumptionBy(params.by));
   const byItem = data.by === "item";
+  const labels = CONSUMPTION_BY_LABELS[data.by];
   return (
-    <ReportPrintPage title="Stock consumption" metaLines={[spendingRangeLabel(data, "All time"), byItem ? "By item" : "By who received it", `${data.totals.issues} issues${data.showsCost ? `, ${spendingMoney(data.totals.value, "TTD")}` : ""}`]}>
+    <ReportPrintPage title="Stock consumption" metaLines={[spendingRangeLabel(data, "All time"), labels.button, `${data.totals.issues} issues${data.showsCost ? `, ${spendingMoney(data.totals.value, "TTD")}` : ""}`]}>
       <ReportPrintSection>
         {data.rows.length === 0 ? (
           <ReportPrintEmptyState message="No stock was given out in this period." />
         ) : (
-          <ReportPrintTable headers={[byItem ? "Item" : "Received by", ...(byItem ? ["Quantity"] : []), "Issues", ...(data.showsCost ? ["Value"] : [])]}>
+          <ReportPrintTable headers={[labels.header, ...(byItem ? ["Quantity"] : []), "Issues", ...(data.showsCost ? ["Value"] : [])]}>
             {data.rows.map((r) => (
               <ReportPrintTableRow key={r.key}>
                 <ReportPrintTableCell>

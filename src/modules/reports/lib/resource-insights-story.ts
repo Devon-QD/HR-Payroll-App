@@ -50,6 +50,10 @@ export type StockFacts = {
   byRecipient: LabelValue[];
   /** Given out by the receiving department (a person's department, or the department itself). */
   byDepartment: LabelValue[];
+  /** Given out to machines, by equipment type (the asset's category, else its built-in type). */
+  byEquipmentType: LabelValue[];
+  /** Given out to machines, by brand. */
+  byBrand: LabelValue[];
 };
 
 export type ResourceFacts = {

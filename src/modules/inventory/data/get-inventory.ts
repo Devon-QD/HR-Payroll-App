@@ -13,6 +13,7 @@ import {
   type StockStatus,
 } from "@/src/modules/inventory/lib/levels";
 import { TRANSACTION_LABELS, isTransactionType } from "@/src/modules/inventory/lib/ledger-rules";
+import { issueTargetLabel } from "@/src/modules/inventory/lib/issue-chain";
 
 const num = (v: { toString(): string } | null | undefined): number | null => (v === null || v === undefined ? null : Number(v.toString()));
 const num0 = (v: { toString(): string } | null | undefined): number => num(v) ?? 0;
@@ -322,9 +323,9 @@ export async function getItemDetail(organizationId: string, id: string) {
             reason: true,
             reversesId: true,
             recipientText: true,
-            recipientEmployee: { select: { firstName: true, lastName: true } },
+            recipientEmployee: { select: { firstName: true, lastName: true, preferredName: true } },
             recipientDepartment: { select: { name: true } },
-            recipientAsset: { select: { assetNumber: true, description: true } },
+            recipientAsset: { select: { assetNumber: true, description: true, manufacturer: true, modelName: true } },
             recipientLocation: { select: { name: true } },
           },
         },
@@ -369,10 +370,7 @@ export async function getItemDetail(organizationId: string, id: string) {
   const movements = lines.map((l) => {
     const t = l.transaction;
     const type = isTransactionType(t.type) ? t.type : null;
-    const toWhom =
-      t.recipientEmployee
-        ? `${t.recipientEmployee.firstName} ${t.recipientEmployee.lastName}`
-        : t.recipientDepartment?.name ?? (t.recipientAsset ? [t.recipientAsset.assetNumber, t.recipientAsset.description].filter(Boolean).join(" ") : null) ?? t.recipientLocation?.name ?? t.recipientText;
+    const toWhom = issueTargetLabel(t);
     const sign = l.toLocationId && !l.fromLocationId ? 1 : l.fromLocationId && !l.toLocationId ? -1 : 0;
     return {
       id: l.id,

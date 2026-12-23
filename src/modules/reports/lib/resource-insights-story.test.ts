@@ -37,6 +37,8 @@ function stock(overrides: Partial<StockFacts> = {}): StockFacts {
     topItems: [{ label: "Toner 26A", value: 400 }],
     byRecipient: [],
     byDepartment: [],
+    byEquipmentType: [],
+    byBrand: [],
     ...overrides,
   };
 }

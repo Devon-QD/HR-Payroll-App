@@ -122,7 +122,9 @@ export default async function InventoryMovementPage({ params }: { params: Promis
             <DetailList columns={1}>
               <DetailItem label="Date" value={movementDay(m.occurredAt)} />
               {m.supplier ? <DetailItem label="Supplier" value={m.supplier.name} /> : null}
-              {m.recipient ? <DetailItem label={m.type === "RETURN" ? "From" : "For"} value={m.recipient} /> : null}
+              {m.target ? <DetailItem label={m.type === "RETURN" ? "From" : "For"} value={m.target} /> : null}
+              {m.parts.equipmentType ? <DetailItem label="Equipment type" value={[m.parts.equipmentType, m.parts.brand].filter(Boolean).join(" · ")} /> : null}
+              {m.parts.department ? <DetailItem label="Department" value={m.parts.department} /> : null}
               {m.reference ? <DetailItem label="Delivery note or invoice" value={m.reference} /> : null}
               {m.reason ? <DetailItem label={m.type === "RETURN" ? "Why it came back" : "Reason"} value={m.reason} /> : null}
               {m.notes ? <DetailItem label="Notes" value={m.notes} /> : null}

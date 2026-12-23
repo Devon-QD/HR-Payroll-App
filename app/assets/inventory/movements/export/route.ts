@@ -37,6 +37,10 @@ export async function GET(request: Request) {
     { header: "From", key: "from", width: 24 },
     { header: "To", key: "to", width: 24 },
     { header: "Supplier or for", key: "party", width: 26 },
+    { header: "Asset", key: "asset", width: 26 },
+    { header: "Equipment type", key: "equipmentType", width: 16 },
+    { header: "Brand", key: "brand", width: 14 },
+    { header: "Department", key: "department", width: 20 },
     { header: "Reference", key: "reference", width: 16 },
     { header: "Reason", key: "reason", width: 28 },
     ...(showCost

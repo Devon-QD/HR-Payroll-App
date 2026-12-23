@@ -117,6 +117,8 @@ export function buildResourceInsightsExportTables(view: {
           breakdown({ title: "Top items given out", sheetName: "Top stock items", label: "Item", figure: stockFigure, kind: stockKind, rows: strip(stock.topItems), covers, emptyMessage: "No stock given out in this period." }),
           breakdown({ title: "Stock given out by department", sheetName: "Stock by department", label: "Department", figure: stockFigure, kind: stockKind, rows: strip(stock.byDepartment), covers, emptyMessage: "No stock given out in this period." }),
           breakdown({ title: "Stock given out to", sheetName: "Stock by recipient", label: "Given to", figure: stockFigure, kind: stockKind, rows: strip(stock.byRecipient), covers, emptyMessage: "No stock given out in this period." }),
+          breakdown({ title: "Stock given out to machines, by equipment type", sheetName: "Stock by equipment type", label: "Equipment type", figure: stockFigure, kind: stockKind, rows: strip(stock.byEquipmentType), covers, emptyMessage: "No stock given out to machines in this period." }),
+          breakdown({ title: "Stock given out to machines, by brand", sheetName: "Stock by brand", label: "Brand", figure: stockFigure, kind: stockKind, rows: strip(stock.byBrand), covers, emptyMessage: "No stock given out to machines in this period." }),
         ]
       : []),
   ];

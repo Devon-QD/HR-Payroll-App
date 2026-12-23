@@ -7,6 +7,7 @@ import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { categoryChain, listCategories, listLocationTree, listPolicies, listStockLocations, listSuppliers } from "@/src/modules/inventory/data/get-inventory";
 import { isTransactionType, TRANSACTION_LABELS, TRANSACTION_TYPES, type TransactionType } from "@/src/modules/inventory/lib/ledger-rules";
 import { modelLabel, ruleFitsAsset } from "@/src/modules/inventory/lib/fits";
+import { colourOf, equipmentTypeOf, isColourField, issueTargetLabel, recordedAssetLabel } from "@/src/modules/inventory/lib/issue-chain";
 import { resolveLevels, type Levels } from "@/src/modules/inventory/lib/levels";
 import type { MovementKind } from "@/src/modules/inventory/lib/movements";
 
@@ -33,23 +34,41 @@ export type MovementItemOption = {
   batches: { id: string; batchNumber: string; expiresOn: string | null }[];
   levels: Levels | null;
   preferredSupplierId: string | null;
+  /** From the item's colour field (Inventory settings → custom fields), if it has one. */
+  colour: string | null;
 };
 
 export type MovementOptions = {
   items: MovementItemOption[];
   locations: { id: string; path: string; isDefault: boolean }[];
   suppliers: { id: string; name: string }[];
-  employees: { id: string; label: string }[];
+  /** With each person's department, which an issue to them starts with. */
+  employees: { id: string; label: string; departmentId: string | null }[];
   departments: { id: string; label: string }[];
   /** Machines, with where each one is and the stock items that fit it, so Issue can narrow by place. */
-  assets: { id: string; label: string; placeId: string | null; place: string | null; fits: string[] }[];
+  assets: MovementAssetOption[];
   places: { id: string; label: string }[];
+};
+
+export type MovementAssetOption = {
+  id: string;
+  label: string;
+  placeId: string | null;
+  place: string | null;
+  fits: string[];
+  /** For the type → brand → machine choice on Issue. */
+  categoryId: string | null;
+  categoryName: string | null;
+  assetType: string;
+  manufacturer: string | null;
+  /** The machine's department, which an issue to it starts with. */
+  departmentId: string | null;
 };
 
 /** Everything the receive / issue / move / take-back forms choose from. */
 export async function getMovementOptions(organizationId: string, kind: MovementKind): Promise<MovementOptions> {
   const wantsRecipients = kind === "issue" || kind === "return";
-  const [items, categories, policies, stockLocations, suppliers, employees, departments, assets, tree, fitRules] = await Promise.all([
+  const [items, categories, policies, stockLocations, suppliers, employees, departments, assets, tree, fitRules, fieldDefs] = await Promise.all([
     prisma.inventoryItem.findMany({
       where: { organizationId, status: "ACTIVE" },
       orderBy: { name: "asc" },
@@ -68,6 +87,7 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
         balances: { where: { OR: [{ onHand: { not: 0 } }, { reserved: { not: 0 } }] }, select: { locationId: true, batchId: true, onHand: true, reserved: true } },
         batches: { orderBy: [{ expiresOn: "asc" }, { batchNumber: "asc" }], select: { id: true, batchNumber: true, expiresOn: true } },
         suppliers: { where: { isPreferred: true }, take: 1, select: { supplierId: true } },
+        attributes: true,
       },
     }),
     listCategories(organizationId),
@@ -78,7 +98,7 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
       ? prisma.employee.findMany({
           where: { organizationId, deletedAt: null, employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] }, ...staffOnlyEmployeeWhere() },
           orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
-          select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true },
+          select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true, departmentId: true },
         })
       : Promise.resolve([]),
     wantsRecipients ? prisma.department.findMany({ where: { organizationId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : Promise.resolve([]),
@@ -94,6 +114,10 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
             manufacturer: true,
             modelName: true,
             locationId: true,
+            assetType: true,
+            categoryDefinitionId: true,
+            categoryDefinition: { select: { name: true } },
+            responsibleDepartmentId: true,
             assignedEmployee: { select: { firstName: true, lastName: true, preferredName: true } },
           },
         })
@@ -102,7 +126,9 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
     kind === "issue"
       ? prisma.inventoryCompatibility.findMany({ where: { organizationId, item: { status: "ACTIVE" } }, select: { itemId: true, assetId: true, manufacturer: true, modelName: true } })
       : Promise.resolve([]),
+    prisma.inventoryFieldDefinition.findMany({ where: { organizationId, isActive: true }, orderBy: { sortOrder: "asc" }, select: { key: true, label: true } }),
   ]);
+  const colourKeys = [...new Set(fieldDefs.filter(isColourField).map((f) => f.key))];
   const catPath = new Map(categories.map((c) => [c.id, c.path]));
   return {
     items: items.map((i) => ({
@@ -121,10 +147,11 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
       batches: i.batches.map((b) => ({ id: b.id, batchNumber: b.batchNumber, expiresOn: b.expiresOn ? b.expiresOn.toISOString().slice(0, 10) : null })),
       levels: resolveLevels(policies, { id: i.id, categoryChain: categoryChain(i.categoryId, categories) })?.levels ?? null,
       preferredSupplierId: i.suppliers[0]?.supplierId ?? null,
+      colour: colourOf(i.attributes, colourKeys),
     })),
     locations: stockLocations.filter((l) => l.holdsStock).map((l) => ({ id: l.locationId, path: l.path, isDefault: l.isDefault })),
     suppliers: suppliers.filter((s) => s.isActive).map((s) => ({ id: s.id, name: s.name })),
-    employees: employees.map((e) => ({ id: e.id, label: `${e.preferredName || e.firstName} ${e.lastName} (${e.employeeNumber})` })),
+    employees: employees.map((e) => ({ id: e.id, label: `${e.preferredName || e.firstName} ${e.lastName} (${e.employeeNumber})`, departmentId: e.departmentId })),
     departments: departments.map((d) => ({ id: d.id, label: d.name })),
     assets: assets.map((a) => {
       const place = a.locationId && tree.some((l) => l.id === a.locationId) ? locationPathLabel(a.locationId, tree) : null;
@@ -135,6 +162,11 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
         placeId: a.locationId,
         place,
         fits: [...new Set(fitRules.filter((r) => ruleFitsAsset(r, a)).map((r) => r.itemId))],
+        categoryId: a.categoryDefinitionId,
+        categoryName: a.categoryDefinition?.name ?? null,
+        assetType: a.assetType,
+        manufacturer: a.manufacturer,
+        departmentId: a.responsibleDepartmentId,
       };
     }),
     places: tree.map((l) => ({ id: l.id, label: locationPathLabel(l.id, tree) })).sort((a, b) => a.label.localeCompare(b.label)),
@@ -157,18 +189,28 @@ const RECIPIENT_SELECT = {
   recipientText: true,
   recipientEmployee: { select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true } },
   recipientDepartment: { select: { id: true, name: true } },
-  recipientAsset: { select: { id: true, assetNumber: true, description: true } },
+  recipientAsset: {
+    select: { id: true, assetNumber: true, description: true, manufacturer: true, modelName: true, assetType: true, categoryDefinitionId: true, categoryDefinition: { select: { name: true } } },
+  },
   recipientLocation: { select: { id: true, name: true } },
 } satisfies Prisma.InventoryTransactionSelect;
 
 type RecipientFields = Prisma.InventoryTransactionGetPayload<{ select: typeof RECIPIENT_SELECT }>;
 
+/** Who or what it was for, with the department when an issue records one too. */
 export function recipientLabel(t: RecipientFields): string | null {
-  if (t.recipientEmployee) return `${t.recipientEmployee.preferredName || t.recipientEmployee.firstName} ${t.recipientEmployee.lastName}`;
-  if (t.recipientDepartment) return t.recipientDepartment.name;
-  if (t.recipientAsset) return [t.recipientAsset.assetNumber, t.recipientAsset.description].filter(Boolean).join(" · ");
-  if (t.recipientLocation) return t.recipientLocation.name;
-  return t.recipientText;
+  return issueTargetLabel(t);
+}
+
+/** Issues: the machine, its type and brand (read from the asset), and the department, each on its own. */
+export function recipientParts(t: RecipientFields) {
+  const a = t.recipientAsset;
+  return {
+    asset: a ? recordedAssetLabel(a) : "",
+    equipmentType: a ? equipmentTypeOf({ categoryId: a.categoryDefinitionId, categoryName: a.categoryDefinition?.name ?? null, assetType: a.assetType }).label : "",
+    brand: a?.manufacturer?.trim() ?? "",
+    department: t.recipientDepartment?.name ?? "",
+  };
 }
 
 function movementWhere(organizationId: string, f: MovementFilters): Prisma.InventoryTransactionWhereInput {
@@ -188,6 +230,7 @@ function movementWhere(organizationId: string, f: MovementFilters): Prisma.Inven
       { lines: { some: { item: { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } } } },
       { recipientEmployee: { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }] } },
       { recipientDepartment: { name: { contains: q, mode: "insensitive" } } },
+      { recipientAsset: { OR: [{ assetNumber: { contains: q, mode: "insensitive" } }, { manufacturer: { contains: q, mode: "insensitive" } }, { modelName: { contains: q, mode: "insensitive" } }] } },
       { supplier: { name: { contains: q, mode: "insensitive" } } },
     ];
   }
@@ -322,6 +365,7 @@ export async function listMovementLines(organizationId: string, filters: Movemen
       from: place(l.fromLocationId),
       to: place(l.toLocationId),
       party: t.supplier?.name ?? recipientLabel(t) ?? "",
+      ...recipientParts(t),
       reference: t.reference ?? "",
       reason: t.reason ?? "",
       unitCost,
@@ -398,6 +442,9 @@ export async function getMovement(organizationId: string, id: string) {
     ...t,
     typeLabel: t.reverses ? "Reversal" : type ? TRANSACTION_LABELS[type] : t.type,
     recipient: recipientLabel(t),
+    /** For the detail page and receipt: what it was for, and the department on its own line. */
+    target: issueTargetLabel({ ...t, recipientDepartment: null }),
+    parts: recipientParts(t),
     by: names.get(t.createdByUserId) ?? null,
     lines,
     from: lines[0]?.from ?? null,

@@ -13,6 +13,7 @@ import { StockStatusBadge } from "@/src/modules/inventory/components/inventory-u
 import { FieldError, hintClass, labelClass, selectClass } from "@/src/modules/inventory/components/settings-forms";
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
 import type { MovementItemOption, MovementOptions } from "@/src/modules/inventory/data/get-movements";
+import { brandKeyOf, brandOptions, colourOptions, equipmentTypeOf, matchingAssets, typeOptions } from "@/src/modules/inventory/lib/issue-chain";
 import { quantityLabel, stockStatus, STATUS_ORDER } from "@/src/modules/inventory/lib/levels";
 import {
   CORRECTION_KINDS,
@@ -53,9 +54,19 @@ const REASON_HINT: Partial<Record<MovementKind, string>> = {
   writeoff: "e.g. Lost, cannot be found",
 };
 
+/** Issue: what "For" offers, machines first; a department on its own is the last choice. */
+const ISSUE_FOR: { value: RecipientType; label: string }[] = [
+  { value: "ASSET", label: "A machine or equipment" },
+  { value: "EMPLOYEE", label: "A person" },
+  { value: "LOCATION", label: "A place" },
+  { value: "PROJECT", label: "A project or event" },
+  { value: "OTHER", label: "Something else" },
+  { value: "DEPARTMENT", label: "The department only" },
+];
+
 function matches(item: MovementItemOption, q: string): boolean {
   const needle = q.toLowerCase();
-  return [item.name, item.sku, item.barcode, item.brand, item.model, item.categoryPath, ...item.packs.map((p) => p.barcode)]
+  return [item.name, item.sku, item.barcode, item.brand, item.model, item.colour, item.categoryPath, ...item.packs.map((p) => p.barcode)]
     .filter((v): v is string => Boolean(v))
     .some((v) => v.toLowerCase().includes(needle));
 }
@@ -130,10 +141,23 @@ export function MovementForm({
   const [search, setSearch] = useState("");
   const startAsset = initialAssetId && options.assets.some((a) => a.id === initialAssetId) ? initialAssetId : "";
   const startEmployee = !startAsset && initialEmployeeId && options.employees.some((e) => e.id === initialEmployeeId) ? initialEmployeeId : "";
-  const [recipientType, setRecipientType] = useState<RecipientType | "">(kind === "issue" ? (startAsset ? "ASSET" : "EMPLOYEE") : "");
-  // Issue to a machine: narrow the list to one place, then offer the stock that fits the chosen one.
+  const startAssetRow = options.assets.find((a) => a.id === startAsset);
+  const issuing = kind === "issue";
+  const [recipientType, setRecipientType] = useState<RecipientType | "">(issuing ? (startAsset ? "ASSET" : "EMPLOYEE") : "");
+  // Issue to a machine, one choice at a time: equipment type, brand (optional), then the machine.
+  const [equipType, setEquipType] = useState(startAssetRow ? equipmentTypeOf(startAssetRow).key : "");
+  const [brand, setBrand] = useState(startAssetRow ? brandKeyOf(startAssetRow.manufacturer) || "" : "");
   const [assetPlace, setAssetPlace] = useState("");
   const [assetId, setAssetId] = useState(startAsset);
+  // Issue: the department is its own field, starting with the machine's or the person's.
+  const [employeeId, setEmployeeId] = useState(startEmployee);
+  const [departmentId, setDepartmentId] = useState(
+    issuing ? (startAssetRow?.departmentId ?? options.employees.find((e) => e.id === startEmployee)?.departmentId ?? "") : "",
+  );
+  const [showAllStock, setShowAllStock] = useState(false);
+  const [colour, setColour] = useState("");
+  const types = useMemo(() => typeOptions(options.assets), [options.assets]);
+  const brands = useMemo(() => brandOptions(options.assets, equipType), [options.assets, equipType]);
   const assetPlaces = useMemo(() => {
     const seen = new Map<string, string>();
     for (const a of options.assets) if (a.placeId && a.place && !seen.has(a.placeId)) seen.set(a.placeId, a.place);
@@ -141,9 +165,26 @@ export function MovementForm({
   }, [options.assets]);
   const chosenAsset = recipientType === "ASSET" ? options.assets.find((a) => a.id === assetId) : undefined;
   const fittingItems = (chosenAsset?.fits ?? []).map((id) => byId.get(id)).filter((i): i is MovementItemOption => Boolean(i));
+  const fitColours = colourOptions(fittingItems);
+  const shownFits = colour ? fittingItems.filter((i) => i.colour?.toLowerCase() === colour.toLowerCase()) : fittingItems;
+  // A machine with stock linked to it: offer only what fits, unless asked for everything (paper, cables).
+  const onlyFits = issuing && Boolean(chosenAsset) && fittingItems.length > 0 && !showAllStock;
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const suggestions = useMemo(() => (search.trim() ? options.items.filter((i) => matches(i, search.trim())).slice(0, 8) : []), [options.items, search]);
+  const suggestions = search.trim() ? (onlyFits ? shownFits : options.items).filter((i) => matches(i, search.trim())).slice(0, 8) : [];
+
+  function chooseAsset(id: string) {
+    setAssetId(id);
+    setColour("");
+    const asset = options.assets.find((a) => a.id === id);
+    if (asset?.departmentId) setDepartmentId(asset.departmentId);
+  }
+
+  function chooseEmployee(id: string) {
+    setEmployeeId(id);
+    const person = options.employees.find((e) => e.id === id);
+    if (person?.departmentId) setDepartmentId(person.departmentId);
+  }
 
   function add(item: MovementItemOption, unitId = item.baseUnit.id) {
     setLines((current) => {
@@ -158,7 +199,7 @@ export function MovementForm({
   function pickFromSearch() {
     const q = search.trim().toLowerCase();
     if (!q) return;
-    for (const item of options.items) {
+    for (const item of onlyFits ? fittingItems : options.items) {
       if (item.barcode?.toLowerCase() === q || item.sku.toLowerCase() === q) return add(item);
       const pack = item.packs.find((p) => p.barcode?.toLowerCase() === q);
       if (pack) return add(item, pack.unitId);
@@ -194,7 +235,8 @@ export function MovementForm({
     if (!item) return false;
     return (Number(l.quantity) || 0) * factorOf(item, l.unitId) > availableAt(item, from, item.tracksBatches ? l.batchId : undefined);
   });
-  const placeAssets = assetPlace ? options.assets.filter((a) => a.placeId === assetPlace || a.id === assetId) : options.assets;
+  const chainAssets = issuing ? matchingAssets(options.assets, equipType, brand) : options.assets;
+  const placeAssets = assetPlace ? chainAssets.filter((a) => a.placeId === assetPlace || a.id === assetId) : chainAssets;
   const recipients =
     recipientType === "EMPLOYEE" ? options.employees : recipientType === "DEPARTMENT" ? options.departments : recipientType === "ASSET" ? placeAssets : recipientType === "LOCATION" ? options.places : null;
 
@@ -265,11 +307,174 @@ export function MovementForm({
             </div>
           ) : null}
 
-          {kind === "issue" || kind === "return" ? (
+          {issuing ? (
             <>
               <div>
                 <label htmlFor="mv-recipient-type" className={labelClass}>
-                  {kind === "issue" ? "For" : "From"}
+                  For
+                </label>
+                <select
+                  id="mv-recipient-type"
+                  name="recipientType"
+                  value={recipientType}
+                  onChange={(e) => setRecipientType(e.target.value as RecipientType | "")}
+                  className={selectClass}
+                >
+                  {ISSUE_FOR.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+                <FieldError state={state} name="recipientType" />
+              </div>
+              {recipientType === "ASSET" ? (
+                <>
+                  <div>
+                    <label htmlFor="mv-equip-type" className={labelClass}>
+                      Equipment type
+                    </label>
+                    <select
+                      id="mv-equip-type"
+                      value={equipType}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setEquipType(next);
+                        setBrand("");
+                        if (chosenAsset && next && equipmentTypeOf(chosenAsset).key !== next) chooseAsset("");
+                      }}
+                      className={selectClass}
+                    >
+                      <option value="">Any type</option>
+                      {types.map((t) => (
+                        <option key={t.key} value={t.key}>
+                          {t.label} ({t.count})
+                        </option>
+                      ))}
+                    </select>
+                    <p className={hintClass}>
+                      From the asset categories.{" "}
+                      <Link href="/assets/setup" className="underline">
+                        Add a type
+                      </Link>
+                    </p>
+                  </div>
+                  <div>
+                    <label htmlFor="mv-brand" className={labelClass}>
+                      Brand
+                    </label>
+                    <select
+                      id="mv-brand"
+                      value={brand}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setBrand(next);
+                        if (chosenAsset && next && !matchingAssets([chosenAsset], equipType, next).length) chooseAsset("");
+                      }}
+                      className={selectClass}
+                    >
+                      <option value="">Any brand</option>
+                      {brands.map((b) => (
+                        <option key={b.key} value={b.key}>
+                          {b.label} ({b.count})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {assetPlaces.length > 1 ? (
+                    <div>
+                      <label htmlFor="mv-asset-place" className={labelClass}>
+                        Where
+                      </label>
+                      <select id="mv-asset-place" value={assetPlace} onChange={(e) => setAssetPlace(e.target.value)} className={selectClass}>
+                        <option value="">Any place</option>
+                        {assetPlaces.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+                  <div>
+                    <label htmlFor="mv-recipient" className={labelClass}>
+                      Asset
+                    </label>
+                    <select id="mv-recipient" name="recipientId" value={assetId} onChange={(e) => chooseAsset(e.target.value)} className={selectClass}>
+                      <option value="">{`Choose… (${placeAssets.length} match${placeAssets.length === 1 ? "" : "es"})`}</option>
+                      {placeAssets.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                    <FieldError state={state} name="recipientId" />
+                  </div>
+                </>
+              ) : recipientType === "EMPLOYEE" ? (
+                <div>
+                  <label htmlFor="mv-recipient" className={labelClass}>
+                    Person
+                  </label>
+                  <select id="mv-recipient" name="recipientId" value={employeeId} onChange={(e) => chooseEmployee(e.target.value)} className={selectClass}>
+                    <option value="">Choose…</option>
+                    {options.employees.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError state={state} name="recipientId" />
+                </div>
+              ) : recipientType === "LOCATION" ? (
+                <div>
+                  <label htmlFor="mv-recipient" className={labelClass}>
+                    Place
+                  </label>
+                  <select id="mv-recipient" name="recipientId" defaultValue="" className={selectClass}>
+                    <option value="">Choose…</option>
+                    {options.places.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError state={state} name="recipientId" />
+                </div>
+              ) : recipientType === "PROJECT" || recipientType === "OTHER" ? (
+                <div>
+                  <label htmlFor="mv-recipient" className={labelClass}>
+                    Name
+                  </label>
+                  <Input id="mv-recipient" name="recipientText" placeholder={recipientType === "PROJECT" ? "e.g. Staff training day" : "Who or what"} />
+                  <FieldError state={state} name="recipientText" />
+                </div>
+              ) : null}
+              <div>
+                <label htmlFor="mv-department" className={labelClass}>
+                  Department
+                </label>
+                <select id="mv-department" name="departmentId" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className={selectClass}>
+                  <option value="">{recipientType === "DEPARTMENT" ? "Choose…" : "Not recorded"}</option>
+                  {options.departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+                {chosenAsset && chosenAsset.departmentId && chosenAsset.departmentId === departmentId ? (
+                  <p className={hintClass}>The machine&apos;s department. Change it if the stock is for another.</p>
+                ) : null}
+                <FieldError state={state} name="departmentId" />
+              </div>
+            </>
+          ) : null}
+
+          {kind === "return" ? (
+            <>
+              <div>
+                <label htmlFor="mv-recipient-type" className={labelClass}>
+                  From
                 </label>
                 <select
                   id="mv-recipient-type"
@@ -330,19 +535,6 @@ export function MovementForm({
                   )}
                   <FieldError state={state} name="recipientId" />
                   <FieldError state={state} name="recipientText" />
-                  {fittingItems.length > 0 ? (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs" data-testid="fits-chosen-asset">
-                      <span className="text-muted-foreground">Fits it:</span>
-                      {fittingItems.map((i) => {
-                        const left = availableAt(i, from);
-                        return (
-                          <Button key={i.id} type="button" size="xs" variant="outline" onClick={() => add(i)} disabled={left <= 0} title={left <= 0 ? "None available here" : undefined}>
-                            + {i.name} ({left})
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
                 </div>
               ) : null}
             </>
@@ -403,6 +595,44 @@ export function MovementForm({
       </CalmCard>
 
       <CalmCard title="Items" meta={lines.length ? <span className="text-xs text-muted-foreground">{lines.length} line{lines.length === 1 ? "" : "s"}</span> : null}>
+        {issuing && chosenAsset ? (
+          fittingItems.length > 0 ? (
+            <div className="mb-3 space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-xs" data-testid="fits-chosen-asset">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-medium">Fits this machine</span>
+                {fitColours.length > 0 ? (
+                  <span className="flex flex-wrap items-center gap-1" role="group" aria-label="Colour">
+                    <span className="ml-2 text-muted-foreground">Colour:</span>
+                    {["", ...fitColours].map((c) => (
+                      <Button key={c || "all"} type="button" size="xs" variant={colour === c ? "default" : "outline"} aria-pressed={colour === c} onClick={() => setColour(c)}>
+                        {c || "All"}
+                      </Button>
+                    ))}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {shownFits.map((i) => {
+                  const left = availableAt(i, from);
+                  return (
+                    <Button key={i.id} type="button" size="xs" variant="outline" onClick={() => add(i)} disabled={left <= 0} title={left <= 0 ? "None available here" : undefined}>
+                      + {i.name}
+                      {i.colour && !i.name.toLowerCase().includes(i.colour.toLowerCase()) ? ` · ${i.colour}` : ""} ({left})
+                    </Button>
+                  );
+                })}
+              </div>
+              <label className="flex items-center gap-2 text-muted-foreground">
+                <input type="checkbox" checked={showAllStock} onChange={(e) => setShowAllStock(e.target.checked)} className="size-3.5" />
+                Show all stock (for things that fit any machine, like paper)
+              </label>
+            </div>
+          ) : (
+            <p className="mb-3 text-xs text-muted-foreground" data-testid="no-fits-chosen-asset">
+              Nothing is linked to this machine yet, so all stock shows. Link toner or parts to it on the stock item&apos;s page, under Fits.
+            </p>
+          )
+        ) : null}
         <div className="relative">
           <label htmlFor="mv-search" className="sr-only">
             Scan a barcode or search for an item
@@ -422,7 +652,7 @@ export function MovementForm({
             autoFocus={!startItem}
             autoComplete="off"
             className="pl-9"
-            placeholder="Scan a barcode, or type a name, code or model, then Enter"
+            placeholder={onlyFits ? "Scan or search what fits this machine, then Enter" : "Scan a barcode, or type a name, code or model, then Enter"}
           />
           {suggestions.length ? (
             <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-border bg-popover shadow-lg" role="listbox" aria-label="Matching items">
@@ -439,7 +669,7 @@ export function MovementForm({
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{item.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{[item.sku, item.categoryPath].filter(Boolean).join(" · ")}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{[item.sku, item.colour, item.categoryPath].filter(Boolean).join(" · ")}</span>
                       </span>
                       {here !== null ? <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{quantityLabel(here, item.baseUnit)} here</span> : null}
                     </button>
@@ -475,6 +705,7 @@ export function MovementForm({
                     <p className="truncate text-sm font-medium">{item.name}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       {item.sku}
+                      {item.colour ? ` · ${item.colour}` : ""}
                       {here !== null ? ` · ${quantityLabel(here, item.baseUnit)} available here` : ` · ${quantityLabel(total, item.baseUnit)} in stock`}
                     </p>
                     {qty > 0 ? (

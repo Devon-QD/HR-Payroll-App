@@ -342,9 +342,35 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   const issue = page.getByTestId("movement-form-issue");
   await expect(issue.locator("#mv-recipient-type")).toHaveValue("ASSET");
   await expect(issue.locator("#mv-recipient")).toHaveValue(assetId!);
+  // Type and brand follow the machine; the machine's list is only that type and brand.
+  await expect(issue.locator("#mv-equip-type")).not.toHaveValue("");
+  const matching = await issue.locator("#mv-recipient option").count();
+  await issue.locator("#mv-equip-type").selectOption("");
+  await issue.locator("#mv-brand").selectOption("");
+  expect(await issue.locator("#mv-recipient option").count()).toBeGreaterThanOrEqual(matching);
+  await expect(issue.locator("#mv-recipient")).toHaveValue(assetId!);
+  // Only what fits the machine is offered; Show all stock opens the rest.
+  const fits = issue.getByTestId("fits-chosen-asset");
+  await expect(fits.getByRole("button", { name: new RegExp(`\\+ ${name}`) })).toBeVisible();
+  await expect(issue.locator("#mv-search")).toHaveAttribute("placeholder", /what fits this machine/);
+  await fits.getByLabel(/Show all stock/).check();
+  await expect(issue.locator("#mv-search")).toHaveAttribute("placeholder", /Scan a barcode/);
+  await fits.getByLabel(/Show all stock/).uncheck();
+  // The department is its own field, recorded with the machine.
+  const department = issue.locator("#mv-department");
+  await department.selectOption({ index: 1 });
+  const departmentName = (await department.locator("option:checked").textContent())!.trim();
   await issue.getByLabel(`Quantity of ${name}`).fill("1");
   await issue.getByRole("button", { name: "Issue 1 item" }).click();
   await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+  await expect(page.getByText("Equipment type")).toBeVisible();
+  await expect(page.getByText(departmentName).first()).toBeVisible();
+
+  // Stock consumption counts it by machine and by department.
+  await page.goto("/reports/assets/consumption?period=all&by=department");
+  await expect(page.getByRole("cell", { name: departmentName }).first()).toBeVisible({ timeout: 30_000 });
+  await page.goto("/reports/assets/consumption?period=all&by=type");
+  await expect(page.getByRole("button", { name: "By equipment type" }).or(page.getByRole("link", { name: "By equipment type" })).first()).toBeVisible();
 
   // The printer's card now counts what its consumables cost (the admin sees stock costs).
   await page.goto(`/assets/${assetId}`);
