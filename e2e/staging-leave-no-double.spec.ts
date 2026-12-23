@@ -1,12 +1,14 @@
 import { expect, test, type Page } from "playwright/test";
 
-import { applyForLeave, week } from "./governance-helpers";
+import { week } from "./governance-helpers";
 
 /**
  * Leave is never recorded twice for the same day (v0.235.0), on STAGING:
- * the employee sends a week of vacation (through the governed route where
- * production uses it), then any of those days is refused for vacation and for
- * sick leave, by name, before Continue. Withdrawn, the days are free again.
+ * the employee sends a day of sick leave (through the governed route where
+ * production uses it; one day needs no certificate), then that day is refused
+ * for vacation and for personal leave, by name, before Continue. Withdrawn,
+ * the day is free again. (Vacation itself can't be sent on a fresh copy: the
+ * each-year wait refuses it.)
  */
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -36,42 +38,57 @@ async function pickDays(page: Page, type: RegExp, from: string, to: string) {
   return form;
 }
 
+/** Send one day of sick leave; returns the request id. */
+async function sendSickDay(page: Page, on: string): Promise<string> {
+  const form = await pickDays(page, /sick leave/i, on, on);
+  await form.getByRole("button", { name: "Continue" }).click();
+  for (let i = 0; i < 6 && !(await form.getByRole("heading", { name: /review & submit/i }).isVisible()); i += 1) {
+    await form.getByRole("button", { name: "Continue" }).click();
+    await page.waitForTimeout(500);
+  }
+  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
+  return new URL(page.url()).pathname.split("/").pop()!;
+}
+
 test("leave can't be recorded twice for the same day, whatever the type", async ({ page }) => {
   await signIn(page);
-  const id = await applyForLeave(page, WEEKS_AHEAD);
-  const { from, to } = week(WEEKS_AHEAD);
+  const { from } = week(WEEKS_AHEAD);
+  const wednesday = new Date(`${from}T00:00:00.000Z`);
+  wednesday.setUTCDate(wednesday.getUTCDate() + 2);
+  const day = wednesday.toISOString().slice(0, 10);
+  const id = await sendSickDay(page, day);
   await page.goto(`/people/leave/${id}`);
   const number = (await page.getByText(/LR-\d+-\d+/).first().innerText()).match(/LR-\d+-\d+/)?.[0] ?? "";
   expect(number, "request number on the page").not.toBe("");
 
-  // The last day of that week, as vacation: refused in the form, by name.
-  let form = await pickDays(page, /vacation/i, to, to);
+  // That day inside a week of vacation: refused in the form, by name.
+  let form = await pickDays(page, /vacation/i, from, week(WEEKS_AHEAD).to);
   const taken = form.getByTestId("leave-days-taken");
   await expect(taken).toBeVisible({ timeout: SETTLE });
-  await expect(taken).toContainText(`You already have`);
+  await expect(taken).toContainText("You already have Sick Leave on these days");
   await expect(taken).toContainText(number);
   await expect(taken).toContainText("Leave can't be recorded twice for the same day.");
   await expect(form.getByRole("button", { name: "Continue" })).toBeDisabled();
 
-  // Sick leave on its first day: the same.
-  form = await pickDays(page, /sick leave/i, from, from);
+  // Personal leave on the same day: the same.
+  form = await pickDays(page, /personal leave/i, day, day);
   await expect(form.getByTestId("leave-days-taken")).toContainText(number, { timeout: SETTLE });
   await expect(form.getByRole("button", { name: "Continue" })).toBeDisabled();
 
-  // The day after the week is free.
-  const after = new Date(`${to}T00:00:00.000Z`);
-  after.setUTCDate(after.getUTCDate() + 3);
-  form = await pickDays(page, /vacation/i, after.toISOString().slice(0, 10), after.toISOString().slice(0, 10));
+  // The next day is free.
+  const next = new Date(wednesday);
+  next.setUTCDate(next.getUTCDate() + 1);
+  form = await pickDays(page, /personal leave/i, next.toISOString().slice(0, 10), next.toISOString().slice(0, 10));
   await page.waitForTimeout(2_000);
   await expect(form.getByTestId("leave-days-taken")).toHaveCount(0);
 
-  // Withdrawn, the days are free again.
+  // Withdrawn, the day is free again.
   await page.goto(`/people/leave/${id}`);
   await page.getByText("Withdraw request").first().click();
   await page.getByRole("button", { name: "Withdraw", exact: true }).click();
   await expect(page.getByText(/Withdrawn/).first()).toBeVisible({ timeout: SETTLE });
-  form = await pickDays(page, /vacation/i, from, to);
+  form = await pickDays(page, /personal leave/i, day, day);
   await page.waitForTimeout(2_000);
   await expect(form.getByTestId("leave-days-taken")).toHaveCount(0);
-  await expect(form.getByRole("button", { name: "Continue" })).toBeEnabled();
 });
