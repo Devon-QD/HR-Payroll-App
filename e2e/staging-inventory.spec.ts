@@ -176,7 +176,7 @@ test("receive, issue, refuse an over-issue, take back, move, print and download"
   // The Movements tab lists them, and they download to Excel.
   await page.goto(`/assets/inventory/movements?q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("link", { name: /^Open GRN-/ }).first()).toBeVisible();
-  await expect(page.getByText(/^ISS-\d{4}-\d+$/).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Open ISS-/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /^Open RTN-/ }).first()).toBeVisible();
   const excel = await page.request.get(`/assets/inventory/movements/export?q=${encodeURIComponent(name)}&format=xlsx`);
   expect(excel.status()).toBe(200);
@@ -337,7 +337,8 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await page.goto(`/assets/${assetId}`);
   await expect(page.getByText("Consumables").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("link", { name }).first()).toBeVisible();
-  await page.getByRole("link", { name: "Issue to this asset" }).first().click();
+  // Its own row (earlier runs may have left other toner fitting the same printer).
+  await page.locator("li", { has: page.getByRole("link", { name }) }).getByRole("link", { name: "Issue to this asset" }).click();
   await page.waitForURL(/\/assets\/inventory\/issue\?item=.+&asset=/, { timeout: 30_000 });
   const issue = page.getByTestId("movement-form-issue");
   await expect(issue.locator("#mv-recipient-type")).toHaveValue("ASSET");
@@ -382,7 +383,7 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   // The card links to every issue to it: the movements list narrowed to this machine.
   await page.getByRole("link", { name: "See every issue to it" }).click();
   await expect(page.getByTestId("movements-for-asset")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText(/^ISS-\d{4}-\d+$/).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Open ISS-/ }).first()).toBeVisible();
 
   // Taking it back records the same machine and department.
   await page.goto(`/assets/inventory/return?item=${itemId}`);
