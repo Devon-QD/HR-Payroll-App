@@ -9,19 +9,19 @@ import { movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
-import { listMovements, MOVEMENT_TYPE_FILTERS } from "@/src/modules/inventory/data/get-movements";
+import { getMovementFilterOptions, listMovements, MOVEMENT_TYPE_FILTERS } from "@/src/modules/inventory/data/get-movements";
 
 export const metadata: Metadata = { title: "Stock movements" };
 export const dynamic = "force-dynamic";
 
-type Search = Promise<{ type?: string; q?: string; from?: string; to?: string; item?: string }>;
+type Search = Promise<{ type?: string; q?: string; from?: string; to?: string; item?: string; asset?: string; department?: string }>;
 
 const inputClass = "h-9 rounded-md border border-input bg-card px-3 text-sm";
 
 export default async function InventoryMovementsPage({ searchParams }: { searchParams: Search }) {
   const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
-  const filters = { type: params.type, q: params.q, from: params.from, to: params.to, item: params.item };
-  const { rows, total } = await listMovements(access.organizationId, filters);
+  const filters = { type: params.type, q: params.q, from: params.from, to: params.to, item: params.item, asset: params.asset, department: params.department };
+  const [{ rows, total }, filterOptions] = await Promise.all([listMovements(access.organizationId, filters), getMovementFilterOptions(access.organizationId, params.asset)]);
   const query = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1])));
   const filtered = query.size > 0;
 
@@ -34,7 +34,8 @@ export default async function InventoryMovementsPage({ searchParams }: { searchP
     >
       <form className="flex flex-wrap items-center gap-2" action="/assets/inventory/movements" role="search">
         {params.item ? <input type="hidden" name="item" value={params.item} /> : null}
-        <input name="q" defaultValue={params.q ?? ""} placeholder="Search number, item, person, supplier or reference" aria-label="Search movements" className={`${inputClass} min-w-64 flex-1 sm:max-w-sm`} />
+        {params.asset ? <input type="hidden" name="asset" value={params.asset} /> : null}
+        <input name="q" defaultValue={params.q ?? ""} placeholder="Search number, item, person, machine, supplier or reference" aria-label="Search movements" className={`${inputClass} min-w-64 flex-1 sm:max-w-sm`} />
         <select name="type" defaultValue={params.type ?? ""} aria-label="Kind of movement" className={inputClass}>
           <option value="">All kinds</option>
           {MOVEMENT_TYPE_FILTERS.map((t) => (
@@ -43,6 +44,16 @@ export default async function InventoryMovementsPage({ searchParams }: { searchP
             </option>
           ))}
         </select>
+        {filterOptions.departments.length > 0 ? (
+          <select name="department" defaultValue={params.department ?? ""} aria-label="Department" className={inputClass}>
+            <option value="">All departments</option>
+            {filterOptions.departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
         <label className="flex items-center gap-1 text-sm text-muted-foreground">
           From
           <input type="date" name="from" defaultValue={params.from ?? ""} className={inputClass} />
@@ -71,6 +82,14 @@ export default async function InventoryMovementsPage({ searchParams }: { searchP
           </Button>
         ) : null}
       </form>
+      {filterOptions.assetLabel ? (
+        <p className="text-sm text-muted-foreground" data-testid="movements-for-asset">
+          Showing movements for <span className="font-medium text-foreground">{filterOptions.assetLabel}</span>.{" "}
+          <Link href={`/assets/${params.asset}`} className="text-primary underline-offset-2 hover:underline">
+            Open the asset
+          </Link>
+        </p>
+      ) : null}
 
       <DataTable
         caption="Stock movements"

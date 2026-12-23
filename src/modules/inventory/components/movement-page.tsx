@@ -11,6 +11,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { MovementForm } from "@/src/modules/inventory/components/movement-form";
 import { requireInventoryPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getMovementOptions } from "@/src/modules/inventory/data/get-movements";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { KIND_TITLE, type MovementKind } from "@/src/modules/inventory/lib/movements";
 
 const ICON: Record<MovementKind, LucideIcon> = {
@@ -53,7 +54,7 @@ export function canRecord(access: InventoryAccess, kind: MovementKind): boolean 
 export async function MovementPage({ kind, searchParams }: { kind: MovementKind; searchParams: Promise<{ item?: string; location?: string; asset?: string; employee?: string }> }) {
   const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
   if (!canRecord(access, kind)) notFound();
-  const options = await getMovementOptions(access.organizationId, kind);
+  const [options, assetAccess] = await Promise.all([getMovementOptions(access.organizationId, kind), kind === "issue" || kind === "return" ? getAssetAccess() : null]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
   return (
     <PageShell size="lg">
@@ -82,6 +83,8 @@ export async function MovementPage({ kind, searchParams }: { kind: MovementKind;
           initialLocationId={params.location ?? null}
           initialAssetId={kind === "issue" ? (params.asset ?? null) : null}
           initialEmployeeId={kind === "issue" ? (params.employee ?? null) : null}
+          canAddTypes={Boolean(assetAccess?.canEverywhere("configure_categories"))}
+          canSetUpFields={access.can("inventory.settings")}
         />
       </div>
     </PageShell>

@@ -77,7 +77,7 @@ export async function deleteAssets(
       status: true,
       assignedEmployeeId: true,
       parentAssetId: true,
-      _count: { select: { assignments: true, childAssets: true } },
+      _count: { select: { assignments: true, childAssets: true, inventoryIssuedTo: true } },
       documents: {
         select: {
           id: true,
@@ -97,6 +97,17 @@ export async function deleteAssets(
     return {
       status: "error",
       message: `${held.assetNumber} has a document on legal hold, so it cannot be deleted.`,
+    };
+  }
+
+  // Stock issued to a machine is part of the stock records (what it used, its
+  // cost of ownership): those are never removed, so the machine stays.
+  const issuedTo = assets.find((asset) => asset._count.inventoryIssuedTo > 0);
+  if (issuedTo) {
+    const n = issuedTo._count.inventoryIssuedTo;
+    return {
+      status: "error",
+      message: `${issuedTo.assetNumber} has ${n} stock issue${n === 1 ? "" : "s"} recorded against it, so it cannot be deleted. Dispose of it instead; its stock history stays.`,
     };
   }
 

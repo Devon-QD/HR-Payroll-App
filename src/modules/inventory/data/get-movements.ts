@@ -182,7 +182,7 @@ async function userNames(ids: string[]): Promise<Map<string, string>> {
 
 // ─── History ────────────────────────────────────────────────────────────────
 
-export type MovementFilters = { type?: string; q?: string; from?: string; to?: string; item?: string };
+export type MovementFilters = { type?: string; q?: string; from?: string; to?: string; item?: string; asset?: string; department?: string };
 
 const RECIPIENT_SELECT = {
   recipientType: true,
@@ -221,6 +221,20 @@ function movementWhere(organizationId: string, f: MovementFilters): Prisma.Inven
   if (f.to && /^\d{4}-\d{2}-\d{2}$/.test(f.to)) range.lt = new Date(new Date(`${f.to}T00:00:00-04:00`).getTime() + 24 * 3600 * 1000);
   if (range.gte || range.lt) where.occurredAt = range;
   if (f.item) where.lines = { some: { itemId: f.item } };
+  if (f.asset) where.recipientAssetId = f.asset;
+  // A department: issues recorded with it, and (as the reports count them) older
+  // ones without a department whose person or machine belongs to it.
+  if (f.department) {
+    where.AND = [
+      {
+        OR: [
+          { recipientDepartmentId: f.department },
+          { recipientDepartmentId: null, recipientEmployee: { departmentId: f.department } },
+          { recipientDepartmentId: null, recipientEmployeeId: null, recipientAsset: { responsibleDepartmentId: f.department } },
+        ],
+      },
+    ];
+  }
   const q = f.q?.trim();
   if (q) {
     where.OR = [
@@ -230,6 +244,7 @@ function movementWhere(organizationId: string, f: MovementFilters): Prisma.Inven
       { lines: { some: { item: { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } } } },
       { recipientEmployee: { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }] } },
       { recipientDepartment: { name: { contains: q, mode: "insensitive" } } },
+      { recipientLocation: { name: { contains: q, mode: "insensitive" } } },
       { recipientAsset: { OR: [{ assetNumber: { contains: q, mode: "insensitive" } }, { manufacturer: { contains: q, mode: "insensitive" } }, { modelName: { contains: q, mode: "insensitive" } }] } },
       { supplier: { name: { contains: q, mode: "insensitive" } } },
     ];
@@ -454,3 +469,12 @@ export async function getMovement(organizationId: string, id: string) {
 }
 
 export type MovementDetail = NonNullable<Awaited<ReturnType<typeof getMovement>>>;
+
+/** For the movements filter: departments, and the label of a machine the list is narrowed to. */
+export async function getMovementFilterOptions(organizationId: string, assetId?: string) {
+  const [departments, asset] = await Promise.all([
+    prisma.department.findMany({ where: { organizationId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    assetId ? prisma.asset.findFirst({ where: { id: assetId, organizationId }, select: { assetNumber: true, description: true, manufacturer: true, modelName: true } }) : null,
+  ]);
+  return { departments, assetLabel: asset ? recordedAssetLabel(asset) : null };
+}

@@ -362,7 +362,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     id: "stock-consumption",
     title: "Stock consumption",
     description:
-      "Stock given out in a period, by item or by who received it: people, departments, assets and places, with value.",
+      "Stock given out in a period, by item, by who received it, or by machine, department, equipment type, brand or colour, with value.",
     href: "/reports/assets/consumption",
     category: "assets",
     icon: PackageOpen,

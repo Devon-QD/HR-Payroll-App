@@ -176,7 +176,7 @@ test("receive, issue, refuse an over-issue, take back, move, print and download"
   // The Movements tab lists them, and they download to Excel.
   await page.goto(`/assets/inventory/movements?q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("link", { name: /^Open GRN-/ }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Open ISS-/ }).first()).toBeVisible();
+  await expect(page.getByText(/^ISS-\d{4}-\d+$/).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /^Open RTN-/ }).first()).toBeVisible();
   const excel = await page.request.get(`/assets/inventory/movements/export?q=${encodeURIComponent(name)}&format=xlsx`);
   expect(excel.status()).toBe(200);
@@ -363,7 +363,7 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await issue.getByLabel(`Quantity of ${name}`).fill("1");
   await issue.getByRole("button", { name: "Issue 1 item" }).click();
   await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
-  await expect(page.getByText("Equipment type")).toBeVisible();
+  await expect(page.getByText("Equipment type").first()).toBeVisible();
   await expect(page.getByText(departmentName).first()).toBeVisible();
 
   // Stock consumption counts it by machine and by department.
@@ -378,6 +378,23 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await expect(cost).toBeVisible({ timeout: 30_000 });
   await expect(cost).toContainText("Consumables to date");
   await expect(cost).toContainText(/issues? since/);
+
+  // The card links to every issue to it: the movements list narrowed to this machine.
+  await page.getByRole("link", { name: "See every issue to it" }).click();
+  await expect(page.getByTestId("movements-for-asset")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/^ISS-\d{4}-\d+$/).first()).toBeVisible();
+
+  // Taking it back records the same machine and department.
+  await page.goto(`/assets/inventory/return?item=${itemId}`);
+  const back = page.getByTestId("movement-form-return");
+  await back.locator("#mv-recipient-type").selectOption("ASSET");
+  await back.locator("#mv-recipient").selectOption(assetId!);
+  await back.locator("#mv-department").selectOption({ label: departmentName });
+  await back.locator("#mv-reason").fill("E2E not needed");
+  await back.getByRole("button", { name: "Take back 1 item" }).click();
+  await page.waitForURL(/\/assets\/inventory\/movements\/[^/?]+$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /^RTN-\d{4}-\d+$/ })).toBeVisible();
+  await expect(page.getByText(departmentName).first()).toBeVisible();
 
   // Tidy up: archive it (an archived item leaves the printer's card).
   await page.goto(itemUrl);

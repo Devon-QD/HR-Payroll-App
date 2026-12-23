@@ -209,6 +209,9 @@ export async function postStockInTx(tx: Tx, input: PostStockInput, reversal?: { 
       number,
       type: input.type,
       reverses: reversal?.of.number ?? null,
+      for: recipient
+        ? { type: recipient.type, assetId: recipient.assetId ?? null, departmentId: recipient.departmentId ?? null, employeeId: recipient.employeeId ?? null, locationId: recipient.locationId ?? null }
+        : null,
       lines: ledger.map((l) => ({ item: l.itemName, quantity: fromMilli(l.ledger.quantity), from: l.ledger.fromLocationId, to: l.ledger.toLocationId })),
     } as Prisma.InputJsonValue,
     ...(input.audit ?? {}),

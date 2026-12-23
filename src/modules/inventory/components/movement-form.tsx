@@ -19,8 +19,6 @@ import {
   CORRECTION_KINDS,
   kindPutsTo,
   kindTakesFrom,
-  RECIPIENT_LABELS,
-  RECIPIENT_TYPES,
   type MovementKind,
   type RecipientType,
 } from "@/src/modules/inventory/lib/movements";
@@ -100,6 +98,8 @@ export function MovementForm({
   initialLocationId,
   initialAssetId,
   initialEmployeeId,
+  canAddTypes = false,
+  canSetUpFields = false,
 }: {
   kind: MovementKind;
   options: MovementOptions;
@@ -111,6 +111,10 @@ export function MovementForm({
   initialAssetId?: string | null;
   /** Issue: start with this person as the recipient (from a starter's joining tab). */
   initialEmployeeId?: string | null;
+  /** May add asset categories (Assets → Setup): shows the "Add a type" link. */
+  canAddTypes?: boolean;
+  /** May change Inventory settings: shows the Colour field hint. */
+  canSetUpFields?: boolean;
 }) {
   const [state, formAction, pending] = useInventoryAction(postMovement);
   const byId = useMemo(() => new Map(options.items.map((i) => [i.id, i])), [options.items]);
@@ -143,6 +147,8 @@ export function MovementForm({
   const startEmployee = !startAsset && initialEmployeeId && options.employees.some((e) => e.id === initialEmployeeId) ? initialEmployeeId : "";
   const startAssetRow = options.assets.find((a) => a.id === startAsset);
   const issuing = kind === "issue";
+  // Issue and take back share the machine and department choices (take back: "from").
+  const chain = issuing || kind === "return";
   const [recipientType, setRecipientType] = useState<RecipientType | "">(issuing ? (startAsset ? "ASSET" : "EMPLOYEE") : "");
   // Issue to a machine, one choice at a time: equipment type, brand (optional), then the machine.
   const [equipType, setEquipType] = useState(startAssetRow ? equipmentTypeOf(startAssetRow).key : "");
@@ -152,7 +158,7 @@ export function MovementForm({
   // Issue: the department is its own field, starting with the machine's or the person's.
   const [employeeId, setEmployeeId] = useState(startEmployee);
   const [departmentId, setDepartmentId] = useState(
-    issuing ? (startAssetRow?.departmentId ?? options.employees.find((e) => e.id === startEmployee)?.departmentId ?? "") : "",
+    chain ? (startAssetRow?.departmentId ?? options.employees.find((e) => e.id === startEmployee)?.departmentId ?? "") : "",
   );
   const [showAllStock, setShowAllStock] = useState(false);
   const [colour, setColour] = useState("");
@@ -235,10 +241,8 @@ export function MovementForm({
     if (!item) return false;
     return (Number(l.quantity) || 0) * factorOf(item, l.unitId) > availableAt(item, from, item.tracksBatches ? l.batchId : undefined);
   });
-  const chainAssets = issuing ? matchingAssets(options.assets, equipType, brand) : options.assets;
+  const chainAssets = chain ? matchingAssets(options.assets, equipType, brand) : options.assets;
   const placeAssets = assetPlace ? chainAssets.filter((a) => a.placeId === assetPlace || a.id === assetId) : chainAssets;
-  const recipients =
-    recipientType === "EMPLOYEE" ? options.employees : recipientType === "DEPARTMENT" ? options.departments : recipientType === "ASSET" ? placeAssets : recipientType === "LOCATION" ? options.places : null;
 
   if (options.locations.length === 0) {
     return (
@@ -307,11 +311,11 @@ export function MovementForm({
             </div>
           ) : null}
 
-          {issuing ? (
+          {chain ? (
             <>
               <div>
                 <label htmlFor="mv-recipient-type" className={labelClass}>
-                  For
+                  {issuing ? "For" : "From"}
                 </label>
                 <select
                   id="mv-recipient-type"
@@ -320,6 +324,7 @@ export function MovementForm({
                   onChange={(e) => setRecipientType(e.target.value as RecipientType | "")}
                   className={selectClass}
                 >
+                  {issuing ? null : <option value="">Not recorded</option>}
                   {ISSUE_FOR.map((t) => (
                     <option key={t.value} value={t.value}>
                       {t.label}
@@ -352,12 +357,14 @@ export function MovementForm({
                         </option>
                       ))}
                     </select>
-                    <p className={hintClass}>
-                      From the asset categories.{" "}
-                      <Link href="/assets/setup" className="underline">
-                        Add a type
-                      </Link>
-                    </p>
+                    {canAddTypes ? (
+                      <p className={hintClass}>
+                        From the asset categories.{" "}
+                        <Link href="/assets/setup?view=categories&add=1" className="underline">
+                          Add a type
+                        </Link>
+                      </p>
+                    ) : null}
                   </div>
                   <div>
                     <label htmlFor="mv-brand" className={labelClass}>
@@ -470,76 +477,6 @@ export function MovementForm({
             </>
           ) : null}
 
-          {kind === "return" ? (
-            <>
-              <div>
-                <label htmlFor="mv-recipient-type" className={labelClass}>
-                  From
-                </label>
-                <select
-                  id="mv-recipient-type"
-                  name="recipientType"
-                  value={recipientType}
-                  onChange={(e) => setRecipientType(e.target.value as RecipientType | "")}
-                  className={selectClass}
-                >
-                  {kind === "return" ? <option value="">Not recorded</option> : null}
-                  {RECIPIENT_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {RECIPIENT_LABELS[t]}
-                    </option>
-                  ))}
-                </select>
-                <FieldError state={state} name="recipientType" />
-              </div>
-              {recipientType === "ASSET" && assetPlaces.length > 0 ? (
-                <div>
-                  <label htmlFor="mv-asset-place" className={labelClass}>
-                    At
-                  </label>
-                  <select id="mv-asset-place" value={assetPlace} onChange={(e) => setAssetPlace(e.target.value)} className={selectClass}>
-                    <option value="">Any place</option>
-                    {assetPlaces.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : null}
-              {recipientType ? (
-                <div>
-                  <label htmlFor="mv-recipient" className={labelClass}>
-                    {recipientType === "EMPLOYEE" ? "Person" : recipientType === "DEPARTMENT" ? "Department" : recipientType === "ASSET" ? "Asset" : recipientType === "LOCATION" ? "Place" : "Name"}
-                  </label>
-                  {recipientType === "ASSET" ? (
-                    <select id="mv-recipient" name="recipientId" value={assetId} onChange={(e) => setAssetId(e.target.value)} className={selectClass}>
-                      <option value="">{assetPlace ? `Choose… (${placeAssets.length} here)` : "Choose…"}</option>
-                      {placeAssets.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.label}
-                        </option>
-                      ))}
-                    </select>
-                  ) : recipients ? (
-                    <select id="mv-recipient" name="recipientId" key={recipientType} defaultValue={recipientType === "EMPLOYEE" ? startEmployee : ""} className={selectClass}>
-                      <option value="">Choose…</option>
-                      {recipients.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.label}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <Input id="mv-recipient" name="recipientText" placeholder={recipientType === "PROJECT" ? "e.g. Staff training day" : "Who or what"} />
-                  )}
-                  <FieldError state={state} name="recipientId" />
-                  <FieldError state={state} name="recipientText" />
-                </div>
-              ) : null}
-            </>
-          ) : null}
-
           {kind === "receive" ? (
             <>
               <div>
@@ -622,6 +559,15 @@ export function MovementForm({
                   );
                 })}
               </div>
+              {fitColours.length === 0 && canSetUpFields ? (
+                <p className="text-muted-foreground">
+                  To choose by colour, add a Colour field to the stock category in{" "}
+                  <Link href="/assets/inventory/settings/fields" className="underline">
+                    Custom fields
+                  </Link>
+                  .
+                </p>
+              ) : null}
               <label className="flex items-center gap-2 text-muted-foreground">
                 <input type="checkbox" checked={showAllStock} onChange={(e) => setShowAllStock(e.target.checked)} className="size-3.5" />
                 Show all stock (for things that fit any machine, like paper)

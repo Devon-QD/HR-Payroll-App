@@ -188,7 +188,9 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
 }
 
 async function readRecipient(formData: FormData, organizationId: string, kind: MovementKind): Promise<StockRecipient | null> {
-  const type = formData.get("recipientType");
+  const given = formData.get("recipientType");
+  // Take back with only a department chosen: it came back from that department.
+  const type = !given && kind === "return" && text(formData, "departmentId", 40) ? "DEPARTMENT" : given;
   if (!type || type === "") {
     if (kind === "issue") throw new FormError("Choose who or what it is for.", "recipientType");
     return null;
@@ -197,8 +199,8 @@ async function readRecipient(formData: FormData, organizationId: string, kind: M
   const id = text(formData, "recipientId", 40);
   const label = text(formData, "recipientText", 200);
   const missing = () => new FormError("Choose one from the list.", "recipientId");
-  if (kind === "issue") {
-    // Issue: the department is its own field, recorded with whatever the stock is for
+  if (kind === "issue" || kind === "return") {
+    // Issue and take back: the department is its own field, recorded with whatever the stock is for
     // (a cyan toner to the Kyocera copier, in Legal).
     const departmentId = text(formData, "departmentId", 40);
     if (departmentId && !(await prisma.department.findFirst({ where: { id: departmentId, organizationId }, select: { id: true } }))) {

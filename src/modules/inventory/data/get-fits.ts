@@ -1,5 +1,7 @@
 import "server-only";
 
+import { colourOf, isColourField } from "@/src/modules/inventory/lib/issue-chain";
+
 import { prisma } from "@/lib/prisma";
 import { categoryChain, listCategories, listPolicies } from "@/src/modules/inventory/data/get-inventory";
 import { distinctModels, modelLabel, ruleFitsAsset } from "@/src/modules/inventory/lib/fits";
@@ -71,6 +73,8 @@ export type AssetConsumableRow = {
   issuedQuantity: number;
   /** Average days between issues to this asset (two issues on). */
   everyDays: number | null;
+  /** From the item's Colour field, if it has one. */
+  colour: string | null;
 };
 
 /** The stock items that fit one asset, with stock and what this asset has been given. */
@@ -87,11 +91,11 @@ export async function listAssetConsumables(organizationId: string, asset: { id: 
   if (rules.length === 0) return [];
   const itemIds = [...new Set(rules.map((r) => r.itemId))];
 
-  const [items, policies, categories, issued] = await Promise.all([
+  const [items, policies, categories, issued, fieldDefs] = await Promise.all([
     prisma.inventoryItem.findMany({
       where: { id: { in: itemIds }, organizationId },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, sku: true, categoryId: true, baseUnit: { select: { name: true, plural: true } }, balances: { select: { onHand: true, reserved: true } } },
+      select: { id: true, name: true, sku: true, categoryId: true, attributes: true, baseUnit: { select: { name: true, plural: true } }, balances: { select: { onHand: true, reserved: true } } },
     }),
     listPolicies(organizationId),
     listCategories(organizationId),
@@ -100,7 +104,9 @@ export async function listAssetConsumables(organizationId: string, asset: { id: 
       where: { itemId: { in: itemIds }, transaction: { organizationId, recipientAssetId: asset.id, type: "ISSUE", status: "POSTED", reversesId: null, reversedBy: { is: null } } },
       select: { itemId: true, quantity: true, transaction: { select: { occurredAt: true } } },
     }),
+    prisma.inventoryFieldDefinition.findMany({ where: { organizationId, isActive: true }, select: { key: true, label: true } }),
   ]);
+  const colourKeys = [...new Set(fieldDefs.filter(isColourField).map((f) => f.key))];
 
   return items.map((item) => {
     const available = item.balances.reduce((n, b) => n + num0(b.onHand) - num0(b.reserved), 0);
@@ -119,6 +125,7 @@ export async function listAssetConsumables(organizationId: string, asset: { id: 
       lastIssuedAt: mine.reduce<Date | null>((d, l) => (!d || l.transaction.occurredAt > d ? l.transaction.occurredAt : d), null),
       issuedQuantity: mine.reduce((n, l) => n + num0(l.quantity), 0),
       everyDays: averageDaysBetween(mine.map((l) => l.transaction.occurredAt)),
+      colour: colourOf(item.attributes, colourKeys),
     };
   });
 }

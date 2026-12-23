@@ -56,6 +56,7 @@ export function AssetConsumablesCard({
               <div className="flex items-baseline justify-between gap-2">
                 <Link href={`/assets/inventory/items/${r.itemId}`} className="min-w-0 truncate font-medium underline-offset-2 hover:underline">
                   {r.name}
+                  {r.colour && !r.name.toLowerCase().includes(r.colour.toLowerCase()) ? <span className="font-normal text-muted-foreground"> · {r.colour}</span> : null}
                 </Link>
                 <StockStatusBadge status={r.status} className="shrink-0" />
               </div>
@@ -81,6 +82,13 @@ export function AssetConsumablesCard({
           ))}
         </ul>
       )}
+      {spend && spend.issues > 0 ? (
+        <p className="mt-3 text-xs">
+          <Link href={`/assets/inventory/movements?asset=${assetId}&type=ISSUE`} className="font-medium text-primary underline-offset-2 hover:underline">
+            See every issue to it
+          </Link>
+        </p>
+      ) : null}
       {spend && spend.issues > 0 ? (
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-border pt-3 text-xs" data-testid="asset-ownership-cost">
           <dt className="text-muted-foreground">Consumables to date</dt>

@@ -278,13 +278,15 @@ export async function issueRequest(actor: RequestActor, input: { requestId: stri
       const r = await lockRequest(tx, actor.organizationId, input.requestId);
       const pieces = r.lines.flatMap((line) => line.reservations.filter((h) => milli(h.quantity) > 0).map((h) => ({ line, h, quantity: milli(h.quantity) })));
       if (pieces.length === 0) throw new InventoryRefusal("Nothing is in stock for it yet. Receive stock first, or close what is left.");
+      // The person's department goes on the issue, as Issue stock records it (v0.233.0).
+      const person = await tx.employee.findUnique({ where: { id: r.employeeId }, select: { departmentId: true } });
       const posted = await postStockInTx(tx, {
         organizationId: actor.organizationId,
         actorUserId: actor.userId,
         type: "ISSUE",
         occurredAt: input.now,
         lines: pieces.map(({ line, h, quantity }) => ({ itemId: line.itemId, batchId: h.batchId, fromLocationId: h.locationId, enteredQuantity: quantity, enteredUnitId: line.item.baseUnitId, fromReserved: quantity })),
-        recipient: { type: "EMPLOYEE", employeeId: r.employeeId },
+        recipient: { type: "EMPLOYEE", employeeId: r.employeeId, departmentId: person?.departmentId ?? null },
         idempotencyKey: `request:${r.id}:issue:${r.lines.reduce((s, l) => s + milli(l.issued), 0)}`,
         reason: `Stock request ${r.number}`,
         reference: r.number,

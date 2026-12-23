@@ -1,5 +1,56 @@
 [
   {
+    "version": "v0.234.0",
+    "title": "Issue stock works the same everywhere",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "The new way of issuing stock (v0.233.0) now carries through to the other pages that use the same records."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Take back stock** uses the same choices as Issue: what it came back from (a machine by equipment type and brand, a person, a place…), with the department as its own field.",
+                "children": []
+              },
+              {
+                "text": "**Stock requests**: when a request is issued, the person's department is recorded with it, as Issue stock does.",
+                "children": []
+              },
+              {
+                "text": "**Asset page → Consumables**: each item shows its colour, and **See every issue to it** opens the stock movements for that machine.",
+                "children": []
+              },
+              {
+                "text": "**Stock movements**: filter by department (it also counts older issues without a department under the person's or the machine's department, as the reports do). Search also finds a machine, brand, model or place. The Excel download keeps the filters.",
+                "children": []
+              },
+              {
+                "text": "**Deleting an asset** that has stock issued to it now says so in plain words. Its stock history is kept, so dispose of it instead. Before, the delete failed with an error.",
+                "children": []
+              },
+              {
+                "text": "**Issue stock** shows \"Add a type\" only to people who can add asset categories, and points people who can change Inventory settings to Custom fields when the machine's stock has no Colour field.",
+                "children": []
+              },
+              {
+                "text": "**Reports**: the Stock consumption description lists the new groupings. The activity log for each stock movement now notes who or what it was for, and the department.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-23",
+    "live": false
+  },
+  {
     "version": "v0.233.0",
     "title": "Issue stock by equipment type, brand and machine, with the department",
     "sections": [

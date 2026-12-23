@@ -20,6 +20,8 @@ export async function GET(request: Request) {
     from: params.get("from") ?? undefined,
     to: params.get("to") ?? undefined,
     item: params.get("item") ?? undefined,
+    asset: params.get("asset") ?? undefined,
+    department: params.get("department") ?? undefined,
   };
   const lines = await listMovementLines(access.organizationId, filters);
   const showCost = access.can("inventory.cost.view");
