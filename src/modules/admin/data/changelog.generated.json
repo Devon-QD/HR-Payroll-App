@@ -1,5 +1,60 @@
 [
   {
+    "version": "v0.238.0",
+    "title": "Stock consumption in detail, with charts",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Reports → Stock consumption now shows what is being used, how often and where it goes:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Kind of stock.** Show all stock, or one kind such as Toner (the inventory categories).",
+                "children": []
+              },
+              {
+                "text": "**Totals.** How much was given out, how many issues, about how much a month, and how often (an issue every N days).",
+                "children": []
+              },
+              {
+                "text": "**Given out each month.** Columns for the amount and for the number of issues, month by month.",
+                "children": []
+              },
+              {
+                "text": "**By colour.** Which colour is used most, with each toner drawn in its own ink colour, its share and how many issues.",
+                "children": []
+              },
+              {
+                "text": "**By department, by person and by machine.** The top ten of each, with shares.",
+                "children": []
+              },
+              {
+                "text": "**How fast each item goes.** For each item: how much was given out and how often, the amount a month, when it was last given out, stock on hand now and about how many months that lasts at this pace.",
+                "children": []
+              },
+              {
+                "text": "The table by item, person, machine, department, type, brand or colour is still there below the charts.",
+                "children": []
+              },
+              {
+                "text": "**Excel and print** carry the same: a sheet each for months, colour, department, person, machine and how fast each item goes.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-24",
+    "live": false
+  },
+  {
     "version": "v0.237.0",
     "title": "Office asset categories, and adding your own by name",
     "sections": [

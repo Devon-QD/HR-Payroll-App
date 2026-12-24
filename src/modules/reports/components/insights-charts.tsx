@@ -323,9 +323,13 @@ export function BarList({
   empty,
   testId,
   color = "blue",
+  wideLabels = false,
 }: {
   title: string;
-  rows: { label: string; value: number; href?: string }[];
+  /** Room for long names (departments, machines). */
+  wideLabels?: boolean;
+  /** `color` draws one row in its own colour (e.g. a toner's ink); `note` follows the value. */
+  rows: { label: string; value: number; href?: string; color?: string; note?: string }[];
   /** This list's palette slot. */
   color?: VizColor;
   valueFormat?: ValueFormat;
@@ -345,7 +349,7 @@ export function BarList({
       ) : (
         <ul className="space-y-1.5">
           {rows.map((row, index) => (
-            <li key={row.label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2 text-sm" title={`${row.label}: ${format(row.value)}`}>
+            <li key={row.label} className={`grid ${wideLabels ? "grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]" : "grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto]"} items-center gap-2 text-sm`} title={`${row.label}: ${format(row.value)}`}>
               {row.href ? (
                 <Link href={row.href} className="truncate text-muted-foreground underline-offset-2 hover:text-heading hover:underline">
                   {row.label}
@@ -354,9 +358,12 @@ export function BarList({
                 <span className="truncate text-muted-foreground">{row.label}</span>
               )}
               <span className="h-3">
-                <span className="nx-viz-grow-x block h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: VIZ[color], "--i": index } as CSSProperties} />
+                <span className="nx-viz-grow-x block h-3 rounded-r-[4px]" style={{ width: `${Math.max(2, (row.value / max) * 100)}%`, background: row.color ?? VIZ[color], "--i": index } as CSSProperties} />
               </span>
-              <span className="tabular-nums font-medium text-heading">{format(row.value)}</span>
+              <span className="tabular-nums font-medium text-heading">
+                {format(row.value)}
+                {row.note ? <span className="ml-1 text-xs font-normal text-muted-foreground">{row.note}</span> : null}
+              </span>
             </li>
           ))}
         </ul>

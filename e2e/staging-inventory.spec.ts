@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+
 /**
  * Inventory on STAGING: starter categories and units, a place that holds
  * stock, a new item with levels and opening stock, the stock register with
@@ -372,6 +374,14 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await expect(page.getByRole("cell", { name: departmentName }).first()).toBeVisible({ timeout: 30_000 });
   await page.goto("/reports/assets/consumption?period=all&by=type");
   await expect(page.getByRole("button", { name: "By equipment type" }).or(page.getByRole("link", { name: "By equipment type" })).first()).toBeVisible();
+  // The detail: month by month, colour, department, machine and each item's pace (v0.238.0).
+  const detail = page.getByTestId("consumption-detail");
+  await expect(detail.getByTestId("consumption-monthly")).toBeVisible();
+  await expect(detail.getByTestId("consumption-by-colour")).toBeVisible();
+  await expect(detail.getByTestId("consumption-by-department")).toContainText(departmentName);
+  await expect(detail.getByTestId("consumption-by-machine")).toBeVisible();
+  await expect(detail.getByRole("link", { name }).first()).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/stock-consumption-detail.png`, fullPage: true });
 
   // The printer's card now counts what its consumables cost (the admin sees stock costs).
   await page.goto(`/assets/${assetId}`);

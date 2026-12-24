@@ -9,8 +9,8 @@ import { parseSpendingPeriod } from "@/src/modules/reports/lib/resource-spending
 export const metadata: Metadata = { title: "Stock consumption" };
 export const dynamic = "force-dynamic";
 
-export default async function StockConsumptionPage({ searchParams }: { searchParams: Promise<{ period?: string; by?: string }> }) {
+export default async function StockConsumptionPage({ searchParams }: { searchParams: Promise<{ period?: string; by?: string; cat?: string }> }) {
   await requireReportAccess(findReportDefinition("stock-consumption")!);
   const params = await searchParams;
-  return <StockConsumptionReportView data={await getStockConsumptionReport(parseSpendingPeriod(params.period), parseConsumptionBy(params.by))} />;
+  return <StockConsumptionReportView data={await getStockConsumptionReport(parseSpendingPeriod(params.period), parseConsumptionBy(params.by), params.cat ?? null)} />;
 }

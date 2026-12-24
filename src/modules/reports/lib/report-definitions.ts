@@ -362,7 +362,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     id: "stock-consumption",
     title: "Stock consumption",
     description:
-      "Stock given out in a period, by item, by who received it, or by machine, department, equipment type, brand or colour, with value.",
+      "Stock given out in a period, with charts: month by month, which colour, department, person and machine uses most, how often each item goes and how long the stock on hand lasts. Filter by kind of stock, such as toner.",
     href: "/reports/assets/consumption",
     category: "assets",
     icon: PackageOpen,
