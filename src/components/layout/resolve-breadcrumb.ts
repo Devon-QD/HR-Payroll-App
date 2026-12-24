@@ -165,6 +165,7 @@ const HIDDEN_SEGMENTS = new Set([
 const PATH_LABELS: Record<string, string> = {
   "/assets/overview": "Overview",
   "/assets/inventory/receive": "Receive stock",
+  "/assets/inventory/quick": "Quick issue and receive",
   "/assets/inventory/issue": "Issue stock",
   "/assets/inventory/transfer": "Move stock",
   "/assets/inventory/return": "Take back stock",

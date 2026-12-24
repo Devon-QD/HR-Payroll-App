@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-/** Q opens Issue stock (Quick issue), unless the person is typing somewhere. */
+/** Q opens the quick Issue and receive screen, unless the person is typing somewhere. */
 export function IssueShortcut({ enabled }: { enabled: boolean }) {
   const router = useRouter();
   useEffect(() => {
@@ -14,7 +14,7 @@ export function IssueShortcut({ enabled }: { enabled: boolean }) {
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
       event.preventDefault();
-      router.push("/assets/inventory/issue");
+      router.push("/assets/inventory/quick");
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

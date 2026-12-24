@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlertTriangle, Archive, Boxes, PackagePlus, PackageX, Pencil, TrendingDown, X } from "lucide-react";
+import { AlertTriangle, Archive, Boxes, PackagePlus, PackageX, Pencil, ScanBarcode, TrendingDown, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
@@ -66,6 +66,12 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
       description="Everything you keep in stock, how much is on hand and where, and what is running low."
       actions={
         <>
+          {access.can("inventory.issue") || access.can("inventory.receive") ? (
+            <Button variant="outline" nativeButton={false} render={<Link href="/assets/inventory/quick" />} data-testid="stock-quick-link">
+              <ScanBarcode data-icon="inline-start" />
+              Quick <kbd className="ml-1 rounded border px-1 font-mono text-[0.6875rem] text-muted-foreground">Q</kbd>
+            </Button>
+          ) : null}
           <MovementButtons access={access} kinds={["issue", "receive"]} />
           {canAdd ? (
             <Button variant="outline" nativeButton={false} render={<Link href="/assets/inventory/items/new" />}>

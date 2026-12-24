@@ -4,6 +4,7 @@ import {
   BarChart3,
   CalendarPlus,
   PackagePlus,
+  ScanBarcode,
   UserPlus,
   Wallet,
 } from "lucide-react";
@@ -135,6 +136,9 @@ export async function DashboardPage() {
       : null,
     capabilities?.can("assets.manage")
       ? { href: "/assets/new", label: "Register an asset", icon: PackagePlus }
+      : null,
+    capabilities?.can("inventory.issue") || capabilities?.can("inventory.receive")
+      ? { href: "/assets/inventory/quick", label: "Quick issue and receive", icon: ScanBarcode }
       : null,
     dashboard.canViewPayroll || dashboard.canViewPeople
       ? { href: "/reports", label: "Open reports", icon: BarChart3 }

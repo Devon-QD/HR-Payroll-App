@@ -73,6 +73,11 @@ describe("issueTargetLabel", () => {
     expect(issueTargetLabel({ recipientText: "Training day" })).toBe("Training day");
     expect(issueTargetLabel({ recipientText: null })).toBeNull();
   });
+  it("puts the machine first when it also names the person it is for", () => {
+    expect(
+      issueTargetLabel({ recipientText: null, recipientAsset: copier, recipientEmployee: { firstName: "Jonathan", lastName: "Ali", preferredName: "Jon" }, recipientDepartment: { name: "Legal" } }),
+    ).toBe("AST-42 · Kyocera TASKalfa 2554ci · Jon Ali · Legal");
+  });
   it("uses a person's preferred name", () => {
     expect(issueTargetLabel({ recipientText: null, recipientEmployee: { firstName: "Jonathan", lastName: "Ali", preferredName: "Jon" }, recipientDepartment: { name: "ICT" } })).toBe("Jon Ali · ICT");
   });

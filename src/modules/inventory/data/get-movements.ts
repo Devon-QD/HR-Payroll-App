@@ -53,6 +53,11 @@ export type MovementOptions = {
 export type MovementAssetOption = {
   id: string;
   label: string;
+  /** "AST-000014" and "HP Colour LaserJet M454" on their own, for the quick screen. */
+  assetNumber: string;
+  model: string | null;
+  /** Who holds it, if anyone. */
+  holder: string | null;
   placeId: string | null;
   place: string | null;
   fits: string[];
@@ -159,6 +164,9 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
       return {
         id: a.id,
         label: [a.assetNumber, modelLabel(a.manufacturer, a.modelName) || a.description, holder ?? place].filter(Boolean).join(" · "),
+        assetNumber: a.assetNumber,
+        model: modelLabel(a.manufacturer, a.modelName) || a.description || null,
+        holder,
         placeId: a.locationId,
         place,
         fits: [...new Set(fitRules.filter((r) => ruleFitsAsset(r, a)).map((r) => r.itemId))],

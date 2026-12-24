@@ -113,11 +113,13 @@ export function recordedAssetLabel(asset: NonNullable<RecordedTarget["recipientA
  * TASKalfa 2554ci · Legal". A department alone reads as itself.
  */
 export function issueTargetLabel(t: RecordedTarget): string | null {
-  const main = t.recipientEmployee
+  const person = t.recipientEmployee
     ? `${t.recipientEmployee.preferredName?.trim() || t.recipientEmployee.firstName} ${t.recipientEmployee.lastName}`
-    : t.recipientAsset
-      ? recordedAssetLabel(t.recipientAsset)
-      : (t.recipientLocation?.name ?? t.recipientText ?? null);
+    : null;
+  // A toner into the exact printer, for the person who asked: the machine first, then the person.
+  const main = t.recipientAsset
+    ? [recordedAssetLabel(t.recipientAsset), person].filter(Boolean).join(" · ")
+    : (person ?? t.recipientLocation?.name ?? t.recipientText ?? null);
   const dept = t.recipientDepartment?.name ?? null;
   if (main && dept) return `${main} · ${dept}`;
   return main ?? dept;

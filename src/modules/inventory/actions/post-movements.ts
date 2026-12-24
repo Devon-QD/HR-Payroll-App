@@ -211,7 +211,12 @@ async function readRecipient(formData: FormData, organizationId: string, kind: M
       return { type, departmentId };
     }
     const target = await readTarget(type, id, label, organizationId, missing);
-    return { ...target, departmentId: departmentId || null };
+    // Issue to a machine may also name the person it is for (the one who asked).
+    const forEmployeeId = kind === "issue" && type === "ASSET" ? text(formData, "forEmployeeId", 40) : null;
+    if (forEmployeeId && !(await prisma.employee.findFirst({ where: { id: forEmployeeId, organizationId, deletedAt: null, ...staffOnlyEmployeeWhere() }, select: { id: true } }))) {
+      throw new FormError("Choose a person from the list.", "forEmployeeId");
+    }
+    return { ...target, ...(forEmployeeId ? { employeeId: forEmployeeId } : {}), departmentId: departmentId || null };
   }
   return readTarget(type, id, label, organizationId, missing);
 }

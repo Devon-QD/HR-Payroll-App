@@ -2,7 +2,10 @@ import { APP_TIME_ZONE } from "@/src/lib/today";
 import { randomUUID } from "node:crypto";
 
 import { notFound } from "next/navigation";
-import { ArrowLeftRight, CalendarX, PackageCheck, PackageMinus, PackageX, SlidersHorizontal, Trash2, Undo2, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, CalendarX, PackageCheck, PackageMinus, PackageX, ScanBarcode, SlidersHorizontal, Trash2, Undo2, type LucideIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import Link from "@/src/components/app/link";
 
 import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 
@@ -58,7 +61,19 @@ export async function MovementPage({ kind, searchParams }: { kind: MovementKind;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
   return (
     <PageShell size="lg">
-      <PageHeader title={KIND_TITLE[kind]} description={DESCRIPTION[kind]} icon={ICON[kind]} />
+      <PageHeader
+        title={KIND_TITLE[kind]}
+        description={DESCRIPTION[kind]}
+        icon={ICON[kind]}
+        actions={
+          kind === "issue" || kind === "receive" ? (
+            <Button variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/quick${kind === "receive" ? "?mode=receive" : ""}`} />}>
+              <ScanBarcode data-icon="inline-start" />
+              Quick screen
+            </Button>
+          ) : undefined
+        }
+      />
       {CORRECTION_TABS.some((t) => t.kind === kind) ? (
         <WorkspaceEntityTabs
           ariaLabel="Kind of correction"

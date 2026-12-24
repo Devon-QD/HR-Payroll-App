@@ -58,6 +58,7 @@ export default async function ResourceOverviewPage() {
 
   // The everyday jobs, one click from the overview (only those this person may do).
   const quick = [
+    capabilities.can("inventory.issue") || capabilities.can("inventory.receive") ? { href: "/assets/inventory/quick", label: "Quick issue and receive" } : null,
     capabilities.can("assets.manage") ? { href: "/assets/new", label: "Register an asset" } : null,
     capabilities.can("inventory.receive") ? { href: "/assets/inventory/receive", label: "Receive stock" } : null,
     capabilities.can("inventory.issue") ? { href: "/assets/inventory/issue", label: "Issue stock" } : null,
