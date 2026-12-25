@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.246.0",
+    "title": "Easier forms",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Request leave** takes three steps, not six: kind and dates, details, then check and send. The buttons stay at the bottom of the screen, so they are in reach on a phone.",
+                "children": []
+              },
+              {
+                "text": "**The first step answers the question you came with:** how many working days it is, how many days are left after it, and the day you are back at work. Days that are all weekend or public holiday are named straight away.",
+                "children": []
+              },
+              {
+                "text": "**The last step** shows your request and who decides it on one page. \"Change something\" takes you back.",
+                "children": []
+              },
+              {
+                "text": "**Long forms** keep Cancel and Save at the bottom of the screen, and say when you have changes that are not saved.",
+                "children": []
+              },
+              {
+                "text": "**Leaving a form with unsaved changes** now asks first, on the larger forms in People, Finance, Resources, Registry and Settings.",
+                "children": []
+              },
+              {
+                "text": "**When a save is refused,** what you typed stays in the form. Before, many forms came back empty.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": false
+  },
+  {
     "version": "v0.245.0",
     "title": "Home, clear your day",
     "sections": [
