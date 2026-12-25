@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function NewPayPeriodPage() {
-  await requirePayrollManageAccess();
+export default async function NewPayPeriodPage({ searchParams }: { searchParams: Promise<{ month?: string | string[] }> }) {
+  const [{ month }] = await Promise.all([searchParams, requirePayrollManageAccess()]);
   const readiness = await getPayrollReadiness({
     includeFileCompleteness: false,
     taxYearAsOf: false,
@@ -44,7 +44,7 @@ export default async function NewPayPeriodPage() {
 
   return (
     <CreatePayPeriodForm
-      defaultPeriodKey={defaultMonthlyPeriodKey()}
+      defaultPeriodKey={typeof month === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(month) ? month : defaultMonthlyPeriodKey()}
       readyCounts={readyCounts}
       leftOut={leftOut}
     />

@@ -103,6 +103,9 @@ import {
 import { MoneyAmount } from "@/src/components/money-amount";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { LeftOutNotice } from "@/src/modules/payroll/components/left-out-notice";
+import { PayRunNextStepCard } from "@/src/modules/payroll/components/pay-run-next-step-card";
+import type { PayProblemGroup } from "@/src/modules/payroll/lib/pay-problem-groups";
+import { payRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
 import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import {
@@ -188,9 +191,12 @@ function RecalculatePayRunButton({
 function ApprovePayRunButton({
   payRunId,
   varianceFlagCount,
+  quiet = false,
 }: {
   payRunId: string;
   varianceFlagCount: number;
+  /** Problems are still listed, so looking at them is the main button. */
+  quiet?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(
@@ -213,7 +219,7 @@ function ApprovePayRunButton({
     <Dialog open={open} onOpenChange={setOpen}>
       <Button
         type="button"
-        variant="success"
+        variant={quiet ? "outline" : "success"}
         onClick={() => setOpen(true)}
       >
         <CircleCheck />
@@ -227,9 +233,9 @@ function ApprovePayRunButton({
               <>
                 Approving recalculates every included employee, saves the draft
                 paysheet, then locks it for posting. This run has{" "}
-                {varianceFlagCount} net-pay exception
-                {varianceFlagCount === 1 ? "" : "s"} requiring explanation (see
-                Exceptions below). Add a note before approving. A different
+                {varianceFlagCount} net pay change
+                {varianceFlagCount === 1 ? "" : "s"} to explain (listed under Who
+                changed). Add a note before approving. A different
                 payroll officer must post this run.
               </>
             ) : (
@@ -1892,10 +1898,19 @@ export function PayRunDetailView({
   dutyNotice = null,
   jobNotice = null,
   problems = null,
-  summary = null,
+  problemGroups,
+  progress,
+  totals = null,
+  changes = null,
 }: {
-  /** Progress and totals (server-rendered). */
-  summary?: React.ReactNode;
+  /** The run's problems by kind: they decide the next step. */
+  problemGroups: PayProblemGroup[];
+  /** The five steps (server-rendered). */
+  progress: React.ReactNode;
+  /** Totals, with what moved since last time (server-rendered). */
+  totals?: React.ReactNode;
+  /** Whose pay changed, and why (server-rendered). */
+  changes?: React.ReactNode;
   /** The run's problem list (server-rendered, Pay engine step 4). */
   problems?: React.ReactNode;
   /** Background work on the run, with progress (server-rendered). */
@@ -1982,7 +1997,8 @@ export function PayRunDetailView({
   });
 
   // Paying and releasing has several parts; say which one is next.
-  const nextStep = isPosted ? payRunCloseNextAction(closeSteps) : null;
+  const payNext = isPosted ? payRunCloseNextAction(closeSteps) : null;
+  const next = payRunNextStep({ status: run.status, groups: problemGroups, payNext: payNext?.label });
 
   const postedOverflowItems: OverflowMenuItem[] = [
     ...(canReconcile
@@ -2073,9 +2089,69 @@ export function PayRunDetailView({
       : []),
   ];
 
+  const waitingClass = "inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground";
+  const nextActions = (
+    <>
+      {next.kind === "problems" ? (
+        <Button nativeButton={false} render={<a href="#problems" />}>Look at them</Button>
+      ) : null}
+      {canApprove ? (
+        <ApprovePayRunButton payRunId={run.id} varianceFlagCount={unexplainedVarianceCount} quiet={next.kind === "problems"} />
+      ) : approveBlockedReason ? (
+        <span className={waitingClass} title={approveBlockedReason}>
+          <Lock className="size-3.5" aria-hidden />
+          {approveBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : "Waiting for someone else to approve"}
+        </span>
+      ) : null}
+      {postBlockedReason ? (
+        <span className={waitingClass} title={postBlockedReason}>
+          <Lock className="size-3.5" aria-hidden />
+          {postBlockedReason === BUSY_RECALCULATING_REASON
+            ? "Waiting for the recalculation"
+            : postBlockedReason === OUT_OF_DATE_REASON
+              ? "Out of date: press Calculate all"
+              : "Waiting for a second officer to post"}
+        </span>
+      ) : canPost ? (
+        <form
+          action={postAction}
+          onSubmit={postConfirm.handler({
+            title: `Post the ${run.period.name} paysheet?`,
+            description: (
+              <span className="grid gap-1">
+                <span>
+                  {run.employeeCount} {run.employeeCount === 1 ? "person" : "people"} ·
+                  gross {formatMoney(run.totalGross, { currency: run.currency })} · net{" "}
+                  {formatMoney(run.totalNet, { currency: run.currency })}
+                </span>
+                <span>
+                  Posting freezes these payslips permanently. Mistakes after this
+                  need a correction run.
+                </span>
+              </span>
+            ),
+            confirmLabel: "Post paysheet",
+          })}
+        >
+          {postConfirm.dialog}
+          <input type="hidden" name="payRunId" value={run.id} />
+          <Button type="submit" variant="success" disabled={postPending}>
+            <Lock />
+            {postPending ? "Posting…" : "Post paysheet"}
+          </Button>
+        </form>
+      ) : null}
+      {payNext?.href ? (
+        <Button nativeButton={false} render={<Link href={payNext.href} />}>
+          Go to this step
+        </Button>
+      ) : null}
+    </>
+  );
+
   return (
     <>
-      {summary}
+      <PayRunNextStepCard next={next} actions={nextActions} progress={progress} />
       <PayRunWorkspaceHeaderActions>
         <PageActionsEnd>
           {isPosted ? (
@@ -2125,63 +2201,8 @@ export function PayRunDetailView({
               ) : null}
             </>
           ) : null}
-          {(canManage || canApprove || approveBlockedReason) && !isPosted ? (
+          {canManage && !isPosted ? (
             <>
-              {canApprove ? (
-                <ApprovePayRunButton
-                  payRunId={run.id}
-                  varianceFlagCount={unexplainedVarianceCount}
-                />
-              ) : approveBlockedReason ? (
-                <span
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-primary-foreground"
-                  title={approveBlockedReason}
-                >
-                  <Lock className="size-3.5" />
-                  {approveBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : "Waiting for someone else to approve"}
-                </span>
-              ) : null}
-              {postBlockedReason ? (
-                <span
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-primary-foreground"
-                  title={postBlockedReason}
-                >
-                  <Lock className="size-3.5" />
-                  {postBlockedReason === BUSY_RECALCULATING_REASON
-                    ? "Waiting for the recalculation"
-                    : postBlockedReason === OUT_OF_DATE_REASON
-                      ? "Out of date: press Calculate all"
-                      : "Waiting for a second officer to post"}
-                </span>
-              ) : canPost ? (
-                <form
-                  action={postAction}
-                  onSubmit={postConfirm.handler({
-                    title: `Post the ${run.period.name} paysheet?`,
-                    description: (
-                      <span className="grid gap-1">
-                        <span>
-                          {run.employeeCount} {run.employeeCount === 1 ? "person" : "people"} ·
-                          gross {formatMoney(run.totalGross, { currency: run.currency })} · net{" "}
-                          {formatMoney(run.totalNet, { currency: run.currency })}
-                        </span>
-                        <span>
-                          Posting freezes these payslips permanently. Mistakes
-                          after this need a correction run.
-                        </span>
-                      </span>
-                    ),
-                    confirmLabel: "Post paysheet",
-                  })}
-                >
-                  {postConfirm.dialog}
-                  <input type="hidden" name="payRunId" value={run.id} />
-                  <Button type="submit" variant="success" disabled={postPending}>
-                    <Lock />
-                    {postPending ? "Posting…" : "Post paysheet"}
-                  </Button>
-                </form>
-              ) : null}
               {canManage && run.status === "DRAFT" && run.runKind !== "CORRECTION" && pendingExpenseCount > 0 ? (
                 <AddExpensesToPayRunButton payRunId={run.id} count={pendingExpenseCount} />
               ) : null}
@@ -2234,26 +2255,16 @@ export function PayRunDetailView({
         </div>
       ) : null}
 
-      {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
-      {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
       {jobNotice}
       {problems}
+      {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
+      {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
       {!isPosted ? dutyNotice : null}
+      {totals}
+      {changes}
 
       {isPosted ? (
         <HubPanel>
-          {nextStep ? (
-            <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-3 text-sm">
-              <span className="min-w-0 flex-1 basis-60">
-                Next: <span className="font-medium text-foreground">{nextStep.label}</span>
-              </span>
-              {nextStep.href ? (
-                <Button size="sm" nativeButton={false} render={<Link href={nextStep.href} />}>
-                  Go to this step
-                </Button>
-              ) : null}
-            </p>
-          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <Link

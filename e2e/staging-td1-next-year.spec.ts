@@ -130,7 +130,8 @@ test("next January's draft run and the readiness notice lead to next year's form
 
   await page.goto("/payroll");
   const notice = page
-    .getByRole("link", { name: `${NEXT_YEAR} tax profile has no TD1 recorded.` })
+    .getByTestId(`readiness-group-td1-${NEXT_YEAR}`)
+    .getByRole("link", { name: /^Record TD1: / })
     .first();
   await expect(notice).toBeVisible({ timeout: SETTLE });
   await notice.click();

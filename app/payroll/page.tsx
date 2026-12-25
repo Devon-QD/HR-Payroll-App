@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { PayrollReadinessDirectory } from "@/src/modules/payroll/components/payroll-readiness-directory";
 import { parseReadinessView } from "@/src/modules/payroll/lib/payroll-readiness-view";
 import { PageAlert } from "@/src/components/ui/page-alert";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { getNextPayRun } from "@/src/modules/payroll/data/get-next-pay-run";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { getTaxYearChecklist } from "@/src/modules/payroll/data/get-tax-year-checklist";
 import { TaxYearChecklistCard } from "@/src/modules/payroll/components/tax-year-checklist-card";
@@ -37,17 +39,20 @@ export default async function PayrollPage({
     getTaxYearChecklist(),
   ]);
   const canManage = capabilities.canAny("payroll.setup", "payroll.manage");
+  const organizationId = capabilities.can("payroll.manage") ? await getSessionOrganizationId() : null;
+  const nextRun = organizationId ? await getNextPayRun(organizationId) : null;
+  const yearCard = checklist ? (
+    <TaxYearChecklistCard
+      checklist={checklist}
+      canManage={canManage || capabilities.can("payroll.tax_profile.manage")}
+    />
+  ) : null;
+  // Missing rates hold up everyone in January, so they come first. TD1s are in the list itself.
+  const ratesMissing = checklist ? !(checklist.paye.hasYear && checklist.healthSurcharge.hasYear && checklist.nis.hasYear) : false;
 
   return (
     <>
-      {checklist ? (
-        <TaxYearChecklistCard
-          checklist={checklist}
-          canManage={
-            canManage || capabilities.can("payroll.tax_profile.manage")
-          }
-        />
-      ) : null}
+      {ratesMissing ? yearCard : null}
       {data.taxYearWarnings.length > 0 && !checklist ? (
         <PageAlert
           severity="information"
@@ -65,7 +70,9 @@ export default async function PayrollPage({
           "payroll.payment_instructions.import",
           "payroll.manage",
         )}
+        nextRun={nextRun}
       />
+      {ratesMissing ? null : yearCard}
     </>
   );
 }

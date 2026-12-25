@@ -16,9 +16,13 @@ import { RegistryReferencesCard } from "@/src/modules/registry/components/regist
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { getPayRunMoves } from "@/src/modules/payroll/data/get-pay-run-moves";
+import { getPreviousRunTotals } from "@/src/modules/payroll/data/get-previous-run-totals";
+import { payRunChangeRows } from "@/src/modules/payroll/lib/pay-run-changes";
+import { groupsToCheck } from "@/src/modules/payroll/lib/pay-run-next-step";
 import { getPayRunProblems } from "@/src/modules/payroll/data/get-pay-run-problems";
 import { PayRunProgress } from "@/src/modules/payroll/components/pay-run-overview-visuals";
 import { PayRunProblems } from "@/src/modules/payroll/components/pay-run-problems";
+import { PayRunChanges } from "@/src/modules/payroll/components/pay-run-changes";
 import { PayRunTotals } from "@/src/modules/payroll/components/pay-run-totals";
 import { getPayRunWorkspaceChrome } from "@/src/modules/payroll/data/get-pay-run-workspace-chrome";
 import { groupPayProblems } from "@/src/modules/payroll/lib/pay-problem-groups";
@@ -110,31 +114,42 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
   // Pay engine step 4: one problem list (open duty forms are in it now).
   const problems = organizationId ? await getPayRunProblems({ organizationId, run, leftOut, dutyForms }) : [];
 
+  const problemGroups = groupPayProblems(problems);
+  const open = run.status === "DRAFT" || run.status === "APPROVED";
+  const changeRows = open ? payRunChangeRows(run.netChanges.people, run.changeDigest) : [];
+  const previous = organizationId ? await getPreviousRunTotals({ organizationId, run }) : null;
+
   return (
     <PayRunDetailView
       leftOut={leftOut}
       jobNotice={<PayRunJobNotice job={backgroundJob} />}
-      summary={
-        <>
-          <PayRunProgress
-            status={chrome.status}
-            createdAt={chrome.createdAt}
-            approvedAt={chrome.approvedAt}
-            postedAt={chrome.postedAt}
-            people={chrome.people}
-            toCheck={groupPayProblems(problems).filter((group) => group.severity !== "info").length}
-          />
-          <PayRunTotals run={run} recentGross={chrome.recentGross} />
-        </>
-      }
-      problems={
-        <PayRunProblems
-          problems={problems}
-          flags={run.varianceFlags}
-          digest={run.changeDigest}
-          currency={run.currency}
-          isPosted={isPayRunPosted(run.status)}
+      problemGroups={problemGroups}
+      progress={
+        <PayRunProgress
+          plain
+          status={chrome.status}
+          createdAt={chrome.createdAt}
+          approvedAt={chrome.approvedAt}
+          postedAt={chrome.postedAt}
+          people={chrome.people}
+          toCheck={groupsToCheck(problemGroups).length}
         />
+      }
+      problems={<PayRunProblems problems={problems} />}
+      totals={<PayRunTotals run={run} previous={previous} />}
+      changes={
+        // Correction and off-cycle runs have nothing to compare with, but still list what was added.
+        open && (run.runKind === "REGULAR" || changeRows.length > 0) ? (
+          <PayRunChanges
+            rows={changeRows}
+            compared={run.runKind === "REGULAR"}
+            since={run.netChanges.since}
+            month={run.period.name}
+            total={run.employeeCount}
+            paysheetHref={`/payroll/runs/${run.id}/paysheet`}
+            currency={run.currency}
+          />
+        ) : null
       }
       run={run}
       canManage={canManage}

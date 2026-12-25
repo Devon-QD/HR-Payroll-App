@@ -30,11 +30,6 @@ export type PayRunWorkspaceChrome = {
   people: DidStep[];
   /** The approver's note (required when there were variances). */
   approvalNote: string | null;
-  /**
-   * Gross pay of up to six regular runs for the same payees, oldest first,
-   * ending with this run (or the latest before it): how gross moved.
-   */
-  recentGross: { label: string; gross: number }[];
 };
 
 /**
@@ -83,36 +78,7 @@ export const getPayRunWorkspaceChrome = cache(async (
     return null;
   }
 
-  const [names, recent] = await Promise.all([
-    userNames([run.createdById, run.approvedById, run.postedById]),
-    prisma.payRun.findMany({
-      where: {
-        organizationId: organization.id,
-        payeeGroup: run.payeeGroup,
-        runKind: "REGULAR",
-        payrollPeriod: { periodEnd: { lte: run.payrollPeriod.periodEnd } },
-      },
-      orderBy: [{ payrollPeriod: { periodEnd: "desc" } }, { createdAt: "desc" }],
-      take: 12,
-      select: {
-        id: true,
-        totalGross: true,
-        payrollPeriodId: true,
-        payrollPeriod: { select: { name: true } },
-      },
-    }),
-  ]);
-  // One point per period: the newest run of each (a re-run replaces a draft).
-  const seenPeriods = new Set<string>();
-  const recentGross = recent
-    .filter((row) => {
-      if (seenPeriods.has(row.payrollPeriodId)) return false;
-      seenPeriods.add(row.payrollPeriodId);
-      return true;
-    })
-    .slice(0, 6)
-    .reverse()
-    .map((row) => ({ label: row.payrollPeriod.name, gross: Number(row.totalGross) }));
+  const names = await userNames([run.createdById, run.approvedById, run.postedById]);
 
   return {
     id: run.id,
@@ -133,7 +99,6 @@ export const getPayRunWorkspaceChrome = cache(async (
     approvedAt: run.approvedAt?.toISOString() ?? null,
     postedAt: run.postedAt?.toISOString() ?? null,
     approvalNote: run.approvalNote ?? null,
-    recentGross,
     people: didSteps(names, [
       { action: "Created", userId: run.createdById, at: run.createdAt },
       { action: "Approved", userId: run.approvedById, at: run.approvedAt },

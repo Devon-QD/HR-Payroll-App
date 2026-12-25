@@ -14,6 +14,8 @@
  * Client-safe: pure.
  */
 
+import { fixableTaxProfileYear, taxProfileHref } from "@/src/modules/payroll/lib/tax-profile-year";
+
 export type ProblemSeverity = "blocks" | "check" | "info";
 
 export type PayProblemCode =
@@ -102,13 +104,15 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
     }
     for (const warning of person.warnings) {
       const td1 = isTd1Warning(warning);
+      const td1Year = td1 ? fixableTaxProfileYear(warning) : null;
       add({
         code: td1 ? "NO_TD1" : "READINESS",
         severity: "check",
         employeeId: person.employeeId,
         name: person.name,
         reason: warning,
-        fixHref: personHref(person.employeeId),
+        // Opens the form at the year that is missing.
+        fixHref: td1Year == null ? personHref(person.employeeId) : taxProfileHref(person.employeeId, td1Year),
         fixLabel: td1 ? "Record the TD1" : "Open pay details",
       });
     }

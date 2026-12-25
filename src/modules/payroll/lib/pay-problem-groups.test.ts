@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { groupPayProblems, netPayChangeReason } from "./pay-problem-groups";
+import { groupPayProblems } from "./pay-problem-groups";
 import type { PayProblem } from "./pay-problems";
-import type { PayRunChangeDigest } from "./pay-run-change-digest";
 
 const problem = (over: Partial<PayProblem>): PayProblem => ({
   code: "NO_TD1",
@@ -13,22 +12,6 @@ const problem = (over: Partial<PayProblem>): PayProblem => ({
   fixHref: null,
   fixLabel: null,
   ...over,
-});
-
-const digest: PayRunChangeDigest = {
-  netVarianceCount: 0,
-  netVarianceTotalDelta: 0,
-  newPayeeCount: 0,
-  softWarningEmployeeCount: 0,
-  excludedCount: 0,
-  categories: [
-    { key: "statutory", label: "x", employeeCount: 1, examples: [{ employeeId: "a", employeeName: "Person A", detail: "PAYE started: $0.00 → $950.00" }] },
-    { key: "overtime", label: "x", employeeCount: 1, examples: [{ employeeId: "a", employeeName: "Person A", detail: "Overtime · 500.00" }] },
-    { key: "overrides", label: "x", employeeCount: 1, examples: [{ employeeId: "b", employeeName: "Person B", detail: "PAYE · Override" }] },
-  ],
-};
-const flag = (employeeId: string, reason: "NEW" | "ABSOLUTE") => ({
-  employeeId, employeeName: employeeId, priorNet: 1, currentNet: 2, deltaNet: 1, reason, requiresExplanation: true,
 });
 
 describe("groupPayProblems", () => {
@@ -55,13 +38,5 @@ describe("groupPayProblems", () => {
 
   it("counts a person with two problems of one kind once", () => {
     expect(groupPayProblems([problem({}), problem({ reason: "Other." })])[0]!.people).toBe(1);
-  });
-});
-
-describe("netPayChangeReason", () => {
-  it("names what changed, and says when it isn't known", () => {
-    expect(netPayChangeReason(flag("a", "ABSOLUTE"), digest)).toBe("PAYE started, Overtime");
-    expect(netPayChangeReason(flag("a", "NEW"), digest)).toBe("First pay here");
-    expect(netPayChangeReason(flag("b", "ABSOLUTE"), digest)).toBe("Check the payslip");
   });
 });

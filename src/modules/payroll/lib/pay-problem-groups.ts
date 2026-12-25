@@ -11,8 +11,6 @@ import {
   type PayProblemCode,
   type ProblemSeverity,
 } from "@/src/modules/payroll/lib/pay-problems";
-import type { PayRunChangeDigest } from "@/src/modules/payroll/lib/pay-run-change-digest";
-import type { PayVarianceFlag } from "@/src/modules/payroll/lib/pay-variance";
 
 export type PayProblemGroup = {
   code: PayProblemCode;
@@ -67,20 +65,4 @@ export function groupPayProblems(problems: readonly PayProblem[]): PayProblemGro
         SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] ||
         GROUP_ORDER.indexOf(a.code) - GROUP_ORDER.indexOf(b.code),
     );
-}
-
-const WHY_CATEGORIES = new Set(["statutory", "leave", "overtime", "bonus", "other"]);
-
-/** Why someone's net pay moved, from what the run already knows about them. */
-export function netPayChangeReason(flag: PayVarianceFlag, digest: PayRunChangeDigest): string {
-  if (flag.reason === "NEW") return "First pay here";
-  const found = digest.categories
-    .filter((category) => WHY_CATEGORIES.has(category.key))
-    .flatMap((category) =>
-      category.examples
-        .filter((example) => example.employeeId === flag.employeeId)
-        // "PAYE started: $0.00 → $1,175.00" and "Overtime · 500.00": the kind is enough here.
-        .map((example) => example.detail.split(/: | · /)[0]!),
-    );
-  return found.length > 0 ? [...new Set(found)].join(", ") : "Check the payslip";
 }

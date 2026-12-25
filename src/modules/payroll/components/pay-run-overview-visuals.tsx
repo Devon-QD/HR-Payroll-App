@@ -100,88 +100,69 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
 }
 
 /**
- * Progress across the top of a pay run: one numbered circle per step.
- * Finished circles stay still; the next one glows.
+ * Progress across a pay run: one numbered circle per step, joined by a line
+ * that is filled in up to where the run has got to. Finished circles stay
+ * still; the next one glows. On a phone the steps stand under each other.
  */
 export function PayRunProgress({
   className,
+  plain = false,
   ...input
-}: ProgressInput & { className?: string }) {
+}: ProgressInput & { className?: string; /** Inside another card: no border of its own. */ plain?: boolean }) {
   const steps = payRunProgressSteps(input);
   return (
     <ol
       aria-label="Pay run progress"
       data-testid="who-did-what"
       className={cn(
-        "grid gap-4 rounded-xl border border-border bg-card p-4 lg:grid-cols-5",
+        "grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-5 lg:gap-0",
+        !plain && "rounded-xl border border-border bg-card",
         className,
       )}
     >
-      {steps.map((step, index) => {
-        return (
-          <li
-            key={step.key}
-            className="flex min-w-0 items-start gap-2.5"
-            aria-current={step.state === "current" ? "step" : undefined}
-            data-state={step.state}
-          >
-              <span
-                data-state={
-                  step.state === "done"
-                    ? "complete"
-                    : step.state === "current"
-                      ? "current"
-                      : "upcoming"
-                }
-                data-tone="primary"
-                style={{ "--i": index } as CSSProperties}
-                className={cn(
-                  "nx-step-dot flex size-6 shrink-0 items-center justify-center rounded-full border",
-                  step.state === "done" &&
-                    "border-success/50 bg-success/15 text-success",
-                  step.state === "current" &&
-                    "border-primary/60 bg-primary/10 text-primary",
-                  step.state === "todo" &&
-                    "border-border bg-muted/40 text-muted-foreground",
-                )}
-                aria-hidden
-              >
-                {step.state === "done" ? (
-                  <Check className="size-3.5" strokeWidth={2.5} />
-                ) : (
-                  <span className="text-xs font-semibold">{index + 1}</span>
-                )}
-              </span>
-            <span className="min-w-0">
-              <span
-                className={cn(
-                  "block text-sm font-semibold leading-tight",
-                  step.state === "done" && "text-heading",
-                  step.state === "current" && "text-primary",
-                  step.state === "todo" && "text-muted-foreground",
-                )}
-              >
-                {step.label}
-                <span className="sr-only">
-                  {step.state === "done"
-                    ? " (done)"
-                    : step.state === "current"
-                      ? " (next)"
-                      : " (later)"}
-                </span>
-              </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {step.detail}
-                {step.name ? (
-                  <span className="font-medium text-foreground">
-                    {step.name}
-                  </span>
-                ) : null}
+      {steps.map((step, index) => (
+        <li
+          key={step.key}
+          className="flex min-w-0 items-start gap-2.5 lg:flex-col lg:gap-2"
+          aria-current={step.state === "current" ? "step" : undefined}
+          data-state={step.state}
+        >
+          <span className="flex items-center self-start lg:w-full lg:self-auto" aria-hidden>
+            <span
+              data-state={step.state === "done" ? "complete" : step.state === "current" ? "current" : "upcoming"}
+              data-tone="primary"
+              style={{ "--i": index } as CSSProperties}
+              className={cn(
+                "nx-step-dot flex size-6 shrink-0 items-center justify-center rounded-full border-2 bg-card",
+                step.state === "done" && "border-success bg-success text-card",
+                step.state === "current" && "border-primary text-primary",
+                step.state === "todo" && "border-border-strong text-muted-foreground",
+              )}
+            >
+              {step.state === "done" ? (
+                <Check className="size-3.5" strokeWidth={2.5} />
+              ) : (
+                <span className="text-xs font-semibold">{index + 1}</span>
+              )}
+            </span>
+            {index < steps.length - 1 ? (
+              <span className={cn("mx-1 hidden h-0.5 flex-1 rounded-full lg:block", step.state === "done" ? "bg-success" : "bg-border")} />
+            ) : null}
+          </span>
+          <span className="min-w-0 lg:pr-3">
+            <span className={cn("block text-sm font-semibold leading-tight", step.state === "todo" ? "text-muted-foreground" : "text-heading")}>
+              {step.label}
+              <span className="sr-only">
+                {step.state === "done" ? " (done)" : step.state === "current" ? " (next)" : " (later)"}
               </span>
             </span>
-          </li>
-        );
-      })}
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              {step.detail}
+              {step.name ? <span className="font-medium text-foreground">{step.name}</span> : null}
+            </span>
+          </span>
+        </li>
+      ))}
     </ol>
   );
 }

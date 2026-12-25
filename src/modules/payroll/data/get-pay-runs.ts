@@ -198,6 +198,12 @@ export type PayRunDetail = {
    */
   varianceFlags: PayVarianceFlag[];
   /**
+   * Everyone compared with their last posted payslip, big change or small
+   * (REGULAR draft/approved runs only). `since` is that month's name when it
+   * is the same for everyone.
+   */
+  netChanges: { since: string | null; people: PayVarianceFlag[] };
+  /**
    * Pre-approve change digest (leave / OT / bonus / overrides / readiness /
    * prior-employment) rolled up from line items, snapshots, and warnings.
    */
@@ -207,6 +213,16 @@ export type PayRunDetail = {
    * starting in this tax year — prior rates carry forward). Unposted runs only.
    */
   taxYearWarnings: string[];
+};
+
+/** Someone's last posted payslip before this run. */
+type PriorPayRow = {
+  employeeId: string;
+  netPay: Prisma.Decimal;
+  payeAmount: Prisma.Decimal;
+  nisEmployeeAmount: Prisma.Decimal;
+  healthSurchargeAmount: Prisma.Decimal;
+  periodName: string;
 };
 
 function decimalLabel(value: { toString(): string }, currency: string) {
@@ -229,64 +245,17 @@ function sumStatutoryTotalsFromSnapshots(
   return { paye, nisEmployee, healthSurcharge };
 }
 
-/** Directory filter buckets — maps UI chips to real lifecycle statuses. */
-export type PayRunStatusDirectoryFilter =
-  | "DRAFT"
-  | "POSTED"
-  | "CLOSED";
-
-const STATUS_DIRECTORY_MATCH: Record<
-  PayRunStatusDirectoryFilter,
-  PayRunLifecycleStatusFilter[]
-> = {
-  DRAFT: ["DRAFT", "APPROVED"],
-  POSTED: ["POSTED", "RECONCILED"],
-  CLOSED: ["CLOSED"],
-};
-
-export function parsePayRunStatusDirectoryFilter(
-  value: string | null | undefined,
-): PayRunStatusDirectoryFilter | null {
-  if (value === "DRAFT" || value === "POSTED" || value === "CLOSED") {
-    return value;
-  }
-  return null;
-}
-
 export async function listPayRuns(options?: {
   /** Actor whose organization scopes the returned runs. Resolves via session/legacy fallback when omitted. */
   actorUserId?: string | null;
   organizationId?: string | null;
-  /** Lifecycle bucket: Draft (incl. Approved), Posted (incl. Reconciled), Closed. */
-  status?: PayRunStatusDirectoryFilter | null;
-  /** Exact payee group; null/undefined = all groups. */
-  payeeGroup?: string | null;
 }): Promise<PayRunListItem[]> {
   const organizationId =
     options?.organizationId ??
     (await resolvePayrollOrganization({ actorUserId: options?.actorUserId })).id;
 
-  const statusMatch = options?.status
-    ? STATUS_DIRECTORY_MATCH[options.status]
-    : null;
-  const payeeGroup = options?.payeeGroup?.trim() || null;
-
-  const where: Prisma.PayRunWhereInput = { organizationId };
-  if (statusMatch) {
-    where.status = { in: statusMatch };
-  }
-  if (payeeGroup === "EMPLOYEE") {
-    where.OR = [{ payeeGroup: "EMPLOYEE" }, { payeeGroup: null }];
-  } else if (payeeGroup === "BOARD") {
-    where.payeeGroup = "BOARD";
-  } else if (payeeGroup === "AGENT") {
-    where.payeeGroup = "AGENT";
-  } else if (payeeGroup === "CONTRACTOR") {
-    where.payeeGroup = "CONTRACTOR";
-  }
-
   const runs = await prisma.payRun.findMany({
-    where,
+    where: { organizationId },
     orderBy: [{ createdAt: "desc" }],
     select: {
       id: true,
@@ -479,13 +448,14 @@ export async function getPayRunDetail(
       },
     }),
     includedEmployeeIds.length > 0
-      ? prisma.$queryRaw<Array<{ employeeId: string; netPay: Prisma.Decimal; payeAmount: Prisma.Decimal; nisEmployeeAmount: Prisma.Decimal; healthSurchargeAmount: Prisma.Decimal }>>`
+      ? prisma.$queryRaw<PriorPayRow[]>`
           SELECT DISTINCT ON (p."employeeId")
             p."employeeId",
             p."netPay",
             p."payeAmount",
             p."nisEmployeeAmount",
-            p."healthSurchargeAmount"
+            p."healthSurchargeAmount",
+            pp.name AS "periodName"
           FROM "payroll"."payslips" p
           INNER JOIN "payroll"."payroll_periods" pp ON pp.id = p."payrollPeriodId"
           WHERE p."employeeId" IN (${Prisma.join(includedEmployeeIds)})
@@ -493,7 +463,7 @@ export async function getPayRunDetail(
             AND pp."periodEnd" < ${run.payrollPeriod.periodEnd}
           ORDER BY p."employeeId", pp."periodEnd" DESC
         `
-      : Promise.resolve([] as Array<{ employeeId: string; netPay: Prisma.Decimal; payeAmount: Prisma.Decimal; nisEmployeeAmount: Prisma.Decimal; healthSurchargeAmount: Prisma.Decimal }>),
+      : Promise.resolve([] as PriorPayRow[]),
     getPayrollReadiness({
       includeFileCompleteness: false,
       employeeIds: includedEmployeeIds,
@@ -685,6 +655,7 @@ export async function getPayRunDetail(
   // only. Corrections/off-cycle already have their own original-vs-correction
   // comparison above and are not compared period-over-period here.
   const varianceFlags: PayVarianceFlag[] = [];
+  const comparedPeople: PayVarianceFlag[] = [];
 
   if (
     run.runKind === "REGULAR" &&
@@ -707,6 +678,7 @@ export async function getPayRunDetail(
         currentNet: Number(slip.netPay.toString()),
       });
 
+      comparedPeople.push(flag);
       if (flag.requiresExplanation) {
         varianceFlags.push(flag);
       }
@@ -852,6 +824,8 @@ export async function getPayRunDetail(
     }
   }
 
+  const priorPeriods = new Set(priorNetRows.map((row) => row.periodName));
+
   const changeDigest = buildPayRunChangeDigest({
     varianceFlags,
     excludedCount,
@@ -901,6 +875,7 @@ export async function getPayRunDetail(
       ? (userNameById.get(run.postedById) ?? null)
       : null,
     varianceFlags,
+    netChanges: { since: priorPeriods.size === 1 ? [...priorPeriods][0]! : null, people: comparedPeople },
     changeDigest,
     taxYearWarnings: readinessData.taxYearWarnings,
     approvedAt: run.approvedAt?.toISOString() ?? null,

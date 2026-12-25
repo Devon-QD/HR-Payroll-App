@@ -25,6 +25,20 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
     await signIn(page);
 
     await page.goto("/payroll/runs");
+    await expect(page.getByTestId("pay-run-next-step").or(page.getByTestId("no-open-pay-run")).first()).toBeVisible();
+    const months = page.getByTestId("past-pay-months");
+    // One line per month: no month is listed twice in a year.
+    const names = await months.locator("tbody th[scope=row] a").allInnerTexts();
+    expect(names.length).toBeGreaterThan(0);
+    expect(new Set(names).size).toBe(names.length);
+    const several = months.getByRole("button", { name: /pay runs in/ }).first();
+    if (await several.count()) {
+      await several.click();
+      await expect(several).toHaveAttribute("aria-expanded", "true");
+      await expect(months.getByRole("link", { name: /^PAY-/ }).first()).toBeVisible();
+    }
+    expect(await noSideways(page)).toBeLessThanOrEqual(0);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/payroll-screens-runs-${name}.png`, fullPage: true });
     const href = await page.locator('a[href^="/payroll/runs/c"]:visible').first().getAttribute("href");
     await page.goto(href!.split(/[?#]/)[0]!.split("/").slice(0, 4).join("/"));
     // One tracker with five steps, and one row of totals.
@@ -36,20 +50,30 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
       await expect(totals.getByText(label, { exact: true }).first()).toBeVisible();
     }
     // Gross less each deduction is the net pay.
-    const [gross, paye, nis, health, other, net] = (await totals.locator("dd").allInnerTexts()).map((text) => Math.round(Number(text.replace(/[^0-9.-]/g, "")) * 100));
+    const [gross, paye, nis, health, other, net] = (await totals.locator("dd[data-figure]").allInnerTexts()).map((text) => Math.round(Number(text.replace(/[^0-9.-]/g, "")) * 100));
     expect(gross! - paye! - nis! - health! - other!).toBe(net);
     await expect(page.getByTestId("pay-run-problems")).toBeVisible();
+    // The next step is above the problems and the totals.
+    const next = page.getByTestId("pay-run-next-step");
+    await expect(next).toContainText(/Next step · \d of 5|All 5 steps done/);
+    expect((await next.boundingBox())!.y).toBeLessThan((await totals.boundingBox())!.y);
     expect(await noSideways(page)).toBeLessThanOrEqual(0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/payroll-screens-run-${name}.png`, fullPage: true });
 
     await page.goto("/payroll");
     const states = page.getByRole("navigation", { name: "Show by readiness" });
-    const counts = (await states.getByRole("link").allInnerTexts()).map((text) => Number(/\d+$/.exec(text.trim())![0]));
-    expect(counts[1]! + counts[2]! + counts[3]!, "everyone is in one of the three").toBe(counts[0]);
+    const counts = (await states.locator("[data-count]").allInnerTexts()).map(Number);
+    const everyone = Number(/\d+$/.exec((await page.getByRole("navigation", { name: "Show by group" }).getByRole("link", { name: /^Everyone/ }).innerText()).trim())![0]);
+    expect(counts[0]! + counts[1]! + counts[2]!, "everyone is in one of the three").toBe(everyone);
     expect(await noSideways(page)).toBeLessThanOrEqual(0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/payroll-screens-readiness-${name}.png`, fullPage: true });
     await states.getByRole("link", { name: /^To check/ }).click();
     await expect(page).toHaveURL(/view=check/);
+    await expect(page.getByTestId("readiness-group-ready")).toHaveCount(0);
+    // Each problem opens to its people; pressing the figure again shows everyone.
+    if (counts[1]! > 0) await expect(page.getByTestId("readiness-problems").getByRole("listitem").filter({ visible: true }).first()).toBeVisible();
+    await states.getByRole("link", { name: /^To check/ }).click();
+    await expect(page).not.toHaveURL(/view=/);
 
     await page.goto("/payroll/salaries");
     const groups = page.getByRole("navigation", { name: "Show by group" });
