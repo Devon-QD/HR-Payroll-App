@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   createLeaveType,
@@ -178,23 +178,7 @@ export function LeaveTypeForm({
       <SettingsSectionChrome
         title={leaveType ? "Edit leave type" : "New leave type"}
         description="Configure leave categories, balance requirements, and document rules."
-        actions={
-          <FormPageActions
-            cancelHref={
-              leaveType
-                ? `/people/leave/types/${leaveType.id}`
-                : "/people/leave/types"
-            }
-          >
-            <Button type="submit" disabled={pending}>
-              <Save />
-              {pending ? "Saving…" : "Save"}
-            </Button>
-            {leaveType ? (
-              <RemoveRecordButton kind="leaveType" id={leaveType.id} name={leaveType.name} iconOnly menuLabel="More for this leave type" redirectTo="/people/leave/types" />
-            ) : null}
-          </FormPageActions>
-        }
+        
       >
         {leaveType && <input type="hidden" name="id" value={leaveType.id} />}
 
@@ -570,7 +554,22 @@ export function LeaveTypeForm({
         />
 
         <PayStepsFields steps={leaveType?.paySteps ?? null} error={state.fieldErrors?.paySteps} offsetsNisBenefit={leaveType?.offsetsNisBenefit ?? false} />
-      </SettingsSectionChrome>
+      <FormSaveBar state={state}
+            cancelHref={
+              leaveType
+                ? `/people/leave/types/${leaveType.id}`
+                : "/people/leave/types"
+            }
+          >
+            <Button type="submit" disabled={pending}>
+              <Save />
+              {pending ? "Saving…" : "Save"}
+            </Button>
+            {leaveType ? (
+              <RemoveRecordButton kind="leaveType" id={leaveType.id} name={leaveType.name} iconOnly menuLabel="More for this leave type" redirectTo="/people/leave/types" />
+            ) : null}
+          </FormSaveBar>
+</SettingsSectionChrome>
     </form>
   );
 }

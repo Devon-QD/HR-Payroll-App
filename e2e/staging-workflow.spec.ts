@@ -9,7 +9,7 @@ import { LEAVE_GOVERNED } from "./leave-mode";
  *   employee submits → approver returns for correction → employee corrects
  *   and resubmits → approver approves → HR confirms → Approved
  *
- * Also checks the wizard no longer submits before "Submit request", and
+ * Also checks the wizard no longer submits before "Send request", and
  * saves screenshots of the route timeline and approvals queue.
  */
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
@@ -71,12 +71,12 @@ async function shot(page: Page, name: string) {
 async function continueToReview(page: Page) {
   const form = page.locator("form").first();
   for (let i = 0; i < 6; i += 1) {
-    if (await form.getByRole("heading", { name: /review & submit/i }).isVisible().catch(() => false)) break;
+    if (await form.getByRole("heading", { name: /check your request/i }).isVisible().catch(() => false)) break;
     await form.getByRole("button", { name: "Continue" }).click();
     // Double-submit regression: still on the wizard after every Continue.
     await expect(page).toHaveURL(/\/leave\/new/);
   }
-  await expect(form.getByRole("heading", { name: /review & submit/i })).toBeVisible();
+  await expect(form.getByRole("heading", { name: /check your request/i })).toBeVisible();
   await page.waitForTimeout(1_000);
   await expect(page).toHaveURL(/\/leave\/new/);
 }
@@ -99,18 +99,17 @@ async function signGoverned(page: Page, name: RegExp) {
 let firstRequestUrl = "";
 let correctedRequestUrl = "";
 
-test("employee submits; nothing is created before Submit request", async ({ browser }) => {
+test("employee submits; nothing is created before Send request", async ({ browser }) => {
   const day = uniqueWeekday();
   const page = await signedIn(browser, EMPLOYEE);
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
   await form.getByRole("button", { name: /Personal Leave/ }).click();
-  await form.getByRole("button", { name: "Continue" }).click();
-  await form.getByLabel("Start date").fill(day);
-  await form.getByLabel("End date").fill(day);
+  await form.getByLabel("First day").fill(day);
+  await form.getByLabel("Last day").fill(day);
   await continueToReview(page);
 
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL(/\/people\/leave\/[^/]+$/, { timeout: 30_000 });
   firstRequestUrl = new URL(page.url()).pathname;
   await expect(route(page)).toBeVisible();
@@ -150,7 +149,7 @@ test("employee corrects and resubmits as a linked request", async ({ browser }) 
   await expect(page.getByRole("note")).toContainText(/Correcting/);
   const form = page.locator("form").first();
   await continueToReview(page);
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL((url) => /\/people\/leave\/[^/]+$/.test(url.pathname) && url.pathname !== firstRequestUrl, {
     timeout: 30_000,
   });

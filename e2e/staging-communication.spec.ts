@@ -71,14 +71,13 @@ async function submitLeave(page: Page, day: string): Promise<string> {
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
   await form.getByRole("button", { name: /Personal Leave/ }).click();
-  await form.getByRole("button", { name: "Continue" }).click();
-  await form.getByLabel("Start date").fill(day);
-  await form.getByLabel("End date").fill(day);
+  await form.getByLabel("First day").fill(day);
+  await form.getByLabel("Last day").fill(day);
   for (let i = 0; i < 6; i += 1) {
-    if (await form.getByRole("heading", { name: /review & submit/i }).isVisible().catch(() => false)) break;
+    if (await form.getByRole("heading", { name: /check your request/i }).isVisible().catch(() => false)) break;
     await form.getByRole("button", { name: "Continue" }).click();
   }
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL(/\/people\/leave\/[^/]+$/, { timeout: 30_000 });
   return new URL(page.url()).pathname.split("/").pop()!;
 }

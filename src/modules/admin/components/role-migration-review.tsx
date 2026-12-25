@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, ShieldAlert, UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import type {
   RoleMigrationUserRow,
 } from "@/src/modules/admin/data/get-role-migration";
 import { detectSeparationOfDutiesConflict } from "@/src/modules/admin/lib/role-catalogue-migration";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: RoleMigrationActionState = { status: "idle", message: "" };
 
@@ -60,9 +61,9 @@ function initialSelection(users: RoleMigrationUserRow[]): Selection {
 
 export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     approveRoleCatalogueMigration,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<Selection>(() =>
@@ -176,7 +177,7 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
           </label>
         </div>
 
-        <form action={action} className="space-y-4">
+        <form onSubmit={action} className="space-y-4">
           <div className="overflow-x-auto border-y border-border">
             <table className="w-full min-w-[56rem] text-sm">
               <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -427,9 +428,9 @@ function RetirementRow({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     retireLegacyRole,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -478,7 +479,7 @@ function RetirementRow({
       <td className="px-3 py-3">
         {row.isActive && row.canRetire ? (
           open ? (
-            <form action={action} className="w-72 space-y-2">
+            <form onSubmit={action} className="w-72 space-y-2">
               <input type="hidden" name="roleCode" value={row.legacyCode} />
               <label className="block text-xs font-medium">
                 Type {row.legacyCode} to confirm

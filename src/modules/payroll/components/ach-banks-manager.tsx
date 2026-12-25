@@ -18,6 +18,7 @@ import { setFinancialInstitutionActive } from "@/src/modules/payroll/actions/swi
 import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import type { FinancialInstitutionRecord } from "@/src/modules/payroll/data/get-financial-institutions";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const idle: FinancialInstitutionFormState = { status: "idle", message: "" };
 
@@ -108,6 +109,7 @@ function AddAchBankForm() {
         onSubmit={formAction}
         className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"
       >
+        <UnsavedFormGuard state={state} />
         <label className="grid gap-1 text-xs">
           Legal name
           <Input name="legalName" required placeholder="Full legal name" />
@@ -305,6 +307,7 @@ function AchBankRow({
             onSubmit={formAction}
             className="grid gap-2 md:grid-cols-6 md:items-end"
           >
+        <UnsavedFormGuard state={state} />
             <input type="hidden" name="id" value={institution.id} />
             <label className="grid gap-1 text-xs md:col-span-2">
               Display name

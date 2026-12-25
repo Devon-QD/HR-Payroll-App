@@ -31,6 +31,7 @@ import type { ChangeRequestRow, MyChangeRequests } from "@/src/modules/hr/data/g
 import { ID_TYPE_LABELS, ID_TYPES, MAX_BANK_REQUEST_ACCOUNTS } from "@/src/modules/hr/lib/employee-change-request";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { EmergencyContactsFieldset } from "@/src/modules/hr/components/emergency-contacts-fieldset";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const idle: ChangeRequestFormState = { status: "idle", message: "" };
 const selectClass =
@@ -122,6 +123,7 @@ function PersonalDialog({ data, open, onOpenChange }: { data: MyChangeRequests; 
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={action} className="space-y-3" data-testid="personal-change-form">
+        <UnsavedFormGuard state={state} />
           <div className="grid gap-3 sm:grid-cols-3">
             <Field id="firstName" label="First name" error={errors.firstName}>
               <Input id="firstName" name="firstName" defaultValue={p.firstName ?? ""} />
@@ -227,6 +229,7 @@ function BankDialog({
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={action} className="space-y-3" data-testid="bank-change-form" encType="multipart/form-data">
+        <UnsavedFormGuard state={state} />
           <input type="hidden" name="mode" value={mode} />
           {accounts.length > 0 ? (
             <fieldset className="grid grid-cols-2 gap-2" data-testid="bank-mode">

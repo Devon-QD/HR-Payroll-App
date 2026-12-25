@@ -10,6 +10,7 @@ import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { askForStock, closeStockRequest, decideStockRequest, holdStockForRequest, issueStockRequest } from "@/src/modules/inventory/actions/manage-requests";
 import { FieldError, hintClass, labelClass, selectClass } from "@/src/modules/inventory/components/settings-forms";
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
+import { afterChecks } from "@/src/lib/use-keep-values-form-action";
 
 // ─── Ask ─────────────────────────────────────────────────────────────────────
 
@@ -25,7 +26,7 @@ export function AskForStockForm({ items, places, initialItemId }: { items: ItemO
   const lines = rows.filter((r) => r.itemId).map((r) => ({ itemId: r.itemId, quantity: r.quantity }));
 
   return (
-    <form action={formAction} className="space-y-5" data-testid="ask-for-stock">
+    <form onSubmit={formAction} className="space-y-5" data-testid="ask-for-stock">
       <input type="hidden" name="lines" value={JSON.stringify(lines)} />
       <fieldset className="space-y-3">
         <legend className="mb-1 text-sm font-semibold">What you need</legend>
@@ -153,8 +154,11 @@ function RequestButton({
   }
   return (
     <form
-      action={formAction}
-      onSubmit={confirm ? confirmSubmit.handler({ title: confirm.title, description: confirm.description, confirmLabel: label, tone: confirm.tone ?? "default" }) : undefined}
+      onSubmit={
+        confirm
+          ? afterChecks(confirmSubmit.handler({ title: confirm.title, description: confirm.description, confirmLabel: label, tone: confirm.tone ?? "default" }), formAction)
+          : formAction
+      }
       className={needsNote ? "flex w-full flex-wrap items-start gap-2" : undefined}
     >
       {confirmSubmit.dialog}

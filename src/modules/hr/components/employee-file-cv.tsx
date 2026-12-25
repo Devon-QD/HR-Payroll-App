@@ -69,6 +69,7 @@ import {
   buildEmployeeFileFacetHref,
   type EmployeeFileFacet,
 } from "@/src/modules/hr/lib/employee-file-index";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ChecklistActionState = { status: "idle", message: "" };
 
@@ -126,7 +127,7 @@ function UploadDialog({
               : "PDF, Word or a photo of the document."}
           </DialogDescription>
         </DialogHeader>
-        <form action={run} className="space-y-4" data-testid="cv-upload-form">
+        <form onSubmit={submitKeepingValues(run)} className="space-y-4" data-testid="cv-upload-form">
           <input type="hidden" name="employeeId" value={employeeId} />
           <input type="hidden" name="itemType" value={upload.itemType} />
           <Input
@@ -227,7 +228,7 @@ export function DeleteDialog({
               : `This takes ${target.what} off the employee file. Earlier copies stay in storage for the audit trail.`}
           </DialogDescription>
         </DialogHeader>
-        <form action={run} className="space-y-4" data-testid="cv-delete-form">
+        <form onSubmit={submitKeepingValues(run)} className="space-y-4" data-testid="cv-delete-form">
           <input type="hidden" name="employeeId" value={employeeId} />
           <input type="hidden" name="kind" value={target.kind} />
           <input type="hidden" name="id" value={target.id} />

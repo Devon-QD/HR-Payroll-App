@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,6 +13,7 @@ import {
   createAllowanceCategory,
   type AllowanceCategoryFormState,
 } from "@/src/modules/admin/actions/manage-allowance-category";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: AllowanceCategoryFormState = {
   status: "idle",
@@ -24,9 +25,9 @@ const initialState: AllowanceCategoryFormState = {
  */
 export function CreateAllowanceCategoryButton() {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     createAllowanceCategory,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function CreateAllowanceCategoryButton() {
         hideFooter
         className="sm:max-w-lg"
       >
-        <form action={formAction} className="grid gap-3">
+        <form onSubmit={formAction} className="grid gap-3">
           <div className="space-y-1.5">
             <label htmlFor="create-allowance-name" className={UI_TYPOGRAPHY.fieldLabel}>
               Category name

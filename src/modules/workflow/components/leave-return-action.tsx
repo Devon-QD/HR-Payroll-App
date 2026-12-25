@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import {
   type ReturnLeaveFormState,
 } from "@/src/modules/hr/actions/return-leave-request";
 import { OverrideReasonField } from "@/src/modules/hr/components/override-reason-field";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ReturnLeaveFormState = { status: "idle", message: "" };
 
@@ -32,7 +33,7 @@ export function LeaveReturnAction({
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState("");
   const [overrideReason, setOverrideReason] = useState("");
-  const [state, formAction, pending] = useActionState(returnLeaveRequest, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(returnLeaveRequest, initialState, { resetOnSuccess: true });
 
   useEffect(() => {
     if (state.status === "success") {
@@ -67,7 +68,7 @@ export function LeaveReturnAction({
         </>
       }
     >
-      <form id={formId} action={formAction} className="space-y-4">
+      <form id={formId} onSubmit={formAction} className="space-y-4">
         <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
         {state.status === "error" ? (
           <p role="alert" className="text-sm text-destructive">

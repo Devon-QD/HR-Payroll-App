@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import { setRecordDeletion, type RecordDeletionState } from "@/src/modules/admin/actions/record-deletion";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: RecordDeletionState = { status: "idle", message: "" };
 
@@ -14,7 +15,7 @@ export function RecordDeletionForm({ enabled, canChange }: { enabled: boolean; c
   const [on, setOn] = useState(enabled);
   const [run, pending] = useToastAction(setRecordDeletion, idle, () => router.refresh());
   return (
-    <form action={run} className="space-y-4" data-testid="record-deletion-form">
+    <form onSubmit={submitKeepingValues(run)} className="space-y-4" data-testid="record-deletion-form">
       <label className="flex items-start gap-3">
         <input
           type="checkbox"

@@ -9,6 +9,7 @@ import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { reverseMovement } from "@/src/modules/inventory/actions/post-movements";
 import { FieldError } from "@/src/modules/inventory/components/settings-forms";
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
+import { afterChecks } from "@/src/lib/use-keep-values-form-action";
 
 /** Reverse a movement recorded by mistake: posts its mirror, linked to it. */
 export function ReverseMovementForm({ transactionId, number }: { transactionId: string; number: string }) {
@@ -25,13 +26,12 @@ export function ReverseMovementForm({ transactionId, number }: { transactionId: 
   }
   return (
     <form
-      action={formAction}
-      onSubmit={confirmSubmit.handler({
+      onSubmit={afterChecks(confirmSubmit.handler({
         title: `Reverse ${number}?`,
         description: "A reversal puts the stock back as it was before. Both stay in the history.",
         confirmLabel: "Reverse",
         tone: "destructive",
-      })}
+      }), formAction)}
       className="space-y-2"
       data-testid="reverse-movement"
     >

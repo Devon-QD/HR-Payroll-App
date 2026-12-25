@@ -12,13 +12,14 @@ import { FieldError, hintClass, labelClass, selectClass } from "@/src/modules/in
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 import { VARIANCE_REASON_LABELS, VARIANCE_REASONS } from "@/src/modules/inventory/lib/stocktakes";
+import { afterChecks } from "@/src/lib/use-keep-values-form-action";
 
 // ─── Start ──────────────────────────────────────────────────────────────────
 
 export function StartCountForm({ defaultTitle, places, categories }: { defaultTitle: string; places: { id: string; label: string }[]; categories: { id: string; label: string; depth: number }[] }) {
   const [state, formAction, pending] = useInventoryAction(startCount);
   return (
-    <form action={formAction} className="space-y-4" data-testid="start-count">
+    <form onSubmit={formAction} className="space-y-4" data-testid="start-count">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="count-title" className={labelClass}>
@@ -152,7 +153,7 @@ export function CountSheet({ stocktakeId, lines, blind, editable }: { stocktakeI
   }
 
   return (
-    <form action={formAction} className="space-y-3" data-testid="count-sheet">
+    <form onSubmit={formAction} className="space-y-3" data-testid="count-sheet">
       <input type="hidden" name="stocktakeId" value={stocktakeId} />
       <input type="hidden" name="entries" value={payload} />
       <input type="hidden" name="then" ref={thenRef} defaultValue="" />
@@ -319,7 +320,7 @@ export function AddFoundItemForm({
   const [state, formAction, pending] = useInventoryAction(addFoundItem, () => setItemId(""));
   const item = items.find((i) => i.id === itemId);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_auto_auto_auto] sm:items-end" data-testid="add-found">
+    <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_auto_auto_auto] sm:items-end" data-testid="add-found">
       <input type="hidden" name="stocktakeId" value={stocktakeId} />
       <div>
         <label htmlFor="found-item" className={labelClass}>
@@ -411,8 +412,11 @@ function DecisionButton({
   }
   return (
     <form
-      action={formAction}
-      onSubmit={confirm ? confirmSubmit.handler({ title: confirm.title, description: confirm.description, confirmLabel: label, tone: confirm.tone ?? "default" }) : undefined}
+      onSubmit={
+        confirm
+          ? afterChecks(confirmSubmit.handler({ title: confirm.title, description: confirm.description, confirmLabel: label, tone: confirm.tone ?? "default" }), formAction)
+          : formAction
+      }
       className={needsNote ? "flex w-full flex-wrap items-start gap-2" : undefined}
     >
       {confirmSubmit.dialog}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import type {
 } from "@/src/modules/assets/data/get-assets";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { kitLabel } from "@/src/modules/assets/lib/asset-kit";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -72,13 +73,13 @@ export function AssetKitPanel({
   detailBasePath?: string;
 }) {
   const [pairOpen, setPairOpen] = useState(false);
-  const [pairState, pairAction, pairPending] = useActionState(
+  const [pairState, pairAction, pairPending] = useKeepValuesFormAction(
     pairAsset,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
-  const [unpairState, unpairAction, unpairPending] = useActionState(
+  const [unpairState, unpairAction, unpairPending] = useKeepValuesFormAction(
     unpairAsset,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -116,7 +117,7 @@ export function AssetKitPanel({
               : ""}
           </p>
           {canManage ? (
-            <form action={unpairAction} className="mt-3">
+            <form onSubmit={unpairAction} className="mt-3">
               <input type="hidden" name="childAssetId" value={assetId} />
               <Button
                 type="submit"
@@ -140,7 +141,7 @@ export function AssetKitPanel({
             >
               <KitMemberLine member={child} detailBasePath={detailBasePath} />
               {canManage ? (
-                <form action={unpairAction} className="shrink-0 py-2">
+                <form onSubmit={unpairAction} className="shrink-0 py-2">
                   <input type="hidden" name="childAssetId" value={child.id} />
                   <Button
                     type="submit"
@@ -163,7 +164,7 @@ export function AssetKitPanel({
 
       {canManage && !parentAsset ? (
         pairOpen ? (
-          <form action={pairAction} className="grid gap-3">
+          <form onSubmit={pairAction} className="grid gap-3">
             <input type="hidden" name="parentAssetId" value={assetId} />
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium">Pair accessory under this asset</span>

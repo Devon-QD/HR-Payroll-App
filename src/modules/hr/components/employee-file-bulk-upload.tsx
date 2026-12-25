@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileUp } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import {
 } from "@/src/modules/hr/actions/bulk-upload-employee-file";
 import type { PackChecklistSlot } from "@/src/modules/hr/lib/employee-file-checklist";
 import { buildBulkUploadSlots } from "@/src/modules/hr/lib/employee-file-bulk-upload";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: BulkUploadActionState = {
   status: "idle",
@@ -74,9 +75,9 @@ export function EmployeeFileBulkUpload({
     }
   };
 
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     bulkUploadEmployeeFileChecklist,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   const uploadSlots = buildBulkUploadSlots(slots);
@@ -147,7 +148,7 @@ export function EmployeeFileBulkUpload({
             </DialogDescription>
           </DialogHeader>
 
-          <form action={action} className="space-y-4">
+          <form onSubmit={action} className="space-y-4">
             <input type="hidden" name="employeeId" value={employeeId} />
 
             <ul className="max-h-[50vh] space-y-3 overflow-y-auto pr-1">

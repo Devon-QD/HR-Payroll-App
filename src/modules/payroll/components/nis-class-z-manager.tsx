@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { useRateChangeConfirm } from "@/src/modules/payroll/components/rate-change-confirm";
 import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
@@ -176,16 +176,7 @@ export function NisClassZRateForm({
               : "Edit Class Z Rate Schedule"
           }
           description="Employer-only injury coverage (Class Z) — fixed weekly amounts by monthly earnings band. No employee deduction."
-          actions={
-            canManage ? (
-              <FormPageActions cancelHref="/payroll/settings/nis/class-z">
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending ? "Saving…" : "Save schedule"}
-                </Button>
-              </FormPageActions>
-            ) : undefined
-          }
+          
         >
         {sourceEffectiveFrom ? (
           <input
@@ -381,7 +372,15 @@ export function NisClassZRateForm({
             </table>
           </div>
         </section>
-      </SettingsSectionChrome>
+      {canManage ? (
+              <FormSaveBar state={state} cancelHref="/payroll/settings/nis/class-z">
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending ? "Saving…" : "Save schedule"}
+                </Button>
+              </FormSaveBar>
+            ) : undefined}
+</SettingsSectionChrome>
     </form>
   );
 }
@@ -424,16 +423,7 @@ export function NisEligibilityConfigForm({
               : "Edit Eligibility Thresholds"
           }
           description="Age thresholds for automatic Class Z assignment — early retirement (60) and full retirement (65) by default."
-          actions={
-            canManage ? (
-              <FormPageActions cancelHref="/payroll/settings/nis/class-z">
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending ? "Saving…" : "Save thresholds"}
-                </Button>
-              </FormPageActions>
-            ) : undefined
-          }
+          
         >
         {sourceEffectiveFrom ? (
           <input
@@ -580,7 +570,15 @@ export function NisEligibilityConfigForm({
             disabled={!canManage}
           />
         </section>
-      </SettingsSectionChrome>
+      {canManage ? (
+              <FormSaveBar state={state} cancelHref="/payroll/settings/nis/class-z">
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending ? "Saving…" : "Save thresholds"}
+                </Button>
+              </FormSaveBar>
+            ) : undefined}
+</SettingsSectionChrome>
     </form>
   );
 }

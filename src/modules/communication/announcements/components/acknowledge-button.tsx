@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import {
   type AnnouncementFormState,
 } from "@/src/modules/communication/announcements/actions/manage-announcements";
 import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: AnnouncementFormState = { status: "idle", message: "" };
 
@@ -25,7 +26,7 @@ export function AcknowledgeAnnouncementButton({
   size?: "default" | "sm";
 }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(acknowledgeAnnouncement, idle);
+  const [state, action, pending] = useKeepValuesFormAction(acknowledgeAnnouncement, idle, { resetOnSuccess: true });
 
   useEffect(() => {
     if (state.status === "error") toast.error(state.message);
@@ -46,7 +47,7 @@ export function AcknowledgeAnnouncementButton({
   }
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <input type="hidden" name="announcementId" value={announcementId} />
       <Button type="submit" size={size} disabled={pending}>
         <CheckCircle2 />

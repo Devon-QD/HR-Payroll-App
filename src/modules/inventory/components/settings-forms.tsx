@@ -107,7 +107,7 @@ export function ConfirmDeleteButton({
 export function StarterSetupButton() {
   const [, formAction, pending] = useInventoryAction(addStarterSetup);
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <Button type="submit" variant="outline" disabled={pending}>
         <Sparkles data-icon="inline-start" />
         {pending ? "Adding…" : "Add the usual categories and units"}
@@ -127,10 +127,10 @@ export function CategoryForm({
   category?: { id: string; name: string; parentId: string | null; description: string | null; isActive: boolean };
   parents: CategoryOption[];
 }) {
-  const [state, formAction, pending] = useInventoryAction(saveCategory);
+  const [state, formAction, pending] = useInventoryAction(saveCategory, undefined, !category);
   const id = category?.id ?? "new";
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto_auto] sm:items-end">
+    <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto_auto] sm:items-end">
       {category ? <input type="hidden" name="id" value={category.id} /> : null}
       <div>
         <label className={labelClass} htmlFor={`cat-name-${id}`}>
@@ -176,10 +176,10 @@ export function DeleteCategoryButton({ id, name }: { id: string; name: string })
 // ─── Units ──────────────────────────────────────────────────────────────────
 
 export function UnitForm({ unit }: { unit?: { id: string; code: string; name: string; plural: string | null; allowsFraction: boolean; isActive: boolean } }) {
-  const [state, formAction, pending] = useInventoryAction(saveUnit);
+  const [state, formAction, pending] = useInventoryAction(saveUnit, undefined, !unit);
   const id = unit?.id ?? "new";
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto] sm:items-end">
+    <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto] sm:items-end">
       {unit ? <input type="hidden" name="id" value={unit.id} /> : null}
       <div>
         <label className={labelClass} htmlFor={`unit-code-${id}`}>
@@ -239,7 +239,7 @@ export type SupplierRow = {
 };
 
 export function SupplierForm({ supplier, onDone }: { supplier?: SupplierRow; onDone?: () => void }) {
-  const [state, formAction, pending] = useInventoryAction(saveSupplier, onDone);
+  const [state, formAction, pending] = useInventoryAction(saveSupplier, onDone, !supplier);
   const id = supplier?.id ?? "new";
   const field = (name: keyof SupplierRow, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <div>
@@ -251,7 +251,7 @@ export function SupplierForm({ supplier, onDone }: { supplier?: SupplierRow; onD
     </div>
   );
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-2">
       {supplier ? <input type="hidden" name="id" value={supplier.id} /> : null}
       <div className="sm:col-span-2">{field("name", "Name", { required: true, placeholder: "e.g. Office Supplies Ltd" })}</div>
       {field("contactName", "Contact person")}
@@ -317,7 +317,7 @@ export function SupplierRowEditor({ supplier, itemCount, assetCount = 0 }: { sup
 export function AddStockLocationForm({ options }: { options: { id: string; label: string }[] }) {
   const [state, formAction, pending] = useInventoryAction(addStockLocation);
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
+    <form onSubmit={formAction} className="flex flex-wrap items-end gap-2">
       <div className="min-w-64 flex-1">
         <label className={labelClass} htmlFor="stock-location-add">
           Add a place that holds stock
@@ -346,7 +346,7 @@ export function StockLocationActions({ locationId, name, isDefault }: { location
   return (
     <div className="flex items-center gap-1">
       {isDefault ? null : (
-        <form action={makeDefault}>
+        <form onSubmit={makeDefault}>
           <input type="hidden" name="locationId" value={locationId} />
           <Button type="submit" variant="outline" size="sm" disabled={pending}>
             Make default
@@ -373,12 +373,12 @@ export function FieldDefinitionForm({
   field?: { id: string; label: string; fieldType: string; categoryId: string | null; required: boolean; options: unknown; unit: string | null; isActive: boolean };
   categories: CategoryOption[];
 }) {
-  const [state, formAction, pending] = useInventoryAction(saveFieldDefinition);
+  const [state, formAction, pending] = useInventoryAction(saveFieldDefinition, undefined, !field);
   const [type, setType] = useState(field?.fieldType ?? "TEXT");
   const id = field?.id ?? "new";
   const options = Array.isArray(field?.options) ? (field.options as string[]).join("\n") : "";
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+    <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end">
       {field ? <input type="hidden" name="id" value={field.id} /> : null}
       <div className="sm:col-span-2">
         <label className={labelClass} htmlFor={`fld-label-${id}`}>
@@ -478,7 +478,7 @@ export function LevelsForm({
   submitLabel?: string;
   compact?: boolean;
 }) {
-  const [state, formAction, pending] = useInventoryAction(saveLevels);
+  const [state, formAction, pending] = useInventoryAction(saveLevels, undefined, false);
   const key = [scope.categoryId, scope.itemId, scope.locationId].filter(Boolean).join("-") || "org";
   const box = (name: keyof Omit<LevelValues, "alertsOn">, label: string, hint: string) => (
     <div>
@@ -496,7 +496,7 @@ export function LevelsForm({
     </div>
   );
   return (
-    <form action={formAction} className="space-y-3">
+    <form onSubmit={formAction} className="space-y-3">
       {scope.categoryId ? <input type="hidden" name="categoryId" value={scope.categoryId} /> : null}
       {scope.itemId ? <input type="hidden" name="itemId" value={scope.itemId} /> : null}
       {scope.locationId ? <input type="hidden" name="locationId" value={scope.locationId} /> : null}

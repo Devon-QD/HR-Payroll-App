@@ -16,6 +16,7 @@ import {
 import type { AchExportSettings } from "@/src/modules/payroll/lib/ach/ach-settings";
 import { isLegacyTransactionOverrideActive } from "@/src/modules/payroll/lib/ach/ach-settings";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const idle: AchSettingsFormState = { status: "idle", message: "" };
 
@@ -45,6 +46,7 @@ export function AchSettingsForm({
 
   return (
     <form onSubmit={formAction} className="grid max-w-2xl gap-5">
+        <UnsavedFormGuard state={state} />
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={settings.enabled ? "success" : "secondary"}>
           ACH {settings.enabled ? "On" : "Off"}

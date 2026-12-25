@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   createAllowanceCategory,
@@ -112,23 +112,7 @@ export function AllowanceCategoryForm({
       <SettingsSectionChrome
         title={category ? "Edit Allowance Category" : "New Allowance Category"}
         description="Configure allowance defaults used during employment contract entry."
-        actions={
-          <FormPageActions
-            cancelHref={
-              category
-                ? `/administration/allowances/${category.id}`
-                : "/administration/allowances"
-            }
-          >
-            <Button type="submit" disabled={pending}>
-              <Save />
-              {pending ? "Saving…" : "Save category"}
-            </Button>
-            {category ? (
-              <RemoveRecordButton kind="allowanceCategory" id={category.id} name={category.name} iconOnly menuLabel="More for this category" redirectTo="/administration/allowances" />
-            ) : null}
-          </FormPageActions>
-        }
+        
       >
 
 
@@ -377,6 +361,21 @@ export function AllowanceCategoryForm({
         </div>
       </section>
     
-    </SettingsSectionChrome></form>
+    <FormSaveBar state={state}
+            cancelHref={
+              category
+                ? `/administration/allowances/${category.id}`
+                : "/administration/allowances"
+            }
+          >
+            <Button type="submit" disabled={pending}>
+              <Save />
+              {pending ? "Saving…" : "Save category"}
+            </Button>
+            {category ? (
+              <RemoveRecordButton kind="allowanceCategory" id={category.id} name={category.name} iconOnly menuLabel="More for this category" redirectTo="/administration/allowances" />
+            ) : null}
+          </FormSaveBar>
+</SettingsSectionChrome></form>
   );
 }

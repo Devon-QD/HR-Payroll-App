@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { MailCheck, MonitorX, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import {
   signOutUserEverywhere,
   type UserAccountLinkState,
 } from "@/src/modules/admin/actions/reset-user-password";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: UserAccountLinkState = { status: "idle", message: "" };
 
@@ -38,13 +39,13 @@ export function UserSessionControls({
   isSelf: boolean;
   isInvited: boolean;
 }) {
-  const [linkState, linkAction, linkPending] = useActionState(
+  const [linkState, linkAction, linkPending] = useKeepValuesFormAction(
     sendUserPasswordLink,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
-  const [signOutState, signOutAction, signOutPending] = useActionState(
+  const [signOutState, signOutAction, signOutPending] = useKeepValuesFormAction(
     signOutUserEverywhere,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useToastState(linkState);
@@ -68,7 +69,7 @@ export function UserSessionControls({
           : `Email ${userName} a one-time link to choose a new password, or sign them out of every device.`}
       </p>
       <div className="flex flex-wrap gap-2">
-        <form action={linkAction}>
+        <form onSubmit={linkAction}>
           <input type="hidden" name="userId" value={userId} />
           <Button type="submit" variant="outline" disabled={linkPending}>
             <MailCheck />
@@ -79,7 +80,7 @@ export function UserSessionControls({
                 : "Email reset link"}
           </Button>
         </form>
-        <form action={signOutAction}>
+        <form onSubmit={signOutAction}>
           <input type="hidden" name="userId" value={userId} />
           <Button type="submit" variant="outline" disabled={signOutPending}>
             <MonitorX />

@@ -38,6 +38,7 @@ import { loadOffboardingStartAssets } from "@/src/modules/hr/actions/load-offboa
 import { EXIT_REASONS } from "@/src/modules/hr/lib/exit-reasons";
 import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 /** Stable id for the offboarding start dialog host. */
 export const OFFBOARDING_START_DIALOG_ID = "offboarding-start-dialog";
@@ -157,6 +158,7 @@ function OffboardingStartForm({
     <div className="space-y-4">
       {/* Offboarding fields only — asset returns are a sibling section below. */}
       <form id={formId} onSubmit={formAction} className="space-y-4">
+        <UnsavedFormGuard state={state} />
         <input type="hidden" name="employeeId" value={employeeId} />
 
         {state.status === "error" && state.message ? (

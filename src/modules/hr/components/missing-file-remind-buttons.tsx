@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {
   remindMissingFileEmployee,
   type MissingFileReminderActionState,
 } from "@/src/modules/hr/actions/remind-missing-file";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: MissingFileReminderActionState = {
   status: "idle",
@@ -35,14 +36,14 @@ export function RemindMissingFileButton({
   departmentId?: string;
   itemType?: string;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     remindMissingFileEmployee,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <input type="hidden" name="employeeId" value={employeeId} />
       {departmentId ? (
         <input type="hidden" name="departmentId" value={departmentId} />
@@ -64,14 +65,14 @@ export function RemindAllMissingFileButton({
   itemType?: string;
   disabled?: boolean;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     remindAllMissingFileEmployees,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       {departmentId ? (
         <input type="hidden" name="departmentId" value={departmentId} />
       ) : null}

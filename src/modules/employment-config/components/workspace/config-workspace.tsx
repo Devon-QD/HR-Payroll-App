@@ -158,14 +158,14 @@ export function ConfigWorkspaceEditor({
         </p>
         {canManage ? (
           <div className="flex flex-wrap items-end gap-2">
-            <form action={saveAction}>
+            <form onSubmit={saveAction}>
               <input type="hidden" name="document" value={serialized} />
               <Button type="submit" disabled={saving || (!dirty && Boolean(workspace.draft))}>
                 <Save />
                 {saving ? "Saving…" : "Save draft"}
               </Button>
             </form>
-            <form action={validateAction}>
+            <form onSubmit={validateAction}>
               <input type="hidden" name="document" value={serialized} />
               <Button type="submit" variant="outline" disabled={validating}>
                 <CheckCircle2 />
@@ -173,7 +173,7 @@ export function ConfigWorkspaceEditor({
               </Button>
             </form>
             {workspace.draft ? (
-              <form action={discardAction}>
+              <form onSubmit={discardAction}>
                 <Button type="submit" variant="ghost" disabled={discarding}>
                   <Trash2 />
                   Discard draft
@@ -204,7 +204,7 @@ export function ConfigWorkspaceEditor({
           </details>
         ) : null}
         {canPublish && workspace.draft ? (
-          <form action={publishAction} className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
+          <form onSubmit={publishAction} className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
             <div className="min-w-64 flex-1">
               <FieldLabel htmlFor="publish-note">Publication note</FieldLabel>
               <Input id="publish-note" name="note" maxLength={500} className="mt-2" placeholder="Why this change (kept in history)" />
@@ -575,7 +575,7 @@ function ModelRow({ model, editor }: { model: WorkspaceModel; editor: EditorProp
         </div>
       </div>
       {editing ? (
-        <form action={action} className="grid gap-3 rounded-lg border border-border p-3 md:grid-cols-[1fr_2fr_auto_auto] md:items-end">
+        <form onSubmit={action} className="grid gap-3 rounded-lg border border-border p-3 md:grid-cols-[1fr_2fr_auto_auto] md:items-end">
           <input type="hidden" name="modelId" value={model.id} />
           <div>
             <FieldLabel htmlFor={`model-name-${model.id}`}>Name</FieldLabel>
@@ -622,7 +622,7 @@ function ModelsPanel(editor: EditorProps) {
       {canManage ? (
         <section className="space-y-3 rounded-lg border border-border p-4">
           <h3 className="text-sm font-semibold text-heading">Add a model</h3>
-          <form action={createAction} className="grid gap-4 md:grid-cols-2">
+          <form onSubmit={createAction} className="grid gap-4 md:grid-cols-2">
             <div>
               <FieldLabel htmlFor="new-model-name">Name</FieldLabel>
               <Input id="new-model-name" name="name" required maxLength={80} className="mt-2" placeholder="e.g. Secondment" />
@@ -715,7 +715,7 @@ function HistoryPanel({ workspace, canManage }: { workspace: ConfigWorkspace; ca
             </details>
           ) : null}
           {canManage && version.versionNumber && version.status !== "PUBLISHED" ? (
-            <form action={restoreAction}>
+            <form onSubmit={restoreAction}>
               <input type="hidden" name="versionNumber" value={version.versionNumber} />
               <Button type="submit" size="sm" variant="outline" disabled={restoring}>
                 <RotateCcw />

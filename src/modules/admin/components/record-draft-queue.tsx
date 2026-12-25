@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -21,6 +21,7 @@ import {
   returnRecordDraft,
 } from "@/src/modules/admin/actions/record-drafts";
 import type { DraftRow } from "@/src/modules/admin/data/get-record-drafts";
+import { submitKeepingValues, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: DraftFormState = { status: "idle", message: "" };
 
@@ -47,7 +48,7 @@ function Details({ row }: { row: DraftRow }) {
 function DiscardButton({ id }: { id: string }) {
   const [action, pending] = useToastAction(discardRecordDraft, idle);
   return (
-    <form action={action}>
+    <form onSubmit={submitKeepingValues(action)}>
       <input type="hidden" name="draftId" value={id} />
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>
         Discard
@@ -61,7 +62,7 @@ function OnFileActions({ id, canRemove, isAuthor }: { id: string; canRemove: boo
   const [remove, pending] = useToastAction(removeDuplicateDraft, idle);
   if (!canRemove) return isAuthor ? <DiscardButton id={id} /> : null;
   return (
-    <form action={remove}>
+    <form onSubmit={submitKeepingValues(remove)}>
       <input type="hidden" name="draftId" value={id} />
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
         Remove repeat entry
@@ -71,7 +72,7 @@ function OnFileActions({ id, canRemove, isAuthor }: { id: string; canRemove: boo
 }
 
 function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canApprove: boolean; viewerUserId: string }) {
-  const [approveState, approve, approving] = useActionState(approveRecordDraft, idle);
+  const [approveState, approve, approving] = useKeepValuesFormAction(approveRecordDraft, idle, { resetOnSuccess: true });
   const [sendBack, returning] = useToastAction(returnRecordDraft, idle);
   const [showReturn, setShowReturn] = useState(false);
   useToast(approveState);
@@ -90,7 +91,7 @@ function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canAp
   return (
     <div className="flex flex-col items-end gap-2">
       {showReturn ? (
-        <form action={sendBack} className="flex flex-col items-end gap-2">
+        <form onSubmit={submitKeepingValues(sendBack)} className="flex flex-col items-end gap-2">
           <input type="hidden" name="draftId" value={row.id} />
           <Textarea name="returnNote" rows={2} className="min-w-64" aria-label="What needs fixing" placeholder="What needs fixing" required />
           <div className="flex gap-2">
@@ -107,7 +108,7 @@ function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canAp
           <Button type="button" variant="outline" size="sm" onClick={() => setShowReturn(true)}>
             Return…
           </Button>
-          <form action={approve}>
+          <form onSubmit={approve}>
             <input type="hidden" name="draftId" value={row.id} />
             <Button type="submit" size="sm" disabled={approving}>
               {approving ? "Creating…" : "Approve and create"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import {
 } from "@/src/modules/hr/actions/manage-employment-contract-lifecycle";
 import type { AttachmentVersionActionState } from "@/src/modules/hr/actions/manage-employee-file-attachment-versions";
 import type { StoredFileVersionEntry } from "@/src/modules/hr/lib/stored-file-version-chain";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type VersionActionState =
   | ContractLifecycleState
@@ -58,9 +59,9 @@ export function StoredFileVersionHistory({
   /** `inline` fits under a document row without inventing a new page section. */
   variant?: "section" | "inline";
 }) {
-  const [restoreState, restoreFormAction, restorePending] = useActionState(
+  const [restoreState, restoreFormAction, restorePending] = useKeepValuesFormAction(
     restoreAction,
-    idle,
+    idle, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -145,7 +146,7 @@ export function StoredFileVersionHistory({
                 </Button>
               ) : null}
               {canManage && !version.isCurrent && version.downloadAvailable ? (
-                <form action={restoreFormAction}>
+                <form onSubmit={restoreFormAction}>
                   {restoreHiddenFields}
                   <input
                     type="hidden"

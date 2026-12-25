@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import {
   acknowledgeLeaveRequest,
   type LeaveAcknowledgeFormState,
 } from "@/src/modules/hr/actions/acknowledge-leave-request";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveAcknowledgeFormState = {
   status: "idle",
@@ -29,9 +30,9 @@ export function LeaveAcknowledgeForm({
   const router = useRouter();
   const [comment, setComment] = useState("");
   const [overrideReason, setOverrideReason] = useState("");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     acknowledgeLeaveRequest,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -79,7 +80,7 @@ export function LeaveAcknowledgeForm({
         />
       </div>
 
-      <form action={formAction}>
+      <form onSubmit={formAction}>
         <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
         <input type="hidden" name="comment" value={comment} />
         {requiresOverride ? (

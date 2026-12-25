@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
@@ -86,16 +86,7 @@ export function GratuityPolicyForm({
             policy && !sourceId ? "Edit Gratuity Policy" : "New Gratuity Policy"
           }
           description="Organization formula and tax bands for contract-end gratuity settlements."
-          actions={
-            canManage ? (
-              <FormPageActions cancelHref="/payroll/settings/gratuity">
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending ? "Saving…" : "Save policy"}
-                </Button>
-              </FormPageActions>
-            ) : undefined
-          }
+          
         >
         {policy?.id && !sourceId ? (
           <input type="hidden" name="id" value={policy.id} />
@@ -492,7 +483,15 @@ export function GratuityPolicyForm({
             </div>
           </div>
         </section>
-      </SettingsSectionChrome>
+      {canManage ? (
+              <FormSaveBar state={state} cancelHref="/payroll/settings/gratuity">
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending ? "Saving…" : "Save policy"}
+                </Button>
+              </FormSaveBar>
+            ) : undefined}
+</SettingsSectionChrome>
     </form>
   );
 }
