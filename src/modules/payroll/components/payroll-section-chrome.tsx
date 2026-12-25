@@ -67,7 +67,7 @@ const HUB_META: Record<string, { section: string; description: ReactNode }> = {
   "/payroll/bank-changes": {
     section: "Bank changes",
     description:
-      "Employees asking to be paid to a new account. Each can be approved 3 working days after it was asked for, with your authenticator code.",
+      "Changes to where pay goes. One an employee asked for can be approved 3 working days later. One payroll entered needs a second payroll person.",
   },
   "/payroll/calculator": {
     section: "Calculator",
