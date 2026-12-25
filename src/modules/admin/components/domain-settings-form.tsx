@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubEmptyState,
@@ -207,14 +207,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
       <SettingsSectionChrome
         title="Edit advanced settings"
         description="Only the stored values that have no page of their own. Everything else is changed on its own page in Settings."
-        actions={
-          <FormPageActions cancelHref="/administration/settings">
-            <Button type="submit" disabled={isPending}>
-              <Save />
-              {isPending ? "Saving…" : "Save settings"}
-            </Button>
-          </FormPageActions>
-        }
+        
       >
 
 
@@ -400,6 +393,12 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
         </Button>
       </footer>
     
-    </SettingsSectionChrome></form>
+    <FormSaveBar state={state} cancelHref="/administration/settings">
+            <Button type="submit" disabled={isPending}>
+              <Save />
+              {isPending ? "Saving…" : "Save settings"}
+            </Button>
+          </FormSaveBar>
+</SettingsSectionChrome></form>
   );
 }

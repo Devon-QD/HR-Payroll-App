@@ -1,7 +1,7 @@
 "use client";
 
 import { DEFAULT_HOURS_PER_DAY, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileSignature, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
@@ -76,7 +76,6 @@ import {
 import { splitContractIntoLeaveYears } from "@/src/modules/hr/lib/contract-leave-years";
 import { formatLeaveOverrideDays } from "@/src/modules/hr/lib/contract-leave-overrides";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
-import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import type { EmploymentFormSetup } from "@/src/modules/employment-config/data/get-employment-form-setup";
 import {
   EmploymentCustomFields,
@@ -329,13 +328,6 @@ export function EmploymentContractForm({
     "activate",
   );
   const formRef = useRef<HTMLFormElement>(null);
-  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
-  const attachForm = useCallback((element: HTMLFormElement | null) => {
-    formRef.current = element;
-    setFormElement(element);
-  }, []);
-  // Saving redirects to the contract; refused saves keep the warning.
-  const unsavedDialog = useUnsavedFormWarning(formElement);
   const saveIntentInputRef = useRef<HTMLInputElement>(null);
 
   function submitWithIntent(intent: "draft" | "submit" | "activate") {
@@ -850,8 +842,7 @@ export function EmploymentContractForm({
 
   return (
     <>
-    <form ref={attachForm} onSubmit={action}>
-      {unsavedDialog}
+    <form ref={formRef} onSubmit={action}>
       <PageShell>
       <input type="hidden" name="employeeId" value={employee.id} />
       <input type="hidden" name="employeeUpdatedAt" value={employee.updatedAt} />
@@ -890,60 +881,7 @@ export function EmploymentContractForm({
       <PeoplePageHeader
         title={pageTitle}
         description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-        actions={
-          <FormPageActions cancelHref={cancelHref}>
-            {isInPlaceEdit ? (
-              <Button
-                type="submit"
-                disabled={pending}
-                onClick={() => setSaveIntent("activate")}
-              >
-                <Save />
-                {pending ? "Saving…" : "Save changes"}
-              </Button>
-            ) : (
-              <>
-                <Button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => submitWithIntent("activate")}
-                >
-                  <Save />
-                  {pending && saveIntent === "activate"
-                    ? "Activating…"
-                    : isRenewal
-                      ? "Save & activate renewal"
-                      : isAmendment
-                        ? "Save & activate amendment"
-                        : "Save & activate"}
-                </Button>
-                <OverflowMenu
-                  label="Contract form actions"
-                  items={[
-                    {
-                      key: "draft",
-                      label:
-                        pending && saveIntent === "draft"
-                          ? "Saving…"
-                          : "Save draft",
-                      disabled: pending,
-                      onSelect: () => submitWithIntent("draft"),
-                    },
-                    {
-                      key: "submit",
-                      label:
-                        pending && saveIntent === "submit"
-                          ? "Submitting…"
-                          : "Submit for approval",
-                      disabled: pending,
-                      onSelect: () => submitWithIntent("submit"),
-                    },
-                  ]}
-                />
-              </>
-            )}
-          </FormPageActions>
-        }
+        
       />
 
       {state.status !== "idle" && (
@@ -2159,7 +2097,59 @@ export function EmploymentContractForm({
           )}
         </div>
       </section>
-      </PageShell>
+      <FormSaveBar state={state} cancelHref={cancelHref}>
+            {isInPlaceEdit ? (
+              <Button
+                type="submit"
+                disabled={pending}
+                onClick={() => setSaveIntent("activate")}
+              >
+                <Save />
+                {pending ? "Saving…" : "Save changes"}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => submitWithIntent("activate")}
+                >
+                  <Save />
+                  {pending && saveIntent === "activate"
+                    ? "Activating…"
+                    : isRenewal
+                      ? "Save & activate renewal"
+                      : isAmendment
+                        ? "Save & activate amendment"
+                        : "Save & activate"}
+                </Button>
+                <OverflowMenu
+                  label="Contract form actions"
+                  items={[
+                    {
+                      key: "draft",
+                      label:
+                        pending && saveIntent === "draft"
+                          ? "Saving…"
+                          : "Save draft",
+                      disabled: pending,
+                      onSelect: () => submitWithIntent("draft"),
+                    },
+                    {
+                      key: "submit",
+                      label:
+                        pending && saveIntent === "submit"
+                          ? "Submitting…"
+                          : "Submit for approval",
+                      disabled: pending,
+                      onSelect: () => submitWithIntent("submit"),
+                    },
+                  ]}
+                />
+              </>
+            )}
+          </FormSaveBar>
+</PageShell>
     </form>
 
     <DepartmentStructureDialog

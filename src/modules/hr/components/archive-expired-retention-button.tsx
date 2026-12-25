@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import {
   archiveExpiredRetentionNow,
   type ArchiveRetentionActionState,
 } from "@/src/modules/hr/actions/archive-correspondence-retention";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ArchiveRetentionActionState = {
   status: "idle",
@@ -15,9 +16,9 @@ const initialState: ArchiveRetentionActionState = {
 };
 
 export function ArchiveExpiredRetentionButton() {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     archiveExpiredRetentionNow,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function ArchiveExpiredRetentionButton() {
   }, [state]);
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <Button type="submit" variant="outline" disabled={pending}>
         Archive expired now
       </Button>

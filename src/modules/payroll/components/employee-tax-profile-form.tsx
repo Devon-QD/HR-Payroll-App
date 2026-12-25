@@ -20,6 +20,7 @@ import type { EmployeePayrollSetup } from "@/src/modules/payroll/lib/payroll-set
 import { td1MonthlyEquivalent } from "@/src/modules/payroll/lib/td1-resolution";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { todayIsoDate } from "@/src/lib/today";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: EmployeeTaxProfileFormState = {
   status: "idle",
@@ -108,6 +109,7 @@ export function EmployeeTaxProfileForm({
       size="lg"
       className="min-w-0 scroll-mt-28 pt-0 sm:pt-0 md:pt-0 lg:pt-0"
     >      <form onSubmit={formAction} className="min-w-0 space-y-6">
+        <UnsavedFormGuard state={state} />
         <input type="hidden" name="employeeId" value={setup.employee.id} />
         <input type="hidden" name="taxYear" value={tax.taxYear} />
 

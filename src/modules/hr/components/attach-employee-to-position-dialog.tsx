@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { UserPlus, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,6 +24,7 @@ import { loadPositionAssignmentFormData } from "@/src/modules/hr/actions/load-po
 import { AssignmentStartDateField } from "@/src/modules/hr/components/assignment-start-date-field";
 import { PlanMoveNotice } from "@/src/modules/hr/components/plan-move-notice";
 import type { PositionAssignmentFormData } from "@/src/modules/hr/data/get-employee-assignments";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: EmployeeAssignmentFormState = {
   status: "idle",
@@ -47,9 +48,9 @@ function AttachEmployeeForm({
   onSuccess: () => void;
 }) {
   const formId = useId();
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     createEmployeeAssignment,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [employeeId, setEmployeeId] = useState(data.employees[0]?.id ?? "");
 
@@ -89,7 +90,7 @@ function AttachEmployeeForm({
   }
 
   return (
-    <form id={formId} action={formAction} className="space-y-4">
+    <form id={formId} onSubmit={formAction} className="space-y-4">
       <input type="hidden" name="departmentId" value={data.position.departmentId} />
       <input type="hidden" name="positionId" value={data.position.id} />
       <input type="hidden" name="employeeId" value={employeeId} />

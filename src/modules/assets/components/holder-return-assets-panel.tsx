@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -12,12 +12,13 @@ import {
 import type { EmployeeAssignedAsset } from "@/src/modules/assets/lib/employee-assigned-asset";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { todayIsoDate } from "@/src/lib/today";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ReturnEmployeeAssetState = { status: "idle", message: "" };
 
 function ReturnRow({ asset, employeeId }: { asset: EmployeeAssignedAsset; employeeId: string }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(returnEmployeeAsset, idle);
+  const [state, formAction, pending] = useKeepValuesFormAction(returnEmployeeAsset, idle, { resetOnSuccess: true });
 
   useEffect(() => {
     if (state.status === "success") {
@@ -36,7 +37,7 @@ function ReturnRow({ asset, employeeId }: { asset: EmployeeAssignedAsset; employ
           {asset.name} · {labelAssetEnum(asset.condition)}
         </p>
       </div>
-      <form action={formAction}>
+      <form onSubmit={formAction}>
         <input type="hidden" name="assetId" value={asset.id} />
         <input type="hidden" name="employeeId" value={employeeId} />
         <input type="hidden" name="returnedAt" value={todayIsoDate()} />

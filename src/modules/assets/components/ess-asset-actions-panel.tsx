@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import {
 } from "@/src/modules/assets/actions/ess-asset-actions";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { ESS_DAMAGE_CONDITIONS } from "@/src/modules/assets/lib/ess-asset-actions-policy";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idleState: EssAssetFormState = {
   status: "idle",
@@ -41,13 +42,13 @@ export function EssAssetActionsPanel({
   currentCondition: string;
 }) {
   const [damageOpen, setDamageOpen] = useState(false);
-  const [ackState, ackAction, ackPending] = useActionState(
+  const [ackState, ackAction, ackPending] = useKeepValuesFormAction(
     acknowledgeAssetReceipt,
-    idleState,
+    idleState, { resetOnSuccess: true },
   );
-  const [damageState, damageAction, damagePending] = useActionState(
+  const [damageState, damageAction, damagePending] = useKeepValuesFormAction(
     reportAssetDamage,
-    idleState,
+    idleState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -90,7 +91,7 @@ export function EssAssetActionsPanel({
             </span>
           </p>
         ) : canAcknowledge ? (
-          <form action={ackAction}>
+          <form onSubmit={ackAction}>
             <input type="hidden" name="assetId" value={assetId} />
             <Button type="submit" disabled={ackPending}>
               {ackPending ? "Acknowledging…" : "Acknowledge receipt"}
@@ -119,7 +120,7 @@ export function EssAssetActionsPanel({
             </DialogDescription>
           </DialogHeader>
 
-          <form action={damageAction} className="space-y-4">
+          <form onSubmit={damageAction} className="space-y-4">
             <input type="hidden" name="assetId" value={assetId} />
 
             <div className="space-y-1.5">

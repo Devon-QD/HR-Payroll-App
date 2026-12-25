@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HardDrive, Network, Play, PlugZap } from "lucide-react";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import type { BackupPageData, BackupRunRow } from "@/src/modules/admin/data/back
 import { BACKUP_RUN_LABELS, copyStateLabel, displayShare } from "@/src/modules/admin/lib/backup-settings";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { APP_TIME_ZONE } from "@/src/lib/today";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const idle: BackupFormState = { status: "idle", message: "" };
 
@@ -79,6 +80,7 @@ export function BackupSettingsForm({ data, canChange }: { data: BackupPageData; 
       className="space-y-5"
       data-testid="backup-settings-form"
     >
+        <UnsavedFormGuard state={state} />
       <section className="space-y-3 rounded-xl border border-border bg-card p-5">
         <Toggle
           name="usbEnabled"
@@ -156,7 +158,7 @@ export function BackupSettingsForm({ data, canChange }: { data: BackupPageData; 
 
 export function BackupRequestButtons({ pendingRun, canChange }: { pendingRun: BackupRunRow | null; canChange: boolean }) {
   const router = useRouter();
-  const [state, action, busy] = useActionState(requestBackupRun, idle);
+  const [state, action, busy] = useKeepValuesFormAction(requestBackupRun, idle, { resetOnSuccess: true });
   useResultToast(state, () => router.refresh());
   // While the server hasn't finished, look again every 20 seconds. Not during a
   // restore or update: the app goes away under the page, and those have their own progress.
@@ -169,14 +171,14 @@ export function BackupRequestButtons({ pendingRun, canChange }: { pendingRun: Ba
   const disabled = !canChange || busy || Boolean(pendingRun);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <form action={action}>
+      <form onSubmit={action}>
         <input type="hidden" name="kind" value="TEST" />
         <Button type="submit" variant="outline" size="sm" disabled={disabled} data-testid="backup-test">
           <PlugZap />
           Test drive and share
         </Button>
       </form>
-      <form action={action}>
+      <form onSubmit={action}>
         <input type="hidden" name="kind" value="BACKUP" />
         <Button type="submit" variant="outline" size="sm" disabled={disabled} data-testid="backup-now">
           <Play />

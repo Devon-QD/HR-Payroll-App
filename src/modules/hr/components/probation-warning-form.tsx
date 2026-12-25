@@ -12,6 +12,7 @@ import {
   MAX_PROBATION_WARNING_DAYS,
   MIN_PROBATION_WARNING_DAYS,
 } from "@/src/modules/hr/lib/probation-warning";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ProbationWarningState = { status: "idle", message: "" };
 
@@ -22,7 +23,7 @@ export function ProbationWarningForm({ days, canChange }: { days: number; canCha
   const [value, setValue] = useState(saved);
   const [run, pending] = useToastAction(setProbationWarningDays, idle, () => router.refresh());
   return (
-    <form action={run} className="space-y-3" data-testid="probation-warning-form">
+    <form onSubmit={submitKeepingValues(run)} className="space-y-3" data-testid="probation-warning-form">
       <label className="block space-y-1.5" htmlFor="probation-warning-days">
         <span className="block text-sm font-semibold text-heading">Warn before probation ends (days)</span>
         <Input

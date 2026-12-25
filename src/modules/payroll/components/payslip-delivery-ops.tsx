@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { Mail, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import {
   type PayRunFormState,
 } from "@/src/modules/payroll/actions/manage-pay-run";
 import type { PayslipDeliverySummary } from "@/src/modules/payroll/lib/payslip-release";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -37,16 +38,16 @@ function ReleaseButton({
   payRunId: string;
   unreleasedCount: number;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     releasePayRunPayslips,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useToastState(state);
 
   const disabled = pending || unreleasedCount === 0;
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="payRunId" value={payRunId} />
       <Button type="submit" variant="success" disabled={disabled}>
         <Mail />
@@ -73,9 +74,9 @@ function RetryDeliveryButton({
   skippedCount: number;
   label?: string;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     retryPayRunPayslipEmailDelivery,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useToastState(state);
 
@@ -83,7 +84,7 @@ function RetryDeliveryButton({
   const disabled = pending || retryable === 0;
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="payRunId" value={payRunId} />
       {payslipId ? (
         <input type="hidden" name="payslipId" value={payslipId} />

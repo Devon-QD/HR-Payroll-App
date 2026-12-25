@@ -22,6 +22,7 @@ import {
   type MovementKind,
   type RecipientType,
 } from "@/src/modules/inventory/lib/movements";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 type Line = {
   key: number;
@@ -266,7 +267,8 @@ export function MovementForm({
   }
 
   return (
-    <form action={formAction} className="space-y-4" data-testid={`movement-form-${kind}`}>
+    <form onSubmit={formAction} className="space-y-4" data-testid={`movement-form-${kind}`}>
+      <UnsavedFormGuard state={state} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="formKey" value={formKey} />
       <input type="hidden" name="lines" value={payload} />

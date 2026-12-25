@@ -23,6 +23,7 @@ import {
   IMPLEMENTATION_STATUSES,
   IMPLEMENTATION_STATUS_LABELS,
 } from "@/src/modules/registry/lib/registry-rules";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const IDLE: LifecycleState = { status: "idle", message: "" };
 
@@ -66,7 +67,7 @@ export function RegisterBulkActions({
           <DialogTitle>Update {ids.length} reference{ids.length === 1 ? "" : "s"}</DialogTitle>
           <DialogDescription>Reference numbers never change. Each change is recorded in every record&apos;s history.</DialogDescription>
         </DialogHeader>
-        <form action={action} className="space-y-4">
+        <form onSubmit={submitKeepingValues(action)} className="space-y-4">
           {ids.map((id) => (
             <input key={id} type="hidden" name="recordIds" value={id} />
           ))}

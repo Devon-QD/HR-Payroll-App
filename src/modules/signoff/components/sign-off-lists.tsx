@@ -16,6 +16,7 @@ import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
 import type { ContractToSign, PolicySummary, SignedItem, WaitingItem } from "@/src/modules/signoff/data/get-sign-off";
 import { askLabel, doneLabel, MODE_LABEL } from "@/src/modules/signoff/lib/policy-modes";
 import { CONTRACT_AGREEMENT, ORG_AGREEMENT, SIGN_OFF_STATE_LABEL, signedPercent } from "@/src/modules/signoff/lib/sign-off";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: SignOffFormState = { status: "idle", message: "" };
 export const STATE_BADGE = { signed: "success", checking: "warning", waiting: "secondary", overdue: "destructive" } as const;
@@ -212,7 +213,7 @@ export function PolicyAdminButtons({ policyId, archived, waiting }: { policyId: 
   return (
     <div className="flex flex-wrap gap-2">
       {!archived && waiting > 0 ? (
-        <form action={remind}>
+        <form onSubmit={submitKeepingValues(remind)}>
           <input type="hidden" name="id" value={policyId} />
           <Button type="submit" variant="outline" size="sm" disabled={reminding} data-testid="remind-signers">
             <BellRing />
@@ -220,7 +221,7 @@ export function PolicyAdminButtons({ policyId, archived, waiting }: { policyId: 
           </Button>
         </form>
       ) : null}
-      <form action={archive}>
+      <form onSubmit={submitKeepingValues(archive)}>
         <input type="hidden" name="id" value={policyId} />
         <input type="hidden" name="archive" value={archived ? "no" : "yes"} />
         <Button type="submit" variant="ghost" size="sm" disabled={archiving}>
@@ -245,7 +246,7 @@ export function DeletePolicyButton({ policyId, title, signed }: { policyId: stri
     );
   }
   return (
-    <form action={run} className="w-full space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="delete-policy-form">
+    <form onSubmit={submitKeepingValues(run)} className="w-full space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="delete-policy-form">
       <input type="hidden" name="id" value={policyId} />
       <label className="block text-sm font-medium">
         Why delete {title}?

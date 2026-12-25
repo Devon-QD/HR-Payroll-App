@@ -17,6 +17,7 @@ import {
 } from "@/src/modules/payroll/lib/first-citizens-configuration";
 import { BANK_FORMAT_UNCONFIRMED, bankFileKindLabel } from "@/src/modules/payroll/lib/bank-check-results";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: BankExportProfileFormState = {
   status: "idle",
@@ -92,6 +93,7 @@ export function BankExportProfileEditor({
 
       {canManage ? (
         <form onSubmit={formAction} className="grid max-w-2xl gap-4">
+        <UnsavedFormGuard state={state} />
           <input type="hidden" name="id" value={profile.id} />
           <div className="grid gap-2">
             <label htmlFor={`name-${profile.id}`} className="text-sm font-medium">

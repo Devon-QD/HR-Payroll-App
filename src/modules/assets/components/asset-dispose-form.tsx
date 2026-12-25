@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
 } from "@/src/modules/assets/actions/manage-asset";
 import { ASSET_DISPOSAL_STATUSES } from "@/src/modules/assets/lib/asset-loan";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -39,7 +40,7 @@ export function AssetDisposeForm({
   hideChrome?: boolean;
 }) {
   const [open, setOpen] = useState(alwaysOpen);
-  const [state, formAction, pending] = useActionState(disposeAsset, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(disposeAsset, initialState, { resetOnSuccess: true });
   const today = todayIsoDate();
   const formOpen = alwaysOpen || open;
 
@@ -71,7 +72,7 @@ export function AssetDisposeForm({
   }
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form onSubmit={formAction} className="grid gap-3">
       {!hideChrome ? (
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[0.9375rem] font-semibold text-heading">
@@ -180,7 +181,7 @@ export function AssetReinstateForm({
   pairedChildCount?: number;
   onCancel?: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(reinstateAsset, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(reinstateAsset, initialState, { resetOnSuccess: true });
 
   useEffect(() => {
     if (state.status === "error") {
@@ -189,7 +190,7 @@ export function AssetReinstateForm({
   }, [state]);
 
   return (
-    <form action={formAction} className="grid gap-3" data-testid="asset-reinstate-form">
+    <form onSubmit={formAction} className="grid gap-3" data-testid="asset-reinstate-form">
       <input type="hidden" name="assetId" value={assetId} />
       <p className="text-xs text-muted-foreground">
         This asset is marked {labelAssetEnum(currentStatus).toLowerCase()}. Reinstating puts it back in

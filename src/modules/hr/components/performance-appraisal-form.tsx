@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -68,16 +68,7 @@ export function PerformanceAppraisalForm({
       <PeoplePageHeader
         title="New performance appraisal"
         description={`${data.employee.firstName} ${data.employee.lastName} · ${data.employee.employeeNumber}`}
-        actions={
-          <FormPageActions
-            cancelHref={`/people/employees/${data.employee.id}/appraisals`}
-          >
-            <Button type="submit" disabled={pending}>
-              <Save />
-              {pending ? "Creating…" : "Create appraisal"}
-            </Button>
-          </FormPageActions>
-        }
+        
       />
 
       {state.status !== "idle" && (
@@ -268,7 +259,15 @@ export function PerformanceAppraisalForm({
           </div>
         </div>
       </section>
-      </PageShell>
+      <FormSaveBar state={state}
+            cancelHref={`/people/employees/${data.employee.id}/appraisals`}
+          >
+            <Button type="submit" disabled={pending}>
+              <Save />
+              {pending ? "Creating…" : "Create appraisal"}
+            </Button>
+          </FormSaveBar>
+</PageShell>
     </form>
   );
 }

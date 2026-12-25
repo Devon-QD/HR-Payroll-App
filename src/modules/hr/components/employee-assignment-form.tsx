@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { Term } from "@/src/components/ui/term";
@@ -138,20 +138,7 @@ export function EmployeeAssignmentForm({
           <PeoplePageHeader
             title={hasCurrentPosition ? "Change Assignment" : "Assign to Position"}
             description={`${history.employee.firstName} ${history.employee.lastName} · ${history.employee.employeeNumber}`}
-            actions={
-              <FormPageActions
-                cancelHref={`/people/employees/${history.employee.id}`}
-              >
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending
-                    ? "Saving…"
-                    : hasCurrentPosition
-                      ? "Save assignment"
-                      : "Assign to position"}
-                </Button>
-              </FormPageActions>
-            }
+            
           />
 
           {state.status !== "idle" && (
@@ -318,7 +305,19 @@ export function EmployeeAssignmentForm({
               </div>
             </div>
           </section>
-        </PageShell>
+        <FormSaveBar state={state}
+                cancelHref={`/people/employees/${history.employee.id}`}
+              >
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending
+                    ? "Saving…"
+                    : hasCurrentPosition
+                      ? "Save assignment"
+                      : "Assign to position"}
+                </Button>
+              </FormSaveBar>
+</PageShell>
       </form>
 
       <PositionStructureDialog

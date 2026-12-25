@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +24,7 @@ import {
   deleteLeaveWorkflowProfile,
   type LeaveWorkflowProfileFormState,
 } from "@/src/modules/hr/actions/manage-leave-workflow-profile";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idleState: LeaveWorkflowProfileFormState = {
   status: "idle",
@@ -49,9 +50,9 @@ export function LeaveWorkflowProfileRowActions({
   const router = useRouter();
   const deletionAllowed = useRecordDeletionAllowed();
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     deleteLeaveWorkflowProfile,
-    idleState,
+    idleState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -140,7 +141,7 @@ export function LeaveWorkflowProfileRowActions({
             >
               Cancel
             </DialogClose>
-            <form action={formAction}>
+            <form onSubmit={formAction}>
               <input type="hidden" name="id" value={profileId} />
               <Button type="submit" variant="destructive" disabled={pending}>
                 <Trash2 />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+
 import { UserRoundPlus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import { setAsideAsset, stopSettingAside, type SetAsideState } from "@/src/modules/assets/actions/set-aside";
 import type { AssetSetAside, StarterOption } from "@/src/modules/assets/data/get-set-aside";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: SetAsideState = { status: "idle", message: "" };
 
@@ -31,8 +32,8 @@ const stopWithToast = withToast(stopSettingAside);
  * for. Only they can be given it until it is assigned or stopped.
  */
 export function AssetSetAsideCard({ assetId, keptFor, starters, available, canAssign }: { assetId: string; keptFor: AssetSetAside; starters: StarterOption[]; available: boolean; canAssign: boolean }) {
-  const [, setAction, setting] = useActionState(setWithToast, idle);
-  const [, stopAction, stopping] = useActionState(stopWithToast, idle);
+  const [, setAction, setting] = useKeepValuesFormAction(setWithToast, idle, { resetOnSuccess: true });
+  const [, stopAction, stopping] = useKeepValuesFormAction(stopWithToast, idle, { resetOnSuccess: true });
   if (!keptFor && (!canAssign || !available || starters.length === 0)) return null;
 
   return (
@@ -51,7 +52,7 @@ export function AssetSetAsideCard({ assetId, keptFor, starters, available, canAs
             {keptFor.at || keptFor.by ? ". " : ""}Only they can be given it; assigning it to them ends this.
           </p>
           {canAssign ? (
-            <form action={stopAction}>
+            <form onSubmit={stopAction}>
               <input type="hidden" name="assetId" value={assetId} />
               <Button type="submit" variant="outline" size="sm" disabled={stopping}>
                 {stopping ? "Working…" : "Stop setting aside"}
@@ -60,7 +61,7 @@ export function AssetSetAsideCard({ assetId, keptFor, starters, available, canAs
           ) : null}
         </div>
       ) : (
-        <form action={setAction} className="space-y-2" data-testid="asset-set-aside-form">
+        <form onSubmit={setAction} className="space-y-2" data-testid="asset-set-aside-form">
           <input type="hidden" name="assetId" value={assetId} />
           <label htmlFor="set-aside-for" className="text-xs text-muted-foreground">
             Keep it for someone joining, so nobody else is given it first.

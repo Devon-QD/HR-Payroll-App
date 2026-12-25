@@ -30,6 +30,7 @@ import {
   type PriorTaxableIncomeEntryMode,
 } from "@/src/modules/payroll/lib/prior-payslip-worksheet";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: PriorEmploymentFormState = {
   status: "idle",
@@ -375,6 +376,7 @@ export function EmployeePriorEmploymentForm({
           onSubmit={saveAction}
           className="space-y-4"
         >
+        <UnsavedFormGuard state={saveState} />
           <input type="hidden" name="employeeId" value={setup.employee.id} />
           <input type="hidden" name="taxYear" value={prior.taxYear} />
           <input type="hidden" name="taxableIncomeEntryMode" value={entryMode} />

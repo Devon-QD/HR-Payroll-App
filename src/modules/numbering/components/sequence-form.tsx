@@ -32,6 +32,7 @@ import {
   type SchemeConfig,
 } from "@/src/modules/numbering/lib/numbering-format";
 import { CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const IDLE: NumberingState = { status: "idle", message: "" };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -123,6 +124,7 @@ export function SequenceForm({
 
   return (
     <form onSubmit={submitKeepingValues(action)} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <UnsavedFormGuard state={state} />
       {sequenceId ? <input type="hidden" name="sequenceId" value={sequenceId} /> : null}
       <div className="space-y-5">
         {mode === "create" ? (

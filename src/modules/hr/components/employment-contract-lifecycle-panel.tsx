@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
 import { contractStatusLabel } from "@/src/modules/hr/lib/contract-lifecycle";
 import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
 import { CONTRACT_AGREEMENT, ORG_AGREEMENT } from "@/src/modules/signoff/lib/sign-off";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ContractLifecycleState = { status: "idle", message: "" };
 
@@ -58,25 +59,25 @@ export function EmploymentContractLifecyclePanel({
   const documentHref = documentFileName
     ? `/people/employees/${employeeId}/contracts/${contractId}/document`
     : null;
-  const [submitState, submitAction, submitPending] = useActionState(
+  const [submitState, submitAction, submitPending] = useKeepValuesFormAction(
     submitEmploymentContract,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [decideState, decideAction, decidePending] = useActionState(
+  const [decideState, decideAction, decidePending] = useKeepValuesFormAction(
     decideEmploymentContract,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [signState, signAction, signPending] = useActionState(
+  const [signState, signAction, signPending] = useKeepValuesFormAction(
     signEmploymentContract,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [activateState, activateAction, activatePending] = useActionState(
+  const [activateState, activateAction, activatePending] = useKeepValuesFormAction(
     activateEmploymentContract,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [uploadState, uploadAction, uploadPending] = useActionState(
+  const [uploadState, uploadAction, uploadPending] = useKeepValuesFormAction(
     uploadEmploymentContractDocument,
-    idle,
+    idle, { resetOnSuccess: true },
   );
 
   useLifecycleToast(submitState);
@@ -130,7 +131,7 @@ export function EmploymentContractLifecyclePanel({
       </div>
 
       {canManage && status === "DRAFT" ? (
-        <form action={submitAction}>
+        <form onSubmit={submitAction}>
           <input type="hidden" name="contractId" value={contractId} />
           <Button type="submit" disabled={submitPending}>
             {submitPending ? "Submitting…" : "Submit for approval"}
@@ -139,7 +140,7 @@ export function EmploymentContractLifecyclePanel({
       ) : null}
 
       {canManage && status === "PENDING_APPROVAL" ? (
-        <form action={decideAction} className="flex flex-wrap items-end gap-3">
+        <form onSubmit={decideAction} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="contractId" value={contractId} />
           <div className="min-w-[12rem] flex-1">
             <label className="text-xs text-muted-foreground" htmlFor="comment">
@@ -190,7 +191,7 @@ export function EmploymentContractLifecyclePanel({
       canManage &&
       !isEmployeeSelf &&
       !employeeSignedAt ? (
-        <form action={signAction}>
+        <form onSubmit={signAction}>
           <input type="hidden" name="contractId" value={contractId} />
           <input type="hidden" name="party" value="employee" />
           <Button type="submit" variant="outline" disabled={signPending}>
@@ -222,7 +223,7 @@ export function EmploymentContractLifecyclePanel({
       (status === "DRAFT" ||
         status === "APPROVED" ||
         status === "AWAITING_SIGNATURE") ? (
-        <form action={activateAction}>
+        <form onSubmit={activateAction}>
           <input type="hidden" name="contractId" value={contractId} />
           <Button type="submit" disabled={activatePending}>
             {activatePending ? "Activating…" : "Activate contract"}
@@ -231,7 +232,7 @@ export function EmploymentContractLifecyclePanel({
       ) : null}
 
       {canManage ? (
-        <form action={uploadAction} className="flex flex-wrap items-end gap-3">
+        <form onSubmit={uploadAction} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="contractId" value={contractId} />
           <div>
             <label className="text-xs text-muted-foreground" htmlFor="document">

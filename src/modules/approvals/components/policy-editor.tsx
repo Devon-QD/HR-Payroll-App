@@ -31,6 +31,7 @@ import {
   type RouteStep,
 } from "@/src/modules/approvals/lib/editable-policies";
 import type { Simulation } from "@/src/modules/approvals/services/simulate-route";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: PolicyFormState = { status: "idle", message: "" };
 const SELECT = "h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm";
@@ -374,7 +375,7 @@ export function PolicyEditor({ data }: { data: PolicyEditorData }) {
               <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="e.g. GM signs off vacation over 10 days" className="mt-1" />
             </label>
             <div className="flex flex-wrap items-end gap-2">
-              <form action={save}>
+              <form onSubmit={submitKeepingValues(save)}>
                 <input type="hidden" name="processKey" value={data.process.key} />
                 <input type="hidden" name="config" value={JSON.stringify(config)} />
                 <input type="hidden" name="changeNote" value={note} />
@@ -385,7 +386,7 @@ export function PolicyEditor({ data }: { data: PolicyEditorData }) {
               </form>
               {data.draft && draftSaved ? (
                 <>
-                  <form action={activate} className="flex flex-wrap items-end gap-2">
+                  <form onSubmit={submitKeepingValues(activate)} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="processKey" value={data.process.key} />
                     <input type="hidden" name="versionId" value={data.draft.id} />
                     <input type="hidden" name="when" value={when} />
@@ -402,7 +403,7 @@ export function PolicyEditor({ data }: { data: PolicyEditorData }) {
                       {activating ? "Working…" : when === "now" ? "Activate" : "Schedule"}
                     </Button>
                   </form>
-                  <form action={discard}>
+                  <form onSubmit={submitKeepingValues(discard)}>
                     <input type="hidden" name="processKey" value={data.process.key} />
                     <input type="hidden" name="versionId" value={data.draft.id} />
                     <Button type="submit" variant="ghost" disabled={discarding}>
@@ -457,7 +458,7 @@ export function PolicyEditor({ data }: { data: PolicyEditorData }) {
             <p className="font-semibold text-heading">Version {data.scheduled.version} is scheduled</p>
             <p className="text-muted-foreground">It takes over on {formatDisplayDate(data.scheduled.effectiveFrom!)}.</p>
             {data.canEdit ? (
-              <form action={discard}>
+              <form onSubmit={submitKeepingValues(discard)}>
                 <input type="hidden" name="processKey" value={data.process.key} />
                 <input type="hidden" name="versionId" value={data.scheduled.id} />
                 <Button type="submit" variant="ghost" size="sm" disabled={discarding}>

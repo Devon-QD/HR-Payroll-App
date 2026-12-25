@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { Landmark, Settings, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +24,7 @@ import {
   formatAchPreviewTotal,
   type AchPreviewPageData,
 } from "@/src/modules/payroll/data/ach-preview-types";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: AchGenerateFormState = { status: "idle", message: "" };
 
@@ -38,13 +39,13 @@ export function AchPreviewView({
   canDownload: boolean;
   canConfigure: boolean;
 }) {
-  const [genState, genAction, genPending] = useActionState(
+  const [genState, genAction, genPending] = useKeepValuesFormAction(
     generateFcbLegacyAchFromPayRun,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [statusState, statusAction, statusPending] = useActionState(
+  const [statusState, statusAction, statusPending] = useKeepValuesFormAction(
     updateAchBankValidationStatus,
-    idle,
+    idle, { resetOnSuccess: true },
   );
   const confirmSubmit = useConfirmSubmit();
 
@@ -137,8 +138,8 @@ export function AchPreviewView({
           </Button>
           {canGenerate && data.settingsEnabled ? (
             <form
-              action={genAction}
-              onSubmit={confirmSubmit.handler(() =>
+              
+              onSubmit={afterChecks(confirmSubmit.handler(() =>
                 isRegenerate
                   ? {
                       title: "Regenerate the ACH file?",
@@ -147,7 +148,7 @@ export function AchPreviewView({
                       confirmLabel: "Regenerate",
                     }
                   : null,
-              )}
+              ), genAction)}
             >
               <input type="hidden" name="payRunId" value={data.payRunId} />
               <Button
@@ -296,7 +297,7 @@ export function AchPreviewView({
       {data.latestBatch ? (
         <section className="mb-8">
           <SectionHeading>Bank validation status</SectionHeading>
-          <form action={statusAction} className="mt-3 grid max-w-xl gap-3">
+          <form onSubmit={statusAction} className="mt-3 grid max-w-xl gap-3">
             <input type="hidden" name="batchId" value={data.latestBatch.id} />
             <input type="hidden" name="payRunId" value={data.payRunId} />
             <select

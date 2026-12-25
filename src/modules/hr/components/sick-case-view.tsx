@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Banknote, FileText, Gavel, HandCoins, History, ListChecks, Pencil, Plus, Trash2, Waypoints } from "lucide-react";
 import { toast } from "sonner";
 
@@ -28,6 +28,7 @@ import {
 } from "@/src/modules/hr/actions/sick-case";
 import { NIS_CLAIM_STATUS_LABEL, NIS_CLAIM_STATUSES, type NisClaimStatus } from "@/src/modules/hr/lib/sick-nis-claim-rules";
 import type { SickCaseView as View } from "@/src/modules/hr/data/get-sick-case";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const span = (from: string, to: string) => (from === to ? formatDisplayDate(from) : `${formatDisplayDate(from)} to ${formatDisplayDate(to)}`);
 const DECISION_STATUS: Record<string, { label: string; variant: "success" | "warning" | "secondary" | "destructive" }> = {
@@ -264,10 +265,12 @@ function DocumentsCard({ sickCase }: { sickCase: View }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirm, dialog] = useConfirm();
+  const uploadForm = useRef<HTMLFormElement | null>(null);
   const upload = (formData: FormData) =>
     start(async () => {
       const result = await addSickCaseDocument(formData);
       if (result.ok) {
+        uploadForm.current?.reset();
         toast.success(result.message);
         router.refresh();
       } else toast.error(result.message);
@@ -306,7 +309,7 @@ function DocumentsCard({ sickCase }: { sickCase: View }) {
             </li>
           ))}
         </ul>
-        <form action={upload} className="grid gap-2 sm:grid-cols-2">
+        <form ref={uploadForm} onSubmit={submitKeepingValues(upload)} className="grid gap-2 sm:grid-cols-2">
           <input type="hidden" name="caseId" value={sickCase.id} />
           <Input type="file" name="file" aria-label="File" required />
           <select name="kindId" aria-label="Document kind" className={SELECT} defaultValue="">
@@ -498,7 +501,7 @@ function NisClaimsCard({ sickCase }: { sickCase: View }) {
           })}
         </ul>
         {nis.canEdit && editing ? (
-          <form key={current?.id ?? "new"} action={save} className="grid gap-2 rounded-lg border border-border/70 p-3 sm:grid-cols-2" data-testid="sick-case-nis-form">
+          <form key={current?.id ?? "new"} onSubmit={submitKeepingValues(save)} className="grid gap-2 rounded-lg border border-border/70 p-3 sm:grid-cols-2" data-testid="sick-case-nis-form">
             <label className="space-y-1">
               <span className="text-xs text-muted-foreground">Covers from</span>
               <Input type="date" name="coversFrom" aria-label="Claim from" defaultValue={current?.coversFrom ?? firstFrom} required />

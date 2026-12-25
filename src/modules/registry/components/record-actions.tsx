@@ -80,7 +80,7 @@ export function CancelReferenceDialog({ recordId, reference }: { recordId: strin
 export function ArchiveButton({ recordId, archived }: { recordId: string; archived: boolean }) {
   const [, action, pending] = useToastAction(archiveRecordAction, IDLE);
   return (
-    <form action={action}>
+    <form onSubmit={submitKeepingValues(action)}>
       <input type="hidden" name="recordId" value={recordId} />
       <input type="hidden" name="archived" value={archived ? "false" : "true"} />
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>

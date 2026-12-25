@@ -40,7 +40,7 @@ function CustomFieldForm({ field, onDone }: { field: WorkspaceField | null; onDo
   const typeLocked = Boolean(field && field.valueCount > 0);
   const validation = field?.validation ?? {};
   return (
-    <form action={action} className="grid gap-4 rounded-lg border border-border bg-card p-4 md:grid-cols-2">
+    <form onSubmit={action} className="grid gap-4 rounded-lg border border-border bg-card p-4 md:grid-cols-2">
       {field ? <input type="hidden" name="fieldId" value={field.id} /> : null}
       <div>
         <FieldLabel htmlFor={`cf-label-${id}`}>Label</FieldLabel>

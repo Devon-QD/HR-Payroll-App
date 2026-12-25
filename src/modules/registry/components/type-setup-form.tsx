@@ -47,6 +47,7 @@ import {
   TRACKING_MODE_LABELS,
   type TrackingMode,
 } from "@/src/modules/registry/lib/registry-rules";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const IDLE: TypeSetupState = { status: "idle", message: "" };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -203,6 +204,7 @@ export function TypeSetupForm({
 
   return (
     <form onSubmit={submitKeepingValues(action)} className="space-y-5">
+      <UnsavedFormGuard state={state} />
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
       <input type="hidden" name="numberingMode" value={mode} />
       <input type="hidden" name="issuerMode" value={issuer} />

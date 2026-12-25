@@ -10,6 +10,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { createItem, updateItem } from "@/src/modules/inventory/actions/manage-items";
 import { FieldError, hintClass, labelClass, selectClass } from "@/src/modules/inventory/components/settings-forms";
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 type Option = { id: string; label: string };
 export type ItemFormOptionsProps = {
@@ -90,7 +91,8 @@ export function ItemForm({
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form onSubmit={formAction} className="space-y-4">
+      <UnsavedFormGuard state={state} />
       {item ? <input type="hidden" name="id" value={item.id} /> : <input type="hidden" name="formKey" value={formKey} />}
 
       <CalmCard title="The item">

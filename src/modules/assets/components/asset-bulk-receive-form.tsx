@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PageHeader } from "@/src/components/layout/page-header";
 import type { AssetFormState } from "@/src/modules/assets/actions/manage-asset";
 import { submitRecordDraft } from "@/src/modules/admin/actions/record-drafts";
@@ -90,14 +90,7 @@ export function AssetBulkReceiveForm({
       <PageHeader
         title="Bulk receive"
         description="Several of one model at once: enter the shared details once, then one serial number per line. Someone else on the assets team reviews the batch and approves it, which adds each one as Available. Optionally include paired accessories (for example monitors under desktops)."
-        actions={
-          <FormPageActions cancelHref="/assets">
-            <Button type="submit" disabled={pending}>
-              <Save />
-              {pending ? "Sending…" : "Submit for review"}
-            </Button>
-          </FormPageActions>
-        }
+        
       />
 
       {state.status === "error" ? (
@@ -337,6 +330,12 @@ export function AssetBulkReceiveForm({
           </>
         ) : null}
       </section>
-    </form>
+    <FormSaveBar state={state} cancelHref="/assets">
+            <Button type="submit" disabled={pending}>
+              <Save />
+              {pending ? "Sending…" : "Submit for review"}
+            </Button>
+          </FormSaveBar>
+</form>
   );
 }

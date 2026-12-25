@@ -1,7 +1,7 @@
 "use client";
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Check, Save, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -19,6 +19,7 @@ import {
 } from "@/src/modules/payroll/actions/manage-tax-year-adjustments";
 import { MoneyAmount } from "@/src/components/money-amount";
 import type { TaxYearAdjustmentListRow } from "@/src/modules/payroll/data/get-employee-tax-year-page";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: TaxYearAdjustmentFormState = { status: "idle", message: "" };
 
@@ -89,22 +90,22 @@ export function EmployeeTaxYearAdjustmentsPanel({
 }) {
   const confirmWithdraw = useConfirmSubmit();
   // The withdrawn row vanishes on success, so toast from the result.
-  const [, withdrawAction, withdrawPending] = useActionState(
+  const [, withdrawAction, withdrawPending] = useKeepValuesFormAction(
     async (previous: TaxYearAdjustmentFormState, formData: FormData) => {
       const result = await withdrawTaxYearAdjustment(previous, formData);
       if (result.status === "success") toast.success(result.message);
       else if (result.status === "error") toast.error(result.message);
       return result;
     },
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [requestState, requestAction, requestPending] = useActionState(
+  const [requestState, requestAction, requestPending] = useKeepValuesFormAction(
     requestTaxYearAdjustment,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [decideState, decideAction, decidePending] = useActionState(
+  const [decideState, decideAction, decidePending] = useKeepValuesFormAction(
     decideTaxYearAdjustment,
-    idle,
+    idle, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -134,7 +135,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
 
       {canRequest ? (
         <form
-          action={requestAction}
+          onSubmit={requestAction}
           className="grid gap-3 rounded-md border border-border/70 p-4 md:grid-cols-2"
         >
           <input type="hidden" name="employeeId" value={employeeId} />
@@ -247,7 +248,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
                   <td className="px-3 py-2.5">
                     {canDecide && row.status === "PENDING_APPROVAL" ? (
                       <div className="flex flex-wrap gap-1">
-                        <form action={decideAction}>
+                        <form onSubmit={decideAction}>
                           <input type="hidden" name="adjustmentId" value={row.id} />
                           <input type="hidden" name="decision" value="APPROVE" />
                           <Button
@@ -258,7 +259,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
                             <Check className="size-4" />
                           </Button>
                         </form>
-                        <form action={decideAction} className="flex gap-1">
+                        <form onSubmit={decideAction} className="flex gap-1">
                           <input type="hidden" name="adjustmentId" value={row.id} />
                           <input type="hidden" name="decision" value="REJECT" />
                           <Input
@@ -281,14 +282,14 @@ export function EmployeeTaxYearAdjustmentsPanel({
                     (canWithdrawAny ||
                       (currentUserId && row.enteredByUserId === currentUserId)) ? (
                       <form
-                        action={withdrawAction}
-                        onSubmit={confirmWithdraw.handler({
+                        
+                        onSubmit={afterChecks(confirmWithdraw.handler({
                           title: "Withdraw this adjustment?",
                           description:
                             "It has not been approved yet, so nothing changes in pay. It is removed from the list; the audit log keeps a record.",
                           confirmLabel: "Withdraw",
                           tone: "destructive",
-                        })}
+                        }), withdrawAction)}
                         className="mt-1"
                       >
                         <input type="hidden" name="adjustmentId" value={row.id} />

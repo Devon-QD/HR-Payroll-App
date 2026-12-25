@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ import {
   deleteEmploymentContract,
   type DeleteEmploymentContractState,
 } from "@/src/modules/hr/actions/delete-employment-contract";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: DeleteEmploymentContractState = {
   status: "idle",
@@ -33,9 +34,9 @@ export function DeleteEmploymentContractButton({
   redirectTo?: string;
 }) {
   const deletionAllowed = useRecordDeletionAllowed();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     deleteEmploymentContract,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   const confirmSubmit = useConfirmSubmit();
@@ -49,8 +50,8 @@ export function DeleteEmploymentContractButton({
   if (!deletionAllowed) return null;
   return (
     <form
-      action={action}
-      onSubmit={confirmSubmit.handler({
+      
+      onSubmit={afterChecks(confirmSubmit.handler({
         ...confirmCopy(
           cleanupEligible
             ? "Permanently delete this expired contract?\n\nLater expired amendments/renewals in the same chain are deleted too. A current live contract is kept (only the history link is cleared). Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone."
@@ -58,7 +59,7 @@ export function DeleteEmploymentContractButton({
         ),
         confirmLabel: "Delete contract",
         tone: "destructive",
-      })}
+      }), action)}
     >
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="contractId" value={contractId} />

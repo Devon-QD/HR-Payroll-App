@@ -7,7 +7,7 @@ import { Copy, HeartPulse, Plus, Save } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { FieldError } from "@/src/components/ui/field";
@@ -55,16 +55,7 @@ export function HealthSurchargeConfigForm({
               : "New Health Surcharge Config"
           }
           description="Fixed weekly amounts by earnings tier — not a percentage of salary. Exempt under 16, age 60+, or pension-only income."
-          actions={
-            canManage ? (
-              <FormPageActions cancelHref="/payroll/settings/health">
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending ? "Saving…" : "Save config"}
-                </Button>
-              </FormPageActions>
-            ) : undefined
-          }
+          
         >
         {config?.id && !sourceId ? (
           <input type="hidden" name="id" value={config.id} />
@@ -284,7 +275,15 @@ export function HealthSurchargeConfigForm({
             </div>
           </div>
         </section>
-      </SettingsSectionChrome>
+      {canManage ? (
+              <FormSaveBar state={state} cancelHref="/payroll/settings/health">
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending ? "Saving…" : "Save config"}
+                </Button>
+              </FormSaveBar>
+            ) : undefined}
+</SettingsSectionChrome>
     </form>
   );
 }

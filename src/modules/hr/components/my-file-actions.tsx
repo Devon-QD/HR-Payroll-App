@@ -19,6 +19,7 @@ import {
   addMyCredential,
   type MyFileActionState,
 } from "@/src/modules/hr/actions/my-employee-file";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: MyFileActionState = { status: "idle", message: "" };
 
@@ -69,7 +70,7 @@ function AddCredentialDialog({ onClose }: { onClose: () => void }) {
             It goes straight onto your file, and HR can see it. You can delete what you add.
           </DialogDescription>
         </DialogHeader>
-        <form action={run} className="space-y-4" data-testid="my-credential-form">
+        <form onSubmit={submitKeepingValues(run)} className="space-y-4" data-testid="my-credential-form">
           <Field id="my-cred-name" label="What it is" error={errors.name}>
             <Input id="my-cred-name" name="name" required maxLength={160} placeholder="e.g. Driver's permit" />
           </Field>

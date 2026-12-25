@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,7 @@ import {
   ASSET_GROUP_MEMBER_ROLE_LABELS,
 } from "@/src/modules/assets/lib/asset-groups";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: AssetSetupFormState = { status: "idle", message: "" };
 
@@ -64,7 +65,7 @@ const labelClass = "text-xs text-muted-foreground";
 function useSetupAction(
   action: (state: AssetSetupFormState, formData: FormData) => Promise<AssetSetupFormState>,
 ) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     async (previous: AssetSetupFormState, formData: FormData) => {
       const result = await action(previous, formData);
       if (result.status === "error") toast.error(result.message);
@@ -72,6 +73,7 @@ function useSetupAction(
       return result;
     },
     initialState,
+    { resetOnSuccess: true },
   );
   return { state, formAction, pending };
 }
@@ -79,7 +81,7 @@ function useSetupAction(
 export function StarterSetupForm() {
   const { formAction, pending } = useSetupAction(addStarterAssetSetup);
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <Button type="submit" variant="outline" disabled={pending}>
         {pending ? "Adding…" : "Add suggested groups and categories"}
       </Button>
@@ -90,7 +92,7 @@ export function StarterSetupForm() {
 export function NewGroupForm() {
   const { formAction, pending } = useSetupAction(createAssetGroup);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-[10rem_1fr_1fr_auto] @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[10rem_1fr_1fr_auto] @xl:items-end">
       <label className={labelClass}>
         Code
         <Input name="code" required placeholder="e.g. ICT" className="mt-1 uppercase" />
@@ -113,7 +115,7 @@ export function NewGroupForm() {
 export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
   const { formAction, pending } = useSetupAction(updateAssetGroup);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-[1fr_1fr_auto_auto] @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[1fr_1fr_auto_auto] @xl:items-end">
       <input type="hidden" name="id" value={group.id} />
       <label className={labelClass}>
         Name
@@ -140,7 +142,7 @@ export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
 export function AddMemberForm({ groupId, users }: { groupId: string; users: Option[] }) {
   const { formAction, pending } = useSetupAction(addAssetGroupMember);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-[1fr_10rem_10rem_auto] @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[1fr_10rem_10rem_auto] @xl:items-end">
       <input type="hidden" name="groupId" value={groupId} />
       <label className={labelClass}>
         Person
@@ -179,7 +181,7 @@ export function AddMemberForm({ groupId, users }: { groupId: string; users: Opti
 export function EndMemberForm({ memberId }: { memberId: string }) {
   const { formAction, pending } = useSetupAction(endAssetGroupMember);
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form onSubmit={formAction} className="flex items-center gap-2">
       <input type="hidden" name="memberId" value={memberId} />
       <Input
         name="reason"
@@ -258,7 +260,7 @@ export function NewCategoryForm({
   const { formAction, pending } = useSetupAction(createAssetCategory);
   const usedLegacy = new Set(categories.map((c) => c.legacyCategory).filter(Boolean));
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end" data-testid="new-category-form">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end" data-testid="new-category-form">
       <CategoryFields categories={categories} groups={groups} />
       <details className="@xl:col-span-3">
         <summary className="cursor-pointer text-sm text-muted-foreground">More options</summary>
@@ -300,7 +302,7 @@ export function EditCategoryForm({
 }) {
   const { formAction, pending } = useSetupAction(updateAssetCategory);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end">
       <input type="hidden" name="id" value={category.id} />
       <CategoryFields category={category} categories={categories} groups={groups} />
       <label className="flex items-center gap-2 text-sm">
@@ -321,7 +323,7 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
   const { formAction, pending } = useSetupAction(createAssetField);
   const [fieldType, setFieldType] = useState("TEXT");
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end">
       <input type="hidden" name="categoryDefinitionId" value={categoryId} />
       <label className={labelClass}>
         Label
@@ -379,7 +381,7 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
 export function EditFieldForm({ field }: { field: FieldDefinition }) {
   const { formAction, pending } = useSetupAction(updateAssetField);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end">
       <input type="hidden" name="id" value={field.id} />
       <label className={labelClass}>
         Label
@@ -443,7 +445,7 @@ function EntryLevelSelect({ defaultValue }: { defaultValue: FieldEntryLevel }) {
 export function ApplyFieldTemplateForm({ categoryId }: { categoryId: string }) {
   const { formAction, pending } = useSetupAction(applyAssetFieldTemplate);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-end" data-testid="field-template-form">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-end" data-testid="field-template-form">
       <input type="hidden" name="categoryDefinitionId" value={categoryId} />
       <label className={labelClass}>
         Template
@@ -472,7 +474,7 @@ export function ApplyFieldTemplateForm({ categoryId }: { categoryId: string }) {
 export function StarterClassificationsForm() {
   const { formAction, pending } = useSetupAction(addStarterClassifications);
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <Button type="submit" variant="outline" disabled={pending}>
         {pending ? "Adding…" : "Add suggested values"}
       </Button>
@@ -483,7 +485,7 @@ export function StarterClassificationsForm() {
 export function NewClassificationForm({ kind }: { kind: ClassificationKind }) {
   const { formAction, pending } = useSetupAction(createClassification);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] @xl:items-end">
       <input type="hidden" name="kind" value={kind} />
       <label className={labelClass}>
         Name
@@ -505,7 +507,7 @@ export function NewClassificationForm({ kind }: { kind: ClassificationKind }) {
 export function EditClassificationForm({ option }: { option: ClassificationOption }) {
   const { formAction, pending } = useSetupAction(updateClassification);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_5rem_auto_auto] @xl:items-end">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_5rem_auto_auto] @xl:items-end">
       <input type="hidden" name="id" value={option.id} />
       <label className={labelClass}>
         Name
@@ -545,7 +547,7 @@ export function CategoryDefaultsForm({
 }) {
   const { formAction, pending } = useSetupAction(setCategoryClassificationDefaults);
   return (
-    <form action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end" data-testid="category-defaults-form">
+    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end" data-testid="category-defaults-form">
       <input type="hidden" name="categoryDefinitionId" value={categoryId} />
       {CLASSIFICATION_KINDS.map((kind) => {
         const field = CLASSIFICATION_DEFAULT_FIELD[kind];

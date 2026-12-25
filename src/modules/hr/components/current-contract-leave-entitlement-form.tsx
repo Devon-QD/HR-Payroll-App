@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ import {
 import { formatLeaveOverrideDays } from "@/src/modules/hr/lib/contract-leave-overrides";
 import { splitContractIntoLeaveYears } from "@/src/modules/hr/lib/contract-leave-years";
 import type { CurrentContractLeaveEntitlementData } from "@/src/modules/hr/data/get-contract-leave-balances";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ContractLeaveEntitlementFormState = {
   status: "idle",
@@ -72,9 +73,9 @@ export function CurrentContractLeaveEntitlementForm({
 }: {
   contract: CurrentContractLeaveEntitlementData;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     updateCurrentContractLeaveEntitlements,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   const initialVacation =
@@ -148,7 +149,7 @@ export function CurrentContractLeaveEntitlementForm({
         </p>
       }
     >
-      <form action={formAction} className="grid max-w-4xl gap-4">
+      <form onSubmit={formAction} className="grid max-w-4xl gap-4">
         <input type="hidden" name="employeeId" value={contract.employeeId} />
         <input type="hidden" name="contractId" value={contract.contractId} />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,8 @@ import {
 import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
 import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
 import { HistoricalDateField } from "@/src/modules/assets/components/asset-entry-inputs";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -83,7 +85,7 @@ export function AssetAssignForm({
   );
   const selectedEmployee =
     employees.find((employee) => employee.id === selectedEmployeeId) ?? null;
-  const [state, formAction, pending] = useActionState(assignAsset, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(assignAsset, initialState, { resetOnSuccess: true });
   const today = todayIsoDate();
   const title = isAssigned ? "Transfer / reassign" : "Assign asset";
   const formOpen = alwaysOpen || open;
@@ -160,7 +162,8 @@ export function AssetAssignForm({
   }
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form onSubmit={formAction} className="grid gap-3">
+        <UnsavedFormGuard state={state} />
       {!hideChrome ? (
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[0.9375rem] font-semibold text-heading">
@@ -412,7 +415,7 @@ export function AssetReturnForm({
   hideChrome?: boolean;
 }) {
   const [open, setOpen] = useState(alwaysOpen);
-  const [state, formAction, pending] = useActionState(returnAsset, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(returnAsset, initialState, { resetOnSuccess: true });
   const today = todayIsoDate();
   const formOpen = alwaysOpen || open;
 
@@ -443,7 +446,7 @@ export function AssetReturnForm({
   }
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form onSubmit={formAction} className="grid gap-3">
       {!hideChrome ? (
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[0.9375rem] font-semibold text-heading">
@@ -537,9 +540,9 @@ export function AssetAssignmentDatesForm({
   expectedReturnAt?: string | null;
   returnedAt: string | null;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     updateAssetAssignment,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -550,7 +553,7 @@ export function AssetAssignmentDatesForm({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className="mt-3 grid gap-2 rounded-md border border-border/70 p-3"
     >
       <input type="hidden" name="assetId" value={assetId} />

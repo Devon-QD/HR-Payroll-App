@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Download, Upload } from "lucide-react";
 import { toast } from "sonner";
 
@@ -19,6 +19,7 @@ import {
   ASSET_DOCUMENT_KINDS,
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: AssetDocumentFormState = { status: "idle", message: "" };
 
@@ -38,9 +39,9 @@ export function AssetDocumentsPanel({
   documents: AssetDocumentRow[];
   canManage: boolean;
 }) {
-  const [uploadState, uploadAction, uploadPending] = useActionState(
+  const [uploadState, uploadAction, uploadPending] = useKeepValuesFormAction(
     uploadAssetDocument,
-    idle,
+    idle, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -129,7 +130,7 @@ export function AssetDocumentsPanel({
         <section className="space-y-4">
           <SectionHeading>Upload</SectionHeading>
           <form
-            action={uploadAction}
+            onSubmit={uploadAction}
             className="flex flex-col gap-4 rounded-lg border border-border/70 p-4 sm:flex-row sm:flex-wrap sm:items-end"
           >
             <input type="hidden" name="assetId" value={assetId} />

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
@@ -177,20 +177,7 @@ export function DepartmentRecordForm({
         <PeoplePageHeader
           title={department ? "Edit department" : "New department"}
           description="Configure the department identity and status."
-          actions={
-            <FormPageActions
-              cancelHref={
-                department
-                  ? `/people/structure/departments/${department.id}`
-                  : "/people/structure"
-              }
-            >
-              <Button type="submit" disabled={pending}>
-                <Save />
-                {pending ? "Saving…" : "Save department"}
-              </Button>
-            </FormPageActions>
-          }
+          
         />
 
         {department && (
@@ -272,7 +259,19 @@ export function DepartmentRecordForm({
         {structureOptions ? (
           <DepartmentStructureFields department={department} options={structureOptions} />
         ) : null}
-      </PageShell>
+      <FormSaveBar state={state}
+              cancelHref={
+                department
+                  ? `/people/structure/departments/${department.id}`
+                  : "/people/structure"
+              }
+            >
+              <Button type="submit" disabled={pending}>
+                <Save />
+                {pending ? "Saving…" : "Save department"}
+              </Button>
+            </FormSaveBar>
+</PageShell>
     </form>
   );
 }
@@ -296,20 +295,7 @@ export function PositionRecordForm({
         <PeoplePageHeader
           title={position ? "Edit position" : "New position"}
           description="Configure the position identity and department."
-          actions={
-            <FormPageActions
-              cancelHref={
-                position
-                  ? `/people/structure/positions/${position.id}`
-                  : "/people/structure"
-              }
-            >
-              <Button type="submit" disabled={pending}>
-                <Save />
-                {pending ? "Saving…" : "Save position"}
-              </Button>
-            </FormPageActions>
-          }
+          
         />
 
         {position && (
@@ -422,7 +408,19 @@ export function PositionRecordForm({
             )}
           </div>
         </section>
-      </PageShell>
+      <FormSaveBar state={state}
+              cancelHref={
+                position
+                  ? `/people/structure/positions/${position.id}`
+                  : "/people/structure"
+              }
+            >
+              <Button type="submit" disabled={pending}>
+                <Save />
+                {pending ? "Saving…" : "Save position"}
+              </Button>
+            </FormSaveBar>
+</PageShell>
     </form>
   );
 }
