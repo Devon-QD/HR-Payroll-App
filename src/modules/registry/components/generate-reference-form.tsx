@@ -58,6 +58,8 @@ type FormProps = {
   /** Starting values for the kind details (e.g. the meeting when adding a decision from it). */
   kindDefaults?: KindFieldValues;
   initialTypeId: string | null;
+  /** Subject and description filled in to start with (reordering stock). */
+  starting?: { subject: string; description: string } | null;
   viewerDepartmentId: string | null;
   /** Opened from a module page: the new reference is linked to this record. */
   link?: { targetType: string; targetId: string; label: string; typeLabel: string; returnTo: string | null } | null;
@@ -77,6 +79,7 @@ export function GenerateReferenceForm(props: FormProps) {
     <GenerateRound
       key={round.count}
       {...props}
+      starting={round.count === 0 ? props.starting : null}
       initialTypeId={round.typeId}
       onAnother={(typeId) => setRound((current) => ({ count: current.count + 1, typeId }))}
     />
@@ -98,6 +101,7 @@ function GenerateRound({
   initialTypeId,
   viewerDepartmentId,
   link = null,
+  starting = null,
   onAnother,
 }: FormProps & { onAnother: (typeId: string) => void }) {
   const [projectCode, setProjectCode] = useState("");
@@ -232,6 +236,7 @@ function GenerateRound({
               Subject
               <Input
                 name="subject"
+                defaultValue={starting?.subject}
                 className="mt-1.5"
                 maxLength={SUBJECT_MAX}
                 required
@@ -245,6 +250,7 @@ function GenerateRound({
               Description{type?.descriptionRequired === false ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
               <Textarea
                 name="description"
+                defaultValue={starting?.description}
                 className={AREA}
                 rows={4}
                 maxLength={DESCRIPTION_MAX}

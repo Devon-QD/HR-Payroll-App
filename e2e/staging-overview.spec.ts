@@ -28,7 +28,7 @@ test("the overview shows organisation totals and a Board pack print button", asy
   const overview = page.getByTestId("organisation-overview").filter({ visible: true }).first();
   await expect(overview).toContainText("Staff");
   await expect(overview.getByTestId("overview-tile").first()).toBeVisible();
-  await expect(overview.getByRole("button", { name: "Print Board pack" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print Board pack" })).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/organisation-overview.png`, fullPage: true });
 });
 

@@ -85,7 +85,7 @@ test("employer filing details, TD4 annual return and NIS monthly return", async 
   await expect(page.getByTestId("ni184-table").first()).toBeVisible({ timeout: SETTLE });
 
   // Both appear on the reports hub.
-  await page.goto("/reports");
+  await page.goto("/reports?category=payroll");
   await expect(page.getByText("TD4 and annual return").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
-  await expect(page.getByText("NIS monthly return (NI 184 / NI 187)").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("NIS monthly return").filter({ visible: true }).first()).toBeVisible();
 });

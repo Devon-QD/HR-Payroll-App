@@ -1,24 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { assetAttentionReason, mergeAttention, type AttentionRow } from "@/src/modules/assets/lib/resource-overview";
+import { assetsToLookAt, longAgo, overviewSummary, type AssetFigures } from "./resource-overview";
 
-const now = new Date("2026-12-19T10:00:00Z");
-
-describe("assetAttentionReason", () => {
-  it("puts an overdue loan first, with the days overdue", () => {
-    expect(assetAttentionReason({ warrantyEndsOn: new Date("2026-01-01"), overdueSince: new Date("2026-12-14") }, now)).toEqual({ detail: "Loan 5 days overdue", badge: "Overdue return", tone: "danger" });
-  });
-  it("says when a warranty has ended or is ending", () => {
-    expect(assetAttentionReason({ warrantyEndsOn: new Date("2026-12-01"), overdueSince: null }, now).detail).toBe("Warranty expired");
-    expect(assetAttentionReason({ warrantyEndsOn: new Date("2026-12-19"), overdueSince: null }, now).detail).toBe("Warranty ends today");
-    expect(assetAttentionReason({ warrantyEndsOn: new Date("2027-01-18"), overdueSince: null }, now)).toEqual({ detail: "Warranty ends in 30 days", badge: "Warranty", tone: "info" });
-  });
+const figures = (over: Partial<AssetFigures> = {}): AssetFigures => ({
+  total: 8,
+  available: 0,
+  inRepair: 0,
+  leaving: 0,
+  warrantyEnded: 0,
+  oldestWarrantyEnd: null,
+  warrantyEnding: 0,
+  overdueLoans: 0,
+  neverCounted: 0,
+  ...over,
 });
 
-describe("mergeAttention", () => {
-  const row = (key: string, tone: AttentionRow["tone"]): AttentionRow => ({ key, tone, kind: "stock", title: key, detail: "", badge: "", href: "/" });
-  it("lists the most urgent first across both engines, keeping each list's order", () => {
-    const merged = mergeAttention([row("low", "warning"), row("out", "danger")], [row("warranty", "info"), row("loan", "danger")]);
-    expect(merged.map((r) => r.key)).toEqual(["out", "loan", "low", "warranty"]);
+describe("Resources overview", () => {
+  it("sums up what waits in the header", () => {
+    expect(overviewSummary({ reorder: 2, decide: 1, giveOut: 1 })).toBe("2 items to reorder, 1 request to decide, 1 to give out");
+    expect(overviewSummary({ reorder: 0, decide: 0, giveOut: 0 })).toBe("Nothing is waiting for you.");
+  });
+  it("says how long ago", () => {
+    expect([longAgo("2025-12-01", "2026-12-25"), longAgo("2026-09-20", "2026-12-25"), longAgo("2026-12-24", "2026-12-25")]).toEqual(["1 year", "3 months", "1 day"]);
+  });
+  it("folds what is fine into short lines", () => {
+    const { rows, clear } = assetsToLookAt(figures(), "2026-12-25");
+    expect(rows).toEqual([]);
+    expect(clear.map((c) => c.label)).toEqual(["No overdue loans", "Nothing held by leavers", "Warranties are current", "Nothing in repair", "Every asset has a holder"]);
+  });
+  it("lists what needs someone, each opening its records", () => {
+    const { rows } = assetsToLookAt(figures({ overdueLoans: 1, warrantyEnded: 4, oldestWarrantyEnd: "2025-12-01", neverCounted: 8 }), "2026-12-25");
+    expect(rows.map((r) => [r.title, r.count, r.detail, r.href])).toEqual([
+      ["Loan is overdue", 1, "Past the day they were due back", "/assets?loan=overdue"],
+      ["Warranty has ended", 4, "The oldest ended 1 year ago", "/assets?warranty=expired"],
+      ["Never counted", 8, "No verification has been done yet", "/assets/verifications"],
+    ]);
   });
 });

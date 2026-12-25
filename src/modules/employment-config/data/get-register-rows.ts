@@ -178,7 +178,7 @@ export async function getRegisterRows(input: {
       end_date: contract.endDate ? formatDisplayDate(contract.endDate) : null,
       contract_duration: formatDuration(contract.startDate, contract.endDate),
       remaining_period:
-        contract.daysUntilExpiry === null ? null : contract.daysUntilExpiry < 0 ? "Expired" : `${contract.daysUntilExpiry} days`,
+        contract.daysUntilExpiry === null ? null : contract.daysUntilExpiry < 0 ? "Expired" : `${contract.daysUntilExpiry} ${contract.daysUntilExpiry === 1 ? "day" : "days"}`,
       next_milestone: milestone ? `${milestone.label} · ${milestone.detail}` : null,
       probation_end_date: contract.probationEndDate ? formatDisplayDate(contract.probationEndDate) : null,
       base_salary:
@@ -259,7 +259,7 @@ export async function getRegisterRows(input: {
       start_date: startDate ? formatDisplayDate(startDate) : null,
       end_date: endDate ? formatDisplayDate(endDate) : null,
       contract_duration: startDate ? formatDuration(startDate, endDate) : null,
-      remaining_period: endDate ? (daysBetween(today, endDate) < 0 ? "Expired" : `${daysBetween(today, endDate)} days`) : null,
+      remaining_period: endDate ? (daysBetween(today, endDate) < 0 ? "Expired" : `${daysBetween(today, endDate)} ${daysBetween(today, endDate) === 1 ? "day" : "days"}`) : null,
       next_milestone: milestone ? `${milestone.label} · ${milestone.detail}` : null,
       acting_allowance: record.allowanceAmount ? formatMoney(record.allowanceAmount.toString(), { currency }) : null,
     };

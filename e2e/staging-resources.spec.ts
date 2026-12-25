@@ -27,7 +27,7 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
 
   // Quick actions for the everyday jobs (the admin may do all of them).
   const quick = page.getByTestId("overview-quick-actions");
-  for (const label of ["Quick issue and receive", "Register an asset", "Receive stock", "Issue stock", "Ask for stock", "Stock requests", "Spending report"]) {
+  for (const label of ["Issue", "Receive", "Register an asset"]) {
     await expect(quick.getByRole("button", { name: label, exact: true })).toBeVisible();
   }
 
@@ -44,21 +44,23 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   }
   await expect(menu.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");
 
-  // Figures from both engines; each opens its records.
-  const assets = page.getByTestId("overview-assets");
-  const stock = page.getByTestId("overview-stock");
-  await expect(assets.getByRole("link", { name: /Registered assets/ })).toHaveAttribute("href", "/assets");
-  await expect(stock.getByRole("link", { name: /Need restocking/ })).toHaveAttribute("href", "/assets/inventory?status=attention");
-  await expect(page.getByTestId("overview-attention").getByRole("heading", { name: "Needs attention" })).toBeVisible();
-
-  // A row opens its record (stock item, asset or leaver), or nothing needs attention.
-  const rows = page.getByTestId("overview-attention").getByRole("link");
-  if (await rows.count()) {
-    const href = (await rows.first().getAttribute("href"))!;
-    expect(href).toMatch(/^\/(assets\/inventory\?item=|assets\/[^/]+$|people\/employees\/[^/]+\/assets$)/);
+  // What to order comes first; each item opens its record and starts a requisition.
+  const reorder = page.getByTestId("overview-reorder");
+  if (await reorder.count()) {
+    await expect(reorder.getByRole("link").first()).toHaveAttribute("href", /^\/assets\/inventory\?item=/);
+    const start = reorder.locator('a[href^="/registry/new?"], [role="button"][href^="/registry/new?"]').last();
+    if (await start.count()) {
+      await start.click();
+      // Filled in, and nothing is issued until the person says so.
+      await expect(page.locator('input[name="subject"]')).toHaveValue(/^Reorder /, { timeout: 30_000 });
+      await expect(page.locator('textarea[name="description"]')).not.toHaveValue("");
+      await page.goto("/assets/overview");
+    }
   } else {
-    await expect(page.getByText("Nothing needs attention")).toBeVisible();
+    await expect(page.getByText("No stock to reorder")).toBeVisible();
   }
+  // Every asset figure is either a line to look at or part of All clear.
+  await expect(page.getByTestId("resource-overview").getByText(/Warranty has ended|Warranty ends within 90 days|Warranties are current/).first()).toBeVisible();
 
   // Old addresses keep working.
   await page.goto("/assets");
@@ -71,8 +73,8 @@ test("stock to reorder reaches Home's Needs you, and the header dot is not green
   await signIn(page);
   // Staging carries production's stock: check only when some of it needs ordering.
   await page.goto("/assets/overview");
-  await expect(page.getByTestId("overview-attention")).toBeVisible({ timeout: 30_000 });
-  const needing = page.getByTestId("overview-attention").locator('a[href^="/assets/inventory?item="]');
+  await expect(page.getByTestId("resource-overview")).toBeVisible({ timeout: 30_000 });
+  const needing = page.getByTestId("overview-reorder").locator('a[href^="/assets/inventory?item="]');
   test.skip((await needing.count()) === 0, "no stock at or below its reorder point on this copy");
 
   await page.goto("/");

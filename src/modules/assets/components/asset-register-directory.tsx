@@ -108,15 +108,15 @@ function WarrantyCountCell({ row, showCount }: { row: AssetRegisterRow; showCoun
   const counted = row.lastVerifiedAt;
   return (
     <span className="block min-w-0">
-      <span className={cn("flex items-center gap-1 whitespace-nowrap", warranty.className)} title={warranty.title}>
-        <WarrantyIcon aria-hidden className="size-3.5 shrink-0" />
-        {warranty.label}
+      <span className={cn("flex items-start gap-1", warranty.className)} title={warranty.title}>
+        <WarrantyIcon aria-hidden className="mt-[0.2em] size-3.5 shrink-0" />
+        <span className="min-w-0">{warranty.label}</span>
       </span>
       {showCount ? (
-        <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+        <span className="mt-0.5 flex items-start gap-1.5 text-xs text-muted-foreground">
           <span
             aria-hidden
-            className={cn("size-1.5 shrink-0 rounded-full", counted ? "bg-success" : "bg-warning")}
+            className={cn("mt-[0.4rem] size-1.5 shrink-0 rounded-full", counted ? "bg-success" : "bg-warning")}
           />
           {counted ? `Counted ${formatDisplayDate(counted)}` : "Not counted yet"}
         </span>

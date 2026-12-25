@@ -95,8 +95,9 @@ test.describe("administrator", () => {
 
   test("reports hub lists people and payroll reports", async ({ page }) => {
     await signIn(page, ADMIN);
-    await page.goto("/reports");
+    await page.goto("/reports?category=people");
     await expect(page.locator("main")).toContainText(/headcount/i);
+    await page.goto("/reports?category=payroll");
     await expect(page.locator("main")).toContainText(/remittance/i);
   });
 });

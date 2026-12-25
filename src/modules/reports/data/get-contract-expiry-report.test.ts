@@ -28,6 +28,7 @@ function contract(
     payBasis: "SALARIED",
     currency: "TTD",
     isCurrent: true,
+    endSettled: false,
     daysUntilExpiry: 120,
     daysUntilProbationEnd: null,
     expiryCategory: "LATER",

@@ -243,7 +243,7 @@ export async function getNeedsYouActions(
         title: "Asset maintenance due",
         shortTitle: `Arrange maintenance for ${count(maintenance.due, "asset", "assets")}`,
         reason: [maintenance.overdue ? `${maintenance.overdue} overdue` : null, soon ? `${soon} due within 30 days` : null].filter(Boolean).join(", "),
-        href: "/assets/overview#overview-attention",
+        href: "/assets/overview",
         urgency: maintenance.overdue > 0 ? "high" : "medium",
         category: "assets",
       });

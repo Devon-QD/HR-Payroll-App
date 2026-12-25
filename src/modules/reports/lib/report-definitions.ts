@@ -33,11 +33,9 @@ import {
   PAYROLL_PRIOR_EMPLOYMENT_VERIFY_CAPABILITIES,
 } from "@/src/modules/payroll/data/require-payroll-access";
 
-export type ReportCategoryId =
-  | "payroll"
-  | "people"
-  | "assets"
-  | "administration";
+import { REPORT_CATEGORY_LABELS, type ReportCategoryId } from "@/src/modules/reports/lib/report-category";
+
+export { REPORT_CATEGORY_LABELS, type ReportCategoryId };
 
 export type ReportDefinition = {
   id: string;
@@ -48,13 +46,6 @@ export type ReportDefinition = {
   icon: LucideIcon;
   /** Any of these permissions grants access (plus reports.view). */
   permissions: readonly string[];
-};
-
-export const REPORT_CATEGORY_LABELS: Record<ReportCategoryId, string> = {
-  payroll: "Payroll",
-  people: "People & HR",
-  assets: "Assets",
-  administration: "Administration",
 };
 
 export const REPORT_DEFINITIONS: ReportDefinition[] = [

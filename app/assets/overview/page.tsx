@@ -1,26 +1,49 @@
-import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { AlertTriangle, Boxes, CalendarClock, ChevronRight, LayoutDashboard, Layers, PackageOpen, PackageX, TrendingDown, UserRound, UserRoundMinus, Wrench } from "lucide-react";
+import type { ReactNode } from "react";
+import { LayoutDashboard } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
-import { EmptyState } from "@/src/components/app/states/states";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
-import { AssetCountFilters, type AssetCountFilter } from "@/src/modules/assets/components/asset-count-filters";
-import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
-import { getAssetOverview, getStockOverview, mergeAttention, type AttentionRow } from "@/src/modules/assets/data/get-resource-overview";
-import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { ClearLinks } from "@/src/core/dashboard/dashboard-spotlight";
+import { DecideButton, DecisionQueue } from "@/src/core/dashboard/decision-queue";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
+import { getAssetOverview, getStockOverview } from "@/src/modules/assets/data/get-resource-overview";
+import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
+import { assetsToLookAt, overviewSummary } from "@/src/modules/assets/lib/resource-overview";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { getRequisitionTypeId } from "@/src/modules/inventory/data/get-reorder";
+import { listRequests, requireRequestViewer, type RequestRow } from "@/src/modules/inventory/data/get-requests";
+import { reorderDetail, reorderHref } from "@/src/modules/inventory/lib/reorder";
+import { askedOn, requestAction, requestActionId, type RequestStep } from "@/src/modules/inventory/lib/request-actions";
+import { CountTile } from "@/src/modules/payroll/components/count-tile";
+import { todayIsoDate } from "@/src/lib/today";
 
 export const metadata: Metadata = { title: "Resources" };
 
-const BADGE: Record<AttentionRow["tone"], "destructive" | "warning" | "info"> = { danger: "destructive", warning: "warning", info: "info" };
+const LISTED = 6;
 
+function Card({ title, testId, action, children }: { title: string; testId: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="rounded-xl border bg-card shadow-card" data-testid={testId}>
+      <div className="flex min-h-13 flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
+        <h2 className="text-base font-semibold text-heading">{title}</h2>
+        {action}
+      </div>
+      <ul className="divide-y">{children}</ul>
+    </section>
+  );
+}
+
+const textLink = "text-sm font-medium text-primary underline-offset-4 hover:underline";
+
+/** Resources: what to order first, then who is waiting, then the assets to look at. */
 export default async function ResourceOverviewPage() {
   const [capabilities, enabled, organizationId] = await Promise.all([getUserCapabilities(), isFeatureEnabled("assets"), getSessionOrganizationId()]);
   if (!capabilities) redirect("/login");
@@ -30,95 +53,150 @@ export default async function ResourceOverviewPage() {
   const hasStock = capabilities.can("inventory.view");
   if (!hasAssets && !hasStock) notFound();
 
-  const [assets, stock] = await Promise.all([
-    hasAssets && assetAccess ? getAssetOverview(organizationId, assetAccess) : Promise.resolve(null),
-    hasStock ? getStockOverview(organizationId) : Promise.resolve(null),
+  const canIssue = capabilities.can("inventory.issue");
+  const canReceive = capabilities.can("inventory.receive");
+  const [assets, stock, requests, requisitionTypeId] = await Promise.all([
+    hasAssets && assetAccess ? getAssetOverview(organizationId, assetAccess) : null,
+    hasStock ? getStockOverview(organizationId) : null,
+    hasStock ? requireRequestViewer().then(listRequests) : null,
+    hasStock ? getRequisitionTypeId() : null,
   ]);
-  const attention = mergeAttention(stock?.list ?? [], assets?.assets ?? [], assets?.maintenance ?? [], assets?.leavers ?? []);
 
-  const assetFigures: AssetCountFilter[] = assets
-    ? [
-        { key: "all", tone: "default", icon: Layers, label: "Registered assets", count: assets.figures.total, href: "/assets", active: false },
-        { key: "assigned", tone: "info", icon: UserRound, label: "Assigned", count: assets.figures.assigned, href: "/assets?status=ASSIGNED", active: false },
-        { key: "available", tone: "success", icon: PackageOpen, label: "Available", count: assets.figures.available, href: "/assets?status=AVAILABLE", active: false },
-        { key: "repair", tone: "warning", icon: Wrench, label: "In repair", count: assets.figures.inRepair, href: "/assets?status=IN_REPAIR", active: false, attention: true },
-        { key: "attention", tone: "warning", icon: AlertTriangle, label: "Need attention", count: assets.figures.attention, href: "/assets?attention=required", active: false, attention: true, hint: "Warranty expired or ending within 90 days, or a loan overdue" },
-        { key: "maintenance", tone: "warning", icon: CalendarClock, label: "Maintenance due", count: assets.figures.maintenanceDue, href: "#overview-attention", active: false, attention: true, hint: "Overdue or due within 30 days" },
-        { key: "leaving", tone: "info", icon: UserRoundMinus, label: "With leavers", count: assets.figures.leaving, href: "/people/lifecycle", active: false, attention: true, hint: "Held by people who are leaving" },
-      ]
-    : [];
-  const stockFigures: AssetCountFilter[] = stock
-    ? [
-        { key: "items", tone: "default", icon: Boxes, label: "Stock items", count: stock.figures.items, href: "/assets/inventory", active: false },
-        { key: "restock", tone: "warning", icon: AlertTriangle, label: "Need restocking", count: stock.figures.restock, href: "/assets/inventory?status=attention", active: false, attention: true },
-        { key: "low", tone: "info", icon: TrendingDown, label: "Getting low", count: stock.figures.low, href: "/assets/inventory?status=low", active: false },
-        { key: "out", tone: "danger", icon: PackageX, label: "Out of stock", count: stock.figures.out, href: "/assets/inventory?status=out", active: false, attention: true },
-      ]
-    : [];
-
-  // The everyday jobs, one click from the overview (only those this person may do).
-  const quick = [
-    capabilities.can("inventory.issue") || capabilities.can("inventory.receive") ? { href: "/assets/inventory/quick", label: "Quick issue and receive" } : null,
-    capabilities.can("assets.manage") ? { href: "/assets/new", label: "Register an asset" } : null,
-    capabilities.can("inventory.receive") ? { href: "/assets/inventory/receive", label: "Receive stock" } : null,
-    capabilities.can("inventory.issue") ? { href: "/assets/inventory/issue", label: "Issue stock" } : null,
-    capabilities.can("inventory.request") && capabilities.employeeId ? { href: "/assets/inventory/requests/new", label: "Ask for stock" } : null,
-    hasStock ? { href: "/assets/inventory/requests", label: "Stock requests" } : null,
-    hasAssets ? { href: "/reports/assets/spending", label: "Spending report" } : null,
-  ].filter((q): q is { href: string; label: string } => q !== null);
+  const reorder = stock?.reorder ?? [];
+  // Oldest first, as on Stock requests.
+  const toDecide = (requests ?? []).filter((r) => r.waitingOnMe).reverse();
+  const toIssue = canIssue ? (requests ?? []).filter((r) => r.status === "APPROVED").reverse() : [];
+  const waiting: { request: RequestRow; step: RequestStep }[] = [
+    ...toDecide.map((request) => ({ request, step: "decide" as const })),
+    ...toIssue.map((request) => ({ request, step: "give out" as const })),
+  ];
+  const look = assets ? assetsToLookAt(assets.figures, todayIsoDate()) : { rows: [], clear: [] };
+  const clear = [
+    ...(stock && reorder.length === 0 ? [{ id: "stock", label: "No stock to reorder", href: "/assets/inventory" }] : []),
+    ...(requests && waiting.length === 0 ? [{ id: "requests", label: "No requests waiting for you", href: "/assets/inventory/requests" }] : []),
+    ...look.clear,
+  ];
 
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
-      <PageHeader title="Resources" description="Assets and stock in one place: what you have, and what needs someone." icon={LayoutDashboard} />
-      {quick.length > 0 ? (
-        <nav aria-label="Quick actions" className="mb-4 flex flex-wrap gap-2" data-testid="overview-quick-actions">
-          {quick.map((q, i) => (
-            <Button key={q.href} size="sm" variant={i === 0 ? "default" : "outline"} nativeButton={false} render={<Link href={q.href} />}>
-              {q.label}
-            </Button>
-          ))}
-        </nav>
-      ) : null}
+      <PageHeader
+        title="Resources"
+        description={overviewSummary({ reorder: reorder.length, decide: toDecide.length, giveOut: toIssue.length })}
+        icon={LayoutDashboard}
+        actions={
+          <nav aria-label="Quick actions" className="flex flex-wrap gap-2" data-testid="overview-quick-actions">
+            {canIssue ? (
+              <Button nativeButton={false} render={<Link href="/assets/inventory/quick" />}>
+                Issue
+              </Button>
+            ) : null}
+            {canReceive ? (
+              <Button variant="outline" nativeButton={false} render={<Link href="/assets/inventory/quick?mode=receive" />}>
+                Receive
+              </Button>
+            ) : null}
+            {capabilities.can("assets.manage") ? (
+              <Button variant="outline" nativeButton={false} render={<Link href="/assets/new" />}>
+                Register an asset
+              </Button>
+            ) : null}
+          </nav>
+        }
+      />
       {hasAssets && assetAccess ? <AssetSectionTabs access={assetAccess} current="overview" /> : null}
 
-      <div className="grid gap-5" data-testid="resource-overview">
-        {assets ? (
-          <section aria-labelledby="overview-assets" className="grid gap-2" data-testid="overview-assets">
-            <h2 id="overview-assets" className="text-sm font-semibold text-muted-foreground">Assets</h2>
-            <AssetCountFilters items={assetFigures} variant="strip" ariaLabel="Asset figures" />
-          </section>
-        ) : null}
-        {stock ? (
-          <section aria-labelledby="overview-stock" className="grid gap-2" data-testid="overview-stock">
-            <h2 id="overview-stock" className="text-sm font-semibold text-muted-foreground">Inventory</h2>
-            <AssetCountFilters items={stockFigures} variant="strip" ariaLabel="Stock figures" />
-          </section>
-        ) : null}
-
-        <section aria-labelledby="overview-attention" className="rounded-xl border bg-card" data-testid="overview-attention">
-          <h2 id="overview-attention" className="border-b px-4 py-3 text-base font-semibold">Needs attention</h2>
-          {attention.length === 0 ? (
-            <div className="p-4">
-              <EmptyState title="Nothing needs attention" description="Stock is above its reorder points, warranties are current, no loans are overdue and no maintenance is due." />
-            </div>
-          ) : (
-            <ul className="divide-y">
-              {attention.map((row) => (
-                <li key={row.key}>
-                  <Link href={row.href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{row.title}</span>
-                      <span className="block truncate text-sm text-muted-foreground">{row.detail}</span>
-                    </span>
-                    <Badge variant={BADGE[row.tone]}>{row.badge}</Badge>
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                  </Link>
+      <DecisionQueue actions={waiting.map(({ request, step }) => requestAction(request, step))}>
+        <div className="grid gap-4" data-testid="resource-overview">
+          {reorder.length > 0 ? (
+            <Card
+              title={`Reorder ${reorder.length}`}
+              testId="overview-reorder"
+              action={
+                requisitionTypeId && reorder.length > 1 ? (
+                  <Button size="sm" variant="outline" nativeButton={false} render={<Link href={reorderHref(requisitionTypeId, reorder)} />}>
+                    {reorder.length === 2 ? "Reorder both" : `Reorder all ${reorder.length}`}
+                  </Button>
+                ) : null
+              }
+            >
+              {reorder.slice(0, LISTED).map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+                  <span className="min-w-0 flex-1 basis-48">
+                    <Link href={`/assets/inventory?item=${item.id}`} className="block font-medium break-words text-heading underline-offset-4 hover:underline">
+                      {item.name}
+                    </Link>
+                    <span className="block text-sm text-muted-foreground">{reorderDetail(item)}</span>
+                  </span>
+                  <Badge variant={item.stock === "reorder" ? "warning" : "destructive"}>{item.stock === "out" ? "Out of stock" : item.stock === "critical" ? "Critical" : "Low"}</Badge>
+                  {requisitionTypeId ? (
+                    <Button size="sm" className="max-md:h-10" nativeButton={false} aria-label={`Reorder ${item.name}`} render={<Link href={reorderHref(requisitionTypeId, [item])} />}>
+                      {item.suggested ? `Reorder ${item.suggested}` : "Reorder"}
+                    </Button>
+                  ) : null}
                 </li>
               ))}
-            </ul>
-          )}
-        </section>
-      </div>
+              {reorder.length > LISTED ? (
+                <li className="px-4 py-3">
+                  <Link href="/assets/inventory?status=attention" className={textLink}>
+                    See all {reorder.length}
+                  </Link>
+                </li>
+              ) : null}
+            </Card>
+          ) : null}
+
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {waiting.length > 0 ? (
+              <Card title="Requests" testId="overview-requests" action={<Link href="/assets/inventory/requests" className={textLink}>See all</Link>}>
+                {waiting.slice(0, LISTED).map(({ request, step }) => (
+                  <li key={requestActionId(request, step)} className="flex items-center gap-3 px-4 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium break-words text-heading">{request.forName}</span>
+                      <span className="block text-sm break-words text-muted-foreground">
+                        {request.items} · {step === "decide" ? `asked ${askedOn(request)}` : "approved"}
+                      </span>
+                    </span>
+                    <DecideButton id={requestActionId(request, step)} name={request.forName} label={step === "decide" ? "Decide" : "Give out"} />
+                  </li>
+                ))}
+              </Card>
+            ) : null}
+            {look.rows.length > 0 ? (
+              <Card title="Assets to look at" testId="overview-assets" action={<Link href="/assets" className={textLink}>Open register</Link>}>
+                {look.rows.map((row) => (
+                  <li key={row.id} className="flex items-center gap-3 px-4 py-3">
+                    <CountTile tone={row.tone} count={row.count} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium text-heading">{row.title}</span>
+                      <span className="block text-sm text-muted-foreground">{row.detail}</span>
+                    </span>
+                    <Link href={row.href} aria-label={`${row.action}: ${row.title}`} className={`${textLink} shrink-0`}>
+                      {row.action}
+                    </Link>
+                  </li>
+                ))}
+              </Card>
+            ) : null}
+          </div>
+
+          {/* Due soon, one by one: each opens its asset. */}
+          {assets && assets.maintenance.length > 0 ? (
+            <Card title="Maintenance due" testId="overview-maintenance">
+              {assets.maintenance.slice(0, LISTED).map((row) => (
+                <li key={row.key} className="flex items-center gap-3 px-4 py-3">
+                  <Link href={row.href} className="min-w-0 flex-1 underline-offset-4 hover:underline">
+                    <span className="block font-medium text-heading">{row.title}</span>
+                    <span className="block text-sm text-muted-foreground">{row.detail}</span>
+                  </Link>
+                  <Badge variant={row.tone === "warning" ? "warning" : "info"}>{row.tone === "warning" ? "Overdue" : "Due soon"}</Badge>
+                </li>
+              ))}
+            </Card>
+          ) : null}
+
+          {clear.length > 0 ? <ClearLinks items={clear} lead /> : null}
+        </div>
+      </DecisionQueue>
     </PageShell>
   );
 }

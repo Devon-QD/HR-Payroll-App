@@ -92,8 +92,8 @@ test("account mapping and the payroll journal in three import formats", async ({
   await expect(page.getByTestId("journal-balanced").first()).toBeVisible({ timeout: SETTLE });
 
   // On the reports hub.
-  await page.goto("/reports");
-  await expect(page.getByText("Payroll journal (accounting export)").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+  await page.goto("/reports?category=payroll");
+  await expect(page.getByText("Payroll journal").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
 
   // Put the defaults back.
   await page.goto("/payroll/settings/accounting");
