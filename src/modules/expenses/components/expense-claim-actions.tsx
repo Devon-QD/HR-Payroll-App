@@ -13,6 +13,7 @@ import {
   deleteExpenseClaim,
   type ExpenseFormState,
 } from "@/src/modules/expenses/actions/manage-expense-claims";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ExpenseFormState = { status: "idle", message: "" };
 
@@ -23,7 +24,7 @@ export function ExpenseDecisionForm({ claimId }: { claimId: string }) {
   // Return and Reject first ask for the reason, then submit on a second click.
   const [asking, setAsking] = useState<"return" | "reject" | null>(null);
   return (
-    <form action={run} className="space-y-3" data-testid="expense-decision">
+    <form onSubmit={submitKeepingValues(run)} className="space-y-3" data-testid="expense-decision">
       <input type="hidden" name="id" value={claimId} />
       <label className="block text-sm font-medium">
         {asking === "return" ? "What should they change?" : asking === "reject" ? "Why is it rejected?" : "Note (optional)"}
@@ -63,7 +64,7 @@ export function CancelExpenseButton({ claimId }: { claimId: string }) {
   const router = useRouter();
   const [run, pending] = useToastAction(cancelExpenseClaim, idle, () => router.refresh());
   return (
-    <form action={run}>
+    <form onSubmit={submitKeepingValues(run)}>
       <input type="hidden" name="id" value={claimId} />
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>
         {pending ? "Cancelling…" : "Cancel claim"}
@@ -86,7 +87,7 @@ export function DeleteExpenseButton({ claimId, claimNumber }: { claimId: string;
     );
   }
   return (
-    <form action={run} className="w-full space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="delete-expense-form">
+    <form onSubmit={submitKeepingValues(run)} className="w-full space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="delete-expense-form">
       <input type="hidden" name="id" value={claimId} />
       <label className="block text-sm font-medium">
         Why delete {claimNumber}?

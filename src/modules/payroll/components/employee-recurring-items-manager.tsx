@@ -2,7 +2,7 @@
 
 import { humanizeEnum } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Repeat, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,6 +18,8 @@ import {
 } from "@/src/modules/payroll/actions/manage-payroll-recurring-components";
 import type { EmployeeRecurringItemRecord } from "@/src/modules/payroll/data/get-payroll-recurring-components";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: PayrollComponentFormState = {
   status: "idle",
@@ -207,9 +209,9 @@ function AssignmentForm({
   definitions?: DefinitionOption[];
   onSuccess?: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveEmployeeRecurringItem,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [selectedDefinitionId, setSelectedDefinitionId] = useState(
     item?.definitionId ?? definitions?.[0]?.id ?? "",
@@ -230,9 +232,10 @@ function AssignmentForm({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className="grid gap-3 rounded-md border border-border/70 bg-muted/10 p-4 md:grid-cols-2"
     >
+        <UnsavedFormGuard state={state} />
       <input type="hidden" name="employeeId" value={employeeId} />
       {item ? <input type="hidden" name="id" value={item.id} /> : null}
 

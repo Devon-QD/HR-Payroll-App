@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/src/components/app/link";
-import { useActionState, useMemo } from "react";
+import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import {
   previewPaymentInstructionImportAction,
   type PaymentInstructionImportActionState,
 } from "@/src/modules/payroll/actions/manage-payment-instructions";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const ISSUE_LIMIT = 50;
 
@@ -19,13 +20,13 @@ const initial: PaymentInstructionImportActionState = {
 };
 
 export function PaymentInstructionImportForm() {
-  const [previewState, previewAction, previewPending] = useActionState(
+  const [previewState, previewAction, previewPending] = useKeepValuesFormAction(
     previewPaymentInstructionImportAction,
-    initial,
+    initial, { resetOnSuccess: true },
   );
-  const [commitState, commitAction, commitPending] = useActionState(
+  const [commitState, commitAction, commitPending] = useKeepValuesFormAction(
     commitPaymentInstructionImportAction,
-    initial,
+    initial, { resetOnSuccess: true },
   );
 
   const preview = useMemo(() => {
@@ -75,7 +76,7 @@ export function PaymentInstructionImportForm() {
         </Button>
       </div>
 
-      <form action={previewAction} className="grid gap-4 rounded-lg border p-4">
+      <form onSubmit={previewAction} className="grid gap-4 rounded-lg border p-4">
         <div className="grid gap-2">
           <label className="text-sm font-medium" htmlFor="mode">
             Import mode
@@ -143,7 +144,7 @@ export function PaymentInstructionImportForm() {
             </ul>
           ) : null}
 
-          <form action={commitAction} className="flex flex-wrap gap-2">
+          <form onSubmit={commitAction} className="flex flex-wrap gap-2">
             <input type="hidden" name="csvText" value={previewState.csvText ?? ""} />
             <input type="hidden" name="mode" value={previewState.mode ?? "CREATE_ONLY"} />
             <Button

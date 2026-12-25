@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DeleteMenuItem } from "@/src/components/app/collection/delete-menu-item";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -371,51 +371,7 @@ export function QualificationForm({
             mode === "create" ? "Add qualification" : "Edit qualification"
           }
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-          actions={
-            <FormPageActions cancelHref={cancelHref}>
-              <Button
-                type="submit"
-                name="intent"
-                value="save"
-                disabled={pending}
-              >
-                <Save />
-                {pending ? "Saving…" : "Save"}
-              </Button>
-              {mode === "create" ? (
-                <OverflowMenu
-                  label="Qualification form actions"
-                  items={[
-                    {
-                      key: "add-another",
-                      label: pending ? "Saving…" : "Save & add another",
-                      disabled: pending,
-                      onSelect: () => {
-                        addAnotherSubmitRef.current?.click();
-                      },
-                    },
-                  ]}
-                />
-              ) : initial && deletionAllowed ? (
-                // Delete is the last item of the record's ⋯ menu (v0.215.0).
-                <OverflowMenu label="Qualification actions" items={[]} testId="qualification-actions">
-                  <DeleteMenuItem
-                    separated={false}
-                    noun="qualification"
-                    name={initial.programme ?? initial.customTypeLabel ?? undefined}
-                    removes={initial.hasAttachment ? ["All its subjects and grades", "Its attached file"] : ["All its subjects and grades"]}
-                    testId="delete-qualification"
-                    onConfirm={() => {
-                      const formData = new FormData();
-                      formData.set("employeeId", employee.id);
-                      formData.set("documentId", initial.id);
-                      return deleteEmployeeQualificationDocument(formData);
-                    }}
-                  />
-                </OverflowMenu>
-              ) : null}
-            </FormPageActions>
-          }
+          
         />
 
         <section className="mb-6 space-y-2 rounded-lg border border-border/70 bg-muted/20 p-4">
@@ -922,7 +878,50 @@ export function QualificationForm({
             </div>
           </section>
         ) : null}
-      </form>
+      <FormSaveBar state={state} cancelHref={cancelHref}>
+              <Button
+                type="submit"
+                name="intent"
+                value="save"
+                disabled={pending}
+              >
+                <Save />
+                {pending ? "Saving…" : "Save"}
+              </Button>
+              {mode === "create" ? (
+                <OverflowMenu
+                  label="Qualification form actions"
+                  items={[
+                    {
+                      key: "add-another",
+                      label: pending ? "Saving…" : "Save & add another",
+                      disabled: pending,
+                      onSelect: () => {
+                        addAnotherSubmitRef.current?.click();
+                      },
+                    },
+                  ]}
+                />
+              ) : initial && deletionAllowed ? (
+                // Delete is the last item of the record's ⋯ menu (v0.215.0).
+                <OverflowMenu label="Qualification actions" items={[]} testId="qualification-actions">
+                  <DeleteMenuItem
+                    separated={false}
+                    noun="qualification"
+                    name={initial.programme ?? initial.customTypeLabel ?? undefined}
+                    removes={initial.hasAttachment ? ["All its subjects and grades", "Its attached file"] : ["All its subjects and grades"]}
+                    testId="delete-qualification"
+                    onConfirm={() => {
+                      const formData = new FormData();
+                      formData.set("employeeId", employee.id);
+                      formData.set("documentId", initial.id);
+                      return deleteEmployeeQualificationDocument(formData);
+                    }}
+                  />
+                </OverflowMenu>
+              ) : null}
+            </FormSaveBar>
+</form>
 
     </PageShell>
   );

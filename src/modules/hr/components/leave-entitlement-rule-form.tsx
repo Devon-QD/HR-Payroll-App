@@ -12,6 +12,7 @@ import {
 } from "@/src/modules/hr/actions/manage-leave-entitlement-rule";
 import type { LeaveTypeDetailRecord } from "@/src/modules/hr/data/get-leave-types";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: LeaveEntitlementFormState = {
   status: "idle",
@@ -42,6 +43,7 @@ export function LeaveEntitlementRuleForm({
 
   return (
     <form onSubmit={formAction} className="grid gap-4 md:grid-cols-2">
+        <UnsavedFormGuard state={state} />
       <input type="hidden" name="leaveTypeId" value={leaveTypeId} />
       {rule && <input type="hidden" name="id" value={rule.id} />}
       <input type="hidden" name="yearFields" value="1" />

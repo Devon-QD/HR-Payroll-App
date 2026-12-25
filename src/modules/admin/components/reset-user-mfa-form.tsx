@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldOff } from "lucide-react";
 import { toast } from "sonner";
@@ -11,13 +11,14 @@ import {
   resetUserMfa,
   type ResetUserMfaFormState,
 } from "@/src/modules/admin/actions/reset-user-mfa";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ResetUserMfaFormState = { status: "idle", message: "" };
 
 export function ResetUserMfaForm({ userId }: { userId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(resetUserMfa, initialState);
+  const [state, action, pending] = useKeepValuesFormAction(resetUserMfa, initialState, { resetOnSuccess: true });
 
   useEffect(() => {
     if (state.status === "success") {
@@ -37,7 +38,7 @@ export function ResetUserMfaForm({ userId }: { userId: string }) {
   }
 
   return (
-    <form action={action} className="max-w-xl space-y-3 rounded-xl border border-border p-4">
+    <form onSubmit={action} className="max-w-xl space-y-3 rounded-xl border border-border p-4">
       <input type="hidden" name="userId" value={userId} />
       <p className="text-sm">
         Use this when the person lost their phone. Their authenticator and

@@ -11,6 +11,7 @@ import {
   type EarlyExitGratuity,
 } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import { useToastAction } from "@/src/modules/registry/components/ui";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 /**
  * The choice when a contract ends early: gratuity for the time worked, or
@@ -39,7 +40,7 @@ export function EarlyExitGratuityForm({
   };
 
   return (
-    <form action={dispatch} data-testid="early-exit-gratuity">
+    <form onSubmit={submitKeepingValues(dispatch)} data-testid="early-exit-gratuity">
       <input type="hidden" name="contractId" value={contractId} />
       <fieldset disabled={pending} className={compact ? "space-y-1.5" : "space-y-3"}>
         <legend className={compact ? "sr-only" : "text-sm font-medium"}>What gratuity should this person get?</legend>

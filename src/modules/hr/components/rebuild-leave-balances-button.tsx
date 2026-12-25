@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
@@ -9,6 +9,7 @@ import {
   rebuildLeaveBalancesForLeaveType,
   type LeaveEntitlementFormState,
 } from "@/src/modules/hr/actions/manage-leave-entitlement-rule";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveEntitlementFormState = {
   status: "idle",
@@ -20,9 +21,9 @@ export function RebuildLeaveBalancesButton({
 }: {
   leaveTypeId: string;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     rebuildLeaveBalancesForLeaveType,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function RebuildLeaveBalancesButton({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="leaveTypeId" value={leaveTypeId} />
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
         <RefreshCw />

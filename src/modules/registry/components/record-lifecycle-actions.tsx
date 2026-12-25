@@ -273,7 +273,7 @@ export function MoveToBinDialog({
 export function RestoreFromBinButton({ recordId }: { recordId: string }) {
   const [, action, pending] = useToastAction(restoreFromRecycleBinAction, IDLE);
   return (
-    <form action={action}>
+    <form onSubmit={submitKeepingValues(action)}>
       <input type="hidden" name="recordId" value={recordId} />
       <Button type="submit" size="sm" disabled={pending}>
         <ArchiveRestore />

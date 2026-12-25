@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import {
   sendSystemTestEmail,
   type SystemEmailActionState,
 } from "@/src/modules/admin/actions/manage-system-email";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: SystemEmailActionState = {
   status: "idle",
@@ -17,9 +18,9 @@ const initialState: SystemEmailActionState = {
 };
 
 export function SystemEmailTestForm() {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     sendSystemTestEmail,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export function SystemEmailTestForm() {
   }, [state]);
 
   return (
-    <form action={action} className="flex flex-col gap-3 md:flex-row">
+    <form onSubmit={action} className="flex flex-col gap-3 md:flex-row">
       <Input
         name="recipientEmail"
         type="email"

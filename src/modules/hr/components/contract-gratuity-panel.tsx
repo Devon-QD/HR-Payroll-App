@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import {
 import { EarlyExitGratuityForm } from "@/src/modules/payroll/components/early-exit-gratuity-form";
 import { EARLY_EXIT_LABELS } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import type { GratuitySettlementDetail } from "@/src/modules/payroll/data/get-gratuity-settlements";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: GratuitySettlementFormState = {
   status: "idle",
@@ -56,7 +57,7 @@ function ActionForm({
   children: React.ReactNode;
   hidden: Record<string, string>;
 }) {
-  const [state, formAction, pending] = useActionState(action, idle);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, idle, { resetOnSuccess: true });
 
   useEffect(() => {
     if (state.status === "error") {
@@ -67,7 +68,7 @@ function ActionForm({
   }, [state]);
 
   return (
-    <form action={formAction} className="inline-flex">
+    <form onSubmit={formAction} className="inline-flex">
       {Object.entries(hidden).map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}

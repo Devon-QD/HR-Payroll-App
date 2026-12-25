@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "@/src/components/app/link";
 import { useRouter } from "next/navigation";
 import { ClipboardList } from "lucide-react";
@@ -29,6 +29,7 @@ import {
   supportsCredentialUpload,
   type EmployeeFileChecklistStatus,
 } from "@/src/modules/hr/lib/employee-file-checklist";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ChecklistActionState = {
   status: "idle",
@@ -58,14 +59,14 @@ function NotApplicableForm({
   itemType: string;
   notApplicable: boolean;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     setChecklistItemNotApplicable,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={action} className="inline">
+    <form onSubmit={action} className="inline">
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="itemType" value={itemType} />
       <input
@@ -87,14 +88,14 @@ function CredentialUploadForm({
   employeeId: string;
   itemType: string;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     uploadChecklistCredentialDocument,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
+    <form onSubmit={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="itemType" value={itemType} />
       <Input
@@ -120,13 +121,13 @@ function AssumptionControls({
   status: EmployeeFileChecklistStatus;
   compact?: boolean;
 }) {
-  const [signState, signAction, signPending] = useActionState(
+  const [signState, signAction, signPending] = useKeepValuesFormAction(
     markAssumptionOfDutySigned,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
-  const [uploadState, uploadAction, uploadPending] = useActionState(
+  const [uploadState, uploadAction, uploadPending] = useKeepValuesFormAction(
     uploadChecklistDirectAttachment,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(signState);
   useActionToast(uploadState);
@@ -135,7 +136,7 @@ function AssumptionControls({
     <div className={compact ? "flex items-center gap-2" : "flex flex-col items-end gap-2"}>
       <div className="flex flex-wrap justify-end gap-2">
         {status === "SIGNED" ? (
-          <form action={signAction}>
+          <form onSubmit={signAction}>
             <input type="hidden" name="employeeId" value={employeeId} />
             <input type="hidden" name="clear" value="1" />
             <Button
@@ -148,7 +149,7 @@ function AssumptionControls({
             </Button>
           </form>
         ) : (
-          <form action={signAction}>
+          <form onSubmit={signAction}>
             <input type="hidden" name="employeeId" value={employeeId} />
             <Button type="submit" size="sm" disabled={signPending}>
               Mark signed
@@ -170,7 +171,7 @@ function AssumptionControls({
       </div>
       {compact ? null : (
       <form
-        action={uploadAction}
+        onSubmit={uploadAction}
         className="flex flex-wrap items-center justify-end gap-2"
       >
         <input type="hidden" name="employeeId" value={employeeId} />

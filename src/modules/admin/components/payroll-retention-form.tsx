@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import { setPayrollRetention, type PayrollRetentionState } from "@/src/modules/admin/actions/payroll-retention";
 import { MAX_RETENTION_YEARS, SUGGESTED_RETENTION_YEARS } from "@/src/modules/payroll/lib/payroll-retention";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: PayrollRetentionState = { status: "idle", message: "" };
 
@@ -17,7 +18,7 @@ export function PayrollRetentionForm({ years, canChange }: { years: number | nul
   const [value, setValue] = useState(saved);
   const [run, pending] = useToastAction(setPayrollRetention, idle, () => router.refresh());
   return (
-    <form action={run} className="space-y-3" data-testid="payroll-retention-form">
+    <form onSubmit={submitKeepingValues(run)} className="space-y-3" data-testid="payroll-retention-form">
       <label className="block space-y-1.5" htmlFor="retention-years">
         <span className="block text-sm font-semibold text-heading">Keep posted payroll for (years)</span>
         <Input

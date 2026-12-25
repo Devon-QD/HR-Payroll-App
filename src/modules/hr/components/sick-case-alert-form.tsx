@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import { saveSickCaseAlertSettings, type SickCaseAlertState } from "@/src/modules/hr/actions/sick-case-alert-settings";
 import { DEFAULT_SICK_CASE_ALERTS, type SickCaseAlertSettings } from "@/src/modules/hr/lib/sick-case-alerts";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: SickCaseAlertState = { status: "idle", message: "" };
 
@@ -22,7 +23,7 @@ export function SickCaseAlertForm({ settings }: { settings: SickCaseAlertSetting
   const router = useRouter();
   const [run, pending] = useToastAction(saveSickCaseAlertSettings, idle, () => router.refresh());
   return (
-    <form action={run} className="space-y-3" data-testid="sick-case-alert-form">
+    <form onSubmit={submitKeepingValues(run)} className="space-y-3" data-testid="sick-case-alert-form">
       <p className="text-sm text-muted-foreground">
         Reminders show on Home and the calendar for people who decide sick leave. Pay held until decided always shows, from a week before the first held day.
       </p>

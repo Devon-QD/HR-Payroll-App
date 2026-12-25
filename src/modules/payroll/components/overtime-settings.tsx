@@ -27,6 +27,7 @@ import {
   type OvertimeVersion,
   type OvertimeWhen,
 } from "@/src/modules/payroll/lib/overtime-rules";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const SELECT = "flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm";
 const LABEL = "text-sm font-medium";
@@ -228,6 +229,7 @@ function OvertimeEditor({
         onSave(draft);
       }}
     >
+      <UnsavedFormGuard />
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{isNew ? "New overtime rules" : "Change overtime rules"}</h3>
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} aria-label="Close without saving">

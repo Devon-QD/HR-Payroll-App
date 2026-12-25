@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,6 +11,8 @@ import Link from "@/src/components/app/link";
 import { todayIsoDate } from "@/src/lib/today";
 import { deployAssets, type DeployState } from "@/src/modules/assets/actions/deploy-assets";
 import type { DeployRow } from "@/src/modules/assets/data/get-deploy";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const selectClass = "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2 text-sm";
 const initialState: DeployState = { status: "idle", message: "", results: [] };
@@ -35,7 +37,7 @@ export function DeployForm({
 }) {
   const [formKey, setFormKey] = useState(0);
   // Deployed machines leave the shelf, and the last one takes this form with it: toast from the result.
-  const [state, formAction, pending] = useActionState(async (prev: DeployState, formData: FormData) => {
+  const [state, formAction, pending] = useKeepValuesFormAction(async (prev: DeployState, formData: FormData) => {
     const result = await deployAssets(prev, formData);
     if (result.status === "error") toast.error(result.message);
     if (result.status === "success") {
@@ -43,7 +45,7 @@ export function DeployForm({
       setFormKey((k) => k + 1);
     }
     return result;
-  }, initialState);
+  }, initialState, { resetOnSuccess: true });
   const [choices, setChoices] = useState<Record<string, RowChoice>>(() => Object.fromEntries(rows.map((r) => [r.id, { on: false, kind: "employee" }])));
   const failed = new Map(state.results.filter((r) => !r.ok).map((r) => [r.assetId, r.message]));
 
@@ -51,7 +53,8 @@ export function DeployForm({
   const set = (id: string, next: Partial<RowChoice>) => setChoices((c) => ({ ...c, [id]: { ...(c[id] ?? { on: false, kind: "employee" }), ...next } }));
 
   return (
-    <form action={formAction} key={formKey} className="space-y-4" data-testid="deploy-form">
+    <form onSubmit={formAction} key={formKey} className="space-y-4" data-testid="deploy-form">
+        <UnsavedFormGuard state={state} />
       <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">Deployed on</span>

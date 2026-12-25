@@ -13,6 +13,7 @@ import { useToastAction } from "@/src/lib/use-toast-action";
 import { type ChangeRequestFormState, decideChangeRequest, withdrawEnteredBankChange } from "@/src/modules/hr/actions/employee-change-requests";
 import { ChangeLines, STATUS_LABEL } from "@/src/modules/hr/components/my-details-changes";
 import type { ChangeRequestRow } from "@/src/modules/hr/data/get-employee-change-requests";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ChangeRequestFormState = { status: "idle", message: "" };
 
@@ -20,7 +21,7 @@ const idle: ChangeRequestFormState = { status: "idle", message: "" };
 export function WithdrawEnteredForm({ requestId }: { requestId: string }) {
   const [action, pending] = useToastAction(withdrawEnteredBankChange, idle);
   return (
-    <form action={action}>
+    <form onSubmit={submitKeepingValues(action)}>
       <input type="hidden" name="requestId" value={requestId} />
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
         Withdraw
@@ -53,7 +54,7 @@ export function DecideForm({ row, viewerUserId, viewerEmployeeId, now, onDone }:
   const waiting = row.kind === "BANK" && row.availableFrom && row.availableFrom > now;
 
   return (
-    <form action={action} className="flex flex-col gap-2 sm:items-end" data-testid="decide-change-request">
+    <form onSubmit={submitKeepingValues(action)} className="flex flex-col gap-2 sm:items-end" data-testid="decide-change-request">
       <input type="hidden" name="requestId" value={row.id} />
       {rejecting ? (
         <Textarea

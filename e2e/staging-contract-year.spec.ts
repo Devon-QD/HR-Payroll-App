@@ -111,21 +111,19 @@ async function vacationToReview(page: Page, start: string, end: string) {
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
   await form.getByRole("button", { name: /Vacation/ }).first().click();
-  await form.getByRole("button", { name: "Continue" }).click();
-  await form.getByLabel("Start date").fill(start);
-  await form.getByLabel("End date").fill(end);
-  await form.getByRole("button", { name: "Continue" }).click();
-  await expect(form.getByText("Chargeable days")).toBeVisible();
+  await form.getByLabel("First day").fill(start);
+  await form.getByLabel("Last day").fill(end);
+  await expect(form.getByTestId("leave-days-result")).toBeVisible();
   return form;
 }
 
 async function continueToReview(page: Page) {
   const form = page.locator("form").first();
   for (let i = 0; i < 6; i += 1) {
-    if (await form.getByRole("heading", { name: /review & submit/i }).isVisible().catch(() => false)) break;
+    if (await form.getByRole("heading", { name: /check your request/i }).isVisible().catch(() => false)) break;
     await form.getByRole("button", { name: "Continue" }).click();
   }
-  await expect(form.getByRole("heading", { name: /review & submit/i })).toBeVisible();
+  await expect(form.getByRole("heading", { name: /check your request/i })).toBeVisible();
 }
 
 test("check: vacation in contract year 2 can be booked before that year starts", async ({ page }) => {
@@ -143,10 +141,10 @@ test("check: vacation in contract year 2 can be booked before that year starts",
   const year = form.getByTestId("leave-request-year");
   await expect(year).toContainText("These dates fall in contract year 2");
   await expect(year).toContainText(/That year allows 20 days/);
-  await expect(form.getByText("Available that year")).toBeVisible();
+  await expect(form.getByTestId("leave-days-result")).toContainText(/left after this/);
 
   await continueToReview(page);
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL(/\/people\/leave\/[^/]+$/, { timeout: 30_000 });
   writeFileSync(REQUEST_FILE, new URL(page.url()).pathname);
 
@@ -167,7 +165,7 @@ test("check: leave after the contract end is refused", async ({ page }) => {
   await signIn(page, EMPLOYEE);
   await vacationToReview(page, AFTER_END_DAY, AFTER_END_DAY);
   await continueToReview(page);
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText(/must fall entirely within the selected contract period/).first()).toBeVisible();
   await expect(page).toHaveURL(/\/leave\/new/);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ import {
   ASSET_TYPES,
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: VerificationFormState = {
   status: "idle",
@@ -44,14 +45,14 @@ export function CreateVerificationCampaignForm({
 }: {
   locations: AssetLocationOption[];
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     createVerificationCampaign,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={formAction} className="grid max-w-lg gap-3">
+    <form onSubmit={formAction} className="grid max-w-lg gap-3">
       <div>
         <label htmlFor="verification-name" className="text-xs text-muted-foreground">
           Campaign name
@@ -147,14 +148,14 @@ export function StartVerificationCampaignButton({
 }: {
   campaignId: string;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     startVerificationCampaign,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="campaignId" value={campaignId} />
       <Button type="submit" disabled={pending}>
         {pending ? "Starting…" : "Start & snapshot"}
@@ -168,14 +169,14 @@ export function CloseVerificationCampaignButton({
 }: {
   campaignId: string;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     closeVerificationCampaign,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="campaignId" value={campaignId} />
       <Button type="submit" variant="outline" disabled={pending}>
         {pending ? "Closing…" : "Close campaign"}
@@ -189,14 +190,14 @@ export function CancelVerificationCampaignButton({
 }: {
   campaignId: string;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     cancelVerificationCampaign,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="campaignId" value={campaignId} />
       <Button type="submit" variant="ghost" disabled={pending}>
         {pending ? "Cancelling…" : "Cancel"}
@@ -214,15 +215,15 @@ export function RecordObservationForm({
   assetId: string;
   compact?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     recordVerificationObservation,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className={compact ? "grid gap-2" : "grid gap-3 sm:grid-cols-2"}
     >
       <input type="hidden" name="campaignId" value={campaignId} />
@@ -293,9 +294,9 @@ export function ReconcileLineForm({
   lineId: string;
   observation: string;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     reconcileVerificationLine,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
@@ -314,7 +315,7 @@ export function ReconcileLineForm({
         : [{ value: "NONE", label: "Acknowledge (no register change)" }];
 
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
+    <form onSubmit={formAction} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="lineId" value={lineId} />
       <div>
         <label className="text-xs text-muted-foreground" htmlFor={`rec-${lineId}`}>
@@ -361,14 +362,14 @@ export function EditVerificationCampaignButton({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(async (previous: VerificationFormState, formData: FormData) => {
+  const [state, formAction, pending] = useKeepValuesFormAction(async (previous: VerificationFormState, formData: FormData) => {
     const result = await updateVerificationCampaign(previous, formData);
     if (result.status === "success") {
       setOpen(false);
       router.refresh();
     }
     return result;
-  }, initialState);
+  }, initialState, { resetOnSuccess: true });
   useActionToast(state);
   const isDraft = campaign.status === "DRAFT";
 
@@ -388,7 +389,7 @@ export function EditVerificationCampaignButton({
                 : "It has started, so the list of assets is fixed. You can still change the name and notes."}
             </DialogDescription>
           </DialogHeader>
-          <form action={formAction} className="grid gap-3">
+          <form onSubmit={formAction} className="grid gap-3">
             <input type="hidden" name="campaignId" value={campaign.id} />
             <div>
               <label htmlFor="verification-edit-name" className="text-xs text-muted-foreground">

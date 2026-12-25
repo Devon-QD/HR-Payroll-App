@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { CalendarClock, Plus, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,6 +23,7 @@ import {
 } from "@/src/modules/assets/actions/manage-maintenance";
 import type { MaintenanceView } from "@/src/modules/assets/data/get-maintenance";
 import { everyLabel, MAINTENANCE_KIND_LABELS, MAINTENANCE_KINDS } from "@/src/modules/assets/lib/maintenance";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: MaintenanceFormState = { status: "idle", message: "" };
 const labelClass = "mb-1 block text-[0.8125rem] font-medium text-foreground";
@@ -32,14 +33,14 @@ type Action = (prev: MaintenanceFormState, formData: FormData) => Promise<Mainte
 
 /** Toast from the result itself (the form closes on success), then tell the caller. */
 function useToastAction(action: Action, onDone?: () => void) {
-  return useActionState(async (prev: MaintenanceFormState, formData: FormData) => {
+  return useKeepValuesFormAction(async (prev: MaintenanceFormState, formData: FormData) => {
     const result = await action(prev, formData);
     if (result.status === "success") {
       toast.success(result.message);
       onDone?.();
     } else if (result.status === "error") toast.error(result.message);
     return result;
-  }, idle);
+  }, idle, { resetOnSuccess: true });
 }
 
 function FieldError({ state, name }: { state: MaintenanceFormState; name: string }) {
@@ -59,7 +60,7 @@ function VisitForm({ assetId, visit, schedules, suppliers, today, onClose }: { a
   const [state, formAction, pending] = useToastAction(visit ? updateMaintenance : recordMaintenance, onClose);
   const key = visit?.id ?? "new";
   return (
-    <form action={formAction} className="grid gap-3 rounded-lg border border-border p-3" data-testid={visit ? "maintenance-edit-form" : "maintenance-record-form"}>
+    <form onSubmit={formAction} className="grid gap-3 rounded-lg border border-border p-3" data-testid={visit ? "maintenance-edit-form" : "maintenance-record-form"}>
       {visit ? <input type="hidden" name="id" value={visit.id} /> : <input type="hidden" name="assetId" value={assetId} />}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -156,7 +157,7 @@ function ScheduleForm({ assetId, schedule, today, onClose }: { assetId: string; 
   const [state, formAction, pending] = useToastAction(schedule ? updateMaintenanceSchedule : addMaintenanceSchedule, onClose);
   const key = schedule?.id ?? "new";
   return (
-    <form action={formAction} className="grid gap-3 rounded-lg border border-border p-3" data-testid={schedule ? "schedule-edit-form" : "schedule-add-form"}>
+    <form onSubmit={formAction} className="grid gap-3 rounded-lg border border-border p-3" data-testid={schedule ? "schedule-edit-form" : "schedule-add-form"}>
       {schedule ? <input type="hidden" name="id" value={schedule.id} /> : <input type="hidden" name="assetId" value={assetId} />}
       <div>
         <label htmlFor={`ms-title-${key}`} className={labelClass}>

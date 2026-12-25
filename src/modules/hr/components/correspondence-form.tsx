@@ -8,8 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
-import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -102,9 +101,6 @@ export function CorrespondenceForm({
   const [body, setBody] = useState(initial?.body ?? "");
   const [templateId, setTemplateId] = useState(initial?.templateId ?? "");
   const saveDraftSubmitRef = useRef<HTMLButtonElement>(null);
-  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
-  // Saving redirects to the letter; refused saves keep the warning.
-  const unsavedDialog = useUnsavedFormWarning(formElement);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -119,8 +115,7 @@ export function CorrespondenceForm({
       : `/people/employees/${employee.id}/documents`;
 
   return (
-    <form ref={setFormElement} onSubmit={formAction}>
-      {unsavedDialog}
+    <form onSubmit={formAction}>
       <input type="hidden" name="employeeId" value={employee.id} />
       {mode === "edit" && initial?.id ? (
         <input type="hidden" name="correspondenceId" value={initial.id} />
@@ -164,41 +159,7 @@ export function CorrespondenceForm({
         <PeoplePageHeader
           title={mode === "create" ? "New correspondence" : "Edit draft"}
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-          actions={
-            <FormPageActions cancelHref={cancelHref}>
-              {mode === "create" ? (
-                <>
-                  <Button
-                    type="submit"
-                    name="issueNow"
-                    value="true"
-                    disabled={pending}
-                  >
-                    <Send />
-                    {pending ? "Issuing…" : "Save & issue"}
-                  </Button>
-                  <OverflowMenu
-                    label="Correspondence form actions"
-                    items={[
-                      {
-                        key: "save-draft",
-                        label: pending ? "Saving…" : "Save draft",
-                        disabled: pending,
-                        onSelect: () => {
-                          saveDraftSubmitRef.current?.click();
-                        },
-                      },
-                    ]}
-                  />
-                </>
-              ) : (
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending ? "Saving…" : "Save changes"}
-                </Button>
-              )}
-            </FormPageActions>
-          }
+          
         />
 
         {mode === "create" && templates.length > 0 ? (
@@ -443,7 +404,40 @@ export function CorrespondenceForm({
             </label>
           </div>
         </section>
-      </PageShell>
+      <FormSaveBar state={state} cancelHref={cancelHref}>
+              {mode === "create" ? (
+                <>
+                  <Button
+                    type="submit"
+                    name="issueNow"
+                    value="true"
+                    disabled={pending}
+                  >
+                    <Send />
+                    {pending ? "Issuing…" : "Save & issue"}
+                  </Button>
+                  <OverflowMenu
+                    label="Correspondence form actions"
+                    items={[
+                      {
+                        key: "save-draft",
+                        label: pending ? "Saving…" : "Save draft",
+                        disabled: pending,
+                        onSelect: () => {
+                          saveDraftSubmitRef.current?.click();
+                        },
+                      },
+                    ]}
+                  />
+                </>
+              ) : (
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending ? "Saving…" : "Save changes"}
+                </Button>
+              )}
+            </FormSaveBar>
+</PageShell>
     </form>
   );
 }

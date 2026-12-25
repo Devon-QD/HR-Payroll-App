@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { PackageCheck } from "lucide-react";
 import { toast } from "sonner";
 
@@ -9,6 +9,7 @@ import {
   markEmploymentContractCollected,
   type MarkContractCollectedState,
 } from "@/src/modules/hr/actions/mark-employment-contract-collected";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: MarkContractCollectedState = {
   status: "idle",
@@ -22,9 +23,9 @@ export function MarkContractCollectedButton({
   employeeId: string;
   contractId: string;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     markEmploymentContractCollected,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function MarkContractCollectedButton({
   }, [state]);
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="contractId" value={contractId} />
       <Button type="submit" variant="outline" disabled={pending}>

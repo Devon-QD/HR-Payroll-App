@@ -184,7 +184,7 @@ export function CategoryForm({ value }: { value?: { id: string; name: string; is
 export function SuggestedListButton({ list, label }: { list: "destinations" | "categories"; label: string }) {
   const [, action, pending] = useToastAction(addSuggestedListsAction, IDLE);
   return (
-    <form action={action}>
+    <form onSubmit={submitKeepingValues(action)}>
       <input type="hidden" name="list" value={list} />
       <Button type="submit" size="sm" variant="ghost" disabled={pending}>
         <Plus />
@@ -243,7 +243,7 @@ export function ImportRegisterForm() {
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={submitKeepingValues(action)} className="space-y-4">
       <input type="hidden" name="mode" value={ready ? "import" : "check"} />
       <input type="hidden" name="mapping" value={JSON.stringify(mapping)} />
       <input type="hidden" name="fileName" value={fileName} />

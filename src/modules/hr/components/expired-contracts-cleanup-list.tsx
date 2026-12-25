@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ import {
 } from "@/src/modules/hr/actions/delete-employment-contract";
 import { DeleteEmploymentContractButton } from "@/src/modules/hr/components/delete-employment-contract-button";
 import { contractExpiryBadgeVariant } from "@/src/config/ui-colors";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: DeleteEmploymentContractState = {
   status: "idle",
@@ -58,9 +59,9 @@ export function ExpiredContractsCleanupList({
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(contracts.map((contract) => contract.id)),
   );
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     deleteExpiredEmploymentContracts,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const confirmSubmit = useConfirmSubmit();
 
@@ -95,9 +96,9 @@ export function ExpiredContractsCleanupList({
     <div className="space-y-4">
       {canManage ? (
         <form
-          action={action}
+          
           className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4"
-          onSubmit={confirmSubmit.handler((event) => {
+          onSubmit={afterChecks(confirmSubmit.handler((event) => {
             if (selected.size === 0) {
               event.preventDefault();
               toast.error("Select at least one expired contract to delete.");
@@ -111,7 +112,7 @@ export function ExpiredContractsCleanupList({
               confirmLabel: "Delete selected",
               tone: "destructive",
             };
-          })}
+          }), action)}
         >
           <input type="hidden" name="confirmed" value="on" />
           {Array.from(selected).map((id) => (

@@ -14,6 +14,7 @@ import {
   type EmployeeFileChecklistItemType,
 } from "@/src/modules/hr/lib/employee-file-checklist";
 import type { PackChoice } from "@/src/modules/hr/lib/employee-file-pack-choices";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: PackChoicesState = { status: "idle", message: "" };
 
@@ -37,7 +38,7 @@ export function EmployeeFilePackForm({
     router.refresh(),
   );
   return (
-    <form action={run} className="space-y-4" data-testid="employee-file-pack-form">
+    <form onSubmit={submitKeepingValues(run)} className="space-y-4" data-testid="employee-file-pack-form">
       <ul className="divide-y divide-border/70">
         {CHOOSABLE_CHECKLIST_ITEM_TYPES.map((itemType) => (
           <li key={itemType} className="flex flex-wrap items-center justify-between gap-3 py-2.5">

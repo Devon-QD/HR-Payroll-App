@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import {
   confirmReturnToDuty,
   type ConfirmReturnToDutyState,
 } from "@/src/modules/hr/actions/confirm-return-to-duty";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ConfirmReturnToDutyState = {
   status: "idle",
@@ -19,9 +20,9 @@ export function ConfirmReturnToDutyForm({
 }: {
   leaveRequestId: string;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     confirmReturnToDuty,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function ConfirmReturnToDutyForm({
   }, [state]);
 
   return (
-    <form action={action} className="mt-3">
+    <form onSubmit={action} className="mt-3">
       <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
       <Button type="submit" size="sm" disabled={pending}>
         {pending ? "Confirming…" : "Confirm return to duty"}

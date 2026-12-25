@@ -1,7 +1,7 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ClipboardList, Landmark, Pencil, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import {
 } from "@/src/modules/payroll/lib/statutory-remittance-ledger";
 import { formatDisplayDate } from "@/src/lib/format";
 import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: RemittanceLedgerFormState = {
   status: "idle",
@@ -45,9 +46,9 @@ function statusBadgeVariant(
 }
 
 function MarkPreparedButton({ entryId }: { entryId: string }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     markStatutoryRemittancePrepared,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -60,7 +61,7 @@ function MarkPreparedButton({ entryId }: { entryId: string }) {
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="entryId" value={entryId} />
       <Button type="submit" size="sm" variant="outline" disabled={pending}>
         <ClipboardList />
@@ -71,9 +72,9 @@ function MarkPreparedButton({ entryId }: { entryId: string }) {
 }
 
 function MarkPaidFiledForm({ entry }: { entry: RemittanceLedgerEntryView }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     markStatutoryRemittancePaidFiled,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -90,7 +91,7 @@ function MarkPaidFiledForm({ entry }: { entry: RemittanceLedgerEntryView }) {
   }
 
   return (
-    <form action={formAction} className="mt-3 grid gap-2 sm:grid-cols-[1fr_9rem_auto]">
+    <form onSubmit={formAction} className="mt-3 grid gap-2 sm:grid-cols-[1fr_9rem_auto]">
       <input type="hidden" name="entryId" value={entry.id} />
       <label className="grid gap-1 text-xs">
         <span className="text-muted-foreground">
@@ -136,7 +137,7 @@ function CorrectPaidFiledPanel({ entry }: { entry: RemittanceLedgerEntryView }) 
   const confirmSubmit = useConfirmSubmit();
 
   // These forms close on success, so toast from the action result.
-  const [correctState, correctAction, correctPending] = useActionState(
+  const [correctState, correctAction, correctPending] = useKeepValuesFormAction(
     async (previous: RemittanceLedgerFormState, formData: FormData) => {
       const result = await correctStatutoryRemittancePaidFiled(previous, formData);
       if (result.status === "success") {
@@ -147,9 +148,9 @@ function CorrectPaidFiledPanel({ entry }: { entry: RemittanceLedgerEntryView }) 
       }
       return result;
     },
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
-  const [undoState, undoAction, undoPending] = useActionState(
+  const [undoState, undoAction, undoPending] = useKeepValuesFormAction(
     async (previous: RemittanceLedgerFormState, formData: FormData) => {
       const result = await undoStatutoryRemittancePaidFiled(previous, formData);
       if (result.status === "success") {
@@ -160,7 +161,7 @@ function CorrectPaidFiledPanel({ entry }: { entry: RemittanceLedgerEntryView }) 
       }
       return result;
     },
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   if (!entry.id) {
@@ -185,7 +186,7 @@ function CorrectPaidFiledPanel({ entry }: { entry: RemittanceLedgerEntryView }) 
 
   return (
     <div className="mt-3 grid gap-4 rounded-md border border-border/70 bg-muted/30 p-3">
-      <form action={correctAction} className="grid gap-2 sm:grid-cols-2">
+      <form onSubmit={correctAction} className="grid gap-2 sm:grid-cols-2">
         <input type="hidden" name="entryId" value={entry.id} />
         <p className="text-sm font-medium sm:col-span-2">Correct the details</p>
         <label className="grid gap-1 text-xs">
@@ -243,14 +244,14 @@ function CorrectPaidFiledPanel({ entry }: { entry: RemittanceLedgerEntryView }) 
       </form>
 
       <form
-        action={undoAction}
-        onSubmit={confirmSubmit.handler({
+        
+        onSubmit={afterChecks(confirmSubmit.handler({
           title: `Undo "paid / filed" for ${entry.filingBody}?`,
           description:
             "It goes back to Prepared. The reference is kept so you can mark it paid again later. This is recorded in the audit log.",
           confirmLabel: "Undo paid / filed",
           tone: "destructive",
-        })}
+        }), undoAction)}
         className="grid gap-2 border-t border-border/60 pt-3 sm:grid-cols-[1fr_auto]"
       >
         <input type="hidden" name="entryId" value={entry.id} />
