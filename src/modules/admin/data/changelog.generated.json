@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.245.0",
+    "title": "Home, clear your day",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Decide one after another:** on Home, Decide opens the side panel. When you save a decision, the next one opens by itself, and a line at the top says what was saved.",
+                "children": []
+              },
+              {
+                "text": "**Later:** puts an item off until tomorrow. Bring back returns it straight away. Nothing leaves your list just because you opened it.",
+                "children": []
+              },
+              {
+                "text": "**Number keys:** press 1, 2 or 3 to choose an answer in the panel. A key only chooses; nothing is saved until you press the button.",
+                "children": []
+              },
+              {
+                "text": "**Stock requests** can be approved or declined from Home, with what is in stock beside what was asked for.",
+                "children": []
+              },
+              {
+                "text": "**Numbers that explain themselves:** each number on Home has a short sentence and small bars showing the months around it.",
+                "children": []
+              },
+              {
+                "text": "**All clear:** anything with nothing to report becomes one short line of links instead of an empty box.",
+                "children": []
+              },
+              {
+                "text": "**On a phone:** the lower cards fold to one line each, so what needs you comes first.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": false
+  },
+  {
     "version": "v0.244.0",
     "title": "Quick wins",
     "sections": [
