@@ -430,30 +430,30 @@ export function NeedsYouFocus({
                 <Button type="button" variant="outline" className="mt-3" onClick={() => setLaterIds([])}>
                   Bring back
                 </Button>
-            </>
-          ) : canSeeOps ? (
-            <>
-              <span className="nx-focus-clear-mark" aria-hidden>
-                <CheckCircle2 />
-              </span>
-              <p className="text-lg font-semibold text-heading">All clear</p>
-              <p className="text-sm text-muted-foreground">Nothing needs your decision right now.</p>
-            </>
-          ) : (
-            <>
-              <span className="nx-focus-clear-mark" aria-hidden>
-                <Inbox />
-              </span>
-              <p className="text-lg font-semibold text-heading">Nothing waiting on you</p>
-              <p className="text-sm text-muted-foreground">
-                Anything that needs you will show here.
-              </p>
-            </>
-          )}
-        </div>
-      )}
-    </section>
-    {panel}
+              </>
+            ) : canSeeOps ? (
+              <>
+                <span className="nx-focus-clear-mark" aria-hidden>
+                  <CheckCircle2 />
+                </span>
+                <p className="text-lg font-semibold text-heading">All clear</p>
+                <p className="text-sm text-muted-foreground">Nothing needs your decision right now.</p>
+              </>
+            ) : (
+              <>
+                <span className="nx-focus-clear-mark" aria-hidden>
+                  <Inbox />
+                </span>
+                <p className="text-lg font-semibold text-heading">Nothing waiting on you</p>
+                <p className="text-sm text-muted-foreground">
+                  Anything that needs you will show here.
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      </section>
+      {panel}
     </>
   );
 }
