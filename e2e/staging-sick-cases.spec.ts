@@ -85,23 +85,21 @@ async function sendSickRequest(page: Page): Promise<"sent" | string> {
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
   await form.getByRole("button", { name: /Sick Leave/ }).click();
-  await form.getByRole("button", { name: "Continue" }).click();
-  await form.getByLabel("Start date").fill(FROM);
-  await form.getByLabel("End date").fill(TO);
-  await form.getByRole("button", { name: "Continue" }).click();
-  await expect(form.getByText("Chargeable days").first()).toBeVisible({ timeout: SETTLE });
+  await form.getByLabel("First day").fill(FROM);
+  await form.getByLabel("Last day").fill(TO);
+  await expect(form.getByTestId("leave-days-result")).toBeVisible({ timeout: SETTLE });
   await form.getByRole("button", { name: "Continue" }).click();
   // Supporting info: the medical certificate for an absence longer than 2 days.
   const attachment = form.locator('input[type="file"][name="attachment"]');
   if (await attachment.isVisible().catch(() => false)) {
     await attachment.setInputFiles({ name: "certificate.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e certificate\n%%EOF\n") });
   }
-  for (let i = 0; i < 4 && !(await form.getByRole("heading", { name: /review & submit/i }).isVisible()); i += 1) {
+  for (let i = 0; i < 4 && !(await form.getByRole("heading", { name: /check your request/i }).isVisible()); i += 1) {
     await form.getByRole("button", { name: "Continue" }).click();
     await page.waitForTimeout(500);
   }
-  await expect(form.getByRole("heading", { name: /review & submit/i })).toBeVisible({ timeout: SETTLE });
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await expect(form.getByRole("heading", { name: /check your request/i })).toBeVisible({ timeout: SETTLE });
+  await page.getByRole("button", { name: "Send request" }).click();
   const sent = page.waitForURL((url) => !url.pathname.endsWith("/leave/new"), { timeout: SETTLE }).then(() => "sent" as const);
   const message = page.getByText(/exceeds the available balance/).first();
   const refused = message.waitFor({ timeout: SETTLE }).then(() => message.innerText());

@@ -32,9 +32,8 @@ async function pickDays(page: Page, type: RegExp, from: string, to: string) {
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
   await form.getByRole("button", { name: type }).first().click();
-  await form.getByRole("button", { name: "Continue" }).click();
-  await form.getByLabel("Start date").fill(from);
-  await form.getByLabel("End date").fill(to);
+  await form.getByLabel("First day").fill(from);
+  await form.getByLabel("Last day").fill(to);
   return form;
 }
 
@@ -42,11 +41,11 @@ async function pickDays(page: Page, type: RegExp, from: string, to: string) {
 async function sendSickDay(page: Page, on: string): Promise<string> {
   const form = await pickDays(page, /sick leave/i, on, on);
   await form.getByRole("button", { name: "Continue" }).click();
-  for (let i = 0; i < 6 && !(await form.getByRole("heading", { name: /review & submit/i }).isVisible()); i += 1) {
+  for (let i = 0; i < 6 && !(await form.getByRole("heading", { name: /check your request/i }).isVisible()); i += 1) {
     await form.getByRole("button", { name: "Continue" }).click();
     await page.waitForTimeout(500);
   }
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
   return new URL(page.url()).pathname.split("/").pop()!;
 }

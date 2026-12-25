@@ -20,7 +20,7 @@ export async function applyForLeave(page: Page, offsetWeeks?: number, shot: (nam
     const reason = page.locator('[name="reason"]:not([type=hidden])').first();
     if (await reason.isVisible().catch(() => false)) await reason.fill("Family trip");
     await shot(`apply-${step}`);
-    const submit = page.getByRole("button", { name: /^submit/i }).filter({ visible: true }).first();
+    const submit = page.getByRole("button", { name: /^(submit|send request)/i }).filter({ visible: true }).first();
     if (await submit.isVisible().catch(() => false)) { await expect(submit).toBeEnabled(); await submit.click(); break; }
     await page.getByRole("button", { name: /next|continue/i }).filter({ visible: true }).first().click();
     await page.waitForTimeout(800);

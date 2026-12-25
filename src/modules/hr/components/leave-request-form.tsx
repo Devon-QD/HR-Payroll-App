@@ -1,15 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Check,
-  CircleDollarSign,
-  Send,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useTransition, type RefObject } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,12 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { checkLeaveNotice } from "@/src/modules/hr/lib/leave-rules";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate } from "@/src/lib/format";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormBottomBar } from "@/src/components/layout/form-bottom-bar";
 import { PageShell } from "@/src/components/layout/page-shell";
-import {
-  HubMetricGrid,
-  HubMetricTile,
-} from "@/src/components/layout/hub-ui";
 import {
   createLeaveRequest,
   type LeaveRequestFormState,
@@ -36,7 +24,7 @@ import {
 import type { NewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { forecastLeave, type LeaveYearWindowRow } from "@/src/modules/hr/lib/leave-forecast";
+import { forecastLeave, nextWorkday, type LeaveYearWindowRow } from "@/src/modules/hr/lib/leave-forecast";
 import { availablePersonalLeave } from "@/src/modules/hr/lib/personal-leave-from-vacation";
 import { previewLeaveDocuments } from "@/src/modules/hr/lib/leave-document-preview";
 import { LEAVE_MISSING_DOCUMENT_LABELS } from "@/src/modules/hr/lib/leave-document-rules";
@@ -49,14 +37,26 @@ const initialState: LeaveRequestFormState = {
   message: "",
 };
 
-type StepId =
-  | "who"
-  | "type"
-  | "dates"
-  | "particulars"
-  | "support"
-  | "route"
-  | "review";
+type StepId = "dates" | "details" | "review";
+
+const STEPS: { id: StepId; label: string }[] = [
+  { id: "dates", label: "Kind and dates" },
+  { id: "details", label: "Details" },
+  { id: "review", label: "Check and send" },
+];
+
+/** "Wed, 13 Jan" */
+function formatWeekday(isoDate: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00.000Z`));
+}
+
+const daysText = (value: string | number) =>
+  `${formatQuantity(value)} ${Number(value) === 1 ? "day" : "days"}`;
 
 function formatQuantity(value: string | number): string {
   return new Intl.NumberFormat("en-TT", {
@@ -65,37 +65,33 @@ function formatQuantity(value: string | number): string {
   }).format(Number(value));
 }
 
-function StepRail({
-  steps,
-  current,
+/** "Step 1 of 3 · Kind and dates" over three bars. Takes focus when the step changes. */
+function StepProgress({
+  index,
+  headingRef,
 }: {
-  steps: { id: StepId; label: string }[];
-  current: StepId;
+  index: number;
+  headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
-  const currentIndex = steps.findIndex((step) => step.id === current);
-
   return (
-    <ol className="flex flex-wrap gap-2 border-y border-border py-3">
-      {steps.map((step, index) => {
-        const done = index < currentIndex;
-        const active = step.id === current;
-        return (
-          <li
+    <div className="space-y-2.5" data-testid="leave-step-progress">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="scroll-mt-24 text-sm font-medium text-muted-foreground outline-none"
+      >
+        Step {index + 1} of {STEPS.length} ·{" "}
+        <span className="text-foreground">{STEPS[index]?.label}</span>
+      </h2>
+      <div aria-hidden="true" className="grid grid-cols-3 gap-1.5">
+        {STEPS.map((step, position) => (
+          <span
             key={step.id}
-            className={cn(
-              "flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs",
-              active && "border-foreground bg-foreground text-background",
-              done && !active && "border-success/40 text-success",
-              !done && !active && "border-border text-muted-foreground",
-            )}
-          >
-            <span className="font-medium tabular-nums">{index + 1}</span>
-            <span>{step.label}</span>
-            {done ? <Check className="size-3" /> : null}
-          </li>
-        );
-      })}
-    </ol>
+            className={cn("h-1.5 rounded-full", position <= index ? "bg-primary" : "bg-border")}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -133,20 +129,8 @@ export function LeaveRequestForm({
   const isOnBehalf = data.mode === "onBehalf";
   const cancelHref = isOnBehalf ? "/people/leave" : "/me/leave";
 
-  const steps = useMemo(() => {
-    const base: { id: StepId; label: string }[] = [
-      ...(isOnBehalf ? [{ id: "who" as const, label: "Who" }] : []),
-      { id: "type", label: "Leave type" },
-      { id: "dates", label: "Dates" },
-      { id: "particulars", label: "Particulars" },
-      { id: "support", label: "Supporting info" },
-      { id: "route", label: "Authorization" },
-      { id: "review", label: "Submit" },
-    ];
-    return base;
-  }, [isOnBehalf]);
-
-  const [step, setStep] = useState<StepId>(isOnBehalf ? "who" : "type");
+  const [step, setStep] = useState<StepId>("dates");
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
   const [state, submit, pending] = useKeepValuesFormAction(
     createLeaveRequest,
     initialState,
@@ -303,7 +287,7 @@ export function LeaveRequestForm({
   }, [data.employee.id, startDate, endDate, isOnBehalf]);
 
   useEffect(() => {
-    if (step !== "route" && step !== "review") {
+    if (step !== "review") {
       return;
     }
     if (!selectedBalance || historicalRecord) {
@@ -367,40 +351,34 @@ export function LeaveRequestForm({
     Boolean(startDate) &&
     Boolean(endDate) &&
     endDate >= startDate &&
-    (historicalRecord || data.supervisor.canApprove);
+    (historicalRecord || (data.supervisor.canApprove && routePreview?.ok !== false));
 
-  const stepIndex = steps.findIndex((item) => item.id === step);
+  const stepIndex = STEPS.findIndex((item) => item.id === step);
 
-  function goNext() {
-    const next = steps[stepIndex + 1];
-    if (next) setStep(next.id);
+  function goTo(next: StepId) {
+    setStep(next);
+    // Read and show the new step from its top, not from the button below it.
+    window.requestAnimationFrame(() => {
+      headingRef.current?.focus({ preventScroll: true });
+      headingRef.current?.scrollIntoView({ block: "start" });
+    });
   }
 
-  function goBack() {
-    const prev = steps[stepIndex - 1];
-    if (prev) setStep(prev.id);
+  function goBy(offset: 1 | -1) {
+    const next = STEPS[stepIndex + offset];
+    if (next) goTo(next.id);
   }
 
-  function canAdvance(): boolean {
-    switch (step) {
-      case "who":
-        return true;
-      case "type":
-        return Boolean(selectedBalance);
-      case "dates":
-        return Boolean(startDate && endDate && endDate >= startDate) && !noticeBlocks && !ownClashMessage;
-      case "particulars":
-        return workingDays > 0 || historicalRecord;
-      case "support":
-        return true;
-      case "route":
-        return historicalRecord || routePreview?.ok !== false;
-      case "review":
-        return canSubmit;
-      default:
-        return false;
-    }
-  }
+  const datesChosen = Boolean(startDate && endDate && endDate >= startDate);
+  const canContinue =
+    step === "dates"
+      ? Boolean(selectedBalance) &&
+        datesChosen &&
+        !noticeBlocks &&
+        !ownClashMessage &&
+        (workingDays > 0 || historicalRecord)
+      : true;
+  const backAtWork = datesChosen ? nextWorkday(endDate, data.holidayDates) : null;
 
   const headerTitle = isOnBehalf
     ? "Request leave for an employee"
@@ -409,55 +387,66 @@ export function LeaveRequestForm({
     ? `On behalf of ${data.employee.employeeName} · ${data.employee.employeeNumber}`
     : `${data.employee.employeeName} · ${data.employee.employeeNumber}`;
 
-  const headerActions = (
-    <FormPageActions cancelHref={cancelHref}>
-      {step !== steps[0]?.id ? (
-        <Button type="button" variant="outline" onClick={goBack}>
-          <ArrowLeft />
+  const bottomBar = (
+    <FormBottomBar>
+      {stepIndex === 0 ? (
+        <Button
+          size="lg"
+          className="h-11"
+          variant="outline"
+          nativeButton={false}
+          render={<Link href={cancelHref} />}
+        >
+          Cancel
+        </Button>
+      ) : (
+        <Button type="button" size="lg" className="h-11" variant="outline" onClick={() => goBy(-1)}>
           Back
         </Button>
-      ) : null}
+      )}
       {step !== "review" ? (
         // Distinct keys: React must never reuse the Continue <button> as the
-        // Submit <button>. Reusing it flipped type="button" to "submit"
-        // while the Continue click was still being handled, so the browser
-        // submitted the form one step early (double-submit bug).
+        // Send <button>. Reusing it flipped type="button" to "submit" while
+        // the Continue click was still being handled, so the browser sent the
+        // form one step early (double-submit bug).
         <Button
           key="wizard-continue"
           type="button"
-          disabled={!canAdvance()}
-          onClick={goNext}
+          size="lg"
+          className="h-11 flex-1 sm:flex-none"
+          disabled={!canContinue}
+          onClick={() => goBy(1)}
         >
           Continue
-          <ArrowRight />
         </Button>
       ) : (
         <Button
           key="wizard-submit"
           type="submit"
+          size="lg"
+          className="h-11 flex-1 sm:flex-none"
           name="intent"
           value="submit"
           data-wizard-submit=""
           disabled={pending || !canSubmit}
         >
-          <Send />
           {pending
             ? historicalRecord
               ? "Recording…"
-              : "Submitting…"
+              : "Sending…"
             : historicalRecord
               ? "Record past leave"
-              : "Submit request"}
+              : "Send request"}
         </Button>
       )}
-    </FormPageActions>
+    </FormBottomBar>
   );
 
   return (
     <form
       ref={setFormElement}
       onSubmit={(event) => {
-        // Only the explicit "Submit request" button on the last step may
+        // Only the explicit "Send request" button on the last step may
         // submit. Enter in a field, or any other submitter, is ignored.
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
         if (
@@ -500,17 +489,15 @@ export function LeaveRequestForm({
           <PeoplePageHeader
             title={headerTitle}
             description={headerDescription}
-            actions={headerActions}
           />
         ) : (
           <MePageHeader
             title={headerTitle}
             description={headerDescription}
-            actions={headerActions}
           />
         )}
 
-        <StepRail steps={steps} current={step} />
+        <StepProgress index={stepIndex} headingRef={headingRef} />
 
         {correction ? (
           <div
@@ -526,7 +513,7 @@ export function LeaveRequestForm({
               </p>
             ) : null}
             <p className="mt-1 text-xs">
-              Your details are filled in from the returned request. Submitting
+              Your details are filled in from the returned request. Sending it
               creates a corrected request; the returned one stays on record.
             </p>
           </div>
@@ -560,11 +547,11 @@ export function LeaveRequestForm({
           </div>
         ) : (
           <>
-            {step === "who" && isOnBehalf ? (
+            {step === "dates" && isOnBehalf ? (
               <section className="space-y-4">
-                <h2 className="text-[0.9375rem] font-semibold text-heading">
+                <h3 className="text-[0.9375rem] font-semibold text-heading">
                   Requesting for
-                </h2>
+                </h3>
                 <div className="rounded-xl border border-border p-4">
                   <p className="text-sm font-medium">
                     {data.employee.employeeName}
@@ -612,18 +599,12 @@ export function LeaveRequestForm({
               </section>
             ) : null}
 
-            {step === "type" ? (
-              <section className="space-y-4">
-                <div>
-                  <h2 className="text-[0.9375rem] font-semibold text-heading">
-                    Leave type
-                  </h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Available days are for the current contract year (with
-                    vacation rollover from earlier years when applicable).
-                  </p>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+            {step === "dates" ? (
+              <section className="space-y-3">
+                <h3 id="leave-kind" className="text-sm font-semibold text-heading">
+                  What kind of leave?
+                </h3>
+                <div role="group" aria-labelledby="leave-kind" className="grid gap-2 sm:grid-cols-2">
                   {data.balances.map((balance) => {
                     const selected = balance.id === leaveBalanceId;
                     const personalEffective =
@@ -649,51 +630,38 @@ export function LeaveRequestForm({
                       <button
                         key={balance.id}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => setLeaveBalanceId(balance.id)}
                         className={cn(
-                          "rounded-xl border p-4 text-left transition-colors",
+                          "flex min-h-14 flex-col justify-center rounded-xl border px-4 py-3 text-left transition-colors",
                           selected
-                            ? "border-foreground bg-muted/30"
+                            ? "border-primary bg-tint ring-1 ring-primary"
                             : "border-border hover:border-foreground/40",
                         )}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-medium">
-                              {balance.leaveTypeName}
-                            </p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                              {balance.leaveTypeCode} ·{" "}
-                              {balance.leaveTypeCategory}
-                            </p>
-                          </div>
-                          {selected ? (
-                            <Check className="size-4 shrink-0" />
-                          ) : null}
-                        </div>
-                        <p className="mt-3 text-lg font-semibold tabular-nums">
-                          {formatQuantity(
-                            personalEffective ?? balance.availableBalance,
-                          )}
-                          <span className="ml-1 text-xs font-normal text-muted-foreground">
-                            available this year
+                        <span className="flex w-full items-center justify-between gap-3">
+                          <span className="text-[0.9375rem] font-semibold">
+                            {balance.leaveTypeName}
                           </span>
-                        </p>
-                        {balance.yearScoped && balance.entitlement != null ? (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            Year entitlement {formatQuantity(balance.entitlement)}
+                          <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                            {daysText(personalEffective ?? balance.availableBalance)} left
+                          </span>
+                        </span>
+                        {selected && balance.yearScoped && balance.entitlement != null ? (
+                          <span className="mt-1 text-xs text-muted-foreground">
+                            {daysText(balance.entitlement)} this year
                             {balance.rolledOverFromPriorYears
-                              ? ` · ${formatQuantity(balance.rolledOverFromPriorYears)} rolled over`
+                              ? `, plus ${formatQuantity(balance.rolledOverFromPriorYears)} carried over`
                               : ""}
-                          </p>
+                          </span>
                         ) : null}
-                        {personalEffective != null &&
+                        {selected &&
+                        personalEffective != null &&
                         personalEffective !== balance.availableBalance ? (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            Limited by vacation (
-                            {formatQuantity(balance.availableBalance)} personal
-                            pool)
-                          </p>
+                          <span className="mt-1 text-xs text-muted-foreground">
+                            Limited by the vacation you have left (
+                            {formatQuantity(balance.availableBalance)} personal days in all)
+                          </span>
                         ) : null}
                       </button>
                     );
@@ -709,20 +677,22 @@ export function LeaveRequestForm({
 
             {step === "dates" ? (
               <section className="space-y-4">
-                <h2 className="text-[0.9375rem] font-semibold text-heading">
-                  Dates
-                </h2>
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 max-[22rem]:grid-cols-1">
                   <div>
                     <label htmlFor="startDate" className="text-sm font-medium">
-                      Start date
+                      First day
                     </label>
                     <Input
                       id="startDate"
                       name="startDate"
                       type="date"
                       value={startDate}
-                      onChange={(event) => setStartDate(event.target.value)}
+                      onChange={(event) => {
+                        const next = event.target.value;
+                        setStartDate(next);
+                        // One day is the usual request: the last day follows.
+                        if (next && (!endDate || endDate < next)) setEndDate(next);
+                      }}
                       className="mt-2"
                       required
                     />
@@ -734,13 +704,14 @@ export function LeaveRequestForm({
                   </div>
                   <div>
                     <label htmlFor="endDate" className="text-sm font-medium">
-                      End date
+                      Last day
                     </label>
                     <Input
                       id="endDate"
                       name="endDate"
                       type="date"
                       value={endDate}
+                      min={startDate || undefined}
                       onChange={(event) => setEndDate(event.target.value)}
                       className="mt-2"
                       required
@@ -868,14 +839,31 @@ export function LeaveRequestForm({
               </section>
             ) : null}
 
-            {step === "particulars" ? (
-              <section className="space-y-4">
-                <div>
-                  <h2 className="text-[0.9375rem] font-semibold text-heading">
-                    Calculated particulars
-                  </h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {selectedBalance?.leaveTypeName} · {startDate} → {endDate}
+            {step === "dates" && selectedBalance && datesChosen ? (
+              <section className="space-y-3" aria-live="polite">
+                <div
+                  className={cn(
+                    "rounded-xl border p-4",
+                    balanceForecast?.shortfall
+                      ? "border-warning/40 bg-warning-bg"
+                      : "border-border bg-card",
+                  )}
+                  data-testid="leave-days-result"
+                >
+                  <p className="text-base font-semibold">
+                    {formatQuantity(workingDays)} working{" "}
+                    {workingDays === 1 ? "day" : "days"}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {workingDays === 0 && !historicalRecord
+                      ? "These are weekends or public holidays, so no leave is needed. Choose other days."
+                      : balanceForecast?.shortfall
+                        ? isSick
+                          ? "This is more than the days left. It is allowed only where a sick leave policy covers you, and pay for the extra days waits for a decision."
+                          : `This is more than the ${daysText(balanceForecast.available)} left.`
+                        : `${balanceForecast ? `${daysText(balanceForecast.after)} left after this.` : ""}${
+                            backAtWork && !historicalRecord ? ` Back at work ${formatWeekday(backAtWork)}.` : ""
+                          }`}
                   </p>
                 </div>
 
@@ -889,11 +877,11 @@ export function LeaveRequestForm({
 
                 {sandwichCallout ? (
                   <div className="rounded-xl border border-border bg-muted/20 px-3 py-3 text-sm">
-                    <p className="font-medium">Sick sandwich weekend</p>
+                    <p className="font-medium">The weekend counts too</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      This range includes Friday and Monday, so{" "}
+                      These days include a Friday and the Monday after, so{" "}
                       {sandwichCallout.weekendCharged} weekend day(s) are
-                      charged. Total chargeable days:{" "}
+                      counted. Total days:{" "}
                       <span className="font-semibold tabular-nums text-foreground">
                         {sandwichCallout.total}
                       </span>
@@ -902,134 +890,49 @@ export function LeaveRequestForm({
                   </div>
                 ) : null}
 
-                <HubMetricGrid columns={isPersonal ? 4 : 3}>
-                  <HubMetricTile
-                    label="Chargeable days"
-                    value={workingDays}
-                    hint={
-                      isSick
-                        ? "Mon–Fri + sandwich weekends"
-                        : "Weekends and org holidays excluded"
-                    }
-                    icon={CalendarDays}
-                  />
-                  <HubMetricTile
-                    label={
-                      requestYearIsLater
-                        ? isPersonal
-                          ? "Personal available that year"
-                          : "Available that year"
-                        : isPersonal
-                          ? "Personal available this year"
-                          : "Available this year"
-                    }
-                    value={
-                      isPersonal && personalPreview
-                        ? formatQuantity(personalPreview.effectiveAvailable)
-                        : selectedBalance
-                          ? formatQuantity(availableForDates)
-                          : "—"
-                    }
-                    hint={
-                      selectedBalance
-                        ? selectedBalance.leaveTypeCode
-                        : "Select a leave type"
-                    }
-                    icon={CircleDollarSign}
-                  />
-                  <HubMetricTile
-                    label={isPersonal ? "Personal after" : "After this request"}
-                    value={
-                      balanceForecast
-                        ? formatQuantity(balanceForecast.after)
-                        : "—"
-                    }
-                    hint={
-                      balanceForecast?.shortfall
-                        ? isSick
-                          ? "Past the balance: allowed only where a sick leave policy covers you; pay for those days waits for a decision"
-                          : "Forecast exceeds available balance"
-                        : "Read-only forecast if submitted"
-                    }
-                    tone={balanceForecast?.shortfall ? "warning" : "neutral"}
-                    icon={CircleDollarSign}
-                  />
-                  {isPersonal && personalPreview ? (
-                    <HubMetricTile
-                      label="Vacation after"
-                      value={formatQuantity(personalPreview.vacationAfter)}
-                      hint={
-                        personalPreview.sliceApplies
-                          ? `Also deducts ${formatQuantity(personalPreview.plan.vacationSliceQuantity ?? 0)} from vacation`
-                          : "No vacation slice for these dates"
-                      }
-                      tone={
-                        personalPreview.shortfall ? "warning" : "neutral"
-                      }
-                      icon={CircleDollarSign}
-                    />
-                  ) : null}
-                </HubMetricGrid>
 
                 {isPersonal && personalPreview ? (
-                  <div className="rounded-xl border border-border px-3 py-3 text-sm">
-                    <p className="font-medium">Personal ↔ vacation</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {personalPreview.sliceApplies
-                        ? "Personal leave is also taken off your vacation leave. It counts once."
-                        : data.personalFromVacation === "NEVER"
-                          ? "Personal leave is separate from vacation leave."
-                          : data.personalFromVacation === "FIRST_MONTHS"
-                            ? data.personalRuleText
-                            : "For these dates, personal leave is separate from vacation leave (not set on this contract year)."}
-                    </p>
-                    <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                      <div>
-                        <dt className="text-muted-foreground">
-                          Vacation available now
-                        </dt>
-                        <dd className="mt-0.5 font-medium tabular-nums">
-                          {formatQuantity(personalPreview.vacationAvailable)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">
-                          Vacation slice
-                        </dt>
-                        <dd className="mt-0.5 font-medium tabular-nums">
-                          {personalPreview.plan.vacationSliceQuantity ?? "—"}
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {personalPreview.sliceApplies
+                      ? `Personal leave is also taken off your vacation leave: ${daysText(personalPreview.vacationAfter)} of vacation left after this.`
+                      : data.personalFromVacation === "NEVER"
+                        ? "Personal leave is separate from vacation leave."
+                        : data.personalFromVacation === "FIRST_MONTHS"
+                          ? data.personalRuleText
+                          : "For these dates, personal leave is separate from vacation leave."}
+                  </p>
                 ) : null}
 
                 {overlapHints.length > 0 ? (
                   <div className="rounded-xl border border-border/70 bg-muted/20 px-3 py-3 text-sm">
                     <p className="font-medium">
-                      Department overlap · {overlapHints.length} other request
-                      {overlapHints.length === 1 ? "" : "s"}
+                      {overlapHints.length} other{" "}
+                      {overlapHints.length === 1 ? "person" : "requests"} in the
+                      department on these days
                     </p>
                     <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                       {overlapHints.map((hint) => (
                         <li key={hint.id}>
                           {hint.employeeName} · {hint.leaveTypeName} ·{" "}
-                          {hint.startDate}–{hint.endDate} ·{" "}
-                          {hint.status.replaceAll("_", " ")}
+                          {formatDisplayDate(hint.startDate)} to{" "}
+                          {formatDisplayDate(hint.endDate)}
                         </li>
                       ))}
                     </ul>
                   </div>
                 ) : null}
 
-                {chargeableDays.length > 0 && chargeableDays.length <= 14 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[320px] text-xs">
+                {chargeableDays.length > 1 && chargeableDays.length <= 14 ? (
+                  <details className="text-sm">
+                    <summary className="cursor-pointer py-1 font-medium">
+                      Show each day
+                    </summary>
+                    <table className="w-full mt-1 text-xs">
                       <thead>
                         <tr className="border-b border-border text-left text-muted-foreground">
                           <th className="px-2 py-2 font-medium">Date</th>
                           <th className="px-2 py-2 text-right font-medium">
-                            Charge
+                            Days
                           </th>
                           <th className="px-2 py-2 font-medium">Note</th>
                         </tr>
@@ -1041,7 +944,7 @@ export function LeaveRequestForm({
                             className="border-b border-border last:border-b-0"
                           >
                             <td className="px-2 py-2 tabular-nums">
-                              {day.date}
+                              {formatWeekday(day.date)}
                             </td>
                             <td className="px-2 py-2 text-right tabular-nums">
                               {day.quantity}
@@ -1050,7 +953,7 @@ export function LeaveRequestForm({
                               {day.isPublicHoliday
                                 ? "Holiday"
                                 : !day.isWorkingDay && day.quantity > 0
-                                  ? "Sandwich weekend"
+                                  ? "Weekend, counted"
                                   : !day.isWorkingDay
                                     ? "Weekend"
                                     : "Working day"}
@@ -1059,20 +962,15 @@ export function LeaveRequestForm({
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </details>
                 ) : null}
               </section>
             ) : null}
 
             {/* Keep file input + physical attestation mounted across later steps. */}
-            <div className={cn(step === "support" ? "space-y-4" : "sr-only")}>
-              {step === "support" ? (
-                <h2 className="text-[0.9375rem] font-semibold text-heading">
-                  Supporting information
-                </h2>
-              ) : null}
+            <div className={cn(step === "details" ? "space-y-4" : "sr-only")}>
               <div className="grid gap-5">
-                {step === "support" && documentNeeded && documentCheck ? (
+                {step === "details" && documentNeeded && documentCheck ? (
                   <div className="rounded-xl border border-border px-3 py-2.5 text-sm" data-testid="leave-document-needed">
                     <p className="font-medium">{documentKindsLabel} needed</p>
                     <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
@@ -1082,7 +980,7 @@ export function LeaveRequestForm({
                     </ul>
                     {sandwichCallout ? (
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {formatQuantity(workingDays)} day{workingDays === 1 ? "" : "s"} include sandwich weekend days.
+                        {formatQuantity(workingDays)} day{workingDays === 1 ? "" : "s"} include the weekend.
                       </p>
                     ) : null}
                     <p className="mt-2 text-xs">
@@ -1096,7 +994,7 @@ export function LeaveRequestForm({
                 ) : null}
 
                 <div>
-                  {step === "support" ? (
+                  {step === "details" ? (
                     <label htmlFor="attachment" className="text-sm font-medium">
                       Supporting document
                       {documentRequired
@@ -1110,16 +1008,16 @@ export function LeaveRequestForm({
                     id="attachment"
                     name="attachment"
                     type="file"
-                    aria-label={step === "support" ? undefined : "Supporting document"}
+                    aria-label={step === "details" ? undefined : "Supporting document"}
                     accept=".pdf,.doc,.docx,image/*"
                     className="mt-2"
                     required={
                       documentRequired &&
                       !physicalDocumentReceived &&
-                      step === "support"
+                      step === "details"
                     }
                   />
-                  {step === "support" ? (
+                  {step === "details" ? (
                     <>
                       <p className="mt-1 text-xs text-muted-foreground">
                         PDF, Word, or image up to 15 MB.
@@ -1144,7 +1042,7 @@ export function LeaveRequestForm({
                   value={physicalDocumentNote}
                 />
 
-                {step === "support" ? (
+                {step === "details" ? (
                   <>
                     <label className="flex items-start gap-3 rounded-xl border border-border p-3">
                       <input
@@ -1301,35 +1199,120 @@ export function LeaveRequestForm({
               </div>
             </div>
 
-            {step === "route" ? (
+            {step === "review" ? (
               <section className="space-y-4">
-                <div>
-                  <h2 className="text-[0.9375rem] font-semibold text-heading">
-                    Expected authorization route
-                  </h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Preview of the current leave category pipeline. Assignees
-                    are resolved for this employee; the approval engine is
-                    unchanged.
-                  </p>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-[0.9375rem] font-semibold text-heading">
+                    Check your request
+                  </h3>
+                  <Button type="button" variant="link" onClick={() => goTo("dates")}>
+                    Change something
+                  </Button>
                 </div>
+                <dl className="grid gap-3 rounded-xl border border-border p-4 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Employee</dt>
+                    <dd className="mt-1 font-medium">
+                      {data.employee.employeeName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Leave type</dt>
+                    <dd className="mt-1 font-medium">
+                      {selectedBalance?.leaveTypeName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Dates</dt>
+                    <dd className="mt-1 font-medium tabular-nums">
+                      {startDate === endDate
+                        ? formatDisplayDate(startDate)
+                        : `${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)}`}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Covering</dt>
+                    <dd className="mt-1 font-medium">
+                      {coverOption ? coverOption.name : "No one named"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">
+                      Working days
+                    </dt>
+                    <dd className="mt-1 font-medium tabular-nums">
+                      {workingDays}
+                    </dd>
+                  </div>
+                  {isPersonal && personalPreview ? (
+                    <>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">
+                          Personal leave left after
+                        </dt>
+                        <dd className="mt-1 font-medium tabular-nums">
+                          {formatQuantity(personalPreview.personalAfter)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">
+                          Vacation left after
+                        </dt>
+                        <dd className="mt-1 font-medium tabular-nums">
+                          {formatQuantity(personalPreview.vacationAfter)}
+                        </dd>
+                      </div>
+                    </>
+                  ) : (
+                    <div>
+                      <dt className="text-xs text-muted-foreground">
+                        Left after
+                      </dt>
+                      <dd className="mt-1 font-medium tabular-nums">
+                        {balanceForecast
+                          ? formatQuantity(balanceForecast.after)
+                          : "—"}
+                      </dd>
+                    </div>
+                  )}
+                  {reason.trim() ? (
+                    <div className="sm:col-span-2">
+                      <dt className="text-xs text-muted-foreground">Reason</dt>
+                      <dd className="mt-1 whitespace-pre-line font-medium">{reason}</dd>
+                    </div>
+                  ) : null}
+                  {selectedBalance && selectedBalance.documentRuleSet.rules.length > 0 ? (
+                    <div className="sm:col-span-2">
+                      <dt className="text-xs text-muted-foreground">
+                        Supporting documentation
+                      </dt>
+                      <dd className="mt-1 font-medium">
+                        {!documentNeeded
+                          ? "Not needed for these dates"
+                          : physicalDocumentReceived
+                            ? `${documentKindsLabel} — paper copy marked received`
+                            : documentRequired
+                              ? `${documentKindsLabel} — add it on the Details step (or mark the paper copy received)`
+                              : `${documentKindsLabel} — can follow${
+                                  documentCheck?.documents.dueOn ? `, due by ${formatDisplayDate(documentCheck.documents.dueOn)}` : ""
+                                }`}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+                <div
+                  className="space-y-3 rounded-xl border border-border p-4"
+                  data-testid="leave-who-decides"
+                >
+                  <h3 className="text-sm font-semibold">Who decides</h3>
                 {routePending && !routePreview ? (
                   <p className="text-sm text-muted-foreground">
-                    Resolving route…
+                    Finding who decides…
                   </p>
                 ) : null}
                 {routePreview ? (
                   routePreview.ok ? (
-                    <div className="space-y-3 rounded-xl border border-border p-4">
-                      <p className="text-sm font-medium">
-                        {routePreview.pipelineKind}
-                        <span className="ml-2 text-xs font-normal text-muted-foreground">
-                          {routePreview.pipelineCategory}
-                          {routePreview.pipelineSource
-                            ? ` · ${routePreview.pipelineSource}`
-                            : ""}
-                        </span>
-                      </p>
+                    <div className="space-y-3">
                       {routePreview.steps.length === 0 ? (
                         <p className="text-xs text-muted-foreground">
                           {routePreview.terminalLabel}
@@ -1351,7 +1334,7 @@ export function LeaveRequestForm({
                                 <span className="mt-0.5 block text-xs text-muted-foreground">
                                   {item.assigneeDisplay}
                                   {item.isCapabilityPool
-                                    ? " · capability pool"
+                                    ? " (any one of them)"
                                     : ""}
                                 </span>
                               </span>
@@ -1360,12 +1343,12 @@ export function LeaveRequestForm({
                         </ol>
                       )}
                       <p className="text-xs text-muted-foreground">
-                        Outcome: {routePreview.terminalLabel}
+                        When all have decided: {routePreview.terminalLabel}
                       </p>
                     </div>
                   ) : (
                     <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-ink">
-                      <p className="font-medium">Route not ready</p>
+                      <p className="font-medium">Nobody can decide this yet</p>
                       <p className="mt-1 text-xs opacity-90">
                         {routePreview.message}
                       </p>
@@ -1382,97 +1365,7 @@ export function LeaveRequestForm({
                     </div>
                   )
                 ) : null}
-              </section>
-            ) : null}
-
-            {step === "review" ? (
-              <section className="space-y-4">
-                <h2 className="text-[0.9375rem] font-semibold text-heading">
-                  Review & submit
-                </h2>
-                <dl className="grid gap-3 rounded-xl border border-border p-4 text-sm sm:grid-cols-2">
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Employee</dt>
-                    <dd className="mt-1 font-medium">
-                      {data.employee.employeeName}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Leave type</dt>
-                    <dd className="mt-1 font-medium">
-                      {selectedBalance?.leaveTypeName}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Dates</dt>
-                    <dd className="mt-1 font-medium tabular-nums">
-                      {startDate} → {endDate}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Covering</dt>
-                    <dd className="mt-1 font-medium">
-                      {coverOption ? coverOption.name : "No one named"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      Chargeable days
-                    </dt>
-                    <dd className="mt-1 font-medium tabular-nums">
-                      {workingDays}
-                    </dd>
-                  </div>
-                  {isPersonal && personalPreview ? (
-                    <>
-                      <div>
-                        <dt className="text-xs text-muted-foreground">
-                          Personal after
-                        </dt>
-                        <dd className="mt-1 font-medium tabular-nums">
-                          {formatQuantity(personalPreview.personalAfter)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs text-muted-foreground">
-                          Vacation after
-                        </dt>
-                        <dd className="mt-1 font-medium tabular-nums">
-                          {formatQuantity(personalPreview.vacationAfter)}
-                        </dd>
-                      </div>
-                    </>
-                  ) : (
-                    <div>
-                      <dt className="text-xs text-muted-foreground">
-                        Balance after
-                      </dt>
-                      <dd className="mt-1 font-medium tabular-nums">
-                        {balanceForecast
-                          ? formatQuantity(balanceForecast.after)
-                          : "—"}
-                      </dd>
-                    </div>
-                  )}
-                  {selectedBalance && selectedBalance.documentRuleSet.rules.length > 0 ? (
-                    <div className="sm:col-span-2">
-                      <dt className="text-xs text-muted-foreground">
-                        Supporting documentation
-                      </dt>
-                      <dd className="mt-1 font-medium">
-                        {!documentNeeded
-                          ? "Not needed for these dates"
-                          : physicalDocumentReceived
-                            ? `${documentKindsLabel} — paper copy marked received`
-                            : documentRequired
-                              ? `${documentKindsLabel} — upload it on the Supporting info step (or mark the paper copy received)`
-                              : `${documentKindsLabel} — can follow${
-                                  documentCheck?.documents.dueOn ? `, due by ${formatDisplayDate(documentCheck.documents.dueOn)}` : ""
-                                }`}
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
+                </div>
                 {/* Keep named fields present on final submit */}
                 <input type="hidden" name="startDate" value={startDate} />
                 <input type="hidden" name="endDate" value={endDate} />
@@ -1494,8 +1387,7 @@ export function LeaveRequestForm({
                 />
                 {!canSubmit ? (
                   <p className="text-sm text-destructive">
-                    Cannot submit until balances and approver requirements are
-                    met.
+                    This can&apos;t be sent yet. Check the messages on this page.
                   </p>
                 ) : null}
               </section>
@@ -1508,7 +1400,7 @@ export function LeaveRequestForm({
                     <input type="hidden" name="endDate" value={endDate} />
                   </>
                 ) : null}
-                {step !== "support" ? (
+                {step !== "details" ? (
                   <>
                     <input type="hidden" name="reason" value={reason} />
                     <input
@@ -1527,6 +1419,7 @@ export function LeaveRequestForm({
             )}
           </>
         )}
+        {bottomBar}
       </PageShell>
     </form>
   );
