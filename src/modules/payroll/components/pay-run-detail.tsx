@@ -2,7 +2,6 @@
 
 import { AddExpensesToPayRunButton } from "@/src/modules/expenses/components/add-expenses-to-pay-run";
 import { formatMoney, humanizeEnum } from "@/src/lib/format";
-import { countsAsBankWorksheet, UNCERTAIN_EXPORT_LABEL, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import {
   useActionState,
   useEffect,
@@ -103,6 +102,9 @@ import {
 import { MoneyAmount } from "@/src/components/money-amount";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { LeftOutNotice } from "@/src/modules/payroll/components/left-out-notice";
+import { PayRunClosingListCard } from "@/src/modules/payroll/components/pay-run-closing-list";
+import type { PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
+import { remittanceKitHref } from "@/src/modules/payroll/lib/statutory-remittance-kit";
 import { PayRunNextStepCard } from "@/src/modules/payroll/components/pay-run-next-step-card";
 import type { PayProblemGroup } from "@/src/modules/payroll/lib/pay-problem-groups";
 import { payRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
@@ -112,11 +114,11 @@ import {
   formatDisplayDateTime,
 } from "@/src/lib/format";
 import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
-import { buildPayRunCloseChecklist, payRunCloseNextAction } from "@/src/modules/payroll/lib/pay-run-close-checklist";
 import {
   evaluatePayRunCloseGates,
   type PayRunCloseGate,
 } from "@/src/modules/payroll/lib/pay-run-close-policy";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -199,9 +201,9 @@ function ApprovePayRunButton({
   quiet?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     approveDraftPayRun,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const noteRequired = varianceFlagCount > 0;
 
@@ -249,7 +251,7 @@ function ApprovePayRunButton({
           </DialogDescription>
         </DialogHeader>
         <form
-          action={formAction}
+          onSubmit={formAction}
           className="flex flex-col gap-3"
         >
           <input type="hidden" name="payRunId" value={payRunId} />
@@ -310,9 +312,9 @@ function DeletePayRunButton({
   const open = openProp ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
   const [typed, setTyped] = useState("");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     deleteDraftPayRun,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const statusLabel = payRunStatusLabel(status);
   const isFrozen = isPayRunPosted(status);
@@ -389,7 +391,7 @@ function DeletePayRunButton({
           >
             Cancel
           </DialogClose>
-          <form action={formAction}>
+          <form onSubmit={formAction}>
             <input type="hidden" name="payRunId" value={payRunId} />
             <input type="hidden" name="confirmRunNumber" value={typed.trim()} />
             <Button type="submit" variant="destructive" disabled={pending || (isFrozen && typed.trim() !== runNumber)}>
@@ -468,9 +470,9 @@ function ClosePayRunButton({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = openProp ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     closePayRun,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const blocking = gates.filter((gate) => !gate.satisfied);
   const waiveRequired = blocking.length > 0;
@@ -502,7 +504,7 @@ function ClosePayRunButton({
             (BIR / NIB / Health) is tracked separately on the remittance ledger.
           </DialogDescription>
         </DialogHeader>
-        <form action={formAction} className="flex flex-col gap-3">
+        <form onSubmit={formAction} className="flex flex-col gap-3">
           <input type="hidden" name="payRunId" value={payRunId} />
           <ul className="space-y-1.5 rounded-md border border-border/70 bg-muted/15 px-3 py-2.5 text-sm">
             {gates.map((gate) => (
@@ -620,9 +622,9 @@ function ExcludePayslipControls({
   slip: PayRunPayslipRow;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     excludePayslipFromPayRun,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -651,7 +653,7 @@ function ExcludePayslipControls({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className="flex w-full min-w-0 flex-col gap-2 lg:col-span-full"
     >
       <input type="hidden" name="payRunId" value={runId} />
@@ -701,9 +703,9 @@ function ReincludePayslipButton({
   runId: string;
   slip: PayRunPayslipRow;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     reincludePayslipInPayRun,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -716,7 +718,7 @@ function ReincludePayslipButton({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="payRunId" value={runId} />
       <input type="hidden" name="payslipId" value={slip.id} />
       <Button type="submit" size="sm" variant="outline" disabled={pending}>
@@ -736,9 +738,9 @@ function RemoveLineItemButton({
   lineItemId: string;
   label?: string;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     deletePayrollLineItem,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -754,14 +756,14 @@ function RemoveLineItemButton({
 
   return (
     <form
-      action={formAction}
-      onSubmit={confirmRemove.handler({
+      
+      onSubmit={afterChecks(confirmRemove.handler({
         title: label ? `Remove “${label}”?` : "Remove this line?",
         description:
           "It comes off this draft payslip and the payslip is worked out again. You can add it back if needed.",
         confirmLabel: "Remove",
         tone: "destructive",
-      })}
+      }), formAction)}
     >
       <input type="hidden" name="payRunId" value={payRunId} />
       <input type="hidden" name="lineItemId" value={lineItemId} />
@@ -785,7 +787,7 @@ function EditLineItemForm({
   onDone: () => void;
 }) {
   // The form closes on success, so toast from the result.
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     async (previous: PayRunFormState, formData: FormData) => {
       const result = await updatePayrollLineItem(previous, formData);
       if (result.status === "success") {
@@ -801,7 +803,7 @@ function EditLineItemForm({
       }
       return result;
     },
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   // Keep the stored sign: a period salary change can be a negative amount.
   const amountDefault = line.amountValue
@@ -810,7 +812,7 @@ function EditLineItemForm({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className="mt-2 grid w-full gap-2 rounded-md border border-border/70 bg-muted/30 p-2 sm:grid-cols-[1fr_8rem_1fr]"
     >
       <input type="hidden" name="payRunId" value={payRunId} />
@@ -947,9 +949,9 @@ function AddAdjustmentPanel({
 }) {
   const [kind, setKind] = useState<PayrollAdjustmentKind>("EARNING");
   const [formKey, setFormKey] = useState(0);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     addPayrollLineItem,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -981,7 +983,7 @@ function AddAdjustmentPanel({
 
       <form
         key={formKey}
-        action={formAction}
+        onSubmit={formAction}
         className="grid gap-2 lg:grid-cols-6"
       >
         <input type="hidden" name="payRunId" value={runId} />
@@ -1080,9 +1082,9 @@ function SalaryAdjustmentPanel({
   const [kind, setKind] = useState<SalaryAdjustmentKind>("OVERPAYMENT_RECOVERY");
   const [amount, setAmount] = useState("");
   const [formKey, setFormKey] = useState(0);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     addPayrollLineItem,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const defaults = salaryAdjustmentDefaults(kind);
   const parsedAmount = Number(amount);
@@ -1122,7 +1124,7 @@ function SalaryAdjustmentPanel({
 
       <form
         key={formKey}
-        action={formAction}
+        onSubmit={formAction}
         className="grid gap-2 lg:grid-cols-6"
       >
         <input type="hidden" name="payRunId" value={runId} />
@@ -1230,9 +1232,9 @@ function AdvancedLineItemsForm({
   slip: PayRunPayslipRow;
   includeCorrectionCodes: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     addPayrollLineItem,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [formKey, setFormKey] = useState(0);
   const [lineType, setLineType] = useState<"EARNING" | "DEDUCTION">("DEDUCTION");
@@ -1269,7 +1271,7 @@ function AdvancedLineItemsForm({
   return (
     <form
       key={formKey}
-      action={formAction}
+      onSubmit={formAction}
       className="grid gap-2 lg:grid-cols-6"
     >
       <input type="hidden" name="payRunId" value={runId} />
@@ -1839,13 +1841,6 @@ export function PayRunPayslipRow({
   );
 }
 
-const BANK_FILE_BATCH_STATUSES = new Set([
-  "GENERATED",
-  "EXPORTED",
-  "RELEASED",
-  "RECONCILED",
-]);
-
 /** Header payments link: complete is green, partial is amber, none ready is red. */
 function paymentProgressClass(
   summary: {
@@ -1865,27 +1860,6 @@ function paymentProgressClass(
   return "text-warning-ink";
 }
 
-/** Close-checklist “Bank worksheet” signal — Excel/CSV export or batch file. */
-function hasBankFileSignal(input: {
-  status: string;
-  exports: PayRunDetail["exports"];
-  paymentSummary: {
-    prepared: boolean;
-    batchCount: number;
-    latestBatchStatus: string | null;
-  } | null;
-}): boolean {
-  if (
-    input.exports.some(
-      (entry) => entry.kind === "BANK" && countsAsBankWorksheet(entry.uncertain, input.status),
-    )
-  ) {
-    return true;
-  }
-  const status = input.paymentSummary?.latestBatchStatus;
-  return Boolean(status && BANK_FILE_BATCH_STATUSES.has(status));
-}
-
 export function PayRunDetailView({
   run,
   canManage,
@@ -1900,13 +1874,16 @@ export function PayRunDetailView({
   problems = null,
   problemGroups,
   progress,
+  pay = null,
   totals = null,
   changes = null,
 }: {
   /** The run's problems by kind: they decide the next step. */
   problemGroups: PayProblemGroup[];
-  /** The five steps (server-rendered). */
+  /** The seven steps (server-rendered). */
   progress: React.ReactNode;
+  /** The bank and the payslips, once posted. */
+  pay?: PayRunPayFacts | null;
   /** Totals, with what moved since last time (server-rendered). */
   totals?: React.ReactNode;
   /** Whose pay changed, and why (server-rendered). */
@@ -1937,9 +1914,9 @@ export function PayRunDetailView({
   } | null;
   remittanceComplete?: boolean;
 }) {
-  const [postState, postAction, postPending] = useActionState(
+  const [postState, postAction, postPending] = useKeepValuesFormAction(
     postPayRun,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const postConfirm = useConfirmSubmit();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -1978,27 +1955,12 @@ export function PayRunDetailView({
     releasePendingCount: run.releaseSummary.pendingCount,
   });
 
-  const closeSteps = buildPayRunCloseChecklist({
-    payRunId: run.id,
+  const next = payRunNextStep({
     status: run.status,
-    periodKey: run.period.periodKey,
-    hasRecalculated: Boolean(run.lastRecalc) || isApproved || isPosted,
-    exceptionCount: unexplainedVarianceCount,
-    paymentPrepared: Boolean(paymentSummary?.prepared),
-    hasBankFile: hasBankFileSignal({
-      status: run.status,
-      exports: run.exports,
-      paymentSummary,
-    }),
-    postedPayslipCount: run.releaseSummary.postedCount,
-    unreleasedCount: run.releaseSummary.unreleasedCount,
-    releasePendingCount: run.releaseSummary.pendingCount,
-    remittanceComplete,
+    groups: problemGroups,
+    pay,
+    remitNext: remittanceComplete ? null : "pay and file PAYE, NIS and Health Surcharge for this month",
   });
-
-  // Paying and releasing has several parts; say which one is next.
-  const payNext = isPosted ? payRunCloseNextAction(closeSteps) : null;
-  const next = payRunNextStep({ status: run.status, groups: problemGroups, payNext: payNext?.label });
 
   const postedOverflowItems: OverflowMenuItem[] = [
     ...(canReconcile
@@ -2114,8 +2076,8 @@ export function PayRunDetailView({
         </span>
       ) : canPost ? (
         <form
-          action={postAction}
-          onSubmit={postConfirm.handler({
+          
+          onSubmit={afterChecks(postConfirm.handler({
             title: `Post the ${run.period.name} paysheet?`,
             description: (
               <span className="grid gap-1">
@@ -2131,7 +2093,7 @@ export function PayRunDetailView({
               </span>
             ),
             confirmLabel: "Post paysheet",
-          })}
+          }), postAction)}
         >
           {postConfirm.dialog}
           <input type="hidden" name="payRunId" value={run.id} />
@@ -2141,9 +2103,17 @@ export function PayRunDetailView({
           </Button>
         </form>
       ) : null}
-      {payNext?.href ? (
-        <Button nativeButton={false} render={<Link href={payNext.href} />}>
-          Go to this step
+      {next.tab ? (
+        <Button nativeButton={false} render={<Link href={`/payroll/runs/${run.id}/${next.tab}`} />}>
+          {next.kind === "release" ? "Go to payslips" : "Go to payments"}
+        </Button>
+      ) : null}
+      {next.kind === "close" && canClose ? (
+        <Button type="button" onClick={() => setCloseOpen(true)}>Close run</Button>
+      ) : null}
+      {run.status === "CLOSED" && !remittanceComplete ? (
+        <Button nativeButton={false} variant="outline" render={<Link href={remittanceKitHref(run.period.periodKey)} />}>
+          Go to tax payments
         </Button>
       ) : null}
     </>
@@ -2260,6 +2230,7 @@ export function PayRunDetailView({
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
       {!isPosted ? dutyNotice : null}
+      {(run.status === "POSTED" || run.status === "RECONCILED") && pay ? <PayRunClosingListCard status={run.status} facts={pay} /> : null}
       {totals}
       {changes}
 

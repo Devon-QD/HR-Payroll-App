@@ -68,6 +68,7 @@ function OpenRunCard({ item }: { item: OpenPayRun }) {
           approvedAt={chrome.approvedAt}
           postedAt={chrome.postedAt}
           people={chrome.people}
+          pay={chrome.pay}
           toCheck={toCheck}
         />
       }

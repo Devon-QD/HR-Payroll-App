@@ -5,7 +5,10 @@ import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 import { payRunPayeeGroupLabel } from "@/src/modules/payroll/lib/pay-run-payee-group";
-import { payRunStatusLabel } from "@/src/modules/payroll/lib/pay-run-lifecycle";
+import { batchStatusCountsAsDisburseSent } from "@/src/modules/payroll/lib/pay-run-close-policy";
+import { isPayRunPosted, payRunStatusLabel } from "@/src/modules/payroll/lib/pay-run-lifecycle";
+import type { PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
+import { summarizePayslipDelivery } from "@/src/modules/payroll/lib/payslip-release";
 
 export type PayRunWorkspaceChrome = {
   id: string;
@@ -30,7 +33,37 @@ export type PayRunWorkspaceChrome = {
   people: DidStep[];
   /** The approver's note (required when there were variances). */
   approvalNote: string | null;
+  /** The bank and the payslips, once the run is posted. */
+  pay: PayRunPayFacts | null;
 };
+
+/** What has happened since posting; the same rows closing the run looks at. */
+async function payFacts(payRunId: string, organizationId: string): Promise<PayRunPayFacts | null> {
+  const run = await prisma.payRun.findFirst({
+    where: { id: payRunId, organizationId },
+    select: {
+      _count: { select: { payrollPayments: true } },
+      achPaymentBatches: { orderBy: { createdAt: "desc" }, select: { status: true, releasedAt: true, releasedByUserId: true } },
+      payslips: { select: { status: true, releasedAt: true, emailDeliveryStatus: true } },
+    },
+  });
+  if (!run) return null;
+  const sent = run.achPaymentBatches.filter((batch) => batchStatusCountsAsDisburseSent(batch.status));
+  const latest = sent.find((batch) => batch.releasedAt) ?? null;
+  const names = await userNames([latest?.releasedByUserId ?? null]);
+  const slips = summarizePayslipDelivery(run.payslips);
+  return {
+    prepared: run._count.payrollPayments > 0,
+    paymentCount: run._count.payrollPayments,
+    markedSent: sent.length > 0,
+    sentBy: latest?.releasedByUserId ? (names.get(latest.releasedByUserId) ?? null) : null,
+    sentAt: latest?.releasedAt?.toISOString() ?? null,
+    postedCount: slips.postedCount,
+    releasedCount: slips.releasedCount,
+    unreleasedCount: slips.unreleasedCount,
+    emailsPending: slips.pendingCount,
+  };
+}
 
 /**
  * Lightweight chrome for the pay-run workspace layout (sticky strip + tabs).
@@ -78,7 +111,10 @@ export const getPayRunWorkspaceChrome = cache(async (
     return null;
   }
 
-  const names = await userNames([run.createdById, run.approvedById, run.postedById]);
+  const [names, pay] = await Promise.all([
+    userNames([run.createdById, run.approvedById, run.postedById]),
+    isPayRunPosted(run.status) ? payFacts(run.id, organization.id) : null,
+  ]);
 
   return {
     id: run.id,
@@ -99,6 +135,7 @@ export const getPayRunWorkspaceChrome = cache(async (
     approvedAt: run.approvedAt?.toISOString() ?? null,
     postedAt: run.postedAt?.toISOString() ?? null,
     approvalNote: run.approvalNote ?? null,
+    pay,
     people: didSteps(names, [
       { action: "Created", userId: run.createdById, at: run.createdAt },
       { action: "Approved", userId: run.approvedById, at: run.approvedAt },

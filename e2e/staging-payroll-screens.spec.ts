@@ -41,10 +41,10 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/payroll-screens-runs-${name}.png`, fullPage: true });
     const href = await page.locator('a[href^="/payroll/runs/c"]:visible').first().getAttribute("href");
     await page.goto(href!.split(/[?#]/)[0]!.split("/").slice(0, 4).join("/"));
-    // One tracker with five steps, and one row of totals.
+    // One tracker with seven steps, and one row of totals.
     const tracker = page.getByTestId("who-did-what").filter({ visible: true });
     await expect(tracker).toHaveCount(1);
-    await expect(tracker.getByRole("listitem")).toHaveCount(5);
+    await expect(tracker.getByRole("listitem")).toHaveCount(7);
     const totals = page.getByTestId("pay-run-totals");
     for (const label of ["Gross", "PAYE", "NIS", "Health Surcharge", "Other deductions", "Net pay"]) {
       await expect(totals.getByText(label, { exact: true }).first()).toBeVisible();
@@ -55,7 +55,7 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
     await expect(page.getByTestId("pay-run-problems")).toBeVisible();
     // The next step is above the problems and the totals.
     const next = page.getByTestId("pay-run-next-step");
-    await expect(next).toContainText(/Next step · \d of 5|All 5 steps done/);
+    await expect(next).toContainText(/Next step · \d of 7|All 7 steps done/);
     expect((await next.boundingBox())!.y).toBeLessThan((await totals.boundingBox())!.y);
     expect(await noSideways(page)).toBeLessThanOrEqual(0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/payroll-screens-run-${name}.png`, fullPage: true });

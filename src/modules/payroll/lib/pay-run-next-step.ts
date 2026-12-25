@@ -6,13 +6,19 @@
  * Client-safe: pure.
  */
 import type { PayProblemGroup } from "@/src/modules/payroll/lib/pay-problem-groups";
+import { payRunPayDone, releaseText, type PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
+
+/** Calculated, check, approve, post, bank, payslips, close. */
+export const PAY_RUN_STEP_COUNT = 7;
 
 export type PayRunNextStep = {
-  /** Which of the five steps this is (1 to 5); 5 as well when all are done. */
+  /** Which of the seven steps this is (1 to 7); 7 as well when all are done. */
   step: number;
-  kind: "problems" | "approve" | "post" | "pay" | "done";
+  kind: "problems" | "approve" | "post" | "bank" | "release" | "close" | "done";
   title: string;
   detail: string;
+  /** Which tab of the run does it, when it isn't done on the overview. */
+  tab?: "payments" | "payslips";
 };
 
 const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
@@ -32,20 +38,39 @@ export function groupsToCheck(groups: readonly PayProblemGroup[]): PayProblemGro
 export function payRunNextStep(input: {
   status: string;
   groups: readonly PayProblemGroup[];
-  /** After posting: what is next in paying and releasing, when known. */
-  payNext?: string | null;
+  /** After posting: the bank, the payslips. Null when they can't be read. */
+  pay?: PayRunPayFacts | null;
+  /** Once closed: what the tax offices are still owed, in words. */
+  remitNext?: string | null;
 }): PayRunNextStep {
   const { status } = input;
   if (status === "APPROVED") {
     return { step: 4, kind: "post", title: "Post the paysheet", detail: "It is approved. Posting freezes the payslips for good." };
   }
-  if (status === "POSTED") {
-    return { step: 5, kind: "pay", title: "Pay people and release payslips", detail: input.payNext ? `Next: ${input.payNext}` : "It is posted. Make the bank file, then release the payslips." };
+  if (status === "CLOSED") {
+    return input.remitNext
+      ? { step: 7, kind: "done", title: "This run is closed", detail: `Still to do outside the run: ${input.remitNext}.` }
+      : { step: 7, kind: "done", title: "Nothing left to do", detail: "This run is paid and closed." };
   }
-  if (status === "RECONCILED" || status === "CLOSED") {
-    return input.payNext
-      ? { step: 5, kind: "pay", title: "Paid. One thing left", detail: input.payNext }
-      : { step: 5, kind: "done", title: "Nothing left to do", detail: "This run is paid and finished." };
+  if (status === "POSTED" || status === "RECONCILED") {
+    const pay = input.pay;
+    if (!pay) return { step: 5, kind: "bank", tab: "payments", title: "Pay people and release payslips", detail: "It is posted. Send the payments to the bank, then release the payslips." };
+    const done = payRunPayDone(status, pay);
+    if (!pay.prepared) {
+      return { step: 5, kind: "bank", tab: "payments", title: "Prepare the payments", detail: "This works out who is paid, where and how much, from the posted payslips." };
+    }
+    if (!done.bank) {
+      return { step: 5, kind: "bank", tab: "payments", title: "Send the payments to the bank", detail: "Pay everyone on the bank's website with the Excel file, then mark it sent." };
+    }
+    if (!done.released) {
+      return { step: 6, kind: "release", tab: "payslips", title: "Release the payslips", detail: `${releaseText(pay)}. People can't see a payslip until it is released.` };
+    }
+    return {
+      step: 7,
+      kind: "close",
+      title: "Close the run",
+      detail: status === "RECONCILED" ? "Everyone is paid and the bank payments are matched." : "Everyone is paid. Match the bank payments first if they show on the statement.",
+    };
   }
   const checks = groupsToCheck(input.groups);
   if (checks.length === 0) {

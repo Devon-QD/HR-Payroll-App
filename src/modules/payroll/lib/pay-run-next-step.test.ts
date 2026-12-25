@@ -23,11 +23,24 @@ describe("payRunNextStep", () => {
     expect(draft(problem({ code: "NIS_TOP_CLASS", severity: "info", employeeId: null, name: null }))).toMatchObject({ step: 3, kind: "approve" });
   });
 
-  it("follows the run to the end", () => {
-    const after = (status: string, payNext?: string) => payRunNextStep({ status, groups: [], payNext });
+  const facts = { prepared: true, paymentCount: 12, markedSent: true, sentBy: null, sentAt: null, postedCount: 12, releasedCount: 12, unreleasedCount: 0, emailsPending: 0 };
+  const after = (status: string, over: Partial<typeof facts> = {}) => payRunNextStep({ status, groups: [], pay: { ...facts, ...over } });
+
+  it("goes through the bank, the payslips and closing in order", () => {
     expect(after("APPROVED")).toMatchObject({ step: 4, kind: "post" });
-    expect(after("POSTED", "Prepare payment allocations")).toMatchObject({ step: 5, kind: "pay", detail: "Next: Prepare payment allocations" });
-    expect(after("CLOSED")).toMatchObject({ kind: "done" });
-    expect(after("CLOSED", "Track remittance")).toMatchObject({ kind: "pay", detail: "Track remittance" });
+    expect(after("POSTED", { prepared: false, markedSent: false })).toMatchObject({ step: 5, title: "Prepare the payments", tab: "payments" });
+    expect(after("POSTED", { markedSent: false })).toMatchObject({ step: 5, title: "Send the payments to the bank", tab: "payments" });
+    expect(after("POSTED", { releasedCount: 3, unreleasedCount: 9 })).toMatchObject({ step: 6, kind: "release", tab: "payslips" });
+    expect(after("POSTED")).toMatchObject({ step: 7, kind: "close" });
+    expect(after("RECONCILED", { markedSent: false })).toMatchObject({ step: 7, kind: "close" });
+  });
+
+  it("a closed run has nothing left, except what is owed to the tax offices", () => {
+    expect(after("CLOSED")).toMatchObject({ kind: "done", title: "Nothing left to do" });
+    expect(payRunNextStep({ status: "CLOSED", groups: [], pay: facts, remitNext: "pay PAYE" })).toMatchObject({ kind: "done", detail: "Still to do outside the run: pay PAYE." });
+  });
+
+  it("still says something useful when the payments can't be read", () => {
+    expect(payRunNextStep({ status: "POSTED", groups: [] })).toMatchObject({ step: 5, tab: "payments" });
   });
 });

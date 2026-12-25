@@ -175,6 +175,7 @@ export function PayRunWorkspaceShell({
               approvedAt={chrome.approvedAt}
               postedAt={chrome.postedAt}
               people={chrome.people}
+              pay={chrome.pay}
             />
           )}
           {chrome.approvalNote ? (

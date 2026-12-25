@@ -132,6 +132,7 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
           approvedAt={chrome.approvedAt}
           postedAt={chrome.postedAt}
           people={chrome.people}
+          pay={chrome.pay}
           toCheck={groupsToCheck(problemGroups).length}
         />
       }
@@ -155,6 +156,7 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       canManage={canManage}
       moves={moves}
       paymentSummary={paymentSummary}
+      pay={chrome.pay}
       remittanceComplete={remittanceComplete}
       pendingExpenseCount={pendingExpenseCount}
       references={

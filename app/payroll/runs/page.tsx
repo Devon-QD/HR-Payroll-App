@@ -49,7 +49,7 @@ export default async function PayrollRunsPage({ searchParams }: { searchParams: 
         const [chrome, problems] = await Promise.all([getPayRunWorkspaceChrome(run.id), problemsOf(run)]);
         if (!chrome) return null;
         const groups = groupPayProblems(problems ?? []);
-        const next = payRunNextStep({ status: run.status, groups });
+        const next = payRunNextStep({ status: run.status, groups, pay: chrome.pay });
         return {
           run,
           chrome,

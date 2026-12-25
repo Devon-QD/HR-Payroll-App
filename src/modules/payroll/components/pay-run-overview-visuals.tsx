@@ -4,9 +4,10 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDisplayDateTime } from "@/src/lib/format";
 import type { DidStep } from "@/src/lib/who-did-what";
+import { payRunPayDone, releaseText, type PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
 
 /*
- * The five steps of a pay run, with who did each one, on every pay run tab.
+ * The seven steps of a pay run, with who did each one, on every pay run tab.
  */
 
 type ProgressInput = {
@@ -20,6 +21,8 @@ type ProgressInput = {
    * other tabs leave it out and point there.
    */
   toCheck?: number;
+  /** The bank and the payslips, once posted. */
+  pay?: PayRunPayFacts | null;
 };
 
 type StepState = "done" | "current" | "todo";
@@ -45,17 +48,20 @@ function stepDetail(
   return { text: `${action} (name not recorded)${when}`, name: null };
 }
 
-/** The five steps of a pay run, in order, with who did each one. */
+/** The seven steps of a pay run, in order, with who did each one. */
 export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
-  const matched = input.status === "RECONCILED" || input.status === "CLOSED";
-  const posted = Boolean(input.postedAt) || matched || input.status === "POSTED";
+  const closed = input.status === "CLOSED";
+  const posted = Boolean(input.postedAt) || closed || input.status === "RECONCILED" || input.status === "POSTED";
   const approved =
     Boolean(input.approvedAt) || posted || input.status === "APPROVED";
   const checked = approved || input.toCheck === 0;
-  const done = [true, checked, approved, posted, matched];
+  const pay = posted ? (input.pay ?? null) : null;
+  const paid = pay ? payRunPayDone(input.status, pay) : { bank: closed, released: closed };
+  const done = [true, checked, approved, posted, paid.bank, paid.released, closed];
   const firstOpen = done.indexOf(false);
   const state = (index: number): StepState =>
-    done[index] ? "done" : index === firstOpen ? "current" : "todo";
+    // A closed run waits for nothing, even if it was closed with a step left out.
+    done[index] ? "done" : index === firstOpen && !closed ? "current" : "todo";
 
   const created = stepDetail("Created", input.people, input.createdAt);
   const approvedText = approved
@@ -71,6 +77,21 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
       : input.toCheck === 0
         ? "Nothing to check"
         : `${input.toCheck} ${input.toCheck === 1 ? "thing" : "things"} to look at`;
+
+  const sentWhen = pay?.sentAt ? ` · ${formatDisplayDateTime(pay.sentAt)}` : "";
+  const bank: { text: string; name: string | null } = !posted
+    ? { text: "After posting", name: null }
+    : pay?.markedSent
+      ? pay.sentBy
+        ? { text: "Sent by ", name: `${pay.sentBy}${sentWhen}` }
+        : { text: `Sent${sentWhen}`, name: null }
+      : paid.bank
+        ? { text: "Matched to the bank", name: null }
+        : closed
+          ? { text: "Not marked sent", name: null }
+          : pay?.prepared
+            ? { text: `${pay.paymentCount} ${pay.paymentCount === 1 ? "payment" : "payments"} ready`, name: null }
+            : { text: "Payments not prepared yet", name: null };
 
   return [
     { key: "created", label: "Calculated", state: state(0), detail: created.text, name: created.name },
@@ -89,13 +110,15 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
       detail: postedText?.text ?? "Not posted yet",
       name: postedText?.name ?? null,
     },
+    { key: "bank", label: "Send to bank", state: state(4), detail: bank.text, name: bank.name },
     {
-      key: "matched",
-      label: "Pay and release",
-      state: state(4),
-      detail: matched ? "Payments matched to the bank" : "Bank file, then payslips",
+      key: "released",
+      label: "Release payslips",
+      state: state(5),
+      detail: pay ? releaseText(pay) : posted ? "On the Payslips tab" : "After the bank step",
       name: null,
     },
+    { key: "closed", label: "Close", state: state(6), detail: closed ? "Closed" : "When the rest is done", name: null },
   ];
 }
 
@@ -115,7 +138,7 @@ export function PayRunProgress({
       aria-label="Pay run progress"
       data-testid="who-did-what"
       className={cn(
-        "grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-5 lg:gap-0",
+        "grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-7 lg:gap-0",
         !plain && "rounded-xl border border-border bg-card",
         className,
       )}

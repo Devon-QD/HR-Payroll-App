@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import type { PayRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
+import { PAY_RUN_STEP_COUNT, type PayRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
 
-/** What to do next on a pay run, the button for it, and the five steps under it. */
+/** What to do next on a pay run, the button for it, and the seven steps under it. */
 export function PayRunNextStepCard({
   header,
   next,
@@ -29,7 +29,7 @@ export function PayRunNextStepCard({
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-5">
         <div className="min-w-0 flex-1 basis-64">
           <p className="text-xs text-muted-foreground">
-            {next.kind === "done" ? "All 5 steps done" : `Next step · ${next.step} of 5`}
+            {next.kind === "done" ? `All ${PAY_RUN_STEP_COUNT} steps done` : `Next step · ${next.step} of ${PAY_RUN_STEP_COUNT}`}
           </p>
           <p className="mt-0.5 text-lg font-semibold leading-snug text-heading">{next.title}</p>
           <p className="mt-0.5 text-sm text-muted-foreground">{next.detail}</p>
