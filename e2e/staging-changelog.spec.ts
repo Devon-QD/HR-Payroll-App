@@ -21,7 +21,7 @@ test("Settings → What's new lists the versions, newest first, with the running
   const entries = page.getByTestId("changelog-entry");
   await expect(entries.first()).toBeVisible({ timeout: 20_000 });
   await expect(entries).toHaveCount(20);
-  await page.getByRole("link", { name: "Show 20 older versions" }).click();
+  await page.getByRole("button", { name: "Show 20 older versions" }).click();
   await expect(entries).toHaveCount(40, { timeout: 20_000 });
   const health = (await (await page.request.get("/api/health")).json()) as { build?: { version?: string } };
   const running = health.build?.version;
