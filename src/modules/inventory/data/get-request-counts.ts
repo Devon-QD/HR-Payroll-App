@@ -59,6 +59,7 @@ export async function getStockRequestsWaiting(viewer: { userId: string; organiza
       id: true,
       employeeId: true,
       neededBy: true,
+      createdAt: true,
       employee: { select: { firstName: true, lastName: true, preferredName: true } },
       lines: { orderBy: { lineNo: "asc" }, select: { quantity: true, item: { select: { name: true } } } },
     },
