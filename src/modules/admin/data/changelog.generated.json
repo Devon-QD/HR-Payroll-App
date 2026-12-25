@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.248.0",
+    "title": "A pay run's seven steps",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Seven steps on a pay run:** Calculated, Check problems, Approve, Post, Send to bank, Release payslips and Close. Before, paying, releasing and closing were one step.",
+                "children": []
+              },
+              {
+                "text": "**Each step says where it stands,** for example \"12 payments ready\" or \"3 of 12 released\", and who sent the payments to the bank and when.",
+                "children": []
+              },
+              {
+                "text": "**The next step** after posting is named one at a time, with a button that takes you there: prepare the payments, send them to the bank, release the payslips, close the run.",
+                "children": []
+              },
+              {
+                "text": "**Before this run can be closed:** a list on a posted run shows what is done and what is left. It follows the same rules as the Close button.",
+                "children": []
+              },
+              {
+                "text": "**When a save is refused** on the pay run page, what you typed stays in the form.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": false
+  },
+  {
     "version": "v0.247.0",
     "title": "What needs you comes first",
     "sections": [

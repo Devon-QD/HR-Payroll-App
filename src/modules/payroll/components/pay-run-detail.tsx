@@ -105,6 +105,7 @@ import { LeftOutNotice } from "@/src/modules/payroll/components/left-out-notice"
 import { PayRunClosingListCard } from "@/src/modules/payroll/components/pay-run-closing-list";
 import type { PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
 import { remittanceKitHref } from "@/src/modules/payroll/lib/statutory-remittance-kit";
+import { UNCERTAIN_EXPORT_LABEL, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import { PayRunNextStepCard } from "@/src/modules/payroll/components/pay-run-next-step-card";
 import type { PayProblemGroup } from "@/src/modules/payroll/lib/pay-problem-groups";
 import { payRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
