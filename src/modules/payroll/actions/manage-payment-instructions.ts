@@ -13,7 +13,7 @@ import {
 } from "@/src/modules/payroll/services/import-payment-instructions";
 import type { PaymentInstructionImportMode } from "@/src/modules/payroll/lib/payment-instruction-import";
 import {
-  deactivateEmployeeBankAccount,
+  requestBankAccountRemoval,
   verifyEmployeeBankAccount,
 } from "@/src/modules/payroll/services/verify-employee-bank-account";
 import {
@@ -134,6 +134,7 @@ export async function commitPaymentInstructionImportAction(
 
   revalidatePath("/payroll");
   revalidatePath("/payroll/payment-instructions/import");
+  revalidatePath("/payroll/bank-changes");
 
   if (summary.failed > 0 && summary.created + summary.updated === 0) {
     return {
@@ -145,7 +146,7 @@ export async function commitPaymentInstructionImportAction(
 
   return {
     status: "success",
-    message: `Import complete — created ${summary.created}, updated ${summary.updated}, skipped ${summary.skipped}, failed ${summary.failed}.`,
+    message: `Sent for approval: ${summary.created} new and ${summary.updated} changed. Skipped ${summary.skipped}, failed ${summary.failed}. Another payroll person approves them under Bank changes.`,
     summaryJson: JSON.stringify(summary),
   };
 }
@@ -174,29 +175,29 @@ export async function deactivatePaymentInstructionAction(formData: FormData) {
   const capabilities = await requireCapability("payroll.bank_accounts.disable");
   const accountId = String(formData.get("accountId") ?? "");
   const employeeId = String(formData.get("employeeId") ?? "");
-  const changeReason = String(formData.get("changeReason") ?? "") || null;
   // Step-up: removing a pay destination is a bank-detail change.
   const stepUp = await requireRecentMfa();
   if (!stepUp.ok) {
     return { status: "error" as const, message: stepUp.message };
   }
   const audit = await getAuditRequestMetadata();
-  const result = await deactivateEmployeeBankAccount({
+  const result = await requestBankAccountRemoval({
     accountId,
     actorUserId: capabilities.userId,
-    changeReason,
+    organizationId: (await actorOrganizationId(capabilities.userId)) ?? "",
     audit,
   });
   if (!result.ok) {
     return { status: "error" as const, message: result.error };
   }
+  revalidatePath("/payroll/bank-changes");
   revalidatePath("/payroll");
   if (employeeId) {
     revalidatePath(`/payroll/employees/${employeeId}`);
   }
   return {
     status: "success" as const,
-    message: "Payment instruction deactivated (history retained).",
+    message: "Sent for approval. The account stays in use until another payroll person approves removing it.",
   };
 }
 

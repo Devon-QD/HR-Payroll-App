@@ -15,6 +15,8 @@ import { EmployeeTaxProfileForm } from "@/src/modules/payroll/components/employe
 import { PayrollProfileForm } from "@/src/modules/payroll/components/payroll-profile-form";
 import { PersonPayCards } from "@/src/modules/payroll/components/person-pay-cards";
 import { getPersonPayView } from "@/src/modules/payroll/data/get-person-pay-view";
+import { getWaitingBankChange } from "@/src/modules/hr/data/get-employee-change-requests";
+import { WaitingBankChange } from "@/src/modules/payroll/components/waiting-bank-change";
 import { PayrollSuspensionPanel } from "@/src/modules/payroll/components/payroll-suspension-panel";
 import { getEmployeePayrollSuspensions } from "@/src/modules/payroll/data/get-payroll-suspensions";
 import { defaultMonthlyPeriodKey } from "@/src/modules/payroll/lib/pay-period";
@@ -89,6 +91,7 @@ export default async function EmployeePayrollPage({
     boardRecord,
     suspensions,
     payView,
+    waitingBankChange,
   ] = await Promise.all([
       getEmployeeRecurringItems(id),
       getActivePayrollComponentDefinitions(setup.employee.organizationId),
@@ -99,6 +102,7 @@ export default async function EmployeePayrollPage({
       getBoardMemberRecord(id),
       getEmployeePayrollSuspensions(setup.employee.organizationId, id),
       getPersonPayView(setup.employee.organizationId, id, capabilities.userId),
+      getWaitingBankChange(setup.employee.organizationId, id),
     ]);
 
   const canManage =
@@ -155,6 +159,13 @@ export default async function EmployeePayrollPage({
           suspensions={suspensions}
           canManage={capabilities.can("payroll.manage")}
         />
+        {waitingBankChange ? (
+          <WaitingBankChange
+            row={waitingBankChange}
+            viewerUserId={capabilities.userId}
+            canDecide={capabilities.canAny("payroll.bank_accounts.update", "payroll.manage")}
+          />
+        ) : null}
       </PageShell>
       <PayrollProfileForm
         compactHeader={Boolean(entityBand)}

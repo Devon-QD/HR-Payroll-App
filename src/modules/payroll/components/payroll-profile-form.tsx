@@ -1047,6 +1047,10 @@ export function PayrollProfileForm({
               </div>
             )}
 
+            <p className="mb-3 text-xs text-muted-foreground">
+              A change to where pay goes waits under Bank changes until another payroll person approves it. The employee is told.
+            </p>
+
             {state.fieldErrors?.bankAccounts && (
               <p className="mb-3 text-xs text-destructive">
                 {state.fieldErrors.bankAccounts}
@@ -1548,10 +1552,10 @@ export function PayrollProfileForm({
         {(canVerifyInstructions || canDeactivateInstructions) &&
         setup.bankAccounts.length > 0 ? (
           <section className="mb-10">
-            <SectionHeading>Verify / deactivate instructions</SectionHeading>
+            <SectionHeading>Verify or remove an account</SectionHeading>
             <p className="mt-1 text-xs text-muted-foreground">
-              Verification is separate from save. Deactivate soft-closes an
-              instruction and retains history — it does not hard-delete.
+              Verifying is separate from saving. Another payroll person approves
+              a removal, and the account stays in the history below.
             </p>
             <div className="mt-4 space-y-3">
               {setup.bankAccounts.map((account) => (
@@ -1592,11 +1596,10 @@ export function PayrollProfileForm({
                         hidden={{
                           accountId: account.id,
                           employeeId: setup.employee.id,
-                          changeReason: "Deactivated from payroll setup UI",
                         }}
                       >
                         <Button type="submit" size="sm" variant="outline">
-                          Deactivate
+                          Remove
                         </Button>
                       </InstructionActionForm>
                     ) : null}

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** Payroll hub tab: employees' requests to be paid to a new account. */
+/** Payroll hub tab: bank changes asked for by employees or entered by payroll. */
 export default async function PayrollBankChangesPage() {
   const capabilities = await requirePayrollViewAccess();
   if (!capabilities.canAny("payroll.bank_accounts.update", "payroll.manage")) notFound();

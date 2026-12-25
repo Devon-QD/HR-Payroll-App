@@ -611,7 +611,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
           ? prisma.employeeChangeRequest.count({ where: { organizationId, kind: "PERSONAL", status: "PENDING", ...notMine } })
           : 0,
         canDecideBankChanges
-          ? prisma.employeeChangeRequest.count({ where: { organizationId, kind: "BANK", status: "PENDING", ...notMine } })
+          ? prisma.employeeChangeRequest.count({ where: { organizationId, kind: "BANK", status: "PENDING", ...notMine, requestedByUserId: { not: capabilities.userId } } })
           : 0,
       ]);
       changeRequestsWaiting.personal = personal;

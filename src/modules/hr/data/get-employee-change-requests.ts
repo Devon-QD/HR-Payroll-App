@@ -21,6 +21,8 @@ import {
   type PersonalField,
 } from "@/src/modules/hr/lib/employee-change-request";
 
+import { isPayrollBankChange, payrollAccountLabel } from "@/src/modules/payroll/lib/payroll-bank-change";
+
 export type ChangeLine = { label: string; from: string | null; to: string | null };
 
 export type ChangeRequestRow = {
@@ -37,6 +39,8 @@ export type ChangeRequestRow = {
   documentName: string | null;
   employee: { id: string; name: string; number: string };
   requestedByUserId: string;
+  /** Bank change typed in by payroll, for another payroll person to approve. */
+  enteredByPayroll: boolean;
   people: DidStep[];
 };
 
@@ -57,6 +61,28 @@ function linesFor(
       from: displayValue(field as PersonalField, change?.from ?? null, reveal),
       to: displayValue(field as PersonalField, change?.to ?? null, reveal),
     }));
+  }
+  if (isPayrollBankChange(changes)) {
+    const before = Array.isArray(previousValues)
+      ? (previousValues as Array<{ bankName?: string; last4?: string; share?: string }>)
+          .map((row) => `${row.bankName ?? "Bank"} ••••${row.last4 ?? "????"}${row.share ? ` (${row.share})` : ""}`)
+          .join(", ")
+      : "";
+    const method = changes.paymentMethod && changes.paymentMethod !== "BANK_TRANSFER" ? changes.paymentMethod.toLowerCase() : null;
+    if (!changes.accounts.length) {
+      return [{ label: "Pay account", from: before || null, to: method ? `none, paid by ${method}` : "none" }];
+    }
+    return [
+      ...(before ? [{ label: "Now paid to", from: null, to: before }] : [{ label: "Now paid to", from: null, to: "no account on file" }]),
+      ...changes.accounts.flatMap((account, index) => {
+        const which = changes.accounts.length > 1 ? ` ${index + 1}` : "";
+        return [
+          { label: `New account${which}`, from: null, to: payrollAccountLabel(account) },
+          ...(account.accountName ? [{ label: `Name on account${which}`, from: null, to: account.accountName }] : []),
+          { label: `Account type${which}`, from: null, to: account.accountType.replaceAll("_", " ").toLowerCase() },
+        ];
+      }),
+    ];
   }
   if (isBankChangeRequest(changes)) {
     const account = changes.account;
@@ -121,8 +147,9 @@ async function toRows(requests: RequestRecord[], reveal: boolean): Promise<Chang
         number: employee?.employeeNumber ?? "",
       },
       requestedByUserId: row.requestedByUserId,
+      enteredByPayroll: isPayrollBankChange(row.changes),
       people: didSteps(names, [
-        { action: "Asked", userId: row.requestedByUserId, at: row.createdAt },
+        { action: isPayrollBankChange(row.changes) ? "Entered" : "Asked", userId: row.requestedByUserId, at: row.createdAt },
         { action: row.status === "WITHDRAWN" ? "Withdrawn" : decidedAction(row.status), userId: row.decidedByUserId, at: row.decidedAt },
       ]),
     };
@@ -215,6 +242,17 @@ export async function getPendingPersonalChange(organizationId: string, id: strin
     where: { id, organizationId, kind: "PERSONAL", status: "PENDING" },
   });
   return request ? ((await toRows([request], true))[0] ?? null) : null;
+}
+
+/** The bank change waiting for this person, shown on their pay setup page. */
+export async function getWaitingBankChange(organizationId: string, employeeId: string): Promise<(ChangeRequestRow & { employeeHasSignIn: boolean }) | null> {
+  const [request, signIns] = await Promise.all([
+    prisma.employeeChangeRequest.findFirst({ where: { organizationId, employeeId, kind: "BANK", status: "PENDING" }, orderBy: { createdAt: "desc" } }),
+    prisma.user.count({ where: { employeeId, isActive: true } }),
+  ]);
+  if (!request) return null;
+  const [row] = await toRows([request], false);
+  return row ? { ...row, employeeHasSignIn: signIns > 0 } : null;
 }
 
 export async function countPendingChangeRequests(organizationId: string, kind: "PERSONAL" | "BANK"): Promise<number> {

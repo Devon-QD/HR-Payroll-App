@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@/generated/prisma/client";
 import type { NisContributionCategory } from "@/generated/prisma/enums";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
@@ -22,8 +21,16 @@ import {
   isPayrollBankingFeatureEnabled,
   PAYROLL_BANKING_FEATURE_FLAGS,
 } from "@/src/modules/payroll/lib/payroll-banking-flags";
-import { replaceEmployeeBankSetup } from "@/src/modules/payroll/services/replace-employee-bank-setup";
-import { bankSetupChanged } from "@/src/modules/payroll/lib/bank-setup-change";
+import {
+  announcePayrollBankChanges,
+  BankChangeRefused,
+  NOBODY_TO_APPROVE,
+  otherBankChangeApprovers,
+  requestPayrollBankChange,
+  type RequestedBankChange,
+} from "@/src/modules/payroll/services/payroll-bank-change";
+import { accountNumberForDisplay } from "@/src/modules/payroll/lib/bank-account-crypto";
+import { bankDetailFills, bankSetupChanged } from "@/src/modules/payroll/lib/bank-setup-change";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   MANUAL_ACCOUNT_PLACEHOLDER,
@@ -297,6 +304,32 @@ function validateBankAccounts(
   return undefined;
 }
 
+/** Bank ids from the form (a database id or a catalogue key) as database ids, with the bank's routing number. */
+async function resolveInstitutions(accounts: readonly BankAccountInput[]): Promise<BankAccountInput[]> {
+  const wanted = accounts.flatMap((account) => account.financialInstitutionId ?? []);
+  if (!wanted.length) return [...accounts];
+  const banks = await prisma.financialInstitution.findMany({
+    where: { OR: [{ id: { in: wanted } }, { catalogKey: { in: wanted } }] },
+    select: { id: true, catalogKey: true, displayName: true, routingCode: true, achParticipantCode: true },
+  });
+  return accounts.map((account) => {
+    if (!account.financialInstitutionId) return account;
+    const bank =
+      banks.find((row) => row.id === account.financialInstitutionId) ??
+      banks.find((row) => row.catalogKey === account.financialInstitutionId);
+    if (!bank) return { ...account, financialInstitutionId: null };
+    return {
+      ...account,
+      financialInstitutionId: bank.id,
+      bankName: account.bankName || bank.displayName,
+      routingNumber:
+        account.settlementMethod === "MANUAL"
+          ? null
+          : account.routingNumber || bank.routingCode || bank.achParticipantCode || null,
+    };
+  });
+}
+
 export async function savePayrollProfile(
   _previousState: PayrollProfileFormState,
   formData: FormData,
@@ -347,11 +380,6 @@ export async function savePayrollProfile(
     bankingEnabled,
     chequeEnabled,
     cashEnabled,
-    splitDepositEnabled,
-    fixedAmountEnabled,
-    percentageEnabled,
-    remainderEnabled,
-    multipleAccountsEnabled,
   ] = await Promise.all([
     isPayrollBankingFeatureEnabled(
       PAYROLL_BANKING_FEATURE_FLAGS.PAYROLL_BANKING_ENABLED,
@@ -361,21 +389,6 @@ export async function savePayrollProfile(
     ),
     isPayrollBankingFeatureEnabled(
       PAYROLL_BANKING_FEATURE_FLAGS.CASH_PAYMENT_ENABLED,
-    ),
-    isPayrollBankingFeatureEnabled(
-      PAYROLL_BANKING_FEATURE_FLAGS.SPLIT_DEPOSIT_ENABLED,
-    ),
-    isPayrollBankingFeatureEnabled(
-      PAYROLL_BANKING_FEATURE_FLAGS.FIXED_AMOUNT_ALLOCATION_ENABLED,
-    ),
-    isPayrollBankingFeatureEnabled(
-      PAYROLL_BANKING_FEATURE_FLAGS.PERCENTAGE_ALLOCATION_ENABLED,
-    ),
-    isPayrollBankingFeatureEnabled(
-      PAYROLL_BANKING_FEATURE_FLAGS.REMAINDER_ALLOCATION_ENABLED,
-    ),
-    isPayrollBankingFeatureEnabled(
-      PAYROLL_BANKING_FEATURE_FLAGS.MULTIPLE_EMPLOYEE_BANK_ACCOUNTS_ENABLED,
     ),
   ]);
 
@@ -536,50 +549,89 @@ export async function savePayrollProfile(
     };
   }
 
-  // Step-up: changing where pay goes needs MFA within the last 15 minutes.
-  const currentBankAccounts = await prisma.employeeBankAccount.findMany({
-    where: { employeeId: employee.id, isActive: true },
-    select: {
-      financialInstitutionId: true,
-      bankName: true,
-      routingNumber: true,
-      accountNumberLastFour: true,
-      accountHolderName: true,
-      accountType: true,
-      settlementMethod: true,
-      isPrimary: true,
-      sortOrder: true,
-      allocations: {
-        where: { isActive: true },
-        take: 1,
-        select: { fixedAmount: true, percentage: true },
+  const [accountsOnFile, savedProfile, resolvedAccounts] = await Promise.all([
+    prisma.employeeBankAccount.findMany({
+      where: { employeeId: employee.id, isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      select: {
+        id: true,
+        financialInstitutionId: true,
+        bankName: true,
+        routingNumber: true,
+        accountNumber: true,
+        accountNumberLastFour: true,
+        accountHolderName: true,
+        accountType: true,
+        settlementMethod: true,
+        isPrimary: true,
+        sortOrder: true,
+        allocations: {
+          where: { isActive: true },
+          take: 1,
+          select: { fixedAmount: true, percentage: true },
+        },
       },
-    },
+    }),
+    prisma.payrollProfile.findUnique({
+      where: { employeeId: employee.id },
+      select: { paymentMethod: true },
+    }),
+    resolveInstitutions(writesBankSetup ? accountsForWrite : []),
+  ]);
+  // Older records name the bank without linking it; the form links it by name.
+  const unlinkedNames = accountsOnFile.filter((row) => !row.financialInstitutionId).map((row) => row.bankName.trim());
+  const namedBanks = unlinkedNames.length
+    ? await prisma.financialInstitution.findMany({
+        where: {
+          OR: unlinkedNames.flatMap((name) => [
+            { displayName: { equals: name, mode: "insensitive" as const } },
+            { shortName: { equals: name, mode: "insensitive" as const } },
+          ]),
+        },
+        select: { displayName: true, shortName: true },
+      })
+    : [];
+  const existingDestinations = accountsOnFile.map((account) => {
+    const name = account.bankName.trim().toLowerCase();
+    return {
+      ...account,
+      bankAliases: namedBanks
+        .filter((bank) => bank.displayName.toLowerCase() === name || bank.shortName.toLowerCase() === name)
+        .map((bank) => bank.displayName),
+      accountNumber: accountNumberForDisplay(account.accountNumber, account.accountNumberLastFour),
+      fixedAmount:
+        account.allocations[0]?.fixedAmount != null ? Number(account.allocations[0].fixedAmount) : null,
+      percentage:
+        account.allocations[0]?.percentage != null ? Number(account.allocations[0].percentage) : null,
+    };
+  });
+  const bankChanged = bankSetupChanged({
+    existing: existingDestinations,
+    submitted: writesBankSetup ? resolvedAccounts : null,
   });
 
-  if (
-    bankSetupChanged({
-      existing: currentBankAccounts.map((account) => ({
-        ...account,
-        fixedAmount:
-          account.allocations[0]?.fixedAmount != null
-            ? Number(account.allocations[0].fixedAmount)
-            : null,
-        percentage:
-          account.allocations[0]?.percentage != null
-            ? Number(account.allocations[0].percentage)
-            : null,
-      })),
-      submitted: writesBankSetup ? accountsForWrite : null,
-    })
-  ) {
+  if (bankChanged) {
+    const refuse = (message: string): PayrollProfileFormState => ({
+      status: "error",
+      message,
+      fieldErrors: { bankAccounts: message },
+    });
+    if (
+      !writesBankSetup &&
+      !actor.actor.canAny(
+        "payroll.manage",
+        "payroll.bank_accounts.update",
+        "payroll.bank_accounts.disable",
+        "payroll.allocations.manage",
+      )
+    ) {
+      return refuse("You need payroll bank account permissions to clear bank destinations.");
+    }
+    // Step-up: changing where pay goes needs a code within the last 15 minutes.
     const stepUp = await requireRecentMfa();
-    if (!stepUp.ok) {
-      return {
-        status: "error",
-        message: stepUp.message,
-        fieldErrors: { bankAccounts: stepUp.message },
-      };
+    if (!stepUp.ok) return refuse(stepUp.message);
+    if (!(await otherBankChangeApprovers(employee.organizationId, actor.actor.userId, employee.id)).length) {
+      return refuse(NOBODY_TO_APPROVE);
     }
   }
 
@@ -595,7 +647,6 @@ export async function savePayrollProfile(
     },
   });
   const contract = employee.contracts[0] ?? null;
-  const accounts = bankAccounts ?? [];
   const requestedAllowanceTaxable = allowanceTaxable ?? {};
 
   const allowanceTaxableUpdates: Array<{
@@ -636,7 +687,8 @@ export async function savePayrollProfile(
 
   const profileValues = {
     payFrequency: payFrequency!,
-    paymentMethod: paymentMethod!,
+    // A bank change waits for a second person, and so does the method that goes with it.
+    paymentMethod: bankChanged ? (savedProfile?.paymentMethod ?? paymentMethod!) : paymentMethod!,
     notes,
     pensionOnlyIncome,
     exemptFromNis: resolvedExemptFromNis,
@@ -651,8 +703,9 @@ export async function savePayrollProfile(
     minimumWageExemptReason,
   };
 
+  let requested: RequestedBankChange | null = null;
   try {
-    await prisma.$transaction(async (transaction) => {
+    requested = await prisma.$transaction(async (transaction) => {
       let profile: { id: string };
 
       if (expectedUpdatedAt) {
@@ -698,113 +751,22 @@ export async function savePayrollProfile(
         });
       }
 
-      let auditBanks: Array<Record<string, unknown>> = [];
-
-      if (paymentMethod === "BANK_TRANSFER" && accounts.length > 0) {
-        // Resolve catalog-key institution ids (from UI) to DB ids when needed.
-        const resolvedAccounts = await Promise.all(
-          accounts.map(async (account) => {
-            if (!account.financialInstitutionId) {
-              return account;
-            }
-
-            const byId = await transaction.financialInstitution.findUnique({
-              where: { id: account.financialInstitutionId },
-              select: {
-                id: true,
-                displayName: true,
-                routingCode: true,
-                achParticipantCode: true,
-              },
-            });
-            if (byId) {
-              return {
-                ...account,
-                financialInstitutionId: byId.id,
-                bankName: account.bankName || byId.displayName,
-                routingNumber:
-                  account.settlementMethod === "MANUAL"
-                    ? null
-                    : account.routingNumber ||
-                      byId.routingCode ||
-                      byId.achParticipantCode ||
-                      null,
-              };
-            }
-
-            const byCatalog =
-              await transaction.financialInstitution.findUnique({
-                where: { catalogKey: account.financialInstitutionId },
-                select: {
-                  id: true,
-                  displayName: true,
-                  routingCode: true,
-                  achParticipantCode: true,
-                },
-              });
-            if (byCatalog) {
-              return {
-                ...account,
-                financialInstitutionId: byCatalog.id,
-                bankName: account.bankName || byCatalog.displayName,
-                routingNumber:
-                  account.settlementMethod === "MANUAL"
-                    ? null
-                    : account.routingNumber ||
-                      byCatalog.routingCode ||
-                      byCatalog.achParticipantCode ||
-                      null,
-              };
-            }
-
-            return { ...account, financialInstitutionId: null };
-          }),
-        );
-
-        const bankWrite = await replaceEmployeeBankSetup(transaction, {
+      let bankRequest: RequestedBankChange | null = null;
+      if (bankChanged) {
+        bankRequest = await requestPayrollBankChange(transaction, {
           organizationId: employee.organizationId,
-          employeeId: employee.id,
-          payrollProfileId: profile.id,
-          createdByUserId: actor.actor.userId,
+          employee,
+          actorUserId: actor.actor.userId,
+          source: "SETUP",
           accounts: resolvedAccounts,
-          flags: {
-            splitDepositEnabled,
-            fixedAmountEnabled,
-            percentageEnabled,
-            remainderEnabled,
-            multipleAccountsEnabled,
-          },
+          paymentMethod,
+          audit: metadata,
         });
-
-        if (bankWrite.error) {
-          throw new Error(bankWrite.error);
-        }
-        auditBanks = bankWrite.auditBanks ?? [];
-      } else {
-        const existingBankCount = await transaction.employeeBankAccount.count({
-          where: { employeeId: employee.id, isActive: true },
-        });
-        if (existingBankCount > 0) {
-          const canClearBanks = actor.actor.canAny(
-            "payroll.manage",
-            "payroll.bank_accounts.update",
-            "payroll.bank_accounts.disable",
-            "payroll.allocations.manage",
-          );
-          if (!canClearBanks) {
-            throw new Error(
-              "You need payroll bank account permissions to clear bank destinations.",
-            );
-          }
-          const { deactivateEmployeeBankSetup } = await import(
-            "@/src/modules/payroll/services/replace-employee-bank-setup"
-          );
-          await deactivateEmployeeBankSetup(transaction, {
-            employeeId: employee.id,
-            changeReason:
-              paymentMethod === "BANK_TRANSFER"
-                ? "Cleared payment instructions"
-                : `Payment method changed to ${paymentMethod}`,
+      } else if (writesBankSetup) {
+        for (const fill of bankDetailFills(existingDestinations, resolvedAccounts)) {
+          await transaction.employeeBankAccount.update({
+            where: { id: accountsOnFile[fill.index]!.id },
+            data: fill.data,
           });
         }
       }
@@ -831,7 +793,7 @@ export async function savePayrollProfile(
         newValues: {
           ...profileValues,
           employeeStatutoryUpdated: statutory.employeeUpdate != null,
-          bankAccounts: auditBanks as Prisma.InputJsonValue,
+          ...(bankRequest ? { bankChangeWaiting: bankRequest.summary } : {}),
           ...(allowanceTaxableUpdates.length > 0
             ? {
                 allowanceTaxable: allowanceTaxableUpdates.map((update) => ({
@@ -845,6 +807,7 @@ export async function savePayrollProfile(
         },
         ...metadata,
       });
+      return bankRequest;
     });
   } catch (error) {
     console.error("Unable to save payroll profile:", error);
@@ -856,16 +819,7 @@ export async function savePayrollProfile(
       };
     }
 
-    const bankRelated =
-      error instanceof Error &&
-      (error.message.includes("allocation") ||
-        error.message.includes("Split deposits") ||
-        error.message.includes("FULL_BALANCE") ||
-        error.message.includes("Multiple employee") ||
-        error.message.includes("Percentage") ||
-        error.message.includes("Fixed-amount") ||
-        error.message.includes("Remainder") ||
-        error.message.includes("Splitting the rest"));
+    const bankRelated = error instanceof BankChangeRefused;
 
     const message = bankRelated
       ? error.message
@@ -881,6 +835,15 @@ export async function savePayrollProfile(
     };
   }
 
+  if (requested) {
+    await announcePayrollBankChanges({
+      organizationId: employee.organizationId,
+      actorUserId: actor.actor.userId,
+      requests: [requested],
+    });
+    revalidatePath("/payroll/bank-changes");
+    revalidatePath("/me");
+  }
   revalidatePath("/payroll");
   revalidatePath(`/payroll/employees/${employee.id}`);
   revalidatePath(`/people/employees/${employee.id}`);
