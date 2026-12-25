@@ -57,7 +57,7 @@ for (const [name, viewport] of [
     await bar.getByText("Cancel").click();
     await expect(page.getByText("Leave without saving?")).toBeVisible();
     await expect(page).toHaveURL(/\/people\/leave\/types\/new$/);
-    await page.getByRole("button", { name: "Leave", exact: true }).click();
+    await page.getByRole("button", { name: "Leave without saving" }).click();
     await page.waitForURL(/\/people\/leave\/types$/);
   });
 }
