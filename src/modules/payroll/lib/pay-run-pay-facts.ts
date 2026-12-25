@@ -49,6 +49,9 @@ function gatesOf(status: string, facts: PayRunPayFacts) {
 
 /** Whether the bank step and the payslip step are finished. */
 export function payRunPayDone(status: string, facts: PayRunPayFacts): { bank: boolean; released: boolean } {
+  // A run can be closed with a step left out (with a reason), so a closed run
+  // shows what really happened, not what closing would have needed.
+  if (status === "CLOSED") return { bank: facts.markedSent, released: facts.unreleasedCount === 0 };
   const gates = gatesOf(status, facts);
   return { bank: gates.payments_prepared && gates.disburse_sent_or_reconciled, released: gates.payslips_released };
 }

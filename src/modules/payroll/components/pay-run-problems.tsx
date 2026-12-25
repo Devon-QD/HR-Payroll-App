@@ -14,7 +14,7 @@ const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}
 
 function Title({ title, hint }: { title: string; hint: ReactNode }) {
   return (
-    <span className="min-w-0 flex-1">
+    <span className="min-w-0 flex-1 max-sm:basis-48">
       <span className="block text-sm font-semibold text-heading">{title}</span>
       <span className="block text-xs text-muted-foreground">{hint}</span>
     </span>
@@ -27,7 +27,7 @@ function Fix({ problem }: { problem: PayProblem }) {
     <Button
       nativeButton={false}
       variant="outline"
-      className="shrink-0"
+      className="shrink-0 max-sm:ml-12"
       render={<Link href={problem.fixHref} aria-label={problem.name ? `${problem.fixLabel}: ${problem.name}` : undefined} />}
     >
       {problem.fixLabel}
@@ -35,7 +35,7 @@ function Fix({ problem }: { problem: PayProblem }) {
   );
 }
 
-const lineClass = "flex min-h-16 flex-wrap items-center gap-3 border-t border-border px-4 py-3 sm:flex-nowrap sm:px-5";
+const lineClass = "flex min-h-16 flex-wrap items-center gap-3 border-t border-border px-4 py-3 sm:flex-nowrap sm:px-5 max-sm:flex-wrap";
 
 /** One kind of problem: a plain line when it is about one person, else a line that opens to the people. */
 function Group({ group, open }: { group: PayProblemGroup; open: boolean }) {
@@ -46,7 +46,7 @@ function Group({ group, open }: { group: PayProblemGroup; open: boolean }) {
       <div className={lineClass}>
         {tile}
         <Title title={group.title} hint={group.hint} />
-        <Button nativeButton={false} variant="outline" className="shrink-0" render={<a href="#changes" />}>See who</Button>
+        <Button nativeButton={false} variant="outline" className="shrink-0 max-sm:ml-12" render={<a href="#changes" />}>See who</Button>
       </div>
     );
   }

@@ -85,10 +85,10 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
       ? pay.sentBy
         ? { text: "Sent by ", name: `${pay.sentBy}${sentWhen}` }
         : { text: `Sent${sentWhen}`, name: null }
-      : paid.bank
-        ? { text: "Matched to the bank", name: null }
-        : closed
-          ? { text: "Not marked sent", name: null }
+      : closed
+        ? { text: "Not marked sent", name: null }
+        : paid.bank
+          ? { text: "Matched to the bank", name: null }
           : pay?.prepared
             ? { text: `${pay.paymentCount} ${pay.paymentCount === 1 ? "payment" : "payments"} ready`, name: null }
             : { text: "Payments not prepared yet", name: null };
@@ -176,7 +176,7 @@ export function PayRunProgress({
             <span className={cn("block text-sm font-semibold leading-tight", step.state === "todo" ? "text-muted-foreground" : "text-heading")}>
               {step.label}
               <span className="sr-only">
-                {step.state === "done" ? " (done)" : step.state === "current" ? " (next)" : " (later)"}
+                {step.state === "done" ? " (done)" : step.state === "current" ? " (next)" : input.status === "CLOSED" ? " (not done)" : " (later)"}
               </span>
             </span>
             <span className="mt-0.5 block text-xs text-muted-foreground">

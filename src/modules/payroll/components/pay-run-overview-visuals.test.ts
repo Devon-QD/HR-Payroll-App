@@ -74,5 +74,8 @@ describe("payRunProgressSteps", () => {
     const steps = payRunProgressSteps({ ...posted, status: "CLOSED", pay: { ...pay, prepared: false } });
     expect(steps.map((s) => s.state).slice(4)).toEqual(["todo", "todo", "done"]);
     expect(steps.some((s) => s.state === "current")).toBe(false);
+    expect(steps[4]!.detail).toBe("Not marked sent");
+    // Released, with emails still queued: the payslips are out.
+    expect(payRunProgressSteps({ ...posted, status: "CLOSED", pay: { ...pay, releasedCount: 12, unreleasedCount: 0, emailsPending: 2 } })[5]!.state).toBe("done");
   });
 });

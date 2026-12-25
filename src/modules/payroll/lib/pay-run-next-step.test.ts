@@ -31,6 +31,7 @@ describe("payRunNextStep", () => {
     expect(after("POSTED", { prepared: false, markedSent: false })).toMatchObject({ step: 5, title: "Prepare the payments", tab: "payments" });
     expect(after("POSTED", { markedSent: false })).toMatchObject({ step: 5, title: "Send the payments to the bank", tab: "payments" });
     expect(after("POSTED", { releasedCount: 3, unreleasedCount: 9 })).toMatchObject({ step: 6, kind: "release", tab: "payslips" });
+    expect(after("POSTED", { emailsPending: 2 })).toMatchObject({ step: 6, title: "Payslip emails are going out" });
     expect(after("POSTED")).toMatchObject({ step: 7, kind: "close" });
     expect(after("RECONCILED", { markedSent: false })).toMatchObject({ step: 7, kind: "close" });
   });

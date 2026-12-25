@@ -29,7 +29,7 @@ export function PayRunNextStepCard({
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-5">
         <div className="min-w-0 flex-1 basis-64">
           <p className="text-xs text-muted-foreground">
-            {next.kind === "done" ? `All ${PAY_RUN_STEP_COUNT} steps done` : `Next step · ${next.step} of ${PAY_RUN_STEP_COUNT}`}
+            {next.kind === "done" ? "Closed" : `Next step · ${next.step} of ${PAY_RUN_STEP_COUNT}`}
           </p>
           <p className="mt-0.5 text-lg font-semibold leading-snug text-heading">{next.title}</p>
           <p className="mt-0.5 text-sm text-muted-foreground">{next.detail}</p>

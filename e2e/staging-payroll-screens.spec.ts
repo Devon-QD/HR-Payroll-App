@@ -55,7 +55,7 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
     await expect(page.getByTestId("pay-run-problems")).toBeVisible();
     // The next step is above the problems and the totals.
     const next = page.getByTestId("pay-run-next-step");
-    await expect(next).toContainText(/Next step · \d of 7|All 7 steps done/);
+    await expect(next).toContainText(/Next step · \d of 7|Closed/);
     expect((await next.boundingBox())!.y).toBeLessThan((await totals.boundingBox())!.y);
     expect(await noSideways(page)).toBeLessThanOrEqual(0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/payroll-screens-run-${name}.png`, fullPage: true });

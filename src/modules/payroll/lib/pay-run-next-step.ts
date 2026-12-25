@@ -62,6 +62,9 @@ export function payRunNextStep(input: {
     if (!done.bank) {
       return { step: 5, kind: "bank", tab: "payments", title: "Send the payments to the bank", detail: "Pay everyone on the bank's website with the Excel file, then mark it sent." };
     }
+    if (!done.released && pay.unreleasedCount === 0) {
+      return { step: 6, kind: "release", tab: "payslips", title: "Payslip emails are going out", detail: `Everyone's payslip is released. ${releaseText(pay)}; the run can be closed once they are sent.` };
+    }
     if (!done.released) {
       return { step: 6, kind: "release", tab: "payslips", title: "Release the payslips", detail: `${releaseText(pay)}. People can't see a payslip until it is released.` };
     }
