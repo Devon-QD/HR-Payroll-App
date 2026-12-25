@@ -296,9 +296,13 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
             return (
               <g
                 key={n.id}
-                className={cn("gov-node cursor-pointer outline-none", dim && "opacity-25")}
+                className={cn("gov-node", dim && "opacity-25")}
                 style={{ "--nx": `${n.x}px`, "--ny": `${n.y}px` } as CSSProperties}
-                tabIndex={0} role="button" data-node={n.id}
+                data-node={n.id}
+              >
+              <g
+                className="gov-node-card cursor-pointer outline-none"
+                tabIndex={0} role="button"
                 aria-label={`${n.title}, ${n.subtitle}${tags.length ? `, ${tags.map((t) => TAG_TEXT[t]).join(", ")}` : ""}`}
                 onPointerDown={(e) => down(e, n.id)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(n); } }}
@@ -309,6 +313,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
                 {compact ? null : <text x={12} y={42} className="fill-muted-foreground text-xs">{cut(n.subtitle, 30)}</text>}
                 {compact ? null : <text x={12} y={58} className={cn("text-[11px]", tags.some((t) => t === "away" || t === "vacant" || t === "noAccount") ? "fill-warning-ink" : "fill-primary")}>{cut(tags.map((t) => TAG_TEXT[t]).join(" · "), 34)}</text>}
                 {compact && tags.some((t) => t === "away" || t === "vacant") ? <circle cx={size.nodeWidth - 12} cy={12} r={4} className="fill-warning-ink" /> : null}
+              </g>
                 {n.children > 0 ? (
                   <g data-screen-only transform={horizontal ? `translate(${size.nodeWidth} ${size.nodeHeight / 2})` : `translate(${size.nodeWidth / 2} ${size.nodeHeight})`} role="button" tabIndex={0} aria-label={`${n.collapsed ? "Show" : "Hide"} ${n.children} under ${n.title}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => toggle(n.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggle(n.id); } }}>
                     <circle r={11} className="fill-card stroke-border-strong" /><text y={4} textAnchor="middle" className="fill-muted-foreground text-[11px]">{n.collapsed ? n.children : "−"}</text>

@@ -134,32 +134,34 @@
 .wo-band {
   --wo-band: var(--area-accent, var(--primary));
   --wo-band-ink: #ffffff;
+  /* What tiles and pills are shaded with: darker than the band, so small light text stays readable. */
+  --wo-band-shade: #000000;
   background: var(--wo-band);
   color: var(--wo-band-ink);
 }
 
 .wo-band-soft {
-  color: color-mix(in srgb, var(--wo-band-ink) 86%, transparent);
+  color: color-mix(in srgb, var(--wo-band-ink) 95%, transparent);
 }
 
 .wo-band-tile {
-  background: color-mix(in srgb, var(--wo-band-ink) 13%, transparent);
+  background: color-mix(in srgb, var(--wo-band-shade) 13%, transparent);
 }
 
 .wo-band-tile-alert {
-  background: color-mix(in srgb, var(--wo-band-ink) 13%, transparent);
+  background: color-mix(in srgb, var(--wo-band-shade) 13%, transparent);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wo-band-ink) 70%, transparent);
 }
 
 /* Pills and round buttons on the band. */
 .wo-band-chip {
-  background: color-mix(in srgb, var(--wo-band-ink) 16%, transparent);
+  background: color-mix(in srgb, var(--wo-band-shade) 16%, transparent);
   color: var(--wo-band-ink);
   transition: background-color 0.15s ease;
 }
 
 .wo-band-chip:hover {
-  background: color-mix(in srgb, var(--wo-band-ink) 26%, transparent);
+  background: color-mix(in srgb, var(--wo-band-shade) 26%, transparent);
 }
 
 .wo-band-chip:focus-visible,
@@ -169,7 +171,7 @@
 }
 
 .wo-band-seg {
-  background: color-mix(in srgb, var(--wo-band-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--wo-band-shade) 14%, transparent);
 }
 
 .wo-band-seg a {
@@ -182,7 +184,7 @@
 }
 
 .wo-band-seg a:not([aria-current="true"]):hover {
-  background: color-mix(in srgb, var(--wo-band-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--wo-band-shade) 14%, transparent);
 }
 
 /* Faces of people on leave now: ringed in the band colour, pulsing softly. */

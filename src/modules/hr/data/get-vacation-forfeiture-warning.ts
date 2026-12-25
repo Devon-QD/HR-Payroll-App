@@ -9,6 +9,7 @@ import {
   type VacationForfeitureAlert,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
 import { getLeaveForfeitureSettings } from "@/src/modules/hr/data/get-leave-forfeiture-settings";
+import { getCarryWindowUsage } from "@/src/modules/hr/data/get-carry-window-usage";
 import { carryForwardExpiryOn } from "@/src/modules/hr/lib/leave-accrual";
 import {
   evaluateCarriedOverExpiryAlert,
@@ -121,17 +122,28 @@ export async function getCarriedOverExpiryWarningsForEmployee(
       cycleStart: true,
       carriedForward: true,
       availableBalance: true,
+      taken: true,
+      reserved: true,
       leaveType: { select: { name: true, carryForwardExpiryDays: true } },
     },
   });
 
   const kept = await getKeptDaysByBalance(balances.map((balance) => balance.id));
+  const used = await getCarryWindowUsage(
+    balances.map((balance) => ({
+      id: balance.id,
+      taken: balance.taken,
+      reserved: balance.reserved,
+      expiresOn: carryForwardExpiryOn(balance.cycleStart, balance.leaveType.carryForwardExpiryDays ?? 0),
+    })),
+  );
   const warnings: CarriedOverExpiryWarning[] = [];
   for (const balance of balances) {
     const days = balance.leaveType.carryForwardExpiryDays;
     const alert = evaluateCarriedOverExpiryAlert({
       carriedForward: balance.carriedForward.toString(),
       availableBalance: lessKept(balance.availableBalance, kept.get(balance.id)),
+      used: used.get(balance.id) ?? 0,
       expiresOn: days ? carryForwardExpiryOn(balance.cycleStart, days) : null,
       asOf,
       noticeDays: settings.noticeDays,

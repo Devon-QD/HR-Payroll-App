@@ -379,7 +379,7 @@ export function NeedsYouFocus({
               <div className="nx-focus-queue">
                 {showFocus ? (
                   <div className="flex items-center justify-between gap-2 px-2 text-xs text-muted-foreground">
-                    <h3 className="font-medium">Up next</h3>
+                    <h3 className="shrink-0 font-medium">Up next</h3>
                     {putOffNote}
                   </div>
                 ) : null}

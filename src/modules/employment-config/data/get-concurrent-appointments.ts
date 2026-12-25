@@ -258,7 +258,7 @@ export async function getConcurrentDisplay(
   }
   const valueClassNames: Record<string, string> = {};
   if (expiry && (expiry.state === "DUE_SOON" || expiry.state === "OVERDUE")) {
-    valueClassNames.remaining_period = expiry.state === "OVERDUE" ? "text-destructive" : "text-warning-foreground";
+    valueClassNames.remaining_period = expiry.state === "OVERDUE" ? "text-destructive" : "text-warning-ink";
   }
   const title =
     layout.header.titleField === "employment_model"

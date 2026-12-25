@@ -322,7 +322,8 @@
   }
 }
 
-@container home (min-width: 76rem) {
+/* Five or six still share one row: the bars go under the words to make room. */
+@container home (min-width: 64rem) {
   .nx-spot-tiles[data-count="5"] {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -333,6 +334,19 @@
 
   .nx-spot-tiles:is([data-count="5"], [data-count="6"]) > :nth-child(n) {
     grid-column: auto;
+    grid-template-areas: "label" "value" "note" "bars";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .nx-spot-tiles:is([data-count="5"], [data-count="6"]) .nx-spot-tile-bars {
+    height: 2rem;
+    margin-top: 0.5rem;
+  }
+
+  .nx-spot-tiles:is([data-count="4"], [data-count="5"], [data-count="6"]) .nx-spot-tile-value[data-words] {
+    font-size: 1.0625rem;
+    line-height: 1.835;
   }
 }
 

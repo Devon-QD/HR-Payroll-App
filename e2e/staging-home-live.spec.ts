@@ -38,7 +38,8 @@ test("a new request reaches an open Home without a reload", async ({ browser }) 
   await approver.evaluate(() => ((window as Window & { __sameLoad?: boolean }).__sameLoad = true));
 
   const employee = await signedIn(browser, EMPLOYEE);
-  const requestId = await applyForLeave(employee, 1);
+  // Vacation opens in the twelfth month of each contract year, so a week next December.
+  const requestId = await applyForLeave(employee, 50);
   await employee.context().close();
 
   // The shared count check runs every 30 s while the tab shows.

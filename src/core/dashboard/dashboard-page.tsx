@@ -156,7 +156,7 @@ export async function DashboardPage() {
         >
           {greeting}, {dashboard.firstName}
         </h1>
-        <p className="mt-1.5 text-[0.9375rem] text-primary-foreground/92">
+        <p className="mt-1.5 text-[0.9375rem] text-primary-foreground/95">
           {/* One dot says how things stand; the Needs you card below has the detail. */}
           {statusTone === "clear" ? (
             <span
