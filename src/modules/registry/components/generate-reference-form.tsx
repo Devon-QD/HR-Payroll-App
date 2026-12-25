@@ -24,6 +24,7 @@ import {
   DESCRIPTION_MAX,
   SUBJECT_MAX,
 } from "@/src/modules/registry/lib/registry-rules";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 type Option = { id: string; name: string };
 export type GenerateFormType = Option & {
@@ -199,6 +200,7 @@ function GenerateRound({
 
   return (
     <form onSubmit={submitKeepingValues(formAction)} className="space-y-5" noValidate>
+      <UnsavedFormGuard state={state} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       {link ? (
         <>

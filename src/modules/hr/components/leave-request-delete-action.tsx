@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +24,7 @@ import {
   deleteLeaveRequest,
   type LeaveLifecycleFormState,
 } from "@/src/modules/hr/actions/manage-leave-request";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idleState: LeaveLifecycleFormState = {
   status: "idle",
@@ -56,9 +57,9 @@ export function LeaveRequestDeleteAction({
   const deletionAllowed = useRecordDeletionAllowed();
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     deleteLeaveRequest,
-    idleState,
+    idleState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -125,7 +126,7 @@ export function LeaveRequestDeleteAction({
             >
               Cancel
             </DialogClose>
-            <form action={formAction}>
+            <form onSubmit={formAction}>
               <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
               <Button type="submit" variant="destructive" disabled={pending}>
                 <Trash2 />

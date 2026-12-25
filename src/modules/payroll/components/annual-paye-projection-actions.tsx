@@ -1,7 +1,7 @@
 "use client";
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Check, RefreshCw, Save, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -19,6 +19,7 @@ import {
 } from "@/src/modules/payroll/actions/manage-annual-paye-projection";
 import { MoneyAmount } from "@/src/components/money-amount";
 import type { SavedAnnualProjectionRow } from "@/src/modules/payroll/data/get-annual-paye-projections";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ProjectionActionState = { status: "idle", message: "" };
 
@@ -65,21 +66,21 @@ export function AnnualPayeProjectionActions({
   canApprove: boolean;
   canApply: boolean;
 }) {
-  const [saveState, saveAction, savePending] = useActionState(
+  const [saveState, saveAction, savePending] = useKeepValuesFormAction(
     saveAnnualPayeProjection,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [submitState, submitAction, submitPending] = useActionState(
+  const [submitState, submitAction, submitPending] = useKeepValuesFormAction(
     submitAnnualPayeProjectionForReview,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [approveState, approveAction, approvePending] = useActionState(
+  const [approveState, approveAction, approvePending] = useKeepValuesFormAction(
     approveAnnualPayeProjection,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [applyState, applyAction, applyPending] = useActionState(
+  const [applyState, applyAction, applyPending] = useKeepValuesFormAction(
     applyAnnualPayeProjectionToPayroll,
-    idle,
+    idle, { resetOnSuccess: true },
   );
 
   useToastOnState(saveState);
@@ -89,14 +90,14 @@ export function AnnualPayeProjectionActions({
 
   const confirmDiscard = useConfirmSubmit();
   // The discarded row vanishes on success, so toast from the result.
-  const [, discardAction, discardPending] = useActionState(
+  const [, discardAction, discardPending] = useKeepValuesFormAction(
     async (previous: ProjectionActionState, formData: FormData) => {
       const result = await discardAnnualPayeProjection(previous, formData);
       if (result.status === "success") toast.success(result.message);
       else if (result.status === "error") toast.error(result.message);
       return result;
     },
-    idle,
+    idle, { resetOnSuccess: true },
   );
 
   const latest = savedProjections[0] ?? null;
@@ -115,7 +116,7 @@ export function AnnualPayeProjectionActions({
       </div>
 
       {canSave ? (
-        <form action={saveAction} className="flex flex-wrap items-center gap-2">
+        <form onSubmit={saveAction} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="employeeId" value={employeeId} />
           <input type="hidden" name="taxYear" value={taxYear} />
           <Button type="submit" size="sm" disabled={savePending}>
@@ -189,7 +190,7 @@ export function AnnualPayeProjectionActions({
                     <div className="flex flex-col gap-2">
                       {canSave &&
                       (row.status === "CALCULATED" || row.status === "DRAFT") ? (
-                        <form action={submitAction}>
+                        <form onSubmit={submitAction}>
                           <input type="hidden" name="projectionId" value={row.id} />
                           <Button
                             type="submit"
@@ -203,7 +204,7 @@ export function AnnualPayeProjectionActions({
                         </form>
                       ) : null}
                       {canApprove && row.status === "REVIEW_REQUIRED" ? (
-                        <form action={approveAction}>
+                        <form onSubmit={approveAction}>
                           <input type="hidden" name="projectionId" value={row.id} />
                           <Button
                             type="submit"
@@ -218,7 +219,7 @@ export function AnnualPayeProjectionActions({
                       {canApply &&
                       row.status === "APPROVED" &&
                       row.recommendedPayePerPeriod != null ? (
-                        <form action={applyAction}>
+                        <form onSubmit={applyAction}>
                           <input type="hidden" name="projectionId" value={row.id} />
                           <Button
                             type="submit"
@@ -238,14 +239,14 @@ export function AnnualPayeProjectionActions({
                         row.status === "DRAFT" ||
                         row.status === "REVIEW_REQUIRED") ? (
                         <form
-                          action={discardAction}
-                          onSubmit={confirmDiscard.handler({
+                          
+                          onSubmit={afterChecks(confirmDiscard.handler({
                             title: `Discard projection v${row.version}?`,
                             description:
                               "It has not been approved, so nothing changes in pay. It is removed from the list; the audit log keeps its figures.",
                             confirmLabel: "Discard draft",
                             tone: "destructive",
-                          })}
+                          }), discardAction)}
                         >
                           <input type="hidden" name="projectionId" value={row.id} />
                           <Button

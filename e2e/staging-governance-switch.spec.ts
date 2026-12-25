@@ -45,15 +45,14 @@ async function apply(page: Page, n: number): Promise<string> {
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
   await form.getByRole("button", { name: /Personal Leave/ }).click();
-  await form.getByRole("button", { name: "Continue" }).click();
-  await form.getByLabel("Start date").fill(workday(n));
-  await form.getByLabel("End date").fill(workday(n));
-  const review = form.getByRole("heading", { name: /review & submit/i });
+  await form.getByLabel("First day").fill(workday(n));
+  await form.getByLabel("Last day").fill(workday(n));
+  const review = form.getByRole("heading", { name: /check your request/i });
   for (let i = 0; i < 6 && !(await review.isVisible().catch(() => false)); i += 1) {
     await form.getByRole("button", { name: "Continue" }).click();
     await page.waitForTimeout(700);
   }
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL(/\/people\/leave\/(?!new)[a-z0-9]{10,}$/);
   return new URL(page.url()).pathname;
 }

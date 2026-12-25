@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ import {
   updateLeaveOpeningBalance,
   type LeaveOpeningBalanceFormState,
 } from "@/src/modules/hr/actions/update-leave-opening-balance";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveOpeningBalanceFormState = {
   status: "idle",
@@ -40,9 +41,9 @@ export function LeaveOpeningBalanceForm({
     selected?.openingBalance ?? "0",
   );
 
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     updateLeaveOpeningBalance,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export function LeaveOpeningBalanceForm({
         </p>
       </div>
 
-      <form action={formAction} className="grid max-w-xl gap-4">
+      <form onSubmit={formAction} className="grid max-w-xl gap-4">
         <input type="hidden" name="employeeId" value={employeeId} />
 
         <div>

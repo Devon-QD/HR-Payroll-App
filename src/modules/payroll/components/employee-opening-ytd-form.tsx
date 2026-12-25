@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +15,8 @@ import {
   type OpeningYtdFormState,
 } from "@/src/modules/payroll/actions/manage-opening-ytd";
 import type { EmployeePayrollSetup } from "@/src/modules/payroll/lib/payroll-setup-types";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: OpeningYtdFormState = {
   status: "idle",
@@ -27,9 +29,9 @@ type EmployeeOpeningYtdFormProps = {
 
 export function EmployeeOpeningYtdForm({ setup }: EmployeeOpeningYtdFormProps) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveOpeningYtd,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const opening = setup.openingYtd;
 
@@ -47,7 +49,8 @@ export function EmployeeOpeningYtdForm({ setup }: EmployeeOpeningYtdFormProps) {
       id="opening-ytd"
       size="lg"
       className="min-w-0 scroll-mt-28 pt-0 sm:pt-0 md:pt-0 lg:pt-0"
-    >      <form action={formAction} className="min-w-0 space-y-6">
+    >      <form onSubmit={formAction} className="min-w-0 space-y-6">
+        <UnsavedFormGuard state={state} />
         <input type="hidden" name="employeeId" value={setup.employee.id} />
         <input type="hidden" name="taxYear" value={opening.taxYear} />
 

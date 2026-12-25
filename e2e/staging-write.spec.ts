@@ -52,31 +52,30 @@ test("employee submits a one-day personal leave request through the wizard", asy
   const form = page.locator("form").first();
 
   await form.getByRole("button", { name: /Personal Leave/ }).click();
-  await form.getByRole("button", { name: "Continue" }).click();
   // A public holiday has nothing to charge, so the app does not go on: take
   // the next weekday. Four in a row (Easter) is the longest run to expect.
   const next = form.getByRole("button", { name: "Continue" });
   for (let tries = 0; ; tries += 1) {
-    await form.getByLabel("Start date").fill(day);
-    await form.getByLabel("End date").fill(day);
-    await next.click();
-    await expect(form.getByText("Chargeable days")).toBeVisible();
+    await form.getByLabel("First day").fill(day);
+    await form.getByLabel("Last day").fill(day);
+    await expect(form.getByTestId("leave-days-result")).toBeVisible();
     if (tries === 4 || (await expect(next).toBeEnabled({ timeout: 5_000 }).then(() => true, () => false))) break;
-    await form.getByRole("button", { name: "Back" }).click();
     day = nextWeekday(day);
   }
+  await expect(form.getByText("Step 1 of 3")).toBeVisible();
   await next.click();
+  await expect(form.getByText("Step 2 of 3")).toBeVisible();
   await form.getByLabel("Comment for approver").fill("E2E staging check");
-  await form.getByRole("button", { name: "Continue" }).click();
-  await expect(form.getByRole("heading", { name: /authorization route/i })).toBeVisible();
-  await form.getByRole("button", { name: "Continue" }).click();
-  await expect(form.getByRole("heading", { name: /review & submit/i })).toBeVisible();
+  await next.click();
+  await expect(form.getByText("Step 3 of 3")).toBeVisible();
+  await expect(form.getByTestId("leave-who-decides")).toBeVisible();
+  await expect(form.getByRole("heading", { name: /check your request/i })).toBeVisible();
   await expect(form.getByText(/overlap/i)).toHaveCount(0);
 
   // Double-submit fix: reaching Review must not have created the request.
   await page.waitForTimeout(1_000);
   await expect(page).toHaveURL(/\/leave\/new/);
-  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL((url) => !url.pathname.endsWith("/leave/new"), { timeout: 30_000 });
   await expect(page.locator("main").getByText(/LR-\d{8}-\d{4}/).first()).toBeVisible();
 

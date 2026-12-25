@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Save, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
@@ -12,6 +12,7 @@ import {
   createSupplementalPayRun,
   type PayRunFormState,
 } from "@/src/modules/payroll/actions/manage-pay-run";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -40,9 +41,9 @@ export function CreateSupplementalPayRunForm({
   defaultRunKind: "CORRECTION" | "OFF_CYCLE";
   employees: SupplementalEmployeeOption[];
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     createSupplementalPayRun,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [runKind, setRunKind] = useState<"CORRECTION" | "OFF_CYCLE">(
     defaultRunKind,
@@ -95,7 +96,7 @@ export function CreateSupplementalPayRunForm({
   const kindLabel = runKind === "CORRECTION" ? "Correction" : "Off-cycle";
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="sourcePayRunId" value={sourcePayRunId} />
       <input type="hidden" name="runKind" value={runKind} />
       {[...selected].map((employeeId) => (

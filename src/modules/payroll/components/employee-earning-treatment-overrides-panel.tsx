@@ -1,7 +1,7 @@
 "use client";
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Check, Save, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,6 +18,7 @@ import {
   type EarningTreatmentOverrideFormState,
 } from "@/src/modules/payroll/actions/manage-earning-treatment-overrides";
 import type { EarningTreatmentOverrideRow } from "@/src/modules/payroll/data/get-earning-treatment-overrides";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: EarningTreatmentOverrideFormState = {
   status: "idle",
@@ -67,22 +68,22 @@ export function EmployeeEarningTreatmentOverridesPanel({
 }) {
   const confirmWithdraw = useConfirmSubmit();
   // The withdrawn row vanishes on success, so toast from the result.
-  const [, withdrawAction, withdrawPending] = useActionState(
+  const [, withdrawAction, withdrawPending] = useKeepValuesFormAction(
     async (previous: EarningTreatmentOverrideFormState, formData: FormData) => {
       const result = await withdrawEarningTreatmentOverride(previous, formData);
       if (result.status === "success") toast.success(result.message);
       else if (result.status === "error") toast.error(result.message);
       return result;
     },
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [requestState, requestAction, requestPending] = useActionState(
+  const [requestState, requestAction, requestPending] = useKeepValuesFormAction(
     requestEarningTreatmentOverride,
-    idle,
+    idle, { resetOnSuccess: true },
   );
-  const [decideState, decideAction, decidePending] = useActionState(
+  const [decideState, decideAction, decidePending] = useKeepValuesFormAction(
     decideEarningTreatmentOverride,
-    idle,
+    idle, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -107,7 +108,7 @@ export function EmployeeEarningTreatmentOverridesPanel({
 
       {canManage && componentOptions.length > 0 ? (
         <form
-          action={requestAction}
+          onSubmit={requestAction}
           className="grid gap-3 rounded-md border border-border/70 p-4 md:grid-cols-2"
         >
           <input type="hidden" name="employeeId" value={employeeId} />
@@ -236,7 +237,7 @@ export function EmployeeEarningTreatmentOverridesPanel({
                   <td className="px-3 py-2.5">
                     {canManage && row.status === "PENDING_APPROVAL" ? (
                       <div className="flex gap-1">
-                        <form action={decideAction}>
+                        <form onSubmit={decideAction}>
                           <input type="hidden" name="overrideId" value={row.id} />
                           <input type="hidden" name="decision" value="APPROVE" />
                           <Button
@@ -247,7 +248,7 @@ export function EmployeeEarningTreatmentOverridesPanel({
                             <Check className="size-4" />
                           </Button>
                         </form>
-                        <form action={decideAction}>
+                        <form onSubmit={decideAction}>
                           <input type="hidden" name="overrideId" value={row.id} />
                           <input type="hidden" name="decision" value="REJECT" />
                           <Button
@@ -265,14 +266,14 @@ export function EmployeeEarningTreatmentOverridesPanel({
                     (canWithdrawAny ||
                       (currentUserId && row.enteredByUserId === currentUserId)) ? (
                       <form
-                        action={withdrawAction}
-                        onSubmit={confirmWithdraw.handler({
+                        
+                        onSubmit={afterChecks(confirmWithdraw.handler({
                           title: "Withdraw this override?",
                           description:
                             "It has not been approved yet, so nothing changes in pay. It is removed from the list; the audit log keeps a record.",
                           confirmLabel: "Withdraw",
                           tone: "destructive",
-                        })}
+                        }), withdrawAction)}
                         className="mt-1"
                       >
                         <input type="hidden" name="overrideId" value={row.id} />

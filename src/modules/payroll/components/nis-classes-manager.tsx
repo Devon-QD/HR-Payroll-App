@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { useRateChangeConfirm } from "@/src/modules/payroll/components/rate-change-confirm";
 import type { OpenPayRunForRateChange } from "@/src/modules/payroll/lib/rate-change-impact";
@@ -180,16 +180,7 @@ export function NisClassForm({
             isNewVersion ? "New NIS Class Schedule" : "Edit NIS Class Schedule"
           }
           description="Fixed weekly employee and employer amounts by monthly earnings band. Period amounts = weekly × Mondays in the pay period (typically 4 or 5)."
-          actions={
-            canManage ? (
-              <FormPageActions cancelHref="/payroll/settings/nis">
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending ? "Saving…" : "Save schedule"}
-                </Button>
-              </FormPageActions>
-            ) : undefined
-          }
+          
         >
         {sourceEffectiveFrom ? (
           <input
@@ -425,7 +416,15 @@ export function NisClassForm({
             </table>
           </div>
         </section>
-      </SettingsSectionChrome>
+      {canManage ? (
+              <FormSaveBar state={state} cancelHref="/payroll/settings/nis">
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending ? "Saving…" : "Save schedule"}
+                </Button>
+              </FormSaveBar>
+            ) : undefined}
+</SettingsSectionChrome>
     </form>
   );
 }

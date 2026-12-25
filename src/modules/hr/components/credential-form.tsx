@@ -15,6 +15,7 @@ import {
   type CredentialFormState,
 } from "@/src/modules/hr/actions/manage-employee-credentials";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: CredentialFormState = {
   status: "idle",
@@ -59,6 +60,7 @@ export function CredentialForm({
 
   return (
     <form onSubmit={formAction}>
+        <UnsavedFormGuard state={state} />
       <input type="hidden" name="employeeId" value={employee.id} />
       {mode === "edit" && initial ? (
         <input type="hidden" name="credentialId" value={initial.id} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,6 +16,8 @@ import {
   ASSET_ASSIGNMENT_TYPES,
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -39,7 +41,7 @@ export function AssignFromPoolForm({
 }) {
   const [open, setOpen] = useState(false);
   const [assignmentType, setAssignmentType] = useState("ISSUE");
-  const [state, formAction, pending] = useActionState(assignAsset, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(assignAsset, initialState, { resetOnSuccess: true });
   const today = todayIsoDate();
 
   useEffect(() => {
@@ -79,10 +81,11 @@ export function AssignFromPoolForm({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className="grid gap-3 rounded-lg border border-border/70 p-4"
       data-testid="assign-equipment-form"
     >
+        <UnsavedFormGuard state={state} />
       <div>
         <h3 className="text-[0.9375rem] font-semibold text-heading">
           Assign from available pool

@@ -8,7 +8,7 @@ import { Copy, Landmark, Plus, Save } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { FieldError } from "@/src/components/ui/field";
@@ -79,16 +79,7 @@ export function PayeTaxConfigForm({
               : "New PAYE Configuration"
           }
           description="Annual taxable income, personal allowance, NIS deductible portion, and progressive brackets — not a flat monthly percentage."
-          actions={
-            canManage ? (
-              <FormPageActions cancelHref="/payroll/settings/paye">
-                <Button type="submit" disabled={pending}>
-                  <Save />
-                  {pending ? "Saving…" : "Save PAYE config"}
-                </Button>
-              </FormPageActions>
-            ) : undefined
-          }
+          
         >
         {config?.id && !sourceId ? (
           <input type="hidden" name="id" value={config.id} />
@@ -385,7 +376,15 @@ export function PayeTaxConfigForm({
             ))}
           </div>
         </section>
-      </SettingsSectionChrome>
+      {canManage ? (
+              <FormSaveBar state={state} cancelHref="/payroll/settings/paye">
+                <Button type="submit" disabled={pending}>
+                  <Save />
+                  {pending ? "Saving…" : "Save PAYE config"}
+                </Button>
+              </FormSaveBar>
+            ) : undefined}
+</SettingsSectionChrome>
     </form>
   );
 }

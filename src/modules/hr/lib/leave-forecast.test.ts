@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { forecastLeave, type LeaveForecastData } from "@/src/modules/hr/lib/leave-forecast";
+import { forecastLeave, nextWorkday, type LeaveForecastData } from "@/src/modules/hr/lib/leave-forecast";
 
 const balance = (over: Record<string, unknown> = {}) => ({
   id: "bal-vac",
@@ -64,4 +64,13 @@ describe("forecastLeave", () => {
     expect(forecastLeave(data(), "missing", "2026-12-21", "2026-12-24").balanceForecast).toBeNull();
     expect(forecastLeave(data(), "bal-vac", "2026-12-24", "2026-12-21").workingDays).toBe(0);
   });
+});
+
+describe("nextWorkday", () => {
+  it("is the next day in the week", () => expect(nextWorkday("2027-01-12", [])).toBe("2027-01-13"));
+  it("passes over the weekend and public holidays", () => {
+    expect(nextWorkday("2027-01-15", [])).toBe("2027-01-18");
+    expect(nextWorkday("2026-12-24", ["2026-12-25", "2026-12-26"])).toBe("2026-12-28");
+  });
+  it("has no answer without a date", () => expect(nextWorkday("", [])).toBeNull());
 });

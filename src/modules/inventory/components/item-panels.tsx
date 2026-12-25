@@ -21,14 +21,14 @@ import {
 } from "@/src/modules/inventory/actions/manage-items";
 import { ConfirmDeleteButton, FieldError, labelClass, selectClass } from "@/src/modules/inventory/components/settings-forms";
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
+import { afterChecks } from "@/src/lib/use-keep-values-form-action";
 
 export function ArchiveItemButton({ id, name, archived }: { id: string; name: string; archived: boolean }) {
   const [, formAction, pending] = useInventoryAction(setItemArchived);
   const confirmSubmit = useConfirmSubmit();
   return (
     <form
-      action={formAction}
-      onSubmit={confirmSubmit.handler(() => (archived ? null : { title: `Archive ${name}?`, description: "It leaves the stock list; its history stays.", confirmLabel: "Archive" }))}
+      onSubmit={afterChecks(confirmSubmit.handler(() => (archived ? null : { title: `Archive ${name}?`, description: "It leaves the stock list; its history stays.", confirmLabel: "Archive" })), formAction)}
     >
       {confirmSubmit.dialog}
       <input type="hidden" name="id" value={id} />
@@ -53,15 +53,14 @@ export function MergeItemForm({ id, name, candidates }: { id: string; name: stri
   if (candidates.length === 0) return <p className="text-sm text-muted-foreground">No other item is counted the same way.</p>;
   return (
     <form
-      action={formAction}
       className="space-y-2"
       data-testid="merge-item"
-      onSubmit={confirmSubmit.handler(() => ({
+      onSubmit={afterChecks(confirmSubmit.handler(() => ({
         title: `Merge ${name} into ${target?.label ?? "the item to keep"}?`,
         description: `Its stock moves across in one correction, its suppliers move over, and ${name} is archived as "merged". Its history stays. This can't be undone.`,
         confirmLabel: "Merge",
         tone: "destructive",
-      }))}
+      })), formAction)}
     >
       {confirmSubmit.dialog}
       <input type="hidden" name="id" value={id} />
@@ -90,7 +89,7 @@ export function MergeItemForm({ id, name, candidates }: { id: string; name: stri
 export function PackUnitForm({ itemId, units, baseUnitName }: { itemId: string; units: { id: string; name: string }[]; baseUnitName: string }) {
   const [state, formAction, pending] = useInventoryAction(savePackUnit);
   return (
-    <form action={formAction} className="grid grid-cols-[minmax(0,1fr)_6rem_auto] items-end gap-2">
+    <form onSubmit={formAction} className="grid grid-cols-[minmax(0,1fr)_6rem_auto] items-end gap-2">
       <input type="hidden" name="itemId" value={itemId} />
       <div>
         <label className={labelClass} htmlFor={`pack-unit-${itemId}`}>
@@ -141,7 +140,7 @@ export function ItemSupplierForm({ itemId, suppliers }: { itemId: string; suppli
     );
   }
   return (
-    <form action={formAction} className="grid gap-2 sm:grid-cols-2">
+    <form onSubmit={formAction} className="grid gap-2 sm:grid-cols-2">
       <input type="hidden" name="itemId" value={itemId} />
       <div className="sm:col-span-2">
         <label className={labelClass} htmlFor={`isup-${itemId}`}>
@@ -216,7 +215,7 @@ export function ItemFitForm({ itemId, options }: { itemId: string; options: FitO
   }
   const chosen = model && model !== "other" ? options.models[Number(model)] : null;
   return (
-    <form action={formAction} className="space-y-2">
+    <form onSubmit={formAction} className="space-y-2">
       <input type="hidden" name="itemId" value={itemId} />
       <input type="hidden" name="kind" value={kind} />
       <div className="flex flex-wrap gap-3 text-sm" role="radiogroup" aria-label="Fits">
@@ -311,7 +310,7 @@ export function ItemFileUpload({ itemId, photo = false }: { itemId: string; phot
   const [key, setKey] = useState(0);
   const [state, formAction, pending] = useInventoryAction(uploadItemFile, () => setKey((k) => k + 1));
   return (
-    <form action={formAction} key={key} className="flex flex-wrap items-end gap-2">
+    <form onSubmit={formAction} key={key} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="itemId" value={itemId} />
       {photo ? <input type="hidden" name="kind" value="PHOTO" /> : null}
       <div className="min-w-48 flex-1">

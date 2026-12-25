@@ -2,7 +2,7 @@
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import type { DidStep } from "@/src/lib/who-did-what";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Check, Save, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -20,6 +20,7 @@ import {
   type StatutoryOverrideFormState,
 } from "@/src/modules/payroll/actions/manage-statutory-overrides";
 import { MoneyAmount } from "@/src/components/money-amount";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const requestInitial: StatutoryOverrideFormState = {
   status: "idle",
@@ -86,9 +87,9 @@ function RequestOverrideForm({
   employmentEndDate: string | null;
   taxYear: number;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     requestStatutoryOverride,
-    requestInitial,
+    requestInitial, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -109,7 +110,7 @@ function RequestOverrideForm({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className="grid gap-3 rounded-md border border-border/70 p-4 md:grid-cols-2"
     >
       <input type="hidden" name="employeeId" value={employeeId} />
@@ -279,9 +280,9 @@ function SubmitDraftOverrideForm({
   overrideId: string;
   canRequest: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     submitStatutoryOverrideForApproval,
-    decideInitial,
+    decideInitial, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -297,7 +298,7 @@ function SubmitDraftOverrideForm({
   }
 
   return (
-    <form action={formAction} className="mt-2">
+    <form onSubmit={formAction} className="mt-2">
       <input type="hidden" name="overrideId" value={overrideId} />
       <Button type="submit" size="sm" variant="outline" disabled={pending}>
         {pending ? "Submitting…" : "Submit for approval"}
@@ -313,9 +314,9 @@ function DecideOverrideForm({
   overrideId: string;
   canDecide: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     decideStatutoryOverride,
-    decideInitial,
+    decideInitial, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -331,7 +332,7 @@ function DecideOverrideForm({
   }
 
   return (
-    <form action={formAction} className="mt-2 flex flex-wrap items-end gap-2">
+    <form onSubmit={formAction} className="mt-2 flex flex-wrap items-end gap-2">
       <input type="hidden" name="overrideId" value={overrideId} />
       <div className="min-w-[12rem] flex-1 space-y-1">
         <label

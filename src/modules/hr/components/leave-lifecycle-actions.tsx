@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import {
   withdrawLeaveRequest,
   type LeaveLifecycleFormState,
 } from "@/src/modules/hr/actions/manage-leave-request";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveLifecycleFormState = {
   status: "idle",
@@ -36,13 +37,13 @@ export function LeaveLifecycleActions({
 }) {
   const router = useRouter();
   const [comment, setComment] = useState("");
-  const [withdrawState, withdrawAction, withdrawPending] = useActionState(
+  const [withdrawState, withdrawAction, withdrawPending] = useKeepValuesFormAction(
     withdrawLeaveRequest,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
-  const [cancelState, cancelAction, cancelPending] = useActionState(
+  const [cancelState, cancelAction, cancelPending] = useKeepValuesFormAction(
     cancelLeaveRequest,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   const state = withdrawState.status !== "idle" ? withdrawState : cancelState;
@@ -114,7 +115,7 @@ export function LeaveLifecycleActions({
 
       <div className="flex flex-wrap gap-2">
         {canWithdraw && (
-          <form action={withdrawAction}>
+          <form onSubmit={withdrawAction}>
             <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
             <input type="hidden" name="comment" value={comment} />
             <Button type="submit" variant="destructive" disabled={pending}>
@@ -125,7 +126,7 @@ export function LeaveLifecycleActions({
         )}
 
         {canCancel && (
-          <form action={cancelAction}>
+          <form onSubmit={cancelAction}>
             <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
             <input type="hidden" name="comment" value={comment} />
             <Button type="submit" variant="destructive" disabled={pending}>

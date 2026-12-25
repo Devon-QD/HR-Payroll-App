@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { ageFromDateOfBirth } from "@/src/lib/age";
@@ -27,7 +27,6 @@ import {
   WORKFORCE_CATEGORY_OPTIONS,
 } from "@/src/modules/hr/lib/workforce-category";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
-import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
 import { EmergencyContactsFieldset } from "@/src/modules/hr/components/emergency-contacts-fieldset";
 
 type LeaveWorkflowProfileOption = {
@@ -50,9 +49,6 @@ export function EmployeeForm({
   leaveWorkflowProfiles = [],
 }: EmployeeFormProps) {
   const [state, formAction, pending] = useKeepValuesFormAction(updateEmployee, initialState);
-  const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
-  // A successful save redirects to the profile; refused saves keep the warning.
-  const unsavedDialog = useUnsavedFormWarning(formElement);
 
   const [dateOfBirth, setDateOfBirth] = useState(
     employee.dateOfBirth ?? "",
@@ -82,40 +78,14 @@ export function EmployeeForm({
   }, [state]);
 
   return (
-    <form ref={setFormElement} onSubmit={formAction} data-testid="employee-form">
-      {unsavedDialog}
+    <form onSubmit={formAction} data-testid="employee-form">
       <PageShell>
         <PeoplePageHeader
           title={`${employee.firstName} ${employee.lastName}`}
           description={boardMode ? "Manage board payee and contact details." : `Manage ${employee.employeeNumber}.`}
           icon={boardMode ? Users : undefined}
           titleAccentClassName={boardMode ? BOARD_MEMBER_UI.headerBand : undefined}
-          actions={
-            <FormPageActions
-              cancelHref={`/people/employees/${employee.id}`}
-            >
-              <Button
-                type="submit"
-                disabled={pending}
-                className={boardMode ? BOARD_MEMBER_UI.button : undefined}
-              >
-                <Save />
-                {pending ? "Saving…" : "Save"}
-              </Button>
-              {showOrgAssignment ? (
-                <OverflowMenu
-                  label="Employee form actions"
-                  items={[
-                    {
-                      key: "job-description",
-                      label: "Job description",
-                      href: `/people/employees/${employee.id}/job-description`,
-                    },
-                  ]}
-                />
-              ) : null}
-            </FormPageActions>
-          }
+          
         />
 
         {employee && (
@@ -625,7 +595,31 @@ export function EmployeeForm({
             </div>
           </section>
         ) : null}
-      </PageShell>
+      <FormSaveBar state={state}
+              cancelHref={`/people/employees/${employee.id}`}
+            >
+              <Button
+                type="submit"
+                disabled={pending}
+                className={boardMode ? BOARD_MEMBER_UI.button : undefined}
+              >
+                <Save />
+                {pending ? "Saving…" : "Save"}
+              </Button>
+              {showOrgAssignment ? (
+                <OverflowMenu
+                  label="Employee form actions"
+                  items={[
+                    {
+                      key: "job-description",
+                      label: "Job description",
+                      href: `/people/employees/${employee.id}/job-description`,
+                    },
+                  ]}
+                />
+              ) : null}
+            </FormSaveBar>
+</PageShell>
     </form>
   );
 }

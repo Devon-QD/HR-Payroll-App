@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useActionState, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCheck, CheckCircle2, Lock, RotateCcw, Send, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -27,7 +27,7 @@ import {
 import { PRIORITIES, PRIORITY_LABEL, type TicketPriority } from "@/src/modules/communication/helpdesk/lib/help-desk-rules";
 import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
 import { composerKeyAction } from "@/src/modules/communication/messages/lib/message-rules";
-import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 /** Enter sends, Shift+Enter adds a line (as in direct messages). */
 function enterSends(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -299,17 +299,17 @@ export function ResolveTicketButton({
   /** Header button (Messages) rather than full width. */
   compact?: boolean;
 }) {
-  const [state, action, pending] = useActionState(resolveHelpRequest, idle);
+  const [state, action, pending] = useKeepValuesFormAction(resolveHelpRequest, idle, { resetOnSuccess: true });
   const confirm = useConfirmSubmit();
   useResult(state);
   return (
     <form
-      action={action}
-      onSubmit={confirm.handler({
+      
+      onSubmit={afterChecks(confirm.handler({
         title: "Mark this request resolved?",
         description: `${requesterFirstName} is asked to confirm. It closes by itself after ${autoCloseDays} days if there is no reply; they can reopen it until then.`,
         confirmLabel: "Mark resolved",
-      })}
+      }), action)}
     >
       <input type="hidden" name="ticketId" value={ticketId} />
       <Button
@@ -470,7 +470,7 @@ export function DeleteRequestButton({
   redirectTo?: string;
 }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(deleteHelpRequest, idle);
+  const [state, action, pending] = useKeepValuesFormAction(deleteHelpRequest, idle, { resetOnSuccess: true });
   const confirm = useConfirmSubmit();
   const last = useRef<DeskFormState | null>(null);
   useEffect(() => {
@@ -485,13 +485,13 @@ export function DeleteRequestButton({
   }, [state, router]);
   return (
     <form
-      action={action}
-      onSubmit={confirm.handler({
+      
+      onSubmit={afterChecks(confirm.handler({
         title: `Delete request ${number}?`,
         description: "Nobody has replied yet; it will be removed completely, with its messages and notifications. This cannot be undone.",
         confirmLabel: "Delete request",
         tone: "destructive",
-      })}
+      }), action)}
     >
       <input type="hidden" name="ticketId" value={ticketId} />
       {redirectTo ? <input type="hidden" name="returnTo" value={redirectTo} /> : null}

@@ -64,7 +64,11 @@ export function resetOnSuccess<S extends Result>(
 }
 
 export type KeepValuesOptions = {
-  /** Clear the form after a successful submission (create forms, composers). */
+  /**
+   * Clear the form after a successful submission (create forms, composers).
+   * Not for a form that edits something saved already: React never updates a
+   * <select>'s default, so its choices would jump back to the old ones.
+   */
   resetOnSuccess?: boolean;
 };
 

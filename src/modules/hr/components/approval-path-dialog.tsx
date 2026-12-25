@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import {
   type ChartHolder,
   type CoverDirectory,
 } from "@/src/modules/hr/lib/organization-cover";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type Positions = Map<string, OrganizationChartPosition>;
 
@@ -94,7 +95,7 @@ export function ApprovalPathDialog({
   const [line, setLine] = useState(savedLine);
   const [backup, setBackup] = useState(savedBackup);
   const [applyToTeam, setApplyToTeam] = useState(false);
-  const [state, run, pending] = useActionState(saveApprovalPath, IDLE);
+  const [state, run, pending] = useKeepValuesFormAction(saveApprovalPath, IDLE, { resetOnSuccess: true });
   const closeRef = useRef(onOpenChange);
   useEffect(() => {
     closeRef.current = onOpenChange;
@@ -158,7 +159,7 @@ export function ApprovalPathDialog({
         ) : null
       }
     >
-      <form id={`approval-path-${holder.assignmentId}`} action={run} className="space-y-0" data-testid="approval-path">
+      <form id={`approval-path-${holder.assignmentId}`} onSubmit={run} className="space-y-0" data-testid="approval-path">
         <input type="hidden" name="assignmentId" value={holder.assignmentId} />
         {line !== savedLine ? <input type="hidden" name="reportsToPositionId" value={line} /> : null}
 

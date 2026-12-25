@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, BellRing, Download, FileText, ImageIcon, Paperclip, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import {
   uploadAnnouncementAttachment,
 } from "@/src/modules/communication/announcements/actions/manage-announcements";
 import type { RecipientTrackingRow } from "@/src/modules/communication/announcements/data/get-announcements";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: AnnouncementFormState = { status: "idle", message: "" };
 
@@ -67,7 +68,7 @@ export function AcknowledgementTracking({
   canRemind: boolean;
   lastReminder: string | null;
 }) {
-  const [state, action, pending] = useActionState(remindAnnouncement, idle);
+  const [state, action, pending] = useKeepValuesFormAction(remindAnnouncement, idle, { resetOnSuccess: true });
   const confirmSubmit = useConfirmSubmit();
   useResult(state);
   const pendingRows = rows.filter((r) => !r.acknowledged);
@@ -141,13 +142,13 @@ export function AcknowledgementTracking({
           )}
           {canRemind && pendingRows.length > 0 ? (
             <form
-              action={action}
+              
               className="mt-3"
-              onSubmit={confirmSubmit.handler({
+              onSubmit={afterChecks(confirmSubmit.handler({
                 title: `Send a reminder to ${pendingRows.length}?`,
                 description: "Each person gets an in-app reminder, and an email if they have email on for announcements.",
                 confirmLabel: "Send reminder",
-              })}
+              }), action)}
             >
               {confirmSubmit.dialog}
               <input type="hidden" name="announcementId" value={announcementId} />
@@ -174,8 +175,8 @@ export function AnnouncementAttachments({
   canEdit: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, action, pending] = useActionState(uploadAnnouncementAttachment, idle);
-  const [removeState, removeAction] = useActionState(removeAnnouncementAttachment, idle);
+  const [state, action, pending] = useKeepValuesFormAction(uploadAnnouncementAttachment, idle, { resetOnSuccess: true });
+  const [removeState, removeAction] = useKeepValuesFormAction(removeAnnouncementAttachment, idle, { resetOnSuccess: true });
   useResult(state, () => formRef.current?.reset());
   useResult(removeState);
 
@@ -194,7 +195,7 @@ export function AnnouncementAttachments({
               </a>
               <span className="text-xs text-muted-foreground">{Math.max(1, Math.round(a.fileSize / 1024))} KB</span>
               {canEdit ? (
-                <form action={removeAction}>
+                <form onSubmit={removeAction}>
                   <input type="hidden" name="announcementId" value={announcementId ?? ""} />
                   <input type="hidden" name="attachmentId" value={a.id} />
                   <Button type="submit" variant="ghost" size="icon-xs" aria-label={`Remove ${a.fileName}`}>
@@ -208,7 +209,7 @@ export function AnnouncementAttachments({
       ) : null}
       {canEdit ? (
         announcementId ? (
-          <form ref={formRef} action={action} className="flex flex-wrap items-center gap-2">
+          <form ref={formRef} onSubmit={action} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="announcementId" value={announcementId} />
             <input
               type="file"
@@ -233,18 +234,18 @@ export function AnnouncementAttachments({
 }
 
 export function ArchiveAnnouncementButton({ announcementId }: { announcementId: string }) {
-  const [state, action, pending] = useActionState(archiveAnnouncement, idle);
+  const [state, action, pending] = useKeepValuesFormAction(archiveAnnouncement, idle, { resetOnSuccess: true });
   const confirmSubmit = useConfirmSubmit();
   useResult(state);
   return (
     <form
-      action={action}
-      onSubmit={confirmSubmit.handler({
+      
+      onSubmit={afterChecks(confirmSubmit.handler({
         title: "Archive this announcement?",
         description: "Employees stop seeing it. Acknowledgements and versions are kept.",
         confirmLabel: "Archive",
         tone: "destructive",
-      })}
+      }), action)}
     >
       {confirmSubmit.dialog}
       <input type="hidden" name="announcementId" value={announcementId} />
@@ -272,7 +273,7 @@ export function DeleteAnnouncementButton({
   wasPublished: boolean;
   acknowledgements?: number;
 }) {
-  const [state, action, pending] = useActionState(deleteAnnouncement, idle);
+  const [state, action, pending] = useKeepValuesFormAction(deleteAnnouncement, idle, { resetOnSuccess: true });
   const confirmSubmit = useConfirmSubmit();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
@@ -284,13 +285,13 @@ export function DeleteAnnouncementButton({
   if (!wasPublished) {
     return (
       <form
-        action={action}
-        onSubmit={confirmSubmit.handler({
+        
+        onSubmit={afterChecks(confirmSubmit.handler({
           title: "Delete this draft?",
           description: "It has not been published, so nobody has seen it. This cannot be undone.",
           confirmLabel: "Delete draft",
           tone: "destructive",
-        })}
+        }), action)}
       >
         {confirmSubmit.dialog}
         <input type="hidden" name="announcementId" value={announcementId} />
@@ -318,7 +319,7 @@ export function DeleteAnnouncementButton({
         title="Delete this announcement permanently?"
         description="Use this for a mistake, a typo, or something that should no longer be announced. To hide it but keep the record, use Archive instead."
       >
-        <form action={action} className="space-y-4">
+        <form onSubmit={action} className="space-y-4">
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             <li>Everyone stops seeing it straight away, and its notifications are removed.</li>
             <li>

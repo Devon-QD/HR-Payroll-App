@@ -15,6 +15,7 @@ import { NO_BACKUP_HELPER_MESSAGE, toRestoreProgress } from "@/src/modules/admin
 import { RestoreProgressDialog } from "@/src/modules/admin/components/restore-progress-dialog";
 import type { ActiveOperationHold } from "@/src/modules/admin/services/operation-holds";
 import { APP_TIME_ZONE } from "@/src/lib/today";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: RestoreFormState = { status: "idle", message: "" };
 
@@ -111,7 +112,7 @@ export function RestoreConfirmFields({ organizationName, requesting, idPrefix = 
 
 /** Paused jobs/email after a restore, and the latest restore's progress. */
 export function RestoreStatus({ latestRun, holds }: { latestRun: RestoreRunView | null; holds: ActiveOperationHold[] }) {
-  const [, resume, resuming] = useActionState(withToast(resumeAfterRestore), idle);
+  const [, resume, resuming] = useKeepValuesFormAction(withToast(resumeAfterRestore), idle, { resetOnSuccess: true });
   const inProgress = restoreInProgress(latestRun);
 
   if (!holds.length && !latestRun) return null;
@@ -128,7 +129,7 @@ export function RestoreStatus({ latestRun, holds }: { latestRun: RestoreRunView 
                 : "Email is paused"}{" "}
             since {when(holds[0]!.createdAt)}: {holds[0]!.reason} Check people, payroll and documents, then resume.
           </span>
-          <form action={resume}>
+          <form onSubmit={resume}>
             <Button type="submit" size="sm" disabled={resuming} data-testid="restore-resume">
               Resume jobs and email
             </Button>
