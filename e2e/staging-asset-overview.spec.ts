@@ -81,8 +81,11 @@ test("a category default is preselected on a new asset", async ({ page }) => {
 
   await page.goto("/assets/new");
   const fresh = page.getByTestId("asset-form").filter({ visible: true }).first();
-  await fresh.locator('select[name="categoryDefinitionId"]').selectOption(categoryId);
-  await expect(fresh.getByTestId("asset-classification-USAGE")).toHaveValue(shared);
+  // A choice made before the page has woken up is dropped, so choose until it holds.
+  await expect(async () => {
+    await fresh.locator('select[name="categoryDefinitionId"]').selectOption(categoryId);
+    await expect(fresh.getByTestId("asset-classification-USAGE")).toHaveValue(shared, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
 });
 
 test("usage saved on an asset shows in its quick facts", async ({ page }) => {

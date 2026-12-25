@@ -589,7 +589,8 @@ if [ -z "${E2E_SPECS:-}" ] || [ "${E2E_CONTRACT_YEAR:-}" = "1" ]; then
   cy_after_end="$(date -u -d "$cy_end + 1 day" +%F)"
   # A Monday two weeks into contract year 2, and one after the contract end.
   cy_monday() { local d; d="$(date -u -d "$1" +%F)"; while [ "$(date -u -d "$d" +%u)" != 1 ]; do d="$(date -u -d "$d + 1 day" +%F)"; done; echo "$d"; }
-  cy_year2_day="$(cy_monday "$cy_after_year1 + 14 days")"
+  # Vacation opens 11 months into each contract year, so the booking is after that.
+  cy_year2_day="$(cy_monday "$cy_after_year1 + 11 months + 7 days")"
   cy_after_end_day="$(cy_monday "$cy_after_end + 7 days")"
   cy_year_end="$(LC_ALL=C date -u -d "$cy_year1_end" '+%-d %b %Y')"
   cy_contract_end="$(LC_ALL=C date -u -d "$cy_end" '+%-d %b %Y')"
