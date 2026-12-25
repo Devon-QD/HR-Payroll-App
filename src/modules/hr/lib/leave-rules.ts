@@ -1,3 +1,4 @@
+import { unusedCarriedDays } from "@/src/modules/hr/lib/leave-accrual";
 /**
  * Organisation leave rules (DomainSetting `leave.rules`) and the pure checks
  * that use them. No Prisma here.
@@ -468,11 +469,13 @@ export type CarriedOverExpiryAlert = {
 /**
  * Carried-over (rolled-over) leave that is still unused and reaches its
  * take-by date within the notice window. Leave taken first uses the
- * carried-over days, so only min(carried over, available) is at risk.
+ * carried-over days (see unusedCarriedDays), so only the rest is at risk.
  */
 export function evaluateCarriedOverExpiryAlert(input: {
   carriedForward: string | number;
   availableBalance: string | number;
+  /** Days taken or booked before the carry-over window closes. */
+  used: number;
   expiresOn: Date | null;
   asOf: Date;
   noticeDays: number;
@@ -481,7 +484,7 @@ export function evaluateCarriedOverExpiryAlert(input: {
   const carried = Number(input.carriedForward);
   const available = Number(input.availableBalance);
   if (!Number.isFinite(carried) || !Number.isFinite(available)) return null;
-  const atRisk = Math.min(carried, available);
+  const atRisk = unusedCarriedDays({ carriedForward: carried, used: input.used, available });
   if (atRisk <= 0) return null;
   const today = startOfUtcDay(input.asOf);
   const expiresOn = startOfUtcDay(input.expiresOn);

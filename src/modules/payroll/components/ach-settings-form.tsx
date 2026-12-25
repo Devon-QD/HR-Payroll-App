@@ -12,8 +12,6 @@ import {
   type AchSettingsFormState,
 } from "@/src/modules/payroll/actions/update-ach-export-settings";
 import {
-  FCB_TT_LEGACY_NACHA_NO_HEADER_V1,
-  formatFcbLegacyExportLabel,
 } from "@/src/modules/payroll/lib/ach/fcb-legacy-format";
 import type { AchExportSettings } from "@/src/modules/payroll/lib/ach/ach-settings";
 import { isLegacyTransactionOverrideActive } from "@/src/modules/payroll/lib/ach/ach-settings";
@@ -75,10 +73,8 @@ export function AchSettingsForm({
           readOnly
         />
         <p className="text-xs text-muted-foreground">
-          {formatFcbLegacyExportLabel(FCB_TT_LEGACY_NACHA_NO_HEADER_V1)}. This
-          is the only production format (entries-only / no file header). Full
-          NACHA with FCB company id is not available until the bank assigns
-          credentials — do not switch formats.
+          The only format First Citizens accepts from us today, so it can&apos;t be
+          changed.
         </p>
       </div>
 

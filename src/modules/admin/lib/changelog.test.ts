@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildChangelog,
+  changelogShown,
   parseDeploymentLog,
   parseReleaseNote,
   visibleChangelog,
@@ -77,6 +78,12 @@ describe("changelog", () => {
     expect(entries.map((e) => e.version)).toEqual(["v1.3.0", "v1.2.0", "v1.1.0"]);
     expect(visibleChangelog(entries, "1.2.0").map((e) => e.version)).toEqual(["v1.2.0", "v1.1.0"]);
     expect(visibleChangelog(entries, "1.3.0").map((e) => e.version)).toEqual(["v1.3.0", "v1.2.0", "v1.1.0"]);
+  });
+
+  it("lists 20 versions at a time, however the address asks", () => {
+    expect([undefined, "abc", "0", "-5", "20"].map((show) => changelogShown(show, 278))).toEqual([20, 20, 20, 20, 20]);
+    expect([changelogShown("40", 278), changelogShown("41", 278), changelogShown("9999", 278)]).toEqual([40, 60, 278]);
+    expect(changelogShown(undefined, 7)).toBe(7);
   });
 
   it("the generated file matches the release notes (run scripts/build-changelog.ts)", () => {

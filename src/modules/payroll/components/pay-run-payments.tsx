@@ -62,6 +62,7 @@ import {
   buildPayRunDisburseFlow,
   payRunDisburseNextAction,
 } from "@/src/modules/payroll/lib/pay-run-disburse-flow";
+import { BANK_FORMAT_UNCONFIRMED, bankFileKindLabel } from "@/src/modules/payroll/lib/bank-check-results";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 
 const idle: PayrollPaymentActionState = { status: "idle", message: "" };
@@ -448,7 +449,7 @@ export function PayRunPaymentsView({
                 }
               >
                 <Download />
-                Excel (live snapshot)
+                Excel (as it is now)
               </Button>
               <Button
                 nativeButton={false}
@@ -459,7 +460,7 @@ export function PayRunPaymentsView({
                 }
               >
                 <Download />
-                CSV (live snapshot)
+                CSV (as it is now)
               </Button>
             </div>
           ) : null}
@@ -502,9 +503,9 @@ export function PayRunPaymentsView({
                 <tr className="border-b text-xs text-muted-foreground">
                   <th className="py-2 pr-4 font-medium">Batch</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Profile</th>
-                  <th className="py-2 pr-4 font-medium">Lines</th>
-                  <th className="py-2 pr-4 font-medium">Control total</th>
+                  <th className="py-2 pr-4 font-medium">Bank file format</th>
+                  <th className="py-2 pr-4 font-medium">Payments</th>
+                  <th className="py-2 pr-4 font-medium">Total</th>
                   <th className="py-2 font-medium">Actions</th>
                 </tr>
               </thead>
@@ -524,7 +525,7 @@ export function PayRunPaymentsView({
                       {batch.profileName}
                       {batch.isPlaceholder ? (
                         <span className="ml-1 text-xs text-muted-foreground">
-                          (placeholder)
+                          ({BANK_FORMAT_UNCONFIRMED.toLowerCase()})
                         </span>
                       ) : null}
                     </td>
@@ -605,7 +606,7 @@ export function PayRunPaymentsView({
                         </div>
                       ) : null}
                     </td>
-                    <td className="py-2.5 pr-4">{payment.paymentMethod}</td>
+                    <td className="py-2.5 pr-4">{humanizeEnum(payment.paymentMethod)}</td>
                     <td className="py-2.5 pr-4">
                       <Badge
                         variant={statusBadgeVariant(payment.paymentStatus)}
@@ -710,7 +711,7 @@ export function AchPaymentBatchDetailView({
       : []),
     {
       key: "fcb-worksheet",
-      label: "FCB manual worksheet",
+      label: "First Citizens worksheet",
       href: batch.fcbWorksheetHref,
     },
     {
@@ -747,10 +748,10 @@ export function AchPaymentBatchDetailView({
           <SectionHeading>{batch.profile.name}</SectionHeading>
           <p className="text-sm text-muted-foreground">
             {batch.profile.isPlaceholder
-              ? "Placeholder / requires bank confirmation · "
+              ? `${BANK_FORMAT_UNCONFIRMED} · `
               : ""}
-            {batch.detailCount} lines · {batch.controlTotalLabel}
-            {isManualAdapter ? " · worksheet tracking batch" : ""}
+            {batch.detailCount} {batch.detailCount === 1 ? "payment" : "payments"} · {batch.controlTotalLabel}
+            {isManualAdapter ? " · entered at the bank by hand" : ""}
           </p>
         </div>
         <PageActionsEnd>
@@ -886,15 +887,15 @@ export function AchPaymentBatchDetailView({
       </div>
 
       <p className="mb-4 text-sm text-muted-foreground">
-        Disburse step on this batch: enter payments via{" "}
+        Enter these payments on the bank's website from the{" "}
         <Link
           href={`/payroll/runs/${batch.payRun.id}/bank-export-xlsx`}
           className="underline underline-offset-2"
         >
-          Excel
+          Excel file
         </Link>{" "}
-        or the FCB worksheet, then <strong>Mark sent</strong> after the bank
-        portal confirms, then reconcile. ACH .txt is optional and separate.
+        or the First Citizens worksheet. Choose <strong>Mark sent</strong> once the
+        bank confirms, then reconcile when the payments show on the statement.
       </p>
 
       {batch.approvalBlockedReason ? (
@@ -919,8 +920,8 @@ export function AchPaymentBatchDetailView({
           </p>
           <p className="mt-1 text-muted-foreground">
             {batch.importDisabledReason} Use the{" "}
-            <strong>FCB manual worksheet</strong> or run Excel for bank-website
-            entry — do not invent a NACHA layout.
+            <strong>First Citizens worksheet</strong> or the Excel file to enter the
+            payments on the bank's website.
           </p>
         </div>
       ) : null}
@@ -937,12 +938,9 @@ export function AchPaymentBatchDetailView({
           </div>
         </HubPanel>
         <HubMetricTile
-          label="Adapter"
-          value={`${batch.profile.adapterKind}${
-            batch.profile.isPlaceholder
-              ? " · Placeholder / requires bank confirmation"
-              : ""
-          }`}
+          label="How it is paid"
+          value={bankFileKindLabel(batch.profile.adapterKind)}
+          hint={batch.profile.isPlaceholder ? BANK_FORMAT_UNCONFIRMED : undefined}
           icon={Landmark}
         />
         <HubMetricTile
@@ -951,23 +949,41 @@ export function AchPaymentBatchDetailView({
           icon={FileText}
         />
         <HubMetricTile
-          label="Content hash"
-          value={batch.fileContentHash ?? "—"}
-          icon={FileText}
+          label="Payments"
+          value={batch.detailCount}
+          hint={batch.controlTotalLabel}
+          icon={Wallet}
         />
       </HubMetricGrid>
 
-      {batch.validationSummary != null ? (
-        <section className="mb-8">
-          <SectionHeading>Readiness / validation</SectionHeading>
-          <pre className="mt-3 max-h-64 overflow-auto rounded-md border border-border/70 bg-muted/20 p-3 text-xs">
-            {JSON.stringify(batch.validationSummary, null, 2)}
-          </pre>
+      {batch.checks ? (
+        <section className="mb-8" data-testid="bank-checks">
+          <SectionHeading>Checks</SectionHeading>
+          <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+            {batch.checks.figures.map((figure) => (
+              <div key={figure.label}>
+                <dt className="text-xs text-muted-foreground">{figure.label}</dt>
+                <dd className="mt-0.5 text-sm font-medium tabular-nums">{figure.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {batch.checks.problems.length > 0 ? (
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-destructive">
+              {batch.checks.problems.map((problem) => <li key={problem}>{problem}</li>)}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">No problems found.</p>
+          )}
+          {batch.checks.notes.length > 0 ? (
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              {batch.checks.notes.map((note) => <li key={note}>{note}</li>)}
+            </ul>
+          ) : null}
         </section>
       ) : null}
 
       <section>
-        <SectionHeading>Batch details</SectionHeading>
+        <SectionHeading>Payments in this batch</SectionHeading>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[48rem] text-left text-sm">
             <thead>
@@ -1010,13 +1026,13 @@ export function AchPaymentBatchDetailView({
                     <td className="py-2.5 pr-4 font-mono text-xs">
                       {detail.accountNumberMasked}
                     </td>
-                    <td className="py-2.5 pr-4">{detail.allocationKind}</td>
+                    <td className="py-2.5 pr-4">{humanizeEnum(detail.allocationKind)}</td>
                     <td className="py-2.5 pr-4">{detail.amountLabel}</td>
                     <td className="py-2.5 pr-4">
                       <Badge
                         variant={statusBadgeVariant(detail.allocationStatus)}
                       >
-                        {detail.allocationStatus}
+                        {humanizeEnum(detail.allocationStatus)}
                       </Badge>
                       {detail.returnCode || detail.returnReason ? (
                         <p className="mt-1 max-w-[12rem] text-xs text-muted-foreground">

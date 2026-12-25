@@ -14,6 +14,8 @@ import {
   resolveAccrualQuantity,
   type AutomatedAccrualMethod,
 } from "@/src/modules/hr/lib/leave-accrual";
+import { selectGrantRules, serviceMonthsFor } from "@/src/modules/hr/lib/contract-leave-entitlement";
+import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type LeaveAccrualPostResult = {
@@ -80,6 +82,7 @@ export async function postLeaveAccruals(input?: {
         select: {
           organizationId: true,
           employmentType: true,
+          hireDate: true,
         },
       },
       leaveType: {
@@ -94,6 +97,9 @@ export async function postLeaveAccruals(input?: {
             },
             orderBy: [{ priority: "desc" }, { minimumServiceMonths: "desc" }],
             select: {
+              leaveTypeId: true,
+              minimumServiceMonths: true,
+              maximumServiceMonths: true,
               accrualMethod: true,
               accrualAmount: true,
               annualEntitlement: true,
@@ -110,8 +116,18 @@ export async function postLeaveAccruals(input?: {
   let posted = 0;
   let skipped = 0;
 
+  // How months of service count, per organisation (Leave year settings).
+  const countingByOrganization = new Map<string, Awaited<ReturnType<typeof loadOrganizationLeaveCounting>>>();
+  for (const organizationId of new Set(balances.map((balance) => balance.employee.organizationId))) {
+    countingByOrganization.set(organizationId, await loadOrganizationLeaveCounting(prisma, organizationId));
+  }
+
   for (const balance of balances) {
-    const rule = balance.leaveType.entitlementRules.find((candidate) => {
+    const { hireDate, organizationId } = balance.employee;
+    const serviceMonths = hireDate
+      ? serviceMonthsFor(hireDate, asOf, countingByOrganization.get(organizationId)?.serviceMonths)
+      : null;
+    const open = balance.leaveType.entitlementRules.filter((candidate) => {
       if (!isAutomatedAccrualMethod(candidate.accrualMethod)) {
         return false;
       }
@@ -121,8 +137,10 @@ export async function postLeaveAccruals(input?: {
       ) {
         return false;
       }
-      return candidate.organizationId === balance.employee.organizationId;
+      return candidate.organizationId === organizationId;
     });
+    // The rule for their length of service, as when leave is granted.
+    const rule = selectGrantRules(open, serviceMonths)[0];
 
     if (!rule || !isAutomatedAccrualMethod(rule.accrualMethod)) {
       skipped += 1;

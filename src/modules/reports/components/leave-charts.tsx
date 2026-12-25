@@ -256,7 +256,7 @@ export function MonthlyLeaveBars({
         <Legend items={series.map((s) => ({ name: s.name, colour: seriesColour(s.slot) }))} booked={anyBooked} />
       </figcaption>
       <div className="relative">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label={`${title}: days of leave per month by leave type`}>
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="group" aria-label={`${title}: days of leave per month by leave type`}>
           <defs>
             {series.map((s) => (
               <pattern key={s.key} id={`${id}-h-${s.key}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -313,6 +313,7 @@ export function MonthlyLeaveBars({
                   height={plotH}
                   fill="transparent"
                   tabIndex={0}
+                  role="img"
                   aria-label={`${monthLabel(month, true)}: ${formatDays(totals[i]!)} days`}
                   onPointerEnter={() => setActive(i)}
                   onPointerLeave={() => setActive(null)}

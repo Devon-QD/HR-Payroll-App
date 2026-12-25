@@ -501,10 +501,10 @@ export function PayrollProfileForm({
         {!setup.readiness.isReady &&
         setup.readiness.blockingIssues.length > 0 ? (
           <section className="rounded-md border border-warning/30 bg-warning/10 p-4">
-            <p className="text-sm font-medium text-warning-foreground">
+            <p className="text-sm font-medium text-warning-ink">
               Blocking issues
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-warning-foreground">
+            <ul className="mt-2 space-y-1 text-sm text-warning-ink">
               {setup.readiness.blockingIssues.map((issue) => (
                 <li key={issue}>• {issue}</li>
               ))}
@@ -514,13 +514,13 @@ export function PayrollProfileForm({
 
         {(setup.readiness.softWarnings?.length ?? 0) > 0 ? (
           <section className="rounded-md border border-warning/40 bg-warning/10 p-4">
-            <p className="text-sm font-medium text-warning-foreground">
+            <p className="text-sm font-medium text-warning-ink">
               Warnings
             </p>
-            <p className="mt-1 text-xs text-warning-foreground/80">
+            <p className="mt-1 text-xs text-warning-ink/80">
               These do not block pay-run inclusion.
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-warning-foreground">
+            <ul className="mt-2 space-y-1 text-sm text-warning-ink">
               {setup.readiness.softWarnings?.map((warning) => (
                 <li key={warning}>• {warning}</li>
               ))}

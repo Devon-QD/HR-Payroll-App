@@ -533,7 +533,7 @@ export function LeaveRequestForm({
         ) : null}
 
         {!data.supervisor.canApprove && !historicalRecord ? (
-          <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground">
+          <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-ink">
             <p className="font-medium">Approver not ready</p>
             <p className="mt-1 text-sm opacity-90">
               {data.supervisor.issueMessage}
@@ -1110,6 +1110,7 @@ export function LeaveRequestForm({
                     id="attachment"
                     name="attachment"
                     type="file"
+                    aria-label={step === "support" ? undefined : "Supporting document"}
                     accept=".pdf,.doc,.docx,image/*"
                     className="mt-2"
                     required={
@@ -1363,7 +1364,7 @@ export function LeaveRequestForm({
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground">
+                    <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-ink">
                       <p className="font-medium">Route not ready</p>
                       <p className="mt-1 text-xs opacity-90">
                         {routePreview.message}

@@ -183,3 +183,13 @@ export function buildChangelog(input: {
 export function visibleChangelog(entries: readonly ChangelogEntry[], runningVersion: string | null): ChangelogEntry[] {
   return entries.filter((entry) => entry.live || (runningVersion !== null && entry.version === `v${runningVersion}`));
 }
+
+/** Versions on the What's new page at first, and added by each "Show older versions". */
+export const CHANGELOG_PAGE_SIZE = 20;
+
+/** How many versions to list for `?show=`: whole steps of the page size, never fewer than one. */
+export function changelogShown(show: string | string[] | undefined, total: number): number {
+  const asked = Number(Array.isArray(show) ? show[0] : show);
+  const steps = Number.isFinite(asked) ? Math.max(1, Math.ceil(asked / CHANGELOG_PAGE_SIZE)) : 1;
+  return Math.min(total, steps * CHANGELOG_PAGE_SIZE);
+}

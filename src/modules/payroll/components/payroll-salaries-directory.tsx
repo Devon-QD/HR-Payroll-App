@@ -239,6 +239,7 @@ export function PayrollSalariesDirectory({
                 },
                 {
                   id: "department",
+                  card: "subtitle",
                   header: "Department and job",
                   sortKey: "department",
                   cell: (row) => (
@@ -252,6 +253,7 @@ export function PayrollSalariesDirectory({
                 },
                 {
                   id: "base",
+                  card: "figure",
                   header: "Base pay",
                   sortKey: "base",
                   defaultOrder: "desc",
@@ -274,6 +276,7 @@ export function PayrollSalariesDirectory({
                 },
                 {
                   id: "allowances",
+                  card: "figure",
                   header: "Allowances",
                   sortKey: "allowances",
                   defaultOrder: "desc",
@@ -282,6 +285,7 @@ export function PayrollSalariesDirectory({
                 },
                 {
                   id: "gross",
+                  card: "figure",
                   header: "Gross",
                   sortKey: "gross",
                   defaultOrder: "desc",

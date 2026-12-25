@@ -7,6 +7,7 @@ const findFirstTransaction = vi.fn();
 const createTransaction = vi.fn();
 const updateBalance = vi.fn();
 const transaction = vi.fn();
+const findManyRequestDays = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -20,6 +21,7 @@ vi.mock("@/lib/prisma", () => ({
       findFirst: (...args: unknown[]) => findFirstTransaction(...args),
       create: (...args: unknown[]) => createTransaction(...args),
     },
+    leaveRequestDay: { findMany: (...args: unknown[]) => findManyRequestDays(...args) },
     $transaction: (fn: (tx: unknown) => Promise<unknown>) => transaction(fn),
   },
 }));
@@ -161,5 +163,48 @@ describe("postLeaveCarryForwards idempotency", () => {
         }),
       }),
     );
+  });
+
+  describe("carried-over days at the end of their window", () => {
+    // 5 carried + 15 new; the window closes 90 days into the year (1 April 2026).
+    const run = async (taken: number, laterDays: { leaveDate: Date; quantity: number }[] = []) => {
+      const text = (value: number) => ({ toString: () => String(value) });
+      findManyBalances.mockResolvedValueOnce([]).mockResolvedValueOnce([
+        {
+          id: "bal-1",
+          employeeId: "emp-1",
+          contractId: "con-1",
+          leaveTypeId: "lt-1",
+          cycleStart: new Date("2026-01-01T00:00:00.000Z"),
+          carriedForward: text(5),
+          availableBalance: text(20 - taken),
+          taken: text(taken),
+          reserved: text(0),
+          expired: text(0),
+          leaveType: { name: "Vacation", carryForwardExpiryDays: 90 },
+        },
+      ]);
+      findManyRequestDays.mockResolvedValue(
+        laterDays.map((day) => ({ ...day, leaveRequest: { leaveBalanceId: "bal-1" } })),
+      );
+      findFirstTransaction.mockResolvedValue(null);
+      const result = await postLeaveCarryForwards({ asOf: new Date("2026-04-10T00:00:00.000Z") });
+      const left = updateBalance.mock.calls[0]?.[0].data.availableBalance;
+      return { expired: result.expiredCarry, left: left == null ? null : Number(left.toString()) };
+    };
+
+    it("loses them all when no leave was taken", async () => {
+      expect(await run(0)).toEqual({ expired: 1, left: 15 });
+    });
+    it("loses only the ones not taken", async () => {
+      expect(await run(2)).toEqual({ expired: 1, left: 15 });
+    });
+    it("loses nothing when they were all taken", async () => {
+      expect(await run(5)).toEqual({ expired: 0, left: null });
+      expect(createTransaction).not.toHaveBeenCalled();
+    });
+    it("does not count leave taken after the window closed", async () => {
+      expect(await run(5, [{ leaveDate: new Date("2026-04-07T00:00:00.000Z"), quantity: 5 }])).toEqual({ expired: 1, left: 10 });
+    });
   });
 });

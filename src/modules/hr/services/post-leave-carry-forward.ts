@@ -3,11 +3,14 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getCarryWindowUsage } from "@/src/modules/hr/data/get-carry-window-usage";
 import {
+  carryForwardExpiryOn,
   isCarryForwardExpired,
   LEAVE_CARRY_EXPIRY_REFERENCE_TYPE,
   LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
   planCarryForward,
+  unusedCarriedDays,
 } from "@/src/modules/hr/lib/leave-accrual";
 import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -339,6 +342,8 @@ export async function postLeaveCarryForwards(input?: {
       cycleStart: true,
       carriedForward: true,
       availableBalance: true,
+      taken: true,
+      reserved: true,
       expired: true,
       leaveType: {
         select: {
@@ -348,6 +353,15 @@ export async function postLeaveCarryForwards(input?: {
       },
     },
   });
+
+  const usedInWindow = await getCarryWindowUsage(
+    carryBalances.map((balance) => ({
+      id: balance.id,
+      taken: balance.taken,
+      reserved: balance.reserved,
+      expiresOn: carryForwardExpiryOn(balance.cycleStart, balance.leaveType.carryForwardExpiryDays ?? 0),
+    })),
+  );
 
   for (const balance of carryBalances) {
     considered += 1;
@@ -384,7 +398,16 @@ export async function postLeaveCarryForwards(input?: {
     }
 
     const available = Number(balance.availableBalance.toString());
-    const expireQty = Math.min(carryQty, Math.max(0, available));
+    // Leave taken in the year uses the carried days first, so only the rest is lost.
+    const expireQty = unusedCarriedDays({
+      carriedForward: carryQty,
+      used: usedInWindow.get(balance.id) ?? 0,
+      available,
+    });
+    if (expireQty <= 0) {
+      skipped += 1;
+      continue;
+    }
 
     await prisma.$transaction(async (tx) => {
       const duplicate = await tx.leaveBalanceTransaction.findFirst({

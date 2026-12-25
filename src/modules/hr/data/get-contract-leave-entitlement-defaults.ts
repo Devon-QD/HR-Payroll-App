@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { selectGrantRules, serviceMonthsFor } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 /** Leave type codes shown on the employment contract form. */
@@ -30,6 +31,7 @@ export async function getContractLeaveEntitlementDefaults(
     select: {
       organizationId: true,
       employmentType: true,
+      hireDate: true,
     },
   });
 
@@ -61,11 +63,12 @@ export async function getContractLeaveEntitlementDefaults(
   }
 
   const now = new Date();
-  const { partMonths } = await loadOrganizationLeaveCounting(prisma, employee.organizationId);
+  const { partMonths, serviceMonths: countService } = await loadOrganizationLeaveCounting(prisma, employee.organizationId);
+  const serviceMonths = employee.hireDate ? serviceMonthsFor(employee.hireDate, now, countService) : null;
   const defaults: ContractLeaveEntitlementDefault[] = [];
 
   for (const leaveType of leaveTypes) {
-    const rule = await prisma.leaveEntitlementRule.findFirst({
+    const rules = await prisma.leaveEntitlementRule.findMany({
       where: {
         organizationId: employee.organizationId,
         leaveTypeId: leaveType.id,
@@ -111,8 +114,13 @@ export async function getContractLeaveEntitlementDefaults(
       select: {
         annualEntitlement: true,
         prorateFirstYear: true,
+        leaveTypeId: true,
+        minimumServiceMonths: true,
+        maximumServiceMonths: true,
       },
     });
+    // The rule for their length of service, as when the contract's leave is granted.
+    const rule = selectGrantRules(rules, serviceMonths)[0];
 
     if (!rule) {
       continue;
