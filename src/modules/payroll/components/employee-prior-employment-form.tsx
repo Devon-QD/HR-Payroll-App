@@ -232,7 +232,7 @@ export function EmployeePriorEmploymentForm({
                   : `${prior.totals.verifiedCount} verified`}
               </p>
               {!prior.totals.allVerified ? (
-                <p className="mt-1 text-xs text-warning-foreground">
+                <p className="mt-1 text-xs text-warning-ink">
                   Unverified rows are ignored for PAYE until checked.
                 </p>
               ) : null}
@@ -653,7 +653,7 @@ export function EmployeePriorEmploymentForm({
             )}
 
             {worksheetWarnings.length > 0 ? (
-              <ul className="space-y-1 text-xs text-warning-foreground">
+              <ul className="space-y-1 text-xs text-warning-ink">
                 {worksheetWarnings.map((warning) => (
                   <li key={warning.code}>{warning.message}</li>
                 ))}

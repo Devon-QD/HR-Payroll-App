@@ -198,7 +198,7 @@ export function MonthColumns({
         ) : null}
       </figcaption>
       <div className="relative">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label={`${title}, last ${months.length} months`}>
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="group" aria-label={`${title}, last ${months.length} months`}>
           {[0, 0.5, 1].map((f) => (
             <g key={f}>
               <line x1={pad.left} x2={width - pad.right} y1={y(max * f)} y2={y(max * f)} stroke="var(--border)" strokeWidth={1} />
@@ -233,7 +233,7 @@ export function MonthColumns({
                   height={plotH}
                   fill="transparent"
                   tabIndex={0}
-                  role={monthHrefs?.[i] ? "link" : undefined}
+                  role={monthHrefs?.[i] ? "link" : "img"}
                   aria-label={`${monthLabel(m, true)}: ${[...series, ...(ref ? [ref] : [])].map((s) => `${s.name} ${format(s.values[i] ?? 0)}`).join(", ")}${monthHrefs?.[i] ? ". Open the records." : ""}`}
                   onPointerEnter={() => setActive(i)}
                   onPointerLeave={() => setActive(null)}

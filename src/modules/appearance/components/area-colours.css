@@ -39,7 +39,7 @@
 .nx-area-preview-tabs > span {
   padding: 0.3rem 0.625rem;
   border-radius: 0.5rem 0.5rem 0 0;
-  color: color-mix(in srgb, var(--primary-foreground) 85%, transparent);
+  color: color-mix(in srgb, var(--primary-foreground) 95%, transparent);
 }
 
 .nx-area-preview-tabs > span[data-active="true"] {

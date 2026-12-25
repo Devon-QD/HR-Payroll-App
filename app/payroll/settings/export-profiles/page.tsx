@@ -33,14 +33,14 @@ export default async function BankExportProfilesSettingsPage() {
   return (
     <SettingsSectionChrome
         title="Bank file formats"
-        description="Adapter configuration for payment batches. Seeded GENERIC_CSV / MANUAL_REGISTER profiles are placeholders — do not treat column layouts as official bank ACH formats."
+        description="The files and worksheets used to pay people through the bank. Ask your bank before using a format marked “Not confirmed with the bank”."
     >
       <section>
-        <SectionHeading>Profiles</SectionHeading>
+        <SectionHeading>Formats</SectionHeading>
         {profiles.length === 0 ? (
           <HubEmptyState
             className="mt-3"
-            message="No profiles seeded yet. Run the platform seed to create MANUAL_REGISTER and GENERIC_CSV placeholders."
+            message="There are no bank file formats yet."
           />
         ) : (
           <div className="mt-2">

@@ -257,7 +257,7 @@ function LeaveBreakdownPanel({
                   <dd
                     className={cn(
                       "font-semibold tabular-nums",
-                      highlight && "text-warning-foreground",
+                      highlight && "text-warning-ink",
                     )}
                   >
                     {formatQuantity(balance.displayAvailable)}
@@ -429,7 +429,7 @@ function LeaveBalancesDetail({
         >
           <div className="flex items-start gap-3">
             <AlertTriangle
-              className={cn("mt-0.5 size-4 shrink-0", warning.isUrgent ? "text-destructive" : "text-warning-foreground")}
+              className={cn("mt-0.5 size-4 shrink-0", warning.isUrgent ? "text-destructive" : "text-warning-ink")}
             />
             <div className="space-y-1 text-sm">
               <p className="font-medium">Carried-over leave must be taken or it will be lost</p>
@@ -453,7 +453,7 @@ function LeaveBalancesDetail({
                 "mt-0.5 size-4 shrink-0",
                 forfeitureWarning?.isUrgent
                   ? "text-destructive"
-                  : "text-warning-foreground",
+                  : "text-warning-ink",
               )}
             />
             <div className="space-y-2 text-sm">
@@ -700,7 +700,7 @@ function LeaveBalancesDetail({
                     className={cn(
                       balance.isCurrentCycle && "text-success",
                       isForfeitureHighlight(balance) &&
-                        "text-warning-foreground",
+                        "text-warning-ink",
                     )}
                   >
                     {formatQuantity(balance.displayAvailable)}

@@ -1,4 +1,4 @@
-import { LeaveAccrualMethod } from "@/generated/prisma/client";
+import { LeaveAccrualMethod } from "@/generated/prisma/enums";
 
 /** Methods that post ledger accruals via the scheduled job (not annual grant). */
 export const AUTOMATED_ACCRUAL_METHODS = [
@@ -185,6 +185,22 @@ export function planCarryForward(input: {
   const expireQuantity = roundLeaveQuantity(remaining - carryQuantity);
 
   return { carryQuantity, expireQuantity };
+}
+
+/**
+ * Carried-over days nobody has used yet, so the ones lost when the carry-over
+ * window closes. Leave taken in the year uses the carried-over days first:
+ * 5 carried, 15 new and 5 taken leaves nothing to lose and 15 days.
+ *
+ * `used` is leave taken or booked for days before the window closes.
+ */
+export function unusedCarriedDays(input: {
+  carriedForward: number;
+  used: number;
+  available: number;
+}): number {
+  const left = input.carriedForward - Math.max(0, input.used);
+  return roundLeaveQuantity(Math.max(0, Math.min(left, input.available)));
 }
 
 /** Date after which carried-forward leave expires (UTC date). */

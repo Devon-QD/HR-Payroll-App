@@ -17,6 +17,7 @@ import {
   VACATION_LEAVE_TYPE_CODE,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getCarryWindowUsage } from "@/src/modules/hr/data/get-carry-window-usage";
 import { carryForwardExpiryOn } from "@/src/modules/hr/lib/leave-accrual";
 import {
   leaveOpeningInWindow,
@@ -439,6 +440,8 @@ export async function notifyCarriedOverLeaveExpiryReminders(
         cycleStart: true,
         carriedForward: true,
         availableBalance: true,
+        taken: true,
+        reserved: true,
         leaveType: { select: { name: true, carryForwardExpiryDays: true } },
         employee: {
           select: {
@@ -460,12 +463,21 @@ export async function notifyCarriedOverLeaveExpiryReminders(
         : [];
     const dedupeSince = addUtcDays(today, -14);
     const kept = await getKeptDaysByBalance(balances.map((balance) => balance.id));
+    const used = await getCarryWindowUsage(
+      balances.map((balance) => ({
+        id: balance.id,
+        taken: balance.taken,
+        reserved: balance.reserved,
+        expiresOn: carryForwardExpiryOn(balance.cycleStart, balance.leaveType.carryForwardExpiryDays ?? 0),
+      })),
+    );
 
     for (const balance of balances) {
       const expiryDays = balance.leaveType.carryForwardExpiryDays;
       const alert = evaluateCarriedOverExpiryAlert({
         carriedForward: balance.carriedForward.toString(),
         availableBalance: lessKept(balance.availableBalance, kept.get(balance.id)),
+        used: used.get(balance.id) ?? 0,
         expiresOn: expiryDays ? carryForwardExpiryOn(balance.cycleStart, expiryDays) : null,
         asOf: today,
         noticeDays: settings.noticeDays,

@@ -693,7 +693,7 @@ export function QualificationForm({
             {state.fieldErrors?.year ? (
               <p className="text-xs text-destructive">{state.fieldErrors.year}</p>
             ) : yearDateMismatch ? (
-              <p className="text-xs text-warning-foreground">
+              <p className="text-xs text-warning-ink">
                 Year ({year}) differs from the issue date year ({issueDateYear}
                 ).
               </p>

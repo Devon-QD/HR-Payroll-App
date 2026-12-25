@@ -300,6 +300,27 @@ describe("contract-year carry and loss", () => {
     expect(plan.years[0]).toMatchObject({ carriedOut: 5, lost: 10 });
     expect(plan.years[1]).toMatchObject({ carriedIn: 5, carriedInExpired: 5, left: 15 });
   });
+
+  it("leave taken before the window closes uses the carried days first", () => {
+    const cycles = threeYears();
+    const planWith = (date: Date) =>
+      planContractYearLeave({
+        kind: "VACATION",
+        cycles,
+        grants: grantsOf(cycles, 15),
+        rules: { carryForwardAllowed: true, carryForwardLimit: 5, carryForwardExpiryDays: 90 },
+        usage: [{ date, quantity: 5, bucket: "taken" }],
+        openingAndCarried: 0,
+        dated: [],
+        ledgerTaken: 5,
+        ledgerReserved: 0,
+        asOf: d("2027-11-01"),
+      }).years[1];
+    const start = cycles[1].start;
+    const dayOfYear = (n: number) => new Date(start.getTime() + n * 86_400_000);
+    expect(planWith(dayOfYear(89))).toMatchObject({ carriedInExpired: 0, left: 15 });
+    expect(planWith(dayOfYear(90))).toMatchObject({ carriedInExpired: 5, left: 10 });
+  });
 });
 
 describe("owner's carry rules", () => {

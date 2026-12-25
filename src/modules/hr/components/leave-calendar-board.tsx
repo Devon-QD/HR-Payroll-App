@@ -60,7 +60,7 @@ function Segment({
       href={href}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "rounded-full px-3 py-1 text-xs transition-colors",
+        "inline-flex items-center rounded-full px-3 py-1 text-xs transition-colors",
         active ? "font-semibold" : "font-medium",
       )}
     >
