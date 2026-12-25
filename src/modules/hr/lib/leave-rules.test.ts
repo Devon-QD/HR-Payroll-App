@@ -98,7 +98,7 @@ describe("personal leave from vacation", () => {
 });
 
 describe("carried-over leave expiry", () => {
-  const base = { carriedForward: "5", availableBalance: "12", expiresOn: d("2027-04-01"), noticeDays: 30 };
+  const base = { carriedForward: "5", availableBalance: "12", used: 0, expiresOn: d("2027-04-01"), noticeDays: 30 };
   it("warns inside the notice days with the take-by date", () => {
     const alert = evaluateCarriedOverExpiryAlert({ ...base, asOf: d("2027-03-10") });
     expect(alert).toMatchObject({ atRiskDays: 5, takeByIso: "2027-03-31", daysUntilExpiry: 22, isUrgent: false });
@@ -115,6 +115,8 @@ describe("carried-over leave expiry", () => {
       atRiskDays: 2,
       isUrgent: true,
     });
+    expect(evaluateCarriedOverExpiryAlert({ ...base, used: 3, asOf: d("2027-03-10") })).toMatchObject({ atRiskDays: 2 });
+    expect(evaluateCarriedOverExpiryAlert({ ...base, used: 5, asOf: d("2027-03-10") })).toBeNull();
   });
 });
 

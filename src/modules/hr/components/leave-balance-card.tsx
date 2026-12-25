@@ -149,7 +149,7 @@ export function LeaveBalanceCard({
           <span
             className={cn(
               "text-2xl leading-none font-semibold tracking-tight tabular-nums",
-              highlight ? "text-warning-foreground" : "text-heading",
+              highlight ? "text-warning-ink" : "text-heading",
             )}
           >
             {formatQuantity(available)}

@@ -12,6 +12,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (...args: unknown[]) => findManyBalances(...args),
       update: (...args: unknown[]) => updateBalance(...args),
     },
+    domainSetting: { findUnique: async () => null },
     leaveBalanceTransaction: {
       findFirst: (...args: unknown[]) => findFirstTransaction(...args),
       create: (...args: unknown[]) => createTransaction(...args),
@@ -34,11 +35,15 @@ function monthlyBalance(overrides?: Record<string, unknown>) {
     employee: {
       organizationId: "org-1",
       employmentType: "PERMANENT",
+      hireDate: new Date("2026-01-05T00:00:00.000Z"),
     },
     leaveType: {
       name: "Vacation",
       entitlementRules: [
         {
+          leaveTypeId: "lt-1",
+          minimumServiceMonths: 0,
+          maximumServiceMonths: null,
           accrualMethod: "MONTHLY",
           accrualAmount: null,
           annualEntitlement: { toString: () => "24" },
@@ -104,6 +109,25 @@ describe("postLeaveAccruals idempotency", () => {
     expect(second.posted).toBe(0);
     expect(second.skipped).toBe(1);
     expect(createTransaction.mock.calls.length).toBe(createdCalls);
+  });
+
+  it("builds up at the rate for the person's length of service", async () => {
+    const [starter] = monthlyBalance().leaveType.entitlementRules;
+    const longService = { ...starter, minimumServiceMonths: 60, annualEntitlement: { toString: () => "36" } };
+    // The query gives the longest service first.
+    const leaveType = { name: "Vacation", entitlementRules: [longService, starter] };
+    const quantityFor = async (hireDate: string) => {
+      createTransaction.mockReset().mockResolvedValue({});
+      findFirstTransaction.mockResolvedValue(null);
+      findManyBalances.mockResolvedValue([
+        monthlyBalance({ leaveType, employee: { organizationId: "org-1", employmentType: "PERMANENT", hireDate: new Date(hireDate) } }),
+      ]);
+      await postLeaveAccruals({ asOf: new Date("2026-03-10T12:00:00.000Z") });
+      return Number(createTransaction.mock.calls[0][0].data.quantity.toString());
+    };
+    expect(await quantityFor("2026-01-05")).toBe(2);
+    expect(await quantityFor("2021-03-11")).toBe(2);
+    expect(await quantityFor("2021-03-10")).toBe(3);
   });
 
   it("does not post for annual-grant methods (no matching balances)", async () => {

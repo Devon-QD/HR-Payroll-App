@@ -1,12 +1,15 @@
 import { Fragment, type ReactNode } from "react";
+import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
-import type {
-  ChangelogBlock,
-  ChangelogEntry,
-  ChangelogListItem,
+import {
+  CHANGELOG_PAGE_SIZE,
+  type ChangelogBlock,
+  type ChangelogEntry,
+  type ChangelogListItem,
 } from "@/src/modules/admin/lib/changelog";
 
 /** **bold** and `code` only; everything else stays plain text (no HTML). */
@@ -64,12 +67,15 @@ function Block({ block }: { block: ChangelogBlock }) {
   }
 }
 
-export function ChangelogView({ entries, currentVersion }: { entries: ChangelogEntry[]; currentVersion: string | null }) {
+/** `entries` are the ones to list; `total` is how many there are in all. */
+export function ChangelogView({ entries, total, currentVersion }: { entries: ChangelogEntry[]; total: number; currentVersion: string | null }) {
   if (entries.length === 0) {
     return <p className="text-sm text-muted-foreground">No releases recorded yet.</p>;
   }
+  const older = Math.min(CHANGELOG_PAGE_SIZE, total - entries.length);
   return (
-    <ol className="space-y-6" data-testid="changelog">
+    <>
+      <ol className="space-y-6" data-testid="changelog">
       {entries.map((entry) => {
         const current = currentVersion !== null && entry.version === `v${currentVersion}`;
         return (
@@ -108,5 +114,20 @@ export function ChangelogView({ entries, currentVersion }: { entries: ChangelogE
         );
       })}
     </ol>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
+        <span>
+          Showing {entries.length} of {total} versions
+        </span>
+        {older > 0 ? (
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link href={`/whats-new?show=${entries.length + older}`} scroll={false} prefetch={false} />}
+          >
+            Show {older} older {older === 1 ? "version" : "versions"}
+          </Button>
+        ) : null}
+      </div>
+    </>
   );
 }

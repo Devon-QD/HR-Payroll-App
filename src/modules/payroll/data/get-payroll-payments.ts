@@ -3,6 +3,7 @@ import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { countsAsBankWorksheet, isUncertainBankExport } from "@/src/lib/uncertain-export";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/src/lib/format";
+import { describeBankChecks, type BankCheckResults } from "@/src/modules/payroll/lib/bank-check-results";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import type { PayRunLifecycleStatus } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import {
@@ -108,7 +109,8 @@ export type AchPaymentBatchDetailData = {
   hasDownload: boolean;
   downloadHref: string | null;
   fcbWorksheetHref: string;
-  validationSummary: unknown;
+  /** What the checks found, in plain words. The saved checks hold full account numbers, so they never leave the server. */
+  checks: BankCheckResults | null;
   preparedByUserId: string | null;
   approvedByUserId: string | null;
   people: DidStep[];
@@ -500,7 +502,7 @@ export async function getAchPaymentBatchDetail(
       ? `/payroll/runs/${payRunId}/payments/${batch.id}/download`
       : null,
     fcbWorksheetHref: `/payroll/runs/${payRunId}/payments/${batch.id}/fcb-worksheet`,
-    validationSummary: batch.validationSummaryJson,
+    checks: describeBankChecks(batch.validationSummaryJson, (amount) => formatMoney(amount, { currency: batch.currencyCode })),
     preparedByUserId: batch.preparedByUserId,
     approvedByUserId: batch.approvedByUserId,
     people: batchPeople(batch, await userNames(batchUserIds(batch))),

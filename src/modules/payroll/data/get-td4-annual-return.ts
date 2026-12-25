@@ -108,6 +108,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
         allowancesTotal: true,
         payeAmount: true,
         nisEmployeeAmount: true,
+        healthSurchargeAmount: true,
         snapshot: true,
       },
     }),
@@ -152,6 +153,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
       allowancesTotal: toNumber(slip.allowancesTotal),
       paye: toNumber(slip.payeAmount),
       nisEmployee: toNumber(slip.nisEmployeeAmount),
+      healthDeducted: toNumber(slip.healthSurchargeAmount),
       earnings: parsed?.payslip.earnings ?? [],
       health: parsed?.payslip.health
         ? { tier: parsed.payslip.health.tier, weeksInPeriod: parsed.payslip.health.weeksInPeriod, periodAmount: parsed.payslip.health.periodAmount }
@@ -181,6 +183,11 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
       const opening = openingByEmployee.get(employee.id);
       const answer = answerByEmployee.get(employee.id);
       const payrollHref = `/payroll/employees/${employee.id}`;
+
+      if (totals.healthWeeksToCheck > 0) {
+        const slipsToCheck = totals.healthWeeksToCheck === 1 ? "One payslip has" : `${totals.healthWeeksToCheck} payslips have`;
+        extraIssues.push({ ...who, kind: "warning", href: payrollHref, message: `${slipsToCheck} a hand-set Health Surcharge that isn't a whole number of weeks at $8.25 or $4.80. The amount is included; its weeks are left out. Check the weeks.` });
+      }
 
       if (opening) {
         if (!opening.verified) extraIssues.push({ ...who, href: payrollHref, message: "Opening balance (pay from us before EdgeConnect) isn't marked as verified." });

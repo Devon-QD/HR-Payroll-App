@@ -165,7 +165,7 @@ export function NisMonthlyReturnView({ data }: { data: NisMonthlyReturn }) {
                   <MoneyAmount value={group.summary.employerShare} currency="TTD" size="sm" />
                 </p>
                 {group.summary.headCountMismatch ? (
-                  <p className="text-warning-foreground">
+                  <p className="text-warning-ink">
                     The head count the NI 187 arrives at ({group.summary.employeesAtEndOfThisPeriod}) differs from the number being paid for ({group.summary.employeesBeingPaidFor}). Check for people paid last month who were not paid this month, or new starters without a start date.
                   </p>
                 ) : null}

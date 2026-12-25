@@ -39,7 +39,7 @@ import {
 
 export type ColumnBreakpoint = "sm" | "md" | "lg" | "xl";
 
-export type CardSlot = "title" | "subtitle" | "badges" | "field" | "hidden";
+export type CardSlot = "title" | "subtitle" | "badges" | "field" | "figure" | "hidden";
 
 export type DataTableColumn<T> = {
   id: string;
@@ -56,7 +56,10 @@ export type DataTableColumn<T> = {
   hideBelow?: ColumnBreakpoint;
   /** Cell holds its own links/buttons: lift it above the row link. */
   interactive?: boolean;
-  /** Where this column goes in card mode (default `field`, first column `title`). */
+  /**
+   * Where this column goes in card mode (default `field`, first column
+   * `title`). `figure` columns (amounts) sit side by side, three to a row.
+   */
   card?: CardSlot;
   /** Monospace + tabular figures (codes, numbers). */
   mono?: boolean;
@@ -213,6 +216,7 @@ function CardView<T>({
   const titleColumns = columns.filter((c, i) => slotOf(c, i) === "title");
   const subtitleColumns = columns.filter((c, i) => slotOf(c, i) === "subtitle");
   const badgeColumns = columns.filter((c, i) => slotOf(c, i) === "badges");
+  const figureColumns = columns.filter((c, i) => slotOf(c, i) === "figure");
   const fieldColumns = columns.filter((c, i) => slotOf(c, i) === "field");
   const badges = (row: T) =>
     badgeColumns.map((column) => (
@@ -286,6 +290,18 @@ function CardView<T>({
                       </span>
                     ))}
                   </div>
+                ) : null}
+                {figureColumns.length > 0 ? (
+                  <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1.5 text-xs">
+                    {figureColumns.map((column) => (
+                      <div key={column.id} className="min-w-0">
+                        <dt className="text-right text-muted-foreground">{columnLabel(column)}</dt>
+                        <dd className={cn("text-right wrap-break-word", column.interactive && "relative z-[2]")}>
+                          {column.cell(row)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 ) : null}
                 {fieldColumns.length > 0 ? (
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">

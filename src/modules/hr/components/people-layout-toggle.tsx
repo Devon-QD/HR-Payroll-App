@@ -28,7 +28,7 @@ export function PeopleLayoutToggle({
             key={option.value}
             href={hrefs[option.value]}
             scroll={false}
-            aria-pressed={active}
+            aria-current={active ? "true" : undefined}
             title={option.label}
             data-testid={`people-layout-${option.value}`}
             onClick={() => {

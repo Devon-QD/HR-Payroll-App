@@ -1602,7 +1602,7 @@ function payslipRowStatusLabel(slip: PayRunPayslipRow): string {
 function payslipRowStatusClass(slip: PayRunPayslipRow): string {
   if (slip.isExcluded) return "text-muted-foreground/80";
   if (slip.emailDeliveryStatus === "FAILED") return "text-destructive";
-  if (slip.emailDeliveryStatus === "PENDING") return "text-warning-foreground";
+  if (slip.emailDeliveryStatus === "PENDING") return "text-warning-ink";
   if (slip.releasedAt) return "text-foreground";
   if (slip.status === "POSTED") return "text-foreground/80";
   return "text-muted-foreground";

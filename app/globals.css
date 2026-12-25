@@ -626,6 +626,7 @@ html:has([data-print-document]) body {
   html.dark .wo-band {
     --wo-band: color-mix(in srgb, var(--area-accent) 38%, #141518);
     --wo-band-ink: color-mix(in srgb, var(--area-accent) 14%, #f4f5f7);
+    --wo-band-shade: var(--wo-band-ink);
     box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--area-accent) 30%, transparent);
   }
 
@@ -772,6 +773,15 @@ html:has([data-print-document]) body {
   }
   :where(.wo-band) :focus-visible {
     outline-color: var(--wo-band-ink, #ffffff);
+  }
+  /*
+   * A link inside a sentence is underlined, so it doesn't rely on its colour
+   * alone (some themes' link colour is close to the text). Any underline or
+   * no-underline utility on the link still wins.
+   */
+  :where(p) > a:where(.text-primary) {
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
   }
   /* Bare fields (no Input component) get the same lighter placeholder. */
   ::placeholder {
@@ -2462,7 +2472,7 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   transform: translate(var(--nx), var(--ny));
   transition: transform var(--motion-modal-in) var(--motion-ease), opacity var(--motion-hover) linear;
 }
-.gov-node:focus-visible .gov-card {
+.gov-node-card:focus-visible .gov-card {
   stroke: var(--focus-ring);
   stroke-width: 3;
 }

@@ -599,7 +599,7 @@ export function WhosOutLive({
                 title="Team cover, day by day"
                 meta={anyMinimum ? "People out per team, against the minimum each team needs at work" : "People out per team"}
               />
-              <div className="overflow-x-auto px-3 py-3">
+              <div className="overflow-x-auto px-3 py-3" tabIndex={0} role="region" aria-label="Cover by team">
                 <div
                   className="grid gap-[3px] text-[11px]"
                   style={{

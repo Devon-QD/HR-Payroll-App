@@ -1,5 +1,107 @@
 [
   {
+    "version": "v0.245.0",
+    "title": "Home, clear your day",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Decide one after another:** on Home, Decide opens the side panel. When you save a decision, the next one opens by itself, and a line at the top says what was saved.",
+                "children": []
+              },
+              {
+                "text": "**Later:** puts an item off until tomorrow. Bring back returns it straight away. Nothing leaves your list just because you opened it.",
+                "children": []
+              },
+              {
+                "text": "**Number keys:** press 1, 2 or 3 to choose an answer in the panel. A key only chooses; nothing is saved until you press the button.",
+                "children": []
+              },
+              {
+                "text": "**Stock requests** can be approved or declined from Home, with what is in stock beside what was asked for.",
+                "children": []
+              },
+              {
+                "text": "**Numbers that explain themselves:** each number on Home has a short sentence and small bars showing the months around it.",
+                "children": []
+              },
+              {
+                "text": "**All clear:** anything with nothing to report becomes one short line of links instead of an empty box.",
+                "children": []
+              },
+              {
+                "text": "**On a phone:** the lower cards fold to one line each, so what needs you comes first.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": false
+  },
+  {
+    "version": "v0.244.0",
+    "title": "Quick wins",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**TD4:** the Health Surcharge is now the amount taken from the person's pay. Before, an amount set by hand was ignored. If a hand-set amount isn't a whole number of weeks, the TD4 page asks you to check the weeks.",
+                "children": []
+              },
+              {
+                "text": "**Carried-over leave:** days already taken are no longer taken away again when the carry-over window closes. With 5 days carried, 15 new and 5 taken, 15 are left, not 10. Reminders about carried-over leave follow the same rule.",
+                "children": []
+              },
+              {
+                "text": "**Leave by length of service:** monthly build-up, and the leave days filled in on a new contract, use the rule for the person's own length of service. Before, new staff could get the long-service rate.",
+                "children": []
+              },
+              {
+                "text": "**What's new** lists 20 versions at a time, with a button for older ones, so it opens quickly.",
+                "children": []
+              },
+              {
+                "text": "**Bank payment pages** use plain words. The checks on a payment batch are a short list, and full account numbers no longer appear in them.",
+                "children": []
+              },
+              {
+                "text": "**Dark mode:** warnings are easy to read.",
+                "children": []
+              },
+              {
+                "text": "**On a phone:** the department box on Who's Out stays inside its panel. Salaries has no empty gap at the top, and each person takes less room.",
+                "children": []
+              },
+              {
+                "text": "**Easier to read:** small light text on coloured headers is clearer, and links inside sentences are underlined.",
+                "children": []
+              },
+              {
+                "text": "**Screen readers:** charts, the People view buttons, the organisation chart and the leave attachment box are labelled.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": true
+  },
+  {
     "version": "v0.243.0",
     "title": "Security and control",
     "sections": [
@@ -44,7 +146,7 @@
       }
     ],
     "deployedOn": "2026-12-25",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.242.0",
@@ -83,7 +185,7 @@
       }
     ],
     "deployedOn": "2026-12-25",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.241.0",
