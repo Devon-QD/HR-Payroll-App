@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * The buttons of a long form, kept at the bottom of the screen so they are
- * always in reach. Put it last inside the <form>'s PageShell.
+ * always in reach. Put it last inside the <form>'s PageShell, whose cap on its
+ * children (max-w-full) is lifted here so the bar reaches both edges.
  */
 export function FormBottomBar({
   note,
@@ -19,7 +20,7 @@ export function FormBottomBar({
   return (
     <div
       data-slot="form-bottom-bar"
-      className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
+      className="sticky bottom-0 z-20 -mx-4 flex max-w-none! flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
     >
       {note !== undefined ? (
         <span

@@ -141,7 +141,7 @@ test("check: vacation in contract year 2 can be booked before that year starts",
   const year = form.getByTestId("leave-request-year");
   await expect(year).toContainText("These dates fall in contract year 2");
   await expect(year).toContainText(/That year allows 20 days/);
-  await expect(form.getByText("Available that year")).toBeVisible();
+  await expect(form.getByTestId("leave-days-result")).toContainText(/left after this/);
 
   await continueToReview(page);
   await page.getByRole("button", { name: "Send request" }).click();
