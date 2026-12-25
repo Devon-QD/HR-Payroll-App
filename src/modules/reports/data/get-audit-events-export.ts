@@ -7,6 +7,8 @@ import {
   type AuditTrailData,
 } from "@/src/modules/admin/data/get-audit-events";
 import { isUncertainBankExport, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
+import { auditPayAccess, hidePayInAuditRow, searchableDescriptionWhere } from "@/src/modules/admin/lib/audit-pay-privacy";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveAuditLabels } from "@/src/modules/admin/data/resolve-audit-labels";
 import { actorDisplayName, actorNameSelect } from "@/src/lib/actor-name";
 import {
@@ -44,6 +46,8 @@ export async function getAuditEventsForExport(
 }> {
   // Own organisation only; rows with no organisation for system administrators.
   const orgScope = await getAuditOrganizationScope();
+  const capabilities = await getUserCapabilities();
+  const payAccess = auditPayAccess((code) => capabilities?.can(code) ?? false);
 
   const query = filters.query?.trim();
   const dateFrom = parseStartDate(filters.dateFrom);
@@ -52,7 +56,7 @@ export async function getAuditEventsForExport(
   const queryScope = query
     ? {
         OR: [
-          { description: { contains: query, mode: "insensitive" as const } },
+          searchableDescriptionWhere(query, payAccess),
           { action: { contains: query, mode: "insensitive" as const } },
           { entityType: { contains: query, mode: "insensitive" as const } },
           { entityId: { contains: query, mode: "insensitive" as const } },
@@ -95,7 +99,7 @@ export async function getAuditEventsForExport(
     ],
   };
 
-  const events = await prisma.auditEvent.findMany({
+  const rawEvents = await prisma.auditEvent.findMany({
     where,
     orderBy: { createdAt: "desc" },
     take: EXPORT_LIMIT,
@@ -118,6 +122,8 @@ export async function getAuditEventsForExport(
       },
     },
   });
+
+  const events = rawEvents.map((event) => hidePayInAuditRow(event, payAccess));
 
   const labelsMap = await resolveAuditLabels({
     entityRefs: events

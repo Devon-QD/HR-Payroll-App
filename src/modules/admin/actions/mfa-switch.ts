@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { isMfaEnforced } from "@/src/modules/auth/data/mfa-switch";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { MFA_SWITCH_SETTING_CODE } from "@/src/modules/auth/lib/mfa-switch";
@@ -23,6 +24,12 @@ export async function setMfaSwitch(_previous: MfaSwitchState, formData: FormData
   const before = await isMfaEnforced(organizationId);
   if (before === enabled) {
     return { status: "success", message: enabled ? "Two-step verification is already on." : "Two-step verification is already off." };
+  }
+  // Switching it off removes the check for everyone, so it takes a fresh code
+  // itself. Switching it on doesn't: nobody is asked for codes until then.
+  if (!enabled) {
+    const stepUp = await requireRecentMfa({ next: "/settings/security" });
+    if (!stepUp.ok) return { status: "error", message: stepUp.message };
   }
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {

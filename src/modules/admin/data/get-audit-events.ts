@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { getAuditOrganizationScope } from "@/src/modules/admin/data/audit-organization-scope";
 
+import { auditPayAccess, hidePayInAuditRow, searchableDescriptionWhere } from "@/src/modules/admin/lib/audit-pay-privacy";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveAuditLabels } from "@/src/modules/admin/data/resolve-audit-labels";
 import { actorNameSelect, withActorNames } from "@/src/lib/actor-name";
 
@@ -83,6 +85,8 @@ export async function getAuditEvents(
 
   // Own organisation only; rows with no organisation for system administrators.
   const orgScope = await getAuditOrganizationScope();
+  const capabilities = await getUserCapabilities();
+  const payAccess = auditPayAccess((code) => capabilities?.can(code) ?? false);
 
   const query = filters.query?.trim();
   const dateFrom = parseStartDate(filters.dateFrom);
@@ -91,12 +95,7 @@ export async function getAuditEvents(
   const queryScope = query
     ? {
         OR: [
-          {
-            description: {
-              contains: query,
-              mode: "insensitive" as const,
-            },
-          },
+          searchableDescriptionWhere(query, payAccess),
           {
             action: {
               contains: query,
@@ -165,7 +164,7 @@ export async function getAuditEvents(
     ],
   };
 
-  const [events, total, modules, actions, entityTypes] = await Promise.all([
+  const [rawEvents, total, modules, actions, entityTypes] = await Promise.all([
     prisma.auditEvent.findMany({
       where,
       orderBy: {
@@ -234,6 +233,8 @@ export async function getAuditEvents(
       },
     }),
   ]);
+
+  const events = rawEvents.map((event) => hidePayInAuditRow(event, payAccess));
 
   const labelMap = await resolveAuditLabels({
     entityRefs: events

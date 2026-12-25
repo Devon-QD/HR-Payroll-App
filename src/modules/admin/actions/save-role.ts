@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { roleEditDeniedReason } from "@/src/modules/admin/lib/role-change-policy";
 import { resolveRoleCode } from "@/src/modules/admin/lib/role-code";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
@@ -159,6 +160,14 @@ export async function saveRole(
       }
 
       if (!id) {
+        const denied = roleEditDeniedReason({
+          actor: actor.actor,
+          roleCode: null,
+          currentPermissionCodes: [],
+          nextPermissionCodes: validPermissions.map((permission) => permission.code),
+        });
+        if (denied) return { outcome: "denied" as const, message: denied };
+
         const created = await transaction.role.create({
           data: {
             organizationId: organization.id,
@@ -256,6 +265,14 @@ export async function saveRole(
         };
       }
 
+      const denied = roleEditDeniedReason({
+        actor: actor.actor,
+        roleCode: current.code,
+        currentPermissionCodes: current.permissions.map((entry) => entry.permission.code),
+        nextPermissionCodes: validPermissions.map((permission) => permission.code),
+      });
+      if (denied) return { outcome: "denied" as const, message: denied };
+
       const updateResult = await transaction.role.updateMany({
         where: {
           id,
@@ -334,6 +351,10 @@ export async function saveRole(
         id: updated.id,
       };
     });
+
+    if (result.outcome === "denied") {
+      return { status: "error", message: result.message };
+    }
 
     if (result.outcome === "duplicate") {
       return {
