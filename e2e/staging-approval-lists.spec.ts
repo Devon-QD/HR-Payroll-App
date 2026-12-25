@@ -54,6 +54,8 @@ test("to do: the first decision is open, a number only chooses, Later goes on", 
   const rows = page.getByTestId("inbox-list").filter({ visible: true }).locator("a[data-item-key]");
   await expect(rows.first()).toBeVisible({ timeout: 30_000 });
   const total = await rows.count();
+  // The seeded stock request is a decision, so one is open without a press.
+  await expect(page.getByTestId("inbox-detail").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await shot(page, "todo");
 
   const stock = page.locator('[data-item-key^="stock:"]').filter({ visible: true }).first();

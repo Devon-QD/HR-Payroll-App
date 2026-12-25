@@ -100,7 +100,7 @@ function shownDate(day: string): string {
  */
 function todoRow(page: Page) {
   return LEAVE_GOVERNED
-    ? page.locator('[data-item-key^="leave-task:"]').filter({ visible: true }).filter({ hasText: shownDate(leaveDay) })
+    ? page.locator('a[data-item-key^="leave-task:"]').filter({ visible: true }).filter({ hasText: shownDate(leaveDay) })
     : page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
 }
 
