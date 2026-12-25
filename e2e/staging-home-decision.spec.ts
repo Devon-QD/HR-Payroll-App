@@ -34,9 +34,22 @@ async function signedIn(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
+/** Saved: the panel says so and opens the next decision (or closes after the only one). */
+async function savedFromHome(page: Page) {
+  const panel = page.getByTestId("home-decision-panel");
+  const saved = page.getByTestId("home-decision-saved");
+  await expect.poll(async () => (await saved.count()) > 0 || (await panel.count()) === 0, { timeout: 30_000 }).toBe(true);
+  if (await panel.count()) {
+    await expect(saved).toContainText("Saved:");
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+  }
+}
+
 test("an approver signs a leave step from Home's side panel", async ({ browser }) => {
   const employee = await signedIn(browser, EMPLOYEE);
-  const requestId = await applyForLeave(employee, 30);
+  // Vacation opens in the twelfth month of each contract year, so a week next December.
+  const requestId = await applyForLeave(employee, 51);
   await employee.context().close();
 
   const approver = await signedIn(browser, APPROVER);
@@ -44,7 +57,7 @@ test("an approver signs a leave step from Home's side panel", async ({ browser }
   const card = approver.getByTestId("needs-you-focus");
   await expect(card).toBeVisible();
   const open = card.locator(`[data-item-id="leave-${requestId}"]`);
-  // Bring it into focus: Later moves whatever is in front to the back.
+  // Bring it into focus: Later puts off whatever is in front.
   for (let turn = 0; turn < 30 && !(await open.isVisible()); turn += 1) {
     await card.getByRole("button", { name: "Later" }).click();
   }
@@ -66,7 +79,7 @@ test("an approver signs a leave step from Home's side panel", async ({ browser }
   await expect(panel.getByRole("button", { name: "Return for correction" })).toBeDisabled();
   await panel.getByTestId("governed-decision").getByRole("button").first().click();
 
-  await expect(panel).toHaveCount(0, { timeout: 30_000 });
+  await savedFromHome(approver);
   expect(approver.url()).toBe(url);
   await expect(card.locator(`[data-item-id="leave-${requestId}"]`)).toHaveCount(0, { timeout: 60_000 });
   // Gone from the whole card, not only from focus: reload to be sure.

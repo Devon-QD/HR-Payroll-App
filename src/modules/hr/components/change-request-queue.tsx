@@ -35,11 +35,11 @@ export function DecideForm({ row, viewerUserId, viewerEmployeeId, now, onDone }:
   viewerUserId: string;
   viewerEmployeeId: string | null;
   now: string;
-  /** After a decision is saved, e.g. to close Home's side panel. */
-  onDone?: () => void;
+  /** After a decision is saved, with how it went; e.g. to move Home's side panel on. */
+  onDone?: (word: string) => void;
 }) {
-  const [action, pending] = useToastAction(decideChangeRequest, idle, onDone ? () => onDone() : undefined);
   const [rejecting, setRejecting] = useState(false);
+  const [action, pending] = useToastAction(decideChangeRequest, idle, () => onDone?.(rejecting ? "rejected" : "approved"));
 
   if (row.enteredByPayroll && row.requestedByUserId === viewerUserId) {
     return (
@@ -78,13 +78,14 @@ export function DecideForm({ row, viewerUserId, viewerEmployeeId, now, onDone }:
           </>
         ) : (
           <>
-            <Button type="button" variant="outline" size="sm" onClick={() => setRejecting(true)}>
+            <Button type="button" variant="outline" size="sm" data-option="2" data-option-pick onClick={() => setRejecting(true)}>
               Reject…
             </Button>
             <Button
               type="submit"
               name="decision"
               value="APPROVE"
+              data-option="1"
               size="sm"
               disabled={pending || Boolean(waiting)}
               title={waiting ? `Can be approved from ${formatDisplayDate(row.availableFrom!)}` : undefined}

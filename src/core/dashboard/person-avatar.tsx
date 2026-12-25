@@ -14,7 +14,7 @@ export function PersonAvatar({
 }: {
   name: string;
   photoUrl?: string | null;
-  size?: "small" | "large";
+  size?: "small" | "medium" | "large";
   employeeId?: string;
 }) {
   const avatar = <Avatar name={name} photoUrl={photoUrl} size={size} />;
@@ -36,7 +36,7 @@ function Avatar({
 }: {
   name: string;
   photoUrl?: string | null;
-  size?: "small" | "large";
+  size?: "small" | "medium" | "large";
 }) {
   const initials = name
     .split(/\s+/)
@@ -51,9 +51,9 @@ function Avatar({
         // The photo route checks who may see it. Size 64 is the avatar variant, 256 the large one.
         <PhotoOrInitials
           key={photoUrl}
-          src={profilePhotoSizedSrc(photoUrl, size === "large" ? 256 : 64)}
+          src={profilePhotoSizedSrc(photoUrl, size === "large" || size === "medium" ? 256 : 64)}
           initials={initials}
-          size={size === "large" ? 88 : 36}
+          size={size === "large" ? 88 : size === "medium" ? 56 : 36}
         />
       ) : (
         <span>{initials}</span>

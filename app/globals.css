@@ -291,6 +291,8 @@
 }
 [data-theme="harbour"] {
   --palette-primary: #247985;
+  /* Home's band, a shade deeper: its small text needs 4.5:1. */
+  --home-band: #1e6670;
   --palette-primary-hover: #165963;
   --palette-tint: #ecf5f6;
   --palette-canvas: #f4f6f8;
@@ -322,6 +324,8 @@
 }
 [data-theme="terracotta"] {
   --palette-primary: #a6533a;
+  /* Home's band, a shade deeper: its small text needs 4.5:1. */
+  --home-band: #8b4631;
   --palette-primary-hover: #87422e;
   /* Buttons: deep umber (OKLCH h60, 30° from danger red), 8.99:1 white. */
   --palette-action: #60432b;

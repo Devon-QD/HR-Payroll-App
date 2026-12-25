@@ -1,16 +1,15 @@
 /*
- * Dashboard spotlight (Dec 2026 redesign, mock-up "E · Band spotlight").
- * A band in the organisation colour holds the greeting and the attention
- * chips. The key numbers sit on tiles just under the band.
+ * Home's band in the organisation colour (the greeting), and the key numbers
+ * as tiles that say what they mean.
  */
 
 .nx-spot-band {
   --spot-ink: var(--primary-foreground);
-  --spot-soft: color-mix(in srgb, var(--primary-foreground) 84%, transparent);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--primary);
+  /* Terracotta and Harbour set a deeper one (globals.css), so the small text reads. */
+  background: var(--home-band, var(--primary));
   color: var(--spot-ink);
   padding: 1.5rem 1rem 2.75rem;
 }
@@ -29,7 +28,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: color-mix(in srgb, var(--primary) 68%, transparent);
+  background: color-mix(in srgb, var(--home-band, var(--primary)) 68%, transparent);
   pointer-events: none;
 }
 
@@ -74,6 +73,12 @@
 .nx-person-avatar[data-size="small"] {
   width: 1.875rem;
   height: 1.875rem;
+}
+
+.nx-person-avatar[data-size="medium"] {
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 1.0625rem;
 }
 
 .nx-person-avatar[data-size="large"] {
@@ -143,247 +148,181 @@
   justify-content: center;
 }
 
-/* Spotlight panel: glass card on the band. */
-.nx-spot-panel {
-  position: relative;
-  flex: 0 1 30rem;
-  min-width: min(100%, 18rem);
-  border-radius: var(--radius-overlay, 0.75rem);
-  background: color-mix(in srgb, var(--primary-foreground) 10%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-foreground) 22%, transparent);
-  overflow: hidden;
-}
-
-.nx-spot-stack {
-  display: grid;
-}
-
-.nx-spot-pane {
-  grid-area: 1 / 1;
-  display: flex;
-  gap: 1.25rem;
-  padding: 1.25rem 1.375rem 1.25rem;
-  transition:
-    opacity 700ms ease,
-    transform 700ms var(--motion-ease),
-    visibility 0s linear 700ms;
-}
-
-.nx-spot-pane[data-state="on"] {
-  transition:
-    opacity 700ms ease,
-    transform 700ms var(--motion-ease),
-    visibility 0s;
-}
-
-.nx-spot-pane[data-state="before"] {
-  opacity: 0;
-  transform: translateY(-0.875rem);
-  visibility: hidden;
-}
-
-.nx-spot-pane[data-state="after"] {
-  opacity: 0;
-  transform: translateY(0.875rem);
-  visibility: hidden;
-}
-
-.nx-spot-eyebrow {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--spot-soft);
-}
-
-.nx-spot-headline {
-  margin: 0.375rem 0 0.25rem;
-  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.875rem;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  overflow-wrap: break-word;
-}
-
-.nx-spot-summary {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--spot-soft);
-}
-
-.nx-spot-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.5rem;
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--spot-ink);
-  text-underline-offset: 3px;
-}
-
-.nx-spot-link:hover {
-  text-decoration: underline;
-}
-
-.nx-spot-link svg {
-  width: 1rem;
-  height: 1rem;
-  transition: transform 200ms var(--motion-ease);
-}
-
-.nx-spot-link:hover svg {
-  transform: translateX(3px);
-}
-
-.nx-spot-link:focus-visible,
-.nx-spot-toggle:focus-visible {
-  outline: 2px solid var(--spot-ink);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-
-.nx-spot-bars {
-  flex: none;
-  align-self: flex-end;
-  display: flex;
-  align-items: flex-end;
-  gap: 0.3125rem;
-  width: 7.5rem;
-  height: 5.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.nx-spot-bar {
-  flex: 1;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--primary-foreground) 34%, transparent);
-  transform-origin: bottom;
-}
-
-.nx-spot-bar[data-last] {
-  background: var(--spot-ink);
-}
-
-.nx-spot-pane[data-state="on"] .nx-spot-bar {
-  animation: nx-spot-bar-in 800ms var(--motion-ease) both;
-}
-
-.nx-spot-pane[data-state="on"] .nx-spot-bar:nth-child(2) { animation-delay: 40ms; }
-.nx-spot-pane[data-state="on"] .nx-spot-bar:nth-child(3) { animation-delay: 80ms; }
-.nx-spot-pane[data-state="on"] .nx-spot-bar:nth-child(4) { animation-delay: 120ms; }
-.nx-spot-pane[data-state="on"] .nx-spot-bar:nth-child(5) { animation-delay: 160ms; }
-.nx-spot-pane[data-state="on"] .nx-spot-bar:nth-child(6) { animation-delay: 200ms; }
-
-@keyframes nx-spot-bar-in {
-  from {
-    transform: scaleY(0.15);
-    opacity: 0.4;
-  }
-  to {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
-
-.nx-spot-toggle {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--spot-soft);
-  cursor: pointer;
-  opacity: 0.7;
-  transition:
-    opacity 200ms ease,
-    background-color 200ms ease;
-}
-
-.nx-spot-toggle:hover,
-.nx-spot-toggle[aria-pressed="true"] {
-  opacity: 1;
-  background: color-mix(in srgb, var(--primary-foreground) 14%, transparent);
-}
-
-.nx-spot-toggle svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
 /*
- * Tiles: overlap the band. Each person picks which ones they see, so the
- * columns follow the count and the board's width: every row is full.
+ * Tiles. Each person picks which ones they see, and quiet ones fold away, so
+ * the columns follow the count and the board's width: every row is full. On a
+ * narrow board they are rows of one card.
  */
 .nx-spot-tiles {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: -1.75rem 1rem 0;
-  max-width: 94rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
 }
 
-.nx-spot-tiles > :last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+.nx-spot-tile {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  grid-template-areas: "label bars value" "note bars value";
+  grid-template-columns: minmax(0, 1fr) auto minmax(2.5rem, auto);
+  gap: 0.125rem 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--card-foreground);
 }
 
-@media (min-width: 768px) {
-  .nx-spot-tiles {
-    margin-inline: 1.5rem;
-    max-width: 93rem;
-  }
+.nx-spot-tile + .nx-spot-tile {
+  border-top: 1px solid var(--border);
 }
 
-@media (min-width: 1024px) {
-  .nx-spot-tiles {
-    margin-inline: 2rem;
-    max-width: 92rem;
-  }
+.nx-spot-tile:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.nx-spot-tile-label {
+  grid-area: label;
+  align-self: end;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--heading);
+}
+
+.nx-spot-tile-value {
+  grid-area: value;
+  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--heading);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-spot-tile-value[data-words] {
+  max-width: 6rem;
+  font-size: 1rem;
+}
+
+.nx-spot-tile-note {
+  grid-area: note;
+  align-self: start;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.nx-spot-tile-note[data-tone="danger"] {
+  color: var(--destructive);
+}
+
+/* The trend: thin bars from one baseline, today's in the full colour. */
+.nx-spot-tile-bars {
+  display: flex;
+  grid-area: bars;
+  height: 2rem;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.nx-spot-tile-bars > span {
+  width: 6px;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--primary) 38%, var(--card));
+}
+
+.nx-spot-tile-bars > [data-now] {
+  background: var(--primary);
+}
+
+.nx-spot-tile-bars > [data-tone="danger"] {
+  background: var(--destructive);
 }
 
 @container home (min-width: 44rem) {
   .nx-spot-tiles {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 1rem;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
 
-  .nx-spot-tiles > *,
-  .nx-spot-tiles > :last-child:nth-child(odd) {
+  .nx-spot-tile {
     grid-column: span 4;
+    align-content: start;
+    grid-template-areas: "label bars" "value bars" "note note";
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    gap: 0.25rem 0.75rem;
+    padding: 1.125rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 350ms var(--motion-ease),
+      box-shadow 350ms ease,
+      border-color 350ms ease;
   }
 
-  /* One number on its own: a slim line, not a wide empty box. */
-  .nx-spot-tiles[data-count="1"] > :last-child {
+  .nx-spot-tile:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+    box-shadow: var(--shadow-2);
+  }
+
+  .nx-spot-tile:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .nx-spot-tile-value {
+    font-size: 1.625rem;
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+
+  .nx-spot-tile-value[data-words] {
+    max-width: none;
+    font-size: 1.25rem;
+    line-height: 1.56;
+  }
+
+  .nx-spot-tile-bars {
+    height: 2.875rem;
+    align-self: end;
+    gap: 3px;
+  }
+
+  .nx-spot-tile-bars > span {
+    width: 8px;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .nx-spot-tiles[data-count="1"] > * {
     grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0.875rem;
-  }
-
-  .nx-spot-tiles[data-count="1"] .nx-spot-tile-hint {
-    margin-left: auto;
   }
 
   .nx-spot-tiles[data-count="2"] > *,
-  .nx-spot-tiles[data-count="5"] > :nth-last-child(-n + 2) {
+  .nx-spot-tiles[data-count="5"] > :nth-last-child(-n + 2),
+  .nx-spot-tiles[data-count="4"] > * {
     grid-column: span 6;
   }
+}
 
+@container home (min-width: 60rem) {
   .nx-spot-tiles[data-count="4"] > * {
     grid-column: span 3;
   }
 }
 
+/* Five or six still share one row: the bars go under the words to make room. */
 @container home (min-width: 64rem) {
   .nx-spot-tiles[data-count="5"] {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -395,131 +334,21 @@
 
   .nx-spot-tiles:is([data-count="5"], [data-count="6"]) > :nth-child(n) {
     grid-column: auto;
+    grid-template-areas: "label" "value" "note" "bars";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .nx-spot-tiles:is([data-count="5"], [data-count="6"]) .nx-spot-tile-bars {
+    height: 2rem;
+    margin-top: 0.5rem;
+  }
+
+  .nx-spot-tiles:is([data-count="4"], [data-count="5"], [data-count="6"]) .nx-spot-tile-value[data-words] {
+    font-size: 1.0625rem;
+    line-height: 1.835;
   }
 }
-
-@media (min-width: 1920px) {
-  .nx-spot-tiles {
-    max-width: none;
-  }
-}
-
-.nx-spot-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-  padding: 1.125rem 1.125rem 1.125rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  color: var(--card-foreground);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform 350ms var(--motion-ease),
-    box-shadow 350ms ease,
-    border-color 350ms ease;
-}
-
-.nx-spot-tile:hover {
-  transform: translateY(-2px);
-}
-
-.nx-spot-tile[data-on] {
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
-  box-shadow:
-    0 10px 30px color-mix(in srgb, var(--primary) 16%, transparent),
-    0 1px 2px rgb(16 24 40 / 0.05);
-}
-
-.nx-spot-tile:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.nx-spot-tile-track {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: var(--muted);
-}
-
-.nx-spot-tile-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 0;
-  background: var(--primary);
-  animation-name: nx-spot-fill;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
-.nx-spot-tile-fill--full {
-  width: 100%;
-  animation: none;
-}
-
-.nx-spot-tiles[data-paused] .nx-spot-tile-fill {
-  animation-play-state: paused;
-}
-
-@keyframes nx-spot-fill {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-.nx-spot-tile-label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--muted-foreground);
-  transition: color 350ms ease;
-}
-
-.nx-spot-tile[data-on] .nx-spot-tile-label {
-  color: var(--primary);
-}
-
-.nx-spot-tile-value {
-  margin-top: 0.125rem;
-  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.625rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--heading);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: break-word;
-}
-
-@media (max-width: 899px) {
-  .nx-spot-tile-value {
-    font-size: 1.375rem;
-  }
-}
-
-/* A month name fits its tile on one line instead of breaking mid-word. */
-.nx-spot-tile:has(> [data-words]) {
-  container-type: inline-size;
-}
-
-.nx-spot-tile-value[data-words] {
-  font-size: min(1.625rem, 16cqi);
-}
-
-.nx-spot-tile-hint {
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
-}
-
-.nx-spot-tile-hint[data-tone="success"] { color: var(--success); }
-.nx-spot-tile-hint[data-tone="warning"] { color: var(--warning-ink); }
-.nx-spot-tile-hint[data-tone="danger"] { color: var(--destructive); }
 
 /* Days-left badge on Needs you rows. */
 .nx-days-badge {
@@ -583,17 +412,14 @@
 }
 
 /* Reduce motion: no movement, instant swaps. (Coming up is a still list.) */
-:root[data-reduce-motion] :is(.nx-spot-pane, .nx-spot-tile, .nx-spot-bar, .nx-spot-link svg) {
+:root[data-reduce-motion] .nx-spot-tile {
   transition: none !important;
   animation: none !important;
   transform: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nx-spot-pane,
-  .nx-spot-tile,
-  .nx-spot-bar,
-  .nx-spot-link svg {
+  .nx-spot-tile {
     transition: none !important;
     animation: none !important;
     transform: none !important;

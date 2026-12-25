@@ -17,6 +17,18 @@ async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/home-probation-${name}.png`, fullPage: true });
 }
 
+/** Saved: the panel says so and opens the next decision (or closes after the only one). */
+async function savedFromHome(page: Page) {
+  const panel = page.getByTestId("home-decision-panel");
+  const saved = page.getByTestId("home-decision-saved");
+  await expect.poll(async () => (await saved.count()) > 0 || (await panel.count()) === 0, { timeout: 30_000 }).toBe(true);
+  if (await panel.count()) {
+    await expect(saved).toContainText("Saved:");
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+  }
+}
+
 test("HR extends a probation from Home's side panel", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/login");
@@ -50,7 +62,7 @@ test("HR extends a probation from Home's side panel", async ({ page }) => {
   await shot(page, "panel");
   await form.getByRole("button", { name: "Extend probation" }).click();
 
-  await expect(panel).toHaveCount(0, { timeout: 30_000 });
+  await savedFromHome(page);
   expect(page.url()).toBe(url);
   await page.reload();
   await expect(page.locator(`[data-item-id="${itemId}"]`)).toHaveCount(0);

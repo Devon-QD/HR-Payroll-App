@@ -6,7 +6,7 @@ import { getGovernedRequest, type GovernedRequest } from "@/src/modules/governan
 import { getLeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
 import { prisma } from "@/lib/prisma";
-import { todayIsoDate } from "@/src/lib/today";
+import { isoDateInTimeZone, todayIsoDate } from "@/src/lib/today";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { canUseRegistryForAuthority } from "@/src/modules/hr/data/can-use-registry-for-authority";
 import { getEmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
@@ -16,10 +16,12 @@ import {
   homeDecisionContractId,
   homeDecisionLeaveId,
   homeDecisionProbationId,
+  homeDecisionStockRequestId,
   homeDecisionTaskId,
 } from "@/src/core/dashboard/home-decision-model";
 import { getPendingPersonalChange, type ChangeRequestRow } from "@/src/modules/hr/data/get-employee-change-requests";
 import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
+import { getRequestDetail, requireRequestViewer } from "@/src/modules/inventory/data/get-requests";
 import { OPEN_LEAVING_STATUSES, RENEWAL_IN_PROGRESS_STATUSES } from "@/src/core/dashboard/contract-end-rules";
 
 export type HomeLeaveDecision = {
@@ -94,6 +96,23 @@ export type HomeContractDecision = {
   };
 };
 
+export type HomeStockDecision = {
+  kind: "stock";
+  href: string;
+  requestId: string;
+  number: string;
+  forName: string;
+  /** Only when someone else asked for them. */
+  requestedBy: string | null;
+  askedOn: string;
+  neededBy: string | null;
+  from: string | null;
+  reason: string | null;
+  lines: { id: string; name: string; asked: string; availableNow: string }[];
+  /** The Workflow Studio step waiting on this person; null when whoever issues stock decides. */
+  act: GovernedRequest["act"];
+};
+
 /** Nothing to decide here: the item opens its own page instead. */
 export type HomeDecisionResult =
   | HomeLeaveDecision
@@ -101,6 +120,7 @@ export type HomeDecisionResult =
   | HomeChangeDecision
   | HomeTaskDecision
   | HomeContractDecision
+  | HomeStockDecision
   | { kind: "page" };
 
 /**
@@ -118,6 +138,8 @@ export async function loadHomeDecision(itemId: string, employeeId?: string): Pro
   if (endingId && employeeId) return loadContractDecision(employeeId, endingId);
   const taskId = homeDecisionTaskId(itemId);
   if (taskId) return loadTaskDecision(taskId);
+  const stockRequestId = homeDecisionStockRequestId(itemId);
+  if (stockRequestId) return loadStockDecision(stockRequestId);
   const leaveRequestId = homeDecisionLeaveId(itemId);
   if (!leaveRequestId) return { kind: "page" };
   try {
@@ -304,6 +326,36 @@ async function loadTaskDecision(taskId: string): Promise<HomeDecisionResult> {
     const task = (await getMyLifecycleTasks()).find((row) => row.id === taskId);
     if (!task || task.state === "DONE") return { kind: "page" };
     return { kind: "task", href: task.href, task };
+  } catch {
+    return { kind: "page" };
+  }
+}
+
+/**
+ * A stock request, read through its own page's checks (organisation, who may
+ * see it, never your own). Only while it waits for this person's decision:
+ * on their workflow step, or as someone who issues stock when it has no
+ * workflow. Both save actions check again.
+ */
+async function loadStockDecision(requestId: string): Promise<HomeDecisionResult> {
+  try {
+    const request = await getRequestDetail(await requireRequestViewer(), requestId);
+    const act = request?.workflow?.act ?? null;
+    if (!request || request.status !== "PENDING" || !(act || request.may.decide)) return { kind: "page" };
+    return {
+      kind: "stock",
+      href: `/assets/inventory/requests/${request.id}`,
+      requestId: request.id,
+      number: request.number,
+      forName: request.forName,
+      requestedBy: request.requestedBy !== request.forName ? request.requestedBy : null,
+      askedOn: isoDateInTimeZone(request.createdAt),
+      neededBy: request.neededBy?.toISOString().slice(0, 10) ?? null,
+      from: request.from,
+      reason: request.reason,
+      lines: request.lines.map(({ id, name, asked, availableNow }) => ({ id, name, asked, availableNow })),
+      act,
+    };
   } catch {
     return { kind: "page" };
   }

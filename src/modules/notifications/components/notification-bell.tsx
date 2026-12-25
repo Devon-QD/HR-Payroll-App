@@ -29,6 +29,10 @@ export function NotificationBell() {
   // once — items a notification already announces are not added again).
   const { todo, extra } = useBellTodo();
   const total = unreadCount + extra;
+  const label =
+    total > 0
+      ? `Notifications: ${unreadCount} unread ${unreadCount === 1 ? "alert" : "alerts"}${todo > 0 ? `, ${todo} to do` : ""}`
+      : "Notifications";
 
   return (
     <DropdownMenu
@@ -44,13 +48,9 @@ export function NotificationBell() {
           <button
             type="button"
             className="ec-icon-btn"
-            title="Notifications"
+            title={label}
             data-testid="notification-bell"
-            aria-label={
-              total > 0
-                ? `Notifications, ${unreadCount} unread${todo > 0 ? `, ${todo} to do` : ""}`
-                : "Notifications"
-            }
+            aria-label={label}
           />
         }
       >

@@ -1,41 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowRight,
-  Bell,
-  CalendarDays,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  ClipboardCheck,
-  FileText,
-  Hourglass,
   Inbox,
-  Package,
   Pause,
   Play,
-  UserCheck,
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AlertRotation } from "@/src/core/dashboard/alert-rotation";
-import type {
-  NeedsYouAction,
-  NeedsYouCategoryId,
-} from "@/src/core/dashboard/get-needs-you-actions";
+import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
 import {
-  applyLater,
-  dueLabel,
-  dueTone,
   NEEDS_YOU_DAY_KEY,
+  NEEDS_YOU_LATER_KEY,
+  parseLaterIds,
   parseNeedsYouDay,
   similarTo,
+  splitLater,
   stepThrough,
   updateNeedsYouDay,
 } from "@/src/core/dashboard/needs-you-queue";
-import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
+import { advanceRun, runItem, startRun, type DecisionRun } from "@/src/core/dashboard/decision-run";
+import { DuePill, ItemMark } from "@/src/core/dashboard/needs-you-item";
 import { canDecideOnHome } from "@/src/core/dashboard/home-decision-model";
 import { HomeDecisionPanel } from "@/src/core/dashboard/home-decision-panel";
 
@@ -45,29 +36,6 @@ import "./needs-you-focus.css";
 const QUEUE_SIZE = 5;
 /** Long enough to read a name, a job and a date, with an unhurried hand-over. */
 const TURN_MS = 5500;
-
-const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
-  leave: CalendarDays,
-  contracts: FileText,
-  probation: Hourglass,
-  assets: Package,
-  changes: UserCheck,
-  lifecycle: ClipboardCheck,
-  personal: CalendarDays,
-  "follow-up": Bell,
-};
-
-/** The kind of work, said before the date on the item in focus. */
-const CATEGORY_WORD: Record<NeedsYouCategoryId, string> = {
-  leave: "Leave",
-  contracts: "Contract",
-  probation: "Probation",
-  assets: "Asset",
-  changes: "Change request",
-  lifecycle: "Joining and leaving",
-  personal: "Your leave",
-  "follow-up": "Follow-up",
-};
 
 export type NeedsYouFocusProps = {
   actions: NeedsYouAction[];
@@ -81,12 +49,20 @@ export type NeedsYouFocusProps = {
   /** Each part has its own switch in Customise Home; at least one is on. */
   showFocus: boolean;
   showQueue: boolean;
+  /**
+   * Home opened with nothing waiting: the clear message is a slim card that
+   * carries these links, instead of filling a tall one.
+   */
+  slimWhenClear?: boolean;
+  clearLinks?: ReactNode;
 };
 
 /**
  * Home's Needs you card: one decision in focus, the next few beside it. The
  * full list, with hiding, lives in the inbox. Nothing here closes a decision:
  * an item leaves only when the record behind it no longer needs anyone.
+ * "Later" sets one aside until tomorrow; it still counts, and can be brought
+ * back at any time.
  *
  * Similar items (several probations ending) take turns in focus. Turns stop
  * while the pointer or keyboard focus is on the card, so a link never changes
@@ -102,21 +78,24 @@ export function NeedsYouFocus({
   allHref,
   showFocus,
   showQueue,
+  slimWhenClear = false,
+  clearLinks,
 }: NeedsYouFocusProps) {
-  const [laterIds, setLaterIds] = useState<string[]>([]);
+  const [laterIds, setLaterIds] = useLaterToday(userId, today);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [leavingId, setLeavingId] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
-  /** The item open in the side panel; it stays on Home until it is decided. */
-  const [panelId, setPanelId] = useState<string | null>(null);
+  /** The decisions being gone through in the side panel. Kept while it slides shut. */
+  const [run, setRun] = useState<DecisionRun<NeedsYouAction> | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
   const reduceMotion = useReduceMotion();
   const { doneCount, doneBefore } = useDoneToday(actions, userId, today);
 
-  const ordered = useMemo(() => applyLater(actions, laterIds), [actions, laterIds]);
+  const { open: ordered, later } = useMemo(() => splitLater(actions, laterIds), [actions, laterIds]);
   const current = ordered.find((action) => action.id === focusId) ?? ordered[0];
-  const similar = current ? similarTo(ordered, current, rotation, laterIds) : [];
+  const similar = current ? similarTo(ordered, current, rotation) : [];
   // Up next leaves out the whole turn-taking group, so it holds still meanwhile.
   // Without the decision in focus, the list is everything that is waiting.
   const queue = showFocus ? ordered.filter((action) => !similar.includes(action)) : ordered;
@@ -126,10 +105,9 @@ export function NeedsYouFocus({
   const total = doneCount + actions.length;
 
   const canTurn = similar.length > 1;
-  const panelAction = actions.find((action) => action.id === panelId) ?? null;
   // Never turn while its decision is open beside it.
   const turning =
-    showFocus && canTurn && !paused && !hovered && !focusWithin && !reduceMotion && !panelId;
+    showFocus && canTurn && !paused && !hovered && !focusWithin && !reduceMotion && !panelOpen;
 
   /** Moved by hand: it then stays put until someone presses play. */
   const show = (id: string) => {
@@ -149,248 +127,334 @@ export function NeedsYouFocus({
   }, [turning, nextId, current?.id]);
 
   const putOff = (id: string) => {
-    setLaterIds((ids) => [...ids.filter((other) => other !== id), id]);
+    setLaterIds([...laterIds.filter((other) => other !== id), id]);
     setPaused(true);
     setLeavingId(null);
     setFocusId(nextId);
   };
 
+  const decide = (id: string) => {
+    setPaused(true);
+    setRun(startRun(ordered.filter(canDecideOnHome), id));
+    setPanelOpen(true);
+  };
+
+  const stillWaiting = actions.filter((action) => !run?.made.includes(action.id)).length;
+
   const pick = (id: string) => {
-    // Chosen on purpose, so it is no longer put off.
-    setLaterIds((ids) => ids.filter((other) => other !== id));
     // The button just used leaves the queue without a blur event.
     setFocusWithin(false);
     show(id);
   };
 
-  return (
-    <section
-      id="needs-you"
-      aria-labelledby="needs-you-heading"
-      data-testid="needs-you-focus"
-      data-item-ids={actions.map((action) => action.id).join(" ")}
-      className="nx-focus rounded-xl border bg-card shadow-card"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      // Focus on the pause button itself must not hold the turns it has just started.
-      onFocus={(event) => setFocusWithin(!(event.target as HTMLElement).closest("[data-turn-toggle]"))}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false);
-      }}
-    >
-      <header className="nx-focus-head">
-        <h2 id="needs-you-heading" className="text-base font-semibold text-heading">
-          {showFocus ? "Needs you" : "Up next"}
-        </h2>
-        {doneCount > 0 ? (
-          <span className="nx-focus-done text-xs text-muted-foreground tabular-nums">
-            {doneCount > doneBefore ? (
-              <CheckCircle2 key={doneCount} className="nx-focus-done-mark" aria-hidden />
-            ) : null}
-            {doneCount} of {total} done today
-          </span>
-        ) : null}
-        <Link
-          href={allHref}
-          className="ml-auto text-sm font-medium text-primary underline-offset-4 hover:underline"
+  const putOffNote =
+    later.length > 0 && current ? (
+      <span data-testid="needs-you-later">
+        {later.length} put off until tomorrow ·{" "}
+        <button
+          type="button"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+          onClick={() => setLaterIds([])}
         >
-          {actions.length > 1 ? `See all ${actions.length}` : "Open inbox"}
-        </Link>
-        {doneCount > 0 ? (
-          <span className="nx-focus-progress" aria-hidden>
-            {/* Fills from where it stood on the last visit, so a finished item shows as progress. */}
-            <span
-              key={doneCount}
-              style={
-                {
-                  transform: `scaleX(${doneCount / total})`,
-                  "--progress-from": Math.min(doneBefore, doneCount) / total,
-                } as CSSProperties
-              }
-            />
-          </span>
-        ) : null}
-      </header>
+          Bring back
+        </button>
+      </span>
+    ) : null;
 
-      {current ? (
-        <div
-          className="nx-focus-body"
-          data-single={(!peek && (!showFocus || listed.length === 0)) || undefined}
-          data-peek={peek ? "" : undefined}
+  const panel = (
+    <HomeDecisionPanel
+      run={run}
+      open={panelOpen}
+      leftOnHome={stillWaiting}
+      onOpenChange={setPanelOpen}
+      onNext={(outcome, note) => {
+        if (!run) return;
+        const item = runItem(run);
+        if (outcome === "later" && item) putOff(item.id);
+        // One decision on its own needs no summary: the toast has said it.
+        if (run.items.length === 1) setPanelOpen(false);
+        else setRun(advanceRun(run, outcome, note, ordered.map((action) => action.id)));
+      }}
+    />
+  );
+
+  if (slimWhenClear && actions.length === 0) {
+    return (
+      <>
+        <section
+          id="needs-you"
+          aria-labelledby="needs-you-heading"
+          data-testid="needs-you-focus"
+          data-item-ids=""
+          className="rounded-xl border bg-card shadow-card"
         >
-          {showFocus ? (
-            <div className="nx-focus-stage">
-              {/* Quiet while it turns by itself; announced when someone moves it. */}
-              <div aria-live={turning ? "off" : "polite"} className="nx-focus-live">
-                {/* Similar items share one space, so the tallest sets the height. */}
-                {similar.map((action) => (
-                  <FocusItem
-                    key={action.id}
-                    action={action}
-                    state={
-                      action === current ? "current" : action.id === leavingId ? "leaving" : "waiting"
-                    }
-                  />
-                ))}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {canDecideOnHome(current) ? (
-                  <Button
-                    type="button"
-                    size="lg"
-                    aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
-                    aria-haspopup="dialog"
-                    data-item-id={current.id}
-                    data-href={current.href}
-                    onClick={() => {
-                      setPaused(true);
-                      setPanelId(current.id);
-                    }}
-                  >
-                    {current.actionLabel ?? "Open"}
-                    <ArrowRight aria-hidden />
-                  </Button>
-                ) : (
-                  <Link
-                    href={current.href}
-                    className={buttonVariants({ size: "lg" })}
-                    aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
-                  >
-                    {current.actionLabel ?? "Open"}
-                    <ArrowRight aria-hidden />
-                  </Link>
-                )}
-                {queue.length > 0 || canTurn ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:px-5">
+            <span className="nx-focus-clear-mark nx-focus-clear-mark-slim" aria-hidden>
+              {canSeeOps ? <CheckCircle2 /> : <Inbox />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 id="needs-you-heading" className="text-lg font-semibold text-heading">
+                {canSeeOps ? "All clear" : "Nothing waiting on you"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {canSeeOps ? "Nothing needs your decision." : "Anything that needs you will show here."}
+                {doneCount > 0 ? ` ${doneCount} done today.` : ""}
+              </p>
+            </div>
+            <Link href={allHref} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+              Open inbox
+            </Link>
+          </div>
+          {clearLinks ? <div className="border-t border-border px-4 py-3 sm:px-5">{clearLinks}</div> : null}
+        </section>
+        {panel}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <section
+        id="needs-you"
+        aria-labelledby="needs-you-heading"
+        data-testid="needs-you-focus"
+        data-item-ids={actions.map((action) => action.id).join(" ")}
+        className="nx-focus rounded-xl border bg-card shadow-card"
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        // Focus on the pause button itself must not hold the turns it has just started.
+        onFocus={(event) => setFocusWithin(!(event.target as HTMLElement).closest("[data-turn-toggle]"))}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false);
+        }}
+      >
+        <header className="nx-focus-head">
+          <h2 id="needs-you-heading" className="text-base font-semibold text-heading">
+            {showFocus ? "Needs you" : "Up next"}
+          </h2>
+          {doneCount > 0 ? (
+            <span className="nx-focus-done text-xs text-muted-foreground tabular-nums">
+              {doneCount > doneBefore ? (
+                <CheckCircle2 key={doneCount} className="nx-focus-done-mark" aria-hidden />
+              ) : null}
+              {doneCount} of {total} done today
+            </span>
+          ) : null}
+          {showFocus && listed.length > 0 ? null : (
+            <span className="text-xs text-muted-foreground">{putOffNote}</span>
+          )}
+          <Link
+            href={allHref}
+            className="ml-auto text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {actions.length > 1 ? `See all ${actions.length}` : "Open inbox"}
+          </Link>
+          {doneCount > 0 ? (
+            <span className="nx-focus-progress" aria-hidden>
+              {/* Fills from where it stood on the last visit, so a finished item shows as progress. */}
+              <span
+                key={doneCount}
+                style={
+                  {
+                    transform: `scaleX(${doneCount / total})`,
+                    "--progress-from": Math.min(doneBefore, doneCount) / total,
+                  } as CSSProperties
+                }
+              />
+            </span>
+          ) : null}
+        </header>
+
+        {current ? (
+          <div
+            className="nx-focus-body"
+            data-single={(!peek && (!showFocus || listed.length === 0)) || undefined}
+            data-peek={peek ? "" : undefined}
+          >
+            {showFocus ? (
+              <div className="nx-focus-stage">
+                {/* Quiet while it turns by itself; announced when someone moves it. */}
+                <div aria-live={turning ? "off" : "polite"} className="nx-focus-live">
+                  {/* Similar items share one space, so the tallest sets the height. */}
+                  {similar.map((action) => (
+                    <FocusItem
+                      key={action.id}
+                      action={action}
+                      state={
+                        action === current ? "current" : action.id === leavingId ? "leaving" : "waiting"
+                      }
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {canDecideOnHome(current) ? (
+                    <Button
+                      type="button"
+                      size="lg"
+                      aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
+                      aria-haspopup="dialog"
+                      data-item-id={current.id}
+                      data-href={current.href}
+                      onClick={() => decide(current.id)}
+                    >
+                      {current.actionLabel ?? "Open"}
+                      <ArrowRight aria-hidden />
+                    </Button>
+                  ) : (
+                    <Link
+                      href={current.href}
+                      className={buttonVariants({ size: "lg" })}
+                      aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
+                    >
+                      {current.actionLabel ?? "Open"}
+                      <ArrowRight aria-hidden />
+                    </Link>
+                  )}
                   <Button
                     type="button"
                     variant="ghost"
                     size="lg"
-                    title="Moves it to the back of the queue. It stays open."
+                    title="Puts it off until tomorrow. It still counts as waiting."
                     onClick={() => putOff(current.id)}
                   >
                     Later
                   </Button>
-                ) : null}
-                {canTurn ? (
-                  <div role="group" aria-label="Similar items" className="nx-focus-turns">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Previous similar item"
-                      onClick={() => show(stepThrough(similar, current.id, -1).id)}
-                    >
-                      <ChevronLeft aria-hidden />
-                    </Button>
-                    <span className="nx-focus-position">
-                      {similar.indexOf(current) + 1} of {similar.length}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Next similar item"
-                      onClick={() => show(stepThrough(similar, current.id, 1).id)}
-                    >
-                      <ChevronRight aria-hidden />
-                    </Button>
-                    {reduceMotion ? null : (
+                  {canTurn ? (
+                    <div role="group" aria-label="Similar items" className="nx-focus-turns">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        data-turn-toggle
-                        aria-label={paused ? "Show similar items in turn" : "Stop showing items in turn"}
-                        onClick={() => setPaused(!paused)}
+                        aria-label="Previous similar item"
+                        onClick={() => show(stepThrough(similar, current.id, -1).id)}
                       >
-                        {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+                        <ChevronLeft aria-hidden />
                       </Button>
-                    )}
+                      <span className="nx-focus-position sr-only">
+                        {similar.indexOf(current) + 1} of {similar.length}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Next similar item"
+                        onClick={() => show(stepThrough(similar, current.id, 1).id)}
+                      >
+                        <ChevronRight aria-hidden />
+                      </Button>
+                      {reduceMotion ? null : (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          data-turn-toggle
+                          aria-label={paused ? "Show similar items in turn" : "Stop showing items in turn"}
+                          onClick={() => setPaused(!paused)}
+                        >
+                          {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+                        </Button>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+
+            {peek ? (
+              <button
+                type="button"
+                className="nx-focus-peek"
+                title={peek.title}
+                aria-label={`Up next: ${peek.title}`}
+                onClick={() => pick(peek.id)}
+              >
+                <ItemMark action={peek} />
+                <span className="nx-focus-peek-label">Up next</span>
+                <span className="nx-focus-peek-title">{peek.shortTitle ?? peek.title}</span>
+                <DuePill action={peek} short />
+              </button>
+            ) : null}
+
+            {listed.length > 0 ? (
+              <div className="nx-focus-queue">
+                {showFocus ? (
+                  <div className="flex items-center justify-between gap-2 px-2 text-xs text-muted-foreground">
+                    <h3 className="shrink-0 font-medium">Up next</h3>
+                    {putOffNote}
                   </div>
                 ) : null}
+                <ul>
+                  {listed.map((action) => (
+                    <li key={action.id}>
+                      {showFocus ? (
+                        <button
+                          type="button"
+                          className="nx-focus-next"
+                          title={action.title}
+                          onClick={() => pick(action.id)}
+                        >
+                          <ItemMark action={action} />
+                          <span className="nx-focus-next-words">
+                            <span className="truncate">{action.shortTitle ?? action.title}</span>
+                            <span className="nx-focus-next-reason">{action.reason}</span>
+                          </span>
+                          <DuePill action={action} short />
+                        </button>
+                      ) : (
+                        <Link href={action.href} className="nx-focus-next" title={action.title}>
+                          <ItemMark action={action} />
+                          <span className="nx-focus-next-words">
+                            <span className="truncate">{action.shortTitle ?? action.title}</span>
+                            <span className="nx-focus-next-reason">{action.reason}</span>
+                          </span>
+                          <DuePill action={action} short />
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          ) : null}
-
-          {peek ? (
-            <button
-              type="button"
-              className="nx-focus-peek"
-              title={peek.title}
-              aria-label={`Up next: ${peek.title}`}
-              onClick={() => pick(peek.id)}
-            >
-              <ItemMark action={peek} />
-              <span className="nx-focus-peek-label">Up next</span>
-              <span className="nx-focus-peek-title">{peek.shortTitle ?? peek.title}</span>
-              <DuePill action={peek} short />
-            </button>
-          ) : null}
-
-          {listed.length > 0 ? (
-            <div className="nx-focus-queue">
-              {showFocus ? <h3 className="px-2 text-xs font-medium text-muted-foreground">Up next</h3> : null}
-              <ul>
-                {listed.map((action) => (
-                  <li key={action.id}>
-                    {showFocus ? (
-                      <button
-                        type="button"
-                        className="nx-focus-next"
-                        title={action.title}
-                        onClick={() => pick(action.id)}
-                      >
-                        <ItemMark action={action} />
-                        <span className="min-w-0 flex-1 truncate">{action.shortTitle ?? action.title}</span>
-                        <DuePill action={action} short />
-                      </button>
-                    ) : (
-                      <Link href={action.href} className="nx-focus-next" title={action.title}>
-                        <ItemMark action={action} />
-                        <span className="min-w-0 flex-1 truncate">
-                          {action.shortTitle ?? action.title}
-                          <span className="font-normal text-muted-foreground"> · {action.reason}</span>
-                        </span>
-                        <DuePill action={action} short />
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <div className="nx-focus-clear">
-          {canSeeOps ? (
-            <>
-              <span className="nx-focus-clear-mark" aria-hidden>
-                <CheckCircle2 />
-              </span>
-              <p className="text-lg font-semibold text-heading">All clear</p>
-              <p className="text-sm text-muted-foreground">Nothing needs your decision right now.</p>
-            </>
-          ) : (
-            <>
-              <span className="nx-focus-clear-mark" aria-hidden>
-                <Inbox />
-              </span>
-              <p className="text-lg font-semibold text-heading">Nothing waiting on you</p>
-              <p className="text-sm text-muted-foreground">
-                Anything that needs you will show here.
-              </p>
-            </>
-          )}
-        </div>
-      )}
-      <HomeDecisionPanel
-        action={panelAction}
-        open={panelAction !== null}
-        onOpenChange={(open) => {
-          if (!open) setPanelId(null);
-        }}
-      />
-    </section>
+            ) : null}
+          </div>
+        ) : (
+          <div className="nx-focus-clear">
+            {later.length > 0 ? (
+              <>
+                <span className="nx-focus-clear-mark" aria-hidden>
+                  <CheckCircle2 />
+                </span>
+                <p className="text-lg font-semibold text-heading">That is all for today</p>
+                <p className="text-sm text-muted-foreground" data-testid="needs-you-later">
+                  {later.length} put off until tomorrow.
+                </p>
+                <Button type="button" variant="outline" className="mt-3" onClick={() => setLaterIds([])}>
+                  Bring back
+                </Button>
+              </>
+            ) : canSeeOps ? (
+              <>
+                <span className="nx-focus-clear-mark" aria-hidden>
+                  <CheckCircle2 />
+                </span>
+                <p className="text-lg font-semibold text-heading">All clear</p>
+                <p className="text-sm text-muted-foreground">Nothing needs your decision right now.</p>
+              </>
+            ) : (
+              <>
+                <span className="nx-focus-clear-mark" aria-hidden>
+                  <Inbox />
+                </span>
+                <p className="text-lg font-semibold text-heading">Nothing waiting on you</p>
+                <p className="text-sm text-muted-foreground">
+                  Anything that needs you will show here.
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      </section>
+      {panel}
+    </>
   );
 }
 
@@ -403,68 +467,13 @@ function FocusItem({
 }) {
   return (
     <div className="nx-focus-item" data-state={state} aria-hidden={state !== "current" || undefined}>
-      <ItemMark action={action} large />
+      <ItemMark action={action} size="large" />
       <div className="nx-focus-words">
         <DuePill action={action} withKind />
         <p className="nx-focus-title">{action.shortTitle ?? action.title}</p>
         <p className="nx-focus-reason">{action.reason}</p>
       </div>
     </div>
-  );
-}
-
-/** The person's photo, or an icon for the kind of work. */
-function ItemMark({ action, large = false }: { action: NeedsYouAction; large?: boolean }) {
-  if (action.personName) {
-    return (
-      <PersonAvatar
-        name={action.personName}
-        photoUrl={action.photoUrl}
-        size={large ? "large" : "small"}
-        employeeId={action.employeeId}
-      />
-    );
-  }
-  const Icon = CATEGORY_ICON[action.category];
-  return (
-    <span className="nx-person-avatar" data-size={large ? "large" : "small"} aria-hidden>
-      <Icon />
-    </span>
-  );
-}
-
-function DuePill({
-  action,
-  short = false,
-  withKind = false,
-}: {
-  action: NeedsYouAction;
-  short?: boolean;
-  /** Says the kind of work first: "Probation · 24 days left". */
-  withKind?: boolean;
-}) {
-  const days = action.dueInDays;
-  const kind = withKind ? CATEGORY_WORD[action.category] : null;
-  if (days === undefined && (short || action.urgency !== "high")) {
-    return kind ? <span className="nx-focus-due">{kind}</span> : null;
-  }
-  const overdue = days !== undefined && days < 0;
-  const when =
-    days === undefined
-      ? "Urgent"
-      : short
-        ? days > 0
-          ? `${days}d`
-          : days < 0
-            ? `${-days}d late`
-            : "Today"
-        : overdue
-          ? `Overdue · ${dueLabel(days)}`
-          : dueLabel(days);
-  return (
-    <span className="nx-focus-due" data-tone={overdue ? "overdue" : dueTone(action)}>
-      {kind ? `${kind} · ${when}` : when}
-    </span>
   );
 }
 
@@ -484,6 +493,52 @@ function subscribeToMotion(onChange: () => void): () => void {
     attributeFilter: ["data-reduce-motion"],
   });
   return () => observer.disconnect();
+}
+
+const NONE: string[] = [];
+/** Tells every reader in this tab; the browser's own event covers the other tabs. */
+const laterListeners = new Set<() => void>();
+/** The last value written here, for a browser that blocks storage. */
+const laterFallback = new Map<string, string>();
+
+function subscribeToLater(onChange: () => void): () => void {
+  laterListeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    laterListeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** What this person put off today, in this browser. It all comes back tomorrow. */
+function useLaterToday(userId: string, today: string): [string[], (ids: string[]) => void] {
+  const key = `${NEEDS_YOU_LATER_KEY}:${userId}`;
+  const raw = useSyncExternalStore(
+    subscribeToLater,
+    () => {
+      try {
+        return localStorage.getItem(key) ?? laterFallback.get(key) ?? null;
+      } catch {
+        return laterFallback.get(key) ?? null;
+      }
+    },
+    () => null,
+  );
+  const ids = useMemo(() => (raw ? parseLaterIds(raw, today) : NONE), [raw, today]);
+  const save = useCallback(
+    (next: string[]) => {
+      const value = JSON.stringify({ day: today, ids: next });
+      laterFallback.set(key, value);
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // Storage is blocked: it is remembered until the page is reloaded.
+      }
+      for (const tell of laterListeners) tell();
+    },
+    [key, today],
+  );
+  return [ids, save];
 }
 
 /**

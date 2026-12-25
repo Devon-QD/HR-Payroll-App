@@ -29,6 +29,13 @@ const SUBMIT: Record<ProbationOutcome, string> = {
   END: "Record last day",
 };
 
+/** How it went, said after the person's name. */
+const DONE_WORD: Record<ProbationOutcome, string> = {
+  CONFIRM: "confirmed",
+  EXTEND: "probation extended",
+  END: "last day recorded",
+};
+
 export function ProbationDecisionForm({
   contract,
   probationText,
@@ -40,8 +47,8 @@ export function ProbationDecisionForm({
 }: {
   /** "panel": Home's side panel — no page frame, one column, the button at the end. */
   variant?: "page" | "panel";
-  /** Called after a successful save instead of opening the contract. */
-  onDone?: () => void;
+  /** Called after a successful save, with how it went, instead of opening the contract. */
+  onDone?: (word: string) => void;
   /** What the probation plan found, when there is one. */
   reviews?: React.ReactNode;
   contract: {
@@ -69,7 +76,7 @@ export function ProbationDecisionForm({
     { status: "idle", message: "" },
     (result) => {
       if (result.status !== "success") return;
-      if (onDone) onDone();
+      if (onDone) onDone(outcome ? DONE_WORD[outcome] : "saved");
       else router.push(contractHref);
     },
   );
@@ -95,9 +102,11 @@ export function ProbationDecisionForm({
         <fieldset>
           <legend className="mb-3 text-[0.9375rem] font-semibold text-heading">What was decided?</legend>
           <div className={cn("grid gap-3", !panel && "md:grid-cols-3")}>
-            {CHOICES.map((choice) => (
+            {CHOICES.map((choice, index) => (
               <label
                 key={choice.value}
+                data-option={index + 1}
+                data-option-pick
                 className={cn(
                   "flex cursor-pointer items-start gap-3 rounded-lg border border-input bg-card p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                   outcome === choice.value && "border-primary bg-primary/5",

@@ -5,6 +5,7 @@ import {
   buildComingUp,
   describeHeadcount,
   describePayroll,
+  describeTrend,
   headcountAt,
   mondayOf,
   monthEndsBack,
@@ -40,32 +41,39 @@ describe("headcount", () => {
     expect(headcountAt(rows, "2026-11-01")).toBe(1);
   });
 
-  it("describes movement and the largest team", () => {
-    expect(describeHeadcount({ joined: 3, left: 1, largest: ["Projects", 5] })).toBe(
-      "3 people joined this year, 1 left. Projects is the largest team with 5 people.",
-    );
-    expect(describeHeadcount({ joined: 0, left: 0, largest: null })).toBe(
-      "Nobody has joined or left this year.",
+  it("describes who joined and left", () => {
+    expect(describeHeadcount({ joined: 3, left: 1 })).toBe("3 joined this year, 1 left.");
+    expect(describeHeadcount({ joined: 0, left: 0 })).toBe("Nobody has joined or left this year.");
+  });
+
+  it("puts the bars into words", () => {
+    expect(describeTrend({ trendLabel: "Staff each month", trend: [{ label: "Nov", value: 12 }, { label: "Dec", value: 1300 }] })).toBe(
+      "Staff each month: Nov 12, Dec 1,300",
     );
   });
 });
 
 describe("payroll sentence", () => {
-  it("says how long a draft has and compares the last two posted periods", () => {
-    const text = describePayroll({
-      status: "DRAFT",
-      periodEnd: "2026-12-31",
-      today: "2026-12-10",
-      posted: [
-        { label: "October 2026", gross: 100_000 },
-        { label: "November 2026", gross: 103_100 },
-      ],
-    });
-    expect(text).toMatch(/^Draft\. The period ends in 21 days\. November 2026 gross TT\$103\.1K, up 3\.1% on October 2026\.$/);
+  const posted = [
+    { label: "October 2026", gross: 100_000 },
+    { label: "November 2026", gross: 103_100 },
+  ];
+  const run = { status: "POSTED", periodName: "November 2026", periodEnd: null, today: "2026-12-10", posted };
+
+  it("says how long an open run has", () => {
+    const open = { ...run, status: "DRAFT", periodName: "December 2026", periodEnd: "2026-12-31" };
+    expect(describePayroll(open)).toBe("Draft. The period ends in 21 days.");
+    expect(describePayroll({ ...open, status: "APPROVED", periodEnd: "2026-12-01" })).toBe("Approved, not yet posted.");
   });
 
-  it("handles a posted run with no history", () => {
-    expect(describePayroll({ status: "POSTED", periodEnd: null, today: "2026-12-10", posted: [] })).toBe("Posted.");
+  it("compares a posted run with the period before", () => {
+    expect(describePayroll(run)).toBe("Posted. Gross TT$103.1K, up 3.1% on October 2026.");
+    expect(describePayroll({ ...run, posted: posted.slice(1) })).toBe("Posted. Gross TT$103.1K.");
+  });
+
+  it("gives no figure that belongs to another period", () => {
+    expect(describePayroll({ ...run, periodName: "Bonus 2026" })).toBe("Posted.");
+    expect(describePayroll({ ...run, posted: [] })).toBe("Posted.");
   });
 });
 
