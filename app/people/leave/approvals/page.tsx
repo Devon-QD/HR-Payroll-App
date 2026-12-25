@@ -127,7 +127,9 @@ function WaitingOnMe({ title, rows, context, hours }: { title: string; rows: App
             hideBelow: "lg",
             headerClassName: "w-[13%]",
             cell: (row) => {
-              const balance = of(row)?.balance;
+              const facts = of(row);
+              if (!facts) return <span className="text-muted-foreground">On the request</span>;
+              const { balance } = facts;
               return balance ? (
                 <span className="tabular-nums">
                   {balance.before} <span aria-hidden>→</span>
