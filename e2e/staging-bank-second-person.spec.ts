@@ -78,7 +78,7 @@ test("a new account waits for another payroll person, and the employee is told",
   const employee = await signIn(browser, EMPLOYEE);
   await employee.goto("/me");
   await expect(employee.getByTestId("my-change-requests").filter({ visible: true }).first()).toContainText(`••••${LAST4}`, { timeout: SETTLE });
-  await employee.goto("/notifications");
+  await employee.goto("/notifications?view=notifications");
   await expect(employee.getByText("Payroll asked to change your pay account").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
 });
 
