@@ -35,7 +35,7 @@ function CustomFieldForm({ field, onDone }: { field: WorkspaceField | null; onDo
   const [fieldType, setFieldType] = useState<EmploymentFieldType>(field?.fieldType ?? "TEXT");
   const [, action, pending] = useConfigAction(field ? updateCustomField : createCustomField, (result) => {
     if (result.status === "success") onDone();
-  });
+  }, !field);
   const id = field?.id ?? "new";
   const typeLocked = Boolean(field && field.valueCount > 0);
   const validation = field?.validation ?? {};

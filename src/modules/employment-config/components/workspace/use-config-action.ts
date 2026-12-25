@@ -14,6 +14,8 @@ const initialState: ConfigActionState = { status: "idle", message: "" };
 export function useConfigAction(
   action: (state: ConfigActionState, formData: FormData) => Promise<ConfigActionState>,
   onResult?: (result: ConfigActionState) => void,
+  /** Clear the form after a save. Pass false when it edits something saved already. */
+  resetOnSuccess = true,
 ) {
   return useKeepValuesFormAction(async (previous: ConfigActionState, formData: FormData) => {
     const result = await action(previous, formData);
@@ -21,7 +23,7 @@ export function useConfigAction(
     if (result.status === "success") toast.success(result.message);
     onResult?.(result);
     return result;
-  }, initialState, { resetOnSuccess: true });
+  }, initialState, { resetOnSuccess });
 }
 
 export const SELECT_CLASS = "flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm";

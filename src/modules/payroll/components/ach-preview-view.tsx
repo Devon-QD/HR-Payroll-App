@@ -45,7 +45,7 @@ export function AchPreviewView({
   );
   const [statusState, statusAction, statusPending] = useKeepValuesFormAction(
     updateAchBankValidationStatus,
-    idle, { resetOnSuccess: true },
+    idle,
   );
   const confirmSubmit = useConfirmSubmit();
 

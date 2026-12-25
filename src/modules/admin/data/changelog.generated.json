@@ -27,11 +27,19 @@
                 "children": []
               },
               {
+                "text": "**Dates that are too early** are named on the first step, when this year's days are not open yet.",
+                "children": []
+              },
+              {
                 "text": "**Leaving a form with unsaved changes** now asks first, on the larger forms in People, Finance, Resources, Registry and Settings.",
                 "children": []
               },
               {
                 "text": "**When a save is refused,** what you typed stays in the form. Before, many forms came back empty.",
+                "children": []
+              },
+              {
+                "text": "**After a save,** the lists on asset, stock and organisation settings show the choice you just saved. Before, some went back to the old one until the page was loaded again.",
                 "children": []
               }
             ]

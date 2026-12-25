@@ -61,7 +61,7 @@ export function ItemForm({
   formKey: string;
 }) {
   const editing = Boolean(item);
-  const [state, formAction, pending] = useInventoryAction(editing ? updateItem : createItem);
+  const [state, formAction, pending] = useInventoryAction(editing ? updateItem : createItem, undefined, !editing);
   const [advanced, setAdvanced] = useState(Boolean(item && (item.barcode || item.description || item.responsibleDepartmentId || item.tracksBatches || item.notes)));
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? "");
   const [unitId, setUnitId] = useState(item?.baseUnitId ?? options.units.find((u) => u.code === "EA")?.id ?? "");

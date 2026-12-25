@@ -343,6 +343,18 @@ export function LeaveRequestForm({
   const ownClashMessage =
     ownClash && ownClash.key === `${startDate}|${endDate}` ? ownClash.message : null;
 
+  // Dates before this year's days open can only use days left over from
+  // earlier years. A warning, not a stop: the server decides.
+  const yearWait = selectedBalance?.yearWait ?? null;
+  const daysNotOpenYet = Boolean(
+    yearWait &&
+      startDate &&
+      startDate < yearWait.opensOn &&
+      balanceForecast &&
+      balanceForecast.available - balanceForecast.after >
+        Math.max(0, balanceForecast.available - yearWait.lockedDays),
+  );
+
   const canSubmit =
     !noticeBlocks &&
     !ownClashMessage &&
@@ -798,22 +810,20 @@ export function LeaveRequestForm({
                     period in the contract).
                   </p>
                 ) : null}
-                {selectedBalance?.yearWait ? (
+                {yearWait ? (
                   <p
-                    className="text-xs text-muted-foreground"
+                    className={
+                      daysNotOpenYet
+                        ? "text-sm font-medium text-destructive"
+                        : "text-xs text-muted-foreground"
+                    }
                     data-testid="leave-year-wait"
+                    role={daysNotOpenYet ? "alert" : undefined}
                   >
-                    This year&apos;s {formatQuantity(selectedBalance.yearWait.lockedDays)}{" "}
-                    {selectedBalance.leaveTypeName.toLowerCase()} days can be
-                    taken from {formatDisplayDate(selectedBalance.yearWait.opensOn)}.
-                    {Number(selectedBalance.availableBalance) -
-                      selectedBalance.yearWait.lockedDays >
-                    0
-                      ? ` Before then, up to ${formatQuantity(
-                          Number(selectedBalance.availableBalance) -
-                            selectedBalance.yearWait.lockedDays,
-                        )} days carried over can be taken.`
-                      : ""}
+                    {daysNotOpenYet ? "These dates are too early. " : ""}
+                    This year&apos;s {formatQuantity(yearWait.lockedDays)}{" "}
+                    {selectedBalance?.leaveTypeName.toLowerCase()} days can be
+                    taken from {formatDisplayDate(yearWait.opensOn)}.
                   </p>
                 ) : null}
                 {selectedBalance?.leaveTypeCategory === "PERSONAL" && personalLastDay ? (

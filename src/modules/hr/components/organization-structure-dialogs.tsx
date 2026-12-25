@@ -64,7 +64,7 @@ function DepartmentDialogForm({
   const formRef = useRef<HTMLFormElement>(null);
   const formId = useId();
   const action = department ? updateDepartment : createDepartment;
-  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState, { resetOnSuccess: true });
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState, { resetOnSuccess: !department });
 
   useEffect(() => {
     if (state.status === "success") {
@@ -242,7 +242,7 @@ function PositionDialogForm({
   const formRef = useRef<HTMLFormElement>(null);
   const formId = useId();
   const action = position ? updatePosition : createPosition;
-  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState, { resetOnSuccess: true });
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState, { resetOnSuccess: !position });
 
   useEffect(() => {
     if (state.status === "success") {

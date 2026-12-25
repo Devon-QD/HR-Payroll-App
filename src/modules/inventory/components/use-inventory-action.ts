@@ -14,6 +14,8 @@ import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 export function useInventoryAction(
   action: (state: InventoryFormState, formData: FormData) => Promise<InventoryFormState>,
   onSuccess?: () => void,
+  /** Clear the form after a save. Pass false when it edits something saved already. */
+  resetOnSuccess = true,
 ) {
   const router = useRouter();
   return useKeepValuesFormAction(async (previous: InventoryFormState, formData: FormData) => {
@@ -25,7 +27,7 @@ export function useInventoryAction(
       if (result.redirectTo) router.push(result.redirectTo);
     }
     return result;
-  }, IDLE, { resetOnSuccess: true });
+  }, IDLE, { resetOnSuccess });
 }
 
 export function fieldError(state: InventoryFormState, name: string): string | undefined {

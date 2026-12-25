@@ -127,7 +127,7 @@ export function CategoryForm({
   category?: { id: string; name: string; parentId: string | null; description: string | null; isActive: boolean };
   parents: CategoryOption[];
 }) {
-  const [state, formAction, pending] = useInventoryAction(saveCategory);
+  const [state, formAction, pending] = useInventoryAction(saveCategory, undefined, !category);
   const id = category?.id ?? "new";
   return (
     <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto_auto] sm:items-end">
@@ -176,7 +176,7 @@ export function DeleteCategoryButton({ id, name }: { id: string; name: string })
 // ─── Units ──────────────────────────────────────────────────────────────────
 
 export function UnitForm({ unit }: { unit?: { id: string; code: string; name: string; plural: string | null; allowsFraction: boolean; isActive: boolean } }) {
-  const [state, formAction, pending] = useInventoryAction(saveUnit);
+  const [state, formAction, pending] = useInventoryAction(saveUnit, undefined, !unit);
   const id = unit?.id ?? "new";
   return (
     <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto] sm:items-end">
@@ -239,7 +239,7 @@ export type SupplierRow = {
 };
 
 export function SupplierForm({ supplier, onDone }: { supplier?: SupplierRow; onDone?: () => void }) {
-  const [state, formAction, pending] = useInventoryAction(saveSupplier, onDone);
+  const [state, formAction, pending] = useInventoryAction(saveSupplier, onDone, !supplier);
   const id = supplier?.id ?? "new";
   const field = (name: keyof SupplierRow, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <div>
@@ -373,7 +373,7 @@ export function FieldDefinitionForm({
   field?: { id: string; label: string; fieldType: string; categoryId: string | null; required: boolean; options: unknown; unit: string | null; isActive: boolean };
   categories: CategoryOption[];
 }) {
-  const [state, formAction, pending] = useInventoryAction(saveFieldDefinition);
+  const [state, formAction, pending] = useInventoryAction(saveFieldDefinition, undefined, !field);
   const [type, setType] = useState(field?.fieldType ?? "TEXT");
   const id = field?.id ?? "new";
   const options = Array.isArray(field?.options) ? (field.options as string[]).join("\n") : "";
@@ -478,7 +478,7 @@ export function LevelsForm({
   submitLabel?: string;
   compact?: boolean;
 }) {
-  const [state, formAction, pending] = useInventoryAction(saveLevels);
+  const [state, formAction, pending] = useInventoryAction(saveLevels, undefined, false);
   const key = [scope.categoryId, scope.itemId, scope.locationId].filter(Boolean).join("-") || "org";
   const box = (name: keyof Omit<LevelValues, "alertsOn">, label: string, hint: string) => (
     <div>

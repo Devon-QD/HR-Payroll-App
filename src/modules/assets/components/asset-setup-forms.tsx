@@ -64,6 +64,8 @@ const labelClass = "text-xs text-muted-foreground";
  */
 function useSetupAction(
   action: (state: AssetSetupFormState, formData: FormData) => Promise<AssetSetupFormState>,
+  /** Clear the form after a save. False when it edits something saved already. */
+  resetOnSuccess = true,
 ) {
   const [state, formAction, pending] = useKeepValuesFormAction(
     async (previous: AssetSetupFormState, formData: FormData) => {
@@ -73,7 +75,7 @@ function useSetupAction(
       return result;
     },
     initialState,
-    { resetOnSuccess: true },
+    { resetOnSuccess },
   );
   return { state, formAction, pending };
 }
@@ -113,7 +115,7 @@ export function NewGroupForm() {
 }
 
 export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
-  const { formAction, pending } = useSetupAction(updateAssetGroup);
+  const { formAction, pending } = useSetupAction(updateAssetGroup, false);
   return (
     <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[1fr_1fr_auto_auto] @xl:items-end">
       <input type="hidden" name="id" value={group.id} />
@@ -300,7 +302,7 @@ export function EditCategoryForm({
   categories: AssetSetupCategory[];
   groups: Option[];
 }) {
-  const { formAction, pending } = useSetupAction(updateAssetCategory);
+  const { formAction, pending } = useSetupAction(updateAssetCategory, false);
   return (
     <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end">
       <input type="hidden" name="id" value={category.id} />
@@ -379,7 +381,7 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
 }
 
 export function EditFieldForm({ field }: { field: FieldDefinition }) {
-  const { formAction, pending } = useSetupAction(updateAssetField);
+  const { formAction, pending } = useSetupAction(updateAssetField, false);
   return (
     <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end">
       <input type="hidden" name="id" value={field.id} />
@@ -505,7 +507,7 @@ export function NewClassificationForm({ kind }: { kind: ClassificationKind }) {
 }
 
 export function EditClassificationForm({ option }: { option: ClassificationOption }) {
-  const { formAction, pending } = useSetupAction(updateClassification);
+  const { formAction, pending } = useSetupAction(updateClassification, false);
   return (
     <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_5rem_auto_auto] @xl:items-end">
       <input type="hidden" name="id" value={option.id} />
@@ -545,7 +547,7 @@ export function CategoryDefaultsForm({
   defaults: Partial<Record<(typeof CLASSIFICATION_DEFAULT_FIELD)[ClassificationKind], string | null>>;
   options: ClassificationOption[];
 }) {
-  const { formAction, pending } = useSetupAction(setCategoryClassificationDefaults);
+  const { formAction, pending } = useSetupAction(setCategoryClassificationDefaults, false);
   return (
     <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end" data-testid="category-defaults-form">
       <input type="hidden" name="categoryDefinitionId" value={categoryId} />

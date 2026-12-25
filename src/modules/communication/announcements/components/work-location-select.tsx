@@ -23,7 +23,7 @@ export function WorkLocationSelect({
   locationId: string | null;
   locations: { id: string; name: string }[];
 }) {
-  const [state, action, pending] = useKeepValuesFormAction(setEmployeeWorkLocation, idle, { resetOnSuccess: true });
+  const [state, action, pending] = useKeepValuesFormAction(setEmployeeWorkLocation, idle);
   useEffect(() => {
     if (state.status === "error") toast.error(state.message);
     if (state.status === "success") toast.success(state.message);

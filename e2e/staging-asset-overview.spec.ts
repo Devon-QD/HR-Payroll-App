@@ -75,7 +75,9 @@ test("a category default is preselected on a new asset", async ({ page }) => {
   );
   await usage.selectOption(shared);
   await defaults.getByRole("button", { name: "Save defaults" }).click();
-  await expect(page.getByText(/saved|updated/i).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/Defaults saved/).first()).toBeVisible({ timeout: 15_000 });
+  // The form keeps the choice that was just saved (it used to jump back to the old one).
+  await expect(usage).toHaveValue(shared);
 
   await page.goto("/assets/new");
   const fresh = page.getByTestId("asset-form").filter({ visible: true }).first();
