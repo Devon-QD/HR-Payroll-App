@@ -68,7 +68,10 @@ async function expectBalanced(page: Page) {
       if (!grid) continue;
       // On a phone the lead row steps aside and its cards join the column.
       const frame = getComputedStyle(grid).display === "contents" ? grid.parentElement! : grid;
-      const edge = frame.getBoundingClientRect();
+      const outer = frame.getBoundingClientRect();
+      // The edges the cards line up with: inside the page's own side padding.
+      const pad = frame === grid ? { paddingLeft: "0", paddingRight: "0" } : getComputedStyle(frame);
+      const edge = { left: outer.left + parseFloat(pad.paddingLeft), right: outer.right - parseFloat(pad.paddingRight) };
       const rows = new Map<number, DOMRect[]>();
       for (const child of grid.children) {
         const box = (child.matches(".nx-home-slot") ? (child.querySelector(".nx-home-fold-body:not(:empty)") ?? child.firstElementChild!) : child).getBoundingClientRect();

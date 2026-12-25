@@ -48,7 +48,8 @@ async function savedFromHome(page: Page) {
 
 test("an approver signs a leave step from Home's side panel", async ({ browser }) => {
   const employee = await signedIn(browser, EMPLOYEE);
-  const requestId = await applyForLeave(employee, 30);
+  // Vacation opens in the twelfth month of each contract year, so a week next December.
+  const requestId = await applyForLeave(employee, 51);
   await employee.context().close();
 
   const approver = await signedIn(browser, APPROVER);
