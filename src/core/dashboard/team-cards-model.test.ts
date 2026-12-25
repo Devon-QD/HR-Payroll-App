@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { approvalsWaiting, coverageGaps, flattenPeople, peopleBelow, teamAvailability, type ReportingLine } from "@/src/core/dashboard/team-cards-model";
+import { approvalsWaiting, coverageGaps, flattenPeople, peopleBelow, quietTeamCards, teamAvailability, type ReportingLine } from "@/src/core/dashboard/team-cards-model";
 import type { InboxItem } from "@/src/modules/communication/inbox/lib/inbox-types";
 
 const today = "2026-12-14";
@@ -136,5 +136,26 @@ describe("approvals waiting", () => {
       ["2 leave requests", "/people/leave/approvals"],
       ["1 expense claim", "/expense"],
     ]);
+  });
+});
+
+describe("quietTeamCards", () => {
+  const quiet = {
+    approvals: { waiting: 0, delegated: 0 },
+    gaps: [],
+    availability: { away: [] },
+    links: { team: "/me/team", calendar: "/people/leave/calendar", cover: null },
+  };
+
+  it("folds a card only when it has nothing to report", () => {
+    expect(quietTeamCards(quiet)).toEqual({
+      approvals: { label: "Approval cover in place", href: "/people/leave/calendar" },
+      team: { label: "Your whole team is in", href: "/me/team" },
+    });
+    expect(Object.keys(quietTeamCards({ ...quiet, approvals: { waiting: 1, delegated: 0 } }))).toEqual(["team"]);
+    expect(Object.keys(quietTeamCards({ ...quiet, approvals: { waiting: 0, delegated: 1 } }))).toEqual(["team"]);
+    expect(Object.keys(quietTeamCards({ ...quiet, gaps: [{}] }))).toEqual(["team"]);
+    const away = [{ employeeId: "e1", name: "Sam", until: null }];
+    expect(Object.keys(quietTeamCards({ ...quiet, availability: { away } }))).toEqual(["approvals"]);
   });
 });

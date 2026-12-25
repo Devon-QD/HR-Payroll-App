@@ -1,18 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Paperclip } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Clock, Paperclip } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { formatDisplayDate } from "@/src/lib/format";
 import { DecisionForm } from "@/src/modules/governance/components/decision-forms";
 import { loadHomeDecision, type HomeDecisionResult } from "@/src/core/dashboard/home-decision";
 import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
-import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
+import { runItem, runSummary, type DecisionNote, type DecisionRun } from "@/src/core/dashboard/decision-run";
+import { DuePill, ItemMark } from "@/src/core/dashboard/needs-you-item";
+import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
+import { StockDecideForm } from "@/src/modules/inventory/components/stock-decide-form";
 import { ProbationDecisionForm } from "@/src/modules/hr/components/probation-decision-form";
 import { DecideForm } from "@/src/modules/hr/components/change-request-queue";
 import { ChangeLines } from "@/src/modules/hr/components/my-details-changes";
@@ -22,27 +25,37 @@ import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { ContractEndChoices } from "@/src/core/dashboard/contract-end-choices";
 
 /**
- * Home's side panel: read one leave request, probation ending, contract
- * ending, personal details change or joining/leaving task and act on it
- * without leaving Home. The item stays on Home until the decision is saved; then the
- * page refreshes and it goes because the record no longer needs anyone.
- * When the panel cannot decide it (an older engine, a step that is not
- * yours any more), it says so and links to the full page.
+ * Home's side panel: go through the decisions one after another without
+ * leaving Home. Each is read and acted on here; once it is saved the next one
+ * opens, and "Later" puts one off until tomorrow. An item leaves Home only
+ * when its record no longer needs anyone. When the panel cannot decide one
+ * (an older engine, a step that is not yours any more), it says so and links
+ * to the full page.
  */
 export function HomeDecisionPanel({
-  action,
+  run,
   open,
+  leftOnHome,
   onOpenChange,
+  onNext,
 }: {
-  action: NeedsYouAction | null;
+  run: DecisionRun<NeedsYouAction> | null;
   open: boolean;
+  /** Everything still waiting, for the last screen. */
+  leftOnHome: number;
   onOpenChange: (open: boolean) => void;
+  onNext: (outcome: "made" | "later", note: DecisionNote) => void;
 }) {
   const router = useRouter();
   const [loaded, setLoaded] = useState<{ id: string; result: HomeDecisionResult } | null>(null);
   const [, startRefresh] = useTransition();
+  const topRef = useRef<HTMLDivElement>(null);
+  const action = run ? runItem(run) : null;
   const id = action?.id ?? null;
   const employeeId = action?.employeeId;
+  const total = run?.items.length ?? 0;
+  const position = (run?.index ?? 0) + 1;
+  const finished = run !== null && action === null;
 
   useEffect(() => {
     if (!open || !id || loaded?.id === id) return;
@@ -56,10 +69,19 @@ export function HomeDecisionPanel({
     };
   }, [open, id, employeeId, loaded?.id]);
 
+  // The button just pressed is gone, so the keyboard moves to the top of what replaced it.
+  const step = run?.index ?? 0;
+  useEffect(() => {
+    if (step > 0) topRef.current?.focus();
+  }, [step]);
+
+  useOptionKeys(open);
+
+  const name = action ? (action.personName ?? action.shortTitle ?? action.title) : "";
   const result = loaded && loaded.id === id ? loaded.result : null;
-  const decided = () => {
-    onOpenChange(false);
-    setLoaded(null);
+  const decided = (word: string) => {
+    onNext("made", { name, word });
+    notifyInboxChanged();
     startRefresh(() => router.refresh());
   };
 
@@ -67,27 +89,96 @@ export function HomeDecisionPanel({
     <Drawer
       open={open}
       onOpenChange={onOpenChange}
-      title={action?.shortTitle ?? action?.title ?? "Decision"}
-      description={action ? <span data-testid="home-decision-reason">{action.reason}</span> : undefined}
-      leading={
-        action?.personName ? (
-          <PersonAvatar name={action.personName} photoUrl={action.photoUrl} employeeId={action.employeeId} />
+      title={
+        finished ? (
+          "Done for now"
+        ) : total > 1 ? (
+          <>
+            Decision {position} of {total}
+            <span className="sr-only">: {action?.shortTitle ?? action?.title}</span>
+          </>
+        ) : (
+          (action?.actionLabel ?? "Decision")
+        )
+      }
+      subheader={
+        total > 1 ? (
+          <div className="nx-decision-progress" aria-hidden>
+            <span style={{ transform: `scaleX(${(position - 1) / total})` }} />
+          </div>
         ) : undefined
       }
       footer={
         action ? (
-          <Link
-            href={result && result.kind !== "page" ? result.href : action.href}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            Open the full page
-            <ArrowUpRight aria-hidden />
-          </Link>
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="mr-auto"
+              title="Puts it off until tomorrow. It still counts as waiting."
+              onClick={() => onNext("later", { name, word: "put off until tomorrow" })}
+            >
+              Later
+            </Button>
+            <Link
+              href={result && result.kind !== "page" ? result.href : action.href}
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              Open the full page
+              <ArrowUpRight aria-hidden />
+            </Link>
+          </>
         ) : undefined
       }
     >
-      <div data-testid="home-decision-panel" className="space-y-5">
-        {!result ? (
+      {/* Keyed, so nothing typed for one person is ever carried to the next. */}
+      <div
+        key={id ?? "finished"}
+        ref={topRef}
+        tabIndex={-1}
+        data-testid="home-decision-panel"
+        className="nx-decision-panel space-y-5 outline-none"
+      >
+        {run?.note ? (
+          <p className="nx-decision-saved" role="status" data-testid="home-decision-saved">
+            {run.note.word.startsWith("put off") ? <Clock aria-hidden /> : <CheckCircle2 aria-hidden />}
+            {run.note.word.startsWith("put off")
+              ? `${run.note.name}, ${run.note.word}`
+              : `Saved: ${run.note.name}, ${run.note.word}`}
+          </p>
+        ) : null}
+        {finished ? (
+          <div className="nx-focus-clear" data-testid="home-decision-finished">
+            <span className="nx-focus-clear-mark" aria-hidden>
+              <CheckCircle2 />
+            </span>
+            <p className="text-lg font-semibold text-heading">{runSummary(run)}</p>
+            <p className="text-sm text-muted-foreground">
+              {leftOnHome === 0
+                ? "Nothing else needs you."
+                : `${leftOnHome === 1 ? "1 thing" : `${leftOnHome} things`} still on your list.`}
+            </p>
+            <Button type="button" size="lg" className="mt-4" onClick={() => onOpenChange(false)}>
+              Back to Home
+            </Button>
+          </div>
+        ) : null}
+        {action ? (
+          <div className="flex items-center gap-3.5">
+            <ItemMark action={action} size="medium" />
+            <div className="min-w-0">
+              <DuePill action={action} withKind />
+              <p className="mt-1 font-heading text-lg leading-snug font-semibold text-heading">
+                {action.shortTitle ?? action.title}
+              </p>
+              <p className="text-sm text-muted-foreground" data-testid="home-decision-reason">
+                {action.reason}
+              </p>
+            </div>
+          </div>
+        ) : null}
+        {!action ? null : !result ? (
           <PanelSkeleton />
         ) : result.kind === "page" ? (
           <p className="text-sm text-muted-foreground">
@@ -159,6 +250,45 @@ export function HomeDecisionPanel({
               canCheck={result.task.state === "CHECK"}
               onDone={decided}
             />
+          </>
+        ) : result.kind === "stock" ? (
+          <>
+            <dl className="nx-decision-facts">
+              <Fact label="For">
+                {result.forName}
+                {result.requestedBy ? (
+                  <span className="block text-xs text-muted-foreground">Asked by {result.requestedBy}</span>
+                ) : null}
+              </Fact>
+              <Fact label="Asked">
+                {formatDisplayDate(result.askedOn)}
+                <span className="block text-xs text-muted-foreground">{result.number}</span>
+              </Fact>
+              {result.neededBy ? <Fact label="Needed by">{formatDisplayDate(result.neededBy)}</Fact> : null}
+              {result.from ? <Fact label="Collect from">{result.from}</Fact> : null}
+            </dl>
+            <ul className="divide-y rounded-lg border border-border text-sm" data-testid="home-stock-lines">
+              {result.lines.map((line) => (
+                <li key={line.id} className="flex items-baseline justify-between gap-3 px-3 py-2">
+                  <span className="min-w-0 font-medium text-heading">{line.name}</span>
+                  <span className="shrink-0 text-right">
+                    {line.asked}
+                    <span className="block text-xs text-muted-foreground">{line.availableNow} free now</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {result.reason ? (
+              <div className="rounded-lg border border-border bg-muted/50 p-3 text-sm">
+                <p className="text-xs font-medium text-muted-foreground">What it is for</p>
+                <p className="mt-1 whitespace-pre-line">{result.reason}</p>
+              </div>
+            ) : null}
+            {result.act ? (
+              <DecisionForm act={result.act} onDecided={decided} />
+            ) : (
+              <StockDecideForm requestId={result.requestId} onDone={decided} />
+            )}
           </>
         ) : result.kind === "contract" ? (
           <>
@@ -253,9 +383,43 @@ export function HomeDecisionPanel({
             </div>
           </>
         )}
+        {result && result.kind !== "page" && result.kind !== "task" ? (
+          <p className="nx-decision-hint text-xs text-muted-foreground">
+            Press a number to choose. Nothing is saved until you press the button.
+          </p>
+        ) : null}
       </div>
     </Drawer>
   );
+}
+
+/**
+ * 1, 2 and 3 choose an option on the open decision. Options that only choose
+ * (`data-option-pick`) are chosen; ones that would save are just focused, so
+ * a number alone never saves anything. A save button that still needs a
+ * reason sends the keyboard to the reason.
+ */
+function useOptionKeys(open: boolean) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!/^[1-9]$/.test(event.key) || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      const target = event.target as HTMLElement;
+      if (target.closest("textarea, select, [contenteditable], input:not([type=radio])")) return;
+      const panel = target.closest('[data-slot="drawer-content"]')?.querySelector(".nx-decision-panel");
+      const option = panel?.querySelector<HTMLElement>(`[data-option="${event.key}"]`);
+      if (!option) return;
+      event.preventDefault();
+      if (option.matches(":disabled")) {
+        option.closest("form")?.querySelector("textarea")?.focus();
+        return;
+      }
+      if (option.hasAttribute("data-option-pick")) option.click();
+      (option.querySelector("input") ?? option).focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 }
 
 function daysAway(date: string, today: string): string {

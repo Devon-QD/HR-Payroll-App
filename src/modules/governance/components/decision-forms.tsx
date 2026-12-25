@@ -11,6 +11,13 @@ import { assignGovernedTask, decideGovernedTask, type DecisionState } from "@/sr
 import type { GovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { ACTION_LABEL, type StageAction } from "@/src/modules/governance/lib/model";
 
+/** How a decision reads after someone's name: "Morgan Chen, approved". */
+function decidedWord(decision: FormDataEntryValue | null, action: string): string {
+  if (decision === "REJECT") return "rejected";
+  if (decision === "RETURN") return "sent back for correction";
+  return action === "APPROVE" ? "approved" : "signed";
+}
+
 const idle: DecisionState = { status: "idle", message: "" };
 
 /** Sign, reject or return the stage waiting on the viewer. */
@@ -19,8 +26,8 @@ export function DecisionForm({
   onDecided,
 }: {
   act: NonNullable<GovernedRequest["act"]>;
-  /** Called once the decision is saved (Home's side panel closes then). */
-  onDecided?: () => void;
+  /** Called once the decision is saved, with how it went (Home's side panel moves on then). */
+  onDecided?: (word: string) => void;
 }) {
   const [comment, setComment] = useState("");
   const [state, run, pending] = useActionState(async (previous: DecisionState, form: FormData) => {
@@ -28,7 +35,7 @@ export function DecisionForm({
     // The form goes away with the refreshed page, so the message is shown here.
     if (result.status === "success") {
       toast.success(result.message);
-      onDecided?.();
+      onDecided?.(decidedWord(form.get("decision"), act.action));
     }
     return result;
   }, idle);
@@ -49,9 +56,9 @@ export function DecisionForm({
       </div>
       {state.status === "error" ? <p role="alert" className="text-sm text-destructive">{state.message}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" name="decision" value="COMPLETE" disabled={pending}><Check />{ACTION_LABEL[act.action as StageAction] ?? "Complete"}</Button>
-        {act.canReject ? <Button type="submit" name="decision" value="REJECT" variant="destructive" disabled={pending || !reason}><X />Reject</Button> : null}
-        <Button type="submit" name="decision" value="RETURN" variant="outline" disabled={pending || !reason}><Undo2 />Return for correction</Button>
+        <Button type="submit" name="decision" value="COMPLETE" data-option="1" disabled={pending}><Check />{ACTION_LABEL[act.action as StageAction] ?? "Complete"}</Button>
+        {act.canReject ? <Button type="submit" name="decision" value="REJECT" data-option="2" variant="destructive" disabled={pending || !reason}><X />Reject</Button> : null}
+        <Button type="submit" name="decision" value="RETURN" data-option={act.canReject ? "3" : "2"} variant="outline" disabled={pending || !reason}><Undo2 />Return for correction</Button>
       </div>
     </form>
   );

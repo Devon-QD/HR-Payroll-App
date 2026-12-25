@@ -28,14 +28,14 @@ async function closeOnHome(previous: CloseContractFormState, formData: FormData)
  * leaving with "End of contract", whose tasks then close the contract), or,
  * once the end date has passed, close the contract now.
  */
-export function ContractEndChoices({ result, onDone }: { result: HomeContractDecision; onDone: () => void }) {
+export function ContractEndChoices({ result, onDone }: { result: HomeContractDecision; onDone: (word: string) => void }) {
   const { contract } = result;
   const ended = contract.endDate <= result.today;
   const [choice, setChoice] = useState<"none" | "end" | "close">("none");
   const [lastDay, setLastDay] = useState(contract.endDate);
   const [confirmed, setConfirmed] = useState(false);
-  const [startLeaving, leavingPending] = useToastAction(startEmployeeOffboarding, leavingIdle, onDone);
-  const [closeNow, closePending] = useToastAction(closeOnHome, closeIdle, onDone);
+  const [startLeaving, leavingPending] = useToastAction(startEmployeeOffboarding, leavingIdle, () => onDone("leaving started"));
+  const [closeNow, closePending] = useToastAction(closeOnHome, closeIdle, () => onDone("contract closed"));
 
   if (result.renewal) {
     return (
@@ -59,19 +59,19 @@ export function ContractEndChoices({ result, onDone }: { result: HomeContractDec
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <Link href={result.renewHref} className={buttonVariants({ variant: choice === "none" ? "default" : "outline", size: "sm" })}>
+        <Link href={result.renewHref} data-option="1" className={buttonVariants({ variant: choice === "none" ? "default" : "outline", size: "sm" })}>
           <RefreshCw aria-hidden />
           Renew or extend
           <ArrowUpRight aria-hidden />
         </Link>
         {canLetItEnd ? (
-          <Button type="button" size="sm" variant={choice === "end" ? "default" : "outline"} onClick={() => setChoice("end")} aria-expanded={choice === "end"}>
+          <Button type="button" size="sm" variant={choice === "end" ? "default" : "outline"} data-option="2" data-option-pick onClick={() => setChoice("end")} aria-expanded={choice === "end"}>
             <DoorOpen aria-hidden />
             Let it end
           </Button>
         ) : null}
         {ended ? (
-          <Button type="button" size="sm" variant={choice === "close" ? "default" : "outline"} onClick={() => setChoice("close")} aria-expanded={choice === "close"}>
+          <Button type="button" size="sm" variant={choice === "close" ? "default" : "outline"} data-option={canLetItEnd ? "3" : "2"} data-option-pick onClick={() => setChoice("close")} aria-expanded={choice === "close"}>
             <CircleStop aria-hidden />
             Close the contract
           </Button>

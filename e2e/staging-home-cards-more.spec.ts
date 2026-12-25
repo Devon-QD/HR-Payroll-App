@@ -44,6 +44,18 @@ async function openOnHome(page: Page, itemId: string) {
   return panel;
 }
 
+/** Saved: the panel says so and opens the next decision (or closes after the only one). */
+async function savedFromHome(page: Page) {
+  const panel = page.getByTestId("home-decision-panel");
+  const saved = page.getByTestId("home-decision-saved");
+  await expect.poll(async () => (await saved.count()) > 0 || (await panel.count()) === 0, { timeout: 30_000 }).toBe(true);
+  if (await panel.count()) {
+    await expect(saved).toContainText("Saved:");
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+  }
+}
+
 test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
@@ -58,7 +70,7 @@ test("HR approves a personal details change from Home", async ({ page }) => {
   await shot(page, "change");
   await panel.getByRole("button", { name: "Approve", exact: true }).click();
 
-  await expect(panel).toHaveCount(0, { timeout: 30_000 });
+  await savedFromHome(page);
   expect(page.url()).toBe(url);
   await page.reload();
   await expect(page.locator(`[data-item-id="${itemId}"]`)).toHaveCount(0);
@@ -74,7 +86,7 @@ test("a joining task is marked done from Home", async ({ page }) => {
   await shot(page, "task");
   await panel.getByRole("button", { name: "Mark done" }).click();
 
-  await expect(panel).toHaveCount(0, { timeout: 30_000 });
+  await savedFromHome(page);
   await page.reload();
   await expect(page.locator(`[data-item-id="${itemId}"]`)).toHaveCount(0);
 });

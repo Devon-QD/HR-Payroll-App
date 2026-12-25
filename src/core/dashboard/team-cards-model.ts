@@ -225,3 +225,25 @@ export function approvalsWaiting(items: readonly InboxItem[]): ApprovalsWaiting 
     groups,
   };
 }
+
+/**
+ * The manager cards that have nothing to report today, as links for Home's
+ * All clear line. Anything waiting, covered for someone else, uncovered or
+ * away brings the whole card back.
+ */
+export function quietTeamCards(data: {
+  approvals: Pick<ApprovalsWaiting, "waiting" | "delegated">;
+  gaps: readonly unknown[];
+  availability: Pick<TeamAvailability, "away">;
+  links: { team: string | null; calendar: string | null; cover: string | null };
+}): { approvals?: { label: string; href: string | null }; team?: { label: string; href: string | null } } {
+  const { approvals, gaps, availability, links } = data;
+  return {
+    ...(approvals.waiting === 0 && approvals.delegated === 0 && gaps.length === 0
+      ? { approvals: { label: "Approval cover in place", href: links.cover ?? links.calendar } }
+      : {}),
+    ...(availability.away.length === 0
+      ? { team: { label: "Your whole team is in", href: links.team ?? links.calendar } }
+      : {}),
+  };
+}

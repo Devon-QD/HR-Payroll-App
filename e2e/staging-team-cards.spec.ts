@@ -53,6 +53,19 @@ test("the cards follow who is below each person, at every level", async ({ brows
       await expect(team).toHaveCount(0);
     } else {
       managers += 1;
+      // On Home a card with nothing to report is a link on the All clear line instead.
+      const quietApprovals = page.locator('[data-clear-item="approvals"]');
+      const quietTeam = page.locator('[data-clear-item="team"]');
+      await expect(approvals.or(quietApprovals)).toBeVisible();
+      await expect(team.or(quietTeam)).toBeVisible();
+      if ((await quietApprovals.count()) > 0 || (await quietTeam.count()) > 0) {
+        if (await quietApprovals.count()) await expect(quietApprovals).toHaveText("Approval cover in place");
+        if (await quietTeam.count()) await expect(quietTeam).toHaveText("Your whole team is in");
+        // My profile always has both cards in full.
+        await page.goto("/me");
+        await page.waitForLoadState("networkidle");
+      }
+      const cardsPath = new URL(page.url()).pathname;
       await expect(approvals).toBeVisible();
       await expect(team.locator(".nx-team-ring strong")).toHaveText(String(reports));
       const parts = await team.locator(".nx-team-legend dd strong").allInnerTexts();
@@ -74,7 +87,7 @@ test("the cards follow who is below each person, at every level", async ({ brows
         await tile.locator("dd").click({ force: true });
         await page.waitForURL((url) => url.pathname === target!.split("?")[0], { timeout: 30_000 });
         await expect(page.locator("h1").first()).toBeVisible();
-        await page.goto("/");
+        await page.goto(cardsPath);
         await page.waitForLoadState("networkidle");
       }
       // The link must lead to the team, not back to My profile.

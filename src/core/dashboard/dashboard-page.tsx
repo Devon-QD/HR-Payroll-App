@@ -19,6 +19,7 @@ import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotli
 import { getHiddenHomeCards } from "@/src/core/dashboard/get-hidden-home-cards";
 import { HomeBoard } from "@/src/core/dashboard/home-board";
 import { HomeLiveRefresh } from "@/src/core/dashboard/home-live-refresh";
+import { quietTeamCards } from "@/src/core/dashboard/team-cards-model";
 import { getTeamCards } from "@/src/core/dashboard/get-team-cards";
 import { ApprovalsAuthorityCard, TeamAvailabilityCard } from "@/src/core/dashboard/team-cards";
 import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
@@ -105,6 +106,7 @@ export async function DashboardPage() {
     ContactHelpCard(),
     getTeamCards(),
   ]);
+  const overdueCount = needsYou.actions.filter((action) => action.dueInDays !== undefined && action.dueInDays < 0).length;
   const quietLine =
     needsYou.attentionTotal === 0 ? quietMorningLine(spotlight.comingUp, todayIsoDate()) : null;
   const backdrop = backdropSetting?.image && backdropSetting.showOnHome
@@ -154,7 +156,7 @@ export async function DashboardPage() {
         >
           {greeting}, {dashboard.firstName}
         </h1>
-        <p className="mt-1.5 text-[0.9375rem] text-primary-foreground/85">
+        <p className="mt-1.5 text-[0.9375rem] text-primary-foreground/92">
           {/* One dot says how things stand; the Needs you card below has the detail. */}
           {statusTone === "clear" ? (
             <span
@@ -183,6 +185,7 @@ export async function DashboardPage() {
                 {needsYou.attentionTotal === 1
                   ? "1 thing needs you"
                   : `${needsYou.attentionTotal} things need you`}
+                {overdueCount > 0 ? `, ${overdueCount} overdue` : ""}
               </span>
             </>
           ) : quietLine ? (
@@ -241,6 +244,13 @@ export async function DashboardPage() {
     </section>
   ) : null;
 
+  const nextUp = comingUp[0];
+  const summaries = {
+    ...(nextUp ? { "coming-up": nextUp.date === todayIsoDate() ? `${nextUp.title} today` : nextUp.title } : {}),
+    "quick-actions": String(quickActions.length),
+    ...(forYou[0] ? { "for-you": forYou[0].title } : {}),
+  };
+
   return (
     <PageShell
       size="lg"
@@ -253,6 +263,8 @@ export async function DashboardPage() {
         backdrop={backdrop}
         metrics={spotlight.metrics}
         hiddenCards={hiddenCards}
+        clearCards={teamCards ? quietTeamCards(teamCards) : undefined}
+        summaries={summaries}
         needsYou={{
           actions,
           rotation,

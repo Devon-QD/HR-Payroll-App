@@ -21,7 +21,8 @@ test.skip(
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
 
 const sheet = (page: Page) => page.getByTestId("customize-home-sheet");
-const tiles = (page: Page) => page.locator(".nx-spot-tile:visible");
+// A number with something to say is a tile; one with nothing is on the All clear line.
+const tiles = (page: Page) => page.locator('.nx-spot-tile:visible, [data-clear-item^="number-"]:visible');
 const slot = (page: Page, id: string) => page.locator(`[data-home-card="${id}"]`);
 
 async function signIn(page: Page, email = ADMIN) {
@@ -68,7 +69,8 @@ async function expectBalanced(page: Page) {
       const edge = grid.getBoundingClientRect();
       const rows = new Map<number, DOMRect[]>();
       for (const child of grid.children) {
-        const box = (child.matches(".nx-home-slot") ? child.firstElementChild! : child).getBoundingClientRect();
+        const box = (child.matches(".nx-home-slot") ? (child.querySelector(".nx-home-fold-body:not(:empty)") ?? child.firstElementChild!) : child).getBoundingClientRect();
+        if (box.width === 0) continue; // Folded, on a phone.
         const top = Math.round(box.top);
         rows.set(top, [...(rows.get(top) ?? []), box]);
       }

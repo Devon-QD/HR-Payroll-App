@@ -20,6 +20,8 @@ export type DrawerProps = {
   description?: ReactNode;
   /** Leading visual in the header (avatar, icon badge). */
   leading?: ReactNode;
+  /** Stays under the header while the content scrolls, e.g. a progress bar. */
+  subheader?: ReactNode;
   /** Sticky footer actions. */
   footer?: ReactNode;
   children?: ReactNode;
@@ -42,6 +44,7 @@ export function Drawer({
   title,
   description,
   leading,
+  subheader,
   footer,
   children,
   width = "md",
@@ -91,6 +94,7 @@ export function Drawer({
               <span className="sr-only">Close</span>
             </DrawerPrimitive.Close>
           </div>
+          {subheader}
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
           {footer ? (
             <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-card/60 px-5 py-3.5">

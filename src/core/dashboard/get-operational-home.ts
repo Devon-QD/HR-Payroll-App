@@ -27,7 +27,7 @@ import type { SickCaseAlert } from "@/src/modules/hr/lib/sick-case-alerts";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { todayIsoDate } from "@/src/lib/today";
 import { loadHomeStockAlerts, type HomeStockAlert } from "@/src/modules/inventory/data/get-stock-alerts";
-import { countStockRequestsWaiting } from "@/src/modules/inventory/data/get-request-counts";
+import { getStockRequestsWaiting, NO_STOCK_REQUESTS, type StockRequestsWaiting } from "@/src/modules/inventory/data/get-request-counts";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { FIELD_LABELS } from "@/src/modules/hr/lib/employee-change-request";
@@ -122,7 +122,7 @@ export type OperationalHomeDashboard = {
   canReceiveStock?: boolean;
   stockAlerts?: HomeStockAlert[];
   /** Stock requests to approve or give out (their steps, or inventory.issue). */
-  stockRequestsWaiting?: number;
+  stockRequestsWaiting?: StockRequestsWaiting;
   /** Asset maintenance schedules overdue or due within 30 days, in the viewer's scope. */
   maintenanceDue?: { due: number; overdue: number };
   vacationForfeitureWarning: VacationForfeitureWarning | null;
@@ -357,7 +357,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     null;
   const canViewStock = assetsFeatureEnabled && capabilities.can("inventory.view");
   let stockAlerts: HomeStockAlert[] = [];
-  let stockRequestsWaiting = 0;
+  let stockRequestsWaiting = NO_STOCK_REQUESTS;
   let maintenanceDue = { due: 0, overdue: 0 };
   let assetAttention: AssetAttentionMetrics = {
     availableCount: 0,
@@ -387,12 +387,12 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     })(),
     (async () => {
       if (!assetsFeatureEnabled || !organizationId) return;
-      stockRequestsWaiting = await countStockRequestsWaiting({
+      stockRequestsWaiting = await getStockRequestsWaiting({
         userId: capabilities.userId,
         organizationId,
         permissions: capabilities.permissions,
         canIssue: capabilities.can("inventory.issue"),
-      }).catch(() => 0);
+      }).catch(() => NO_STOCK_REQUESTS);
     })(),
     (async () => {
       // No permission check: being named as the approver is enough to decide,

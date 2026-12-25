@@ -29,13 +29,6 @@ function iso(value: Date): string {
   return value.toISOString().slice(0, 10);
 }
 
-function titleCase(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
-
 /**
  * Everything the dashboard spotlight, its tiles and the Coming up card show.
  * Each part loads only for viewers who may see that area (the same checks as
@@ -51,7 +44,6 @@ export async function getDashboardSpotlight(
   const today = todayIsoDate();
   const comingUpEnd = addDaysIso(today, COMING_UP_DAYS);
   const weekStart = mondayOf(today);
-  const weekEnd = addDaysIso(weekStart, 6);
   const canSeeLeave = dashboard.canApproveLeave || dashboard.canViewLeave;
   const staffWhere = staffOnlyEmployeeWhere();
 
@@ -70,7 +62,6 @@ export async function getDashboardSpotlight(
               lastName: true,
               preferredName: true,
               id: true,
-              department: { select: { name: true } },
             },
           })
         : Promise.resolve(null),
@@ -147,17 +138,6 @@ export async function getDashboardSpotlight(
       label: month.label,
       value: headcountAt(rows, month.end),
     }));
-    const active = employees.filter(
-      (employee) =>
-        !employee.isArchived &&
-        (employee.employmentStatus === "ACTIVE" || employee.employmentStatus === "ON_LEAVE"),
-    );
-    const byDepartment = new Map<string, number>();
-    for (const employee of active) {
-      const name = employee.department?.name;
-      if (name) byDepartment.set(name, (byDepartment.get(name) ?? 0) + 1);
-    }
-    const largest = [...byDepartment.entries()].sort((a, b) => b[1] - a[1])[0] ?? null;
     const year = today.slice(0, 4);
     const joined = rows.filter((row) => row.hireDate.startsWith(year) && row.hireDate <= today).length;
     const left = rows.filter(
@@ -168,15 +148,12 @@ export async function getDashboardSpotlight(
       key: "people",
       title: "Active people",
       value: String(count),
-      hint: "Staff",
       tone: "default",
       href: "/people",
-      eyebrow: "Active people",
-      headline: `${count} staff`,
-      summary: describeHeadcount({ joined, left, largest }),
-      linkLabel: "Open people",
+      summary: describeHeadcount({ joined, left }),
       trend,
-      trendLabel: "Staff at the end of each of the last six months",
+      trendLabel: "Staff at the end of each month",
+      trendNow: trend.length - 1,
     });
   }
 
@@ -197,23 +174,19 @@ export async function getDashboardSpotlight(
     const periodEnd = latestPeriod?.payrollPeriod.periodEnd
       ? iso(latestPeriod.payrollPeriod.periodEnd)
       : null;
-    const status = titleCase(run.status);
     metrics.push({
       key: "payroll",
       title: "Latest pay run",
       value: run.periodName,
-      hint: `${run.runNumber} · ${status}`,
       tone: run.status === "DRAFT" ? "warning" : "default",
       href: `/payroll/runs/${run.id}`,
-      eyebrow: `Pay run · ${run.runNumber}`,
-      headline: run.periodName,
-      summary: describePayroll({ status: run.status, periodEnd, today, posted }),
-      linkLabel: "Open pay run",
+      summary: describePayroll({ status: run.status, periodName: run.periodName, periodEnd, today, posted }),
       trend: posted.map((entry) => ({
         label: entry.label,
         value: Math.round(entry.gross),
       })),
       trendLabel: "Gross pay of the last posted pay periods",
+      trendNow: posted.length - 1,
     });
   }
 
@@ -232,8 +205,11 @@ export async function getDashboardSpotlight(
         value: out.size,
       };
     });
+    const todayIndex = days.indexOf(today);
+    const trendNow = todayIndex === -1 ? undefined : todayIndex;
     const booked = new Set((weekLeave ?? []).map((leave) => leave.employeeId)).size;
     const pending = dashboard.pendingLeaveCount;
+    const only = dashboard.pendingLeaveForMe[0];
     const onLeave = dashboard.currentlyOnLeaveCount;
     // Only for people who decide leave; for anyone else it would always say 0.
     if (dashboard.canApproveLeave) {
@@ -241,35 +217,31 @@ export async function getDashboardSpotlight(
         key: "leave",
         title: "Leave awaiting you",
         value: String(pending),
-        hint: pending === 0 ? "Nothing to approve" : pending === 1 ? "1 to approve" : `${pending} to approve`,
         tone: pending > 0 ? "warning" : "default",
         href: "/people/leave",
-        eyebrow: "Leave",
-        headline: pending === 0 ? "Nothing to approve" : `${pending} to approve`,
         summary:
           pending === 0
             ? "No leave is waiting for you."
-            : `${pending} ${pending === 1 ? "request is" : "requests are"} waiting for approval.`,
-        linkLabel: "Open leave",
+            : pending === 1 && only
+              ? `${only.employeeName}, ${formatRange(only.startDate.slice(0, 10), only.endDate.slice(0, 10))}.`
+              : `${pending} ${pending === 1 ? "request is" : "requests are"} waiting for approval.`,
+        ...(pending === 0 ? { clear: "No leave to approve" } : {}),
         trend,
         trendLabel: "People on approved leave each weekday this week",
+        trendNow,
       });
     }
     metrics.push({
       key: "on-leave",
       title: "On leave today",
       value: String(onLeave),
-      hint: onLeave === 0 ? "Everyone is in" : onLeave === 1 ? "1 person out" : `${onLeave} people out`,
       tone: "default",
       href: "/people/leave?view=on-leave",
-      eyebrow: "Leave",
-      headline: onLeave === 0 ? "Everyone is in" : onLeave === 1 ? "1 person is out" : `${onLeave} people are out`,
-      summary: `${onLeave === 0 ? "Nobody is" : onLeave === 1 ? "1 person is" : `${onLeave} people are`} on leave today, and ${
-        booked === 1 ? "1 person has" : `${booked} people have`
-      } approved leave this week.`,
-      linkLabel: "See who is out",
+      summary: `${booked === 1 ? "1 person has" : `${booked} people have`} approved leave this week.`,
       trend,
       trendLabel: "People on approved leave each weekday this week",
+      trendNow,
+      ...(onLeave === 0 ? { clear: "Nobody on leave today" } : {}),
     });
   }
 
@@ -280,42 +252,38 @@ export async function getDashboardSpotlight(
     const first = soon[0] ?? dashboard.probationsEnding[0] ?? null;
     const probationSummary =
       overdue.length > 0
-        ? `${joinNames(overdue.map((row) => row.employeeName))} ${overdue.length === 1 ? "has" : "have"} passed the end of probation — record a decision.`
-      : urgent.length > 0
-        ? `${joinNames(urgent.map((row) => row.employeeName))} ${urgent.length === 1 ? "ends" : "end"} within 7 days — confirm or extend.`
-        : first
-          ? `Next: ${first.employeeName} on ${formatShort(first.probationEndDate)} — confirm or extend.`
-          : "No probation periods are running.";
-    const buckets = [0, 1, 2, 3, 4, 5].map((index) => {
-      const from = index * 15;
-      const to = from + 15;
-      return {
-        label: `${from}–${to} days`,
-        value: dashboard.probationsEnding.filter(
-          (row) => row.daysUntilEnd >= from && row.daysUntilEnd < to,
-        ).length,
-      };
-    });
+        ? `${joinNames(overdue.map((row) => row.employeeName))} ${overdue.length === 1 ? "is" : "are"} past the end date.`
+        : urgent.length > 0
+          ? `${joinNames(urgent.map((row) => row.employeeName))} ${urgent.length === 1 ? "ends" : "end"} within 7 days.`
+          : first
+            ? `Next: ${first.employeeName} on ${formatShort(first.probationEndDate)}.`
+            : "No probation periods are running.";
+    // The bars start with the ones already past, the reason to look.
+    const buckets = [
+      { label: "Past the end date", value: dashboard.probationsEnding.filter((row) => row.daysUntilEnd < 0).length },
+      ...[0, 1, 2, 3, 4, 5].map((index) => {
+        const from = index * 15;
+        const to = from + 15;
+        return {
+          label: `${from} to ${to - 1} days`,
+          value: dashboard.probationsEnding.filter((row) => row.daysUntilEnd >= from && row.daysUntilEnd < to).length,
+        };
+      }),
+    ];
     metrics.push({
       key: "probation",
       title: "Probation ending",
       value: String(dashboard.probationsEndingSoonCount),
-      hint: overdue.length > 0 ? `${overdue.length} past the end date` : urgent.length > 0 ? `${urgent.length} within 7 days` : `Next ${dashboard.probationWarningDays} days`,
       tone: urgent.length > 0 ? "danger" : dashboard.probationsEndingSoonCount > 0 ? "warning" : "default",
       href: "/contracts",
-      eyebrow: "Probation",
-      headline:
-        dashboard.probationsEndingSoonCount === 0
-          ? "None ending soon"
-          : `${dashboard.probationsEndingSoonCount} to decide`,
       summary: probationSummary,
-      linkLabel: "Review probations",
       trend: buckets,
-      trendLabel: "Probation periods ending in each 15-day window over the next 90 days",
+      trendLabel: "Probations past their end date, then ending in each 15 days",
+      ...(overdue.length > 0 ? { trendNow: 0 } : {}),
+      ...(dashboard.probationsEndingSoonCount === 0 ? { clear: "No probation to decide" } : {}),
     });
 
     const ends = (contractEnds ?? []).map((row) => iso(row.endDate!));
-    const nextBeyond = ends.find((date) => date > addDaysIso(today, 90)) ?? null;
     const months = monthEndsBack(addDaysIso(today, 31 * 5), 6);
     let previousEnd = addDaysIso(today, -1);
     const contractTrend = months.map((month) => {
@@ -328,25 +296,18 @@ export async function getDashboardSpotlight(
       key: "contracts",
       title: "Contracts ending",
       value: String(count),
-      hint:
-        dashboard.contractsExpiringUrgentCount > 0
-          ? `${dashboard.contractsExpiringUrgentCount} within 30 days`
-          : "Next 90 days",
       tone: dashboard.contractsExpiringUrgentCount > 0 ? "danger" : "default",
       href: "/contracts",
-      eyebrow: "Contracts",
-      headline: count === 0 ? "All clear" : `${count} ending`,
       summary:
-        count === 0
-          ? `No contracts end in the next 90 days.${nextBeyond ? ` The next one ends ${formatShort(nextBeyond)}.` : ""}`
-          : `${count} ${count === 1 ? "contract ends" : "contracts end"} in the next 90 days${
-              dashboard.contractsExpiringUrgentCount > 0
-                ? `, ${dashboard.contractsExpiringUrgentCount} within 30 days`
-                : ""
-            }.`,
-      linkLabel: "Open contracts",
+        dashboard.contractsExpiringUrgentCount > 0
+          ? `In the next 90 days, ${dashboard.contractsExpiringUrgentCount} within 30 days.`
+          : count === 0
+            ? "None in the next 90 days."
+            : "In the next 90 days.",
       trend: contractTrend,
-      trendLabel: "Contracts ending in each of the next six months",
+      trendLabel: "Contracts ending in each month from now",
+      trendNow: 0,
+      ...(count === 0 ? { clear: "No contracts ending in 90 days" } : {}),
     });
   }
 
@@ -457,6 +418,11 @@ function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? "";
   if (names.length === 2) return `${names[0]} and ${names[1]}`;
   return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+}
+
+/** "5 Jan to 9 Jan", or one date. */
+function formatRange(start: string, end: string): string {
+  return start === end ? formatShort(start) : `${formatShort(start)} to ${formatShort(end)}`;
 }
 
 function formatShort(isoDate: string): string {

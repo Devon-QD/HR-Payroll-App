@@ -77,6 +77,15 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   await expect(title(page)).not.toHaveText(first);
   expect((await card(page).boundingBox())!.height).toBe(height);
 
+  // Put off until tomorrow: still counted, still put off after a reload, and it can come back.
+  const later = page.getByTestId("needs-you-later");
+  await expect(later).toContainText("1 put off until tomorrow");
+  await expect(card(page).getByRole("link", { name: /See all/ })).toHaveText(seeAll);
+  await page.reload();
+  await expect(title(page)).not.toHaveText(first);
+  await later.getByRole("button", { name: "Bring back" }).click();
+  await expect(later).toHaveCount(0);
+
   const picked = (await queue.first().locator(".truncate").innerText()).trim();
   await queue.first().click();
   await expect(title(page)).toHaveText(picked);

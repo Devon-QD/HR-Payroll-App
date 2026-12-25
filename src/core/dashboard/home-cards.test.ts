@@ -4,6 +4,7 @@ import {
   applyHomeCardChange,
   arrangeHomeCards,
   cleanHiddenCards,
+  homeLayout,
   type HomeSlotId,
 } from "@/src/core/dashboard/home-cards";
 
@@ -36,12 +37,28 @@ describe("home cards", () => {
     expect(arrangeHomeCards(["help", "coming-up"])).toEqual({ lead: [], team: [], more: ["coming-up", "help"] });
   });
 
+  it("puts Coming up beside the other cards when nothing is waiting", () => {
+    expect(arrangeHomeCards(["help", "coming-up", "needs-you", "for-you"], true)).toEqual({
+      lead: ["needs-you"],
+      team: [],
+      more: ["for-you", "help", "coming-up"],
+    });
+  });
+
+  it("puts work first only while there is some and the card shows", () => {
+    expect(homeLayout({ needsYouShown: true, waiting: 3 })).toBe("work-first");
+    expect(homeLayout({ needsYouShown: true, waiting: 0 })).toBe("clear");
+    expect(homeLayout({ needsYouShown: false, waiting: 3 })).toBe("numbers-first");
+  });
+
   it("places every visible card exactly once", () => {
     const placed: HomeSlotId[] = ["needs-you", "coming-up", "approvals", "team", "for-you", "announcements", "help"];
     for (let mask = 0; mask < 2 ** placed.length; mask += 1) {
       const visible = placed.filter((_, index) => mask & (1 << index));
-      const { lead, team, more } = arrangeHomeCards(visible);
-      expect([...lead, ...team, ...more].sort()).toEqual([...visible].sort());
+      for (const nothingWaiting of [false, true]) {
+        const { lead, team, more } = arrangeHomeCards(visible, nothingWaiting);
+        expect([...lead, ...team, ...more].sort()).toEqual([...visible].sort());
+      }
     }
   });
 });

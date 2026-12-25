@@ -11,20 +11,25 @@ export type SpotlightMetric = {
   title: string;
   /** Tile figure. */
   value: string;
-  /** Tile line under the figure. */
-  hint: string;
+  /** One sentence that says what the figure means today. */
+  summary: string;
   tone: SpotlightTone;
   href: string;
-  /** Spotlight: small caps line, large headline, one sentence, link. */
-  eyebrow: string;
-  headline: string;
-  summary: string;
-  linkLabel: string;
-  /** Spotlight mini bars, oldest first. */
+  /** Small bars beside the figure, in time order. */
   trend: { label: string; value: number }[];
-  /** Screen-reader description of what the bars show. */
+  /** What the bars show, in words. */
   trendLabel: string;
+  /** Which bar is now (or, for probation, overdue). None when it is not in view. */
+  trendNow?: number;
+  /** Set when there is nothing to look at: the tile becomes this short link on the All clear line. */
+  clear?: string;
 };
+
+/** "Staff at the end of each month: Jul 11, Aug 12." for a screen reader and the tooltip. */
+export function describeTrend(metric: Pick<SpotlightMetric, "trend" | "trendLabel">): string {
+  const values = metric.trend.map((point) => `${point.label} ${point.value.toLocaleString("en-TT")}`);
+  return `${metric.trendLabel}: ${values.join(", ")}`;
+}
 
 export type ComingUpKind =
   | "holiday"
@@ -103,23 +108,8 @@ export function headcountAt(
   }).length;
 }
 
-function plural(count: number, one: string, many: string): string {
-  return count === 1 ? `1 ${one}` : `${count} ${many}`;
-}
-
-export function describeHeadcount(input: {
-  joined: number;
-  left: number;
-  largest: [string, number] | null;
-}): string {
-  const { joined, left, largest } = input;
-  const movement =
-    joined === 0 && left === 0
-      ? "Nobody has joined or left this year."
-      : `${plural(joined, "person", "people")} joined this year, ${left} left.`;
-  return largest
-    ? `${movement} ${largest[0]} is the largest team with ${plural(largest[1], "person", "people")}.`
-    : movement;
+export function describeHeadcount({ joined, left }: { joined: number; left: number }): string {
+  return joined === 0 && left === 0 ? "Nobody has joined or left this year." : `${joined} joined this year, ${left} left.`;
 }
 
 const MONEY = new Intl.NumberFormat("en-TT", {
@@ -134,41 +124,29 @@ export function formatCompactMoney(value: number): string {
   return `TT${MONEY.format(value)}`;
 }
 
+/** An open run says how long is left; a posted one, its gross pay against the period before. */
 export function describePayroll(input: {
   status: string;
+  periodName: string;
   periodEnd: string | null;
   today: string;
   posted: { label: string; gross: number }[];
 }): string {
-  const { status, periodEnd, today, posted } = input;
-  const parts: string[] = [];
+  const { status, periodName, periodEnd, today, posted } = input;
   if (status === "DRAFT" || status === "APPROVED") {
     const stage = status === "DRAFT" ? "Draft" : "Approved, not yet posted";
-    if (periodEnd && periodEnd >= today) {
-      const days = Math.round((Date.parse(periodEnd) - Date.parse(today)) / DAY_MS);
-      parts.push(
-        `${stage}. The period ends ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}.`,
-      );
-    } else {
-      parts.push(`${stage}.`);
-    }
-  } else {
-    parts.push("Posted.");
+    if (!periodEnd || periodEnd < today) return `${stage}.`;
+    const days = Math.round((Date.parse(periodEnd) - Date.parse(today)) / DAY_MS);
+    return `${stage}. The period ends ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}.`;
   }
   const last = posted.at(-1);
+  if (!last || last.label !== periodName) return "Posted.";
+  const gross = `Posted. Gross ${formatCompactMoney(last.gross)}`;
   const before = posted.at(-2);
-  if (last && before && before.gross > 0) {
-    const change = ((last.gross - before.gross) / before.gross) * 100;
-    const direction = Math.abs(change) < 0.05 ? "level with" : change > 0 ? "up" : "down";
-    parts.push(
-      direction === "level with"
-        ? `${last.label} gross ${formatCompactMoney(last.gross)}, level with ${before.label}.`
-        : `${last.label} gross ${formatCompactMoney(last.gross)}, ${direction} ${Math.abs(change).toFixed(1)}% on ${before.label}.`,
-    );
-  } else if (last) {
-    parts.push(`${last.label} gross ${formatCompactMoney(last.gross)}.`);
-  }
-  return parts.join(" ");
+  if (!before || before.gross <= 0) return `${gross}.`;
+  const change = ((last.gross - before.gross) / before.gross) * 100;
+  if (Math.abs(change) < 0.05) return `${gross}, level with ${before.label}.`;
+  return `${gross}, ${change > 0 ? "up" : "down"} ${Math.abs(change).toFixed(1)}% on ${before.label}.`;
 }
 
 /** This year's (or next year's) date for a month-and-day that comes around yearly. */

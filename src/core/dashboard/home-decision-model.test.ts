@@ -6,6 +6,7 @@ import {
   homeDecisionContractId,
   homeDecisionLeaveId,
   homeDecisionProbationId,
+  homeDecisionStockRequestId,
   homeDecisionTaskId,
 } from "@/src/core/dashboard/home-decision-model";
 
@@ -49,6 +50,14 @@ describe("home decision ids", () => {
     for (const id of ["contracts", "contract-", "contract-a/b"]) {
       expect(homeDecisionContractId(id)).toBeNull();
       expect(canDecideOnHome({ id, href: "/contracts" })).toBe(false);
+    }
+  });
+
+  it("offers it for one stock request, not reorder reminders or the rest", () => {
+    expect(homeDecisionStockRequestId("stockreq-cms1")).toBe("cms1");
+    expect(canDecideOnHome({ id: "stockreq-cms1", href: "/assets/inventory/requests/cms1" })).toBe(true);
+    for (const id of ["stock-cmi1", "stock-more", "stock-requests", "stockreq-"]) {
+      expect(canDecideOnHome({ id, href: "/assets/inventory" })).toBe(false);
     }
   });
 });

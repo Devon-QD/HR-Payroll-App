@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULT_ALERT_ROTATION, type AlertRotation } from "@/src/core/dashboard/alert-rotation";
 import {
-  applyLater,
   dueLabel,
   dueTone,
   orderByDeadline,
+  parseLaterIds,
   parseNeedsYouDay,
   similarTo,
+  splitLater,
   stepThrough,
   updateNeedsYouDay,
 } from "@/src/core/dashboard/needs-you-queue";
@@ -32,10 +33,18 @@ describe("orderByDeadline", () => {
   });
 });
 
-describe("applyLater", () => {
-  it("moves put-off items to the back and ignores ones that are gone", () => {
-    const items = [item("a"), item("b"), item("c")];
-    expect(applyLater(items, ["b", "gone", "a"]).map((entry) => entry.id)).toEqual(["c", "b", "a"]);
+describe("splitLater", () => {
+  it("sets put-off items aside and ignores ones that are gone", () => {
+    const { open, later } = splitLater([item("a"), item("b"), item("c")], ["b", "gone"]);
+    expect(open.map((entry) => entry.id)).toEqual(["a", "c"]);
+    expect(later.map((entry) => entry.id)).toEqual(["b"]);
+  });
+
+  it("lasts for the day only, and copes with a damaged value", () => {
+    const raw = JSON.stringify({ day: "2026-12-12", ids: ["a", 3] });
+    expect(parseLaterIds(raw, "2026-12-12")).toEqual(["a"]);
+    expect(parseLaterIds(raw, "2026-12-13")).toEqual([]);
+    for (const bad of [null, "{", "null", '{"day":"2026-12-12"}']) expect(parseLaterIds(bad, "2026-12-12")).toEqual([]);
   });
 });
 
@@ -54,7 +63,7 @@ describe("similarTo", () => {
     { ...item("warranty"), category: "assets" },
   ]);
   const ids = (id: string, later: string[] = [], rotation: AlertRotation = DEFAULT_ALERT_ROTATION) =>
-    similarTo(applyLater(queue, later), queue.find((entry) => entry.id === id)!, rotation, later).map((entry) => entry.id);
+    similarTo(splitLater(queue, later).open, queue.find((entry) => entry.id === id)!, rotation).map((entry) => entry.id);
 
   it("takes the same kind only, nearest date first, whichever one is in focus", () => {
     expect(ids("p-1")).toEqual(["p-1", "p-2", "p-late"]);

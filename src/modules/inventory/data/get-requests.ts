@@ -11,7 +11,7 @@ import { getInventoryAccess, type InventoryAccess } from "@/src/modules/inventor
 import { TRANSACTION_LABELS, type TransactionType } from "@/src/modules/inventory/lib/ledger-rules";
 import { fromMilli, toMilli } from "@/src/modules/inventory/lib/quantity";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
-import type { RequestStatus } from "@/src/modules/inventory/lib/requests";
+import { itemsSummary, requestPersonName, type RequestStatus } from "@/src/modules/inventory/lib/requests";
 import { INVENTORY_REQUEST } from "@/src/modules/inventory/services/request-subject";
 
 /** Who is looking at stock requests, and what they may do. */
@@ -59,8 +59,6 @@ export type RequestRow = {
   waitingOnMe: boolean;
 };
 
-const who = (p: { firstName: string; lastName: string; preferredName?: string | null }) => `${p.preferredName?.trim() || p.firstName} ${p.lastName}`.trim();
-
 export async function listRequests(v: RequestViewer): Promise<RequestRow[]> {
   const mineWhere = [{ requestedByUserId: v.capabilities.userId }, ...(v.capabilities.employeeId ? [{ employeeId: v.capabilities.employeeId }] : [])];
   const tasks = await waitingOnMe(v);
@@ -78,7 +76,7 @@ export async function listRequests(v: RequestViewer): Promise<RequestRow[]> {
   return rows.map((r) => ({
     id: r.id,
     number: r.number,
-    forName: who(r.employee),
+    forName: requestPersonName(r.employee),
     items: itemsSummary(r.lines),
     status: r.status as RequestStatus,
     createdAt: r.createdAt,
@@ -87,11 +85,6 @@ export async function listRequests(v: RequestViewer): Promise<RequestRow[]> {
     mine: r.requestedByUserId === v.capabilities.userId || r.employeeId === v.capabilities.employeeId,
     waitingOnMe: waiting.has(r.id) || (!r.governed && r.status === "PENDING" && v.canIssue && r.requestedByUserId !== v.capabilities.userId),
   }));
-}
-
-function itemsSummary(lines: { quantity: { toString(): string }; item: { name: string } }[]): string {
-  const shown = lines.slice(0, 2).map((l) => `${Number(l.quantity.toString()).toLocaleString("en-TT")} × ${l.item.name}`);
-  return lines.length > 2 ? `${shown.join(", ")} and ${lines.length - 2} more` : shown.join(", ");
 }
 
 export type RequestDetail = NonNullable<Awaited<ReturnType<typeof getRequestDetail>>>;
@@ -156,7 +149,7 @@ export async function getRequestDetail(v: RequestViewer, id: string) {
     number: r.number,
     status,
     governed: r.governed,
-    forName: who(r.employee),
+    forName: requestPersonName(r.employee),
     employeeId: r.employee.id,
     requestedBy: requester ? `${requester.firstName} ${requester.lastName}` : null,
     decidedBy: decider ? `${decider.firstName} ${decider.lastName}` : null,

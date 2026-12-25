@@ -30,37 +30,32 @@ export function orderByDeadline<T extends Queued>(items: readonly T[]): T[] {
   );
 }
 
-/** Items put off with "Later" move to the back, in the order they were put off. */
-export function applyLater<T extends { id: string }>(
+/** Splits off the items put off with "Later". They are still waiting, so they still count. */
+export function splitLater<T extends { id: string }>(
   items: readonly T[],
   laterIds: readonly string[],
-): T[] {
-  const later = new Set(laterIds);
-  const byId = new Map(items.map((item) => [item.id, item]));
-  return [
-    ...items.filter((item) => !later.has(item.id)),
-    ...laterIds.flatMap((id) => byId.get(id) ?? []),
-  ];
+): { open: T[]; later: T[] } {
+  const ids = new Set(laterIds);
+  return {
+    open: items.filter((item) => !ids.has(item.id)),
+    later: items.filter((item) => ids.has(item.id)),
+  };
 }
 
 /**
  * The items the focus card takes turns showing: the one in focus and the others
  * of the same rotating kind, where this person lets that kind take turns, in
- * queue order. Items put off with "Later" stay out.
+ * queue order. Pass only open items: ones put off with "Later" stay out.
  */
 export function similarTo<T extends { id: string; category: string; personName?: string; dueInDays?: number }>(
   items: readonly T[],
   current: T,
   rotation: AlertRotation,
-  laterIds: readonly string[] = [],
 ): T[] {
   if (!mayRotate(current, rotation)) return [current];
   const kind = rotationKindOf(current);
-  const later = new Set(laterIds);
   return items.filter(
-    (item) =>
-      item.id === current.id ||
-      (rotationKindOf(item) === kind && mayRotate(item, rotation) && !later.has(item.id)),
+    (item) => item.id === current.id || (rotationKindOf(item) === kind && mayRotate(item, rotation)),
   );
 }
 
@@ -84,6 +79,21 @@ export function dueTone(item: Queued): "danger" | "warning" | "default" {
   const days = item.dueInDays;
   if (item.urgency === "high" || (days !== undefined && days <= 7)) return "danger";
   return days !== undefined && days <= 30 ? "warning" : "default";
+}
+
+/** What this person put off today, kept in this browser. Tomorrow it all comes back. */
+export const NEEDS_YOU_LATER_KEY = "nx-needs-you-later";
+
+export function parseLaterIds(raw: string | null, today: string): string[] {
+  try {
+    const value = JSON.parse(raw ?? "") as { day?: unknown; ids?: unknown };
+    if (value?.day === today && Array.isArray(value.ids)) {
+      return value.ids.filter((id): id is string => typeof id === "string");
+    }
+  } catch {
+    // Missing or unreadable: nothing is put off.
+  }
+  return [];
 }
 
 /** Items seen today, kept in this browser so the count only moves when one is really gone. */

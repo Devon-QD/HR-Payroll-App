@@ -9,14 +9,18 @@ import { saveAlertRotation } from "@/src/core/dashboard/actions/save-alert-rotat
 import { saveHomeCards } from "@/src/core/dashboard/actions/save-home-cards";
 import type { AlertRotation } from "@/src/core/dashboard/alert-rotation";
 import { CustomizeHomeSheet, type HomeCardOption } from "@/src/core/dashboard/customize-home-sheet";
-import { DashboardSpotlight } from "@/src/core/dashboard/dashboard-spotlight";
+import { ClearLinks, HomeBand, HomeNumbers } from "@/src/core/dashboard/dashboard-spotlight";
 import {
   applyHomeCardChange,
   arrangeHomeCards,
+  HOME_CARDS,
+  homeLayout,
+  type ClearItem,
   type HomeCardChange,
   type HomeCardId,
   type HomeSlotId,
 } from "@/src/core/dashboard/home-cards";
+import { HomeFold } from "@/src/core/dashboard/home-fold";
 import { NeedsYouFocus, type NeedsYouFocusProps } from "@/src/core/dashboard/needs-you-focus";
 import type { SpotlightMetric } from "@/src/core/dashboard/spotlight-model";
 import { toast } from "@/src/core/toast";
@@ -24,28 +28,39 @@ import type { BackdropFocus } from "@/src/modules/appearance/lib/login-backdrop"
 
 type PlacedCard = Exclude<HomeSlotId, "needs-you">;
 
+/** Folded down to a heading on a phone. */
+const FOLDS: ReadonlySet<HomeSlotId> = new Set(["coming-up", "quick-actions", "for-you", "announcements", "help"]);
+
 type HomeBoardProps = {
   intro: ReactNode;
   backdrop: { imageVersion: number; focus: BackdropFocus } | null;
   /** Only the numbers this person may see. */
   metrics: SpotlightMetric[];
-  needsYou: Omit<NeedsYouFocusProps, "showFocus" | "showQueue">;
+  needsYou: Omit<NeedsYouFocusProps, "showFocus" | "showQueue" | "slimWhenClear" | "clearLinks">;
   /**
    * Only the cards this person may see. Null means allowed but with nothing
    * to show right now, so it can still be switched on or off.
    */
   cards: Partial<Record<PlacedCard, ReactNode | null>>;
+  /** Cards with nothing to report today: each shows as this link on the All clear line instead. */
+  clearCards?: Partial<Record<PlacedCard, Omit<ClearItem, "id">>>;
+  /** A few words beside each folded card on a phone. */
+  summaries?: Partial<Record<PlacedCard, string>>;
   /** What this person has chosen to hide. */
   hiddenCards: HomeCardId[];
 };
 
 /**
  * Home's cards, laid out around what each person chose to see. The server
- * has already left out anything they have no access to.
+ * has already left out anything they have no access to. Work waiting puts the
+ * decisions on top; a clear day puts the numbers there.
  */
-export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCards }: HomeBoardProps) {
+export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, clearCards = {}, summaries = {}, hiddenCards }: HomeBoardProps) {
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
+  // Settled when Home opens: finishing the last decision must not move the page
+  // under anyone. The next visit takes the new order.
+  const [waitingAtOpen] = useState(needsYou.actions.length);
   const [hidden, changeHidden] = useOptimistic(hiddenCards, applyHomeCardChange);
   const [rotation, changeRotation] = useOptimistic(
     needsYou.rotation,
@@ -73,13 +88,28 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
   };
 
   const shows = (id: HomeCardId) => !hidden.includes(id);
-  const shownMetrics = metrics.filter((metric) => shows(`number-${metric.key}`));
   const showFocus = shows("needs-you-focus");
   const showQueue = shows("needs-you-queue");
-  const visible: HomeSlotId[] = (Object.keys(cards) as PlacedCard[]).filter((id) => cards[id] != null && shows(id));
-  if (showFocus || showQueue) visible.unshift("needs-you");
-  const { lead, team, more } = arrangeHomeCards(visible);
-  const quickActions = visible.includes("quick-actions") ? cards["quick-actions"] : null;
+  const layout = homeLayout({ needsYouShown: showFocus || showQueue, waiting: waitingAtOpen });
+
+  const shownMetrics = metrics.filter((metric) => shows(`number-${metric.key}`));
+  const numbers = shownMetrics.filter((metric) => !metric.clear);
+  const allowed = (Object.keys(cards) as PlacedCard[]).filter((id) => cards[id] != null && shows(id));
+  const visible: HomeSlotId[] = allowed.filter((id) => !clearCards[id]);
+  if (layout !== "numbers-first") visible.unshift("needs-you");
+  const { lead, team, more } = arrangeHomeCards(visible, layout === "clear");
+
+  const clearItems: ClearItem[] = [
+    ...shownMetrics.flatMap((metric) =>
+      metric.clear ? [{ id: `number-${metric.key}`, label: metric.clear, href: metric.href }] : [],
+    ),
+    ...allowed.flatMap((id) => {
+      const clear = clearCards[id];
+      return clear ? [{ id, ...clear }] : [];
+    }),
+  ];
+  // The slim All clear card carries the links itself.
+  const slim = layout === "clear" && needsYou.actions.length === 0;
 
   const options: HomeCardOption[] = [
     ...metrics.map((metric) => ({ id: `number-${metric.key}` as const, empty: false })),
@@ -90,17 +120,36 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
   const place = (id: HomeSlotId) => (
     <div key={id} className="nx-home-slot" data-home-card={id}>
       {id === "needs-you" ? (
-        <NeedsYouFocus {...needsYou} rotation={rotation} showFocus={showFocus} showQueue={showQueue} />
+        <NeedsYouFocus
+          {...needsYou}
+          rotation={rotation}
+          showFocus={showFocus}
+          showQueue={showQueue}
+          slimWhenClear={layout === "clear"}
+          clearLinks={clearItems.length > 0 ? <ClearLinks items={clearItems} /> : null}
+        />
+      ) : FOLDS.has(id) ? (
+        <HomeFold title={HOME_CARDS[id].label} summary={summaries[id]}>
+          {cards[id]}
+        </HomeFold>
       ) : (
         cards[id]
       )}
     </div>
   );
 
+  const leadRow =
+    lead.length > 0 ? (
+      <div key="lead" className="nx-home-lead" data-slim={slim || undefined}>
+        {lead.map(place)}
+      </div>
+    ) : null;
+  const numbersRow = <HomeNumbers key="numbers" metrics={numbers} />;
+  const nothingShown = shownMetrics.length === 0 && allowed.length === 0 && lead.length === 0;
+
   return (
     <div className="nx-home-board">
-      <DashboardSpotlight
-        metrics={shownMetrics}
+      <HomeBand
         intro={intro}
         backdrop={backdrop}
         action={
@@ -125,24 +174,30 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
 
       <div
         className={cn(
-          "flex w-full max-w-[96rem] flex-col gap-5 px-4 pb-10 md:px-6 lg:px-8 min-[1920px]:max-w-none",
-          // With no numbers, the top card overlaps the band in their place.
-          shownMetrics.length === 0 && lead.length > 0 ? "relative -mt-7" : "pt-5",
+          "nx-home-column flex w-full max-w-[96rem] flex-col gap-4 px-4 pb-10 sm:gap-5 md:px-6 lg:px-8 min-[1920px]:max-w-none",
+          // The top card overlaps the band.
+          lead.length > 0 || numbers.length > 0 ? "relative -mt-7" : "pt-5",
         )}
+        data-layout={layout}
       >
-        {lead.length > 0 ? <div className="nx-home-lead">{lead.map(place)}</div> : null}
+        {layout === "work-first" ? [leadRow, numbersRow] : [numbersRow, leadRow]}
+        {clearItems.length > 0 && !slim ? (
+          <section aria-label="Nothing to do here" className="nx-home-clear-line rounded-xl border bg-card shadow-card">
+            <ClearLinks items={clearItems} lead />
+          </section>
+        ) : null}
         {team.length > 0 ? (
           <div className="nx-home-team">
             <div className="nx-home-team-grid">{team.map(place)}</div>
           </div>
         ) : null}
-        {quickActions}
+        {visible.includes("quick-actions") ? place("quick-actions") : null}
         {more.length > 0 ? (
-          <div className="nx-home-more" data-count={more.length}>
+          <div className="nx-home-more" data-count={more.length} data-beside={(layout === "clear" && more.length > 1 && more.includes("coming-up")) || undefined}>
             {more.map(place)}
           </div>
         ) : null}
-        {options.length > 0 && shownMetrics.length === 0 && visible.length === 0 ? (
+        {options.length > 0 && nothingShown ? (
           <section
             className="flex flex-col items-center gap-3 rounded-xl border bg-card px-6 py-14 text-center shadow-card"
             data-testid="home-empty"

@@ -13,10 +13,18 @@ function inDays(days: number): string {
   return days > 0 ? `in ${days} days` : `${Math.abs(days)} days ago`;
 }
 
+/** "1 warranty", "4 warranties". */
+function count(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 export type NeedsYouAction = {
   id: string;
   title: string;
-  /** The title without the countdown, for places that show the days beside it. */
+  /**
+   * For Home, where the days show beside it: no countdown, and it starts with
+   * what to do unless it is about one person's date.
+   */
   shortTitle?: string;
   reason: string;
   href: string;
@@ -33,7 +41,6 @@ export type NeedsYouAction = {
   photoUrl?: string | null;
 };
 
-/** Whole UTC days from today to an ISO date (yyyy-mm-dd…). */
 /** "Address", "Address and phone", "Address, phone and 2 more". */
 export function listFields(fields: string[]): string {
   if (fields.length === 0) return "Details";
@@ -45,6 +52,7 @@ export function listFields(fields: string[]): string {
 /** Stock items listed one by one in Needs you; any more share one row. */
 const STOCK_ROWS = 4;
 
+/** Whole UTC days from today to an ISO date (yyyy-mm-dd…). */
 function daysFromToday(isoDate: string, today: string): number {
   return Math.round(
     (Date.parse(isoDate.slice(0, 10)) - Date.parse(today)) / 86_400_000,
@@ -89,6 +97,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: `leave-${request.id}`,
       title: `Approve leave · ${request.employeeName}`,
+      shortTitle: `Approve ${request.employeeName}'s leave`,
       reason: `${request.leaveTypeName} · ${formatDisplayDate(request.startDate)}–${formatDisplayDate(request.endDate)}`,
       href: `/people/leave/${request.id}`,
       urgency: "high",
@@ -143,7 +152,7 @@ export async function getNeedsYouActions(
       reason:
         contract.daysUntilExpiry < 0
           ? `Ended ${formatDisplayDate(contract.endDate)} — review renewal or close (does not auto-terminate employment)`
-          : `${contract.positionTitle} · ends ${formatDisplayDate(contract.endDate)} — renew it or let it end`,
+          : `${contract.positionTitle} · ends ${formatDisplayDate(contract.endDate)}`,
       href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
       urgency: contract.daysUntilExpiry <= 30 ? "high" : "medium",
       category: "contracts",
@@ -162,7 +171,7 @@ export async function getNeedsYouActions(
       id: `probation-${probation.id}`,
       title: `${probation.employeeName}'s probation ${probation.daysUntilEnd < 0 ? "ended" : "ends"} ${inDays(probation.daysUntilEnd)}`,
       shortTitle: `${probation.employeeName}'s probation ${probation.daysUntilEnd < 0 ? "ended" : "ends"}`,
-      reason: `${probation.positionTitle} · ${probation.daysUntilEnd < 0 ? "ended" : "ends"} ${formatDisplayDate(probation.probationEndDate)} — confirm, extend or end`,
+      reason: `${probation.positionTitle} · ${probation.daysUntilEnd < 0 ? "ended" : "ends"} ${formatDisplayDate(probation.probationEndDate)}`,
       href: dashboard.canDecideProbation
         ? probationDecisionHref(probation.employeeId, probation.id)
         : `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
@@ -206,6 +215,7 @@ export async function getNeedsYouActions(
       actions.push({
         id: "assets-overdue-loans",
         title: "Overdue asset loans",
+        shortTitle: `Chase ${count(overdueLoanCount, "overdue asset loan", "overdue asset loans")}`,
         reason: `${overdueLoanCount} open assignment${overdueLoanCount === 1 ? "" : "s"} past the return date`,
         href: "/assets?loan=overdue",
         urgency: "high",
@@ -217,6 +227,7 @@ export async function getNeedsYouActions(
       actions.push({
         id: "assets-warranty",
         title: "Asset warranties ending soon",
+        shortTitle: `Check ${count(warrantyWithin90Count, "warranty", "warranties")} ending soon`,
         reason: `${warrantyWithin90Count} ending within 90 days`,
         href: "/assets?warranty=90",
         urgency: warrantyWithin90Count >= 5 ? "high" : "medium",
@@ -230,6 +241,7 @@ export async function getNeedsYouActions(
       actions.push({
         id: "assets-maintenance",
         title: "Asset maintenance due",
+        shortTitle: `Arrange maintenance for ${count(maintenance.due, "asset", "assets")}`,
         reason: [maintenance.overdue ? `${maintenance.overdue} overdue` : null, soon ? `${soon} due within 30 days` : null].filter(Boolean).join(", "),
         href: "/assets/overview#overview-attention",
         urgency: maintenance.overdue > 0 ? "high" : "medium",
@@ -241,6 +253,7 @@ export async function getNeedsYouActions(
       actions.push({
         id: "assets-in-repair",
         title: "Assets in repair",
+        shortTitle: `Follow up ${count(inRepairCount, "asset", "assets")} in repair`,
         reason: `${inRepairCount} awaiting return to service`,
         href: "/assets?status=IN_REPAIR",
         urgency: "medium",
@@ -249,13 +262,34 @@ export async function getNeedsYouActions(
     }
   }
 
-  const requestsWaiting = dashboard.stockRequestsWaiting ?? 0;
-  if (requestsWaiting > 0) {
+  // Each stock request to decide on its own, so Home can open it in the side
+  // panel. Approved ones to give out, and any past the ones listed, together.
+  const stockRequests = dashboard.stockRequestsWaiting;
+  const requestsWaiting = stockRequests?.total ?? 0;
+  const listedRequests = stockRequests?.toDecide ?? [];
+  for (const request of listedRequests) {
+    actions.push({
+      id: `stockreq-${request.id}`,
+      title: `${request.forName} asks for stock`,
+      shortTitle: `Approve ${request.forName}'s stock request`,
+      reason: request.neededBy ? `${request.items} · needed by ${formatDisplayDate(request.neededBy)}` : request.items,
+      href: `/assets/inventory/requests/${request.id}`,
+      urgency: "medium",
+      category: "assets",
+      ...(request.neededBy ? { dueInDays: daysFromToday(request.neededBy, todayIsoDate()) } : {}),
+      actionLabel: "Decide",
+      employeeId: request.employeeId,
+      personName: request.forName,
+    });
+  }
+  const otherRequests = requestsWaiting - listedRequests.length;
+  if (otherRequests > 0) {
+    const onlyToGiveOut = otherRequests === (stockRequests?.toIssue ?? 0);
     actions.push({
       id: "stock-requests",
-      title: `${requestsWaiting} stock request${requestsWaiting === 1 ? "" : "s"} waiting for you`,
-      shortTitle: "Stock requests",
-      reason: "To approve or give out",
+      title: `${count(otherRequests, "stock request", "stock requests")} waiting for you`,
+      shortTitle: `${onlyToGiveOut ? "Give out" : "Go through"} ${count(otherRequests, "stock request", "stock requests")}`,
+      reason: onlyToGiveOut ? "Approved, ready to give out" : "To approve or give out",
       href: "/assets/inventory/requests",
       urgency: "medium",
       category: "assets",
@@ -270,7 +304,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: `stock-${alert.itemId}`,
       title: alert.title,
-      shortTitle: alert.name,
+      shortTitle: `Reorder ${alert.name}`,
       reason: alert.message,
       href: dashboard.canReceiveStock ? `/assets/inventory/receive?item=${alert.itemId}` : `/assets/inventory?item=${alert.itemId}`,
       urgency: alert.level === "reorder" ? "medium" : "high",
@@ -283,6 +317,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "stock-more",
       title: `${more} more stock item${more === 1 ? "" : "s"} to reorder`,
+      shortTitle: `Reorder ${count(more, "more stock item", "more stock items")}`,
       reason: "At or below their reorder points",
       href: "/assets/inventory?status=attention",
       urgency: "medium",
@@ -299,7 +334,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: `change-${change.id}`,
       title: `${change.employeeName} asks to change their details`,
-      shortTitle: `${change.employeeName}'s details change`,
+      shortTitle: `Check ${change.employeeName}'s details change`,
       reason: `${listFields(change.fields)} · asked ${formatDisplayDate(change.createdAt.slice(0, 10))}`,
       href: "/people/change-requests",
       urgency: "medium",
@@ -314,6 +349,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "change-requests-personal",
       title: listedChanges.length ? "More personal details changes to review" : "Personal details changes to review",
+      shortTitle: `Check ${count(unlistedChanges, "details change", "details changes")}`,
       reason: `${unlistedChanges} ${listedChanges.length ? "more " : ""}employee request${unlistedChanges === 1 ? "" : "s"} waiting for HR`,
       href: "/people/change-requests",
       urgency: "medium",
@@ -324,6 +360,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "change-requests-bank",
       title: "Bank account changes to review",
+      shortTitle: `Check ${count(bankChanges, "bank account change", "bank account changes")}`,
       reason: `${bankChanges} employee request${bankChanges === 1 ? "" : "s"} waiting for payroll (approve after 3 working days)`,
       href: "/payroll/bank-changes",
       urgency: "medium",
@@ -353,6 +390,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "lifecycle-unassigned",
       title: "Joining and leaving tasks with no one assigned",
+      shortTitle: `Assign ${count(dashboard.unassignedLifecycleTaskCount ?? 0, "joining or leaving task", "joining and leaving tasks")}`,
       reason: `${dashboard.unassignedLifecycleTaskCount} open task${dashboard.unassignedLifecycleTaskCount === 1 ? " has" : "s have"} nobody who can do ${dashboard.unassignedLifecycleTaskCount === 1 ? "it" : "them"}`,
       href: "/people/lifecycle",
       urgency: "medium",
@@ -365,6 +403,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "drafts-employee",
       title: "New people to approve",
+      shortTitle: `Approve ${count(drafts.employee, "new person", "new people")}`,
       reason: `${drafts.employee} entered by someone else, waiting for a second HR person`,
       href: "/people/drafts",
       urgency: "medium",
@@ -375,6 +414,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "drafts-asset",
       title: "New assets to approve",
+      shortTitle: `Approve ${count(drafts.asset, "new asset", "new assets")}`,
       reason: `${drafts.asset} entered by someone else, waiting for approval`,
       href: "/assets/drafts",
       urgency: "medium",
@@ -386,6 +426,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "access-review-due",
       title: "Access review due",
+      shortTitle: "Do the access review",
       reason: "Check who can sign in and what they can do (every 90 days)",
       href: "/administration/access/review",
       urgency: "medium",
@@ -397,6 +438,7 @@ export async function getNeedsYouActions(
   const followUp = (input: {
     id: string;
     title: string;
+    shortTitle: string;
     reason: string;
     href: string;
     dueInDays?: number;
@@ -405,6 +447,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: input.id,
       title: input.title,
+      shortTitle: input.shortTitle,
       reason: input.reason,
       href: input.href,
       urgency: input.high ? "high" : "medium",
@@ -415,38 +458,42 @@ export async function getNeedsYouActions(
   };
 
   if ((dashboard.openPayRunCount ?? 0) > 0) {
-    const count = dashboard.openPayRunCount ?? 0;
+    const n = dashboard.openPayRunCount ?? 0;
     followUp({
       id: "open-pay-run",
-      title: count === 1 ? "A pay period is still open" : `${count} pay periods are still open`,
+      title: n === 1 ? "A pay period is still open" : `${n} pay periods are still open`,
+      shortTitle: `Finish ${n === 1 ? "the open pay period" : `${n} open pay periods`}`,
       reason: dashboard.openPayRunDetail || "Calculate, approve and post",
       href: dashboard.openPayRunHref || "/payroll",
     });
   }
   if ((dashboard.undeliveredPayslipCount ?? 0) > 0) {
-    const count = dashboard.undeliveredPayslipCount ?? 0;
+    const n = dashboard.undeliveredPayslipCount ?? 0;
     followUp({
       id: "payslips-undelivered",
       title: "Payslips not delivered",
-      reason: `${count} posted ${count === 1 ? "slip is" : "slips are"} unreleased, or the email did not send`,
+      shortTitle: `Send ${count(n, "undelivered payslip", "undelivered payslips")}`,
+      reason: `${n} posted ${n === 1 ? "slip is" : "slips are"} unreleased, or the email did not send`,
       href: "/reports/payroll/payslip-delivery",
     });
   }
   if ((dashboard.paymentExceptionCount ?? 0) > 0) {
-    const count = dashboard.paymentExceptionCount ?? 0;
+    const n = dashboard.paymentExceptionCount ?? 0;
     followUp({
       id: "payment-exceptions",
       title: "Payments that did not go through",
-      reason: `${count} returned, failed, or not yet matched`,
+      shortTitle: `Sort out ${count(n, "payment problem", "payment problems")}`,
+      reason: `${n} returned, failed, or not yet matched`,
       href: "/reports/payroll/payment-exceptions",
     });
   }
   if ((dashboard.payrollNotReadyCount ?? 0) > 0) {
-    const count = dashboard.payrollNotReadyCount ?? 0;
+    const n = dashboard.payrollNotReadyCount ?? 0;
     followUp({
       id: "payroll-not-ready",
       title: "People who cannot be paid yet",
-      reason: `${count} ${count === 1 ? "is" : "are"} missing pay details`,
+      shortTitle: `Complete pay details for ${count(n, "person", "people")}`,
+      reason: `${n} ${n === 1 ? "is" : "are"} missing pay details`,
       href: "/reports/payroll/readiness",
     });
   }
@@ -454,6 +501,7 @@ export async function getNeedsYouActions(
     followUp({
       id: "statutory-filing",
       title: "NIS and PAYE are due",
+      shortTitle: "Pay and file NIS and PAYE",
       reason: dashboard.filing.reason,
       href: "/reports/payroll/remittance",
       dueInDays: dashboard.filing.dueInDays,
@@ -464,6 +512,7 @@ export async function getNeedsYouActions(
     followUp({
       id: "td4-due",
       title: "TD4 returns are due",
+      shortTitle: "File the TD4 returns",
       reason: dashboard.td4.reason,
       href: "/reports/payroll/td4",
       dueInDays: dashboard.td4.dueInDays,
@@ -471,28 +520,31 @@ export async function getNeedsYouActions(
     });
   }
   if ((dashboard.missingDocumentCount ?? 0) > 0) {
-    const count = dashboard.missingDocumentCount ?? 0;
+    const n = dashboard.missingDocumentCount ?? 0;
     followUp({
       id: "missing-documents",
       title: "Employee files are incomplete",
-      reason: `${count} ${count === 1 ? "person is" : "people are"} missing a required document`,
+      shortTitle: `Finish ${count(n, "employee file", "employee files")}`,
+      reason: `${n} ${n === 1 ? "person is" : "people are"} missing a required document`,
       href: "/reports/people/missing-documents",
     });
   }
   if ((dashboard.appraisalsWaitingCount ?? 0) > 0) {
-    const count = dashboard.appraisalsWaitingCount ?? 0;
+    const n = dashboard.appraisalsWaitingCount ?? 0;
     followUp({
       id: "appraisals-waiting",
-      title: count === 1 ? "An appraisal is waiting on you" : `${count} appraisals are waiting on you`,
+      title: n === 1 ? "An appraisal is waiting on you" : `${n} appraisals are waiting on you`,
+      shortTitle: `Complete ${count(n, "appraisal", "appraisals")}`,
       reason: "Yours to rate, finalise, or approve",
       href: "/appraisals",
     });
   }
   if ((dashboard.openCaseCount ?? 0) > 0) {
-    const count = dashboard.openCaseCount ?? 0;
+    const n = dashboard.openCaseCount ?? 0;
     followUp({
       id: "open-cases",
-      title: count === 1 ? "1 open case" : `${count} open cases`,
+      title: n === 1 ? "1 open case" : `${n} open cases`,
+      shortTitle: `Follow up ${count(n, "open case", "open cases")}`,
       reason: "Disciplinary and grievance cases still in progress",
       href: "/cases",
     });
@@ -502,6 +554,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: "vacation-forfeiture",
       title: "Mandatory vacation cannot roll over",
+      shortTitle: "Book your mandatory vacation",
       reason: dashboard.vacationForfeitureWarning.message,
       href: "/me/leave/new",
       urgency: dashboard.vacationForfeitureWarning.isUrgent ? "high" : "medium",

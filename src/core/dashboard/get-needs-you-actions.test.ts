@@ -191,7 +191,7 @@ describe("Needs you: contracts ending", () => {
     const contracts = result.actions.filter((action) => action.category === "contracts");
     expect(contracts.map((action) => action.id)).toEqual(["contract-k1"]);
     expect(contracts[0]).toMatchObject({ urgency: "high", employeeId: "e-k1", href: "/people/employees/e-k1/contracts/k1" });
-    expect(contracts[0]!.reason).toMatch(/renew it or let it end/);
+    expect(contracts[0]!.reason).toMatch(/ends \d/);
   });
 });
 
@@ -231,9 +231,22 @@ describe("stock to reorder", () => {
 
 describe("stock requests waiting", () => {
   it("adds one row and counts it under Resources, opening the requests", async () => {
-    const result = await getNeedsYouActions(dashboard({ stockRequestsWaiting: 2 }));
-    expect(result.actions.find((a) => a.id === "stock-requests")).toMatchObject({ title: "2 stock requests waiting for you", href: "/assets/inventory/requests" });
+    const result = await getNeedsYouActions(dashboard({ stockRequestsWaiting: { total: 2, toIssue: 2, toDecide: [] } }));
+    expect(result.actions.find((a) => a.id === "stock-requests")).toMatchObject({ title: "2 stock requests waiting for you", shortTitle: "Give out 2 stock requests", href: "/assets/inventory/requests" });
     expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ count: 2, href: "/assets/inventory/requests" });
+  });
+
+  it("lists the ones to decide by person, and counts each request once", async () => {
+    const toDecide = [{ id: "r1", employeeId: "e1", forName: "Sam Reid", items: "2 × A4 paper", neededBy: null }];
+    const result = await getNeedsYouActions(dashboard({ stockRequestsWaiting: { total: 3, toIssue: 1, toDecide } }));
+    expect(result.actions.find((a) => a.id === "stockreq-r1")).toMatchObject({
+      shortTitle: "Approve Sam Reid's stock request",
+      reason: "2 × A4 paper",
+      href: "/assets/inventory/requests/r1",
+      personName: "Sam Reid",
+    });
+    expect(result.actions.find((a) => a.id === "stock-requests")).toMatchObject({ shortTitle: "Go through 2 stock requests" });
+    expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ count: 3 });
   });
 });
 

@@ -75,3 +75,13 @@ export function stillToHold(line: { quantity: Milli; issued: Milli; held: Milli 
 export function settledStatus(lines: { quantity: Milli; issued: Milli }[]): "ISSUED" | "APPROVED" {
   return lines.length > 0 && lines.every((l) => l.issued >= l.quantity) ? "ISSUED" : "APPROVED";
 }
+
+/** "2 × A4 paper, 1 × Stapler and 3 more". */
+export function itemsSummary(lines: { quantity: { toString(): string }; item: { name: string } }[]): string {
+  const shown = lines.slice(0, 2).map((l) => `${Number(l.quantity.toString()).toLocaleString("en-TT")} × ${l.item.name}`);
+  return lines.length > 2 ? `${shown.join(", ")} and ${lines.length - 2} more` : shown.join(", ");
+}
+
+export function requestPersonName(p: { firstName: string; lastName: string; preferredName?: string | null }): string {
+  return `${p.preferredName?.trim() || p.firstName} ${p.lastName}`.trim();
+}

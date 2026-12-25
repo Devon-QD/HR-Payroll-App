@@ -61,18 +61,32 @@ export type HomeSlotId =
  * is hidden, rather than stretching across the page alone. The two manager
  * cards have a row to themselves, and one alone fills it.
  */
-export function arrangeHomeCards(visible: readonly HomeSlotId[]): {
+export function arrangeHomeCards(visible: readonly HomeSlotId[], nothingWaiting = false): {
   lead: HomeSlotId[];
   team: HomeSlotId[];
   more: HomeSlotId[];
 } {
   const has = (id: HomeSlotId) => visible.includes(id);
   const lead: HomeSlotId[] = has("needs-you")
-    ? (["needs-you", "coming-up"] as const).filter(has)
+    ? (nothingWaiting ? (["needs-you"] as const) : (["needs-you", "coming-up"] as const)).filter(has)
     : [];
   const team = (["approvals", "team"] as const).filter(has);
-  const more = (["coming-up", "for-you", "announcements", "help"] as const).filter(
-    (id) => has(id) && !lead.includes(id),
-  );
+  // All clear: the slim message has the top row, and Coming up sits beside the rest.
+  const order = nothingWaiting && has("needs-you")
+    ? (["for-you", "announcements", "help", "coming-up"] as const)
+    : (["coming-up", "for-you", "announcements", "help"] as const);
+  const more = order.filter((id) => has(id) && !lead.includes(id));
   return { lead, team, more };
 }
+
+/**
+ * The order of Home. With work waiting, the decisions come first and the
+ * numbers after; with nothing waiting (or Needs you hidden), the numbers do.
+ */
+export function homeLayout({ needsYouShown, waiting }: { needsYouShown: boolean; waiting: number }): "work-first" | "clear" | "numbers-first" {
+  if (!needsYouShown) return "numbers-first";
+  return waiting > 0 ? "work-first" : "clear";
+}
+
+/** Cards that say nothing today fold into the All clear line, and come back when they have news. */
+export type ClearItem = { id: string; label: string; href: string | null };
