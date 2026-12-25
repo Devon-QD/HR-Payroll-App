@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.242.0",
+    "title": "Clearer payroll screens",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Pay run** shows one row of five steps (calculated, check problems, approve, post, pay and release) with who did each, then one row of totals from gross to net pay.",
+                "children": []
+              },
+              {
+                "text": "**Problems on a pay run** are grouped, so the same thing for ten people is one line that opens. Changes in net pay show last time, this run, the difference and why.",
+                "children": []
+              },
+              {
+                "text": "**Readiness** lists who can't be paid first, then who has something to check. Each person shows what to fix, with a button to the place to fix it. The yearly checklist is one line until there is something to do.",
+                "children": []
+              },
+              {
+                "text": "**Salaries** has one line for each person, with totals at the top and bottom. Taxable pay shows under gross only when the two differ.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Pay is worked out exactly as before. Only the screens changed."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": false
+  },
+  {
     "version": "v0.241.0",
     "title": "Pay safety",
     "sections": [

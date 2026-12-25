@@ -1,9 +1,6 @@
 import { expect, test, type Page } from "playwright/test";
 
-/**
- * Who did what on STAGING: a pay run names who created, approved and posted
- * it on every tab, and says which steps are still to come. Read only.
- */
+/** Pay run, Readiness and Salaries on STAGING. Reads only; changes nothing. */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
@@ -19,7 +16,6 @@ async function signIn(page: Page) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 
-/** Pay run, Readiness and Salaries on STAGING. Reads only; changes nothing. */
 const noSideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 

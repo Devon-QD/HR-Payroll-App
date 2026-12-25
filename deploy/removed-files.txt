@@ -250,6 +250,7 @@ src/modules/payroll/actions/manage-statutory-rate.ts
 src/modules/payroll/components/ach-export-settings-toggle.tsx
 src/modules/payroll/components/employee-payment-history-report.tsx
 src/modules/payroll/components/financial-institutions-manager.tsx
+src/modules/payroll/components/pay-run-close-checklist.tsx
 src/modules/payroll/components/payroll-reports-hub.tsx
 src/modules/payroll/components/statutory-rate-form.tsx
 src/modules/payroll/data/get-employee-payment-history.ts
