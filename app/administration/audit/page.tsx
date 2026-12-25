@@ -32,7 +32,7 @@ export default async function AuditPage({
 }) {
   const access = await getUserCapabilities();
   if (!access) redirect("/login");
-  if (!access.can("administration.view")) notFound();
+  if (!access.can("administration.view") || !access.can("audit.view")) notFound();
   const params = await searchParams;
 
   const filters: AuditFilters = {

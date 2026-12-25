@@ -85,7 +85,7 @@ test("the administrator sets a temporary password and the person signs in", asyn
   await page.waitForURL(/\/administration\/access\/users\/[^/]+\/edit/, { timeout: 30_000 });
   await page.locator('input[name="newPassword"]').fill(TEMP_PASSWORD);
   await page.locator('input[name="confirmPassword"]').fill(TEMP_PASSWORD);
-  await expect(page.locator('input[name="mustChangePassword"]')).toBeChecked();
+  await expect(page.getByText(/must choose their own at their next sign-in/)).toBeVisible();
   await page.getByRole("button", { name: "Reset password" }).click();
   await expect(page.getByText("Password updated. E2E must change it on next sign-in.").first()).toBeVisible();
 

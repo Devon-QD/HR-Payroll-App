@@ -59,9 +59,10 @@ export function PaymentInstructionImportForm() {
         <p className="text-sm text-muted-foreground">
           Import employee payment instructions linked to HR employees. Required
           columns match ACH needs: holder name, institution, account number,
-          Savings/Chequing. Branch/Transit is optional. Active instructions are
-          never overwritten silently — use{" "}
-          <strong>UPDATE_EXPLICIT</strong> to supersede (history retained).
+          Savings/Chequing. Branch/Transit is optional. Nothing changes
+          straight away: each person&apos;s accounts wait under Bank changes until
+          another payroll person approves them. To replace accounts already on
+          file, choose <strong>Update explicit</strong>.
         </p>
         <Button
           nativeButton={false}
@@ -151,7 +152,7 @@ export function PaymentInstructionImportForm() {
               value="1"
               disabled={commitPending || !preview.ok}
             >
-              Confirm & save
+              Send for approval
             </Button>
           </form>
           {commitState.message ? (

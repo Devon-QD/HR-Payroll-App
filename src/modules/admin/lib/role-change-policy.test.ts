@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   roleChangeDeniedReason,
+  roleEditDeniedReason,
   superAdministratorChangeDeniedReason,
 } from "@/src/modules/admin/lib/role-change-policy";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -139,5 +140,26 @@ describe("Super Administrator assignment (role catalogue §2.4)", () => {
     expect(
       roleChangeDeniedReason({ ...base, actor: administrator, targetUserId: "other", roleCode: "SYSTEM_ADMINISTRATOR" }),
     ).toMatch(/System Administrator/);
+  });
+});
+
+describe("roleEditDeniedReason", () => {
+  const edit = (who: UserCapabilities, roleCode: string | null, current: string[], next: string[]) =>
+    roleEditDeniedReason({ actor: who, roleCode, currentPermissionCodes: current, nextPermissionCodes: next });
+
+  it("refuses changes to a role the person holds, administrators included", () => {
+    expect(edit(actor({ roleCodes: ["DESK_LEAD"] }), "DESK_LEAD", [], [])).toMatch(/You hold this role/);
+    expect(edit(actor({ roleCodes: ["ADMINISTRATOR", "DESK_LEAD"] }), "DESK_LEAD", [], ["payroll.manage"])).toMatch(/You hold this role/);
+  });
+  it("lets an administrator set up roles for other people", () => {
+    expect(edit(actor({ roleCodes: ["ADMINISTRATOR"] }), null, [], ["payroll.manage"])).toBeNull();
+  });
+  it("stops anyone else adding what they don't hold, but leaves what is already there", () => {
+    expect(edit(actor(), "CLERK", [], ["payroll.manage"])).toMatch(/payroll\.manage/);
+    expect(edit(actor(), "CLERK", ["payroll.manage"], ["payroll.manage", "people.manage"])).toBeNull();
+    expect(edit(actor(), "CLERK", ["payroll.manage"], [])).toBeNull();
+  });
+  it("leaves system administrators alone", () => {
+    expect(edit(actor({ isSystemAdmin: true, roleCodes: ["X"] }), "X", [], ["payroll.manage"])).toBeNull();
   });
 });

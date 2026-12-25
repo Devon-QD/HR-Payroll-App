@@ -49,6 +49,32 @@ export function superAdministratorChangeDeniedReason(input: {
 }
 
 /**
+ * Returns an error message when `actor` may not save changes to a role.
+ * Nobody widens their own access by editing a role they hold, and only an
+ * administrator can put permissions on a role that they don't hold
+ * themselves. System administrators already hold everything.
+ */
+export function roleEditDeniedReason(input: {
+  actor: PolicyActor;
+  /** Null for a new role. */
+  roleCode: string | null;
+  currentPermissionCodes: readonly string[];
+  nextPermissionCodes: readonly string[];
+}): string | null {
+  const { actor } = input;
+  if (actor.isSystemAdmin) return null;
+  if (input.roleCode && actor.roleCodes.includes(input.roleCode)) {
+    return "You hold this role, so you can't change it yourself. Ask another administrator.";
+  }
+  if (actor.roleCodes.includes(ADMINISTRATOR_ROLE_CODE)) return null;
+  const allowed = new Set([...actor.permissions, ...input.currentPermissionCodes]);
+  const added = input.nextPermissionCodes.filter((code) => !allowed.has(code));
+  return added.length > 0
+    ? `You can't add permissions you don't hold yourself (${added.slice(0, 3).join(", ")}${added.length > 3 ? "…" : ""}). Ask an administrator.`
+    : null;
+}
+
+/**
  * Returns an error message when `actor` may not grant/revoke `role`.
  * System (and super) administrators may change any role except Super
  * Administrator, which has its own gate. Administrators (§2.4 #11) manage

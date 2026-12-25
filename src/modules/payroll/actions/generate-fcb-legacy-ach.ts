@@ -21,6 +21,8 @@ import {
   isEncryptedAccountNumber,
 } from "@/src/modules/payroll/lib/bank-account-crypto";
 import { resolveFirstCitizensAbaNumber } from "@/src/modules/payroll/lib/payment-instructions";
+import { bankFileApprovalBlocker } from "@/src/modules/payroll/lib/bank-file-approval";
+import { isPayrollBankingFeatureEnabled, PAYROLL_BANKING_FEATURE_FLAGS } from "@/src/modules/payroll/lib/payroll-banking-flags";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { createAchPaymentBatch } from "@/src/modules/payroll/services/ach-payment-batch";
 import { invalidateAchBatchesIfPayrollChanged } from "@/src/modules/payroll/services/invalidate-ach-batches";
@@ -186,6 +188,18 @@ export async function generateFcbLegacyAchFromPayRun(
   });
   if (!batch) {
     return { status: "error", message: "We couldn't find this bank file. It may have been deleted — refresh the page." };
+  }
+
+  // The same approval settings as the Payments page.
+  const approvalRequired = (
+    await Promise.all([
+      isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.ACH_FILE_APPROVAL_REQUIRED),
+      isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.PAYMENT_BATCH_APPROVAL_REQUIRED),
+    ])
+  ).some(Boolean);
+  const approvalBlocker = bankFileApprovalBlocker({ approvalRequired, status: batch.status, approvedAt: batch.approvedAt });
+  if (approvalBlocker) {
+    return { status: "error", message: approvalBlocker };
   }
 
   const isRegen =

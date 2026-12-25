@@ -10,7 +10,9 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getLoginBranding } from "@/src/modules/admin/data/get-application-chrome";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { isMfaEnforced } from "@/src/modules/auth/data/mfa-switch";
 import { isSignInAllowed } from "@/src/modules/auth/lib/account-status";
+import { setMfaChallengeCookie } from "@/src/modules/auth/lib/mfa-challenge-cookie";
 import {
   hashPasswordAsync,
   validateNewPassword,
@@ -27,6 +29,7 @@ import {
   issueAuthToken,
   sendAccountLinkEmail,
 } from "@/src/modules/auth/services/auth-tokens";
+import { getActiveMfaFactor } from "@/src/modules/auth/services/user-mfa";
 import {
   createUserSession,
   revokeAllUserSessions,
@@ -241,6 +244,16 @@ export async function completePasswordLink(
       message:
         "This link has expired or was already used. Request a new one from the sign-in page.",
     };
+  }
+
+  // The link stands in for the password only. Someone with an authenticator
+  // still gives a code, as at any other sign-in.
+  if (
+    (await isMfaEnforced(outcome.organizationId)) &&
+    (await getActiveMfaFactor(outcome.id))
+  ) {
+    await setMfaChallengeCookie({ userId: outcome.id, next: "/" });
+    redirect("/login/mfa");
   }
 
   const session = await createUserSession({

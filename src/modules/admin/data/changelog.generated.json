@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.243.0",
+    "title": "Security and control",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Bank accounts:** when payroll adds, changes, imports or removes someone's bank account, another payroll person approves it under **Payroll → Bank changes** before it is used. This includes a new person's first account. The employee is told when it is entered and when it is decided. Whoever entered it can withdraw it.",
+                "children": []
+              },
+              {
+                "text": "**Two-step verification** can't be switched off for everyone without a fresh code.",
+                "children": []
+              },
+              {
+                "text": "**Setting someone's password** needs a fresh code. The person is told, and always chooses their own at their next sign-in.",
+                "children": []
+              },
+              {
+                "text": "**Your own role** can't be changed by you, unless you are a system administrator.",
+                "children": []
+              },
+              {
+                "text": "**Password reset links** still ask for the second step if the person uses one.",
+                "children": []
+              },
+              {
+                "text": "**Bank file:** the main button now follows the same approval settings as the payments page.",
+                "children": []
+              },
+              {
+                "text": "**Audit trail:** pay amounts and bank details are hidden from people who can't see pay.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": false
+  },
+  {
     "version": "v0.242.0",
     "title": "Clearer payroll screens",
     "sections": [
@@ -83,7 +130,7 @@
       }
     ],
     "deployedOn": "2026-12-25",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.240.0",

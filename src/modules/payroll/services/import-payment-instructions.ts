@@ -8,15 +8,17 @@ import {
   type PaymentInstructionImportPreview,
 } from "@/src/modules/payroll/lib/payment-instruction-import";
 import { accountNumberLastFour } from "@/src/modules/payroll/lib/employee-bank-account-adapter";
-import { replaceEmployeeBankSetup } from "@/src/modules/payroll/services/replace-employee-bank-setup";
-import { getSetupBankingFlags } from "@/src/modules/payroll/data/get-payroll-banking-features";
-import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
 import {
-  isPayrollBankingFeatureEnabled,
-  PAYROLL_BANKING_FEATURE_FLAGS,
-} from "@/src/modules/payroll/lib/payroll-banking-flags";
+  announcePayrollBankChanges,
+  NOBODY_TO_APPROVE,
+  otherBankChangeApprovers,
+  requestPayrollBankChange,
+  type RequestedBankChange,
+} from "@/src/modules/payroll/services/payroll-bank-change";
+import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
 
 export type PaymentInstructionImportCommitSummary = {
+  /** Rows waiting for another payroll person: first accounts, and changes. */
   created: number;
   updated: number;
   skipped: number;
@@ -85,7 +87,7 @@ export async function loadPaymentInstructionImportContext(
   existingActiveKeys: Set<string>;
   employeesByNumber: Map<
     string,
-    { id: string; employeeNumber: string }
+    { id: string; employeeNumber: string; firstName: string; lastName: string }
   >;
 }> {
   const employees = await prisma.employee.findMany({
@@ -93,6 +95,8 @@ export async function loadPaymentInstructionImportContext(
     select: {
       id: true,
       employeeNumber: true,
+      firstName: true,
+      lastName: true,
       bankAccounts: {
         where: { isActive: true },
         select: { accountNumber: true, accountNumberLastFour: true },
@@ -122,9 +126,9 @@ export async function loadPaymentInstructionImportContext(
 
 /**
  * Commit an import. The server parses and validates the CSV again here, so
- * nothing the browser sends back after the preview is trusted. Never silently
- * overwrites — UPDATE_EXPLICIT soft-deactivates prior active instructions and
- * creates new rows (history kept).
+ * nothing the browser sends back after the preview is trusted. Nothing on file
+ * changes here: each person's accounts wait in Bank changes until another
+ * payroll person approves them. UPDATE_EXPLICIT may replace accounts on file.
  */
 export async function commitPaymentInstructionImport(input: {
   organizationId: string;
@@ -160,26 +164,11 @@ export async function commitPaymentInstructionImport(input: {
     };
   }
 
-  const [setupFlags, fixedAmountEnabled, remainderEnabled, institutions] = await Promise.all([
-    getSetupBankingFlags(),
-    isPayrollBankingFeatureEnabled(
-      PAYROLL_BANKING_FEATURE_FLAGS.FIXED_AMOUNT_ALLOCATION_ENABLED,
-    ),
-    isPayrollBankingFeatureEnabled(
-      PAYROLL_BANKING_FEATURE_FLAGS.REMAINDER_ALLOCATION_ENABLED,
-    ),
-    prisma.financialInstitution.findMany({
-      where: { isActive: true, isSelectableForEmployees: true },
-      select: { id: true, displayName: true, shortName: true, legalName: true },
-    }),
-  ]);
-  const flags = {
-    splitDepositEnabled: setupFlags.splitDepositEnabled,
-    fixedAmountEnabled,
-    percentageEnabled: setupFlags.percentageAllocationEnabled,
-    remainderEnabled,
-    multipleAccountsEnabled: setupFlags.multipleAccountsEnabled,
-  };
+  const institutions = await prisma.financialInstitution.findMany({
+    where: { isActive: true, isSelectableForEmployees: true },
+    select: { id: true, displayName: true, shortName: true, legalName: true },
+  });
+  const requests: RequestedBankChange[] = [];
 
   // Group valid rows by employee — each employee gets a replace of their import rows.
   const byEmployee = new Map<
@@ -228,20 +217,17 @@ export async function commitPaymentInstructionImport(input: {
     };
 
     try {
-      await prisma.$transaction(async (tx) => {
-        const result = await replaceEmployeeBankSetup(tx, {
+      if (!(await otherBankChangeApprovers(input.organizationId, input.actorUserId, employee.id)).length) {
+        throw new Error(NOBODY_TO_APPROVE);
+      }
+      const request = await prisma.$transaction((tx) =>
+        requestPayrollBankChange(tx, {
           organizationId: input.organizationId,
-          employeeId: employee.id,
-          createdByUserId: input.actorUserId,
-          changeReason: `Bulk import (${input.mode})`,
-          dataSource: "IMPORT",
-          flags: {
-            splitDepositEnabled: flags.splitDepositEnabled,
-            fixedAmountEnabled: flags.fixedAmountEnabled,
-            percentageEnabled: flags.percentageEnabled,
-            remainderEnabled: flags.remainderEnabled,
-            multipleAccountsEnabled: flags.multipleAccountsEnabled,
-          },
+          employee,
+          actorUserId: input.actorUserId,
+          source: "IMPORT",
+          note: "From an import file",
+          audit: input.audit,
           accounts: rows.map((row, index) => {
             const fi = resolveFi(row.financialInstitution);
             const isPrimary =
@@ -267,17 +253,11 @@ export async function commitPaymentInstructionImport(input: {
               isPrimary,
               effectiveFrom: row.effectiveFrom,
               effectiveTo: row.effectiveTo,
-              dataSource: "IMPORT" as const,
-              verificationStatus: row.verificationStatus,
-              isVerified: row.verificationStatus === "VERIFIED",
-              changeReason: `Bulk import row for ${employeeNumber}`,
             };
           }),
-        });
-        if (result.error) {
-          throw new Error(result.error);
-        }
-      });
+        }),
+      );
+      requests.push(request);
 
       if (hadActive) {
         summary.updated += rows.length;
@@ -294,6 +274,12 @@ export async function commitPaymentInstructionImport(input: {
     }
   }
 
+  await announcePayrollBankChanges({
+    organizationId: input.organizationId,
+    actorUserId: input.actorUserId,
+    requests,
+  });
+
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,
     organizationId: input.organizationId,
@@ -301,7 +287,7 @@ export async function commitPaymentInstructionImport(input: {
     action: "IMPORT_PAYMENT_INSTRUCTIONS",
     entityType: "EmployeeBankAccount",
     entityId: input.organizationId,
-    description: `Imported payment instructions (${input.mode}): created ${summary.created}, updated ${summary.updated}, skipped ${summary.skipped}, failed ${summary.failed}.`,
+    description: `Sent imported payment instructions for approval (${input.mode}): new ${summary.created}, changed ${summary.updated}, skipped ${summary.skipped}, failed ${summary.failed}.`,
     newValues: {
       mode: input.mode,
       created: summary.created,

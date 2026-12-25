@@ -10,11 +10,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useToastAction } from "@/src/lib/use-toast-action";
-import { type ChangeRequestFormState, decideChangeRequest } from "@/src/modules/hr/actions/employee-change-requests";
+import { type ChangeRequestFormState, decideChangeRequest, withdrawEnteredBankChange } from "@/src/modules/hr/actions/employee-change-requests";
 import { ChangeLines, STATUS_LABEL } from "@/src/modules/hr/components/my-details-changes";
 import type { ChangeRequestRow } from "@/src/modules/hr/data/get-employee-change-requests";
 
 const idle: ChangeRequestFormState = { status: "idle", message: "" };
+
+/** The person who entered a bank change can take it back until it's decided. */
+export function WithdrawEnteredForm({ requestId }: { requestId: string }) {
+  const [action, pending] = useToastAction(withdrawEnteredBankChange, idle);
+  return (
+    <form action={action}>
+      <input type="hidden" name="requestId" value={requestId} />
+      <Button type="submit" variant="outline" size="sm" disabled={pending}>
+        Withdraw
+      </Button>
+    </form>
+  );
+}
 
 export function DecideForm({ row, viewerUserId, viewerEmployeeId, now, onDone }: {
   row: ChangeRequestRow;
@@ -27,6 +40,14 @@ export function DecideForm({ row, viewerUserId, viewerEmployeeId, now, onDone }:
   const [rejecting, setRejecting] = useState(false);
   const [action, pending] = useToastAction(decideChangeRequest, idle, () => onDone?.(rejecting ? "rejected" : "approved"));
 
+  if (row.enteredByPayroll && row.requestedByUserId === viewerUserId) {
+    return (
+      <div className="flex flex-col gap-2 sm:items-end">
+        <p className="text-xs text-muted-foreground">You entered this, so another payroll person approves it.</p>
+        <WithdrawEnteredForm requestId={row.id} />
+      </div>
+    );
+  }
   const own = row.requestedByUserId === viewerUserId || row.employee.id === viewerEmployeeId;
   if (own) return <p className="text-xs text-muted-foreground">Someone else decides changes to your own record.</p>;
   const waiting = row.kind === "BANK" && row.availableFrom && row.availableFrom > now;
@@ -114,6 +135,7 @@ export function ChangeRequestQueue({
                     <span className="text-xs text-muted-foreground">
                       #{row.employee.number}
                     </span>
+                    {row.enteredByPayroll ? <Badge variant="info">Entered by payroll</Badge> : null}
                   </div>
                   <WhoDidWhat steps={row.people} />
                   <ChangeLines row={row} />

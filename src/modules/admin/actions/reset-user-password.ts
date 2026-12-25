@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  NotificationSeverity,
   UserAccountStatus,
   UserAuthTokenPurpose,
 } from "@/generated/prisma/client";
@@ -13,6 +14,7 @@ import {
   validateNewPassword,
 } from "@/src/modules/auth/lib/password";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { assertCanManageUserAccount } from "@/src/modules/admin/lib/privilege-ceiling";
 import {
@@ -20,6 +22,7 @@ import {
   sendAccountLinkEmail,
 } from "@/src/modules/auth/services/auth-tokens";
 import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
+import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 export type ResetUserPasswordFormState = {
   status: "idle" | "success" | "error";
@@ -51,7 +54,8 @@ export async function resetUserPassword(
   const userId = textValue(formData, "userId").trim();
   const newPassword = textValue(formData, "newPassword");
   const confirmPassword = textValue(formData, "confirmPassword");
-  const mustChangePassword = formData.get("mustChangePassword") === "on";
+  // Always: a password someone else typed is never the one they keep.
+  const mustChangePassword = true;
 
   const fieldErrors: Record<string, string> = {};
 
@@ -115,6 +119,13 @@ export async function resetUserPassword(
     };
   }
 
+  const stepUp = await requireRecentMfa({
+    next: `/administration/access/users/${target.id}`,
+  });
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
+  }
+
   const passwordHash = await hashPasswordAsync(newPassword);
 
   const { ipAddress, userAgent, clientHostName } =
@@ -165,15 +176,33 @@ export async function resetUserPassword(
     });
   });
 
+  // Always sent, whatever their notice settings: an unexpected one is how
+  // somebody finds out. The reset stands even if the notice can't be sent.
+  await createSystemNotification({
+    title: "Your password was reset",
+    message: "An administrator set a new password for you and signed you out everywhere. If you didn't ask for this, tell HR or another administrator straight away.",
+    severity: NotificationSeverity.WARNING,
+    moduleKey: "identity",
+    actionUrl: "/account/security",
+    relatedType: "User",
+    relatedId: target.id,
+    recipients: [
+      {
+        userId: target.id,
+        email: target.email,
+        name: `${target.firstName} ${target.lastName}`,
+        sendEmail: true,
+      },
+    ],
+  }).catch((error) => console.error("Password reset notice failed:", error));
+
   revalidatePath(`/administration/access/users/${target.id}`);
   revalidatePath(`/administration/access/users/${target.id}/edit`);
   revalidatePath("/administration/access");
 
   return {
     status: "success",
-    message: mustChangePassword
-      ? `Password updated. ${target.firstName} must change it on next sign-in.`
-      : `Password updated for ${target.firstName} ${target.lastName}.`,
+    message: `Password updated. ${target.firstName} has been told and must choose their own at next sign-in.`,
   };
 }
 

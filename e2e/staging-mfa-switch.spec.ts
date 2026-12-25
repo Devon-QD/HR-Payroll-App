@@ -4,10 +4,11 @@ import { expect, test, type Browser, type Page } from "playwright/test";
  * Settings → Two-step verification on STAGING (owner, 5 Dec 2026): the
  * admin switches it off for the whole site, someone with an authenticator
  * app signs in with just the password, Account → Security says it is off;
- * switched back on, the same person is asked for a code again. Then puts
- * the switch back the way it found it: production has it off, and leaving it
- * on blocks every privileged staging account whose 7-day set-up grace (copied
- * from production) has run out, so later specs see "Page not found".
+ * switched back on, the same person is asked for a code again, and nobody
+ * switches it off again without one. So this runs last on its own: run-e2e.sh
+ * switches it off in the staging database before and after, because leaving
+ * it on blocks every privileged staging account whose 7-day set-up grace
+ * (copied from production) has run out.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const MFA_USER = process.env.E2E_MFA_USER_EMAIL ?? "";
@@ -46,38 +47,37 @@ async function setSwitch(page: Page, on: boolean) {
   else await expect(page.getByTestId("mfa-switch-toggle")).not.toBeChecked({ timeout: SETTLE });
 }
 
-test("two-step verification can be switched off for the whole site and back on", async ({ browser }) => {
+test("two-step verification: off lets people in with a password; once on, switching it off needs a fresh code", async ({ browser }) => {
   const admin = await signIn(browser, ADMIN);
   // Administrators reach the site-wide switch from their own Security page.
   await admin.goto("/account/security");
   await admin.getByTestId("mfa-site-switch-link").click();
   await admin.waitForURL(/\/settings\/security/, { timeout: SETTLE });
-  await expect(admin.getByTestId("mfa-switch-toggle")).toBeVisible({ timeout: SETTLE });
-  const wasOn = await admin.getByTestId("mfa-switch-toggle").isChecked();
-  try {
-    await setSwitch(admin, false);
-    await expect(admin.getByTestId("mfa-switch-off-warning")).toBeVisible();
-    await admin.goto("/account/security");
-    await expect(admin.getByTestId("mfa-off-notice")).toBeVisible({ timeout: SETTLE });
-
-    if (MFA_USER) {
-      const user = await signIn(browser, MFA_USER);
-      expect(new URL(user.url()).pathname).not.toMatch(/^\/login/);
-      console.log(`mfa-switch: ${MFA_USER} (has an authenticator) signed in with just the password while off`);
-      await user.context().close();
-    }
-  } finally {
-    await setSwitch(admin, true);
-  }
+  await expect(admin.getByTestId("mfa-switch-toggle")).not.toBeChecked({ timeout: SETTLE });
+  await expect(admin.getByTestId("mfa-switch-off-warning")).toBeVisible();
   await admin.goto("/account/security");
-  await expect(admin.getByRole("heading", { name: "Security" }).first()).toBeVisible({ timeout: SETTLE });
-  await expect(admin.getByTestId("mfa-off-notice")).toHaveCount(0);
+  await expect(admin.getByTestId("mfa-off-notice")).toBeVisible({ timeout: SETTLE });
+  if (MFA_USER) {
+    const user = await signIn(browser, MFA_USER);
+    expect(new URL(user.url()).pathname).not.toMatch(/^\/login/);
+    await user.context().close();
+  }
 
+  await setSwitch(admin, true);
   if (MFA_USER) {
     const user = await submitPassword(browser, MFA_USER);
     await user.waitForURL(/\/login\/mfa/, { timeout: SETTLE });
-    console.log(`mfa-switch: back on, ${MFA_USER} is asked for a code again`);
     await user.context().close();
   }
-  if (!wasOn) await setSwitch(admin, false);
+
+  // This session never gave a code, so it can't take the check away.
+  await admin.goto("/settings/security");
+  const toggle = admin.getByTestId("mfa-switch-toggle");
+  if (await toggle.isVisible({ timeout: 5_000 }).catch(() => false)) {
+    await toggle.setChecked(false);
+    await admin.getByTestId("mfa-switch-form").getByRole("button", { name: "Save" }).click();
+    await expect(admin.getByText(/two-step verification\. Set up an authenticator|Confirm it's you first/).first()).toBeVisible({ timeout: SETTLE });
+    await admin.reload();
+    await expect(admin.getByTestId("mfa-switch-toggle")).toBeChecked({ timeout: SETTLE });
+  }
 });

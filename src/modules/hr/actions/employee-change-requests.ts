@@ -63,6 +63,8 @@ import {
   isPayrollBankingFeatureEnabled,
   PAYROLL_BANKING_FEATURE_FLAGS,
 } from "@/src/modules/payroll/lib/payroll-banking-flags";
+import { isPayrollBankChange, payrollBankChangeSummary, payrollShareLabel } from "@/src/modules/payroll/lib/payroll-bank-change";
+import { applyPayrollBankChange, tellEmployeeAboutBankChange } from "@/src/modules/payroll/services/payroll-bank-change";
 import { OTHER_FINANCIAL_INSTITUTION_ID } from "@/src/modules/payroll/lib/tt-financial-institutions";
 import { replaceEmployeeBankSetup } from "@/src/modules/payroll/services/replace-employee-bank-setup";
 
@@ -496,8 +498,65 @@ export async function withdrawChangeRequest(
     return result.count;
   });
   if (updated !== 1) return { status: "error", message: "This request can no longer be withdrawn." };
+  const request = await prisma.employeeChangeRequest.findUnique({ where: { id }, select: { requestedByUserId: true } });
+  if (request && request.requestedByUserId !== actor.userId) {
+    // Payroll entered it: tell them the employee stopped it.
+    await notifyWithPreferences({
+      type: "profile_changes",
+      userIds: [request.requestedByUserId],
+      title: "Bank change stopped by the employee",
+      message: `${employee.firstName} ${employee.lastName} withdrew the bank change you entered. Check with them before sending another.`,
+      actionUrl: "/payroll/bank-changes",
+      relatedType: "EmployeeChangeRequest",
+      relatedId: id,
+    }).catch((error) => console.error("[change-requests] notify payroll failed:", error));
+    revalidatePath(`/payroll/employees/${employee.id}`);
+  }
   revalidateAll(employee.id);
   return { status: "success", message: "Request withdrawn." };
+}
+
+/** Payroll takes back a bank change they entered, before anyone decides it. */
+export async function withdrawEnteredBankChange(
+  _previous: ChangeRequestFormState,
+  formData: FormData,
+): Promise<ChangeRequestFormState> {
+  const session = await requireActor("payroll.setup", "payroll.manage", "payroll.bank_accounts.update", "payroll.payment_instructions.import");
+  if (!session.ok) return { status: "error", message: session.message };
+  const actor = session.actor;
+  const request = await prisma.employeeChangeRequest.findUnique({ where: { id: text(formData, "requestId") } });
+  if (!request || request.kind !== "BANK" || request.requestedByUserId !== actor.userId || !isPayrollBankChange(request.changes)) {
+    return { status: "error", message: "Only the person who entered this change can withdraw it." };
+  }
+  const metadata = await getAuditRequestMetadata(formData);
+  const withdrawn = await prisma.$transaction(async (tx) => {
+    const result = await tx.employeeChangeRequest.updateMany({
+      where: { id: request.id, status: "PENDING" },
+      data: { status: "WITHDRAWN", decidedByUserId: actor.userId, decidedAt: new Date() },
+    });
+    if (result.count !== 1) return false;
+    await recordAuditEvent(tx, {
+      userId: actor.userId,
+      organizationId: request.organizationId,
+      moduleKey: "payroll",
+      action: "WITHDRAW",
+      entityType: "EmployeeChangeRequest",
+      entityId: request.id,
+      description: "Withdrew a bank change entered by payroll.",
+      ...metadata,
+    });
+    return true;
+  });
+  if (!withdrawn) return { status: "error", message: "This change has already been decided." };
+  await tellEmployeeAboutBankChange({
+    employeeId: request.employeeId,
+    requestId: request.id,
+    title: "Your pay account stays the same",
+    message: "Payroll withdrew the change they had entered to your pay account.",
+  });
+  revalidateAll(request.employeeId);
+  revalidatePath(`/payroll/employees/${request.employeeId}`);
+  return { status: "success", message: "Change withdrawn." };
 }
 
 /** Institution ids for bank accounts: an id as-is, a catalogue key looked up, "other" as none. */
@@ -598,7 +657,32 @@ export async function decideChangeRequest(
         });
       }
 
-      if (decision === "APPROVE" && request.kind === "BANK") {
+      if (decision === "APPROVE" && request.kind === "BANK" && isPayrollBankChange(request.changes)) {
+        const change = request.changes;
+        await applyPayrollBankChange(tx, {
+          organizationId: employee.organizationId,
+          employeeId: employee.id,
+          requestId: request.id,
+          requestedByUserId: request.requestedByUserId,
+          change,
+          now,
+        });
+        await recordAuditEvent(tx, {
+          userId: actor.userId,
+          organizationId: employee.organizationId,
+          moduleKey: "payroll",
+          action: "UPDATE",
+          entityType: "EmployeeBankAccount",
+          entityId: employee.id,
+          description: `Approved payroll's bank change for ${employee.employeeNumber}: paid to ${payrollBankChangeSummary(change)} from now on.`,
+          newValues: {
+            accounts: change.accounts.map((a) => ({ bankName: a.bankName, last4: a.accountNumberLastFour, share: payrollShareLabel(a) })),
+            requestId: request.id,
+            enteredByUserId: request.requestedByUserId,
+          },
+          ...metadata,
+        });
+      } else if (decision === "APPROVE" && request.kind === "BANK") {
         // Build the full new setup. Change-or-add requests (v3) apply to the
         // accounts on file now; older requests list the whole setup.
         type SetupRow = BankRequestAccount & { plainNumber: string };
@@ -725,6 +809,31 @@ export async function decideChangeRequest(
     });
   } catch (error) {
     return { status: "error", message: error instanceof Error ? error.message : "The decision could not be saved." };
+  }
+
+  if (request.kind === "BANK" && isPayrollBankChange(request.changes)) {
+    const summary = payrollBankChangeSummary(request.changes);
+    await tellEmployeeAboutBankChange({
+      employeeId: employee.id,
+      requestId: request.id,
+      title: decision === "APPROVE" ? "Your pay account was changed" : "Your pay account was not changed",
+      message:
+        decision === "APPROVE"
+          ? `Payroll's change was approved. Your pay goes to: ${summary}. If this is wrong, tell payroll straight away.`
+          : `The change payroll entered was not approved, so your pay account stays as it was. ${decisionNote ?? ""}`.trim(),
+    });
+    await notifyWithPreferences({
+      type: "profile_changes",
+      userIds: [request.requestedByUserId],
+      title: decision === "APPROVE" ? "Bank change approved" : "Bank change not approved",
+      message: `${employee.firstName} ${employee.lastName}: ${summary}.${decisionNote ? ` ${decisionNote}` : ""}`,
+      actionUrl: "/payroll/bank-changes",
+      relatedType: "EmployeeChangeRequest",
+      relatedId: request.id,
+    }).catch((error) => console.error("[change-requests] notify payroll failed:", error));
+    revalidateAll(employee.id);
+    revalidatePath(`/payroll/employees/${employee.id}`);
+    return { status: "success", message: decision === "APPROVE" ? "Approved and applied. The employee has been told." : "Rejected. The employee and the person who entered it have been told." };
   }
 
   const requester = await prisma.user.findFirst({ where: { employeeId: employee.id }, select: { id: true } });

@@ -20,6 +20,8 @@ export type BankAccountWriteInput = {
   branchCode?: string | null;
   routingNumber?: string | null;
   accountNumber: string;
+  /** Needed when `accountNumber` is already encrypted. */
+  lastFour?: string;
   accountName: string | null;
   accountType?: "SAVINGS" | "CHEQUING" | "CURRENT" | "CREDIT_UNION_SHARES" | "OTHER";
   /** ACH destinations need bank export fields; MANUAL is paid outside ACH. */
@@ -182,7 +184,7 @@ export async function replaceEmployeeBankSetup(
         branchName: account.branchName,
         accountHolderName: account.accountName,
         accountNumber: encryptedNumber,
-        accountNumberLastFour: accountNumberLastFour(account.accountNumber),
+        accountNumberLastFour: account.lastFour ?? accountNumberLastFour(account.accountNumber),
         accountType: account.accountType ?? "SAVINGS",
         settlementMethod: account.settlementMethod ?? "ACH",
         isPrimary,
@@ -242,8 +244,8 @@ export async function replaceEmployeeBankSetup(
     auditBanks.push({
       bankName: account.bankName,
       financialInstitutionId: account.financialInstitutionId,
-      accountNumber: maskBankAccountForAudit(account.accountNumber),
-      accountNumberLastFour: accountNumberLastFour(account.accountNumber),
+      accountNumber: account.lastFour ? `••••${account.lastFour}` : maskBankAccountForAudit(account.accountNumber),
+      accountNumberLastFour: account.lastFour ?? accountNumberLastFour(account.accountNumber),
       amount: isPrimary ? null : account.amount,
       percentage: isPrimary ? null : account.percentage,
       isPrimary,

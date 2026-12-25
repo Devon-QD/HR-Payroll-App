@@ -71,8 +71,8 @@ export function ResetUserPasswordForm({
         <input type="hidden" name="userId" value={userId} />
 
         <p className="text-sm text-muted-foreground">
-          Set a new sign-in password for {userName}. By default they will be
-          required to choose their own password on next login.
+          Set a new sign-in password for {userName}. They are told, signed out
+          everywhere, and must choose their own at their next sign-in.
         </p>
 
         {state.status === "error" && state.message && (
@@ -122,25 +122,6 @@ export function ResetUserPasswordForm({
                 {state.fieldErrors.confirmPassword}
               </p>
             )}
-          </div>
-        </div>
-
-        <div className="flex items-start gap-3">
-          <input
-            id="mustChangePassword"
-            name="mustChangePassword"
-            type="checkbox"
-            defaultChecked
-            className="mt-0.5 size-4"
-          />
-          <div>
-            <label htmlFor="mustChangePassword" className="text-sm font-medium">
-              Require password change on next login
-            </label>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Recommended for administrator resets so the user sets a private
-              password.
-            </p>
           </div>
         </div>
 

@@ -413,7 +413,7 @@ case "${E2E_SPECS:-staging-gratuity-early-exit}" in *staging-gratuity-early-exit
 esac
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-duty.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-payroll-screens.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-lifecycle.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-people-directory.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-settings-menu.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-leave-register.spec.ts e2e/staging-leave-no-double.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-finance-safety.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-home-cards-more.spec.ts e2e/staging-home-four.spec.ts e2e/staging-home-clear-day.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-inventory.spec.ts e2e/staging-employee-file-cv.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-duty.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-payroll-screens.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-lifecycle.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-people-directory.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-bank-second-person.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-settings-menu.spec.ts e2e/staging-deletion.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-leave-register.spec.ts e2e/staging-leave-no-double.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-finance-safety.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-home-cards-more.spec.ts e2e/staging-home-four.spec.ts e2e/staging-home-clear-day.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-inventory.spec.ts e2e/staging-employee-file-cv.spec.ts e2e/staging-baseline.spec.ts}
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database
@@ -468,6 +468,22 @@ if [ -s "$conv_file" ]; then
          + (select count(*) from core.direct_messages where \"conversationId\" = '$conv')")"
   echo "messages: rows left for $conv after both deleted it: $left"
   [ "$left" = "0" ] || { echo "FAILED: conversation rows still in the database"; exit 1; }
+fi
+
+# Two-step verification for the whole site. Switching it off needs a fresh code
+# (v0.243.0), which the spec's administrator can't give, so the staging switch
+# is put off here before and after, whatever the spec's outcome.
+if [ -z "${E2E_SPECS:-}" ] || [ "${E2E_MFA_SWITCH:-}" = "1" ]; then
+  mfa_off() {
+    staging_sql "update core.domain_settings set value = '{\"enabled\": false}'::jsonb where \"settingCode\" = '$mfa_code'" >/dev/null
+  }
+  mfa_code="$(sed -n 's/.*MFA_SWITCH_SETTING_CODE = "\([^"]*\)".*/\1/p' "$REPO/src/modules/auth/lib/mfa-switch.ts")"
+  [ -n "$mfa_code" ] || { echo "mfa-switch: setting code not found"; exit 1; }
+  mfa_off
+  mfa_result=0
+  playwright e2e/staging-mfa-switch.spec.ts || mfa_result=$?
+  mfa_off
+  [ "$mfa_result" = 0 ] || exit "$mfa_result"
 fi
 
 # Notifications and archive (no pop-up while the chat is open; archive and
