@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { useSelectedIds } from "@/src/components/app/collection/selection";
 import { deleteAssets, type DeleteAssetsState } from "@/src/modules/assets/actions/delete-assets";
 import { DELETE_CONFIRMATION_WORD } from "@/src/modules/assets/authz/can-delete-assets";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const INITIAL: DeleteAssetsState = { status: "idle" };
 
@@ -42,7 +43,7 @@ export function AssetDeleteDialog({
   onDeleted: () => void;
 }) {
   const [typed, setTyped] = useState("");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     async (previous: DeleteAssetsState, formData: FormData) => {
       const result = await deleteAssets(previous, formData);
       if (result.status === "success") {
@@ -53,7 +54,7 @@ export function AssetDeleteDialog({
       }
       return result;
     },
-    INITIAL,
+    INITIAL, { resetOnSuccess: true },
   );
   const ready = typed.trim().toUpperCase() === DELETE_CONFIRMATION_WORD;
 
@@ -69,7 +70,7 @@ export function AssetDeleteDialog({
             instead.
           </DialogDescription>
         </DialogHeader>
-        <form action={formAction} className="space-y-3">
+        <form onSubmit={formAction} className="space-y-3">
           {ids.map((id) => (
             <input key={id} type="hidden" name="id" value={id} />
           ))}

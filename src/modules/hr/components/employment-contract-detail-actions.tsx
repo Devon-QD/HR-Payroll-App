@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import {
@@ -20,6 +20,7 @@ import {
   markEmploymentContractCollected,
   type MarkContractCollectedState,
 } from "@/src/modules/hr/actions/mark-employment-contract-collected";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const collectInitial: MarkContractCollectedState = {
   status: "idle",
@@ -63,13 +64,13 @@ export function EmploymentContractDetailActions({
   const collectFormRef = useRef<HTMLFormElement>(null);
   const deleteFormRef = useRef<HTMLFormElement>(null);
 
-  const [collectState, collectAction, collectPending] = useActionState(
+  const [collectState, collectAction, collectPending] = useKeepValuesFormAction(
     markEmploymentContractCollected,
-    collectInitial,
+    collectInitial, { resetOnSuccess: true },
   );
-  const [deleteState, deleteAction, deletePending] = useActionState(
+  const [deleteState, deleteAction, deletePending] = useKeepValuesFormAction(
     deleteEmploymentContract,
-    deleteInitial,
+    deleteInitial, { resetOnSuccess: true },
   );
   const [confirm, confirmDialog] = useConfirm();
 
@@ -180,11 +181,11 @@ export function EmploymentContractDetailActions({
 
   return (
     <>
-      <form ref={collectFormRef} action={collectAction} className="hidden">
+      <form ref={collectFormRef} onSubmit={collectAction} className="hidden">
         <input type="hidden" name="employeeId" value={employeeId} />
         <input type="hidden" name="contractId" value={contractId} />
       </form>
-      <form ref={deleteFormRef} action={deleteAction} className="hidden">
+      <form ref={deleteFormRef} onSubmit={deleteAction} className="hidden">
         <input type="hidden" name="employeeId" value={employeeId} />
         <input type="hidden" name="contractId" value={contractId} />
         <input type="hidden" name="confirmed" value="on" />

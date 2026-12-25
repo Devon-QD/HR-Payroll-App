@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  useActionState,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { ChevronRight, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -38,6 +30,7 @@ import {
   writeDraftAdjustmentsExpanded,
   type DraftAdjustmentCode,
 } from "@/src/modules/payroll/lib/pay-run-draft-adjustments";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -106,9 +99,9 @@ export function PayRunDraftAdjustments({
     [payslips],
   );
 
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveBulkVariableEarnings,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [formKey, setFormKey] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -244,7 +237,7 @@ export function PayRunDraftAdjustments({
                 run only — the employment contract is unchanged.
               </p>
 
-              <form key={formKey} action={formAction} className="space-y-3">
+              <form key={formKey} onSubmit={formAction} className="space-y-3">
                 <input type="hidden" name="payRunId" value={runId} />
 
                 <div className="overflow-x-auto">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import {
   closeConcurrentAppointment,
   type ConcurrentAppointmentFormState,
 } from "@/src/modules/employment-config/actions/concurrent-appointment";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ConcurrentAppointmentFormState = { status: "idle", message: "" };
 
@@ -29,17 +30,17 @@ export function ConcurrentAppointmentClose({
   minDate: string | null;
 }) {
   const [outcome, setOutcome] = useState<"ENDED" | "CANCELLED">("ENDED");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     async (previous: ConcurrentAppointmentFormState, formData: FormData) => {
       const result = await closeConcurrentAppointment(previous, formData);
       if (result.status === "error") toast.error(result.message);
       if (result.status === "success") toast.success(result.message);
       return result;
     },
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-3">
+    <form onSubmit={formAction} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="recordId" value={recordId} />
       <div>

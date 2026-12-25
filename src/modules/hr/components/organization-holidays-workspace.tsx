@@ -19,6 +19,7 @@ import {
 } from "@/src/modules/hr/actions/manage-organization-holiday";
 import type { OrganizationHolidayRecord } from "@/src/modules/hr/data/get-organization-holidays";
 import { previewRecordRemoval, removeRecord } from "@/src/modules/admin/actions/remove-record";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const createInitial: OrganizationHolidayFormState = {
   status: "idle",
@@ -32,13 +33,13 @@ export function OrganizationHolidaysWorkspace({
 }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<OrganizationHolidayRecord | null>(null);
-  const [createState, createAction, createPending] = useActionState(
+  const [createState, createAction, createPending] = useKeepValuesFormAction(
     createOrganizationHoliday,
-    createInitial,
+    createInitial, { resetOnSuccess: true },
   );
-  const [updateState, updateAction, updatePending] = useActionState(
+  const [updateState, updateAction, updatePending] = useKeepValuesFormAction(
     updateOrganizationHoliday,
-    createInitial,
+    createInitial, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export function OrganizationHolidaysWorkspace({
         hideFooter
       >
         {editing ? (
-          <form action={updateAction} className="grid gap-3" key={editing.id}>
+          <form onSubmit={updateAction} className="grid gap-3" key={editing.id}>
             <input type="hidden" name="id" value={editing.id} />
             <div className="space-y-1.5">
               <label className={UI_TYPOGRAPHY.fieldLabel} htmlFor="edit-name">
@@ -128,7 +129,7 @@ export function OrganizationHolidaysWorkspace({
         description="Public holidays reduce working-day counts for leave."
         hideFooter
       >
-        <form action={createAction} className="grid gap-3">
+        <form onSubmit={createAction} className="grid gap-3">
           <div className="space-y-1.5">
             <label className={UI_TYPOGRAPHY.fieldLabel} htmlFor="name">
               Holiday name

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -13,6 +13,7 @@ import {
   type RoutingFormState,
 } from "@/src/modules/workflow/actions/manage-workflow-routing";
 import type { WorkflowEngineSettings } from "@/src/modules/workflow/lib/workflow-engine-settings";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: RoutingFormState = { status: "idle", message: "" };
 
@@ -48,16 +49,16 @@ export function EngineSettingsForm({
   settings: WorkflowEngineSettings;
   canEdit: boolean;
 }) {
-  const [state, action, pending] = useActionState(saveWorkflowEngineSettings, idle);
+  const [state, action, pending] = useKeepValuesFormAction(saveWorkflowEngineSettings, idle, { resetOnSuccess: true });
   const [mode, setMode] = useState(settings.leaveMode);
   const confirmSubmit = useConfirmSubmit();
   useResult(state);
 
   return (
     <form
-      action={action}
+      
       className="space-y-4"
-      onSubmit={confirmSubmit.handler(() =>
+      onSubmit={afterChecks(confirmSubmit.handler(() =>
         mode !== settings.leaveMode
           ? {
               title:
@@ -71,7 +72,7 @@ export function EngineSettingsForm({
               confirmLabel: "Switch",
             }
           : null,
-      )}
+      ), action)}
     >
       {settings.leaveMode === "GOVERNANCE" ? (
         <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
@@ -149,18 +150,18 @@ export function EngineSettingsForm({
 
 /** Ends a person approver override (no longer created; kept so old ones can be cleared). */
 export function RevokeButton({ id, label }: { id: string; label: string }) {
-  const [state, action, pending] = useActionState(revokeApproverOverride, idle);
+  const [state, action, pending] = useKeepValuesFormAction(revokeApproverOverride, idle, { resetOnSuccess: true });
   const confirmSubmit = useConfirmSubmit();
   useResult(state);
   return (
     <form
-      action={action}
-      onSubmit={confirmSubmit.handler({
+      
+      onSubmit={afterChecks(confirmSubmit.handler({
         title: "End this override?",
         description: label,
         confirmLabel: "End it",
         tone: "destructive",
-      })}
+      }), action)}
     >
       <input type="hidden" name="id" value={id} />
       <Button type="submit" size="sm" variant="ghost" disabled={pending}>

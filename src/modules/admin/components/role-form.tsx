@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
@@ -171,20 +171,7 @@ export function RoleForm({
       <SettingsSectionChrome
         title={role ? "Edit role" : "Create role"}
         description="Compose a custom role from platform permissions. Assigning the role grants those capabilities."
-        actions={
-          <FormPageActions
-            cancelHref={
-              role
-                ? `/administration/access/roles/${role.id}`
-                : "/administration/access"
-            }
-          >
-            <Button type="submit" disabled={isPending}>
-              <Save />
-              {isPending ? "Saving…" : "Save role"}
-            </Button>
-          </FormPageActions>
-        }
+        
       >
 
 
@@ -374,6 +361,18 @@ export function RoleForm({
         </div>
       </section>
     
-    </SettingsSectionChrome></form>
+    <FormSaveBar state={state}
+            cancelHref={
+              role
+                ? `/administration/access/roles/${role.id}`
+                : "/administration/access"
+            }
+          >
+            <Button type="submit" disabled={isPending}>
+              <Save />
+              {isPending ? "Saving…" : "Save role"}
+            </Button>
+          </FormSaveBar>
+</SettingsSectionChrome></form>
   );
 }

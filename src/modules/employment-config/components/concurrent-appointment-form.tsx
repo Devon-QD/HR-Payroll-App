@@ -6,7 +6,7 @@ import { Save, UserCog } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
@@ -68,14 +68,7 @@ export function ConcurrentAppointmentForm({
         <PeoplePageHeader
           title={recordId ? "Edit acting appointment" : "New acting appointment"}
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-          actions={
-            <FormPageActions cancelHref={cancelHref}>
-              <Button type="submit" disabled={pending}>
-                <Save />
-                {pending ? "Saving…" : "Save appointment"}
-              </Button>
-            </FormPageActions>
-          }
+          
         />
 
         {state.status === "error" && state.message ? (
@@ -224,7 +217,13 @@ export function ConcurrentAppointmentForm({
         </section>
 
         <EmploymentCustomFields state={capture} fieldErrors={errors} title="Approval and additional details" />
-      </PageShell>
+      <FormSaveBar state={state} cancelHref={cancelHref}>
+              <Button type="submit" disabled={pending}>
+                <Save />
+                {pending ? "Saving…" : "Save appointment"}
+              </Button>
+            </FormSaveBar>
+</PageShell>
     </form>
   );
 }

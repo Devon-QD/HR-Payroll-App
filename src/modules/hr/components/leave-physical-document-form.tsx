@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileCheck2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import {
   recordLeavePhysicalDocument,
   type RecordLeavePhysicalDocumentState,
 } from "@/src/modules/hr/actions/record-leave-physical-document";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: RecordLeavePhysicalDocumentState = {
   status: "idle",
@@ -24,9 +25,9 @@ export function LeavePhysicalDocumentForm({
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     recordLeavePhysicalDocument,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export function LeavePhysicalDocumentForm({
         />
       </div>
 
-      <form action={formAction}>
+      <form onSubmit={formAction}>
         <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
         <input type="hidden" name="physicalDocumentNote" value={note} />
         <Button type="submit" disabled={pending} variant="secondary">

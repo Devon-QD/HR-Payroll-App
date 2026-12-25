@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { CalmCard } from "@/src/components/record/detail";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import { type OrgLogoState, removeOrgLogo, setOrgLogoTile, uploadOrgLogo } from "@/src/modules/appearance/actions/org-logo";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const idle: OrgLogoState = { status: "idle", message: "" };
 
@@ -64,14 +65,14 @@ export function OrgLogoForm({ logoVersion, logoOnTile, canEdit }: { logoVersion:
             </p>
             {canEdit ? (
               <div className="flex flex-wrap items-center gap-2">
-                <form action={upload} className="flex flex-wrap items-center gap-2">
+                <form onSubmit={submitKeepingValues(upload)} className="flex flex-wrap items-center gap-2">
                   <Input type="file" name="logo" accept="image/png,image/jpeg,image/webp" className="max-w-64" aria-label="Logo file" required />
                   <Button type="submit" size="sm" disabled={uploading}>
                     {uploading ? "Saving…" : logoVersion ? "Replace logo" : "Upload logo"}
                   </Button>
                 </form>
                 {logoVersion ? (
-                  <form action={remove}>
+                  <form onSubmit={submitKeepingValues(remove)}>
                     <Button type="submit" size="sm" variant="ghost" disabled={removing}>
                       Remove
                     </Button>
@@ -88,7 +89,7 @@ export function OrgLogoForm({ logoVersion, logoOnTile, canEdit }: { logoVersion:
               <SidebarSample src={src} tile={tile} dark />
             </div>
             {canEdit ? (
-              <form action={saveTile} className="flex flex-wrap items-center justify-between gap-3">
+              <form onSubmit={submitKeepingValues(saveTile)} className="flex flex-wrap items-center justify-between gap-3">
                 <label className="flex items-start gap-2 text-sm">
                   <input
                     type="checkbox"

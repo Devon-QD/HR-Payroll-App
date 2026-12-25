@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,11 +12,12 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { type AccessReviewFormState, recordAccessReview } from "@/src/modules/admin/actions/record-access-review";
 import type { AccessReviewData } from "@/src/modules/admin/data/get-access-review";
 import { FLAG_LABELS } from "@/src/modules/admin/lib/access-review";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: AccessReviewFormState = { status: "idle", message: "" };
 
 export function AccessReviewView({ data, canRecord }: { data: AccessReviewData; canRecord: boolean }) {
-  const [state, action, pending] = useActionState(recordAccessReview, idle);
+  const [state, action, pending] = useKeepValuesFormAction(recordAccessReview, idle, { resetOnSuccess: true });
   useEffect(() => {
     if (state.status === "success") toast.success(state.message);
     else if (state.status === "error") toast.error(state.message);
@@ -39,7 +40,7 @@ export function AccessReviewView({ data, canRecord }: { data: AccessReviewData; 
             {data.due ? <span className="font-medium text-foreground">A review is due.</span> : "The next is due 90 days after the last."}
           </p>
           {canRecord ? (
-            <form action={action} className="flex flex-col gap-2 sm:max-w-xl">
+            <form onSubmit={action} className="flex flex-col gap-2 sm:max-w-xl">
               <Textarea
                 name="note"
                 rows={2}

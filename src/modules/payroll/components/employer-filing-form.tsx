@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { saveEmployerFiling, type EmployerFilingState } from "@/src/modules/payroll/actions/save-employer-filing";
 import type { EmployerFilingDetails } from "@/src/modules/payroll/lib/employer-filing";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const idle: EmployerFilingState = { status: "idle", message: "" };
 
@@ -39,6 +40,7 @@ export function EmployerFilingForm({ details, canChange }: { details: EmployerFi
   const disabled = !canChange || pending;
   return (
     <form onSubmit={onSubmit} className="space-y-5" data-testid="employer-filing-form">
+        <UnsavedFormGuard state={state} />
       <section className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
         <Field id="birNumber" label="Employer BIR number" hint="Ten digits, e.g. 0009999990." error={errors.birNumber}>
           <Input id="birNumber" name="birNumber" defaultValue={details.birNumber} disabled={disabled} inputMode="numeric" autoComplete="off" data-testid="filing-bir" />

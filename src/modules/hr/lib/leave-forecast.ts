@@ -60,6 +60,19 @@ export function leaveYearWindowFor(
   );
 }
 
+/** The first working day after `isoDate`: not a weekend or a public holiday. */
+export function nextWorkday(isoDate: string, holidayDates: readonly string[]): string | null {
+  const day = new Date(`${isoDate}T00:00:00.000Z`);
+  if (Number.isNaN(day.getTime())) return null;
+  const holidays = new Set(holidayDates);
+  for (let tries = 0; tries < 60; tries += 1) {
+    day.setUTCDate(day.getUTCDate() + 1);
+    const iso = day.toISOString().slice(0, 10);
+    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6 && !holidays.has(iso)) return iso;
+  }
+  return null;
+}
+
 export function forecastLeave(
   data: LeaveForecastData,
   leaveBalanceId: string,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "@/src/components/app/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
 import { EmployeeFileDocumentPreview } from "@/src/modules/hr/components/employee-file-document-row";
 import { DeleteDialog } from "@/src/modules/hr/components/employee-file-cv";
 import type { EmployeeFileUpdateRequestItem } from "@/src/modules/hr/data/get-employee-file-update-requests";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: FileUpdateRequestActionState = {
   status: "idle",
@@ -64,9 +65,9 @@ export function QualificationUpdateRequestForm({
 }: {
   embedded?: boolean;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     submitEmployeeFileUpdateRequest,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   useActionToast(state);
 
@@ -83,7 +84,7 @@ export function QualificationUpdateRequestForm({
           </p>
         </>
       )}
-      <form action={action} className="grid max-w-xl gap-3">
+      <form onSubmit={action} className="grid max-w-xl gap-3">
         <div className="space-y-1.5">
           <label className="text-sm font-medium" htmlFor="requestType">
             Request type
@@ -203,9 +204,9 @@ function UpdateRequestRow({
 }) {
   const [deleting, setDeleting] = useState(false);
   const deletionAllowed = useRecordDeletionAllowed();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     resolveQualificationUpdateRequest,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [previewOpen, setPreviewOpen] = useState(false);
   useActionToast(state);
@@ -272,7 +273,7 @@ function UpdateRequestRow({
           </button>
         ) : null}
         {canManage && request.status === "OPEN" ? (
-          <form action={action}>
+          <form onSubmit={action}>
             <input type="hidden" name="requestId" value={request.id} />
             <input type="hidden" name="employeeId" value={employeeId} />
             <Button type="submit" size="sm" disabled={pending}>

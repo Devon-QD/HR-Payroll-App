@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   updateOrganization,
@@ -62,14 +62,6 @@ export function OrganizationForm({
     <SettingsSectionChrome
         title="Edit organization"
         description="Manage organization identity, contact information, regional defaults and operational status."
-        actions={
-          <FormPageActions cancelHref="/administration/organization">
-            <Button type="submit" form="organization-profile-form" disabled={isPending}>
-              <SaveIcon />
-              {isPending ? "Saving…" : "Save changes"}
-            </Button>
-          </FormPageActions>
-        }
       >
       
 
@@ -414,6 +406,12 @@ export function OrganizationForm({
             {isPending ? "Saving…" : "Save changes"}
           </Button>
         </footer>
+        <FormSaveBar state={state} cancelHref="/administration/organization">
+          <Button type="submit" disabled={isPending}>
+            <SaveIcon />
+            {isPending ? "Saving…" : "Save changes"}
+          </Button>
+        </FormSaveBar>
       </form>
     </SettingsSectionChrome>
   );

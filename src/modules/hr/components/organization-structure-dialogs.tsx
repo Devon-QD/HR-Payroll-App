@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { BriefcaseBusiness, Building2, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,6 +33,8 @@ import {
   roleFromPosition,
   type PositionAuthority,
 } from "@/src/modules/hr/lib/position-authority";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: StructureFormState = {
   status: "idle",
@@ -62,7 +64,7 @@ function DepartmentDialogForm({
   const formRef = useRef<HTMLFormElement>(null);
   const formId = useId();
   const action = department ? updateDepartment : createDepartment;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState, { resetOnSuccess: !department });
 
   useEffect(() => {
     if (state.status === "success") {
@@ -81,7 +83,7 @@ function DepartmentDialogForm({
   }, [state, onSuccess, department?.id]);
 
   return (
-    <form ref={formRef} id={formId} action={formAction} className="space-y-4">
+    <form ref={formRef} id={formId} onSubmit={formAction} className="space-y-4">
       {department ? (
         <>
           <input type="hidden" name="id" value={department.id} />
@@ -240,7 +242,7 @@ function PositionDialogForm({
   const formRef = useRef<HTMLFormElement>(null);
   const formId = useId();
   const action = position ? updatePosition : createPosition;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState, { resetOnSuccess: !position });
 
   useEffect(() => {
     if (state.status === "success") {
@@ -259,7 +261,8 @@ function PositionDialogForm({
   }, [state, onSuccess, position?.id]);
 
   return (
-    <form ref={formRef} id={formId} action={formAction} className="space-y-4">
+    <form ref={formRef} id={formId} onSubmit={formAction} className="space-y-4">
+        <UnsavedFormGuard state={state} />
       {position ? (
         <>
           <input type="hidden" name="id" value={position.id} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
   type PayRunPayeeGroupValue,
 } from "@/src/modules/payroll/lib/pay-run-payee-group";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -37,9 +38,9 @@ export function CreatePayPeriodForm({
   readyCounts: Record<PayRunPayeeGroupValue, number>;
   leftOut: (LeftOutPerson & { group: string })[];
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     createMonthlyPayPeriod,
-    initialState,
+    initialState, { resetOnSuccess: true },
   );
   const [payeeGroup, setPayeeGroup] =
     useState<PayRunPayeeGroupValue>("EMPLOYEE");
@@ -58,7 +59,7 @@ export function CreatePayPeriodForm({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <PageShell>
         <PageHeader
           title="New pay period"

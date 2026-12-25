@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormPageActions } from "@/src/components/layout/page-actions";
+import { FormSaveBar } from "@/src/components/layout/form-save-bar";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
@@ -118,16 +118,7 @@ export function PerformanceAppraisalRatingForm({
       <PeoplePageHeader
         title="Enter appraisal ratings"
         description={`${appraisal.employee.firstName} ${appraisal.employee.lastName} · ${appraisal.title}`}
-        actions={
-          <FormPageActions
-            cancelHref={`/people/employees/${appraisal.employee.id}/appraisals/${appraisal.id}`}
-          >
-            <Button type="submit" disabled={pending}>
-              <Save />
-              {pending ? "Saving…" : "Save ratings"}
-            </Button>
-          </FormPageActions>
-        }
+        
       />
 
       {state.status !== "idle" && (
@@ -388,7 +379,15 @@ export function PerformanceAppraisalRatingForm({
           </div>
         </div>
       </section>
-      </PageShell>
+      <FormSaveBar state={state}
+            cancelHref={`/people/employees/${appraisal.employee.id}/appraisals/${appraisal.id}`}
+          >
+            <Button type="submit" disabled={pending}>
+              <Save />
+              {pending ? "Saving…" : "Save ratings"}
+            </Button>
+          </FormSaveBar>
+</PageShell>
     </form>
   );
 }

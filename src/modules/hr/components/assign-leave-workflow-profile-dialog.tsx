@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -21,6 +21,7 @@ import {
   type LeaveWorkflowProfileFormState,
 } from "@/src/modules/hr/actions/manage-leave-workflow-profile";
 import type { EmployeeLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idleState: LeaveWorkflowProfileFormState = {
   status: "idle",
@@ -46,9 +47,9 @@ export function AssignLeaveWorkflowProfileDialog({
   const [profileId, setProfileId] = useState(
     assignment.assignedProfileId ?? "",
   );
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     assignEmployeeLeaveWorkflowProfile,
-    idleState,
+    idleState, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export function AssignLeaveWorkflowProfileDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form id={formId} action={formAction} className="space-y-4">
+        <form id={formId} onSubmit={formAction} className="space-y-4">
           <input type="hidden" name="employeeId" value={assignment.employeeId} />
 
           <div>

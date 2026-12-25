@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import {
   type RoleAssignmentState,
 } from "@/src/modules/admin/actions/manage-user-role";
 import type { AssignableRole } from "@/src/modules/admin/data/get-user-access";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type AssignUserRoleFormProps = {
   userId: string;
@@ -46,9 +47,9 @@ export function AssignUserRoleForm({
   const router = useRouter();
   const [roleId, setRoleId] = useState("");
   const [useEffectiveDates, setUseEffectiveDates] = useState(false);
-  const [assignmentState, assignmentAction, assignmentPending] = useActionState(
+  const [assignmentState, assignmentAction, assignmentPending] = useKeepValuesFormAction(
     assignUserRole,
-    initialAssignmentState,
+    initialAssignmentState, { resetOnSuccess: true },
   );
 
   const assigned = new Set(assignedRoleIds);
@@ -68,7 +69,7 @@ export function AssignUserRoleForm({
   }, [assignmentState, router]);
 
   return (
-    <form action={assignmentAction} id="assign-role" className="relative z-10">
+    <form onSubmit={assignmentAction} id="assign-role" className="relative z-10">
       <input type="hidden" name="userId" value={userId} />
       <input
         type="hidden"

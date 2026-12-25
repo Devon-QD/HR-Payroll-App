@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Undo2, UserCog, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { Drawer } from "@/src/components/app/overlays/drawer";
 import { assignGovernedTask, decideGovernedTask, type DecisionState } from "@/src/modules/governance/actions/decide";
 import type { GovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { ACTION_LABEL, type StageAction } from "@/src/modules/governance/lib/model";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 /** How a decision reads after someone's name: "Morgan Chen, approved". */
 function decidedWord(decision: FormDataEntryValue | null, action: string): string {
@@ -30,7 +31,7 @@ export function DecisionForm({
   onDecided?: (word: string) => void;
 }) {
   const [comment, setComment] = useState("");
-  const [state, run, pending] = useActionState(async (previous: DecisionState, form: FormData) => {
+  const [state, run, pending] = useKeepValuesFormAction(async (previous: DecisionState, form: FormData) => {
     const result = await decideGovernedTask(previous, form);
     // The form goes away with the refreshed page, so the message is shown here.
     if (result.status === "success") {
@@ -38,10 +39,10 @@ export function DecisionForm({
       onDecided?.(decidedWord(form.get("decision"), act.action));
     }
     return result;
-  }, idle);
+  }, idle, { resetOnSuccess: true });
   const reason = comment.trim().length >= 3;
   return (
-    <form action={run} className="space-y-3" data-testid="governed-decision">
+    <form onSubmit={run} className="space-y-3" data-testid="governed-decision">
       <input type="hidden" name="taskId" value={act.taskId} />
       {act.onBehalfOfName ? (
         <p className="rounded-lg border border-info/40 bg-info-bg p-3 text-sm">
@@ -67,7 +68,7 @@ export function DecisionForm({
 /** A leave manager names the officer for one waiting or held stage. */
 export function AssignByHandForm({ taskId, stageName, people }: { taskId: string; stageName: string; people: { id: string; name: string }[] }) {
   const [open, setOpen] = useState(false);
-  const [state, run, pending] = useActionState(assignGovernedTask, idle);
+  const [state, run, pending] = useKeepValuesFormAction(assignGovernedTask, idle, { resetOnSuccess: true });
   useEffect(() => {
     if (state.status === "success") toast.success(state.message);
   }, [state]);
@@ -81,7 +82,7 @@ export function AssignByHandForm({ taskId, stageName, people }: { taskId: string
       description="They must be at work, able to sign in and allowed to sign this request. The reason is kept on the record."
       footer={<><Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" form={id} disabled={pending}>{pending ? "Saving…" : "Send to officer"}</Button></>}
     >
-      <form id={id} action={run} className="space-y-4">
+      <form id={id} onSubmit={run} className="space-y-4">
         <input type="hidden" name="taskId" value={taskId} />
         {state.status === "error" ? <p role="alert" className="text-sm text-destructive">{state.message}</p> : null}
         <div>

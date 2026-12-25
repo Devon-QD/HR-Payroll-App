@@ -6,6 +6,8 @@ vi.mock("@/src/modules/payroll/actions/save-employee-tax-profile", () => ({
   saveEmployeeTaxProfile: vi.fn(),
 }));
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 import { EmployeeTaxProfileForm } from "./employee-tax-profile-form";
 import type { EmployeePayrollSetup } from "@/src/modules/payroll/lib/payroll-setup-types";
 

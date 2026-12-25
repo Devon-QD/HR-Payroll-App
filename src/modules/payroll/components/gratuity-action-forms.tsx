@@ -24,6 +24,7 @@ import {
 import { EarlyExitGratuityForm } from "@/src/modules/payroll/components/early-exit-gratuity-form";
 import type { EarlyExitGratuity } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import type { DraftPayRunForGratuity } from "@/src/modules/payroll/data/get-gratuity-settlements";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: GratuitySettlementFormState = {
   status: "idle",
@@ -49,7 +50,7 @@ export function SettlementActionForm({
   hidden: Record<string, string>;
   className?: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, idle);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, idle, { resetOnSuccess: true });
 
   useEffect(() => {
     if (state.status === "error") {
@@ -60,7 +61,7 @@ export function SettlementActionForm({
   }, [state]);
 
   return (
-    <form action={formAction} className={className ?? "inline-flex"}>
+    <form onSubmit={formAction} className={className ?? "inline-flex"}>
       {Object.entries(hidden).map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}
@@ -327,9 +328,9 @@ export function RemittedCorrectForm({
 }
 
 export function AccrualPostForm({ canManage }: { canManage: boolean }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     runGratuityMonthlyAccrualPost,
-    accrualIdle,
+    accrualIdle, { resetOnSuccess: true },
   );
 
   useEffect(() => {
@@ -345,7 +346,7 @@ export function AccrualPostForm({ canManage }: { canManage: boolean }) {
   }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <fieldset disabled={pending} className="contents">
         <Button type="submit" size="sm">
           Post this month&apos;s accruals

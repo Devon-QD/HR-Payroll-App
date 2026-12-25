@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import {
 } from "@/src/modules/assets/actions/manage-asset-grants";
 import { ASSET_CATEGORIES, labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import type { AssetGrantOptions } from "@/src/modules/assets/data/get-asset-grants";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const initialState: AssetGrantFormState = { status: "idle", message: "" };
 
@@ -33,13 +35,14 @@ export function GiveAssetAccessForm({
   /** Enforced actions with what each one opens. */
   actions: Array<{ code: string; description: string }>;
 }) {
-  const [state, formAction, pending] = useActionState(createAssetAccessGrant, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(createAssetAccessGrant, initialState, { resetOnSuccess: true });
   const [subjectKind, setSubjectKind] = useState<"user" | "role" | "group">("user");
   const [organisationWide, setOrganisationWide] = useState(false);
   useActionToast(state);
 
   return (
-    <form action={formAction} className="grid gap-4" data-testid="asset-access-form">
+    <form onSubmit={formAction} className="grid gap-4" data-testid="asset-access-form">
+        <UnsavedFormGuard state={state} />
       <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
         <label className="text-xs text-muted-foreground">
           Give access to
@@ -218,10 +221,10 @@ export function GiveAssetAccessForm({
 }
 
 export function RevokeAssetAccessForm({ grantId }: { grantId: string }) {
-  const [state, formAction, pending] = useActionState(revokeAssetAccessGrant, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(revokeAssetAccessGrant, initialState, { resetOnSuccess: true });
   useActionToast(state);
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form onSubmit={formAction} className="flex items-center gap-2">
       <input type="hidden" name="grantId" value={grantId} />
       <Input
         name="reason"

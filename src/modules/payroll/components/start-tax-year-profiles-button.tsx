@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/src/components/app/overlays/modal";
@@ -8,6 +8,7 @@ import {
   startTaxYearProfiles,
   type StartTaxYearProfilesState,
 } from "@/src/modules/payroll/actions/start-tax-year-profiles";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const IDLE: StartTaxYearProfilesState = { status: "idle", message: "" };
 
@@ -20,7 +21,7 @@ export function StartTaxYearProfilesButton({
   count: number;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(startTaxYearProfiles, IDLE);
+  const [state, action, pending] = useKeepValuesFormAction(startTaxYearProfiles, IDLE, { resetOnSuccess: true });
 
   if (state.status === "success") {
     return (
@@ -42,7 +43,7 @@ export function StartTaxYearProfilesButton({
         description={`Creates a draft ${taxYear} profile for ${count} ${count === 1 ? "person" : "people"} who don't have one yet.`}
         size="sm"
         footer={
-          <form action={action} className="flex gap-2">
+          <form onSubmit={action} className="flex gap-2">
             <input type="hidden" name="taxYear" value={taxYear} />
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Cancel

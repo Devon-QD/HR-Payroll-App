@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createApiKeyAction, revokeApiKeyAction, type ApiKeyState } from "@/src/modules/registry/actions/registry-integration-actions";
 import { CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 
 const IDLE: ApiKeyState = { status: "idle", message: "" };
 
@@ -15,7 +16,7 @@ export function CreateApiKeyForm({ scopes }: { scopes: { value: string; label: s
   const [state, action, pending] = useToastAction(createApiKeyAction, IDLE);
   return (
     <div className="space-y-4">
-      <form action={action} className="space-y-3" data-testid="create-api-key">
+      <form onSubmit={submitKeepingValues(action)} className="space-y-3" data-testid="create-api-key">
         <label className={LABEL}>
           Name
           <Input name="name" required maxLength={80} placeholder="e.g. EdgeProjects" className={CONTROL} />
@@ -73,7 +74,7 @@ export function RevokeApiKeyForm({ id, name }: { id: string; name: string }) {
     );
   }
   return (
-    <form action={action} className="flex items-center gap-2">
+    <form onSubmit={submitKeepingValues(action)} className="flex items-center gap-2">
       <input type="hidden" name="id" value={id} />
       <Button type="submit" size="sm" variant="destructive" disabled={pending} aria-label={`Revoke the key ${name}`}>
         {pending ? "Revoking…" : "Revoke this key"}
