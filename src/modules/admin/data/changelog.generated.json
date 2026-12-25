@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.240.0",
+    "title": "Departments that have the machine",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Resources → Inventory → **Issue stock** (and **Take back**), \"For: A machine or equipment\":"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Once an equipment type, brand, place or machine is chosen, **Department** lists only the departments that have a matching machine assigned (the machine's responsible department).",
+                "children": []
+              },
+              {
+                "text": "The department already chosen always stays in the list.",
+                "children": []
+              },
+              {
+                "text": "**Show all departments** under the field brings back the full list, for stock going to a department without its own machine.",
+                "children": []
+              },
+              {
+                "text": "When none of the matching machines has a department recorded, the full list shows.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": true
+  },
+  {
     "version": "v0.239.0",
     "title": "Quick issue and receive, into the exact printer",
     "sections": [
