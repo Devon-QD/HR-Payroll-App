@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 
-import {
-  PayrollReadinessDirectory,
-  type PayrollReadinessView,
-} from "@/src/modules/payroll/components/payroll-readiness-directory";
+import { PayrollReadinessDirectory } from "@/src/modules/payroll/components/payroll-readiness-directory";
+import { parseReadinessView } from "@/src/modules/payroll/lib/payroll-readiness-view";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { getTaxYearChecklist } from "@/src/modules/payroll/data/get-tax-year-checklist";
@@ -21,13 +19,6 @@ type SearchParams = Promise<{
   payeeGroup?: string;
   view?: string;
 }>;
-
-function parseReadinessView(value: string | undefined): PayrollReadinessView {
-  if (value === "ready" || value === "blocked") {
-    return value;
-  }
-  return "all";
-}
 
 export default async function PayrollPage({
   searchParams,
@@ -61,7 +52,6 @@ export default async function PayrollPage({
         <PageAlert
           severity="information"
           title={`Tax year ${data.taxYear ?? ""} configuration`}
-          className="mb-4"
         >
           {data.taxYearWarnings.join(" ")}
         </PageAlert>

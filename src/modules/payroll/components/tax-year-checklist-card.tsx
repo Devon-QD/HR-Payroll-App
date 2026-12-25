@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarClock, CheckCircle2, CircleDashed } from "lucide-react";
+import { CheckCircle2, ChevronRight, CircleDashed } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Term } from "@/src/components/ui/term";
@@ -24,7 +24,7 @@ function Item({
     <li className="flex items-start gap-3 py-3">
       <Icon
         aria-hidden
-        className={cn("mt-0.5 size-5 shrink-0", done ? "text-success" : "text-warning-foreground")}
+        className={cn("mt-0.5 size-5 shrink-0", done ? "text-success" : "text-warning-ink")}
       />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">
@@ -43,7 +43,8 @@ const linkClass =
 
 /**
  * "Get ready for 2027" on Payroll → Readiness (October–March). Each line is
- * one thing January's payroll needs; nothing here changes pay on its own.
+ * one thing January's payroll needs; nothing here changes pay on its own. One
+ * line until there is something to press.
  */
 export function TaxYearChecklistCard({
   checklist,
@@ -61,30 +62,35 @@ export function TaxYearChecklistCard({
   ].filter(Boolean).length;
   const missingProfiles = profiles.needing - profiles.withProfile;
 
+  const td1Left = Math.max(0, profiles.needing - profiles.withTd1);
+  const ratesLeft = [
+    paye.hasYear ? null : "PAYE rates",
+    healthSurcharge.hasYear ? null : "Health Surcharge",
+    nis.hasYear ? null : "NIS schedule",
+  ].filter(Boolean);
+  const left = [
+    ...ratesLeft,
+    td1Left > 0 ? `${td1Left} ${td1Left === 1 ? "TD1" : "TD1s"}` : null,
+  ].filter(Boolean);
+  // Open when there is a button to press; otherwise one line is enough.
+  const hasAction = canManage && (ratesLeft.length > 0 || missingProfiles > 0);
+
   return (
-    <section
-      aria-labelledby="tax-year-checklist-title"
-      className="mb-4 rounded-xl border border-border bg-card px-5 py-4"
+    <details
+      open={hasAction}
+      className="group/year rounded-xl border border-border bg-card px-5"
       data-testid="tax-year-checklist"
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <span
-          aria-hidden
-          className="inline-flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"
-        >
-          <CalendarClock className="size-[18px]" />
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-sm py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open/year:rotate-90" aria-hidden />
+        <h2 className="text-sm font-semibold">
+          {checklist.complete ? `Ready for ${taxYear}` : `Get ready for ${taxYear}`}
+        </h2>
+        <span className="min-w-0 flex-1 basis-48 text-sm text-muted-foreground">
+          {done} of 4 done.{left.length > 0 ? ` Left: ${left.join(", ")}.` : ""}
         </span>
-        <div className="min-w-0 flex-1">
-          <h2 id="tax-year-checklist-title" className="text-sm font-semibold">
-            {checklist.complete ? `Ready for ${taxYear}` : `Get ready for ${taxYear}`}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {done} of 4 done. Until new rates are added, January payroll uses the
-            previous year&apos;s. <Term code="TD1">TD1s</Term> do not carry over.
-          </p>
-        </div>
-        <div
-          className="flex h-2 w-32 overflow-hidden rounded-full bg-muted"
+        <span
+          className="flex h-2 w-28 overflow-hidden rounded-full bg-muted"
           role="meter"
           aria-label={`${done} of 4 done`}
           aria-valuemin={0}
@@ -92,9 +98,13 @@ export function TaxYearChecklistCard({
           aria-valuenow={done}
         >
           <span className="h-full rounded-full bg-primary" style={{ width: `${(done / 4) * 100}%` }} />
-        </div>
-      </div>
+        </span>
+      </summary>
 
+      <p className="text-xs text-muted-foreground">
+        Until new rates are added, January payroll uses the previous year&apos;s.{" "}
+        <Term code="TD1">TD1s</Term> do not carry over.
+      </p>
       <ul className="mt-2 divide-y divide-border">
         <Item
           done={paye.hasYear}
@@ -169,6 +179,6 @@ export function TaxYearChecklistCard({
           }
         />
       </ul>
-    </section>
+    </details>
   );
 }

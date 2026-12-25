@@ -25,7 +25,6 @@ export function PayRunJobNotice({ job }: { job: PayRunJobView | null }) {
   const percent = job && job.progressTotal > 0 ? Math.round((job.progressDone / job.progressTotal) * 100) : null;
   return (
     <PageAlert
-      className="mt-4"
       severity={notice.tone === "warning" ? "warning" : "information"}
       title={notice.title}
       data-testid="pay-run-job"

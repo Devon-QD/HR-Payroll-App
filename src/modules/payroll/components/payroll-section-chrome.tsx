@@ -32,8 +32,7 @@ const HUB_META: Record<string, { section: string; description: ReactNode }> = {
     section: "Readiness",
     description: (
       <>
-        Payroll readiness for active payees before the next <Term code="PAY_RUN">pay run</Term>. Fix blocking
-        issues before inclusion; warnings do not block payment.
+        Who can be paid in the next <Term code="PAY_RUN">pay run</Term>, and what to fix first.
       </>
     ),
   },
@@ -54,7 +53,7 @@ const HUB_META: Record<string, { section: string; description: ReactNode }> = {
   "/payroll/salaries": {
     section: "Salaries",
     description:
-      "Current contract pay for active employees, board members, and other payees. Filter by payee group to match how pay runs are split. Master pay data — not posted payroll history.",
+      "Current pay from each person's contract. Past payslips are not changed here.",
   },
   "/payroll/board": {
     section: "Board members",

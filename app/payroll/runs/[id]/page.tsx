@@ -17,7 +17,11 @@ import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-peopl
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { getPayRunMoves } from "@/src/modules/payroll/data/get-pay-run-moves";
 import { getPayRunProblems } from "@/src/modules/payroll/data/get-pay-run-problems";
+import { PayRunProgress } from "@/src/modules/payroll/components/pay-run-overview-visuals";
 import { PayRunProblems } from "@/src/modules/payroll/components/pay-run-problems";
+import { PayRunTotals } from "@/src/modules/payroll/components/pay-run-totals";
+import { getPayRunWorkspaceChrome } from "@/src/modules/payroll/data/get-pay-run-workspace-chrome";
+import { groupPayProblems } from "@/src/modules/payroll/lib/pay-problem-groups";
 import { PayRunJobNotice } from "@/src/modules/payroll/components/pay-run-job-notice";
 import { getPayRunJob } from "@/src/modules/payroll/jobs/pay-engine-jobs";
 import { payRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
@@ -38,13 +42,14 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     params,
     requirePayrollViewAccess(),
   ]);
-  const [run, paymentSummary, pendingExpenseCount] = await Promise.all([
+  const [run, chrome, paymentSummary, pendingExpenseCount] = await Promise.all([
     getPayRunDetail(id, { actorUserId: capabilities.userId }),
+    getPayRunWorkspaceChrome(id),
     getPayRunPaymentStatusSummary(id),
     countApprovedExpensesForPayRun(id),
   ]);
 
-  if (!run) {
+  if (!run || !chrome) {
     notFound();
   }
 
@@ -109,7 +114,28 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     <PayRunDetailView
       leftOut={leftOut}
       jobNotice={<PayRunJobNotice job={backgroundJob} />}
-      problems={<PayRunProblems problems={problems} />}
+      summary={
+        <>
+          <PayRunProgress
+            status={chrome.status}
+            createdAt={chrome.createdAt}
+            approvedAt={chrome.approvedAt}
+            postedAt={chrome.postedAt}
+            people={chrome.people}
+            toCheck={groupPayProblems(problems).filter((group) => group.severity !== "info").length}
+          />
+          <PayRunTotals run={run} recentGross={chrome.recentGross} />
+        </>
+      }
+      problems={
+        <PayRunProblems
+          problems={problems}
+          flags={run.varianceFlags}
+          digest={run.changeDigest}
+          currency={run.currency}
+          isPosted={isPayRunPosted(run.status)}
+        />
+      }
       run={run}
       canManage={canManage}
       moves={moves}
@@ -120,6 +146,7 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
         <RegistryReferencesCard
           target={{ type: "PAY_RUN", id: run.id, label: `${run.period.name} · ${run.runNumber}` }}
           returnTo={`/payroll/runs/${run.id}`}
+          collapsed
         />
       }
     />

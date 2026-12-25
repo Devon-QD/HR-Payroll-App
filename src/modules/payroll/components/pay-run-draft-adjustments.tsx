@@ -190,15 +190,15 @@ export function PayRunDraftAdjustments({
     included.length === 1 ? "1 payee" : `${included.length} payees`;
 
   return (
-    <section className="mt-8">
+    <section>
       <details
-        className="group"
+        className="group rounded-xl border border-border bg-card px-5 py-2"
         open={expanded}
         onToggle={(event) => {
           setExpanded(event.currentTarget.open);
         }}
       >
-        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-sm py-1 outline-none marker:content-none focus-visible:ring-2 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center min-h-9 gap-x-3 gap-y-1 rounded-sm py-1 outline-none marker:content-none focus-visible:ring-2 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2">
             <ChevronRight
               className={cn(
@@ -207,14 +207,14 @@ export function PayRunDraftAdjustments({
               )}
               aria-hidden
             />
-            <span className="text-[0.9375rem] font-semibold text-heading">
+            <span className="text-sm font-semibold text-heading">
               Adjustments
             </span>
           </span>
           <span className="text-xs text-muted-foreground">
             {included.length === 0
               ? "No included payees"
-              : `${payeeLabel} · Salary / OT / Bonus / Commission / Deduct (${currency})`}
+              : `${payeeLabel} · Salary, overtime, bonus, commission, deductions (${currency})`}
             {dirtyRowCount > 0 ? (
               <>
                 {" "}

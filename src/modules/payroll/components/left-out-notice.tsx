@@ -13,7 +13,7 @@ export function LeftOutNotice({ people, runId, canAdd = false, upcoming = false 
   const change = useChange();
   if (people.length === 0) return null;
   return (
-    <PageAlert className="mt-4" severity="warning" title={`${people.length} ${people.length === 1 ? "person" : "people"} ${upcoming ? "will not be" : people.length === 1 ? "is not" : "are not"} on this run`} data-testid="pay-run-left-out">
+    <PageAlert severity="warning" title={`${people.length} ${people.length === 1 ? "person" : "people"} ${upcoming ? "will not be" : people.length === 1 ? "is not" : "are not"} on this run`} data-testid="pay-run-left-out">
       <ul className="space-y-1.5">
         {people.map((person) => (
           <li key={person.employeeId} className="flex flex-wrap items-center gap-x-2 gap-y-1">

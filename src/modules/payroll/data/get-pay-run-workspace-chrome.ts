@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { userNames } from "@/src/lib/user-names";
 import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
@@ -30,18 +32,19 @@ export type PayRunWorkspaceChrome = {
   approvalNote: string | null;
   /**
    * Gross pay of up to six regular runs for the same payees, oldest first,
-   * ending with this run (or the latest before it): the overview trend line.
+   * ending with this run (or the latest before it): how gross moved.
    */
   recentGross: { label: string; gross: number }[];
 };
 
 /**
  * Lightweight chrome for the pay-run workspace layout (sticky strip + tabs).
- * Avoids loading full payslip payloads on every tab navigation.
+ * Avoids loading full payslip payloads on every tab navigation. Shared by the
+ * layout and the overview in one request.
  */
-export async function getPayRunWorkspaceChrome(
+export const getPayRunWorkspaceChrome = cache(async (
   payRunId: string,
-): Promise<PayRunWorkspaceChrome | null> {
+): Promise<PayRunWorkspaceChrome | null> => {
   const organization = await resolvePayrollOrganization();
   if (!organization) {
     return null;
@@ -137,4 +140,4 @@ export async function getPayRunWorkspaceChrome(
       { action: "Posted", userId: run.postedById, at: run.postedAt },
     ]),
   };
-}
+});

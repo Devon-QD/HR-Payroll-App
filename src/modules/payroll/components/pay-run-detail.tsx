@@ -22,7 +22,6 @@ import {
   Pencil,
   Plus,
   Printer,
-  Receipt,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -53,7 +52,6 @@ import {
   type OverflowMenuItem,
 } from "@/src/components/overflow-menu";
 import { HubPanel } from "@/src/components/layout/hub-ui";
-import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
 import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
 import {
   addPayrollLineItem,
@@ -104,19 +102,14 @@ import {
 } from "@/src/modules/payroll/lib/payroll-adjustment-line";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { PageAlert } from "@/src/components/ui/page-alert";
-import { Term } from "@/src/components/ui/term";
 import { LeftOutNotice } from "@/src/modules/payroll/components/left-out-notice";
 import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import {
   formatDisplayDateTime,
 } from "@/src/lib/format";
-import {
-  PayRunChangeDigestPanel,
-  PayRunCloseStatusRail,
-} from "@/src/modules/payroll/components/pay-run-close-checklist";
 import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
-import { buildPayRunCloseChecklist } from "@/src/modules/payroll/lib/pay-run-close-checklist";
+import { buildPayRunCloseChecklist, payRunCloseNextAction } from "@/src/modules/payroll/lib/pay-run-close-checklist";
 import {
   evaluatePayRunCloseGates,
   type PayRunCloseGate,
@@ -585,7 +578,6 @@ function EndedContractNotice({
   }
   return (
     <PageAlert
-      className="mt-4"
       severity="warning"
       title={`${leftOut.length} ${leftOut.length === 1 ? "person" : "people"} left out: contract ended`}
       data-testid="pay-run-ended-contracts"
@@ -1900,7 +1892,10 @@ export function PayRunDetailView({
   dutyNotice = null,
   jobNotice = null,
   problems = null,
+  summary = null,
 }: {
+  /** Progress and totals (server-rendered). */
+  summary?: React.ReactNode;
   /** The run's problem list (server-rendered, Pay engine step 4). */
   problems?: React.ReactNode;
   /** Background work on the run, with progress (server-rendered). */
@@ -1985,6 +1980,9 @@ export function PayRunDetailView({
     releasePendingCount: run.releaseSummary.pendingCount,
     remittanceComplete,
   });
+
+  // Paying and releasing has several parts; say which one is next.
+  const nextStep = isPosted ? payRunCloseNextAction(closeSteps) : null;
 
   const postedOverflowItems: OverflowMenuItem[] = [
     ...(canReconcile
@@ -2077,6 +2075,7 @@ export function PayRunDetailView({
 
   return (
     <>
+      {summary}
       <PayRunWorkspaceHeaderActions>
         <PageActionsEnd>
           {isPosted ? (
@@ -2135,7 +2134,7 @@ export function PayRunDetailView({
                 />
               ) : approveBlockedReason ? (
                 <span
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-primary-foreground"
                   title={approveBlockedReason}
                 >
                   <Lock className="size-3.5" />
@@ -2144,7 +2143,7 @@ export function PayRunDetailView({
               ) : null}
               {postBlockedReason ? (
                 <span
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted-foreground"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm text-primary-foreground"
                   title={postBlockedReason}
                 >
                   <Lock className="size-3.5" />
@@ -2235,39 +2234,6 @@ export function PayRunDetailView({
         </div>
       ) : null}
 
-      {/* Status is the band chip; gross, deductions, net and people are in
-          the quick facts rail. Only the withholding split is here. */}
-      <CalmCard icon={Receipt} title="Withholdings">
-        <DetailList columns={3}>
-          <DetailItem
-            label={<Term code="PAYE">PAYE</Term>}
-            value={<MoneyAmount value={run.totalPaye} currency={run.currency} size="sm" />}
-          />
-          <DetailItem
-            label={<><Term code="NIS">NIS</Term> (employee)</>}
-            value={
-              <MoneyAmount value={run.totalNisEmployee} currency={run.currency} size="sm" />
-            }
-          />
-          <DetailItem
-            label={<Term code="HS">Health surcharge</Term>}
-            value={
-              <MoneyAmount
-                value={run.totalHealthSurcharge}
-                currency={run.currency}
-                size="sm"
-              />
-            }
-          />
-          {run.sourceRunNumber ? (
-            <DetailItem label="Sourced from" value={run.sourceRunNumber} />
-          ) : null}
-        </DetailList>
-      </CalmCard>
-
-      <PayRunCloseStatusRail steps={closeSteps} />
-
-
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
       {jobNotice}
@@ -2275,7 +2241,19 @@ export function PayRunDetailView({
       {!isPosted ? dutyNotice : null}
 
       {isPosted ? (
-        <HubPanel className="mt-4">
+        <HubPanel>
+          {nextStep ? (
+            <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-3 text-sm">
+              <span className="min-w-0 flex-1 basis-60">
+                Next: <span className="font-medium text-foreground">{nextStep.label}</span>
+              </span>
+              {nextStep.href ? (
+                <Button size="sm" nativeButton={false} render={<Link href={nextStep.href} />}>
+                  Go to this step
+                </Button>
+              ) : null}
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -2362,7 +2340,7 @@ export function PayRunDetailView({
       ) : null}
 
       {run.lastRecalc || run.exports.length > 0 ? (
-        <section className="mt-6 grid gap-4 text-sm lg:grid-cols-3">
+        <section className="grid gap-4 text-sm lg:grid-cols-3">
           {run.lastRecalc ? (
             <div>
               <p className="text-xs text-muted-foreground">Last recalculated</p>
@@ -2410,8 +2388,8 @@ export function PayRunDetailView({
         />
       ) : null}
 
-      {!isPosted ? (
-        <p className="mt-6 text-sm text-muted-foreground">
+      {isApproved || (!isPosted && isSupplemental) ? (
+        <p className="text-sm text-muted-foreground">
           {isApproved ? (
             <>
               This paysheet is approved and locked. Figures and membership
@@ -2464,38 +2442,18 @@ export function PayRunDetailView({
               </span>{" "}
               recalculates everyone, saves the draft, and locks it for posting.
             </>
-          ) : (
-            <>
-              Draft amounts are snapshotted from the payslip calculation. Use{" "}
-              <span className="font-medium text-foreground">Calculate all</span>{" "}
-              to refresh included employees from current contracts and statutory
-              configs. Excluded employees stay out of totals and are not posted.
-              When the sheet is complete,{" "}
-              <span className="font-medium text-foreground">
-                Approve paysheet
-              </span>{" "}
-              recalculates everyone, saves the draft, and locks it for posting.
-            </>
-          )}
+          ) : null}
         </p>
-      ) : (
-        <p className="mt-6 text-sm text-muted-foreground">
+      ) : isPosted ? (
+        <p className="text-sm text-muted-foreground">
           This run is posted. Included payslip amounts are frozen. Excluded
           employees were not posted and do not appear in official payslip
           history for this run.
         </p>
-      )}
-
-      {!isPosted ? (
-        <PayRunChangeDigestPanel
-          digest={run.changeDigest}
-          flags={run.varianceFlags}
-          currency={run.currency}
-        />
       ) : null}
 
       {isPosted ? (
-        <details className="mt-10 rounded-lg border border-border/70 bg-muted/15 px-4 py-3 text-xs text-muted-foreground">
+        <details className="rounded-lg border border-border/70 bg-muted/15 px-4 py-3 text-xs text-muted-foreground">
           <summary className="cursor-pointer font-medium text-foreground">
             GL export mapping
           </summary>
@@ -2508,7 +2466,7 @@ export function PayRunDetailView({
         </details>
       ) : null}
 
-      {references ? <div className="mt-8">{references}</div> : null}
+      {references}
     </>
   );
 }

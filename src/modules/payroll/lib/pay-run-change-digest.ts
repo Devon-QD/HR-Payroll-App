@@ -70,9 +70,9 @@ const CATEGORY_LABEL: Record<PayRunChangeDigestCategoryKey, string> = {
   leave: "Unpaid leave",
   overtime: "Overtime",
   bonus: "Bonus / commission",
-  overrides: "Statutory overrides",
+  overrides: "Set by hand",
   statutory: "PAYE, NIS or Health Surcharge started, stopped or changed",
-  readiness: "Readiness soft warnings",
+  readiness: "Pay details to check",
   prior_employment: "Prior employment",
   other: "Other adjustments",
 };
@@ -115,7 +115,6 @@ function pushExample(
   };
   entry.employees.add(example.employeeId);
   if (
-    entry.examples.length < 4 &&
     !entry.examples.some(
       (row) =>
         row.employeeId === example.employeeId && row.detail === example.detail,
