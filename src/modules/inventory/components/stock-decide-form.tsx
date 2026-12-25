@@ -18,7 +18,7 @@ export function StockDecideForm({ requestId, onDone }: { requestId: string; /** 
     return result;
   });
   return (
-    <form action={run} className="space-y-3" data-testid="home-stock-decision">
+    <form onSubmit={run} className="space-y-3" data-testid="home-stock-decision">
       <input type="hidden" name="requestId" value={requestId} />
       <div>
         <FieldLabel htmlFor="stock-decision-note">Note</FieldLabel>
