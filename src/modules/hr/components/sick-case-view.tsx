@@ -309,7 +309,7 @@ function DocumentsCard({ sickCase }: { sickCase: View }) {
             </li>
           ))}
         </ul>
-        <form ref={uploadForm} onSubmit={submitKeepingValues(upload)} className="grid gap-2 sm:grid-cols-2">
+        <form ref={uploadForm} onSubmit={(event) => submitKeepingValues(upload)(event)} className="grid gap-2 sm:grid-cols-2">
           <input type="hidden" name="caseId" value={sickCase.id} />
           <Input type="file" name="file" aria-label="File" required />
           <select name="kindId" aria-label="Document kind" className={SELECT} defaultValue="">

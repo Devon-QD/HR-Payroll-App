@@ -52,6 +52,7 @@ import {
   type UnpaidLeaveMethod,
   type SalariedHourlyMethod,
 } from "@/src/modules/payroll/lib/pay-rules";
+import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
 
 const LABEL = "text-sm font-medium";
 const money = (value: number) => formatMoney(value, { currency: "TTD" });
@@ -336,6 +337,7 @@ function PayRulesEditor({
         onSave(draft);
       }}
     >
+      <UnsavedFormGuard />
       <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
         <div className="grid gap-1.5">
           <label className={LABEL} htmlFor="pr-from">From</label>

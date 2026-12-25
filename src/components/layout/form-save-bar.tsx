@@ -18,7 +18,7 @@ function useOwnForm() {
 }
 
 function useOwnFormWarning(form: HTMLFormElement | null, state: ActionState | undefined) {
-  const dirty = useFormDirty(form, state?.status === "success" ? state : null);
+  const dirty = useFormDirty(form, state?.status === "success" || state?.status === "issued" ? state : null);
   return { dirty, dialog: useUnsavedChangesWarning(dirty) };
 }
 
