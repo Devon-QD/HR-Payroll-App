@@ -887,7 +887,7 @@ export function AchPaymentBatchDetailView({
       </div>
 
       <p className="mb-4 text-sm text-muted-foreground">
-        Enter these payments on the bank's website from the{" "}
+        Enter these payments on the bank&apos;s website from the{" "}
         <Link
           href={`/payroll/runs/${batch.payRun.id}/bank-export-xlsx`}
           className="underline underline-offset-2"
@@ -921,7 +921,7 @@ export function AchPaymentBatchDetailView({
           <p className="mt-1 text-muted-foreground">
             {batch.importDisabledReason} Use the{" "}
             <strong>First Citizens worksheet</strong> or the Excel file to enter the
-            payments on the bank's website.
+            payments on the bank&apos;s website.
           </p>
         </div>
       ) : null}
