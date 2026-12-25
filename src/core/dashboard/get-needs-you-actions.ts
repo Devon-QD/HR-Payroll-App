@@ -361,7 +361,7 @@ export async function getNeedsYouActions(
       id: "change-requests-bank",
       title: "Bank account changes to review",
       shortTitle: `Check ${count(bankChanges, "bank account change", "bank account changes")}`,
-      reason: `${bankChanges} employee request${bankChanges === 1 ? "" : "s"} waiting for payroll (approve after 3 working days)`,
+      reason: `${bankChanges} change${bankChanges === 1 ? "" : "s"} waiting for you or another payroll person`,
       href: "/payroll/bank-changes",
       urgency: "medium",
       category: "changes",
