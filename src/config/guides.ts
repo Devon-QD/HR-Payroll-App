@@ -148,8 +148,9 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "bank-changes",
         title: "Bank changes",
         steps: [
-          "Payroll → Bank changes lists employees asking to be paid to a new account.",
-          "Approve and apply becomes available 3 working days after the request and needs your authenticator code.",
+          "Payroll → Bank changes lists accounts employees asked to change, and accounts payroll entered, imported or removed.",
+          "A change an employee asked for can be approved 3 working days later. A change payroll entered can be approved straight away, but not by the person who entered it.",
+          "If two-step verification is on, approving needs your authenticator code.",
           "Reject with a reason if it looks wrong, and check with the employee directly.",
         ],
         link: { label: "Bank changes", href: "/payroll/bank-changes" },
