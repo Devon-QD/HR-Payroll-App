@@ -44,8 +44,12 @@ test("live bars pulse and open a summary", async ({ page }) => {
   const animation = await live.first().evaluate((el) => getComputedStyle(el).animationName);
   expect(animation).toBe("wo-breathe");
 
-  await expect(page.getByRole("region", { name: "On leave now" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Teams today" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Away now" })).toBeVisible();
+  await expect(page.getByTestId("whos-out-today")).toContainText(/\d+ of \d+ away/);
+  // The calendar starts in the top part of the screen.
+  const top = await page.getByRole("region", { name: "Leave calendar" }).evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeLessThan(380);
+  await expect(page.getByRole("region", { name: "Cover to watch" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Team cover by day" })).toBeVisible();
   await shot(page, "month");
 
@@ -86,7 +90,7 @@ test("live bars pulse and open a summary", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // From the side panel: opens the summary for that person.
-  await page.getByRole("region", { name: "On leave now" }).getByRole("button").first().click();
+  await page.getByRole("region", { name: "Away now" }).getByRole("button").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
 
@@ -212,10 +216,14 @@ test("calendar is in the global search and its switches stick", async ({ page })
 
   const birthdays = page.getByRole("switch", { name: "Birthdays" });
   const birthdayItems = page.locator('[data-testid="calendar-event"][data-kind="birthday"]');
+  const kinds = page.getByTestId("calendar-kinds").filter({ visible: true });
+  await expect(kinds).toHaveText(/Showing (\d+) of \1 kinds/);
+  await kinds.click();
   await expect(birthdays).toHaveAttribute("aria-checked", "true");
   await birthdays.click();
   await expect(birthdayItems).toHaveCount(0);
   await page.reload();
+  await kinds.click();
   await expect(birthdays).toHaveAttribute("aria-checked", "false");
   await page.getByRole("button", { name: "Show all" }).click();
   await expect(birthdays).toHaveAttribute("aria-checked", "true");

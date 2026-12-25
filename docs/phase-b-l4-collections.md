@@ -36,7 +36,7 @@ URL logic lives in `src/lib/collection-url.ts` (pure, unit-tested): `sortHref`, 
 | People | People lifecycle `/people/lifecycle` | In-memory sort |
 | People | Document search `/people/documents` | Same filters form |
 | Leave | Requests `/people/leave` — all requests | In-memory sort + paging (50) |
-| Leave | Requests — HR / manager / acknowledgement queues, currently on leave | Delete action kept |
+| Leave | What waits on you, away now and next, all requests with filters | Delete action kept |
 | Leave | Balances `/people/leave/balances` — employee matches and balance detail | |
 | Leave | Types `/people/leave/types` | In-memory sort |
 | Contracts | Register `/contracts` (list layout) | Tabs, attention chips, board layout and expired clean-up unchanged; in-memory sort + paging |

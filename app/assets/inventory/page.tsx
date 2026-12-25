@@ -3,6 +3,8 @@ import { AlertTriangle, Archive, Boxes, PackagePlus, PackageX, Pencil, ScanBarco
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
+import { PhoneFilters } from "@/src/components/layout/phone-filters";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { DataTable, type DataTableColumn } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
 import { CalmCard } from "@/src/components/record/detail";
@@ -48,6 +50,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
   const whereColumn: DataTableColumn<RegisterRow> = {
     id: "where",
     header: "Where",
+    card: "hidden",
     hideBelow: "xl",
     cell: (row) =>
       row.locations.length === 0 ? (
@@ -59,6 +62,13 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
       ),
   };
 
+  const canQuick = access.can("inventory.issue") || access.can("inventory.receive");
+  // The two everyday actions keep their buttons on a phone; the rest go in a menu.
+  const phoneMenu = [
+    ...(canQuick ? [{ key: "quick", label: "Quick issue and receive", href: "/assets/inventory/quick" }] : []),
+    ...(canAdd ? [{ key: "add", label: "Add item", href: "/assets/inventory/items/new" }] : []),
+  ];
+
   return (
     <InventoryFrame
       access={access}
@@ -66,19 +76,22 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
       description="Everything you keep in stock, how much is on hand and where, and what is running low."
       actions={
         <>
-          {access.can("inventory.issue") || access.can("inventory.receive") ? (
-            <Button variant="outline" nativeButton={false} render={<Link href="/assets/inventory/quick" />} data-testid="stock-quick-link">
+          {canQuick ? (
+            <Button variant="outline" className="max-md:hidden" nativeButton={false} render={<Link href="/assets/inventory/quick" />} data-testid="stock-quick-link">
               <ScanBarcode data-icon="inline-start" />
               Quick <kbd className="ml-1 rounded border px-1 font-mono text-[0.6875rem] text-muted-foreground">Q</kbd>
             </Button>
           ) : null}
           <MovementButtons access={access} kinds={["issue", "receive"]} />
           {canAdd ? (
-            <Button variant="outline" nativeButton={false} render={<Link href="/assets/inventory/items/new" />}>
+            <Button variant="outline" className="max-md:hidden" nativeButton={false} render={<Link href="/assets/inventory/items/new" />}>
               <PackagePlus data-icon="inline-start" />
               Add item
             </Button>
           ) : null}
+          <span className="md:hidden">
+            <OverflowMenu label="More stock actions" items={phoneMenu} />
+          </span>
           <IssueShortcut enabled={access.can("inventory.issue")} />
         </>
       }
@@ -104,38 +117,40 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
           defaultValue={params.q ?? ""}
           placeholder="Search name, code, barcode, brand or model"
           aria-label="Search stock"
-          className="h-9 min-w-64 flex-1 rounded-md border border-input bg-card px-3 text-sm sm:max-w-sm"
+          className="h-10 min-w-0 flex-1 rounded-md md:h-9 md:min-w-64 border border-input bg-card px-3 text-sm sm:max-w-sm"
         />
-        <select name="category" defaultValue={params.category ?? ""} aria-label="Category" className="h-9 rounded-md border border-input bg-card px-3 text-sm">
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {"  ".repeat(c.depth)}
-              {c.name}
-            </option>
-          ))}
-        </select>
-        {locations.length > 1 ? (
-          <select name="location" defaultValue={params.location ?? ""} aria-label="Location" className="h-9 rounded-md border border-input bg-card px-3 text-sm">
-            <option value="">All locations</option>
-            {locations.map((l) => (
-              <option key={l.locationId} value={l.locationId}>
-                {l.path}
+        <PhoneFilters active={[params.category, params.location].filter(Boolean).length}>
+          <select name="category" defaultValue={params.category ?? ""} aria-label="Category" className="h-9 rounded-md border border-input bg-card px-3 text-sm">
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {"  ".repeat(c.depth)}
+                {c.name}
               </option>
             ))}
           </select>
-        ) : null}
-        <Button type="submit" variant="outline">
-          Show
-        </Button>
-        {filtered ? (
-          <Button variant="ghost" nativeButton={false} render={<Link href={archived ? "/assets/inventory?archived=1" : "/assets/inventory"} />}>
-            Clear
+          {locations.length > 1 ? (
+            <select name="location" defaultValue={params.location ?? ""} aria-label="Location" className="h-9 rounded-md border border-input bg-card px-3 text-sm">
+              <option value="">All locations</option>
+              {locations.map((l) => (
+                <option key={l.locationId} value={l.locationId}>
+                  {l.path}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          <Button type="submit" variant="outline">
+            Show
           </Button>
-        ) : null}
-        <Link href={archived ? "/assets/inventory" : "/assets/inventory?archived=1"} className="ml-auto text-sm text-muted-foreground hover:text-foreground hover:underline">
-          {archived ? "Back to items in use" : "Archived items"}
-        </Link>
+          {filtered ? (
+            <Button variant="ghost" nativeButton={false} render={<Link href={archived ? "/assets/inventory?archived=1" : "/assets/inventory"} />}>
+              Clear
+            </Button>
+          ) : null}
+          <Link href={archived ? "/assets/inventory" : "/assets/inventory?archived=1"} className="ml-auto text-sm text-muted-foreground hover:text-foreground hover:underline">
+            {archived ? "Back to items in use" : "Archived items"}
+          </Link>
+        </PhoneFilters>
       </form>
 
       <AssetRegisterWorkspace
@@ -143,6 +158,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
           <div className="space-y-2">
             <DataTable
               caption="Stock"
+              cardLayout="list"
               rows={rows}
               getRowId={(row) => row.id}
               rowHref={(row) => href({ item: row.id })}
@@ -172,7 +188,12 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                       <ItemThumb itemId={row.id} photoFileId={row.photoFileId} name={row.name} />
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate font-medium text-foreground">{row.name}</span>
-                        <span className="truncate text-xs text-muted-foreground">{[row.sku, row.categoryPath].filter(Boolean).join(" · ")}</span>
+                        <span className="hidden truncate text-xs text-muted-foreground md:inline">{[row.sku, row.categoryPath].filter(Boolean).join(" · ")}</span>
+                        <span className="mt-0.5 text-xs font-normal text-muted-foreground md:hidden">
+                          {row.available > 0 ? `${quantityLabel(row.available, row.unit)} left` : "None left"}
+                          {row.levels?.reorderAt != null ? ` · reorder at ${row.levels.reorderAt.toLocaleString("en-TT")}` : ""}
+                        </span>
+                        <LevelBar available={row.available} levels={row.levels} status={row.stock} className="mt-2 max-w-40 md:hidden" />
                       </span>
                     </span>
                   ),
@@ -181,6 +202,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                 {
                   id: "available",
                   header: "Available",
+                  card: "hidden",
                   cellClassName: "tabular-nums",
                   cell: (row) => (
                     <span className="flex min-w-28 flex-col gap-1.5">
@@ -195,6 +217,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                 {
                   id: "reorder",
                   header: "Reorder at",
+                  card: "hidden",
                   align: "end",
                   hideBelow: "md",
                   cellClassName: "tabular-nums",
@@ -203,7 +226,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                 {
                   id: "status",
                   header: "Status",
-                  card: "subtitle",
+                  card: "badges",
                   cell: (row) => <StockStatusBadge status={row.stock} />,
                 },
               ]}

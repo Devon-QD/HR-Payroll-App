@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 
 import { PageHeader } from "@/src/components/layout/page-header";
+import { PhonePageMenu } from "@/src/components/layout/phone-page-menu";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { Term } from "@/src/components/ui/term";
 import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
@@ -142,6 +143,7 @@ export function PayrollSectionChrome({ children }: PayrollSectionChromeProps) {
   return (
     <PayrollHubActionsSlotContext.Provider value={actionsSlotId}>
       <PageShell size={PAYROLL_SHELL_SIZE}>
+        <PhonePageMenu />
         <PageHeader
           title="Payroll"
           section={hub.section}

@@ -61,6 +61,23 @@ function ReadinessStatus({ row }: { row: PayrollReadinessRow }) {
   );
 }
 
+/** Phone rows: what to fix and the button for it, only for people with something to fix. */
+function PhoneFix({ row, canManage }: { row: PayrollReadinessRow; canManage: boolean }) {
+  const issues = readinessIssues(row);
+  const step = canManage ? readinessNextStep(row) : null;
+  if (issues.length === 0) return null;
+  return (
+    <span className="mt-0.5 block space-y-2 md:hidden">
+      <span className="block text-xs font-normal text-muted-foreground">{issues.map(shortReadinessIssue).join(" · ")}</span>
+      {step ? (
+        <Button nativeButton={false} variant="outline" render={<Link href={step.href} aria-label={`${step.label}: ${row.displayName}`} />}>
+          {step.label}
+        </Button>
+      ) : null}
+    </span>
+  );
+}
+
 /** Who can be paid in the next pay run, and what to fix first. */
 export function PayrollReadinessDirectory({
   data,
@@ -152,6 +169,7 @@ export function PayrollReadinessDirectory({
           { key: "payslip", label: "Payslip", href: `/payroll/employees/${row.employeeId}/payslip?from=payroll` },
           ...(canManage ? [{ key: "setup", label: "Setup", href: `/payroll/employees/${row.employeeId}` }] : []),
         ]}
+        cardLayout="list"
         minWidthClassName="md:min-w-[860px]"
         stickyHeader={false}
         empty={<HubEmptyState message={view !== "all" || payeeGroup ? "Nobody matches this choice." : "No active people found."} />}
@@ -165,20 +183,22 @@ export function PayrollReadinessDirectory({
                 <Link href={`/payroll/employees/${row.employeeId}`} className="font-medium hover:underline">
                   {row.displayName}
                 </Link>
-                <span className="block text-xs font-normal text-muted-foreground">{row.employeeNumber}</span>
+                <span className="hidden text-xs font-normal text-muted-foreground md:block">{row.employeeNumber}</span>
+                <PhoneFix row={row} canManage={canManage} />
               </>
             ),
           },
           {
             id: "department",
             header: "Department",
-            card: "subtitle",
+            card: "hidden",
             cell: (row) => row.departmentName ?? (row.workforceCategory === "BOARD" ? "Board" : "Unassigned"),
           },
           { id: "status", header: "Status", card: "badges", cell: (row) => <ReadinessStatus row={row} /> },
           {
             id: "fix",
             header: "What to fix",
+            card: "hidden",
             cell: (row) => {
               const issues = readinessIssues(row);
               return issues.length === 0 ? (
@@ -191,6 +211,7 @@ export function PayrollReadinessDirectory({
           {
             id: "next",
             header: "Next step",
+            card: "hidden",
             interactive: true,
             cell: (row) => {
               const step = canManage ? readinessNextStep(row) : null;

@@ -54,8 +54,12 @@ function PositionAndEmail({
   return (
     <p className="mt-0.5 text-xs font-normal text-muted-foreground">
       {title ? <HighlightedQueryText text={title} tokens={tokens} /> : "No position"}
-      {/* Phone cards have an Email button instead of the address. */}
-      <span className={employee.workEmail ? "hidden md:inline" : undefined}>
+      {/* Phone rows say the department here, and have an Email button instead of the address. */}
+      <span className="md:hidden">
+        <span aria-hidden> · </span>
+        <HighlightedQueryText text={employee.department?.name ?? "Unassigned"} tokens={tokens} />
+      </span>
+      <span className="hidden md:inline">
         <span aria-hidden> · </span>
         {employee.workEmail ? (
           <HighlightedQueryText text={employee.workEmail} tokens={tokens} />
@@ -70,19 +74,16 @@ function PositionAndEmail({
 function ContractEndCell({
   endDate,
   today,
-  prefix,
 }: {
   endDate: string | null | undefined;
   today: string;
-  prefix?: string;
 }) {
   const end = contractEnd(endDate, today);
   if (end.kind === "none") {
-    return prefix ? null : <span className="text-muted-foreground">—</span>;
+    return <span className="text-muted-foreground">—</span>;
   }
   return (
     <span data-testid="directory-contract-end" data-kind={end.kind}>
-      {prefix ? `${prefix} ` : null}
       {formatDisplayDate(end.date)}
       {end.kind === "soon" ? (
         <span className="block text-xs font-medium text-warning-ink">
@@ -92,6 +93,17 @@ function ContractEndCell({
         <span className="block text-xs text-muted-foreground">ended</span>
       ) : null}
     </span>
+  );
+}
+
+/** Phone rows: only a contract that ends soon or has ended is worth the space. */
+function PhoneContractEnd({ endDate, today }: { endDate: string | null | undefined; today: string }) {
+  const end = contractEnd(endDate, today);
+  if (end.kind !== "soon" && end.kind !== "ended") return null;
+  return (
+    <p className={`mt-0.5 text-xs font-medium md:hidden ${end.kind === "soon" ? "text-warning-ink" : "text-muted-foreground"}`}>
+      {end.kind === "soon" ? `Contract ends ${inDays(end.days)}` : `Contract ended ${formatDisplayDate(end.date)}`}
+    </p>
   );
 }
 
@@ -165,24 +177,7 @@ export function directoryColumns(
               ) : null}
             </div>
             <PositionAndEmail employee={employee} tokens={highlightTokens} />
-            {/* Phone cards: the contract end and a one-tap email. */}
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-normal md:hidden">
-              <ContractEndCell
-                endDate={employee.contractEndDate}
-                today={today}
-                prefix="Contract ends"
-              />
-              {employee.workEmail ? (
-                <a
-                  href={`mailto:${employee.workEmail}`}
-                  className="relative z-[2] inline-flex min-h-8 items-center gap-1 rounded-md border border-border px-2 font-medium text-foreground"
-                  aria-label={`Email ${displayNameOf(employee)}`}
-                >
-                  <Mail className="size-3.5" aria-hidden />
-                  Email
-                </a>
-              ) : null}
-            </div>
+            <PhoneContractEnd endDate={employee.contractEndDate} today={today} />
           </div>
         </div>
       ),
@@ -193,7 +188,7 @@ export function directoryColumns(
       sortKey: sortable ? "number" : undefined,
       hideBelow: "lg",
       mono: true,
-      card: "subtitle",
+      card: "hidden",
       cell: (employee) =>
         employee.workforceCategory === "BOARD" ? (
           "—"
@@ -208,7 +203,7 @@ export function directoryColumns(
       id: "department",
       header: "Department",
       sortKey: sortable ? "department" : undefined,
-      card: "subtitle",
+      card: "hidden",
       cell: (employee) => (
         <HighlightedQueryText
           text={employee.department?.name ?? "Unassigned"}
@@ -234,6 +229,26 @@ export function directoryColumns(
       card: "hidden",
       nowrap: true,
       cell: (employee) => formatDisplayDate(employee.hireDate),
+    },
+    {
+      // Phone rows only: one tap to write to someone.
+      id: "email",
+      header: <span className="sr-only">Email</span>,
+      label: "Email",
+      headerClassName: "hidden",
+      cellClassName: "hidden",
+      card: "badges",
+      interactive: true,
+      cell: (employee) =>
+        employee.workEmail ? (
+          <a
+            href={`mailto:${employee.workEmail}`}
+            className="grid size-10 place-items-center rounded-md border border-border text-muted-foreground"
+            aria-label={`Email ${displayNameOf(employee)}`}
+          >
+            <Mail className="size-4" aria-hidden />
+          </a>
+        ) : null,
     },
   ];
 }

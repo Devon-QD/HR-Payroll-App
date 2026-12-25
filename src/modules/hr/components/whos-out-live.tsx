@@ -12,6 +12,7 @@ import {
   FileClock,
   Hourglass,
   UserPlus,
+  SlidersHorizontal,
   Stethoscope,
   Wallet,
   X,
@@ -73,6 +74,8 @@ const weekdayDate = new Intl.DateTimeFormat("en-TT", {
   month: "short",
   timeZone: "UTC",
 });
+const longDate = new Intl.DateTimeFormat("en-TT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const fmtLong = (iso: string) => longDate.format(parseIsoDay(iso));
 const fmtShort = (iso: string) => shortDate.format(parseIsoDay(iso));
 const fmtDay = (iso: string) => weekdayDate.format(parseIsoDay(iso));
 
@@ -394,104 +397,51 @@ export function WhosOutLive({
 
   return (
     <div className="space-y-4" data-testid="whos-out-live">
-      {/* Teal band (owner pick "A", 10 Dec 2026): title, who is out now, toolbar and today's numbers. */}
-      <section aria-label="Today at a glance" className="wo-band grid gap-5 rounded-2xl px-4 py-5 sm:px-7 sm:py-6">
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-          <div className="grid min-w-0 gap-1">
-            <span className="wo-band-soft text-[11px] font-semibold tracking-[0.08em] uppercase">People · Leave</span>
-            <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight sm:text-[2rem]">Who’s Out</h1>
-            <p className="wo-band-soft text-sm">
-              {fmtDay(today)} · {liveNow.length === 0 ? "nobody away today" : `${plural(liveNow.length, "person")} away today`}
-              {nextGap ? ` · next cover gap ${fmtShort(nextGap.day)}` : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            {liveNow.length > 0 ? (
+      {/* Short band (approved drawing, 25 Dec 2026): today in one sentence, so the calendar starts higher. */}
+      <section aria-label="Today at a glance" className="wo-band flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl px-4 py-4 sm:px-6">
+        <div className="grid min-w-0 gap-0.5">
+          <h1 className="text-2xl leading-tight font-bold tracking-tight">Who’s Out</h1>
+          <p className="wo-band-soft text-sm" data-testid="whos-out-today">
+            {fmtLong(today)}. <strong className="font-semibold">{headcount ? `${liveNow.length} of ${headcount} away` : `${liveNow.length} away`}</strong>
+            {liveNow.length > 0 ? `, ${backWithinWeek} back within a week` : ""}
+            {awaiting > 0 ? `, ${awaiting} waiting for approval` : ""}
+            {nextGap
+              ? `. Next cover gap ${fmtShort(nextGap.day)}: ${nextGap.team.name} has ${nextGap.atWork} at work and needs ${nextGap.team.minimumOnDuty}`
+              : ""}
+          </p>
+        </div>
+        {actions || canPlan ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {actions}
+            {canPlan ? (
               <button
                 type="button"
-                onClick={(ev) => openEntry(liveNow[0].entry.id, ev.currentTarget)}
-                className="flex items-center gap-3 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-                aria-label={`On leave now: ${liveNow.map((l) => l.entry.employeeName).join(", ")}`}
+                onClick={togglePlanning}
+                aria-pressed={planning}
+                data-testid="plan-leave-toggle"
+                className={cn(
+                  "wo-band-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold",
+                  planning && "wo-band-chip-on",
+                )}
               >
-                <span className="flex">
-                  {liveNow.slice(0, 5).map(({ entry }, index) => (
-                    <span key={entry.id} style={colourVar(entry)} className={cn("wo-band-face", index > 0 && "-ml-2.5")}>
-                      <Avatar name={entry.employeeName} size="lg" />
-                    </span>
-                  ))}
-                  {liveNow.length > 5 ? (
-                    <span className="wo-band-face wo-band-more -ml-2.5 inline-flex size-10 items-center justify-center rounded-full text-xs font-bold">
-                      +{liveNow.length - 5}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="grid text-[13px] leading-snug">
-                  <strong className="font-semibold">On leave now</strong>
-                  <span className="wo-band-soft">
-                    {shortName(liveNow[0].entry.employeeName)} back {fmtShort(liveNow[0].progress.backOn)}
-                  </span>
-                </span>
+                <CalendarRange className="size-3.5" aria-hidden />
+                {planAccess?.own ? "Plan my leave" : "Plan leave"}
               </button>
             ) : null}
-            {actions || canPlan ? (
-              <div className="flex flex-wrap items-center gap-2">
-                {canPlan ? (
-                  <button
-                    type="button"
-                    onClick={togglePlanning}
-                    aria-pressed={planning}
-                    data-testid="plan-leave-toggle"
-                    className={cn(
-                      "wo-band-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold",
-                      planning && "wo-band-chip-on",
-                    )}
-                  >
-                    <CalendarRange className="size-3.5" aria-hidden />
-                    {planAccess?.own ? "Plan my leave" : "Plan leave"}
-                  </button>
-                ) : null}
-                {actions}
-              </div>
-            ) : null}
           </div>
-        </div>
-
-        {toolbar}
-
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-          <Kpi label="Out today" value={String(liveNow.length)} unit={headcount ? `of ${headcount}` : undefined}>
-            {headcount ? `${Math.round((liveNow.length / headcount) * 100)}% of the team on screen` : fmtDay(today)}
-          </Kpi>
-          <Kpi label="Back within a week" value={String(backWithinWeek)}>
-            Returning by {fmtDay(weekAhead)}
-          </Kpi>
-          <Kpi label="Awaiting approval" value={String(awaiting)}>
-            Drawn as dashed bars
-          </Kpi>
-          <Kpi
-            label="Next cover gap"
-            value={nextGap ? fmtShort(nextGap.day) : anyMinimum ? "None" : "Not set"}
-            alert={Boolean(nextGap)}
-          >
-            {nextGap
-              ? `${nextGap.team.name}: ${nextGap.atWork} at work, needs ${nextGap.team.minimumOnDuty}`
-              : anyMinimum
-                ? "Every team covered for 14 days"
-                : "Set “Minimum at work” on each department"}
-          </Kpi>
-        </div>
+        ) : null}
       </section>
+
+      {/* Month, whose leave, view and what shows: one line over the calendar. */}
+      <div className="wo-toolbar flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1">{toolbar}</div>
+        <CalendarSwitches kinds={availableKinds} hidden={hidden} onChange={changeHidden} />
+      </div>
 
       {notice}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">
-          <CalendarSwitches
-            kinds={availableKinds}
-            hidden={hidden}
-            onChange={changeHidden}
-          />
-
           {/* Calendar. */}
           <section
             aria-label="Leave calendar"
@@ -633,7 +583,7 @@ export function WhosOutLive({
                   ? "No direct reports found for your position. Try My department or Everyone."
                   : gridItems.length === 0
                     ? windowEntries.length + events.length > 0
-                      ? "Nothing to show. Turn on a switch above the calendar."
+                      ? "Nothing to show. Choose what to show above the calendar."
                       : "Nothing in this period."
                     : "Click an item for a summary. Reasons and medical documents stay private."}
                 {essDepartmentOnly ? " Showing your department." : null}
@@ -719,8 +669,8 @@ export function WhosOutLive({
               />
             </div>
           ) : null}
-          <section aria-label="On leave now" className="rounded-xl border border-border bg-card">
-            <PanelHeader title="On leave now" meta={`${plural(liveNow.length, "person")} · ${fmtDay(today)}`} />
+          <section aria-label="Away now" className="rounded-xl border border-border bg-card">
+            <PanelHeader title="Away now" meta={`${plural(liveNow.length, "person")} · ${fmtDay(today)}`} />
             {liveNow.length === 0 ? (
               <p className="px-4 py-4 text-sm text-muted-foreground">Nobody is on leave today.</p>
             ) : (
@@ -766,16 +716,7 @@ export function WhosOutLive({
             )}
           </section>
 
-          {teams.length > 0 ? (
-            <section aria-label="Teams today" className="rounded-xl border border-border bg-card">
-              <PanelHeader title="Teams today" meta={anyMinimum ? "Seats before the line are the minimum" : undefined} />
-              <div className="grid gap-3.5 px-4 py-3">
-                {teams.map((team) => (
-                  <TeamToday key={team.id} team={team} cover={teamCover(team, today)} />
-                ))}
-              </div>
-            </section>
-          ) : null}
+          {teams.length > 0 ? <CoverToWatch teams={teams} anyMinimum={anyMinimum} cover={(team) => teamCover(team, today)} /> : null}
 
           <section aria-label="Starting soon" className="rounded-xl border border-border bg-card">
             <PanelHeader title="Starting in the next 14 days" />
@@ -892,28 +833,56 @@ function worstCover(teams: LeaveCalendarTeam[], level: (team: LeaveCalendarTeam)
   return worst;
 }
 
-function Kpi({
-  label,
-  value,
-  unit,
-  alert,
-  children,
+/** Teams short of people today; the rest are one line until asked for. */
+function CoverToWatch({
+  teams,
+  anyMinimum,
+  cover,
 }: {
-  label: string;
-  value: string;
-  unit?: string;
-  alert?: boolean;
-  children: ReactNode;
+  teams: LeaveCalendarTeam[];
+  anyMinimum: boolean;
+  cover: (team: LeaveCalendarTeam) => { out: LeaveCalendarEntry[]; atWork: number; level: CoverLevel };
 }) {
+  const [all, setAll] = useState(false);
+  const watch = teams.filter((team) => ["below", "atMinimum"].includes(cover(team).level));
+  const rest = teams.length - watch.length;
   return (
-    <div className={cn("wo-band-tile grid min-w-0 gap-0.5 rounded-xl px-4 py-3", alert && "wo-band-tile-alert")}>
-      <span className="wo-band-soft text-[11px] font-semibold tracking-wide uppercase">{label}</span>
-      <span className="flex items-baseline gap-1.5 font-heading text-[1.75rem] leading-tight font-bold tabular-nums">
-        {value}
-        {unit ? <span className="wo-band-soft text-xs font-medium">{unit}</span> : null}
-      </span>
-      <span className="wo-band-soft truncate text-xs">{children}</span>
-    </div>
+    <section aria-label="Cover to watch" className="rounded-xl border border-border bg-card">
+      <PanelHeader title="Cover to watch" meta={all && anyMinimum ? "Seats before the line are the minimum" : undefined} />
+      {all ? (
+        <div className="grid gap-3.5 px-4 py-3">
+          {teams.map((team) => (
+            <TeamToday key={team.id} team={team} cover={cover(team)} />
+          ))}
+        </div>
+      ) : watch.length > 0 ? (
+        <ul className="divide-y divide-border">
+          {watch.map((team) => {
+            const { atWork, level } = cover(team);
+            return (
+              <li key={team.id} className="flex items-center gap-3 px-4 py-3">
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg text-base font-bold tabular-nums", COVER_STYLES[level])} aria-hidden>
+                  {atWork}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold">{team.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {atWork === 0 ? "Nobody" : atWork} at work of {team.members.length}
+                    {team.minimumOnDuty !== null ? `, needs ${team.minimumOnDuty}` : ""}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <p className="flex flex-wrap items-center gap-x-1.5 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+        {all ? null : watch.length === 0 ? "Every team has enough people at work." : rest > 0 ? `${rest === 1 ? "The other team has" : `The other ${rest} teams have`} enough people at work.` : null}
+        <button type="button" onClick={() => setAll((on) => !on)} aria-expanded={all} className="font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+          {all ? "Show only cover to watch" : "See all"}
+        </button>
+      </p>
+    </section>
   );
 }
 
@@ -1141,57 +1110,71 @@ function CalendarSwitches({
   const allOff = kinds.every((kind) => hidden.includes(kind));
   const textButton =
     "rounded px-1.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring disabled:text-muted-foreground disabled:no-underline";
+  const on = kinds.filter((kind) => !hidden.includes(kind)).length;
   return (
-    <section
-      aria-label="Show on calendar"
-      data-testid="calendar-switches"
-      className="rounded-xl border border-border bg-card px-4 py-3"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[0.9375rem] font-semibold text-heading">Show on calendar</h3>
-        <div className="flex items-center gap-1">
-          <button type="button" className={textButton} disabled={allOn} onClick={() => onChange([])}>
-            Show all
-          </button>
-          <button type="button" className={textButton} disabled={allOff} onClick={() => onChange(kinds)}>
-            Hide all
-          </button>
-        </div>
-      </div>
-      <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
-        {kinds.map((kind) => {
-          const on = !hidden.includes(kind);
-          return (
-            <button
-              key={kind}
-              type="button"
-              role="switch"
-              aria-checked={on}
-              data-testid={`calendar-switch-${kind}`}
-              onClick={() => onChange(on ? [...hidden, kind] : hidden.filter((other) => other !== kind))}
-              style={kindVar(kind)}
-              className="inline-flex min-h-8 items-center gap-2 rounded text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "inline-flex h-4 w-7 shrink-0 items-center rounded-full border p-px transition-colors",
-                  on ? "border-transparent bg-[var(--wo-c)]" : "border-muted-foreground/60 bg-muted",
-                )}
-              >
-                <span
-                  className={cn(
-                    "size-3 rounded-full transition-transform motion-reduce:transition-none",
-                    on ? "translate-x-3 bg-white" : "bg-muted-foreground",
-                  )}
-                />
-              </span>
-              <span className={on ? "font-medium" : "text-muted-foreground"}>{CALENDAR_KIND_LABELS[kind]}</span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
+    <Popover.Root>
+      <Popover.Trigger
+        data-testid="calendar-kinds"
+        className={cn("wo-band-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold", !allOn && "wo-band-chip-on")}
+      >
+        <SlidersHorizontal className="size-3.5" aria-hidden />
+        Showing {on} of {kinds.length} kinds
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={12} className="z-50">
+          <Popover.Popup
+            aria-label="Show on calendar"
+            data-testid="calendar-switches"
+            className="w-96 max-w-[calc(100vw-1.5rem)] rounded-xl border border-border bg-popover px-4 py-3 text-popover-foreground shadow-[var(--shadow-3)] outline-none"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[0.9375rem] font-semibold text-heading">Show on calendar</h3>
+              <div className="flex items-center gap-1">
+                <button type="button" className={textButton} disabled={allOn} onClick={() => onChange([])}>
+                  Show all
+                </button>
+                <button type="button" className={textButton} disabled={allOff} onClick={() => onChange(kinds)}>
+                  Hide all
+                </button>
+              </div>
+            </div>
+            <div className="mt-1.5 grid gap-x-5 gap-y-1 sm:grid-cols-2">
+              {kinds.map((kind) => {
+                const on = !hidden.includes(kind);
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    role="switch"
+                    aria-checked={on}
+                    data-testid={`calendar-switch-${kind}`}
+                    onClick={() => onChange(on ? [...hidden, kind] : hidden.filter((other) => other !== kind))}
+                    style={kindVar(kind)}
+                    className="inline-flex min-h-8 items-center gap-2 rounded text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "inline-flex h-4 w-7 shrink-0 items-center rounded-full border p-px transition-colors",
+                        on ? "border-transparent bg-[var(--wo-c)]" : "border-muted-foreground/60 bg-muted",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "size-3 rounded-full transition-transform motion-reduce:transition-none",
+                          on ? "translate-x-3 bg-white" : "bg-muted-foreground",
+                        )}
+                      />
+                    </span>
+                    <span className={on ? "font-medium" : "text-muted-foreground"}>{CALENDAR_KIND_LABELS[kind]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 

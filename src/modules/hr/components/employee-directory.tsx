@@ -6,6 +6,7 @@ import {
   ListSearchFilters,
   type ActiveFilterChip,
 } from "@/src/components/list-search-filters";
+import { PhonePageMenu } from "@/src/components/layout/phone-page-menu";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { SELECTED_ROW_CLASS } from "@/src/components/record/panel-parts";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
@@ -520,6 +521,7 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
       url={listUrl}
       sort={{ field: data.sort, order: data.order }}
       columns={[...columns, quickViewColumn]}
+      cardLayout="list"
       fixedLayout={view === "departments"}
       empty={emptyState}
     />
@@ -527,6 +529,7 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
 
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
+      <PhonePageMenu />
       <PeoplePageHeader
         title="People"
         description={`Staff directory · ${data.summary.current} current staff`}
@@ -543,7 +546,8 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
         }
       />
 
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+      {/* One line that scrolls sideways on a phone. */}
+      <div className="flex items-end justify-between gap-x-3 gap-y-2 max-md:overflow-x-auto md:flex-wrap [&>*]:max-md:shrink-0">
         <PeopleViewTabs view={view} tabs={tabs} values={filterValues} />
         {canIncludeBoard ? (
           <IncludeBoardChip includeBoard={includeBoard} values={filterValues} />
@@ -653,7 +657,7 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
                 cards: buildListFilterUrl("/people", { ...filterValues, layout: "cards" }),
               }}
             />
-            {layout === "table" ? <DensityToggle /> : null}
+            {layout === "table" ? <span className="hidden md:inline-flex"><DensityToggle /></span> : null}
           </div>
         </div>
 

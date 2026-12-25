@@ -104,6 +104,11 @@ export type DataTableProps<T> = {
   caption?: string;
   /** Card layout below `md` (default) or never. */
   cards?: boolean;
+  /**
+   * Below `md`: separate cards (default), or one joined list with the badges
+   * on the right, which shows about twice as many rows.
+   */
+  cardLayout?: "cards" | "list";
   /** Sticky column headers on wide screens (default on). */
   stickyHeader?: boolean;
   /** Extra `<tfoot>` rows (totals). */
@@ -190,7 +195,9 @@ function CardView<T>({
   selection,
   onRowClick,
   rowClickable,
+  joined,
 }: {
+  joined: boolean;
   columns: DataTableColumn<T>[];
   rows: readonly T[];
   getRowId: (row: T) => string;
@@ -207,9 +214,18 @@ function CardView<T>({
   const subtitleColumns = columns.filter((c, i) => slotOf(c, i) === "subtitle");
   const badgeColumns = columns.filter((c, i) => slotOf(c, i) === "badges");
   const fieldColumns = columns.filter((c, i) => slotOf(c, i) === "field");
+  const badges = (row: T) =>
+    badgeColumns.map((column) => (
+      <span key={column.id} className={cn(column.interactive && "relative z-[2]")}>
+        {column.cell(row)}
+      </span>
+    ));
 
   return (
-    <ul className="flex flex-col gap-3 md:hidden" role="list">
+    <ul
+      className={cn("flex flex-col md:hidden", joined ? "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-card" : "gap-3")}
+      role="list"
+    >
       {rows.map((row) => {
         const id = getRowId(row);
         const href = linkFor(row);
@@ -219,7 +235,12 @@ function CardView<T>({
         return (
           <li
             key={id}
-            className="relative rounded-xl border border-border bg-card p-4 shadow-card transition-[background-color,box-shadow] duration-hover hover:bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))] hover:shadow-lift focus-within:bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))] group-data-[density=compact]/dt:p-3"
+            className={cn(
+              "relative transition-[background-color,box-shadow] duration-hover hover:bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))] focus-within:bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))]",
+              joined
+                ? "px-3.5 py-3"
+                : "rounded-xl border border-border bg-card p-4 shadow-card hover:shadow-lift group-data-[density=compact]/dt:p-3",
+            )}
           >
             {href ? (
               <Link
@@ -235,14 +256,14 @@ function CardView<T>({
                 onClick={() => onRowClick(row)}
               />
             ) : null}
-            <div className="flex items-start gap-3">
+            <div className={cn("flex gap-3", joined ? "items-center" : "items-start")}>
               {selection ? (
                 <div className="relative z-[2] pt-0.5">
                   <RowSelectCheckbox id={id} label={`Select ${label}`} />
                 </div>
               ) : null}
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                <div className={cn("items-center gap-2 text-sm font-medium", joined ? "min-w-0" : "flex flex-wrap")}>
                   {titleColumns.map((column) => (
                     <span
                       key={column.id}
@@ -251,14 +272,7 @@ function CardView<T>({
                       {column.cell(row)}
                     </span>
                   ))}
-                  {badgeColumns.map((column) => (
-                    <span
-                      key={column.id}
-                      className={cn(column.interactive && "relative z-[2]")}
-                    >
-                      {column.cell(row)}
-                    </span>
-                  ))}
+                  {joined ? null : badges(row)}
                 </div>
                 {subtitleColumns.length > 0 ? (
                   <div className="mt-1 flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
@@ -294,6 +308,7 @@ function CardView<T>({
                   </dl>
                 ) : null}
               </div>
+              {joined && badgeColumns.length > 0 ? <div className="flex shrink-0 items-center gap-2">{badges(row)}</div> : null}
               {actions.length > 0 ? (
                 <div className="relative z-[2] -mt-1 -mr-1 shrink-0">
                   <RowActionsMenu actions={actions} label={`Actions for ${label}`} />
@@ -325,6 +340,7 @@ export function DataTable<T>({
   empty,
   caption,
   cards = true,
+  cardLayout = "cards",
   stickyHeader = true,
   footer,
   minWidthClassName,
@@ -373,6 +389,7 @@ export function DataTable<T>({
 
       {cards ? (
         <CardView
+          joined={cardLayout === "list"}
           columns={columns}
           rows={rows}
           getRowId={getRowId}

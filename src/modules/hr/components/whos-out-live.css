@@ -142,15 +142,6 @@
   color: color-mix(in srgb, var(--wo-band-ink) 86%, transparent);
 }
 
-.wo-band-tile {
-  background: color-mix(in srgb, var(--wo-band-ink) 13%, transparent);
-}
-
-.wo-band-tile-alert {
-  background: color-mix(in srgb, var(--wo-band-ink) 13%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wo-band-ink) 70%, transparent);
-}
-
 /* Pills and round buttons on the band. */
 .wo-band-chip {
   background: color-mix(in srgb, var(--wo-band-ink) 16%, transparent);
@@ -185,31 +176,30 @@
   background: color-mix(in srgb, var(--wo-band-ink) 14%, transparent);
 }
 
-/* Faces of people on leave now: ringed in the band colour, pulsing softly. */
-.wo-band-face {
-  position: relative;
-  display: inline-flex;
-  border-radius: 999px;
-  box-shadow: 0 0 0 2px var(--wo-band);
+/* The same controls on the page, over the calendar: drawn in the page's own colours. */
+.wo-toolbar {
+  --wo-band: var(--card);
+  --wo-band-ink: var(--foreground);
+  color: var(--foreground);
 }
 
-.wo-band-face::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 999px;
-  border: 2px solid color-mix(in srgb, var(--wo-band-ink) 80%, transparent);
-  opacity: 0;
-  animation: wo-ring 3.4s ease-out infinite;
-  pointer-events: none;
+.wo-toolbar .wo-band-chip:not(.wo-band-chip-on) {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
-.wo-band-more {
-  background: color-mix(in srgb, var(--wo-band-ink) 22%, var(--wo-band));
+.wo-toolbar .wo-band-chip:not(.wo-band-chip-on):hover {
+  background: var(--muted);
 }
 
-:root[data-reduce-motion] .wo-band-face::after {
-  animation: none;
+.wo-toolbar .wo-band-seg {
+  background: var(--muted);
+}
+
+.wo-toolbar .wo-band-seg a[aria-current="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 /*

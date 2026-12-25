@@ -154,7 +154,7 @@ export function LeaveCalendarBoard({
         {/* Toolbar: period + navigation on the left, view and scope on the right. */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 className="min-w-40 text-xl font-semibold tracking-tight">
+            <h2 className="text-lg font-semibold tracking-tight">
               {title}
             </h2>
             <div className="flex items-center gap-1">

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { LeaveWorkspace } from "@/src/modules/hr/components/leave-workspace";
-import { getLeaveWorkspace } from "@/src/modules/hr/data/get-leave-requests";
+import { getLeaveHub } from "@/src/modules/hr/data/get-leave-hub";
+import { parseLeaveListFilters } from "@/src/modules/hr/lib/leave-list-filters";
+import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
+import { getLeaveQueueContext } from "@/src/modules/workflow/data/get-leave-queue-context";
 import { getVacationForfeitureQueue } from "@/src/modules/hr/data/get-vacation-forfeiture-queue";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -14,12 +17,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{
-  view?: string;
-  sort?: string;
-  order?: string;
-  page?: string;
-}>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function LeavePage({
   searchParams,
@@ -48,29 +46,24 @@ export default async function LeavePage({
   }
 
   const view = params.view === "on-leave" ? "on-leave" : "default";
-  const canManageLeave = Boolean(capabilities?.can("leave.manage"));
+  const filters = parseLeaveListFilters(params);
+  const organizationId = capabilities.can("leave.manage") ? await getSessionOrganizationId() : null;
 
-  const sessionOrgId = canManageLeave
-    ? await getSessionOrganizationId()
-    : null;
-  const organization = sessionOrgId ? { id: sessionOrgId } : null;
-
-  const [data, vacationForfeitureWarning, vacationForfeitureQueue] =
-    await Promise.all([
-      getLeaveWorkspace(),
-      capabilities.employeeId
-        ? getVacationForfeitureWarningForEmployee(capabilities.employeeId)
-        : Promise.resolve(null),
-      organization
-        ? getVacationForfeitureQueue(organization.id)
-        : Promise.resolve([]),
-    ]);
+  const [hub, queue, vacationForfeitureWarning, vacationForfeitureQueue] = await Promise.all([
+    getLeaveHub(filters),
+    capabilities.canAny("leave.approve", "leave.manage") ? getLeaveApprovalsQueue("mine") : null,
+    capabilities.employeeId ? getVacationForfeitureWarningForEmployee(capabilities.employeeId) : null,
+    organizationId ? getVacationForfeitureQueue(organizationId) : [],
+  ]);
+  const context = await getLeaveQueueContext(hub.organizationId, queue?.rows.flatMap((row) => row.leaveRequestId ?? []) ?? []);
 
   return (
     <LeaveWorkspace
-      data={data}
+      hub={hub}
+      filters={filters}
+      queue={queue}
+      context={context}
       view={view}
-      listParams={{ sort: params.sort, order: params.order, page: params.page }}
       vacationForfeitureWarning={vacationForfeitureWarning}
       vacationForfeitureQueue={vacationForfeitureQueue}
     />

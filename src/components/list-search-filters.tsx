@@ -13,6 +13,7 @@ import {
 import type * as React from "react";
 import { MoreHorizontal, Search, SlidersHorizontal, X } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FilterChips } from "@/src/components/app/collection/filter-chips";
@@ -182,6 +183,9 @@ export function ListSearchFilters({
     ...menuLinks,
   ];
 
+  // Phones: search, filters and the menu share one line when nothing else is on it.
+  const oneLine = openControls && !trailing;
+
   function navigateToSearch(nextQuery: string) {
     const href = buildListFilterUrl(basePath, {
       ...valuesRef.current,
@@ -283,8 +287,8 @@ export function ListSearchFilters({
               ))
           : null}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[min(100%,20rem)] flex-1 basis-[20rem]">
+        <div className={cn("flex items-center", oneLine ? "gap-2 sm:flex-wrap sm:gap-3" : "flex-wrap gap-3")}>
+          <div className={cn("relative flex-1", oneLine ? "min-w-0 sm:min-w-[min(100%,20rem)] sm:basis-[20rem]" : "min-w-[min(100%,20rem)] basis-[20rem]")}>
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={inputRef}
@@ -319,7 +323,7 @@ export function ListSearchFilters({
                 onClick={() => setFiltersOpen((open) => !open)}
               >
                 <SlidersHorizontal />
-                Filters
+                <span className={oneLine ? "sr-only sm:not-sr-only" : undefined}>Filters</span>
                 {activeFilterCount > 0 ? (
                   <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs leading-5 font-semibold text-primary-foreground">
                     {activeFilterCount}
@@ -338,7 +342,7 @@ export function ListSearchFilters({
                 onClick={() => setQuery("")}
               >
                 <X />
-                Clear
+                <span className={oneLine ? "sr-only sm:not-sr-only" : undefined}>Clear</span>
               </Button>
             ) : openControls ? null : (
               <Button type="button" variant="outline" disabled>

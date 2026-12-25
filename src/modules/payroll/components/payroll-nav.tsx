@@ -99,7 +99,8 @@ export function PayrollNav() {
       aria-label="Payroll navigation"
       // The docked Finance panel lists the same pages (shell.css hides this then).
       data-shell-duplicate-nav=""
-      className="-mt-1 flex flex-wrap gap-x-1 gap-y-0.5"
+      // Phones have one drop-down instead (PhonePageMenu).
+      className="-mt-1 hidden md:flex flex-wrap gap-x-1 gap-y-0.5"
     >
       {visibleItems.map((item) => {
         const Icon = item.icon;

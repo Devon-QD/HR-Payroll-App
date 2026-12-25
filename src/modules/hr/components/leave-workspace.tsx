@@ -1,723 +1,375 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { CircleCheck, ClipboardList, Plus, Users } from "lucide-react";
+import { CalendarDays, CircleCheck, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { OverflowMenu } from "@/src/components/overflow-menu";
+import { DataTable, Pagination, type DataTableColumn } from "@/src/components/app/collection";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
-import {
-  HubEmptyState,
-  HubMetricGrid,
-  HubMetricTile,
-  hubMetricColumns,
-} from "@/src/components/layout/hub-ui";
+import { OverflowMenu } from "@/src/components/overflow-menu";
+import { CalmCard } from "@/src/components/record/detail";
 import { PageAlert } from "@/src/components/ui/page-alert";
-import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
-import { leaveStatusLabel } from "@/src/modules/hr/lib/leave-status-label";
-import type { LeaveWorkspaceData } from "@/src/modules/hr/data/get-leave-requests";
-import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
-import type { VacationForfeitureQueueItem } from "@/src/modules/hr/data/get-vacation-forfeiture-queue";
+import { DecisionQueue } from "@/src/core/dashboard/decision-queue";
+import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
+import type { ListUrlState } from "@/src/lib/collection-url";
+import { formatDisplayDate } from "@/src/lib/format";
+import { LeaveListFilterRow } from "@/src/modules/hr/components/leave-list-filter-row";
 import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import { LEAVE_LIST_PAGE_SIZE, type LeaveHub, type LeaveHubAway, type LeaveHubRow } from "@/src/modules/hr/data/get-leave-hub";
+import type { VacationForfeitureQueueItem } from "@/src/modules/hr/data/get-vacation-forfeiture-queue";
+import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { buildLeaveBalancesUrl } from "@/src/modules/hr/lib/leave-balances-url";
-import {
-  PEOPLE_HEADER_ACTIONS_SLOT_CLASS,
-  PEOPLE_SHELL_SIZE,
-} from "@/src/modules/hr/lib/people-shell";
-import { formatDisplayDate } from "@/src/lib/format";
-import {
-  DataTable,
-  DensityToggle,
-  Pagination,
-  type DataTableColumn,
-} from "@/src/components/app/collection";
-import {
-  paginateRows,
-  parsePageParam,
-  parseSortOrder,
-  sortRows,
-  type ListUrlState,
-} from "@/src/lib/collection-url";
+import { hasLeaveListFilters, LEAVE_STATUS_FILTERS, type LeaveListFilters } from "@/src/modules/hr/lib/leave-list-filters";
+import { leaveStatusLabel } from "@/src/modules/hr/lib/leave-status-label";
+import { PEOPLE_HEADER_ACTIONS_SLOT_CLASS, PEOPLE_SHELL_SIZE } from "@/src/modules/hr/lib/people-shell";
+import { LeaveWaitingCards, leaveDecisions } from "@/src/modules/workflow/components/leave-waiting-cards";
+import type { ApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
+import type { LeaveQueueContext } from "@/src/modules/workflow/data/get-leave-queue-context";
 
-function formatDate(value: string): string {
-  return formatDisplayDate(value);
-}
+/** People in "Away now and next" before it hands over to the full list or Who's Out. */
+const AWAY_SHOWN = 6;
 
-function formatQuantity(value: string): string {
-  return new Intl.NumberFormat("en-TT", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(Number(value));
-}
-
-type LeaveRequestRow = LeaveWorkspaceData["allRequests"][number];
-
-const ALL_REQUESTS_PAGE_SIZE = 50;
-
-const REQUEST_SORT_ACCESSORS: Record<
-  string,
-  (request: LeaveRequestRow) => string | number
-> = {
-  employee: (request) => request.employeeName,
-  type: (request) => request.leaveTypeName,
-  status: (request) => request.status,
-  start: (request) => request.startDate,
-  days: (request) => Number(request.requestedQuantity),
+const formatDays = (value: number) => value.toLocaleString("en-TT", { maximumFractionDigits: 2 });
+const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
+const dates = (row: LeaveHubRow) => {
+  const [first, last] = [formatDisplayDate(row.startDate), formatDisplayDate(row.endDate)];
+  return first === last ? first : `${first} – ${last}`;
 };
+const labelOf = (row: LeaveHubRow) => `${row.requestNumber ?? row.employeeName} · ${row.leaveTypeName}`;
 
-function requestLabelOf(request: LeaveRequestRow): string {
-  return request.requestNumber
-    ? `${request.requestNumber} · ${request.leaveTypeName}`
-    : `${request.employeeName} · ${request.leaveTypeName}`;
-}
-
-function requestColumns({
-  showEmployee,
-  canDelete,
-  sortable,
-}: {
-  showEmployee: boolean;
-  canDelete: boolean;
-  sortable: boolean;
-}): DataTableColumn<LeaveRequestRow>[] {
-  const columns: DataTableColumn<LeaveRequestRow>[] = [
-    {
-      id: "request",
-      header: "Request",
-      sortKey: sortable ? "type" : undefined,
-      cell: (request) => (
-        <>
-          <p className="font-medium">{request.leaveTypeName}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {request.requestNumber ?? "Leave request"}
-          </p>
-        </>
-      ),
-    },
-  ];
-  if (showEmployee) {
-    columns.push({
-      id: "employee",
-      header: "Employee",
-      sortKey: sortable ? "employee" : undefined,
-      card: "subtitle",
-      cell: (request) => request.employeeName,
-    });
-  }
-  columns.push(
-    {
-      id: "status",
-      header: "Status",
-      sortKey: sortable ? "status" : undefined,
-      card: "badges",
-      cell: (request) => (
-        <Badge variant={leaveStatusBadgeVariant(request.status)}>
-          {leaveStatusLabel(request.status, request.leaveTypeCategory)}
-        </Badge>
-      ),
-    },
-    {
-      id: "dates",
-      header: "Dates",
-      sortKey: sortable ? "start" : undefined,
-      defaultOrder: "desc",
-      nowrap: true,
-      cell: (request) => (
-        <>
-          {formatDate(request.startDate)} – {formatDate(request.endDate)}
-        </>
-      ),
-    },
-    {
-      id: "days",
-      header: "Days",
-      sortKey: sortable ? "days" : undefined,
-      defaultOrder: "desc",
-      align: "end",
-      cellClassName: "tabular-nums font-medium",
-      cell: (request) => formatQuantity(request.requestedQuantity),
-    },
-  );
-  if (canDelete) {
-    columns.push({
-      id: "actions",
-      header: <span className="sr-only">Actions</span>,
-      label: "Actions",
-      interactive: true,
-      align: "end",
-      card: "hidden",
-      cell: (request) => (
-        <div className="flex justify-end">
-          <LeaveRequestDeleteAction
-            leaveRequestId={request.id}
-            requestLabel={requestLabelOf(request)}
-            redirectOnSuccess={false}
-            menuLabel={`Actions for ${requestLabelOf(request)}`}
-            testId={`leave-request-row-${request.id}`}
-            leadingItems={[
-              {
-                key: "open",
-                label: "Open request",
-                href: `/people/leave/${request.id}`,
-              },
-            ]}
-          />
-        </div>
-      ),
-    });
-  }
-  return columns;
-}
-
-function RequestList({
-  title,
-  description,
-  emptyMessage,
-  emptyAction,
-  requests,
-  showEmployee = false,
-  anchorId,
-  canDelete = false,
-  listUrl,
-  paged = false,
-}: {
-  title: string;
-  description?: string;
-  emptyMessage: string;
-  /** The next step under the empty message (for example a link to add one). */
-  emptyAction?: ReactNode;
-  requests: LeaveWorkspaceData["allRequests"];
-  showEmployee?: boolean;
-  anchorId?: string;
-  canDelete?: boolean;
-  /** Current `/people/leave` URL state (sort / page / `?from=`). */
-  listUrl: ListUrlState;
-  /** Sortable headers + in-page paging (the long "all requests" list). */
-  paged?: boolean;
-}) {
-  const sortField =
-    paged && typeof listUrl.params.sort === "string" &&
-    listUrl.params.sort in REQUEST_SORT_ACCESSORS
-      ? listUrl.params.sort
-      : undefined;
-  const sortOrder = parseSortOrder(listUrl.params.order, "asc");
-  const sorted = sortField
-    ? sortRows(requests, REQUEST_SORT_ACCESSORS[sortField], sortOrder)
-    : [...requests];
-  const pageData = paged
-    ? paginateRows(sorted, parsePageParam(listUrl.params.page), ALL_REQUESTS_PAGE_SIZE)
-    : { rows: sorted, page: 1, totalPages: 1, total: sorted.length };
-
+function Person({ row, detail }: { row: LeaveHubRow; detail: string }) {
   return (
-    <section id={anchorId} className="space-y-3">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <ClipboardList className="size-4 text-muted-foreground" />
-            <SectionHeading>{title}</SectionHeading>
-          </div>
+    <span className="flex min-w-0 items-center gap-2.5">
+      <PersonAvatar name={row.employeeName} size="small" />
+      <span className="min-w-0">
+        <span className="block truncate font-medium">{row.employeeName}</span>
+        <span className="block truncate text-xs font-normal text-muted-foreground">{detail}</span>
+      </span>
+    </span>
+  );
+}
 
-          {description ? (
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-        {paged && requests.length > 0 ? <DensityToggle /> : null}
-      </div>
+function StatusBadge({ row }: { row: LeaveHubRow }) {
+  return <Badge variant={leaveStatusBadgeVariant(row.status)}>{leaveStatusLabel(row.status, row.leaveTypeCategory)}</Badge>;
+}
 
+function AwayCard({ now, next }: { now: LeaveHubAway[]; next: LeaveHubAway[] }) {
+  // Someone away now with more leave coming is shown once, as away now.
+  const seen = new Set<string>();
+  const shown = [...now, ...next].filter((row) => !seen.has(row.employeeId) && Boolean(seen.add(row.employeeId))).slice(0, AWAY_SHOWN);
+  const nowIds = new Set(now.map((row) => row.id));
+  const away = new Set(now.map((row) => row.employeeId)).size;
+  return (
+    <CalmCard
+      title="Away now and next"
+      meta={
+        away > AWAY_SHOWN ? (
+          <Link href="/people/leave?view=on-leave" className="text-sm text-muted-foreground hover:underline">
+            All {people(away)} away now
+          </Link>
+        ) : undefined
+      }
+      action={{ href: "/people/leave/calendar", label: "Open Who’s Out" }}
+      data-testid="leave-away"
+    >
+      {shown.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nobody is away today or in the next 30 days.</p>
+      ) : (
+        <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((row) => (
+            <li key={row.id} className="min-w-0 text-sm">
+              <Link href={`/people/leave/${row.id}`} className="block rounded-md hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <Person row={row} detail={nowIds.has(row.id) ? `Away now, back ${formatDisplayDate(row.backOn)}` : `Away ${dates(row)}`} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </CalmCard>
+  );
+}
+
+/** Contracts ending soon with vacation that will be lost. HR only. */
+function UseOrLoseCard({ items }: { items: VacationForfeitureQueueItem[] }) {
+  return (
+    <CalmCard
+      id="vacation-forfeiture"
+      title={`Vacation to use or lose (${items.length})`}
+      meta={<span className="text-xs text-muted-foreground">Contracts ending soon with vacation that cannot carry over</span>}
+    >
       <DataTable
-        caption={title}
-        rows={pageData.rows}
-        getRowId={(request) => request.id}
-        rowHref={(request) => `/people/leave/${request.id}`}
-        rowLabel={(request) => `Open ${requestLabelOf(request)}`}
-        url={listUrl}
-        sort={paged ? { field: sortField, order: sortOrder } : undefined}
-        columns={requestColumns({ showEmployee, canDelete, sortable: paged })}
-        empty={<HubEmptyState message={emptyMessage} action={emptyAction} />}
+        caption="Vacation to use or lose"
+        rows={items}
+        getRowId={(item) => item.contractId}
+        cardLayout="list"
+        columns={[
+          {
+            id: "person",
+            header: "Person",
+            cell: (item) => (
+              <>
+                <p className="font-medium">{item.employeeName}</p>
+                <p className="text-xs font-normal text-muted-foreground">{[item.employeeNumber, item.contractNumber, item.jobTitle].filter(Boolean).join(" · ")}</p>
+              </>
+            ),
+          },
+          { id: "left", header: "Vacation left", cell: (item) => `${formatDays(Number(item.availableDays))} day${Number(item.availableDays) === 1 ? "" : "s"}` },
+          {
+            id: "ends",
+            header: "Contract ends",
+            cell: (item) => (
+              <span className={item.isUrgent ? "font-medium text-destructive" : undefined}>
+                {formatDisplayDate(item.contractEndDateIso)}
+                {item.daysUntilEnd < 0 ? " (ended)" : ""}
+              </span>
+            ),
+          },
+          {
+            id: "balances",
+            header: <span className="sr-only">Balances</span>,
+            label: "",
+            align: "end",
+            card: "badges",
+            interactive: true,
+            cell: (item) => (
+              <Button
+                nativeButton={false}
+                variant="outline"
+                size="sm"
+                render={<Link href={buildLeaveBalancesUrl({ employeeId: item.employeeId, focus: "forfeiture" })} aria-label={`Balances of ${item.employeeName}`} />}
+              >
+                Balances
+              </Button>
+            ),
+          },
+        ]}
       />
-
-      {paged && pageData.totalPages > 1 ? (
-        <Pagination
-          url={listUrl}
-          page={pageData.page}
-          totalPages={pageData.totalPages}
-          total={pageData.total}
-          pageSize={ALL_REQUESTS_PAGE_SIZE}
-          itemLabel="request"
-        />
-      ) : null}
-    </section>
+    </CalmCard>
   );
 }
 
-function CurrentlyOnLeaveToggle({
-  count,
-  selected,
-}: {
-  count: number;
-  selected: boolean;
-}) {
-  const labelText =
-    count === 1
-      ? "1 person currently on leave"
-      : `${count} people currently on leave`;
+function requestColumns(canDelete: boolean): DataTableColumn<LeaveHubRow>[] {
+  return [
+    {
+      id: "person",
+      header: "Person",
+      sortKey: "employee",
+      cell: (row) => <Person row={row} detail={row.requestNumber ?? "Leave request"} />,
+    },
+    { id: "type", header: "Type", sortKey: "type", card: "subtitle", cell: (row) => row.leaveTypeName },
+    { id: "dates", header: "Dates", sortKey: "start", defaultOrder: "desc", card: "subtitle", cell: dates },
+    { id: "days", header: "Days", sortKey: "days", defaultOrder: "desc", align: "end", card: "hidden", cellClassName: "tabular-nums", cell: (row) => formatDays(row.days) },
+    { id: "status", header: "Status", sortKey: "status", card: "badges", cell: (row) => <StatusBadge row={row} /> },
+    ...(canDelete
+      ? [
+          {
+            id: "actions",
+            header: <span className="sr-only">Actions</span>,
+            label: "Actions",
+            interactive: true,
+            align: "end" as const,
+            card: "hidden" as const,
+            headerClassName: "w-14",
+            cell: (row: LeaveHubRow) => (
+              <LeaveRequestDeleteAction
+                leaveRequestId={row.id}
+                requestLabel={labelOf(row)}
+                redirectOnSuccess={false}
+                menuLabel={`Actions for ${labelOf(row)}`}
+                testId={`leave-request-row-${row.id}`}
+                leadingItems={[{ key: "open", label: "Open request", href: `/people/leave/${row.id}` }]}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+}
 
+function AllRequests({ hub, filters }: { hub: LeaveHub; filters: LeaveListFilters }) {
+  const sort = filters.sort ?? undefined;
+  const order = sort ? filters.order : undefined;
+  const url: ListUrlState = {
+    basePath: "/people/leave",
+    params: {
+      q: filters.q || undefined,
+      year: filters.year ? String(filters.year) : undefined,
+      type: filters.typeId ?? undefined,
+      status: filters.status ?? undefined,
+      sort,
+      order,
+      page: hub.page > 1 ? String(hub.page) : undefined,
+    },
+  };
   return (
-    <div className="border-b border-border pb-5">
-      <Button
-        nativeButton={false}
-        variant={selected ? "secondary" : "outline"}
-        size="sm"
-        aria-pressed={selected}
-        render={
-          <Link
-            href={selected ? "/people/leave" : "/people/leave?view=on-leave"}
-            scroll={false}
+    <CalmCard title="All requests" data-testid="leave-all-requests">
+      <LeaveListFilterRow
+        q={filters.q}
+        year={filters.year ? String(filters.year) : ""}
+        type={filters.typeId ?? ""}
+        status={filters.status ?? ""}
+        years={hub.years.map((year) => ({ value: String(year), label: String(year) }))}
+        types={hub.types.map((type) => ({ value: type.id, label: type.name }))}
+        statuses={Object.entries(LEAVE_STATUS_FILTERS).map(([value, { label }]) => ({ value, label }))}
+        keep={{ sort, order }}
+      />
+      <DataTable
+        caption="All leave requests"
+        rows={hub.requests}
+        getRowId={(row) => row.id}
+        rowHref={(row) => `/people/leave/${row.id}`}
+        rowLabel={(row) => `Open ${labelOf(row)}`}
+        url={url}
+        sort={{ field: sort, order: filters.order }}
+        cardLayout="list"
+        columns={requestColumns(hub.canManageLeave)}
+        empty={
+          <HubEmptyState
+            message={
+              hasLeaveListFilters(filters)
+                ? "No leave matches. Change the search or filters."
+                : hub.canManageLeave
+                  ? "No leave requests yet. Add one with Request leave for someone."
+                  : "No leave requests yet."
+            }
           />
         }
-      >
-        <Users />
-        {labelText}
-      </Button>
-    </div>
+      />
+      {hub.total > 0 ? (
+        <Pagination url={url} page={hub.page} totalPages={hub.totalPages} total={hub.total} pageSize={LEAVE_LIST_PAGE_SIZE} itemLabel="request" />
+      ) : null}
+    </CalmCard>
   );
 }
 
-function CurrentlyOnLeaveRoster({
-  entries,
-}: {
-  entries: LeaveWorkspaceData["currentlyOnLeave"];
-}) {
+function OnLeaveNow({ rows }: { rows: LeaveHubAway[] }) {
   return (
-    <section>
-      <div className="mb-4">
-        <div className="flex items-center gap-2">
-          <Users className="size-4 text-muted-foreground" />
-          <SectionHeading>Currently on leave</SectionHeading>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Approved leave overlapping today.
-        </p>
-      </div>
-
-      {entries.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
-          No one is currently on leave.
-        </p>
-      ) : (
-        <DataTable
-          caption="Currently on leave"
-          rows={entries}
-          getRowId={(entry) => entry.id}
-          rowHref={(entry) => `/people/leave/${entry.id}`}
-          rowLabel={(entry) => `Open ${entry.employeeName} · ${entry.leaveTypeName}`}
-          url={{ basePath: "/people/leave", params: { view: "on-leave" } }}
-          columns={[
-            {
-              id: "employee",
-              header: "Employee",
-              cell: (entry) => (
-                <div
-                  className="border-l-[3px] pl-3"
-                  style={{ borderLeftColor: entry.leaveTypeColour }}
-                >
-                  <p className="font-medium">{entry.employeeName}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {entry.employeeNumber}
-                  </p>
-                </div>
-              ),
-            },
-            {
-              id: "type",
-              header: "Leave type",
-              cell: (entry) => entry.leaveTypeName,
-            },
-            {
-              id: "dates",
-              header: "Dates",
-              nowrap: true,
-              cell: (entry) => (
-                <>
-                  {formatDate(entry.startDate)} – {formatDate(entry.endDate)}
-                </>
-              ),
-            },
-          ]}
-        />
-      )}
-    </section>
+    <CalmCard title={`Away now (${rows.length})`} action={{ href: "/people/leave", label: "Back to Leave" }}>
+      <DataTable
+        caption="Away now"
+        rows={rows}
+        getRowId={(row) => row.id}
+        rowHref={(row) => `/people/leave/${row.id}`}
+        rowLabel={(row) => `Open ${labelOf(row)}`}
+        url={{ basePath: "/people/leave", params: { view: "on-leave" } }}
+        cardLayout="list"
+        empty={<HubEmptyState message="Nobody is away today." />}
+        columns={[
+          { id: "person", header: "Person", cell: (row) => <Person row={row} detail={row.employeeNumber} /> },
+          { id: "type", header: "Type", card: "subtitle", cell: (row) => row.leaveTypeName },
+          { id: "dates", header: "Dates", card: "subtitle", cell: dates },
+          { id: "back", header: "Back", cell: (row) => formatDisplayDate(row.backOn) },
+        ]}
+      />
+    </CalmCard>
   );
 }
 
 export function LeaveWorkspace({
-  data,
+  hub,
+  filters,
+  queue,
+  context,
   view = "default",
   vacationForfeitureWarning = null,
   vacationForfeitureQueue = [],
-  listParams = {},
 }: {
-  data: LeaveWorkspaceData;
+  hub: LeaveHub;
+  filters: LeaveListFilters;
+  /** What waits on the viewer; null for people who decide no leave. */
+  queue: ApprovalsQueue | null;
+  context: Map<string, LeaveQueueContext>;
   view?: "default" | "on-leave";
-  /** Sort / page params for the "all requests" table. */
-  listParams?: { sort?: string; order?: string; page?: string };
   vacationForfeitureWarning?: VacationForfeitureWarning | null;
   vacationForfeitureQueue?: VacationForfeitureQueueItem[];
 }) {
-  const isOnLeaveView = view === "on-leave";
-  const pageDescription = isOnLeaveView
-    ? "People with approved leave overlapping today"
-    : data.canManageLeave
-      ? "Manage organization leave: queues, people currently out, and all employee requests."
-      : data.canApprove
-        ? "Review team approvals and browse all employee leave requests."
-        : "Browse and manage leave requests across the organization.";
-
-  const showHrQueues = data.canManageLeave;
-  const showManagerQueue = data.canApprove && !showHrQueues;
-  const showAssignedWhileHr =
-    showHrQueues && data.pendingMyApprovals.length > 0;
-  const attentionCount = showHrQueues
-    ? data.stats.pendingHrConfirmationCount
-    : data.stats.pendingMyApprovalCount;
-  const attentionHref = showHrQueues
-    ? "/people/leave#hr-queue"
-    : "/people/leave#approvals";
-  const attentionLabel = showHrQueues
-    ? "Needs HR confirmation"
-    : "Awaiting my approval";
-  const showAttentionStat = data.canApprove || data.canManageLeave;
-  const statColumns = showAttentionStat ? 4 : 3;
-  const listUrl: ListUrlState = {
-    basePath: "/people/leave",
-    params: {
-      sort: listParams.sort,
-      order: listParams.order,
-      page: listParams.page,
-    },
-  };
+  const mine = queue?.rows ?? [];
+  const away = new Set(hub.awayNow.map((row) => row.employeeId)).size;
+  const waitingStatuses: readonly string[] = LEAVE_STATUS_FILTERS.waiting.statuses;
+  const mineWaiting = new Set(mine.filter((row) => row.leaveRequestId && waitingStatuses.includes(row.requestStatus)).map((row) => row.leaveRequestId)).size;
+  const withOthers = Math.max(0, hub.waitingCount - mineWaiting);
 
   return (
-    <PageShell size={PEOPLE_SHELL_SIZE}>
-      <PeoplePageHeader
-        title="Leave"
-        description={pageDescription}
-        actions={
-          <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
-            {data.canManageLeave ? (
-              <Button
-                nativeButton={false}
-                render={<Link href="/people/leave/new" />}
-              >
-                <Plus />
-                Request leave for employee
+    <DecisionQueue actions={queue ? leaveDecisions(queue) : []}>
+      <PageShell size={PEOPLE_SHELL_SIZE}>
+        <PeoplePageHeader
+          title="Leave"
+          description={[queue ? `${mine.length} waiting on you` : null, away === 0 ? "nobody away today" : `${people(away)} away today`]
+            .filter(Boolean)
+            .join(", ")
+            .replace(/^\w/, (c) => c.toUpperCase())}
+          actions={
+            <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
+              <Button nativeButton={false} variant="outline" render={<Link href="/people/leave/calendar" />}>
+                <CalendarDays />
+                Who’s Out
               </Button>
-            ) : null}
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="/people/leave/approvals" />}
-            >
-              Approvals queue
-            </Button>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="/people/leave/calendar" />}
-            >
-              Who’s Out
-            </Button>
-            <OverflowMenu
-              label="Leave actions"
-              items={[
-                {
-                  key: "calendar",
-                  label: "Who’s Out calendar",
-                  href: "/people/leave/calendar",
-                },
-                {
-                  key: "balances",
-                  label: "Leave balances",
-                  href: "/people/leave/balances",
-                },
-                ...(data.canSeeSickCases
-                  ? [{ key: "sick-cases", label: "Sick leave cases", href: "/people/leave/sick-cases" }]
-                  : []),
-              ]}
-            />
-          </div>
-        }
-      />
-
-      {vacationForfeitureWarning && !isOnLeaveView ? (
-        <PageAlert
-          severity={vacationForfeitureWarning.isUrgent ? "critical" : "warning"}
-          title="Mandatory vacation cannot roll over"
-        >
-          <p>{vacationForfeitureWarning.message}</p>
-          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-            <Link
-              href="/me/leave/new"
-              className="font-medium underline underline-offset-2 hover:text-foreground"
-            >
-              Request vacation leave
-            </Link>
-            <Link
-              href="/me/leave?focus=forfeiture"
-              className="font-medium underline underline-offset-2 hover:text-foreground"
-            >
-              Open My Leave
-            </Link>
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Leave must finish on or before{" "}
-            {vacationForfeitureWarning.contractEndDateIso}.
-          </p>
-        </PageAlert>
-      ) : null}
-
-      <CurrentlyOnLeaveToggle
-        count={data.stats.currentlyOnLeaveCount}
-        selected={isOnLeaveView}
-      />
-
-      {isOnLeaveView ? (
-        <CurrentlyOnLeaveRoster entries={data.currentlyOnLeave} />
-      ) : (
-        <>
-          <HubMetricGrid columns={hubMetricColumns(statColumns)}>
-            <HubMetricTile
-              label="Days taken (organization)"
-              value={formatQuantity(data.stats.daysTaken)}
-              icon={ClipboardList}
-            />
-            <HubMetricTile
-              label="Pending requests (organization)"
-              value={data.stats.pendingRequestsCount}
-              icon={ClipboardList}
-              emphasize
-            />
-            <HubMetricTile
-              label="Approved YTD (organization)"
-              value={formatQuantity(data.stats.approvedYtdDays)}
-              icon={ClipboardList}
-            />
-            {showAttentionStat ? (
-              <HubMetricTile
-                href={attentionHref}
-                label={attentionLabel}
-                value={attentionCount}
-                icon={Users}
-                emphasize
-              />
-            ) : null}
-          </HubMetricGrid>
-
-          {showHrQueues ? (
-            <>
-              {vacationForfeitureQueue.length > 0 ? (
-                <section id="vacation-forfeiture">
-                  <div className="mb-4">
-                    <div className="flex items-center gap-2">
-                      <Users className="size-4 text-muted-foreground" />
-                      <SectionHeading>Vacation use-or-lose</SectionHeading>
-                    </div>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Current contracts ending within 30 days with unused
-                      vacation that cannot roll over.
-                    </p>
-                  </div>
-
-                  <div className="divide-y divide-border/70">
-                    {vacationForfeitureQueue.map((item) => (
-                      <div
-                        key={item.contractId}
-                        className="grid gap-3 py-4 lg:grid-cols-[1fr_8rem_8rem_auto]"
-                      >
-                        <div>
-                          <p className="font-medium">{item.employeeName}</p>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {item.employeeNumber}
-                            {item.contractNumber
-                              ? ` · ${item.contractNumber}`
-                              : ""}
-                            {" · "}
-                            {item.jobTitle}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground">
-                            Days left
-                          </p>
-                          <p className="mt-1 text-sm font-medium tabular-nums">
-                            {item.daysUntilEnd < 0
-                              ? "Ended"
-                              : item.daysUntilEnd}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground">
-                            Available VAC
-                          </p>
-                          <p className="mt-1 text-sm font-medium tabular-nums">
-                            {formatQuantity(String(item.availableDays))}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                          <Badge
-                            variant={item.isUrgent ? "destructive" : "outline"}
-                          >
-                            Ends {formatDate(item.contractEndDateIso)}
-                          </Badge>
-                          <Button
-                            nativeButton={false}
-                            variant="outline"
-                            size="sm"
-                            render={
-                              <Link
-                                href={buildLeaveBalancesUrl({
-                                  employeeId: item.employeeId,
-                                  focus: "forfeiture",
-                                })}
-                              />
-                            }
-                          >
-                            Review balances
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {data.pendingHrConfirmations.length > 0 ? (
-                <RequestList
-                  anchorId="hr-queue"
-                  title="Needs HR confirmation"
-                  description="Manager-approved leave that needs HR acknowledgement before it is final."
-                  emptyMessage="No leave requests are waiting for HR confirmation."
-                  requests={data.pendingHrConfirmations}
-                  showEmployee
-                  canDelete={data.canManageLeave}
-                  listUrl={listUrl}
-                />
-              ) : null}
-
-              {data.pendingManagerApprovals.length > 0 ? (
-                <RequestList
-                  anchorId="manager-queue"
-                  title="Awaiting manager approval"
-                  description="Submitted leave still with the employee’s manager (from reporting lines)."
-                  emptyMessage="No leave requests are waiting for a manager decision."
-                  requests={data.pendingManagerApprovals}
-                  showEmployee
-                  canDelete={data.canManageLeave}
-                  listUrl={listUrl}
-                />
-              ) : null}
-
-              {showAssignedWhileHr ? (
-                <RequestList
-                  anchorId="approvals"
-                  title="Assigned to me"
-                  description="Leave where you are the reporting-line approver."
-                  emptyMessage="No leave requests are assigned to you."
-                  requests={data.pendingMyApprovals}
-                  showEmployee
-                  canDelete={data.canManageLeave}
-                  listUrl={listUrl}
-                />
-              ) : null}
-            </>
-          ) : null}
-
-          {showManagerQueue ? (
-            <>
-              {data.pendingMyAcknowledgements.length > 0 ? (
-                <RequestList
-                  anchorId="acknowledgements"
-                  title="Awaiting my acknowledgement"
-                  description="Leave in your reporting line that needs acknowledgement before final approval."
-                  emptyMessage="No leave requests are waiting for your acknowledgement."
-                  requests={data.pendingMyAcknowledgements}
-                  showEmployee
-                  canDelete={data.canManageLeave}
-                  listUrl={listUrl}
-                />
-              ) : null}
-
-              {data.pendingMyApprovals.length > 0 ? (
-                <RequestList
-                  anchorId="approvals"
-                  title="Awaiting my approval"
-                  description="Leave requests from your team that need your decision."
-                  emptyMessage="No leave requests are waiting for your approval."
-                  requests={data.pendingMyApprovals}
-                  showEmployee
-                  canDelete={data.canManageLeave}
-                  listUrl={listUrl}
-                />
-              ) : null}
-            </>
-          ) : null}
-
-          {showHrQueues && data.pendingMyAcknowledgements.length > 0 ? (
-            <RequestList
-              anchorId="acknowledgements"
-              title="Awaiting my acknowledgement"
-              description="Leave in your reporting line that needs acknowledgement before final approval."
-              emptyMessage="No leave requests are waiting for your acknowledgement."
-              requests={data.pendingMyAcknowledgements}
-              showEmployee
-              canDelete={data.canManageLeave}
-              listUrl={listUrl}
-            />
-          ) : null}
-
-          {(showHrQueues || showManagerQueue) &&
-          data.pendingHrConfirmations.length === 0 &&
-          data.pendingManagerApprovals.length === 0 &&
-          data.pendingMyApprovals.length === 0 &&
-          data.pendingMyAcknowledgements.length === 0 ? (
-            // One calm line instead of a stack of empty boxes.
-            <div className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
-              <CircleCheck className="size-5 text-health-on-track" aria-hidden />
-              <span>
-                <span className="font-semibold">All caught up.</span>{" "}
-                <span className="text-muted-foreground">
-                  No leave is waiting for approval or confirmation.
-                </span>
-              </span>
-            </div>
-          ) : null}
-
-          <RequestList
-            title="All leave requests"
-            description="Every employee leave request in the organization, including your own."
-            emptyMessage={
-              data.canManageLeave
-                ? "No leave requests yet. Add one for an employee with Request leave for employee."
-                : "No leave requests have been submitted yet."
-            }
-            emptyAction={
-              data.canManageLeave ? (
+              {hub.canManageLeave ? (
                 <Button nativeButton={false} render={<Link href="/people/leave/new" />}>
                   <Plus />
-                  Request leave for employee
+                  Request leave for someone
                 </Button>
-              ) : undefined
-            }
-            requests={data.allRequests}
-            showEmployee
-            canDelete={data.canManageLeave}
-            listUrl={listUrl}
-            paged
-          />
-        </>
-      )}
-    </PageShell>
+              ) : null}
+              <OverflowMenu
+                label="Leave actions"
+                items={[
+                  ...(hub.canApprove ? [{ key: "approvals", label: "Leave approvals", href: "/people/leave/approvals" }] : []),
+                  { key: "balances", label: "Leave balances", href: "/people/leave/balances" },
+                  ...(hub.canSeeSickCases ? [{ key: "sick-cases", label: "Sick leave cases", href: "/people/leave/sick-cases" }] : []),
+                ]}
+              />
+            </div>
+          }
+        />
+
+        {view === "on-leave" ? (
+          <OnLeaveNow rows={hub.awayNow} />
+        ) : (
+          <>
+            {vacationForfeitureWarning ? (
+              <PageAlert severity={vacationForfeitureWarning.isUrgent ? "critical" : "warning"} title="Your mandatory vacation cannot carry over">
+                <p>{vacationForfeitureWarning.message}</p>
+                <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                  <Link href="/me/leave/new" className="font-medium underline underline-offset-2 hover:text-foreground">
+                    Request vacation leave
+                  </Link>
+                  <Link href="/me/leave?focus=forfeiture" className="font-medium underline underline-offset-2 hover:text-foreground">
+                    Open My Leave
+                  </Link>
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">Leave must finish on or before {formatDisplayDate(vacationForfeitureWarning.contractEndDateIso)}.</p>
+              </PageAlert>
+            ) : null}
+
+            {/* Home and the quick search link here. */}
+            <div id="approvals" className="flex scroll-mt-20 flex-col gap-4 empty:hidden" data-testid="leave-waiting">
+              {queue ? <LeaveWaitingCards queue={queue} context={context} /> : null}
+              {queue && mine.length === 0 ? (
+                <div className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+                  <CircleCheck className="size-5 shrink-0 text-health-on-track" aria-hidden />
+                  <span>
+                    <span className="font-semibold">All caught up.</span> <span className="text-muted-foreground">No leave is waiting on you.</span>
+                  </span>
+                </div>
+              ) : null}
+              {hub.canManageLeave && withOthers > 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {withOthers} more {withOthers === 1 ? "request is" : "requests are"} waiting on other people.{" "}
+                  <Link href="/people/leave/approvals?view=all" className="font-medium text-primary hover:underline">
+                    See who
+                  </Link>
+                </p>
+              ) : null}
+            </div>
+
+            {vacationForfeitureQueue.length > 0 ? <UseOrLoseCard items={vacationForfeitureQueue} /> : null}
+            <AwayCard now={hub.awayNow} next={hub.awayNext} />
+            <AllRequests hub={hub} filters={filters} />
+          </>
+        )}
+      </PageShell>
+    </DecisionQueue>
   );
 }
