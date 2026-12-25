@@ -151,9 +151,15 @@ test("to do: an old /inbox link lands on To do; the approver approves from the d
   const detail = page.getByTestId("inbox-detail").filter({ visible: true });
   await expect(detail).toBeVisible({ timeout: 20_000 });
   if (LEAVE_GOVERNED) {
-    // Workflow Studio stages are signed on the request; To do opens it.
+    // A Workflow Studio stage is signed here too, with the balance and who else is away beside it.
+    const decision = detail.getByTestId("governed-decision");
+    await expect(decision).toBeVisible();
+    await expect(detail).toContainText("Also away");
     await shot(page, "todo-leave-detail-desktop");
-    await signGoverned(page, /^(approve|recommend)/i);
+    await decision.getByRole("button", { name: /^(approve|recommend)/i }).click();
+    // The next one opens and says what was saved, or the list is finished.
+    await expect(page.getByTestId("todo-saved").or(page.getByTestId("todo-finished")).filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE_MS });
+    await shot(page, "todo-next-desktop");
     await page.goto("/notifications");
     await expect(page.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
     await expect(todoRow(page)).toHaveCount(0);

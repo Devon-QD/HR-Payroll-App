@@ -5,15 +5,22 @@ import { CircleCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CollectionTemplate, DataTable } from "@/src/components/app/collection";
+import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
 import { EmptyState } from "@/src/components/app/states/states";
+import { DecideButton, DecisionQueue } from "@/src/core/dashboard/decision-queue";
+import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { noticesOn } from "@/src/modules/governance/services/absence-notice";
+import { CalmCard } from "@/src/components/record/detail";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import {
   getLeaveApprovalsQueue,
   type ApprovalsQueueRow,
 } from "@/src/modules/workflow/data/get-leave-approvals-queue";
+
+import { getLeaveQueueContext, type LeaveQueueContext } from "@/src/modules/workflow/data/get-leave-queue-context";
 
 export const metadata: Metadata = {
   title: "Leave approvals",
@@ -43,13 +50,151 @@ function reasonLabel(row: ApprovalsQueueRow): string | null {
   return null;
 }
 
+/** A stage of the request itself that this person signs, so the side panel can take it. */
+function canDecideHere(row: ApprovalsQueueRow): boolean {
+  return Boolean(row.leaveRequestId && row.governed && !row.governed.held && !row.governed.change && row.reason);
+}
+
+const decisionId = (row: ApprovalsQueueRow) => `leave-${row.leaveRequestId}`;
+
+function dates(start: string, end: string | null): string {
+  if (!end) return `${formatDisplayDate(start)}, last day not known yet`;
+  const [first, last] = [formatDisplayDate(start), formatDisplayDate(end)];
+  return first === last ? first : `${first} to ${last}`;
+}
+
+const days = (quantity: string) => `${Number(quantity)} day${Number(quantity) === 1 ? "" : "s"}`;
+
+function toAction(row: ApprovalsQueueRow): NeedsYouAction {
+  return {
+    id: decisionId(row),
+    title: `${row.employeeName}'s leave`,
+    reason: `${row.leaveTypeName} · waiting ${waiting(row.waitingHours).toLowerCase()}`,
+    href: row.href,
+    urgency: row.overdue ? "high" : "medium",
+    category: "leave",
+    actionLabel: "Decide",
+    personName: row.employeeName,
+  };
+}
+
+function WaitingOnMe({ title, rows, context, hours }: { title: string; rows: ApprovalsQueueRow[]; context: Map<string, LeaveQueueContext>; hours?: number }) {
+  const of = (row: ApprovalsQueueRow) => (row.leaveRequestId ? context.get(row.leaveRequestId) : undefined);
+  return (
+    <CalmCard title={`${title} (${rows.length})`} meta={hours ? <span className="text-xs text-muted-foreground">Waiting longer than {hours} hours</span> : undefined}>
+      <DataTable
+        caption={title}
+        rows={rows}
+        getRowId={(row) => row.key}
+        rowHref={(row) => row.href}
+        rowLabel={(row) => `Open ${row.requestNumber ?? (row.noticeId ? "absence notice" : "leave request")} for ${row.employeeName}`}
+        fixedLayout
+        columns={[
+          {
+            id: "employee",
+            header: "Person",
+            card: "title",
+            headerClassName: "w-[24%]",
+            cell: (row) => (
+              <div className="min-w-0">
+                <p className="font-medium">{row.employeeName}</p>
+                <p className="text-xs text-muted-foreground">
+                  {row.noticeId ? row.leaveTypeName : `${row.leaveTypeName}${row.requestNumber ? ` · ${row.requestNumber}` : ""}`}
+                </p>
+                <div className="mt-1 flex flex-wrap gap-1 empty:hidden">
+                  {reasonLabel(row) ? <Badge variant="info">{reasonLabel(row)}</Badge> : null}
+                  {row.governed?.held ? <Badge variant="warning">On hold</Badge> : null}
+                  {row.governed?.capacityLabel ? <Badge variant="outline">{row.governed.capacityLabel}</Badge> : null}
+                  {row.escalated ? <Badge variant="warning">Escalated</Badge> : null}
+                </div>
+              </div>
+            ),
+          },
+          {
+            id: "dates",
+            header: "Dates",
+            headerClassName: "w-[20%]",
+            cell: (row) => (
+              <div>
+                <p>{dates(row.startDate, row.endDate)}</p>
+                {row.quantity != null ? <p className="text-xs text-muted-foreground">{days(row.quantity)}</p> : null}
+              </div>
+            ),
+          },
+          {
+            id: "balance",
+            header: "Balance",
+            hideBelow: "lg",
+            headerClassName: "w-[13%]",
+            cell: (row) => {
+              const balance = of(row)?.balance;
+              return balance ? (
+                <span className="tabular-nums">
+                  {balance.before} <span aria-hidden>→</span>
+                  <span className="sr-only">now, then</span> {balance.after} {balance.unit}
+                </span>
+              ) : (
+                <span className="text-muted-foreground">Not tracked</span>
+              );
+            },
+          },
+          {
+            id: "away",
+            header: "Also away",
+            hideBelow: "lg",
+            cell: (row) => {
+              const others = of(row)?.alsoAway;
+              if (!others) return <span className="text-muted-foreground">On the request</span>;
+              if (others.length === 0) return <span className="text-muted-foreground">Nobody</span>;
+              return (
+                <span className="text-destructive">
+                  {others[0]!.name}, {dates(others[0]!.startDate, others[0]!.endDate)}
+                  {others.length > 1 ? ` and ${others.length - 1} more` : ""}
+                </span>
+              );
+            },
+          },
+          {
+            id: "waiting",
+            header: "Waiting",
+            headerClassName: "w-[16%]",
+            cell: (row) => (
+              <div>
+                <p className={row.overdue ? "font-medium text-destructive" : undefined}>{waiting(row.waitingHours)}</p>
+                <p className="text-xs text-muted-foreground">{row.stepLabel}</p>
+              </div>
+            ),
+          },
+          {
+            id: "decide",
+            header: <span className="sr-only">Decide</span>,
+            label: "",
+            align: "end",
+            interactive: true,
+            headerClassName: "w-24",
+            cell: (row) =>
+              canDecideHere(row) ? (
+                <DecideButton id={decisionId(row)} name={row.employeeName} />
+              ) : (
+                <Button nativeButton={false} variant="outline" size="sm" className="max-md:h-10" render={<Link href={row.href} aria-label={`Open: ${row.employeeName}`} />}>
+                  Open
+                </Button>
+              ),
+          },
+        ]}
+      />
+    </CalmCard>
+  );
+}
+
 export default async function LeaveApprovalsPage({
   searchParams,
 }: {
   searchParams: Promise<{ view?: string }>;
 }) {
   const [viewer, params] = await Promise.all([requireAuthenticatedCapabilities(), searchParams]);
-  const notices = viewer.canAny("leave.manage", "leave.approve") && (await noticesOn(await requireSessionOrganizationId()));
+  const organizationId = await requireSessionOrganizationId();
+  const notices = viewer.canAny("leave.manage", "leave.approve") && (await noticesOn(organizationId));
   const queue = await getLeaveApprovalsQueue(params.view === "all" ? "all" : "mine");
 
   const tabs = (
@@ -84,15 +229,7 @@ export default async function LeaveApprovalsPage({
     </nav>
   );
 
-  return (
-    <CollectionTemplate
-      title="Leave approvals"
-      description={
-        queue.view === "all"
-          ? "Every leave request waiting on a step, and who it is with."
-          : "Leave you can approve, acknowledge or return now — assigned to you, delegated to you, or in your HR pool."
-      }
-      actions={
+  const actions = (
         <div className="flex flex-wrap items-center gap-2">
           {notices ? (
             <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/people/leave/absences" />}>
@@ -103,7 +240,34 @@ export default async function LeaveApprovalsPage({
             All leave
           </Button>
         </div>
+  );
+
+  if (queue.view === "mine") {
+    const context = await getLeaveQueueContext(organizationId, queue.rows.flatMap((row) => row.leaveRequestId ?? []));
+    const overdue = queue.rows.filter((row) => row.overdue);
+    const rest = queue.rows.filter((row) => !row.overdue);
+    return (
+      <DecisionQueue actions={[...overdue, ...rest].filter(canDecideHere).map(toAction)}>
+        <PageShell size="lg">
+          <PageHeader title="Leave approvals" description="Leave waiting on you. The ones waiting longest come first." actions={actions} />
+          {tabs}
+          <div className="flex flex-col gap-4" data-testid="leave-approvals-mine">
+            {overdue.length > 0 ? <WaitingOnMe title="Overdue" rows={overdue} context={context} hours={queue.reminderAfterHours} /> : null}
+            {rest.length > 0 ? <WaitingOnMe title="Waiting" rows={rest} context={context} /> : null}
+            {queue.rows.length === 0 ? <EmptyState icon={CircleCheck} title="All caught up" description="Nothing is waiting on you." /> : null}
+          </div>
+        </PageShell>
+      </DecisionQueue>
+    );
+  }
+
+  return (
+    <CollectionTemplate
+      title="Leave approvals"
+      description={
+        "Every leave request waiting on a step, and who it is with."
       }
+      actions={actions}
       above={tabs}
       summary={`${queue.rows.length} waiting`}
     >
@@ -113,15 +277,13 @@ export default async function LeaveApprovalsPage({
         getRowId={(row) => row.key}
         rowHref={(row) => row.href}
         rowLabel={(row) => `Open ${row.requestNumber ?? (row.noticeId ? "absence notice" : "leave request")} for ${row.employeeName}`}
-        url={{ basePath: "/people/leave/approvals", params: { view: queue.view === "all" ? "all" : undefined } }}
+        url={{ basePath: "/people/leave/approvals", params: { view: "all" } }}
         empty={
           <EmptyState
             icon={CircleCheck}
             title="All caught up"
             description={
-              queue.view === "all"
-                ? "No leave is waiting on any step."
-                : "Nothing is waiting on you."
+              "No leave is waiting on any step."
             }
           />
         }

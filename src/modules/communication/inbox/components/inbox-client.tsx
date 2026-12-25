@@ -30,13 +30,14 @@ export function InboxMarkRead({ itemKey, unread }: { itemKey: string; unread: bo
 }
 
 /** Reminders only: tick off / put back. */
-export function InboxDoneToggle({ itemKey, done }: { itemKey: string; done: boolean }) {
+export function InboxDoneToggle({ itemKey, done, quiet = false }: { itemKey: string; done: boolean; /** Beside a decision, which is the main button. */ quiet?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <Button
       type="button"
-      variant={done ? "outline" : "default"}
+      variant={quiet ? "ghost" : done ? "outline" : "default"}
+      size={quiet ? "sm" : "default"}
       disabled={pending}
       onClick={() =>
         start(async () => {

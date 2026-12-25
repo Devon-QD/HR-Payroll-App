@@ -51,3 +51,9 @@ export function canDecideOnHome(item: { id: string; href: string }): boolean {
   if (homeDecisionContractId(item.id) !== null || homeDecisionStockRequestId(item.id) !== null) return true;
   return homeDecisionProbationId(item.id) !== null && /\/probation$/.test(item.href);
 }
+
+/** An approved stock request to give out: "stockissue-<requestId>". On the stock request list only. */
+export function homeDecisionStockIssueId(itemId: string): string | null {
+  const match = /^stockissue-([A-Za-z0-9_-]+)$/.exec(itemId);
+  return match ? match[1] : null;
+}

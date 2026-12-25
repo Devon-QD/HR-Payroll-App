@@ -15,6 +15,7 @@ export type StockRequestToDecide = {
   items: string;
   /** yyyy-mm-dd */
   neededBy: string | null;
+  createdAt: string;
 };
 
 export type StockRequestsWaiting = {
@@ -71,6 +72,7 @@ export async function getStockRequestsWaiting(viewer: { userId: string; organiza
       forName: requestPersonName(r.employee),
       items: itemsSummary(r.lines),
       neededBy: r.neededBy?.toISOString().slice(0, 10) ?? null,
+      createdAt: r.createdAt.toISOString(),
     })),
   };
 }

@@ -3,7 +3,7 @@
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getGovernedRequest, type GovernedRequest } from "@/src/modules/governance/data/my-tasks";
-import { getLeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
+import { getLeaveApproverBalanceContext, getLeaveOverlapHints } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
 import { prisma } from "@/lib/prisma";
 import { isoDateInTimeZone, todayIsoDate } from "@/src/lib/today";
@@ -16,6 +16,7 @@ import {
   homeDecisionContractId,
   homeDecisionLeaveId,
   homeDecisionProbationId,
+  homeDecisionStockIssueId,
   homeDecisionStockRequestId,
   homeDecisionTaskId,
 } from "@/src/core/dashboard/home-decision-model";
@@ -43,6 +44,9 @@ export type HomeLeaveDecision = {
   shortNoticeReason: string | null;
   shortNoticeDaysGiven: number | null;
   attachmentCount: number;
+  /** Others in their department away on any of the same days, or asking to be. */
+  alsoAway: { id: string; name: string; startDate: string; endDate: string }[];
+  coverName: string | null;
   act: NonNullable<GovernedRequest["act"]>;
 };
 
@@ -108,9 +112,11 @@ export type HomeStockDecision = {
   neededBy: string | null;
   from: string | null;
   reason: string | null;
-  lines: { id: string; name: string; asked: string; availableNow: string }[];
+  lines: { id: string; name: string; asked: string; availableNow: string; held: string | null }[];
   /** The Workflow Studio step waiting on this person; null when whoever issues stock decides. */
   act: GovernedRequest["act"];
+  /** Set when it is already approved and waits to be given out. */
+  giveOut: { anythingHeld: boolean } | null;
 };
 
 /** Nothing to decide here: the item opens its own page instead. */
@@ -139,7 +145,9 @@ export async function loadHomeDecision(itemId: string, employeeId?: string): Pro
   const taskId = homeDecisionTaskId(itemId);
   if (taskId) return loadTaskDecision(taskId);
   const stockRequestId = homeDecisionStockRequestId(itemId);
-  if (stockRequestId) return loadStockDecision(stockRequestId);
+  if (stockRequestId) return loadStockDecision(stockRequestId, "decide");
+  const stockIssueId = homeDecisionStockIssueId(itemId);
+  if (stockIssueId) return loadStockDecision(stockIssueId, "give out");
   const leaveRequestId = homeDecisionLeaveId(itemId);
   if (!leaveRequestId) return { kind: "page" };
   try {
@@ -154,16 +162,25 @@ export async function loadHomeDecision(itemId: string, employeeId?: string): Pro
       false,
     );
     if (!governed?.act) return { kind: "page" };
-    const balance = await getLeaveApproverBalanceContext({
-      leaveBalanceId: request.leaveBalanceId,
-      employeeId: request.employeeId,
-      contractId: request.contractId,
-      leaveTypeCategory: request.leaveTypeCategory,
-      leaveTypeName: request.leaveTypeName,
-      leaveTypeCode: request.leaveTypeCode,
-      startDate: request.startDate,
-      requestedQuantity: request.balanceQuantity,
-    }).catch(() => null);
+    const [balance, overlaps] = await Promise.all([
+      getLeaveApproverBalanceContext({
+        leaveBalanceId: request.leaveBalanceId,
+        employeeId: request.employeeId,
+        contractId: request.contractId,
+        leaveTypeCategory: request.leaveTypeCategory,
+        leaveTypeName: request.leaveTypeName,
+        leaveTypeCode: request.leaveTypeCode,
+        startDate: request.startDate,
+        requestedQuantity: request.balanceQuantity,
+      }).catch(() => null),
+      getLeaveOverlapHints({
+        employeeId: request.employeeId,
+        startDate: request.startDate,
+        endDate: request.endDate,
+        organizationId,
+        excludeRequestId: request.id,
+      }),
+    ]);
     return {
       kind: "leave",
       leaveRequestId: request.id,
@@ -182,6 +199,8 @@ export async function loadHomeDecision(itemId: string, employeeId?: string): Pro
       shortNoticeReason: request.shortNoticeReason ?? null,
       shortNoticeDaysGiven: request.shortNoticeDaysGiven ?? null,
       attachmentCount: request.attachments.length,
+      alsoAway: overlaps.map((row) => ({ id: row.id, name: row.employeeName, startDate: row.startDate, endDate: row.endDate })),
+      coverName: request.coverName,
       act: governed.act,
     };
   } catch {
@@ -335,13 +354,16 @@ async function loadTaskDecision(taskId: string): Promise<HomeDecisionResult> {
  * A stock request, read through its own page's checks (organisation, who may
  * see it, never your own). Only while it waits for this person's decision:
  * on their workflow step, or as someone who issues stock when it has no
- * workflow. Both save actions check again.
+ * workflow; or, for "give out", once approved for someone who issues stock.
+ * The save actions check again.
  */
-async function loadStockDecision(requestId: string): Promise<HomeDecisionResult> {
+async function loadStockDecision(requestId: string, step: "decide" | "give out"): Promise<HomeDecisionResult> {
   try {
     const request = await getRequestDetail(await requireRequestViewer(), requestId);
     const act = request?.workflow?.act ?? null;
-    if (!request || request.status !== "PENDING" || !(act || request.may.decide)) return { kind: "page" };
+    const ready =
+      step === "give out" ? request?.may.issue : request?.status === "PENDING" && (act || request.may.decide);
+    if (!request || !ready) return { kind: "page" };
     return {
       kind: "stock",
       href: `/assets/inventory/requests/${request.id}`,
@@ -353,8 +375,9 @@ async function loadStockDecision(requestId: string): Promise<HomeDecisionResult>
       neededBy: request.neededBy?.toISOString().slice(0, 10) ?? null,
       from: request.from,
       reason: request.reason,
-      lines: request.lines.map(({ id, name, asked, availableNow }) => ({ id, name, asked, availableNow })),
-      act,
+      lines: request.lines.map(({ id, name, asked, availableNow, held }) => ({ id, name, asked, availableNow, held })),
+      act: step === "decide" ? act : null,
+      giveOut: step === "give out" ? { anythingHeld: request.lines.some((line) => line.held !== null) } : null,
     };
   } catch {
     return { kind: "page" };

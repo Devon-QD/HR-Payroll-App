@@ -29,7 +29,9 @@ export type InboxItemType =
   | "lifecycle"
   | "salary"
   | "jobchange"
-  | "duty";
+  | "duty"
+  | "change"
+  | "stock";
 
 export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   leave: "Leave",
@@ -47,6 +49,8 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   salary: "Salaries and back pay",
   jobchange: "Job changes",
   duty: "Duty form",
+  change: "Details changes",
+  stock: "Stock requests",
 };
 
 export type InboxUrgency = "high" | "medium" | "low";
@@ -57,6 +61,9 @@ export type InboxItem = {
   type: InboxItemType;
   tab: InboxTab;
   title: string;
+  /** One line for the list when the item is about one person: "Morgan Chen's leave". */
+  heading?: string;
+  personName?: string;
   subtitle: string;
   /** When it arrived / was last decided (ISO). */
   at: string;
@@ -93,6 +100,31 @@ export function sortInboxItems(items: InboxItem[], tab: InboxTab): InboxItem[] {
     }
     return b.at.localeCompare(a.at);
   });
+}
+
+/**
+ * The id the shared decision panel knows this item by, when it is a decision
+ * that can be made without leaving To do. Whether this person may still make
+ * it is checked when it is loaded; if not, To do shows the item's own details.
+ */
+export function todoDecisionId(item: Pick<InboxItem, "key" | "type" | "tab" | "href" | "ref">): string | null {
+  if (item.tab !== "todo") return null;
+  if (item.type === "leave" && item.ref.leaveRequestId) return `leave-${item.ref.leaveRequestId}`;
+  // Only when the reminder already leads to the decision page: that is how it says this person may decide.
+  if (item.key.startsWith("probation:") && /\/probation$/.test(item.href)) return `probation-${item.ref.contractId}`;
+  if (item.type === "change") return `change-${item.ref.changeRequestId}`;
+  if (item.type === "stock") return `stockreq-${item.ref.stockRequestId}`;
+  return null;
+}
+
+/** To do, in the two groups people work through: what is late or close, then the rest. */
+export function groupTodo(items: InboxItem[]): { label: string; items: InboxItem[] }[] {
+  const first = items.filter((i) => i.urgency === "high");
+  const rest = items.filter((i) => i.urgency !== "high");
+  return [
+    { label: "Overdue or due soon", items: first },
+    { label: "Waiting", items: rest },
+  ].filter((group) => group.items.length > 0);
 }
 
 /** Why an item is with the viewer: lower = more specific. */

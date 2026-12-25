@@ -2,7 +2,7 @@
 
 import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -108,6 +108,7 @@ export function ChangeRequestQueue({
   viewerUserId,
   viewerEmployeeId,
   now,
+  waitingList,
 }: {
   kind: "PERSONAL" | "BANK";
   pending: ChangeRequestRow[];
@@ -115,6 +116,8 @@ export function ChangeRequestQueue({
   viewerUserId: string;
   viewerEmployeeId: string | null;
   now: string;
+  /** Shown for the waiting ones instead of a form on each row (People decides them in the side panel). */
+  waitingList?: ReactNode;
 }) {
   const recordHref = (row: ChangeRequestRow) =>
     kind === "BANK" ? `/people/employees/${row.employee.id}/payroll` : `/people/employees/${row.employee.id}`;
@@ -123,6 +126,8 @@ export function ChangeRequestQueue({
       <CalmCard title={`Waiting (${pending.length})`}>
         {pending.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nothing waiting.</p>
+        ) : waitingList ? (
+          waitingList
         ) : (
           <ul className="flex flex-col divide-y">
             {pending.map((row) => (

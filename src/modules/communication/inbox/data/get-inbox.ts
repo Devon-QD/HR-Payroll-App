@@ -9,6 +9,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
+import { listFields } from "@/src/core/dashboard/get-needs-you-actions";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
@@ -66,6 +67,8 @@ async function leaveToDo(): Promise<InboxItem[]> {
     type: "leave",
     tab: "todo",
     title: `${row.noticeId ? "Absence" : "Leave"} · ${row.employeeName}`,
+    heading: row.noticeId ? undefined : `${row.employeeName}'s leave`,
+    personName: row.employeeName,
     subtitle: `${row.leaveTypeName} · ${row.endDate ? dateRange(row.startDate, row.endDate) : `from ${formatDisplayDate(row.startDate)}`} · ${row.stepLabel}`,
     at: row.since,
     href: row.href,
@@ -384,6 +387,8 @@ async function reminderItems(): Promise<InboxItem[]> {
       type: "contract",
       tab: "todo",
       title: `Contract ending · ${c.employeeName}`,
+      heading: `${c.employeeName}'s contract`,
+      personName: c.employeeName,
       subtitle: `${c.positionTitle} · ends ${formatDisplayDate(c.endDate)}`,
       at: todayIsoDate() + "T00:00:00.000Z",
       href: `/people/employees/${c.employeeId}/contracts/${c.id}`,
@@ -401,6 +406,8 @@ async function reminderItems(): Promise<InboxItem[]> {
       type: "probation",
       tab: "todo",
       title: `Probation · ${p.employeeName}`,
+      heading: `${p.employeeName}'s probation`,
+      personName: p.employeeName,
       subtitle: `${p.positionTitle} · ${p.daysUntilEnd < 0 ? "ended" : "ends"} ${formatDisplayDate(p.probationEndDate)} · confirm, extend or end`,
       at: todayIsoDate() + "T00:00:00.000Z",
       href: home.canDecideProbation
@@ -414,6 +421,49 @@ async function reminderItems(): Promise<InboxItem[]> {
     });
   }
   return items;
+}
+
+/** Personal details changes and stock requests to decide: the same ones Home lists. */
+async function requestItems(): Promise<InboxItem[]> {
+  const home = await getOperationalHomeDashboard();
+  if (!home) return [];
+  const today = todayIsoDate();
+  const changes = (home.personalChangeRequests ?? []).map((change) => ({
+    key: `change:${change.id}`,
+    type: "change" as const,
+    tab: "todo" as const,
+    title: `Details change · ${change.employeeName}`,
+    heading: `${change.employeeName}'s details`,
+    personName: change.employeeName,
+    subtitle: listFields(change.fields),
+    at: change.createdAt,
+    href: "/people/change-requests",
+    urgency: "medium" as const,
+    badge: null,
+    unread: true,
+    canMarkDone: false,
+    ref: { changeRequestId: change.id, employeeId: change.employeeId },
+  }));
+  const stock = (home.stockRequestsWaiting?.toDecide ?? []).map((request) => {
+    const late = request.neededBy !== null && request.neededBy <= today;
+    return {
+      key: `stock:${request.id}`,
+      type: "stock" as const,
+      tab: "todo" as const,
+      title: `Stock request · ${request.forName}`,
+      heading: `${request.forName}'s stock request`,
+      personName: request.forName,
+      subtitle: `${request.items}${request.neededBy ? ` · needed by ${formatDisplayDate(request.neededBy)}` : ""}`,
+      at: request.createdAt,
+      href: `/assets/inventory/requests/${request.id}`,
+      urgency: late ? ("high" as const) : ("medium" as const),
+      badge: late ? { label: request.neededBy === today ? "Needed today" : "Overdue", tone: "warning" as const } : null,
+      unread: true,
+      canMarkDone: false,
+      ref: { stockRequestId: request.id, employeeId: request.employeeId },
+    };
+  });
+  return [...changes, ...stock];
 }
 
 async function announcementItems(userId: string, organizationId: string): Promise<InboxItem[]> {
@@ -703,6 +753,7 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     leaveWaitingAndDone(user.id, user.employeeId, organizationId),
     payrollItems(user.id, organizationId, permissions),
     reminderItems(),
+    requestItems(),
     announcementItems(user.id, organizationId),
     deskInboxItems(),
     expenseItems(),

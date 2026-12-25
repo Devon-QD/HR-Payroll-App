@@ -71,7 +71,24 @@ const EVENT_LABEL: Record<string, string> = {
   REMINDED: "Reminder sent",
   ESCALATED: "Escalated",
   OVERRIDDEN: "Overridden",
+  ASSIGNED: "Sent to an officer",
+  REASSIGNED: "Moved to another officer",
+  ASSIGNED_BY_HAND: "Assigned by hand",
+  DECIDED: "Signed",
+  HELD: "Put on hold",
+  SKIPPED: "Stage passed over",
+  CONSOLIDATED: "Earlier signature used",
+  NOTIFIED: "Notice sent",
+  REVIEW_NEEDED: "Needs review",
+  COMPLETED: "Completed",
+  EMPLOYEE_NOTIFIED: "Employee told",
+  DELEGATED: "Passed to a delegate",
 };
+
+/** Words for a code nobody listed above: "SOME_CODE" reads "Some code". */
+function eventLabel(type: string): string {
+  return EVENT_LABEL[type] ?? type.charAt(0) + type.slice(1).toLowerCase().replaceAll("_", " ");
+}
 
 function formatDateTime(value: string): string {
   // Business clock (APP_TIME_ZONE), same as the rest of the leave record.
@@ -124,8 +141,9 @@ function StepRow({ step, last }: { step: LeaveTimelineStep; last: boolean }) {
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">{who}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              {step.routeSource ? (
-                <Badge variant="outline">{SOURCE_LABEL[step.routeSource] ?? step.routeSource}</Badge>
+              {/* Only a reason that has words: Workflow Studio's own source says nothing to a reader. */}
+              {step.routeSource && SOURCE_LABEL[step.routeSource] ? (
+                <Badge variant="outline">{SOURCE_LABEL[step.routeSource]}</Badge>
               ) : null}
               {step.delegatedFromName ? (
                 <Badge variant="info">Delegated by {step.delegatedFromName}</Badge>
@@ -210,7 +228,7 @@ export function LeaveWorkflowTimelineSection({
           <ul className="space-y-1.5" data-testid="workflow-history">
             {timeline.events.map((event) => (
               <li key={event.id} className="text-sm">
-                <span className="font-medium">{EVENT_LABEL[event.type] ?? event.type}</span>
+                <span className="font-medium">{eventLabel(event.type)}</span>
                 <span className="text-muted-foreground">
                   {event.actorName ? ` · ${event.actorName}` : ""}
                   {event.onBehalfOfName ? ` for ${event.onBehalfOfName}` : ""}

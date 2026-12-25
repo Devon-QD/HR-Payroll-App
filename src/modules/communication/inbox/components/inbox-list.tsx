@@ -16,13 +16,15 @@ import {
   UserRoundCheck,
   UserRoundPen,
   UserPlus,
+  Package,
+  IdCard,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate } from "@/src/lib/format";
 import { APP_TIME_ZONE } from "@/src/lib/today";
-import type { InboxItem, InboxItemType, InboxTab } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { groupTodo, type InboxItem, type InboxItemType, type InboxTab } from "@/src/modules/communication/inbox/lib/inbox-types";
 
 export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   leave: CalendarCheck,
@@ -40,6 +42,8 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   salary: Banknote,
   jobchange: ArrowRightLeft,
   duty: UserRoundPen,
+  change: IdCard,
+  stock: Package,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {
@@ -73,8 +77,26 @@ export function InboxList({
   type: InboxItemType | null;
   selectedKey: string | null;
 }) {
+  const groups = tab === "todo" ? groupTodo(items) : [{ label: "", items }];
   return (
-    <ul className="divide-y divide-border" aria-label="Inbox items" data-testid="inbox-list">
+    <div data-testid="inbox-list">
+      {groups.map((group) => (
+        <section key={group.label} aria-label={group.label || "Items"}>
+          {groups.length > 1 ? (
+            <h3 className="px-4 pt-4 pb-1.5 text-xs font-semibold text-muted-foreground">
+              {group.label} <span className="font-normal tabular-nums">{group.items.length}</span>
+            </h3>
+          ) : null}
+          <Rows items={group.items} tab={tab} type={type} selectedKey={selectedKey} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Rows({ items, tab, type, selectedKey }: { items: InboxItem[]; tab: InboxTab; type: InboxItemType | null; selectedKey: string | null }) {
+  return (
+    <ul className="divide-y divide-border">
       {items.map((item) => {
         const Icon = INBOX_TYPE_ICON[item.type];
         const selected = item.key === selectedKey;
@@ -92,12 +114,13 @@ export function InboxList({
             >
               <span
                 className={cn(
-                  "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground",
+                  "mt-0.5 flex size-8 shrink-0 items-center justify-center bg-muted text-muted-foreground",
+                  item.personName ? "rounded-full" : "rounded-lg",
                   selected && "bg-card text-primary",
                 )}
                 aria-hidden
               >
-                <Icon className="size-4" />
+                {item.personName ? <span className="text-xs font-semibold">{initials(item.personName)}</span> : <Icon className="size-4" />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-start justify-between gap-2">
@@ -108,7 +131,7 @@ export function InboxList({
                     )}
                   >
                     {item.unread ? <span className="sr-only">Unread: </span> : null}
-                    {item.title}
+                    {item.heading ?? item.title}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{whenLabel(item.at)}</span>
                 </span>
@@ -128,6 +151,15 @@ export function InboxList({
       })}
     </ul>
   );
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]!.toUpperCase())
+    .join("");
 }
 
 export function InboxDoneIcon() {

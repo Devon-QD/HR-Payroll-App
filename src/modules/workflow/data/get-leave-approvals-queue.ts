@@ -42,7 +42,7 @@ export type ApprovalsQueueRow = {
   waitingHours: number;
   overdue: boolean;
   /** Governance engine: what is asked, in what capacity, and why this officer. */
-  governed?: { actionLabel: string; capacityLabel: string | null; why: string | null; held: boolean };
+  governed?: { actionLabel: string; capacityLabel: string | null; why: string | null; held: boolean; /** Agreeing a change to approved leave, not the request itself. */ change: boolean };
 };
 
 export type ApprovalsQueue = {
@@ -273,6 +273,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
         capacityLabel: capacity === "PRIMARY" ? null : (CAPACITY_LABEL[capacity] ?? null),
         why: t.why,
         held: t.held,
+        change: t.changeLabel !== null,
       },
     });
   }

@@ -101,10 +101,13 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
 test("HR approves the personal change; it's applied", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/people/change-requests");
-  const row = page.getByTestId("change-request-row").filter({ hasText: MIDDLE, visible: true }).first();
+  const row = page.getByRole("row").filter({ hasText: MIDDLE, visible: true }).first();
   await expect(row).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-hr.png`, fullPage: true });
-  await row.getByRole("button", { name: "Approve" }).click();
+  await row.getByTestId("decide-row").click();
+  const panel = page.getByTestId("home-decision-panel");
+  await expect(panel.getByTestId("home-change-lines")).toContainText(MIDDLE);
+  await panel.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Approved and applied.")).toBeVisible();
 });
 

@@ -57,6 +57,7 @@ export type RequestRow = {
   governed: boolean;
   mine: boolean;
   waitingOnMe: boolean;
+  employeeId: string;
 };
 
 export async function listRequests(v: RequestViewer): Promise<RequestRow[]> {
@@ -77,6 +78,7 @@ export async function listRequests(v: RequestViewer): Promise<RequestRow[]> {
     id: r.id,
     number: r.number,
     forName: requestPersonName(r.employee),
+    employeeId: r.employeeId,
     items: itemsSummary(r.lines),
     status: r.status as RequestStatus,
     createdAt: r.createdAt,

@@ -5,17 +5,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/src/components/app/states/states";
-import { InboxBadgeSync } from "@/src/modules/communication/inbox/components/inbox-client";
+import { loadHomeDecision } from "@/src/core/dashboard/home-decision";
+import { InboxBadgeSync, InboxMarkRead } from "@/src/modules/communication/inbox/components/inbox-client";
 import { InboxDetail } from "@/src/modules/communication/inbox/components/inbox-detail";
+import { TodoRun } from "@/src/modules/communication/inbox/components/todo-run";
 import { InboxList, inboxHref } from "@/src/modules/communication/inbox/components/inbox-list";
 import type { getInbox } from "@/src/modules/communication/inbox/data/get-inbox";
 import {
   INBOX_TABS,
   INBOX_TYPE_LABEL,
   type InboxItemType,
+  groupTodo,
   parseInboxTab,
   parseInboxType,
   sortInboxItems,
+  todoDecisionId,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
 
 /**
@@ -23,7 +27,7 @@ import {
  * waiting on you, with its views, type filter, the detail pane and the
  * Approve / Reject / Return actions. Approvals still run their usual checks.
  */
-export function TodoPanel({
+export async function TodoPanel({
   inbox,
   params,
 }: {
@@ -35,9 +39,18 @@ export function TodoPanel({
 
   const inTab = inbox.items.filter((i) => i.tab === tab);
   const typesInTab = [...new Set(inTab.map((i) => i.type))];
-  const visible = sortInboxItems(type ? inTab.filter((i) => i.type === type) : inTab, tab);
+  const sorted = sortInboxItems(type ? inTab.filter((i) => i.type === type) : inTab, tab);
+  // In the order the groups show them, so "2 of 6" is the second one down.
+  const visible = tab === "todo" ? groupTodo(sorted).flatMap((group) => group.items) : sorted;
   // After acting, the item moves tab; keep showing it so the result is visible.
   const selected = params.item ? (inbox.items.find((i) => i.key === params.item) ?? null) : null;
+
+  // On a wide screen the first decision is already open beside the list. Only a
+  // decision, and without marking it read: nobody asked to open it.
+  const first = tab === "todo" && !selected && visible[0] && todoDecisionId(visible[0]) ? visible[0] : null;
+  const shown = selected ?? first;
+  const decisionId = shown ? todoDecisionId(shown) : null;
+  const decision = decisionId ? await loadHomeDecision(decisionId, shown?.ref.employeeId) : null;
 
   const tabNav = (
     <nav aria-label="To do views" className="flex flex-wrap items-center gap-2">
@@ -105,33 +118,58 @@ export function TodoPanel({
               <EmptyState icon={CircleCheck} title={emptyCopy.title} description={emptyCopy.description} />
             </div>
           ) : (
-            <InboxList items={visible} tab={tab} type={type} selectedKey={selected?.key ?? null} />
+            <InboxList items={visible} tab={tab} type={type} selectedKey={shown?.key ?? null} />
           )}
         </div>
 
         {/* Detail: on phones it replaces the list, with a way back. */}
         <div className={cn("min-w-0 bg-background/40 p-4 sm:p-6", !selected && "hidden lg:block")}>
           {selected ? (
-            <>
-              <Link
-                href={inboxHref({ tab, type })}
-                scroll={false}
-                className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary lg:hidden"
-              >
-                <ChevronLeft className="size-4" aria-hidden />
-                Back to To do
-              </Link>
-              <InboxDetail item={selected} />
-            </>
-          ) : (
-            <div className="flex h-full items-center justify-center py-16">
-              <EmptyState
-                variant="dashed"
-                title={visible.length > 0 ? "Choose an item" : "Nothing to open"}
-                description={visible.length > 0 ? "Pick something from the list to see it here and act on it." : undefined}
-              />
-            </div>
-          )}
+            <Link
+              href={inboxHref({ tab, type })}
+              scroll={false}
+              className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary lg:hidden"
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+              Back to To do
+            </Link>
+          ) : null}
+          {selected ? <InboxMarkRead itemKey={selected.key} unread={selected.unread} /> : null}
+          <TodoRun
+            key={`${tab}:${type ?? "all"}`}
+            running={tab === "todo"}
+            keys={visible.map((i) => i.key)}
+            opened={selected !== null}
+            listHref={inboxHref({ tab, type })}
+            itemHrefs={Object.fromEntries(visible.map((i) => [i.key, inboxHref({ tab, type, item: i.key })]))}
+            item={
+              shown
+                ? {
+                    key: shown.key,
+                    name: shown.personName ?? shown.title,
+                    heading: shown.heading ?? shown.title,
+                    subtitle: shown.subtitle,
+                    badge: shown.badge,
+                    personName: shown.personName ?? null,
+                    href: decision && decision.kind !== "page" ? decision.href : shown.href,
+                    canMarkDone: shown.canMarkDone,
+                  }
+                : null
+            }
+            decision={decision && decision.kind !== "page" ? decision : null}
+          >
+            {shown && decision && decision.kind !== "page" ? null : shown ? (
+              <InboxDetail item={shown} />
+            ) : (
+              <div className="flex h-full items-center justify-center py-16">
+                <EmptyState
+                  variant="dashed"
+                  title={visible.length > 0 ? "Choose an item" : "Nothing to open"}
+                  description={visible.length > 0 ? "Pick something from the list to see it here and act on it." : undefined}
+                />
+              </div>
+            )}
+          </TodoRun>
         </div>
       </div>
     </div>

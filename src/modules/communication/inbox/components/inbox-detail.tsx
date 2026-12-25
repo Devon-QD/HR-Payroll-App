@@ -13,7 +13,7 @@ import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { AnnouncementBody } from "@/src/modules/communication/announcements/components/announcement-body";
 import { AcknowledgeAnnouncementButton } from "@/src/modules/communication/announcements/components/acknowledge-button";
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
-import { InboxDoneToggle, InboxMarkRead } from "@/src/modules/communication/inbox/components/inbox-client";
+import { InboxDoneToggle } from "@/src/modules/communication/inbox/components/inbox-client";
 import { INBOX_TYPE_ICON } from "@/src/modules/communication/inbox/components/inbox-list";
 import type { InboxItem } from "@/src/modules/communication/inbox/lib/inbox-types";
 import { OwnTaskActions } from "@/src/modules/hr/components/own-task-actions";
@@ -152,7 +152,7 @@ async function LeaveDetail({ item }: { item: InboxItem }) {
         <Fact label="Balance" testId="inbox-leave-balance">
           {balance ? (
             <span className="font-heading text-lg font-semibold tabular-nums">
-              {balance.availableBalance} → {balance.availableAfterApprove} {balance.unitLabel}
+              {balance.availableAfterReject} → {balance.availableAfterApprove} {balance.unitLabel}
             </span>
           ) : (
             <span className="text-muted-foreground">Not tracked for this leave</span>
@@ -416,7 +416,6 @@ async function NoticeDetail({ item }: { item: InboxItem }) {
 export async function InboxDetail({ item }: { item: InboxItem }) {
   return (
     <div className="space-y-5" data-testid="inbox-detail" data-item-key={item.key}>
-      <InboxMarkRead itemKey={item.key} unread={item.unread} />
       {item.ref.noticeId ? (
         <NoticeDetail item={item} />
       ) : item.type === "leave" ? (

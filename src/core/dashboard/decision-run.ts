@@ -45,9 +45,12 @@ export function advanceRun<T extends { id: string }>(
   return { ...run, index, note, [outcome]: [...run[outcome], current.id] };
 }
 
+/** What "Later" does on Home. */
+export const PUT_OFF = "put off until tomorrow";
+
 /** "6 decisions made", "1 decision made and 2 put off", "2 put off". */
-export function runSummary(run: Pick<DecisionRun<{ id: string }>, "made" | "later">): string {
+export function runSummary(run: Pick<DecisionRun<{ id: string }>, "made" | "later">, laterWord: string = PUT_OFF): string {
   const made = run.made.length > 0 ? `${run.made.length} ${run.made.length === 1 ? "decision" : "decisions"} made` : null;
-  const later = run.later.length > 0 ? `${run.later.length} put off until tomorrow` : null;
+  const later = run.later.length > 0 ? `${run.later.length} ${laterWord}` : null;
   return [made, later].filter(Boolean).join(", ") || "Nothing decided";
 }
