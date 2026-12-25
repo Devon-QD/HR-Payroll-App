@@ -66,7 +66,9 @@ async function expectBalanced(page: Page) {
     for (const selector of [".nx-spot-tiles", ".nx-home-lead", ".nx-home-team-grid", ".nx-home-more"]) {
       const grid = document.querySelector(selector);
       if (!grid) continue;
-      const edge = grid.getBoundingClientRect();
+      // On a phone the lead row steps aside and its cards join the column.
+      const frame = getComputedStyle(grid).display === "contents" ? grid.parentElement! : grid;
+      const edge = frame.getBoundingClientRect();
       const rows = new Map<number, DOMRect[]>();
       for (const child of grid.children) {
         const box = (child.matches(".nx-home-slot") ? (child.querySelector(".nx-home-fold-body:not(:empty)") ?? child.firstElementChild!) : child).getBoundingClientRect();

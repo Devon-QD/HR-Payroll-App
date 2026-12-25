@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 /** Puts items off until `itemId` is in front, then brings the rest back. */
-async function focusOn(page: Page, itemId: string) {
+async function focusOn(page: Page, itemId: string, upNext: RegExp) {
   const open = card(page).locator(`[data-item-id="${itemId}"]`);
   for (let turn = 0; turn < 40 && !(await open.isVisible()); turn += 1) {
     await card(page).getByRole("button", { name: "Later" }).click();
@@ -43,6 +43,9 @@ async function focusOn(page: Page, itemId: string) {
   await expect(open).toBeVisible();
   const back = page.getByTestId("needs-you-later").getByRole("button", { name: "Bring back" });
   if (await back.count()) await back.click();
+  // The most urgent is in front again: pick this one from Up next.
+  if (!(await open.isVisible())) await card(page).locator(".nx-focus-next", { hasText: upNext }).click();
+  await expect(open).toBeVisible();
   return open;
 }
 
@@ -54,7 +57,7 @@ test("a number key only chooses, and Later moves to the next decision", async ({
   page.on("request", (request) => {
     if (request.method() === "POST" && /probation|outcome/.test(request.postData() ?? "")) saves.push(request.url());
   });
-  await (await focusOn(page, probation!)).click();
+  await (await focusOn(page, probation!, /probation/)).click();
   await expect(drawer(page)).toContainText(/Decision 1 of \d+/);
   const form = panel(page).getByTestId("probation-decision-form");
   await expect(form).toBeVisible({ timeout: 30_000 });
@@ -93,7 +96,7 @@ test("a number key only chooses, and Later moves to the next decision", async ({
 });
 
 test("a stock request is declined from Home, and the next decision opens", async ({ page }) => {
-  await (await focusOn(page, "stockreq-e2e-home-stock")).click();
+  await (await focusOn(page, "stockreq-e2e-home-stock", /stock request/)).click();
   const form = panel(page).getByTestId("home-stock-decision");
   await expect(form).toBeVisible({ timeout: 30_000 });
   await expect(panel(page).getByTestId("home-stock-lines")).toContainText("free now");
