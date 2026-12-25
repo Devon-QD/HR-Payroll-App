@@ -4,8 +4,10 @@ import { ListSearchFilters } from "@/src/components/list-search-filters";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { listHref, parseSortOrder, sortRows, type ListUrlState } from "@/src/lib/collection-url";
+import { formatMoney } from "@/src/lib/format";
 import { SegmentLinks } from "@/src/modules/payroll/components/segment-links";
 import { PAY_BASIS_PER } from "@/src/modules/payroll/lib/pay-basis";
+import { taxableIfDifferent } from "@/src/modules/payroll/lib/salary-taxable";
 import type {
   PayrollSalariesData,
   PayrollSalariesFilters,
@@ -280,7 +282,19 @@ export function PayrollSalariesDirectory({
                   sortKey: "gross",
                   defaultOrder: "desc",
                   align: "end",
-                  cell: (row) => <MoneyCell value={row.grossPay} currency={otherCurrency(row)} />,
+                  cell: (row) => {
+                    const taxable = taxableIfDifferent(row);
+                    return (
+                      <>
+                        <MoneyCell value={row.grossPay} currency={otherCurrency(row)} />
+                        {taxable != null ? (
+                          <span className="block text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                            Taxable {formatMoney(taxable)}
+                          </span>
+                        ) : null}
+                      </>
+                    );
+                  },
                 },
                 {
                   id: "month",
