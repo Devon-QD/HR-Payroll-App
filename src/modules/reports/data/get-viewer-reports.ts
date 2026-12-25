@@ -3,6 +3,7 @@ import "server-only";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getInsights, type Insights } from "@/src/modules/reports/data/get-insights";
+import { getOverviewMonths, type OverviewMonths } from "@/src/modules/reports/data/get-overview-months";
 import {
   getOrganisationOverview,
   type OrganisationOverview,
@@ -71,5 +72,14 @@ export async function getOverviewForViewer(
   return getOrganisationOverview(organizationId, {
     includePayroll: executive || viewer.canAny("payroll.view", "payroll.manage"),
     includeAssets: executive || viewer.canAny("assets.view", "assets.manage"),
+  });
+}
+
+/** The same overview beside the month before, for the page and the Board pack. */
+export async function getOverviewMonthsForViewer(viewer: UserCapabilities): Promise<OverviewMonths | null> {
+  const organizationId = await organizationFor(viewer);
+  if (!organizationId) return null;
+  return getOverviewMonths(organizationId, {
+    includeAssets: isExecutive(viewer) || viewer.canAny("assets.view", "assets.manage"),
   });
 }

@@ -998,6 +998,7 @@ model User {
   probationDecisionsMade   EmploymentProbationDecision[] @relation("ProbationDecidedBy")
   probationDecisionsVoided EmploymentProbationDecision[] @relation("ProbationVoidedBy")
   homeLayout              UserHomeLayout?
+  reportMarks             UserReportMark[]
 
   @@index([organizationId, status])
   @@map("users")
@@ -1018,6 +1019,23 @@ model UserHomeLayout {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_home_layouts")
+  @@schema("core")
+}
+
+/// A person's own favourite reports and when they last opened one. Only
+/// decides what Reports shows first; access is never decided here.
+model UserReportMark {
+  userId      String
+  reportId    String
+  isFavourite Boolean   @default(false)
+  openedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, reportId])
+  @@map("user_report_marks")
   @@schema("core")
 }
 

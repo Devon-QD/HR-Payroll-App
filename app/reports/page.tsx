@@ -28,8 +28,6 @@ export default async function ReportsPage({
   const params: ReportsHubParams = {
     query: first(raw.query),
     category: first(raw.category),
-    sort: first(raw.sort),
-    order: first(raw.order),
   };
 
   return <ReportsHub capabilities={capabilities} params={params} />;

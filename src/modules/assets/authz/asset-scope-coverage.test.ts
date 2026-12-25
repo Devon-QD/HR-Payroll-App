@@ -18,6 +18,8 @@ const SCOPE_MARKERS =
   /assetWhereFor|access\.where\(|scopedAssetWhere|getAssetAccess|requireVerifyActor|requireVerificationAccess/;
 
 const ALLOWED_UNSCOPED: Record<string, string> = {
+  "src/modules/reports/data/get-overview-months.ts":
+    "Organisation totals for the overview (one count of late loans, no asset shown), for the assets team and executives only.",
   "app/me/export/route.ts": "Self-service export of the signed-in employee's own records.",
   "src/modules/assets/actions/ess-asset-actions.ts": "Self-service on the employee's own open custody only.",
   "src/modules/admin/actions/record-comments.ts":

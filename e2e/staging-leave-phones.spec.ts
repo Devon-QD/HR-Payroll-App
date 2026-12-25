@@ -90,6 +90,12 @@ test("phone: one drop-down of pages, and the lists start on the first screen", a
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true }).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
+    if (name === "whos-out") {
+      // The button that chooses what shows sits under the other choices, not on top of them.
+      const kinds = (await shown(page, "calendar-kinds").boundingBox())!;
+      const views = (await page.getByRole("link", { name: "Week", exact: true }).filter({ visible: true }).first().boundingBox())!;
+      expect(kinds.y, "nothing runs under the button").toBeGreaterThanOrEqual(views.y + views.height);
+    }
     await shot(page, `phone-${name}`);
   }
   await page.context().close();

@@ -1,3 +1,4 @@
+import { OPEN_LEAVING_STATUSES, RENEWAL_IN_PROGRESS_STATUSES } from "@/src/core/dashboard/contract-end-rules";
 import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decision-where";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -748,6 +749,8 @@ export type ContractMonitoringRecord = {
   payBasis: "SALARIED" | "DAILY" | "HOURLY";
   currency: string;
   isCurrent: boolean;
+  /** Its end is already decided: a renewal is under way or the person is leaving. */
+  endSettled: boolean;
   daysUntilExpiry: number | null;
   daysUntilProbationEnd: number | null;
   expiryCategory:
@@ -907,6 +910,16 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       gratuityRate: true,
       gratuityTaxRate: true,
       isCurrent: true,
+      _count: {
+        select: {
+          amendments: {
+            where: {
+              changeType: { in: ["RENEWAL", "EXTENSION"] },
+              status: { in: [...RENEWAL_IN_PROGRESS_STATUSES] },
+            },
+          },
+        },
+      },
       allowances: {
         select: {
           amount: true,
@@ -921,6 +934,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
           firstName: true,
           lastName: true,
           workforceCategory: true,
+          _count: { select: { offboardingCases: { where: { status: { in: [...OPEN_LEAVING_STATUSES] } } } } },
           position: {
             select: {
               title: true,
@@ -1061,6 +1075,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       payBasis: contract.payBasis,
       currency: contract.currency,
       isCurrent: contract.isCurrent,
+      endSettled: contract._count.amendments > 0 || contract.employee._count.offboardingCases > 0,
       daysUntilExpiry,
       daysUntilProbationEnd,
       expiryCategory: contractExpiryCategory(daysUntilExpiry),

@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { ArrowDown, ArrowUp, Columns3, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Columns3, ListFilter, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useDeleteRunner } from "@/src/components/app/collection/delete-menu-item";
 import { FieldLabel } from "@/src/components/ui/field";
 import {
@@ -31,15 +37,19 @@ function useToastAction(action: (state: RegisterViewFormState, formData: FormDat
 }
 
 /**
- * Register view tabs plus "Customise" for personal views. Views only change
- * how the register is presented.
+ * The View menu of the register: list or board, the saved views, and choosing
+ * your own columns. Views only change how the register is presented. The
+ * column form opens under the row the button sits in.
  */
 export function RegisterViewSwitcher({
   views,
   columns,
   currentColumns,
   allowPersonal,
+  layouts = [],
 }: {
+  /** List or board, first in the menu. */
+  layouts?: { label: string; href: string; active: boolean }[];
   views: SwitcherView[];
   columns: SwitcherColumn[];
   /** Column keys of the view being shown (starting point for a new view). */
@@ -68,65 +78,62 @@ export function RegisterViewSwitcher({
     });
   }
 
-  if (views.length <= 1 && !allowPersonal) return null;
+  if (views.length <= 1 && !allowPersonal && layouts.length === 0) return null;
+  const choices = [layouts, views.length > 1 ? views.map((view) => ({ label: view.scope === "user" ? `${view.name} (mine)` : view.name, href: view.href, active: view.active })) : []].filter(
+    (group) => group.length > 0,
+  );
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {views.length > 1 ? (
-        <div
-          role="tablist"
-          aria-label="Register view"
-          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
-        >
-          {views.map((view) => (
-            <Link
-              key={view.key}
-              href={view.href}
-              role="tab"
-              aria-selected={view.active}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm",
-                view.active ? "bg-background font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {view.name}
-              {view.scope === "user" ? <span className="sr-only"> (my view)</span> : null}
-            </Link>
+    <div className="contents">
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button type="button" variant="outline" data-testid="contracts-view" />}>
+          <ListFilter aria-hidden />
+          View
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-52">
+          {choices.map((group, index) => (
+            <div key={group[0]!.href} className="contents">
+              {index > 0 ? <DropdownMenuSeparator /> : null}
+              {group.map((choice) => (
+                <DropdownMenuItem key={choice.href} nativeButton={false} render={<Link href={choice.href} aria-current={choice.active ? "true" : undefined} />}>
+                  <Check className={choice.active ? "" : "invisible"} aria-hidden />
+                  {choice.label}
+                </DropdownMenuItem>
+              ))}
+            </div>
           ))}
-        </div>
-      ) : null}
-      {allowPersonal ? (
-        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
-          <Columns3 />
-          Customise
-        </Button>
-      ) : null}
-      {active?.scope === "user" ? (
-        <>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-            disabled={deleting}
-            onClick={() =>
-              void runDelete({
-                title: `Delete your view “${active.name}”?`,
-                detail: "Only the view goes; no contract or person changes.",
-                onConfirm: () => {
-                  const formData = new FormData();
-                  formData.set("viewId", active.id);
-                  return deletePersonalRegisterView(initialState, formData);
-                },
-              })
-            }
-          >
-            <Trash2 />
-            Delete “{active.name}”
-          </Button>
-          {deleteDialog}
-        </>
-      ) : null}
+          {allowPersonal ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setOpen(true)}>
+                <Columns3 aria-hidden />
+                Choose columns
+              </DropdownMenuItem>
+            </>
+          ) : null}
+          {active?.scope === "user" ? (
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={deleting}
+              onClick={() =>
+                void runDelete({
+                  title: `Delete your view “${active.name}”?`,
+                  detail: "Only the view goes; no contract or person changes.",
+                  onConfirm: () => {
+                    const formData = new FormData();
+                    formData.set("viewId", active.id);
+                    return deletePersonalRegisterView(initialState, formData);
+                  },
+                })
+              }
+            >
+              <Trash2 aria-hidden />
+              Delete “{active.name}”
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {deleteDialog}
 
       {open ? (
         <form

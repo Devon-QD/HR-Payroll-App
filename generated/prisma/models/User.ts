@@ -431,6 +431,7 @@ export type UserWhereInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionListRelationFilter
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionListRelationFilter
   homeLayout?: Prisma.XOR<Prisma.UserHomeLayoutNullableScalarRelationFilter, Prisma.UserHomeLayoutWhereInput> | null
+  reportMarks?: Prisma.UserReportMarkListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -552,6 +553,7 @@ export type UserOrderByWithRelationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionOrderByRelationAggregateInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionOrderByRelationAggregateInput
   homeLayout?: Prisma.UserHomeLayoutOrderByWithRelationInput
+  reportMarks?: Prisma.UserReportMarkOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -676,6 +678,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionListRelationFilter
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionListRelationFilter
   homeLayout?: Prisma.XOR<Prisma.UserHomeLayoutNullableScalarRelationFilter, Prisma.UserHomeLayoutWhereInput> | null
+  reportMarks?: Prisma.UserReportMarkListRelationFilter
 }, "id" | "email" | "employeeId">
 
 export type UserOrderByWithAggregationInput = {
@@ -847,6 +850,7 @@ export type UserCreateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -966,6 +970,7 @@ export type UserUncheckedCreateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -1085,6 +1090,7 @@ export type UserUpdateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -1204,6 +1210,7 @@ export type UserUncheckedUpdateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1424,6 +1431,20 @@ export type UserUpdateOneRequiredWithoutHomeLayoutNestedInput = {
   upsert?: Prisma.UserUpsertWithoutHomeLayoutInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHomeLayoutInput, Prisma.UserUpdateWithoutHomeLayoutInput>, Prisma.UserUncheckedUpdateWithoutHomeLayoutInput>
+}
+
+export type UserCreateNestedOneWithoutReportMarksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportMarksInput, Prisma.UserUncheckedCreateWithoutReportMarksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportMarksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportMarksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportMarksInput, Prisma.UserUncheckedCreateWithoutReportMarksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportMarksInput
+  upsert?: Prisma.UserUpsertWithoutReportMarksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportMarksInput, Prisma.UserUpdateWithoutReportMarksInput>, Prisma.UserUncheckedUpdateWithoutReportMarksInput>
 }
 
 export type UserCreateNestedOneWithoutSessionsInput = {
@@ -3086,6 +3107,7 @@ export type UserCreateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -3204,6 +3226,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -3373,6 +3396,7 @@ export type UserCreateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHomeLayoutInput = {
@@ -3491,6 +3515,7 @@ export type UserUncheckedCreateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHomeLayoutInput = {
@@ -3625,6 +3650,7 @@ export type UserUpdateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHomeLayoutInput = {
@@ -3743,6 +3769,499 @@ export type UserUncheckedUpdateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutReportMarksInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReportMarksInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReportMarksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportMarksInput, Prisma.UserUncheckedCreateWithoutReportMarksInput>
+}
+
+export type UserUpsertWithoutReportMarksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportMarksInput, Prisma.UserUncheckedUpdateWithoutReportMarksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportMarksInput, Prisma.UserUncheckedCreateWithoutReportMarksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportMarksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportMarksInput, Prisma.UserUncheckedUpdateWithoutReportMarksInput>
+}
+
+export type UserUpdateWithoutReportMarksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportMarksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -3861,6 +4380,7 @@ export type UserCreateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -3979,6 +4499,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -4113,6 +4634,7 @@ export type UserUpdateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -4231,6 +4753,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMfaFactorsInput = {
@@ -4349,6 +4872,7 @@ export type UserCreateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMfaFactorsInput = {
@@ -4467,6 +4991,7 @@ export type UserUncheckedCreateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMfaFactorsInput = {
@@ -4590,6 +5115,7 @@ export type UserCreateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
@@ -4708,6 +5234,7 @@ export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResetMfaFactorsInput = {
@@ -4842,6 +5369,7 @@ export type UserUpdateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaFactorsInput = {
@@ -4960,6 +5488,7 @@ export type UserUncheckedUpdateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResetMfaFactorsInput = {
@@ -5089,6 +5618,7 @@ export type UserUpdateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
@@ -5207,6 +5737,7 @@ export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMfaRecoveryCodesInput = {
@@ -5325,6 +5856,7 @@ export type UserCreateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
@@ -5443,6 +5975,7 @@ export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMfaRecoveryCodesInput = {
@@ -5577,6 +6110,7 @@ export type UserUpdateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
@@ -5695,6 +6229,7 @@ export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuthTokensInput = {
@@ -5813,6 +6348,7 @@ export type UserCreateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuthTokensInput = {
@@ -5931,6 +6467,7 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuthTokensInput = {
@@ -6054,6 +6591,7 @@ export type UserCreateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
@@ -6172,6 +6710,7 @@ export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIssuedAuthTokensInput = {
@@ -6306,6 +6845,7 @@ export type UserUpdateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthTokensInput = {
@@ -6424,6 +6964,7 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutIssuedAuthTokensInput = {
@@ -6553,6 +7094,7 @@ export type UserUpdateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
@@ -6671,6 +7213,7 @@ export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -6789,6 +7332,7 @@ export type UserCreateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -6907,6 +7451,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -7041,6 +7586,7 @@ export type UserUpdateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -7159,6 +7705,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmployeeInput = {
@@ -7277,6 +7824,7 @@ export type UserCreateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -7395,6 +7943,7 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -7529,6 +8078,7 @@ export type UserUpdateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -7647,6 +8197,7 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedLeaveTransactionsInput = {
@@ -7765,6 +8316,7 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
@@ -7883,6 +8435,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedLeaveTransactionsInput = {
@@ -8017,6 +8570,7 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
@@ -8135,6 +8689,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFinalLeaveDecisionsInput = {
@@ -8253,6 +8808,7 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
@@ -8371,6 +8927,7 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFinalLeaveDecisionsInput = {
@@ -8494,6 +9051,7 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
@@ -8612,6 +9170,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedLeaveRequestsInput = {
@@ -8735,6 +9294,7 @@ export type UserCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -8853,6 +9413,7 @@ export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -8976,6 +9537,7 @@ export type UserCreateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReturnToDutyConfirmationsInput = {
@@ -9094,6 +9656,7 @@ export type UserUncheckedCreateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReturnToDutyConfirmationsInput = {
@@ -9217,6 +9780,7 @@ export type UserCreateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveDocumentWaiversInput = {
@@ -9335,6 +9899,7 @@ export type UserUncheckedCreateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveDocumentWaiversInput = {
@@ -9469,6 +10034,7 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
@@ -9587,6 +10153,7 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedLeaveRequestsInput = {
@@ -9716,6 +10283,7 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
@@ -9834,6 +10402,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -9963,6 +10532,7 @@ export type UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -10081,6 +10651,7 @@ export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReturnToDutyConfirmationsInput = {
@@ -10210,6 +10781,7 @@ export type UserUpdateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReturnToDutyConfirmationsInput = {
@@ -10328,6 +10900,7 @@ export type UserUncheckedUpdateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutLeaveDocumentWaiversInput = {
@@ -10457,6 +11030,7 @@ export type UserUpdateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveDocumentWaiversInput = {
@@ -10575,6 +11149,7 @@ export type UserUncheckedUpdateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLeaveApprovalStepsInput = {
@@ -10693,6 +11268,7 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
@@ -10811,6 +11387,7 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveApprovalStepsInput = {
@@ -10945,6 +11522,7 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
@@ -11063,6 +11641,7 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLeaveAcknowledgementsInput = {
@@ -11181,6 +11760,7 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
@@ -11299,6 +11879,7 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveAcknowledgementsInput = {
@@ -11433,6 +12014,7 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
@@ -11551,6 +12133,7 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -11669,6 +12252,7 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -11787,6 +12371,7 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedLeaveAttachmentsInput = {
@@ -11921,6 +12506,7 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
@@ -12039,6 +12625,7 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIssuedCorrespondencesInput = {
@@ -12157,6 +12744,7 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
@@ -12275,6 +12863,7 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIssuedCorrespondencesInput = {
@@ -12398,6 +12987,7 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
@@ -12516,6 +13106,7 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedCorrespondencesInput = {
@@ -12650,6 +13241,7 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
@@ -12768,6 +13360,7 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedCorrespondencesInput = {
@@ -12897,6 +13490,7 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
@@ -13015,6 +13609,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -13133,6 +13728,7 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -13251,6 +13847,7 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -13385,6 +13982,7 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -13503,6 +14101,7 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRequestedFileUpdatesInput = {
@@ -13621,6 +14220,7 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
@@ -13739,6 +14339,7 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRequestedFileUpdatesInput = {
@@ -13862,6 +14463,7 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
@@ -13980,6 +14582,7 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedFileUpdatesInput = {
@@ -14114,6 +14717,7 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
@@ -14232,6 +14836,7 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResolvedFileUpdatesInput = {
@@ -14361,6 +14966,7 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
@@ -14479,6 +15085,7 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -14597,6 +15204,7 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -14715,6 +15323,7 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -14849,6 +15458,7 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -14967,6 +15577,7 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -15085,6 +15696,7 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -15203,6 +15815,7 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedCorrespondenceResponsesInput = {
@@ -15337,6 +15950,7 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
@@ -15455,6 +16069,7 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupervisedAppraisalsInput = {
@@ -15573,6 +16188,7 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
@@ -15691,6 +16307,7 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupervisedAppraisalsInput = {
@@ -15825,6 +16442,7 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
@@ -15943,6 +16561,7 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedEmploymentContractsInput = {
@@ -16061,6 +16680,7 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
@@ -16179,6 +16799,7 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedEmploymentContractsInput = {
@@ -16313,6 +16934,7 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
@@ -16431,6 +17053,7 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProbationDecisionsMadeInput = {
@@ -16549,6 +17172,7 @@ export type UserCreateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProbationDecisionsMadeInput = {
@@ -16667,6 +17291,7 @@ export type UserUncheckedCreateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProbationDecisionsMadeInput = {
@@ -16790,6 +17415,7 @@ export type UserCreateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProbationDecisionsVoidedInput = {
@@ -16908,6 +17534,7 @@ export type UserUncheckedCreateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProbationDecisionsVoidedInput = {
@@ -17042,6 +17669,7 @@ export type UserUpdateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProbationDecisionsMadeInput = {
@@ -17160,6 +17788,7 @@ export type UserUncheckedUpdateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutProbationDecisionsVoidedInput = {
@@ -17289,6 +17918,7 @@ export type UserUpdateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProbationDecisionsVoidedInput = {
@@ -17407,6 +18037,7 @@ export type UserUncheckedUpdateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutContractApprovalStepsInput = {
@@ -17525,6 +18156,7 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
@@ -17643,6 +18275,7 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutContractApprovalStepsInput = {
@@ -17777,6 +18410,7 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
@@ -17895,6 +18529,7 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedStoredFilesInput = {
@@ -18013,6 +18648,7 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
@@ -18131,6 +18767,7 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedStoredFilesInput = {
@@ -18265,6 +18902,7 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
@@ -18383,6 +19021,7 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenedOnboardingCasesInput = {
@@ -18501,6 +19140,7 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
@@ -18619,6 +19259,7 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOnboardingCasesInput = {
@@ -18742,6 +19383,7 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
@@ -18860,6 +19502,7 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOnboardingCasesInput = {
@@ -18994,6 +19637,7 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
@@ -19112,6 +19756,7 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOwnedOnboardingCasesInput = {
@@ -19241,6 +19886,7 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
@@ -19359,6 +20005,7 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedOnboardingTasksInput = {
@@ -19477,6 +20124,7 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
@@ -19595,6 +20243,7 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOnboardingTasksInput = {
@@ -19718,6 +20367,7 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
@@ -19836,6 +20486,7 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOnboardingTasksInput = {
@@ -19970,6 +20621,7 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
@@ -20088,6 +20740,7 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCompletedOnboardingTasksInput = {
@@ -20217,6 +20870,7 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
@@ -20335,6 +20989,7 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenedOffboardingCasesInput = {
@@ -20453,6 +21108,7 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
@@ -20571,6 +21227,7 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOffboardingCasesInput = {
@@ -20694,6 +21351,7 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
@@ -20812,6 +21470,7 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOffboardingCasesInput = {
@@ -20946,6 +21605,7 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
@@ -21064,6 +21724,7 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOwnedOffboardingCasesInput = {
@@ -21193,6 +21854,7 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
@@ -21311,6 +21973,7 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedOffboardingTasksInput = {
@@ -21429,6 +22092,7 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
@@ -21547,6 +22211,7 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOffboardingTasksInput = {
@@ -21670,6 +22335,7 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
@@ -21788,6 +22454,7 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOffboardingTasksInput = {
@@ -21922,6 +22589,7 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
@@ -22040,6 +22708,7 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCompletedOffboardingTasksInput = {
@@ -22169,6 +22838,7 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
@@ -22287,6 +22957,7 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -22405,6 +23076,7 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -22523,6 +23195,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -22646,6 +23319,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -22764,6 +23438,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -22898,6 +23573,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -23016,6 +23692,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -23145,6 +23822,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -23263,6 +23941,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -23381,6 +24060,7 @@ export type UserCreateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -23499,6 +24179,7 @@ export type UserUncheckedCreateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -23633,6 +24314,7 @@ export type UserUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -23751,6 +24433,7 @@ export type UserUncheckedUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -23869,6 +24552,7 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -23987,6 +24671,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24110,6 +24795,7 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24228,6 +24914,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24351,6 +25038,7 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24469,6 +25157,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24603,6 +25292,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24721,6 +25411,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24850,6 +25541,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -24968,6 +25660,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -25097,6 +25790,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -25215,6 +25909,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -25333,6 +26028,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -25451,6 +26147,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -25574,6 +26271,7 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -25692,6 +26390,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -25815,6 +26514,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -25933,6 +26633,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -26067,6 +26768,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -26185,6 +26887,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -26314,6 +27017,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -26432,6 +27136,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -26561,6 +27266,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -26679,6 +27385,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -26797,6 +27504,7 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -26915,6 +27623,7 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -27049,6 +27758,7 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -27167,6 +27877,7 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -27285,6 +27996,7 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -27403,6 +28115,7 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -27526,6 +28239,7 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -27644,6 +28358,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -27778,6 +28493,7 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -27896,6 +28612,7 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -28025,6 +28742,7 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -28143,6 +28861,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -28261,6 +28980,7 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -28379,6 +29099,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -28502,6 +29223,7 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -28620,6 +29342,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -28754,6 +29477,7 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -28872,6 +29596,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -29001,6 +29726,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -29119,6 +29845,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -29237,6 +29964,7 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -29355,6 +30083,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -29478,6 +30207,7 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -29596,6 +30326,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -29730,6 +30461,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -29848,6 +30580,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -29977,6 +30710,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -30095,6 +30829,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -30213,6 +30948,7 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -30331,6 +31067,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -30454,6 +31191,7 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -30572,6 +31310,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -30706,6 +31445,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -30824,6 +31564,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -30953,6 +31694,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -31071,6 +31813,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -31189,6 +31932,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -31307,6 +32051,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -31430,6 +32175,7 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -31548,6 +32294,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -31682,6 +32429,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -31800,6 +32548,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -31929,6 +32678,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -32047,6 +32797,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -32165,6 +32916,7 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -32283,6 +33035,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -32417,6 +33170,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -32535,6 +33289,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -32653,6 +33408,7 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -32771,6 +33527,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -32894,6 +33651,7 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -33012,6 +33770,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayrollPaymentsInput = {
@@ -33146,6 +33905,7 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -33264,6 +34024,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserPayrollPaymentsInput = {
@@ -33393,6 +34154,7 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -33511,6 +34273,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -33629,6 +34392,7 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -33747,6 +34511,7 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -33881,6 +34646,7 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -33999,6 +34765,7 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -34117,6 +34884,7 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -34235,6 +35003,7 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -34358,6 +35127,7 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -34476,6 +35246,7 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -34599,6 +35370,7 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -34717,6 +35489,7 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -34840,6 +35613,7 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -34958,6 +35732,7 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -35092,6 +35867,7 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -35210,6 +35986,7 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -35339,6 +36116,7 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -35457,6 +36235,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -35586,6 +36365,7 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -35704,6 +36484,7 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -35833,6 +36614,7 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -35951,6 +36733,7 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -36069,6 +36852,7 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -36187,6 +36971,7 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserNisClassZRatesInput = {
@@ -36310,6 +37095,7 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -36428,6 +37214,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserNisClassZRatesInput = {
@@ -36562,6 +37349,7 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
@@ -36680,6 +37468,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserNisClassZRatesInput = {
@@ -36809,6 +37598,7 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -36927,6 +37717,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -37045,6 +37836,7 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -37163,6 +37955,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -37297,6 +38090,7 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -37415,6 +38209,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedGratuitySettlementsInput = {
@@ -37533,6 +38328,7 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
@@ -37651,6 +38447,7 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedGratuitySettlementsInput = {
@@ -37774,6 +38571,7 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
@@ -37892,6 +38690,7 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVoidedGratuitySettlementsInput = {
@@ -38015,6 +38814,7 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -38133,6 +38933,7 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRemittedGratuityTaxSettlementsInput = {
@@ -38267,6 +39068,7 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
@@ -38385,6 +39187,7 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutVoidedGratuitySettlementsInput = {
@@ -38514,6 +39317,7 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
@@ -38632,6 +39436,7 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRemittedGratuityTaxSettlementsInput = {
@@ -38761,6 +39566,7 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -38879,6 +39685,7 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostedGratuityAccrualsInput = {
@@ -38997,6 +39804,7 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
@@ -39115,6 +39923,7 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostedGratuityAccrualsInput = {
@@ -39249,6 +40058,7 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
@@ -39367,6 +40177,7 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -39485,6 +40296,7 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -39603,6 +40415,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollPeriodsInput = {
@@ -39737,6 +40550,7 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
@@ -39855,6 +40669,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -39973,6 +40788,7 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -40091,6 +40907,7 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -40214,6 +41031,7 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -40332,6 +41150,7 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -40466,6 +41285,7 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -40584,6 +41404,7 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -40713,6 +41534,7 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -40831,6 +41653,7 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedByPayRunsInput = {
@@ -40949,6 +41772,7 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
@@ -41067,6 +41891,7 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByPayRunsInput = {
@@ -41190,6 +42015,7 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
@@ -41308,6 +42134,7 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostedByPayRunsInput = {
@@ -41431,6 +42258,7 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
@@ -41549,6 +42377,7 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayRunsInput = {
@@ -41683,6 +42512,7 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
@@ -41801,6 +42631,7 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPostedByPayRunsInput = {
@@ -41930,6 +42761,7 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
@@ -42048,6 +42880,7 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByPayRunsInput = {
@@ -42177,6 +43010,7 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
@@ -42295,6 +43129,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutExcludedByUserPayslipsInput = {
@@ -42413,6 +43248,7 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
@@ -42531,6 +43367,7 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutExcludedByUserPayslipsInput = {
@@ -42654,6 +43491,7 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
@@ -42772,6 +43610,7 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByPayslipsInput = {
@@ -42906,6 +43745,7 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
@@ -43024,6 +43864,7 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReleasedByPayslipsInput = {
@@ -43153,6 +43994,7 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
@@ -43271,6 +44113,7 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -43389,6 +44232,7 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -43507,6 +44351,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollLineItemsInput = {
@@ -43641,6 +44486,7 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
@@ -43759,6 +44605,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -43877,6 +44724,7 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -43995,6 +44843,7 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedPayrollRecurringItemsInput = {
@@ -44129,6 +44978,7 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
@@ -44247,6 +45097,7 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -44365,6 +45216,7 @@ export type UserCreateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -44483,6 +45335,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -44617,6 +45470,7 @@ export type UserUpdateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -44735,6 +45589,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -44853,6 +45708,7 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -44971,6 +45827,7 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRecipientUserEmailDeliverysInput = {
@@ -45105,6 +45962,7 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
@@ -45223,6 +46081,7 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditEventsInput = {
@@ -45341,6 +46200,7 @@ export type UserCreateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
@@ -45459,6 +46319,7 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditEventsInput = {
@@ -45593,6 +46454,7 @@ export type UserUpdateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
@@ -45711,6 +46573,7 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedAssetAssignmentsInput = {
@@ -45829,6 +46692,7 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
@@ -45947,6 +46811,7 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedAssetAssignmentsInput = {
@@ -46070,6 +46935,7 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -46188,6 +47054,7 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedAssetAssignmentsInput = {
@@ -46322,6 +47189,7 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
@@ -46440,6 +47308,7 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedAssetAssignmentsInput = {
@@ -46569,6 +47438,7 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -46687,6 +47557,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReportedAssetEssReportsInput = {
@@ -46805,6 +47676,7 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
@@ -46923,6 +47795,7 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportedAssetEssReportsInput = {
@@ -47057,6 +47930,7 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
@@ -47175,6 +48049,7 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedAssetDocumentsInput = {
@@ -47293,6 +48168,7 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
@@ -47411,6 +48287,7 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedAssetDocumentsInput = {
@@ -47545,6 +48422,7 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
@@ -47663,6 +48541,7 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -47781,6 +48660,7 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -47899,6 +48779,7 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAssetVerificationCampaignsInput = {
@@ -48022,6 +48903,7 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
@@ -48140,6 +49022,7 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClosedAssetVerificationCampaignsInput = {
@@ -48274,6 +49157,7 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -48392,6 +49276,7 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutClosedAssetVerificationCampaignsInput = {
@@ -48521,6 +49406,7 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
@@ -48639,6 +49525,7 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutObservedAssetVerificationLinesInput = {
@@ -48757,6 +49644,7 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
@@ -48875,6 +49763,7 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutObservedAssetVerificationLinesInput = {
@@ -48998,6 +49887,7 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
@@ -49116,6 +50006,7 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReconciledAssetVerificationLinesInput = {
@@ -49250,6 +50141,7 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
@@ -49368,6 +50260,7 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReconciledAssetVerificationLinesInput = {
@@ -49497,6 +50390,7 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
@@ -49615,6 +50509,7 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssetAccessGrantsInput = {
@@ -49733,6 +50628,7 @@ export type UserCreateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssetAccessGrantsInput = {
@@ -49851,6 +50747,7 @@ export type UserUncheckedCreateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssetAccessGrantsInput = {
@@ -49985,6 +50882,7 @@ export type UserUpdateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssetAccessGrantsInput = {
@@ -50103,6 +51001,7 @@ export type UserUncheckedUpdateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssetGroupMembershipsInput = {
@@ -50221,6 +51120,7 @@ export type UserCreateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssetGroupMembershipsInput = {
@@ -50339,6 +51239,7 @@ export type UserUncheckedCreateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssetGroupMembershipsInput = {
@@ -50473,6 +51374,7 @@ export type UserUpdateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssetGroupMembershipsInput = {
@@ -50591,6 +51493,7 @@ export type UserUncheckedUpdateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmploymentRegisterViewsInput = {
@@ -50709,6 +51612,7 @@ export type UserCreateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmploymentRegisterViewsInput = {
@@ -50827,6 +51731,7 @@ export type UserUncheckedCreateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmploymentRegisterViewsInput = {
@@ -50961,6 +51866,7 @@ export type UserUpdateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmploymentRegisterViewsInput = {
@@ -51079,6 +51985,7 @@ export type UserUncheckedUpdateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -51218,6 +52125,7 @@ export type UserUpdateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -51336,6 +52244,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -51461,6 +52370,7 @@ export type UserCountOutputType = {
   employmentRegisterViews: number
   probationDecisionsMade: number
   probationDecisionsVoided: number
+  reportMarks: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -51560,6 +52470,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   employmentRegisterViews?: boolean | UserCountOutputTypeCountEmploymentRegisterViewsArgs
   probationDecisionsMade?: boolean | UserCountOutputTypeCountProbationDecisionsMadeArgs
   probationDecisionsVoided?: boolean | UserCountOutputTypeCountProbationDecisionsVoidedArgs
+  reportMarks?: boolean | UserCountOutputTypeCountReportMarksArgs
 }
 
 /**
@@ -52244,6 +53155,13 @@ export type UserCountOutputTypeCountProbationDecisionsVoidedArgs<ExtArgs extends
   where?: Prisma.EmploymentProbationDecisionWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportMarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserReportMarkWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -52364,6 +53282,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   probationDecisionsMade?: boolean | Prisma.User$probationDecisionsMadeArgs<ExtArgs>
   probationDecisionsVoided?: boolean | Prisma.User$probationDecisionsVoidedArgs<ExtArgs>
   homeLayout?: boolean | Prisma.User$homeLayoutArgs<ExtArgs>
+  reportMarks?: boolean | Prisma.User$reportMarksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -52538,6 +53457,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   probationDecisionsMade?: boolean | Prisma.User$probationDecisionsMadeArgs<ExtArgs>
   probationDecisionsVoided?: boolean | Prisma.User$probationDecisionsVoidedArgs<ExtArgs>
   homeLayout?: boolean | Prisma.User$homeLayoutArgs<ExtArgs>
+  reportMarks?: boolean | Prisma.User$reportMarksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -52651,6 +53571,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     probationDecisionsMade: Prisma.$EmploymentProbationDecisionPayload<ExtArgs>[]
     probationDecisionsVoided: Prisma.$EmploymentProbationDecisionPayload<ExtArgs>[]
     homeLayout: Prisma.$UserHomeLayoutPayload<ExtArgs> | null
+    reportMarks: Prisma.$UserReportMarkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -53169,6 +54090,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   probationDecisionsMade<T extends Prisma.User$probationDecisionsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$probationDecisionsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProbationDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   probationDecisionsVoided<T extends Prisma.User$probationDecisionsVoidedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$probationDecisionsVoidedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProbationDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   homeLayout<T extends Prisma.User$homeLayoutArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$homeLayoutArgs<ExtArgs>>): Prisma.Prisma__UserHomeLayoutClient<runtime.Types.Result.GetResult<Prisma.$UserHomeLayoutPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reportMarks<T extends Prisma.User$reportMarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportMarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserReportMarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -55957,6 +56879,30 @@ export type User$homeLayoutArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.UserHomeLayoutInclude<ExtArgs> | null
   where?: Prisma.UserHomeLayoutWhereInput
+}
+
+/**
+ * User.reportMarks
+ */
+export type User$reportMarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserReportMark
+   */
+  select?: Prisma.UserReportMarkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserReportMark
+   */
+  omit?: Prisma.UserReportMarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserReportMarkInclude<ExtArgs> | null
+  where?: Prisma.UserReportMarkWhereInput
+  orderBy?: Prisma.UserReportMarkOrderByWithRelationInput | Prisma.UserReportMarkOrderByWithRelationInput[]
+  cursor?: Prisma.UserReportMarkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserReportMarkScalarFieldEnum | Prisma.UserReportMarkScalarFieldEnum[]
 }
 
 /**

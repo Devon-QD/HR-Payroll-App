@@ -62,6 +62,7 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
 
     await page.goto("/payroll");
     const states = page.getByRole("navigation", { name: "Show by readiness" });
+    await expect(states.locator("[data-count]")).toHaveCount(3, { timeout: 30_000 });
     const counts = (await states.locator("[data-count]").allInnerTexts()).map(Number);
     const everyone = Number(/\d+$/.exec((await page.getByRole("navigation", { name: "Show by group" }).getByRole("link", { name: /^Everyone/ }).innerText()).trim())![0]);
     expect(counts[0]! + counts[1]! + counts[2]!, "everyone is in one of the three").toBe(everyone);

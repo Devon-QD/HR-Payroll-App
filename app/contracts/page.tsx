@@ -5,10 +5,7 @@ import { FileSignature } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { PageShell } from "@/src/components/layout/page-shell";
-import {
-  HubAttentionStrip,
-  HubEmptyState,
-} from "@/src/components/layout/hub-ui";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { DataTable, Pagination } from "@/src/components/app/collection";
 import {
   paginateRows,
@@ -33,10 +30,13 @@ import {
   CONTRACTS_HEADER_ACTIONS_SLOT_CLASS,
   CONTRACTS_SHELL_SIZE,
 } from "@/src/modules/hr/lib/contracts-shell";
-import {
-  BOARD_MEMBER_UI,
-  WorkforceCategory,
-} from "@/src/modules/hr/lib/workforce-category";
+import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
+import { ContractsFilterRow } from "@/src/modules/hr/components/contracts-filter-row";
+import { ContractsToDecide } from "@/src/modules/hr/components/contracts-to-decide";
+import { canViewProfilePhoto, getProfilePhotoSrcMap } from "@/src/modules/hr/data/profile-photo";
+import { contractMatches, contractsToDecide, endsIn, probationText } from "@/src/modules/hr/lib/contract-decisions";
+import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
+import { filterReportsForCapabilities } from "@/src/modules/reports/lib/report-definitions";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   getEmploymentConfiguration,
@@ -114,6 +114,7 @@ type SearchParams = Promise<{
   view?: string;
   layout?: string;
   rv?: string;
+  q?: string;
 }>;
 
 function label(value: string): string {
@@ -142,85 +143,6 @@ function formatExpiryDays(daysUntilExpiry: number | null): string {
   return daysUntilExpiry === 1
     ? "1 day remaining"
     : `${daysUntilExpiry} days remaining`;
-}
-
-function formatProbationDays(daysUntilProbationEnd: number | null): string {
-  if (daysUntilProbationEnd === null) {
-    return "No probation";
-  }
-
-  if (daysUntilProbationEnd < 0) {
-    const elapsed = Math.abs(daysUntilProbationEnd);
-    return elapsed === 1
-      ? "Ended 1 day ago"
-      : `Ended ${elapsed} days ago`;
-  }
-
-  if (daysUntilProbationEnd === 0) {
-    return "Ends today";
-  }
-
-  return daysUntilProbationEnd === 1
-    ? "1 day remaining"
-    : `${daysUntilProbationEnd} days remaining`;
-}
-
-/**
- * Nearing-end bubble colors:
- * - yellow — still within the probation period
- * - red — contract expired
- * - green — after probation (or no probation)
- */
-function nearingEndBubbleVariant(contract: {
-  expiryCategory: string;
-  status: string;
-  daysUntilExpiry: number | null;
-  daysUntilProbationEnd: number | null;
-  probationCategory: string;
-}): "warning" | "destructive" | "success" {
-  const contractExpired =
-    contract.expiryCategory === "EXPIRED" ||
-    contract.status === "EXPIRED" ||
-    contract.status === "TERMINATED" ||
-    (contract.daysUntilExpiry != null && contract.daysUntilExpiry < 0);
-
-  if (contractExpired) {
-    return "destructive";
-  }
-
-  const inProbation =
-    contract.probationCategory !== "CONFIRMED" &&
-    contract.daysUntilProbationEnd != null &&
-    contract.daysUntilProbationEnd >= 0;
-
-  if (inProbation) {
-    return "warning";
-  }
-
-  return "success";
-}
-
-function isProbationNearing(
-  category: "ENDED" | "ENDING_SOON" | "LATER" | "CONFIRMED" | "NO_PROBATION",
-): boolean {
-  return category === "ENDED" || category === "ENDING_SOON";
-}
-
-function isContractNearing(
-  category:
-    | "EXPIRED"
-    | "WITHIN_30_DAYS"
-    | "WITHIN_60_DAYS"
-    | "WITHIN_90_DAYS"
-    | "LATER"
-    | "NO_END_DATE",
-): boolean {
-  return (
-    category === "EXPIRED" ||
-    category === "WITHIN_30_DAYS" ||
-    category === "WITHIN_60_DAYS" ||
-    category === "WITHIN_90_DAYS"
-  );
 }
 
 function parseExpiringFilter(value: string | undefined): ExpiringFilter | null {
@@ -279,10 +201,14 @@ function contractsHref(params: {
   status?: StatusFilter | null;
   layout?: LayoutFilter | null;
   rv?: string | null;
+  q?: string | null;
 }): string {
   const query = new URLSearchParams();
   if (params.rv) {
     query.set("rv", params.rv);
+  }
+  if (params.q) {
+    query.set("q", params.q);
   }
   if (params.category) {
     query.set("category", params.category);
@@ -384,45 +310,10 @@ function matchesWithinDays(
   );
 }
 
-function NearingEndBadges({
-  contract,
-}: {
-  contract: ContractMonitoringRecord;
-}) {
-  const showContractWatch = isContractNearing(contract.expiryCategory);
-  const showProbationWatch =
-    contract.isCurrent && isProbationNearing(contract.probationCategory);
-  const bubbleVariant = nearingEndBubbleVariant(contract);
-  const inProbation =
-    contract.probationCategory !== "CONFIRMED" &&
-    contract.daysUntilProbationEnd != null &&
-    contract.daysUntilProbationEnd >= 0;
-
-  return (
-    <div className="flex flex-col items-start gap-1.5">
-      {showProbationWatch ? (
-        <Badge variant={bubbleVariant}>
-          Probation · {formatProbationDays(contract.daysUntilProbationEnd)}
-        </Badge>
-      ) : null}
-      {showContractWatch ? (
-        <Badge variant={bubbleVariant}>
-          Contract · {formatExpiryDays(contract.daysUntilExpiry)}
-        </Badge>
-      ) : null}
-      {!showProbationWatch && !showContractWatch ? (
-        <Badge variant={bubbleVariant}>
-          {inProbation
-            ? `Probation · ${formatProbationDays(contract.daysUntilProbationEnd)}`
-            : contract.probationCategory === "ENDED" || contract.probationCategory === "CONFIRMED"
-              ? `After probation · ${formatExpiryDays(contract.daysUntilExpiry)}`
-              : contract.daysUntilExpiry != null
-                ? `Contract · ${formatExpiryDays(contract.daysUntilExpiry)}`
-                : "No upcoming end"}
-        </Badge>
-      ) : null}
-    </div>
-  );
+/** The probation in a few words; red when it ended and nobody decided. */
+function ProbationCell({ contract }: { contract: ContractMonitoringRecord }) {
+  const { text, late } = probationText(contract);
+  return <span className={late ? "font-medium text-destructive" : undefined}>{text}</span>;
 }
 
 function AttentionChip({
@@ -452,7 +343,7 @@ function AttentionChip({
   );
 }
 
-function registerTableColumn(column: ResolvedRegisterColumn, sortKey: string) {
+function registerTableColumn(column: ResolvedRegisterColumn, sortKey: string, photos: ReadonlyMap<string, string>) {
   const header = column.header;
   const sortable = column.sortable ? { sortKey } : {};
   switch (column.field) {
@@ -463,15 +354,13 @@ function registerTableColumn(column: ResolvedRegisterColumn, sortKey: string) {
         header,
         ...sortable,
         cell: (row: RegisterRow) => (
-          <>
-            <span className="font-medium">{row.employeeName}</span>
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
-              {row.employeeNumber}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {row.positionTitle}
-            </p>
-          </>
+          <span className="flex min-w-0 items-center gap-3">
+            <PersonAvatar name={row.employeeName} photoUrl={row.contract ? photos.get(row.contract.employeeId) : undefined} size="small" />
+            <span className="min-w-0">
+              <span className="block font-medium">{row.employeeName}</span>
+              <span className="block text-xs text-muted-foreground">{row.positionTitle}</span>
+            </span>
+          </span>
         ),
       };
     case "contract_reference":
@@ -511,10 +400,8 @@ function registerTableColumn(column: ResolvedRegisterColumn, sortKey: string) {
         cell: (row: RegisterRow) => (
           <>
             <p>{row.values.end_date ?? "No end date"}</p>
-            {row.contract?.probationEndDate ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                Probation {formatDisplayDate(row.contract.probationEndDate)}
-              </p>
+            {row.contract && endsIn(row.contract.daysUntilExpiry) ? (
+              <p className="mt-1 text-xs text-muted-foreground">{endsIn(row.contract.daysUntilExpiry)}</p>
             ) : null}
           </>
         ),
@@ -522,11 +409,11 @@ function registerTableColumn(column: ResolvedRegisterColumn, sortKey: string) {
     case "nearing_end":
       return {
         id: "nearing",
-        header,
-        card: "badges" as const,
+        // Its first name, from before the column said only this.
+        header: header === "Nearing end" ? "Probation" : header,
         cell: (row: RegisterRow) =>
           row.contract ? (
-            <NearingEndBadges contract={row.contract} />
+            <ProbationCell contract={row.contract} />
           ) : (
             <MilestoneBadge row={row} />
           ),
@@ -713,6 +600,7 @@ export default async function ContractsPage({
   const signing = canManageContracts ? await getContractsToSign(capabilities) : null;
 
   const categoryFilter = parseCategoryFilter(params.category);
+  const typed = params.q?.trim() ?? "";
   const viewFilter = parseViewFilter(params.view, params.expiring);
   const isExpiredView = viewFilter === "expired";
   const expiringFilter = isExpiredView
@@ -736,13 +624,14 @@ export default async function ContractsPage({
     view: viewFilter,
     layout: layoutFilter === "board" ? ("board" as const) : null,
     rv: viewParam,
+    q: typed || null,
   } as const;
 
-  const categoryContracts = categoryFilter
-    ? allContracts.filter(
-        (contract) => contract.workforceCategory === categoryFilter,
-      )
-    : allContracts;
+  const categoryContracts = allContracts.filter(
+    (contract) =>
+      (!categoryFilter || contract.workforceCategory === categoryFilter) &&
+      contractMatches(contract, typed),
+  );
 
   const activeContracts = categoryContracts.filter(isActiveMonitoringContract);
   const expiredContracts = categoryContracts.filter(isExpiredMonitoringContract);
@@ -751,33 +640,14 @@ export default async function ContractsPage({
     isExpiredView ? expiredContracts : activeContracts,
   );
 
-  const activeEmployeeCount = allContracts.filter(
-    (contract) =>
-      contract.workforceCategory === WorkforceCategory.EMPLOYEE &&
-      isActiveMonitoringContract(contract),
-  ).length;
-  const activeBoardCount = allContracts.filter(
-    (contract) =>
-      contract.workforceCategory === WorkforceCategory.BOARD &&
-      isActiveMonitoringContract(contract),
-  ).length;
-  const expiredEmployeeCount = allContracts.filter(
-    (contract) =>
-      contract.workforceCategory === WorkforceCategory.EMPLOYEE &&
-      isExpiredMonitoringContract(contract),
-  ).length;
-  const expiredBoardCount = allContracts.filter(
-    (contract) =>
-      contract.workforceCategory === WorkforceCategory.BOARD &&
-      isExpiredMonitoringContract(contract),
-  ).length;
-  const employeeCount = isExpiredView
-    ? expiredEmployeeCount
-    : activeEmployeeCount;
-  const boardCount = isExpiredView ? expiredBoardCount : activeBoardCount;
-  const allTabCount = isExpiredView
-    ? allContracts.filter(isExpiredMonitoringContract).length
-    : allContracts.filter(isActiveMonitoringContract).length;
+  // Everyone's, whatever the list below is narrowed to.
+  const currentCount = allContracts.filter(isActiveMonitoringContract).length;
+  const endedCount = allContracts.filter(isExpiredMonitoringContract).length;
+  const decisions = contractsToDecide(allContracts);
+  const photos = await getProfilePhotoSrcMap(
+    [...new Set(allContracts.map((contract) => contract.employeeId))].filter((id) => canViewProfilePhoto(capabilities, id)),
+  );
+  const canDownload = filterReportsForCapabilities(capabilities).some((report) => report.id === "contract-expiry");
 
   const monitoredContracts = isExpiredView
     ? expiredContracts
@@ -875,38 +745,17 @@ export default async function ContractsPage({
       status: statusFilter ?? undefined,
       layout: layoutFilter === "board" ? "board" : undefined,
       rv: viewParam ?? undefined,
+      q: typed || undefined,
       sort: sortField,
       order: sortField ? sortOrder : undefined,
       page: params.page,
     },
   };
 
-  const watch90Count =
-    summary.expiringWithin30Days +
-    summary.expiringWithin60Days +
-    summary.expiringWithin90Days;
-
+  // Contracts not yet in force. What is ending is under Need a decision.
   const attentionChips = !isExpiredView
     ? (
         [
-          summary.expiringWithin30Days > 0
-            ? {
-                key: "due30",
-                href: contractsHref({ ...hrefBase, expiring: "30" }),
-                label: "Due in 30 days",
-                count: summary.expiringWithin30Days,
-                active: expiringFilter === "30",
-              }
-            : null,
-          watch90Count > 0
-            ? {
-                key: "watch90",
-                href: contractsHref({ ...hrefBase, within: 90 }),
-                label: "Watch · 90 days",
-                count: watch90Count,
-                active: withinDays === 90,
-              }
-            : null,
           workflowSummary.pendingApproval > 0
             ? {
                 key: "pending",
@@ -946,7 +795,7 @@ export default async function ContractsPage({
         : null;
 
   const filterMessage = isExpiredView
-    ? `Showing expired contracts${categoryLabel ? ` for ${categoryLabel}` : ""}.`
+    ? null
     : statusFilter
       ? `Showing ${categoryLabel ?? "all"} contracts in the “${
           statusFilter === "pending"
@@ -1003,9 +852,10 @@ export default async function ContractsPage({
       <PageHeader
         title="Contracts"
         icon={FileSignature}
-        description="Monitor current employment contracts, upcoming expirations and estimated gratuity exposure."
+        description={`${currentCount} current, ${decisions.length === 0 ? "nothing to decide" : `${decisions.length} ${decisions.length === 1 ? "needs" : "need"} a decision`}`}
         actions={
           <div className={CONTRACTS_HEADER_ACTIONS_SLOT_CLASS}>
+            {canDownload ? <ReportDownloadButton href="/reports/people/contract-expiry/export?window=all&format=xlsx" /> : null}
             <OverflowMenu
               label="Contracts actions"
               items={[
@@ -1020,6 +870,8 @@ export default async function ContractsPage({
         }
       />
 
+      <ContractsToDecide decisions={decisions} photos={photos} canDecide={canManageContracts} />
+
       {signing && signing.contracts.length ? (
         <section aria-labelledby="contracts-to-sign" className="space-y-3" data-testid="contracts-to-sign">
           <h2 id="contracts-to-sign" className="text-[0.9375rem] font-semibold text-heading">
@@ -1029,213 +881,54 @@ export default async function ContractsPage({
         </section>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div
-          role="tablist"
-          aria-label="List or board layout"
-          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
-        >
-          {(
-            [
-              { value: "list" as const, label: "List" },
-              { value: "board" as const, label: "Board" },
-            ] as const
-          ).map((segment) => {
-            const active = layoutFilter === segment.value;
-            return (
-              <Link
-                key={segment.value}
-                href={contractsHref({
-                  ...hrefBase,
-                  layout: segment.value === "board" ? "board" : null,
-                })}
-                role="tab"
-                aria-selected={active}
-                className={cn(
-                  "rounded-md px-3 py-1.5 text-sm",
-                  active
-                    ? "bg-background font-medium text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {segment.label}
-              </Link>
-            );
-          })}
-        </div>
-        <div
-          role="tablist"
-          aria-label="Filter by active or expired contracts"
-          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
-        >
-          {(
-            [
-              {
-                value: "active" as const,
-                label: "Active",
-                count: categoryFilter
-                  ? activeContracts.length
-                  : allContracts.filter(isActiveMonitoringContract)
-                      .length,
-              },
-              {
-                value: "expired" as const,
-                label: "Expired",
-                count: categoryFilter
-                  ? expiredContracts.length
-                  : allContracts.filter(isExpiredMonitoringContract)
-                      .length,
-              },
-            ] as const
-          ).map((segment) => {
-            const active = viewFilter === segment.value;
+      <ContractsFilterRow
+        q={typed}
+        params={listUrl.params as Record<string, string | undefined>}
+        choices={[
+          { label: "Current", count: currentCount, active: !isExpiredView, href: contractsHref({ ...hrefBase, view: null }) },
+          { label: "Ended", count: endedCount, active: isExpiredView, href: contractsHref({ ...hrefBase, view: "expired", layout: null }) },
+        ]}
+      >
+        {!isExpiredView ? (
+          <RegisterViewSwitcher
+            layouts={[
+              { label: "List", active: !isBoardLayout, href: contractsHref({ ...hrefBase, layout: null }) },
+              { label: "Board", active: isBoardLayout, href: contractsHref({ ...hrefBase, layout: "board" }) },
+            ]}
+            views={
+              isBoardLayout
+                ? []
+                : registerViews.map((view) => ({
+                    key: view.key,
+                    id: view.id,
+                    name: view.name,
+                    scope: view.scope,
+                    active: view.key === registerView.key,
+                    href: contractsHref({
+                      ...hrefBase,
+                      expiring: expiringFilter,
+                      within: withinDays,
+                      status: statusFilter,
+                      rv: view.key === defaultRegisterViewKey(registerViews, register.defaultViewId) ? null : view.key,
+                    }),
+                  }))
+            }
+            columns={registerColumnOptions(configuration.catalog)
+              .filter((option) => canReadField(option, fieldAccess))
+              .map((option) => ({ key: option.key, label: option.label, group: option.group }))}
+            currentColumns={registerColumns.map((column) => column.field)}
+            allowPersonal={register.allowPersonalViews && !isBoardLayout}
+          />
+        ) : null}
+      </ContractsFilterRow>
 
-            return (
-              <Link
-                key={segment.label}
-                href={contractsHref({
-                  rv: viewParam,
-                  category: categoryFilter,
-                  view: segment.value,
-                })}
-                role="tab"
-                aria-selected={active}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
-                  active
-                    ? segment.value === "expired"
-                      ? "bg-destructive text-destructive-foreground shadow-xs"
-                      : "bg-background font-medium text-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
-                )}
-              >
-                <span>{segment.label}</span>
-                <span
-                  className={cn(
-                    "tabular-nums text-xs",
-                    active
-                      ? segment.value === "expired"
-                        ? "text-destructive-foreground/80"
-                        : "text-muted-foreground"
-                      : "text-muted-foreground/80",
-                  )}
-                >
-                  {segment.count}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Filter by employees or board members"
-          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
-        >
-          {(
-            [
-              {
-                value: null,
-                label: "All",
-                count: allTabCount,
-              },
-              {
-                value: "EMPLOYEE" as const,
-                label: "Employees",
-                count: employeeCount,
-              },
-              {
-                value: "BOARD" as const,
-                label: "Board members",
-                count: boardCount,
-              },
-            ] as const
-          ).map((segment) => {
-            const active = categoryFilter === segment.value;
-            const isBoard = segment.value === "BOARD";
-
-            return (
-              <Link
-                key={segment.label}
-                href={contractsHref({
-                  rv: viewParam,
-                  category: segment.value,
-                  view: viewFilter,
-                  expiring: expiringFilter,
-                  within: withinDays,
-                  status: statusFilter,
-                })}
-                role="tab"
-                aria-selected={active}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
-                  active
-                    ? isBoard
-                      ? cn(BOARD_MEMBER_UI.button, "shadow-none")
-                      : "bg-background font-medium text-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
-                )}
-              >
-                <span>{segment.label}</span>
-                <span
-                  className={cn(
-                    "tabular-nums text-xs",
-                    active
-                      ? isBoard
-                        ? "text-white/95"
-                        : "text-muted-foreground"
-                      : "text-muted-foreground/80",
-                  )}
-                >
-                  {segment.count}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {!isExpiredView && !isBoardLayout ? (
-        <RegisterViewSwitcher
-          views={registerViews.map((view) => ({
-            key: view.key,
-            id: view.id,
-            name: view.name,
-            scope: view.scope,
-            active: view.key === registerView.key,
-            href: contractsHref({
-              category: categoryFilter,
-              view: viewFilter,
-              expiring: expiringFilter,
-              within: withinDays,
-              status: statusFilter,
-              rv:
-                view.key === defaultRegisterViewKey(registerViews, register.defaultViewId)
-                  ? null
-                  : view.key,
-            }),
-          }))}
-          columns={registerColumnOptions(configuration.catalog)
-            .filter((option) => canReadField(option, fieldAccess))
-            .map((option) => ({ key: option.key, label: option.label, group: option.group }))}
-          currentColumns={registerColumns.map((column) => column.field)}
-          allowPersonal={register.allowPersonalViews}
-        />
-      ) : null}
-
-      {!isExpiredView && attentionChips.length > 0 ? (
-        <HubAttentionStrip className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-medium">Needs attention</span>
+      {attentionChips.length > 0 ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <span>Not in force yet</span>
           {attentionChips.map((chip) => (
-            <AttentionChip
-              key={chip.key}
-              href={chip.href}
-              label={chip.label}
-              count={chip.count}
-              active={chip.active}
-            />
+            <AttentionChip key={chip.key} href={chip.href} label={chip.label} count={chip.count} active={chip.active} />
           ))}
-        </HubAttentionStrip>
+        </div>
       ) : null}
 
       {filterMessage || hasListFilter ? (
@@ -1247,6 +940,7 @@ export default async function ContractsPage({
             <Link
               href={contractsHref({
                 rv: viewParam,
+                q: typed || null,
                 category: categoryFilter,
                 view: viewFilter,
               })}
@@ -1264,10 +958,10 @@ export default async function ContractsPage({
             <FileSignature className="size-4 text-muted-foreground" />
             <h2 className="text-[0.9375rem] font-semibold text-heading">
               {isExpiredView
-                ? "Expired contracts"
+                ? "Ended contracts"
                 : isBoardLayout
                   ? "Contract pipeline"
-                  : "Active contracts"}
+                  : "Current contracts"}
             </h2>
             <span className="text-xs tabular-nums text-muted-foreground">
               {isBoardLayout && !isExpiredView
@@ -1291,6 +985,7 @@ export default async function ContractsPage({
             canManage={canManageContracts}
             redirectTo={contractsHref({
               rv: viewParam,
+              q: typed || null,
               category: categoryFilter,
               view: "expired",
               layout: layoutFilter === "board" ? "board" : null,
@@ -1310,14 +1005,14 @@ export default async function ContractsPage({
               empty={
                 <HubEmptyState
                   message={
-                    hasListFilter || categoryFilter
-                      ? "No contracts match this filter."
-                      : "No active contracts are available for monitoring."
+                    hasListFilter || categoryFilter || typed
+                      ? "No contracts match this."
+                      : "No current contracts yet."
                   }
                 />
               }
               columns={registerColumns.map((column) =>
-                registerTableColumn(column, sortKeyOf(column)),
+                registerTableColumn(column, sortKeyOf(column), photos),
               )}
             />
             {contractsPage.totalPages > 1 ? (

@@ -63,6 +63,12 @@ export type User = Prisma.UserModel
  */
 export type UserHomeLayout = Prisma.UserHomeLayoutModel
 /**
+ * Model UserReportMark
+ * A person's own favourite reports and when they last opened one. Only
+ * decides what Reports shows first; access is never decided here.
+ */
+export type UserReportMark = Prisma.UserReportMarkModel
+/**
  * Model UserSession
  * One row per signed-in browser/device. A user may hold many at once;
  * each can be revoked individually (logout) or all together (password

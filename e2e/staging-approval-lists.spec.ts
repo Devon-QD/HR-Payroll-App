@@ -54,13 +54,18 @@ test("to do: the first decision is open, a number only chooses, Later goes on", 
   const rows = page.getByTestId("inbox-list").filter({ visible: true }).locator("a[data-item-key]");
   await expect(rows.first()).toBeVisible({ timeout: 30_000 });
   const total = await rows.count();
+  // The seeded stock request is a decision, so one is open without a press.
+  await expect(page.getByTestId("inbox-detail").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await shot(page, "todo");
 
   const stock = page.locator('[data-item-key^="stock:"]').filter({ visible: true }).first();
   await stock.click();
   const detail = page.getByTestId("inbox-detail").filter({ visible: true });
   await expect(detail.getByTestId("home-stock-decision")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId("todo-position").filter({ visible: true })).toHaveText(new RegExp(`^\\d+ of ${total}$`));
+  // With one thing waiting there is no run to count.
+  const position = page.getByTestId("todo-position").filter({ visible: true });
+  if (total > 1) await expect(position).toHaveText(new RegExp(`^\\d+ of ${total}$`));
+  else await expect(position).toHaveCount(0);
   await detail.getByTestId("inbox-detail-title").click();
   await page.keyboard.press("1");
   await expect(detail.getByRole("button", { name: "Approve" })).toBeFocused();

@@ -11,6 +11,7 @@ import { LINK_TARGET_LABELS, coerceLinkTarget } from "@/src/modules/registry/lib
 import { resolveLinkTarget } from "@/src/modules/registry/services/registry-links";
 import { prisma } from "@/lib/prisma";
 import { kindRecordOptions, registryPeopleOptions } from "@/src/modules/registry/services/registry-governance";
+import { getReorderStart as reorderStart } from "@/src/modules/inventory/data/get-reorder";
 import { NotFoundState } from "@/src/components/app/states/states";
 
 export const metadata: Metadata = { title: "New reference" };
@@ -36,7 +37,7 @@ const COPY: Record<Mode, { title: string; description: string }> = {
 export default async function NewReferencePage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; mode?: string; linkType?: string; linkId?: string; returnTo?: string; meeting?: string; submission?: string }>;
+  searchParams: Promise<{ type?: string; mode?: string; linkType?: string; linkId?: string; returnTo?: string; meeting?: string; submission?: string; reorder?: string }>;
 }) {
   const [viewer, params] = await Promise.all([requireRegistryViewer(), searchParams]);
   const canRegister = viewer.canRegister || viewer.canManage;
@@ -68,6 +69,7 @@ export default async function NewReferencePage({
     linkType && params.linkId && canUseLinkTarget(viewer, linkType)
       ? await resolveLinkTarget(prisma, viewer.organizationId, linkType, params.linkId)
       : null;
+  const starting = await reorderStart(viewer.organizationId, params.reorder);
   const returnTo = params.returnTo && params.returnTo.startsWith("/") && !params.returnTo.startsWith("//") ? params.returnTo : null;
 
   return (
@@ -115,6 +117,7 @@ export default async function NewReferencePage({
               submissionRecordId: params.submission && submissions.some((row) => row.id === params.submission) ? params.submission : "",
             }}
             initialTypeId={initialTypeId && issuable.has(initialTypeId) ? initialTypeId : null}
+            starting={starting}
             viewerDepartmentId={viewer.departmentId}
             link={
               linkTarget

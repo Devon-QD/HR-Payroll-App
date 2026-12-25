@@ -47,7 +47,7 @@ export async function TodoPanel({
 
   // On a wide screen the first decision is already open beside the list. Only a
   // decision, and without marking it read: nobody asked to open it.
-  const first = tab === "todo" && !selected && visible[0] && todoDecisionId(visible[0]) ? visible[0] : null;
+  const first = tab === "todo" && !selected ? (visible.find((i) => todoDecisionId(i)) ?? null) : null;
   const shown = selected ?? first;
   const decisionId = shown ? todoDecisionId(shown) : null;
   const decision = decisionId ? await loadHomeDecision(decisionId, shown?.ref.employeeId) : null;

@@ -434,7 +434,8 @@ export function WhosOutLive({
 
       {/* Month, whose leave, view and what shows: one line over the calendar. */}
       <div className="wo-toolbar flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1">{toolbar}</div>
+        {/* A line of its own on a phone: squeezed, the choices would run under the button beside them. */}
+        <div className="min-w-0 flex-1 basis-full md:basis-0">{toolbar}</div>
         <CalendarSwitches kinds={availableKinds} hidden={hidden} onChange={changeHidden} />
       </div>
 

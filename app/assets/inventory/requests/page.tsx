@@ -9,38 +9,19 @@ import { DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
 import { CalmCard } from "@/src/components/record/detail";
 import { DecideButton, DecisionQueue } from "@/src/core/dashboard/decision-queue";
-import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isoDateInTimeZone } from "@/src/lib/today";
 import { RequestsFrame } from "@/src/modules/inventory/components/requests-frame";
 import { getRequestStock } from "@/src/modules/inventory/data/get-request-stock";
 import type { RequestLineStock } from "@/src/modules/inventory/lib/request-stock";
 import { listRequests, requireRequestViewer, type RequestRow } from "@/src/modules/inventory/data/get-requests";
+import { askedOn, requestAction, requestActionId } from "@/src/modules/inventory/lib/request-actions";
 import { REQUEST_STATUS_LABELS, REQUEST_STATUS_TONE } from "@/src/modules/inventory/lib/requests";
 
 export const metadata: Metadata = { title: "Stock requests" };
 export const dynamic = "force-dynamic";
 
-const askedOn = (r: RequestRow) => formatDisplayDate(isoDateInTimeZone(r.createdAt));
-
 const TONE = { ok: "", low: "text-warning-ink", short: "font-medium text-destructive" } as const;
-
-/** Decide and Give out are separate runs of the panel's list, so each id says which. */
-const actionId = (r: RequestRow, step: "decide" | "give out") => `${step === "decide" ? "stockreq" : "stockissue"}-${r.id}`;
-
-function toAction(r: RequestRow, step: "decide" | "give out"): NeedsYouAction {
-  return {
-    id: actionId(r, step),
-    title: step === "decide" ? `${r.forName} asks for stock` : `Give out ${r.forName}'s stock`,
-    reason: `${r.items} · asked ${askedOn(r)}`,
-    href: `/assets/inventory/requests/${r.id}`,
-    urgency: "medium",
-    category: "assets",
-    actionLabel: step === "decide" ? "Decide" : "Give out",
-    employeeId: r.employeeId,
-    personName: r.forName,
-  };
-}
 
 /** One cell line per item asked for, so the columns read across. */
 function PerLine({ lines, pick }: { lines: RequestLineStock[]; pick: (line: RequestLineStock) => React.ReactNode }) {
@@ -94,7 +75,7 @@ function ActTable({ step, rows, stock, empty }: { step: "decide" | "give out"; r
           align: "end",
           interactive: true,
           headerClassName: "w-28",
-          cell: (r) => <DecideButton id={actionId(r, step)} name={r.forName} label={step === "decide" ? "Decide" : "Give out"} />,
+          cell: (r) => <DecideButton id={requestActionId(r, step)} name={r.forName} label={step === "decide" ? "Decide" : "Give out"} />,
         },
       ]}
     />
@@ -143,7 +124,7 @@ export default async function StockRequestsPage() {
   const stock = await getRequestStock(viewer.organizationId, [...waiting, ...toIssue].map((r) => r.id));
 
   return (
-    <DecisionQueue actions={[...waiting.map((r) => toAction(r, "decide")), ...toIssue.map((r) => toAction(r, "give out"))]}>
+    <DecisionQueue actions={[...waiting.map((r) => requestAction(r, "decide")), ...toIssue.map((r) => requestAction(r, "give out"))]}>
       <RequestsFrame
         viewer={viewer}
         title="Stock requests"

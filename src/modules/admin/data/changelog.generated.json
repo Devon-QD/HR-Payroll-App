@@ -1,5 +1,64 @@
 [
   {
+    "version": "v0.247.0",
+    "title": "What needs you comes first",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**To do and approval lists:** open an item and decide it in the side panel, then go on to the next. Leave approvals open on what is waiting for you, and stock requests show what would be left.",
+                "children": []
+              },
+              {
+                "text": "**Leave:** what is waiting comes first, then who is away, then every request with filters that stay as you set them.",
+                "children": []
+              },
+              {
+                "text": "**Who's Out** has its controls beside the calendar, so more of the calendar shows.",
+                "children": []
+              },
+              {
+                "text": "**On a phone:** one drop-down holds a section's pages, so lists start higher up.",
+                "children": []
+              },
+              {
+                "text": "**Payroll readiness** groups people by the problem to fix. Pay runs are listed by month, and a pay run shows its next step first.",
+                "children": []
+              },
+              {
+                "text": "**Contracts:** the ones that need a decision come first. One row holds the search, Current or Ended, and the view.",
+                "children": []
+              },
+              {
+                "text": "**Reports:** search by typing, see which statutory reports are due soon, and press the star to keep a report in Your favourites.",
+                "children": []
+              },
+              {
+                "text": "**Organisation overview** compares staff, pay, leave, loans and help requests with the month before.",
+                "children": []
+              },
+              {
+                "text": "**Resources** starts with what to reorder. Reorder opens a requisition with the items and amounts filled in; nothing is issued until you submit it.",
+                "children": []
+              },
+              {
+                "text": "**Asset register:** warranty text stays inside the table.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-25",
+    "live": true
+  },
+  {
     "version": "v0.246.0",
     "title": "Easier forms",
     "sections": [
@@ -48,7 +107,7 @@
       }
     ],
     "deployedOn": "2026-12-25",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.245.0",

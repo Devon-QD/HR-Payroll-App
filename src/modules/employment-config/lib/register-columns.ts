@@ -16,12 +16,12 @@ export type CompositeColumn = {
 };
 
 export const COMPOSITE_COLUMNS: readonly CompositeColumn[] = [
-  { key: "employee_with_position", label: "Employee", description: "Name, employee number and position (existing cell).", access: "ALL", sortable: true },
+  { key: "employee_with_position", label: "Employee", description: "Name and position.", access: "ALL", sortable: true },
   { key: "officer_with_office", label: "Officer", description: "Name and office held.", access: "ALL", sortable: true },
   { key: "contract_reference", label: "Contract", description: "Contract number and classification (existing cell).", access: "ALL", sortable: true },
   { key: "record_reference", label: "Reference", description: "Official contract number, or the internal reference when there is none.", access: "ALL", sortable: true },
-  { key: "end_date_with_probation", label: "End date", description: "End date with probation date beneath (existing cell).", access: "ALL", sortable: true },
-  { key: "nearing_end", label: "Nearing end", description: "Existing contract / probation badges.", access: "ALL", sortable: false },
+  { key: "end_date_with_probation", label: "End date", description: "End date, with how long is left beneath.", access: "ALL", sortable: true },
+  { key: "nearing_end", label: "Nearing end", description: "Probation: confirmed, when it ends, or ended with nothing decided.", access: "ALL", sortable: false },
   { key: "personnel_or_establishment", label: "Personnel / establishment", description: "Personnel file reference, else establishment reference.", access: "ALL", sortable: true },
 ];
 
