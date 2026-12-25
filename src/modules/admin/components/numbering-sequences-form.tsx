@@ -193,7 +193,7 @@ function SequenceNextNumberField({
         Last issued counter is {sequence.currentNumber}.
       </p>
       {goingBackwards ? (
-        <p className="mt-1 text-xs text-warning-foreground">
+        <p className="mt-1 text-xs text-warning-ink">
           This is below the current next value. Existing references are not
           renumbered; a unique conflict may occur if the value was already used.
         </p>

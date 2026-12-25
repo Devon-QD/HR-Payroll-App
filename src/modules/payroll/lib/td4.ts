@@ -112,7 +112,10 @@ export type Td4PayslipInput = {
   paye: number;
   nisEmployee: number;
   earnings: Array<{ label: string; amount: number; approvedExempt?: number; code?: string | null }>;
+  /** The Health Surcharge worked out for the payslip (rate and weeks). */
   health: { tier: "HIGHER" | "LOWER" | "EXEMPT"; weeksInPeriod: number; periodAmount: number } | null;
+  /** The Health Surcharge taken from the pay. Differs from `health` when someone set it by hand; absent = as worked out. */
+  healthDeducted?: number;
 };
 
 export const EXPENSE_REIMBURSEMENT_PREFIX = "expense reimbursement";
@@ -156,6 +159,8 @@ export type Td4Totals = {
   healthCents: number;
   healthWeeksHigher: number;
   healthWeeksLower: number;
+  /** Payslips whose hand-set Health Surcharge isn't a whole number of weeks: their weeks are left out. */
+  healthWeeksToCheck: number;
   /** Approved travelling dispensation. Not filled from other non-taxable lines. */
   travelDispensationCents: number;
 };
@@ -174,6 +179,7 @@ export function emptyTd4Totals(): Td4Totals {
     healthCents: 0,
     healthWeeksHigher: 0,
     healthWeeksLower: 0,
+    healthWeeksToCheck: 0,
     travelDispensationCents: 0,
   };
 }
@@ -224,10 +230,13 @@ export function sumTd4Payslips(slips: Td4PayslipInput[], fieldFor?: (label: stri
     }
     totals.payeCents += toCents(slip.paye);
     totals.nisCents += toCents(slip.nisEmployee);
-    if (slip.health && slip.health.tier !== "EXEMPT" && slip.health.periodAmount > 0) {
-      totals.healthCents += toCents(slip.health.periodAmount);
-      if (slip.health.tier === "HIGHER") totals.healthWeeksHigher += slip.health.weeksInPeriod;
-      else totals.healthWeeksLower += slip.health.weeksInPeriod;
+    const health = td4SlipHealth(slip);
+    totals.healthCents += health.cents;
+    if (health.weeks) {
+      totals.healthWeeksHigher += health.weeks.higher;
+      totals.healthWeeksLower += health.weeks.lower;
+    } else {
+      totals.healthWeeksToCheck += 1;
     }
   }
   return totals;
@@ -237,7 +246,8 @@ export function sumTd4Payslips(slips: Td4PayslipInput[], fieldFor?: (label: stri
 export const HEALTH_SURCHARGE_WEEKLY_CENTS = { higher: 825, lower: 480 } as const;
 
 /**
- * Health Surcharge weeks for an amount carried in as an opening balance:
+ * Health Surcharge weeks for an amount without its own weeks (an opening
+ * balance, or an amount set by hand):
  * whole weeks at one rate, or null when the amount isn't a whole number of
  * weeks at either rate (someone has to check it).
  */
@@ -246,6 +256,23 @@ export function healthWeeksFromAmount(cents: number): { higher: number; lower: n
   if (cents % HEALTH_SURCHARGE_WEEKLY_CENTS.higher === 0) return { higher: cents / HEALTH_SURCHARGE_WEEKLY_CENTS.higher, lower: 0 };
   if (cents % HEALTH_SURCHARGE_WEEKLY_CENTS.lower === 0) return { higher: 0, lower: cents / HEALTH_SURCHARGE_WEEKLY_CENTS.lower };
   return null;
+}
+
+/**
+ * One payslip's Health Surcharge for the TD4: the amount taken from the pay,
+ * and its weeks. When someone set the amount by hand, the weeks follow that
+ * amount; null weeks means it isn't a whole number of weeks at either rate.
+ */
+export function td4SlipHealth(slip: Pick<Td4PayslipInput, "health" | "healthDeducted">): { cents: number; weeks: { higher: number; lower: number } | null } {
+  const worked = slip.health && slip.health.tier !== "EXEMPT" && slip.health.periodAmount > 0 ? slip.health : null;
+  const workedCents = worked ? toCents(worked.periodAmount) : 0;
+  const cents = slip.healthDeducted == null ? workedCents : toCents(slip.healthDeducted);
+  if (cents !== workedCents) return { cents, weeks: healthWeeksFromAmount(cents) };
+  if (!worked) return { cents: 0, weeks: { higher: 0, lower: 0 } };
+  return {
+    cents,
+    weeks: worked.tier === "HIGHER" ? { higher: worked.weeksInPeriod, lower: 0 } : { higher: 0, lower: worked.weeksInPeriod },
+  };
 }
 
 /** A verified opening year-to-date balance: pay from this employer before EdgeConnect. */

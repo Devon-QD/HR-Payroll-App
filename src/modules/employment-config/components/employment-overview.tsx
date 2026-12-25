@@ -233,7 +233,7 @@ export function EmploymentQuickFacts({
 
 const TONE_CLASS: Record<ReturnType<typeof milestoneTone>, string> = {
   destructive: "text-destructive",
-  warning: "text-warning-foreground",
+  warning: "text-warning-ink",
   success: "text-foreground",
   neutral: "text-muted-foreground",
 };

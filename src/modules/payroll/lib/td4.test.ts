@@ -21,6 +21,7 @@ import {
   td4MergeFieldName,
   td4Text,
   weeksEmployedInYear,
+  type Td4PayslipInput,
   type Td4Record,
 } from "@/src/modules/payroll/lib/td4";
 
@@ -113,6 +114,27 @@ describe("TD4 identifiers", () => {
     });
     expect(issues.map((issue) => issue.message).join(" ")).toMatch(/Employer BIR/);
     expect(issues.filter((issue) => issue.employeeId === "e1" && blocksTd4(issue))).toHaveLength(3);
+  });
+});
+
+describe("TD4 Health Surcharge set by hand", () => {
+  const slip = (healthDeducted: number | undefined, health: Td4PayslipInput["health"] = { tier: "HIGHER", weeksInPeriod: 4, periodAmount: 33 }): Td4PayslipInput => ({
+    grossPay: 5000, allowancesTotal: 0, paye: 0, nisEmployee: 0, earnings: [], health, healthDeducted,
+  });
+  const health = (...slips: Td4PayslipInput[]) => {
+    const totals = sumTd4Payslips(slips);
+    return [totals.healthCents, totals.healthWeeksHigher, totals.healthWeeksLower, totals.healthWeeksToCheck];
+  };
+  it("reports what was taken from the pay, with weeks to match", () => {
+    expect(health(slip(33))).toEqual([3300, 4, 0, 0]);
+    expect(health(slip(undefined))).toEqual([3300, 4, 0, 0]);
+    expect(health(slip(16.5))).toEqual([1650, 2, 0, 0]);
+    expect(health(slip(19.2))).toEqual([1920, 0, 4, 0]);
+    expect(health(slip(0))).toEqual([0, 0, 0, 0]);
+    expect(health(slip(33, null))).toEqual([3300, 4, 0, 0]);
+  });
+  it("keeps the amount and asks for the weeks to be checked when they don't divide", () => {
+    expect(health(slip(33), slip(10))).toEqual([4300, 4, 0, 1]);
   });
 });
 

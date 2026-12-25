@@ -10,7 +10,7 @@ const statusDotClass: Record<ModuleStatus, string> = {
 
 const statusTextClass: Record<ModuleStatus, string> = {
   operational: "text-success",
-  degraded: "text-warning-foreground",
+  degraded: "text-warning-ink",
   unavailable: "text-destructive",
 };
 

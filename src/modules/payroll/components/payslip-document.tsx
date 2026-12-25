@@ -383,7 +383,7 @@ export function PayslipDocument({
           className="mb-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5 print:hidden"
         >
           <div className="flex items-start gap-2">
-            <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warning-foreground" />
+            <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warning-ink" />
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground">
                 Preview warnings

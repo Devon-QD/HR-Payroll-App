@@ -110,17 +110,17 @@ export function AchPreviewView({
         role="status"
         className="mb-4 rounded-md border border-border/70 bg-muted/30 px-4 py-3 text-sm"
       >
-        <p className="font-medium">Optional ACH branch</p>
+        <p className="font-medium">This file is optional</p>
         <p className="mt-1 text-muted-foreground">
-          The primary Disburse path is{" "}
+          The usual way to pay is{" "}
           <Link
             href={`/payroll/runs/${data.payRunId}/payments`}
             className="underline underline-offset-2"
           >
-            Prepare → Excel worksheet → mark sent → reconcile
+            prepare, use the Excel file, mark sent, then reconcile
           </Link>
-          . This page generates the FCB salary .txt only when your bank has
-          confirmed the layout — it is not a NACHA invent-and-submit step.
+          . Use this page only if First Citizens has agreed to take the salary
+          file.
         </p>
       </div>
 
@@ -143,7 +143,7 @@ export function AchPreviewView({
                   ? {
                       title: "Regenerate the ACH file?",
                       description:
-                        "Regenerating creates a new ACH file and advances opaque trace numbers. The previous file should not be submitted to the bank.",
+                        "This makes a new file with new reference numbers. Don't send the earlier file to the bank.",
                       confirmLabel: "Regenerate",
                     }
                   : null,
@@ -168,8 +168,8 @@ export function AchPreviewView({
         </PageActionsEnd>
       </div>
       <p className="mb-4 text-sm text-muted-foreground">
-        {v.exportFormatLabel}. Preview and validate before downloading the
-        salary .txt for First Citizens Business Online.
+        Check the payments below before downloading the salary file for First
+        Citizens Business Online.
       </p>
 
       {isRegenerate ? (
@@ -177,12 +177,11 @@ export function AchPreviewView({
           role="status"
           className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
-          A prior ACH file exists
+          There is already an ACH file
           {data.latestBatch?.batchNumber
             ? ` (${data.latestBatch.batchNumber})`
             : ""}
-          . Regenerating invalidates it for bank submission and burns new
-          trace sequences — confirm before you click Regenerate.
+          . If you make a new one, don&apos;t send the earlier file to the bank.
         </div>
       ) : null}
 
@@ -200,9 +199,8 @@ export function AchPreviewView({
       ) : null}
 
       {data.forceLegacyTransactionCode ? (
-        <p className="mb-4 text-sm text-warning-foreground">
-          Legacy transaction-code override is active — all rows will use the
-          configured legacy code.
+        <p className="mb-4 text-sm text-warning-ink">
+          Every payment will use the one transaction code chosen in ACH settings.
         </p>
       ) : null}
 
@@ -215,7 +213,7 @@ export function AchPreviewView({
         />
         <HubMetricTile
           label="Format"
-          value="Legacy NACHA"
+          value="First Citizens salary file"
           icon={Settings}
         />
         <HubMetricTile

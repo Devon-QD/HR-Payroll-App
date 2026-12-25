@@ -369,7 +369,7 @@ export function QuickStockScreen({
         )}
         <span className="mt-1 flex items-center justify-between gap-2 text-sm">
           {onTicket ? <span className="text-xs font-medium text-primary">{onTicket.quantity} on ticket</span> : <span />}
-          <span className={cn("font-semibold tabular-nums", (status === "out" || status === "critical" || status === "reorder") && "text-amber-700 dark:text-amber-400")}>
+          <span className={cn("font-semibold tabular-nums", (status === "out" || status === "critical" || status === "reorder") && "text-warning-ink")}>
             {amount(here, item.baseUnit)} <span className="font-normal text-muted-foreground">{issuing ? "here" : "in stock"}</span>
           </span>
         </span>
@@ -566,7 +566,7 @@ export function QuickStockScreen({
                 </div>
               ) : null}
               {machine && check.notFitting.length ? (
-                <p className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-xs">
+                <p className="rounded-lg bg-warning/10 px-2.5 py-1.5 text-xs">
                   Not recorded as fitting {machine.assetNumber}: {check.notFitting.map((id) => itemsById.get(id)?.name).join(", ")}.
                 </p>
               ) : null}

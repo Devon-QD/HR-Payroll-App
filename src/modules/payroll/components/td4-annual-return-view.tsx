@@ -84,7 +84,7 @@ export function Td4AnnualReturnView({
             ) : null
           ) : (
             <div className="space-y-2 text-sm">
-              <p className="flex items-center gap-2 font-medium text-warning-foreground">
+              <p className="flex items-center gap-2 font-medium text-warning-ink">
                 <AlertTriangle className="size-4 text-warning-ink" aria-hidden />
                 {blocking.length} {blocking.length === 1 ? "thing" : "things"} to fix before filing
               </p>

@@ -99,7 +99,7 @@ export function AnnualPayeProjectionWorksheet({
       </div>
 
       {projection.warnings.length > 0 ? (
-        <ul className="space-y-1 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground">
+        <ul className="space-y-1 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-ink">
           {projection.warnings.map((warning) => (
             <li key={warning}>{warning}</li>
           ))}

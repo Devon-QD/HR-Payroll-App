@@ -35,7 +35,7 @@ export function LeaveRoutingPreviewPanel({
                 <p
                   className={cn(
                     "font-medium",
-                    !holder.ok && "text-warning-foreground",
+                    !holder.ok && "text-warning-ink",
                   )}
                 >
                   {holder.employeeName}
@@ -59,7 +59,7 @@ export function LeaveRoutingPreviewPanel({
             <p
               className={cn(
                 "font-medium tabular-nums",
-                !category.ok && "text-warning-foreground",
+                !category.ok && "text-warning-ink",
               )}
             >
               {category.line}
