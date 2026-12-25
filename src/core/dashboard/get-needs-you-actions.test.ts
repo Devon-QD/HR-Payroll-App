@@ -237,7 +237,7 @@ describe("stock requests waiting", () => {
   });
 
   it("lists the ones to decide by person, and counts each request once", async () => {
-    const toDecide = [{ id: "r1", employeeId: "e1", forName: "Sam Reid", items: "2 × A4 paper", neededBy: null }];
+    const toDecide = [{ id: "r1", employeeId: "e1", forName: "Sam Reid", items: "2 × A4 paper", neededBy: null, createdAt: "2026-12-20T10:00:00.000Z" }];
     const result = await getNeedsYouActions(dashboard({ stockRequestsWaiting: { total: 3, toIssue: 1, toDecide } }));
     expect(result.actions.find((a) => a.id === "stockreq-r1")).toMatchObject({
       shortTitle: "Approve Sam Reid's stock request",
