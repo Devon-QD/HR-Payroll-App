@@ -2,7 +2,6 @@ import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/src/components/app/collection";
 import { ListSearchFilters } from "@/src/components/list-search-filters";
 import { MoneyAmount } from "@/src/components/money-amount";
-import { OverflowMenu } from "@/src/components/overflow-menu";
 import { listHref, parseSortOrder, sortRows, type ListUrlState } from "@/src/lib/collection-url";
 import { formatMoney } from "@/src/lib/format";
 import { SegmentLinks } from "@/src/modules/payroll/components/segment-links";
@@ -212,6 +211,11 @@ export function PayrollSalariesDirectory({
               caption="Salaries"
               rows={sortedRows}
               getRowId={(row) => row.employeeId}
+              rowLabel={(row) => row.displayName}
+              rowActions={(row) => [
+                { key: "payslip", label: "View payslip", href: `/payroll/employees/${row.employeeId}/payslip?from=salaries` },
+                ...(canManage ? [{ key: "setup", label: "Setup", href: `/payroll/employees/${row.employeeId}` }] : []),
+              ]}
               url={listUrl}
               sort={{ field: sortField, order: sortOrder }}
               minWidthClassName="md:min-w-[860px]"
@@ -301,35 +305,6 @@ export function PayrollSalariesDirectory({
                   header: monthName,
                   sortKey: "month",
                   cell: (row) => <span title={row.coverageNote ?? undefined}>{monthCover(row)}</span>,
-                },
-                {
-                  id: "actions",
-                  header: <span className="sr-only">Actions</span>,
-                  label: "Actions",
-                  interactive: true,
-                  align: "end",
-                  card: "hidden",
-                  cell: (row) => {
-                    const setupHref = `/payroll/employees/${row.employeeId}`;
-                    return (
-                      <div className="flex items-center justify-end">
-                        <OverflowMenu
-                          label={`Actions for ${row.displayName}`}
-                          testId={`salary-row-${row.employeeId}`}
-                          items={[
-                            {
-                              key: "payslip",
-                              label: "View payslip",
-                              href: `${setupHref}/payslip?from=salaries`,
-                            },
-                            ...(canManage
-                              ? [{ key: "setup", label: "Setup", href: setupHref }]
-                              : []),
-                          ]}
-                        />
-                      </div>
-                    );
-                  },
                 },
               ]}
               footer={

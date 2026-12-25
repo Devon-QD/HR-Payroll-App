@@ -37,22 +37,26 @@ function NetPayTable({ flags, digest, currency }: { flags: PayVarianceFlag[]; di
   const cell = "px-3 py-2.5";
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full min-w-[600px] text-left text-sm">
+      <table className="w-full text-left sm:min-w-[600px] text-sm">
         <caption className="sr-only">Net pay changes, in {currency}</caption>
         <thead className="bg-[var(--table-head)] text-xs text-muted-foreground">
           <tr>
             <th scope="col" className={cell}>Person</th>
-            <th scope="col" className={`${cell} text-right`}>Last time</th>
+            <th scope="col" className={`${cell} hidden text-right sm:table-cell`}>Last time</th>
             <th scope="col" className={`${cell} text-right`}>This run</th>
             <th scope="col" className={`${cell} text-right`}>Difference</th>
-            <th scope="col" className={cell}>Why</th>
+            <th scope="col" className={`${cell} hidden sm:table-cell`}>Why</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {flags.map((flag) => (
             <tr key={flag.employeeId}>
-              <th scope="row" className={`${cell} font-medium`}>{flag.employeeName}</th>
-              <td className={`${cell} text-right`}>
+              <th scope="row" className={`${cell} font-medium`}>
+                {flag.employeeName}
+                {/* A phone has no room for the Why column. */}
+                <span className="block text-xs font-normal text-muted-foreground sm:hidden">{netPayChangeReason(flag, digest)}</span>
+              </th>
+              <td className={`${cell} hidden text-right sm:table-cell`}>
                 {flag.reason === "NEW" ? "None" : <MoneyAmount value={flag.priorNet} size="sm" align="end" />}
               </td>
               <td className={`${cell} text-right`}><MoneyAmount value={flag.currentNet} size="sm" align="end" /></td>
@@ -62,7 +66,7 @@ function NetPayTable({ flags, digest, currency }: { flags: PayVarianceFlag[]; di
                   <MoneyAmount value={flag.deltaNet} size="sm" />
                 </span>
               </td>
-              <td className={cell}>{netPayChangeReason(flag, digest)}</td>
+              <td className={`${cell} hidden sm:table-cell`}>{netPayChangeReason(flag, digest)}</td>
             </tr>
           ))}
         </tbody>

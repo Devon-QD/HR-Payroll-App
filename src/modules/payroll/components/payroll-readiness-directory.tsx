@@ -147,6 +147,11 @@ export function PayrollReadinessDirectory({
         caption="Payroll readiness"
         rows={rows}
         getRowId={(row) => row.employeeId}
+        rowLabel={(row) => row.displayName}
+        rowActions={(row) => [
+          { key: "payslip", label: "Payslip", href: `/payroll/employees/${row.employeeId}/payslip?from=payroll` },
+          ...(canManage ? [{ key: "setup", label: "Setup", href: `/payroll/employees/${row.employeeId}` }] : []),
+        ]}
         minWidthClassName="md:min-w-[860px]"
         stickyHeader={false}
         empty={<HubEmptyState message={view !== "all" || payeeGroup ? "Nobody matches this choice." : "No active people found."} />}
@@ -189,25 +194,18 @@ export function PayrollReadinessDirectory({
             interactive: true,
             cell: (row) => {
               const step = canManage ? readinessNextStep(row) : null;
-              const setupHref = `/payroll/employees/${row.employeeId}`;
+              if (!step) {
+                // The file belongs to HR; payroll has nothing to press.
+                return (
+                  <span className="text-muted-foreground">
+                    {row.softWarnings.some((issue) => issue.startsWith("Employee file")) ? "HR to finish the file" : "None"}
+                  </span>
+                );
+              }
               return (
-                <div className="flex items-center justify-between gap-2">
-                  {step ? (
-                    <Button nativeButton={false} size="sm" variant="outline" render={<Link href={step.href} aria-label={`${step.label}: ${row.displayName}`} />}>
-                      {step.label}
-                    </Button>
-                  ) : (
-                    <span />
-                  )}
-                  <OverflowMenu
-                    label={`Actions for ${row.displayName}`}
-                    testId={`payroll-row-${row.employeeId}`}
-                    items={[
-                      { key: "payslip", label: "Payslip", href: `${setupHref}/payslip?from=payroll` },
-                      ...(canManage ? [{ key: "setup", label: "Setup", href: setupHref }] : []),
-                    ]}
-                  />
-                </div>
+                <Button nativeButton={false} size="sm" variant="outline" render={<Link href={step.href} aria-label={`${step.label}: ${row.displayName}`} />}>
+                  {step.label}
+                </Button>
               );
             },
           },

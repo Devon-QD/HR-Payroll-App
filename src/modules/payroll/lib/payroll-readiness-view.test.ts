@@ -12,10 +12,10 @@ describe("payroll readiness view", () => {
     expect(rows.map(readinessState)).toEqual(["ready", "check", "blocked"]);
   });
 
-  it("shortens the TD1 notices and leaves the rest as written", () => {
+  it("shortens the TD1 and file notices and leaves the rest as written", () => {
     expect(shortReadinessIssue(TD1)).toBe("No 2026 TD1");
     expect(shortReadinessIssue("No 2026 tax profile / TD1 on file. 2026 PAYE is higher until a TD1 is recorded.")).toBe("No 2026 TD1");
-    expect(shortReadinessIssue("Employee file incomplete (0 of 4).")).toBe("Employee file incomplete (0 of 4)");
+    expect(shortReadinessIssue("Employee file incomplete (0 of 4).")).toBe("Employee file 0 of 4");
   });
 
   it("lists what stops payment before warnings", () => {

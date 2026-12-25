@@ -58,6 +58,8 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
     await expect(groups.getByRole("link", { name: /^Employees/ })).toHaveAttribute("aria-current", "true");
     expect(await noSideways(page)).toBeLessThanOrEqual(0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/payroll-screens-salaries-${name}.png`, fullPage: true });
+    // Each row's menu is there on both sizes.
+    await expect(page.getByRole("button", { name: /^Actions for/ }).filter({ visible: true }).first()).toBeVisible();
     // Searching keeps the group.
     await page.getByRole("searchbox", { name: "Search" }).filter({ visible: true }).last().fill("zzzz");
     await expect(page.getByText("Nobody matches your search.")).toBeVisible();
