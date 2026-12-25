@@ -147,7 +147,7 @@ function PeopleCategorySwitcher({
                 "tabular-nums text-xs",
                 active
                   ? isBoard
-                    ? "text-white/80"
+                    ? "text-white/95"
                     : "text-muted-foreground"
                   : "text-muted-foreground/80",
               )}

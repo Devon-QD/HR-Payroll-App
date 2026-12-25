@@ -13,8 +13,10 @@
  */
 
 import {
+  carryForwardExpiryOn,
   isCarryForwardExpired,
   planCarryForward,
+  unusedCarriedDays,
 } from "@/src/modules/hr/lib/leave-accrual";
 import {
   cycleEntitlementDays,
@@ -265,12 +267,18 @@ export function planContractYearLeave(input: {
   const reserved = cycles.map(() => 0);
   const other = cycles.map(() => 0);
   other[0] += input.openingAndCarried;
+  // Leave used on or after the day carried days are lost, per year.
+  const usedLate = cycles.map(() => 0);
+  const carryDays = input.rules.carryForwardExpiryDays;
 
   for (const day of input.usage) {
     if (!Number.isFinite(day.quantity) || day.quantity === 0) continue;
     const pos = yearPosition(cycles, day.date);
     if (day.bucket === "taken") taken[pos] += day.quantity;
     else reserved[pos] += day.quantity;
+    if (carryDays != null && carryDays > 0 && utcDay(day.date) >= carryForwardExpiryOn(cycles[pos].start, carryDays)) {
+      usedLate[pos] += day.quantity;
+    }
   }
   for (const item of input.dated) {
     if (!Number.isFinite(item.quantity) || item.quantity === 0) continue;
@@ -319,7 +327,11 @@ export function planContractYearLeave(input: {
       })
     ) {
       carriedInExpired = roundDays(
-        Math.min(carriedIn, Math.max(0, leftBeforeExpiry)),
+        unusedCarriedDays({
+          carriedForward: carriedIn,
+          used: taken[pos] + reserved[pos] - usedLate[pos],
+          available: leftBeforeExpiry,
+        }),
       );
     }
 

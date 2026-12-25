@@ -285,7 +285,7 @@ export async function getContractDisplay(input: {
 
   const valueClassNames: Record<string, string> = {};
   if (showCountdown && daysRemaining !== null) {
-    valueClassNames.remaining_period = daysRemaining <= document.milestones.dueSoonDays ? "text-destructive" : "text-warning-foreground";
+    valueClassNames.remaining_period = daysRemaining <= document.milestones.dueSoonDays ? "text-destructive" : "text-warning-ink";
   }
 
   // Header chips, in configured order.

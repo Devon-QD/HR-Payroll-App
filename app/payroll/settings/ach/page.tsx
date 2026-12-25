@@ -33,8 +33,7 @@ export default async function AchSettingsPage() {
         title="ACH salary file"
         description={
           <>
-            First Citizens TT legacy NACHA no-header <Term code="ACH">ACH</Term> salary file configuration. Uncertain
-            bank rules stay configurable — never silently assumed.
+            How the <Term code="ACH">ACH</Term> salary file for First Citizens is made.
           </>
         }
         actions={

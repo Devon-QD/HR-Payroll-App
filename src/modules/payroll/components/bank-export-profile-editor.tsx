@@ -12,10 +12,10 @@ import {
   type BankExportProfileFormState,
 } from "@/src/modules/payroll/actions/update-bank-export-profile";
 import {
-  DEFAULT_FIRST_CITIZENS_CONFIGURATION,
   parseFirstCitizensConfiguration,
   type FirstCitizensConfiguration,
 } from "@/src/modules/payroll/lib/first-citizens-configuration";
+import { BANK_FORMAT_UNCONFIRMED, bankFileKindLabel } from "@/src/modules/payroll/lib/bank-check-results";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: BankExportProfileFormState = {
@@ -68,7 +68,6 @@ export function BankExportProfileEditor({
     [profile.configurationJson],
   );
   const [fcb, setFcb] = useState<FirstCitizensConfiguration>(initialFcb);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const configText = isFcb
     ? JSON.stringify(fcb, null, 2)
@@ -78,11 +77,11 @@ export function BankExportProfileEditor({
     <div className="border-b border-border/70 py-6 last:border-b-0">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <p className="font-medium">{profile.name}</p>
-        <Badge variant="outline">{profile.adapterKind}</Badge>
+        <Badge variant="outline">{bankFileKindLabel(profile.adapterKind)}</Badge>
         {profile.isDefault ? <Badge variant="secondary">Default</Badge> : null}
         {profile.isPlaceholder ? (
           <Badge variant="outline">
-            Placeholder / requires bank confirmation
+            {BANK_FORMAT_UNCONFIRMED}
           </Badge>
         ) : null}
         {!profile.isActive ? (
@@ -134,12 +133,9 @@ export function BankExportProfileEditor({
               <div>
                 <p className="text-sm font-medium">First Citizens fields</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Maps to First Citizens Business Online ACH fields. Global
-                  Addenda and Entry Description are required by the bank form.
-                  Discretionary Data defaults to the payroll period name when
-                  blank. Salary file download uses{" "}
-                  <code className="text-xs">FCB_ACH_SALARY_YYYYMMDD.txt</code>{" "}
-                  (legacy NACHA type-6, no headers). Company ACH ID is optional.
+                  These match the boxes on First Citizens Business Online. The bank
+                  needs the balance account, entry description and global addenda.
+                  Leave discretionary data blank to use the pay period&apos;s name.
                 </p>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -159,7 +155,7 @@ export function BankExportProfileEditor({
                 </div>
                 <div className="grid gap-2">
                   <label className="text-xs text-muted-foreground">
-                    Company ACH ID (optional / legacy)
+                    Company ACH ID (optional)
                   </label>
                   <Input
                     value={fcb.companyAchId ?? ""}
@@ -288,7 +284,7 @@ export function BankExportProfileEditor({
                 </div>
                 <div className="grid gap-2">
                   <label className="text-xs text-muted-foreground">
-                    ODFI routing (NACHA trace)
+                    First Citizens routing number
                   </label>
                   <Input
                     value={fcb.odfiRoutingNumber ?? ""}
@@ -303,7 +299,7 @@ export function BankExportProfileEditor({
                 </div>
                 <div className="grid gap-2">
                   <label className="text-xs text-muted-foreground">
-                    Export format label
+                    Name of the file format
                   </label>
                   <Input
                     value={fcb.exportFormat ?? ""}
@@ -328,17 +324,15 @@ export function BankExportProfileEditor({
                     }))
                   }
                 />
-                Reserve kill switch for future Default Transactions format
+                Turn off the bank&apos;s newer import format
               </label>
               <p className="text-xs text-muted-foreground">
-                Does not block{" "}
-                <code className="text-xs">FCB_ACH_SALARY_*.txt</code>{" "}
-                (legacy NACHA no-header V1). Use Payroll → ACH settings to
-                enable/disable salary file export.
+                This doesn&apos;t affect the salary file you download now. Turn that on
+                or off in Payroll → Settings → ACH salary file.
               </p>
               <div className="grid gap-2">
                 <label className="text-xs text-muted-foreground">
-                  Default Transactions note (optional)
+                  Why it is turned off (optional)
                 </label>
                 <Textarea
                   rows={2}
@@ -352,47 +346,31 @@ export function BankExportProfileEditor({
                 />
               </div>
               <input type="hidden" name="configurationJson" value={configText} />
-              <button
-                type="button"
-                className="justify-self-start text-xs text-muted-foreground underline"
-                onClick={() => setAdvancedOpen((open) => !open)}
-              >
-                {advancedOpen ? "Hide" : "Show"} raw configurationJson
-              </button>
-              {advancedOpen ? (
-                <pre className="max-h-48 overflow-auto rounded-md border border-border/70 bg-muted/20 p-3 text-xs">
-                  {configText}
-                </pre>
-              ) : null}
-              <p className="text-xs text-muted-foreground">
-                {DEFAULT_FIRST_CITIZENS_CONFIGURATION.importDisabledReason}
-              </p>
             </div>
           ) : (
-            <div className="grid gap-2">
-              <label
-                htmlFor={`config-${profile.id}`}
-                className="text-sm font-medium"
-              >
-                configurationJson (adapter columns — not an official ACH layout)
+            <details className="grid gap-2">
+              <summary className="cursor-pointer text-sm font-medium">
+                Technical settings for this file
+              </summary>
+              <label htmlFor={`config-${profile.id}`} className="sr-only">
+                Technical settings for this file
               </label>
               <Textarea
                 id={`config-${profile.id}`}
                 name="configurationJson"
                 defaultValue={configText}
                 rows={8}
-                className="font-mono text-xs"
+                className="mt-2 font-mono text-xs"
               />
-              <p className="text-xs text-muted-foreground">
-                Placeholder profiles remain marked “requires bank confirmation”
-                until the institution confirms the layout. Do not treat generic
-                CSV columns as official ACH formats.
+              <p className="mt-2 text-xs text-muted-foreground">
+                Sets the columns in the file. Leave this as it is unless your bank
+                asks for a change.
               </p>
-            </div>
+            </details>
           )}
           <div>
             <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save profile"}
+              {pending ? "Saving…" : "Save format"}
             </Button>
           </div>
         </form>

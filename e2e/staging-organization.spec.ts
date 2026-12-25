@@ -75,7 +75,7 @@ test("People chart: one card per person, no false vacancies", async ({ page }) =
   await expect(chart).toBeVisible({ timeout: SETTLE_MS });
   await expect(async () => { expect(await chart.locator('[data-node^="e:"]').count()).toBeGreaterThan(3); }).toPass({ timeout: SETTLE_MS });
   // A held position (e.g. General Manager) never shows as vacant.
-  const vacant = await chart.locator('[data-node^="p:"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
+  const vacant = await chart.locator('[data-node^="p:"] .gov-node-card').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
   expect(vacant.filter((title) => /General Manager/.test(title))).toEqual([]);
   // EdgeConnect product brand: the only brand in the global header (no
   // organisation logo or name; staging has its own badge), and the product

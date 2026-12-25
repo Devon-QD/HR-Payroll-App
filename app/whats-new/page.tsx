@@ -17,7 +17,7 @@ import {
 } from "@/src/lib/release-notes/parse";
 import { ChangelogView } from "@/src/modules/admin/components/changelog-view";
 import changelog from "@/src/modules/admin/data/changelog.generated.json";
-import { visibleChangelog, type ChangelogEntry } from "@/src/modules/admin/lib/changelog";
+import { changelogShown, visibleChangelog, type ChangelogEntry } from "@/src/modules/admin/lib/changelog";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
@@ -70,13 +70,19 @@ function List({ items }: { items: ReleaseListItem[] }) {
  * What's new, from the account menu and Settings. People who can open
  * Settings see every version; everyone else sees the running version's notes.
  */
-export default async function WhatsNewPage() {
+export default async function WhatsNewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string | string[] }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   const capabilities = await getUserCapabilities();
   if (capabilities?.canAny(...SETTINGS_ACCESS_PERMISSIONS)) {
     const running = appConfig.version === "dev" ? null : appConfig.version;
+    const entries = visibleChangelog(changelog as ChangelogEntry[], running);
+    const shown = changelogShown((await searchParams).show, entries.length);
     return (
       <SettingsSectionChrome
         title="What's new"
@@ -84,7 +90,8 @@ export default async function WhatsNewPage() {
         icon={Sparkles}
       >
         <ChangelogView
-          entries={visibleChangelog(changelog as ChangelogEntry[], running)}
+          entries={entries.slice(0, shown)}
+          total={entries.length}
           currentVersion={running}
         />
       </SettingsSectionChrome>
