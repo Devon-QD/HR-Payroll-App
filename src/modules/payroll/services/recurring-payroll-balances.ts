@@ -107,12 +107,13 @@ export async function decrementRecurringBalancesForPayRun(
      */
     takenByEmployee?: Map<string, Record<string, number>>;
   },
-): Promise<{ updatedCount: number }> {
+): Promise<{ updatedCount: number; taken: Array<{ itemId: string; amount: number }> }> {
   if (input.employeeIds.length === 0) {
-    return { updatedCount: 0 };
+    return { updatedCount: 0, taken: [] };
   }
 
   let updatedCount = 0;
+  const recorded: Array<{ itemId: string; amount: number }> = [];
 
   for (const employeeId of input.employeeIds) {
     const items = await loadEmployeeRecurringItems(transaction, employeeId);
@@ -149,8 +150,9 @@ export async function decrementRecurringBalancesForPayRun(
         },
       });
       updatedCount += 1;
+      recorded.push({ itemId: line.recurringItemId, amount: next.appliedAmount });
     }
   }
 
-  return { updatedCount };
+  return { updatedCount, taken: recorded };
 }

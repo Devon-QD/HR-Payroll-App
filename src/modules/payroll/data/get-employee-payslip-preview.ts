@@ -1,6 +1,7 @@
 import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import { loadExtendedSickPay, type ExtendedSickPayInputs } from "@/src/modules/payroll/data/load-extended-sick-pay";
 import { extendedSickLines, settleHeldDays, type SickPayDay } from "@/src/modules/payroll/lib/extended-sick-pay";
+import type { SettledMonth } from "@/src/modules/payroll/lib/posted-month";
 import type { Prisma } from "@/generated/prisma/client";
 import { holidayNames, loadPeriodHours, type PeriodHours } from "@/src/modules/payroll/data/get-period-hours";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
@@ -78,6 +79,7 @@ import {
 } from "@/src/modules/payroll/data/get-earning-treatment-overrides";
 import {
   applyRecurringItemsForPeriod,
+  settledRecurringLines,
   type RecurringItemInput,
 } from "@/src/modules/payroll/lib/recurring-payroll-items";
 import { loadEmployeesRecurringItems } from "@/src/modules/payroll/services/recurring-payroll-balances";
@@ -290,6 +292,8 @@ export type EmployeePayslipPreviewOptions = {
   statutoryBundle?: Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>;
   /** Shared org display name for batch previews. */
   organizationName?: string | null;
+  /** The month was already paid: repeat what it settled once, pick up nothing new. */
+  settledMonth?: SettledMonth;
   variableEarnings?: Array<{
     label: string;
     amount: number;
@@ -651,7 +655,7 @@ function buildEmployeePayslipPreview(
   period: PayslipPreviewPeriod,
   options?: Pick<
     EmployeePayslipPreviewOptions,
-    "organizationName" | "variableEarnings" | "variableDeductions" | "hidePlannedLastDay"
+    "organizationName" | "variableEarnings" | "variableDeductions" | "hidePlannedLastDay" | "settledMonth"
   >,
 ): EmployeePayslipPreviewResult {
   const { asOf, periodStart, periodEnd, taxYear } = period;
@@ -667,8 +671,10 @@ function buildEmployeePayslipPreview(
     hours,
     leavePayout,
     steppedLeave,
-    extendedSick,
   } = inputs;
+  const settled = options?.settledMonth;
+  // Sick days the posted payslip settled come back as its own lines.
+  const extendedSick = settled?.sickCarried ? null : inputs.extendedSick;
   const {
     statutoryBundle,
     organization,
@@ -744,12 +750,17 @@ function buildEmployeePayslipPreview(
   const payeConfig =
     payeConfigRecord != null ? toPayeConfigInput(payeConfigRecord) : null;
 
-  const recurringLines = applyRecurringItemsForPeriod(
-    recurringItems,
-    periodStart,
-    periodEnd,
-    treatmentOverrides,
-  );
+  // A loan's balance fell when the month was posted, so a posted month
+  // repeats what each balance-tracked item took then.
+  const recurringLines = [
+    ...applyRecurringItemsForPeriod(
+      settled ? recurringItems.filter((item) => item.remainingBalance == null) : recurringItems,
+      periodStart,
+      periodEnd,
+      treatmentOverrides,
+    ),
+    ...(settled ? settledRecurringLines(recurringItems, settled) : []),
+  ];
   const recurringEarnings = recurringLines
     .filter((line) => line.kind === "EARNING")
     .map((line) => ({
@@ -929,7 +940,7 @@ function buildEmployeePayslipPreview(
   }
 
   // Back pay taxed when paid: months settled on the next regular payslip.
-  const monthAlreadyPaid = (employeeExtras?.payslips.length ?? 0) > 0;
+  const monthAlreadyPaid = settled != null || (employeeExtras?.payslips.length ?? 0) > 0;
   for (const line of backPayLines(
     (monthAlreadyPaid ? [] : (employeeExtras?.backPayDecisions ?? [])).map((decision) => ({
       decisionId: decision.id,

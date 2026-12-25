@@ -55,6 +55,7 @@ const input = {
 describe("postPayRunInTransaction", () => {
   beforeEach(() => {
     decrementRecurringBalancesForPayRun.mockReset();
+    decrementRecurringBalancesForPayRun.mockResolvedValue({ updatedCount: 1, taken: [{ itemId: "loan-1", amount: 100 }] });
     recordAuditEvent.mockReset();
   });
 
@@ -74,6 +75,8 @@ describe("postPayRunInTransaction", () => {
     );
     expect(tx.payslip.updateMany).toHaveBeenCalledTimes(1);
     expect(decrementRecurringBalancesForPayRun).toHaveBeenCalledTimes(1);
+    // Kept, so deleting the run can put the balance back.
+    expect(recordAuditEvent.mock.calls[0]![1].newValues.recurringTaken).toEqual([{ itemId: "loan-1", amount: 100 }]);
   });
 
   it("refuses a second post without touching payslips or balances", async () => {

@@ -8,6 +8,7 @@ import {
 } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { payslipPreviewToYtdContribution } from "@/src/modules/payroll/data/get-payslip-ytd";
 import { roundToCents, sumMoney } from "@/src/modules/payroll/lib/money";
+import type { SettledMonth } from "@/src/modules/payroll/lib/posted-month";
 import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
 import {
   buildPayslipSnapshot,
@@ -44,7 +45,8 @@ async function resolveOrganizationNameForEmployee(
  *
  * CORRECTION runs (Phase B) use {@link buildCorrectionDeltaEmployeeSnapshot}
  * so the slip pays category deltas via CORRECTION_* lines — not a second
- * full-period reassembly. REGULAR / OFF_CYCLE keep {@link buildEmployeePayRunSnapshot}.
+ * full-period reassembly. REGULAR runs keep {@link buildEmployeePayRunSnapshot};
+ * OFF_CYCLE runs go through buildOffCycleSnapshot (services/posted-month.ts).
  */
 export type PayRunEmployeeSnapshot = {
   employeeId: string;
@@ -124,6 +126,8 @@ export async function buildEmployeePayRunSnapshot(
     /** When set, skips session-scoped org profile lookup (scripts / batch). */
     organizationName?: string | null;
     lineItems?: PayRunLineItemInput[];
+    /** Working out a month again after it was paid (corrections, extra payments). */
+    settledMonth?: SettledMonth;
   },
 ): Promise<PayRunEmployeeSnapshot | null> {
   const organizationName =
@@ -135,6 +139,7 @@ export async function buildEmployeePayRunSnapshot(
     periodStart: options?.periodStart,
     periodEnd: options?.periodEnd,
     organizationName,
+    settledMonth: options?.settledMonth,
     ...payRunLineItemsToVariableLines(options?.lineItems),
   });
 

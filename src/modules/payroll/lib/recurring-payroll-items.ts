@@ -182,6 +182,29 @@ export function applyRecurringItemsForPeriod(
   return applied;
 }
 
+/** Balance-tracked items on a month already paid: the amounts its payslip took. */
+export function settledRecurringLines(
+  items: RecurringItemInput[],
+  settled: { recurring: ReadonlyArray<{ label: string; kind: RecurringComponentKind; amount: number }> },
+): AppliedRecurringLine[] {
+  const waiting = items.filter((item) => item.remainingBalance != null);
+  return settled.recurring.map((row) => {
+    const index = waiting.findIndex((item) => item.definition.name === row.label && item.definition.kind === row.kind);
+    const item = index >= 0 ? waiting.splice(index, 1)[0]! : null;
+    return {
+      recurringItemId: item?.id ?? "",
+      code: item?.definition.code ?? "",
+      label: row.label,
+      category: item?.definition.category ?? (row.kind === "EARNING" ? "RECURRING_EARNING" : "LOAN"),
+      kind: row.kind,
+      amount: row.amount,
+      isTaxable: item?.definition.isTaxable ?? row.kind === "EARNING",
+      remainingBalance: item?.remainingBalance ?? null,
+      detail: "As taken when the month was paid",
+    };
+  });
+}
+
 /**
  * Pure balance update after a posted period amount is applied.
  * Balance-tracked items deactivate when balance hits zero.

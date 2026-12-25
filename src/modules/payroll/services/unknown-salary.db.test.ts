@@ -8,6 +8,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { day, makeDbOrg } from "@/src/modules/governance/services/db-fixture";
+import { PAY_RULES_DEFAULT, PAY_RULES_SETTING_CODE } from "@/src/modules/payroll/lib/pay-rules";
 
 const session = vi.hoisted(() => ({ organizationId: "", userId: "", redirected: "" }));
 vi.mock("server-only", () => ({}));
@@ -66,6 +67,9 @@ describe.skipIf(!url)("Unknown and back-dated salary (database)", () => {
     }
     await prisma.numberingSequence.create({ data: { organizationId: org.organizationId, sequenceCode: "PAY_RUN", name: "Pay run", prefix: `PR${org.code}-` } });
     await prisma.employmentContract.update({ where: { id: org.contract.ao1 }, data: { baseSalary: null } });
+    // Back pay on a run of its own for the month (since v0.162.0 the default is the next payslip).
+    const versions = PAY_RULES_DEFAULT.map((version) => ({ ...version, backPay: "FOR_MONTH" }));
+    await prisma.domainSetting.create({ data: { organizationId: org.organizationId, settingCode: PAY_RULES_SETTING_CODE, name: "Pay rules", moduleKey: "payroll", dataType: "JSON", value: { versions } as never } });
   });
 
   // Rates are read country-wide, so one test's must not reach the next.

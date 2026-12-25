@@ -92,6 +92,7 @@ export function lineItemPayCode(
   if (item.lineType === "DEDUCTION") {
     if (item.code === "GRATUITY_TAX") return "GRATUITY_TAX";
     if (item.code === "CORRECTION_DEDUCTION") return "CORRECTION_DEDUCTION";
+    if (item.code === "UNPAID_LEAVE") return "UNPAID_LEAVE";
     return "OTHER_DEDUCTION";
   }
   if (item.code === "OTHER_EARNING" && (item.notes?.startsWith(expenseNotesPrefix) || EXPENSE_LABEL.test(item.label?.trim() ?? ""))) {

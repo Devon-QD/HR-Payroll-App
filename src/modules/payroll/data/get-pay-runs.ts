@@ -729,10 +729,13 @@ export async function getPayRunDetail(
 
       // CORRECTION slips store delta-payment amounts (Phase B). Reconstruct the
       // implied corrected totals as original + this-run for the comparison panel.
-      // OFF_CYCLE still stores a full reassembly, so compare directly.
+      // OFF_CYCLE does the same for people already paid, and a full payslip
+      // for people the month missed.
+      const thisSlipIsExtra = run.runKind === "OFF_CYCLE" && Number(slip.baseSalary.toString()) <= 0;
       let comparison: PayRunPayslipRow["comparison"] = null;
       if (run.runKind !== "REGULAR" && original) {
-        const isDeltaPayment = run.runKind === "CORRECTION";
+        // An off-cycle payslip without salary pays only the added lines.
+        const isDeltaPayment = run.runKind === "CORRECTION" || thisSlipIsExtra;
         const deltaAmounts = isDeltaPayment
           ? thisRunAmounts
           : computePayslipDelta(thisRunAmounts, original);

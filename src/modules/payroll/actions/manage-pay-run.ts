@@ -7,6 +7,7 @@ import { describeRegistryApprovalGaps, findRegistryApprovalGaps } from "@/src/mo
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { undoPayRunEffects } from "@/src/modules/payroll/services/undo-pay-run-effects";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -2968,6 +2969,9 @@ export async function deleteDraftPayRun(
 
   const metadata = await getAuditRequestMetadata(formData);
   const runNumber = payRun.runNumber;
+  if (isPayRunPosted(payRun.status) && textValue(formData, "confirmRunNumber") !== runNumber) {
+    return { status: "error", message: `Type ${runNumber} to confirm.` };
+  }
   const periodName = payRun.payrollPeriod.name;
   const periodKey = payRun.payrollPeriod.periodKey;
   const payslipCount = payRun._count.payslips;
@@ -2985,6 +2989,15 @@ export async function deleteDraftPayRun(
           `Pay run ${runNumber} was already deleted by someone else.`,
         );
       }
+
+      // Loan balances, leave, claims and gratuity go back to how they were.
+      const putBack = await undoPayRunEffects(transaction, {
+        id: payRun.id,
+        runNumber,
+        runKind: payRun.runKind,
+        posted: isPayRunPosted(payRun.status),
+        payrollPeriodId: payRun.payrollPeriodId,
+      });
 
       const remainingPayRunCount = await transaction.payRun.count({
         where: {
@@ -3026,6 +3039,7 @@ export async function deleteDraftPayRun(
             payslipCount,
             periodPlan: periodPlan.action,
           },
+          newValues: { putBack },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
           clientHostName: metadata.clientHostName,

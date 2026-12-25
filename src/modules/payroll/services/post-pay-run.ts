@@ -157,6 +157,9 @@ export async function postPayRunInTransaction(
     data: { status: "CLOSED" },
   });
 
+  // Kept in the audit entry below, so deleting the run can put it back.
+  let recurringTaken: Array<{ itemId: string; amount: number }> = [];
+
   // Once per person and period. A CORRECTION only pays a difference.
   const runKind = input.payRun.runKind ?? "REGULAR";
   const periodStart = input.payRun.payrollPeriod.periodStart;
@@ -172,12 +175,12 @@ export async function postPayRunInTransaction(
     if (runKind === "OFF_CYCLE") {
       employeeIds = await firstFullPayslips(transaction, input.payRun, employeeIds);
     }
-    await decrementRecurringBalancesForPayRun(transaction, {
+    ({ taken: recurringTaken } = await decrementRecurringBalancesForPayRun(transaction, {
       employeeIds,
       periodStart,
       periodEnd,
       takenByEmployee: await recurringTakenOnPayslips(transaction, input.payRun.id, employeeIds),
-    });
+    }));
   }
 
   // Unused leave paid out on these payslips comes off the leave balances.
@@ -233,6 +236,7 @@ export async function postPayRunInTransaction(
       postedAt: input.postedAt.toISOString(),
       employeeCount: totals.employeeCount,
       excludedCount,
+      recurringTaken,
     },
     ...input.metadata,
   });

@@ -145,6 +145,8 @@ export type AchPaymentBatchDetailData = {
     returnedAmountLabel: string | null;
     settledAt: string | null;
     resolutionNote: string | null;
+    /** Set once it was resolved or replaced: nothing more to do. */
+    isResolved: boolean;
   }>;
   canApprove: boolean;
   canGenerate: boolean;
@@ -424,6 +426,7 @@ export async function getAchPaymentBatchDetail(
               returnedAmount: true,
               settledAt: true,
               resolutionNote: true,
+              resolvedAt: true,
             },
           },
         },
@@ -542,6 +545,7 @@ export async function getAchPaymentBatchDetail(
       settledAt:
         detail.payrollPaymentAllocation.settledAt?.toISOString() ?? null,
       resolutionNote: detail.payrollPaymentAllocation.resolutionNote,
+      isResolved: detail.payrollPaymentAllocation.resolvedAt != null,
     })),
     canApprove,
     canGenerate,

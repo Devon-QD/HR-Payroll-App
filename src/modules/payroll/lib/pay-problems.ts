@@ -25,6 +25,7 @@ export type PayProblemCode =
   | "HOURS_NOT_APPROVED"
   | "DUTY_OPEN"
   | "MINIMUM_WAGE"
+  | "PAYE_SET_BY_HAND"
   | "NIS_BELOW_FLOOR"
   | "NIS_TOP_CLASS"
   | "BANK_CHANGED_AFTER_FILE";
@@ -71,6 +72,8 @@ export type PayRunProblemInputs = {
     how?: string;
   }>;
   bankChanges: Array<{ employeeId: string; name: string; changedOn: string; fileMadeOn: string; batchNumber: string }>;
+  /** PAYE typed in by hand that looks too high (absent for runs not open). */
+  handSetPaye?: Array<{ employeeId: string; name: string; reason: string }>;
   /** NIS checks from the payslips on the run (absent for runs not open). */
   nis?: NisChecks;
 };
@@ -181,6 +184,10 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
       fixHref: `/payroll/runs/${input.runId}?tab=payments`,
       fixLabel: "Open payments",
     });
+  }
+
+  for (const row of input.handSetPaye ?? []) {
+    add({ code: "PAYE_SET_BY_HAND", severity: "check", employeeId: row.employeeId, name: row.name, reason: row.reason, fixHref: personHref(row.employeeId), fixLabel: "Check the PAYE" });
   }
 
   for (const row of input.nis?.belowFloor ?? []) {

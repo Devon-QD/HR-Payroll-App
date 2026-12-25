@@ -10,7 +10,8 @@ import { createSupplementalRun } from "@/src/modules/payroll/services/create-sup
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { backPayOwed } from "@/src/modules/payroll/lib/back-pay";
 import { payRulesOn, type BackPayMethod } from "@/src/modules/payroll/lib/pay-rules";
-import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
+import type { PostedSlip } from "@/src/modules/payroll/lib/posted-month";
+import { buildPostedMonthAgain, loadPostedMonth } from "@/src/modules/payroll/services/posted-month";
 import { planCorrectionDeltaForEmployee } from "@/src/modules/payroll/services/sync-correction-delta-lines";
 
 export type BackPayAmount =
@@ -29,12 +30,16 @@ export async function backPayMethodToday(organizationId: string): Promise<BackPa
 async function workOutWhenPaid(month: BackPayMonth): Promise<BackPayAmount> {
   if (month.verdict.state !== "OWED") return { ok: false, reason: "Nothing to work out." };
   const { periodStart, periodEnd } = month;
-  const should = await buildEmployeePayRunSnapshot(month.employeeId, periodEnd, { periodStart, periodEnd });
-  if (!should?.isReady) return { ok: false, reason: should?.blockingIssues.join(" ") || "Payroll details are incomplete." };
-  let paid: Parameters<typeof backPayOwed>[1] = null;
+  let source: PostedSlip | undefined;
   if (month.verdict.kind === "SHORT") {
-    const source = await prisma.payslip.findFirst({ where: { payRunId: month.verdict.source.id, employeeId: month.employeeId, status: "POSTED" }, select: { snapshot: true } });
-    paid = parsePayslipSnapshot(source?.snapshot)?.payslip ?? null;
+    const runId = month.verdict.source.id;
+    source = (await loadPostedMonth({ employeeId: month.employeeId, periodStart, periodEnd })).find((slip) => slip.runId === runId);
+  }
+  // Overtime and bonuses paid with the month are in both sides of the comparison.
+  const should = await buildPostedMonthAgain({ employeeId: month.employeeId, periodStart, periodEnd, posted: source ? [source] : [] });
+  if (!should?.isReady) return { ok: false, reason: should?.blockingIssues.join(" ") || "Payroll details are incomplete." };
+  const paid = source?.payslip ?? null;
+  if (month.verdict.kind === "SHORT") {
     if (!paid) return { ok: false, reason: `The payslip on ${month.verdict.source.number} could not be read.` };
   }
   const owed = backPayOwed(should.snapshot.payslip, paid);
@@ -51,8 +56,7 @@ export async function workOutBackPay(month: BackPayMonth, method: BackPayMethod 
     if (!row?.isReady) return { ok: false, reason: row?.blockingIssues.join(" ") || "Payroll details are incomplete." };
     return { ok: true, gross: row.grossPay, net: row.netPay };
   }
-  const source = await prisma.payslip.findFirst({ where: { payRunId: month.verdict.source.id, employeeId: month.employeeId, status: "POSTED" }, select: { snapshot: true } });
-  const plan = await planCorrectionDeltaForEmployee({ employeeId: month.employeeId, periodStart, periodEnd, organizationName: "", sourceSnapshotRaw: source?.snapshot ?? null, manualLines: [] });
+  const plan = await planCorrectionDeltaForEmployee({ employeeId: month.employeeId, periodStart, periodEnd, organizationName: "", manualLines: [] });
   if (!plan.snapshot) return { ok: false, reason: plan.message ?? "It could not be worked out." };
   return { ok: true, gross: plan.snapshot.grossPay, net: plan.snapshot.netPay };
 }

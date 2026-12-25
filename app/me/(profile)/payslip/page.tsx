@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { PayslipPreviewView } from "@/src/modules/payroll/components/payslip-preview";
 import { getApprovedProjectedTaxYearPosition } from "@/src/modules/payroll/data/get-annual-paye-projections";
 import { getEmployeePayslipPreview } from "@/src/modules/payroll/data/get-employee-payslip-preview";
+import { isHandSetPayeWarning } from "@/src/modules/payroll/lib/hand-set-paye";
 import {
   getStoredPayslip,
 } from "@/src/modules/payroll/data/get-stored-payslip";
@@ -122,7 +123,9 @@ export default async function MyPayslipPage({
     notFound();
   }
 
-  const { payslip, meta } = result;
+  // Notes for whoever runs payroll stay out of the person's own preview.
+  const payslip = { ...result.payslip, warnings: result.payslip.warnings.filter((text) => !isHandSetPayeWarning(text)) };
+  const { meta } = result;
   const resolvedPeriodKey =
     periodKeyFromAsOf(payslip.period.asOf) ?? periodKey;
   const ytd = await getPreviewPayslipYtd({

@@ -6,13 +6,13 @@ import { allocateSystemReference } from "@/src/modules/numbering/services/number
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import {
   aggregatePayRunTotals,
-  buildEmployeePayRunSnapshot,
   toPayslipCreateData,
   type PayRunEmployeeSnapshot,
 } from "@/src/modules/payroll/lib/build-pay-run-snapshots";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { formatBlockedEmployees } from "@/src/modules/payroll/lib/pay-run-readiness-gate";
 import { notifyPayRunReadyForReview } from "@/src/modules/payroll/services/notify-payroll-events";
+import { buildOffCycleSnapshot } from "@/src/modules/payroll/services/posted-month";
 import {
   loadPayrollOrganizationName,
   planCorrectionDeltaForEmployee,
@@ -63,6 +63,13 @@ export async function createSupplementalRun(input: {
     };
   }
 
+  if (runKind === "CORRECTION" && source.runKind === "CORRECTION") {
+    return {
+      ok: false,
+      message: `${source.runNumber} is itself a correction. Start from the run it corrects: everything already posted for the month is taken into account.`,
+    };
+  }
+
   const uniqueEmployeeIds = [...new Set(employeeIds)];
   const readiness = await getPayrollReadiness({ taxYearAsOf: false });
   const readyById = new Map(
@@ -84,22 +91,6 @@ export async function createSupplementalRun(input: {
       ? await loadPayrollOrganizationName(organization.id)
       : "";
 
-  const sourceSlipsByEmployee =
-    runKind === "CORRECTION"
-      ? new Map(
-          (
-            await prisma.payslip.findMany({
-              where: {
-                payRunId: source.id,
-                employeeId: { in: uniqueEmployeeIds },
-                status: "POSTED",
-              },
-              select: { employeeId: true, snapshot: true },
-            })
-          ).map((slip) => [slip.employeeId, slip.snapshot] as const),
-        )
-      : new Map<string, unknown>();
-
   for (const employeeId of uniqueEmployeeIds) {
     const ready = readyById.get(employeeId);
 
@@ -120,7 +111,6 @@ export async function createSupplementalRun(input: {
         periodStart: source.payrollPeriod.periodStart,
         periodEnd: source.payrollPeriod.periodEnd,
         organizationName,
-        sourceSnapshotRaw: sourceSlipsByEmployee.get(employeeId) ?? null,
         manualLines: [],
       });
 
@@ -142,14 +132,12 @@ export async function createSupplementalRun(input: {
       continue;
     }
 
-    const snapshot = await buildEmployeePayRunSnapshot(
+    const snapshot = await buildOffCycleSnapshot({
       employeeId,
-      source.payrollPeriod.periodEnd,
-      {
-        periodStart: source.payrollPeriod.periodStart,
-        periodEnd: source.payrollPeriod.periodEnd,
-      },
-    );
+      periodStart: source.payrollPeriod.periodStart,
+      periodEnd: source.payrollPeriod.periodEnd,
+      lineItems: [],
+    });
 
     if (!snapshot || !snapshot.isReady) {
       blocked.push(

@@ -992,6 +992,7 @@ export function AchPaymentBatchDetailView({
                     detail.allocationStatus === "PAID");
                 const canResolve =
                   capabilities.canManageReturns &&
+                  !detail.isResolved &&
                   (detail.allocationStatus === "RETURNED" ||
                     detail.allocationStatus === "REJECTED" ||
                     detail.allocationStatus === "FAILED");
@@ -1118,7 +1119,7 @@ export function AchPaymentBatchDetailView({
                               action={regeneratePayRunAllocation}
                               confirm={{
                                 title: `Pay ${detail.employeeName} again?`,
-                                description: `This creates a new ${detail.amountLabel} payment, ready for the next batch. Check their bank details are fixed first.`,
+                                description: `This creates a new ${detail.amountLabel} payment, ready for the next batch, to the bank account on file today. Fix their bank details first if they are wrong.`,
                                 confirmLabel: "Create new payment",
                                 reason: { name: "note", label: "Note" },
                               }}

@@ -164,8 +164,9 @@ export function CreateSupplementalPayRunForm({
             </label>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Both kinds freeze snapshots on post. Use correction for fixing a
-            posted period; off-cycle for ad-hoc payments in the same period.
+            {runKind === "CORRECTION"
+              ? "Pays or takes back the difference between what was posted for the month and what it comes to now."
+              : "Pays only the lines you add, such as a bonus, to anybody already paid for the month. Somebody the month missed gets the whole month."}
           </p>
           {state.fieldErrors?.runKind ? (
             <p className="mt-1 text-xs text-destructive">

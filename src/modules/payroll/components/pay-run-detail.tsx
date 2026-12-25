@@ -34,6 +34,8 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FieldLabel } from "@/src/components/ui/field";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -308,6 +310,7 @@ function DeletePayRunButton({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = openProp ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
+  const [typed, setTyped] = useState("");
   const [state, formAction, pending] = useActionState(
     deleteDraftPayRun,
     initialState,
@@ -351,12 +354,28 @@ function DeletePayRunButton({
             {isFrozen ? (
               <>
                 {" "}
-                Use this only while testing — posted history cannot be
-                recovered.
+                What posting changed is put back: loan balances, leave paid
+                out, expense claims and gratuity. If the bank was already told
+                to pay, that money has still gone out, and paying the month
+                again would pay people twice. This can&apos;t be undone.
               </>
             ) : null}
           </DialogDescription>
         </DialogHeader>
+        {isFrozen ? (
+          <div>
+            <FieldLabel htmlFor={`delete-run-${payRunId}`}>
+              Type <span className="font-mono font-semibold">{runNumber}</span> to confirm
+            </FieldLabel>
+            <Input
+              id={`delete-run-${payRunId}`}
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              autoComplete="off"
+              className="mt-2"
+            />
+          </div>
+        ) : null}
         {state.status === "error" ? (
           <div
             role="alert"
@@ -373,7 +392,8 @@ function DeletePayRunButton({
           </DialogClose>
           <form action={formAction}>
             <input type="hidden" name="payRunId" value={payRunId} />
-            <Button type="submit" variant="destructive" disabled={pending}>
+            <input type="hidden" name="confirmRunNumber" value={typed.trim()} />
+            <Button type="submit" variant="destructive" disabled={pending || (isFrozen && typed.trim() !== runNumber)}>
               <Trash2 />
               {pending ? "Deleting…" : "Delete pay run"}
             </Button>

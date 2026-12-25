@@ -94,7 +94,10 @@ export function buildNi184Lines(input: {
       existing.salaryForPeriod = fromCents(addCents(toCents(existing.salaryForPeriod), toCents(slip.grossPay)));
       existing.employeeShare = fromCents(addCents(toCents(existing.employeeShare), employeeCents));
       existing.employerShare = fromCents(addCents(toCents(existing.employerShare), employerCents));
+      if (existing.weeks === 0) existing.weeks = weeks;
+      existing.classCode ??= slip.nis?.classCode ?? null;
       existing.totalContribution = fromCents(addCents(toCents(existing.employeeShare), toCents(existing.employerShare)));
+      if (existing.weeks > 0) existing.weeklyContribution = fromCents(Math.round(toCents(existing.totalContribution) / existing.weeks));
       continue;
     }
     byEmployee.set(slip.employeeId, {

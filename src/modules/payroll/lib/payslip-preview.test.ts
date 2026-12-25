@@ -560,8 +560,8 @@ describe("assemblePayslipPreview", () => {
       expect.arrayContaining([
         "NIS number missing.",
         expect.stringMatching(/^No NIS classes cover .+, so NIS can't be worked out\./),
-        "No active PAYE tax config configured.",
-        "No active Health Surcharge config configured.",
+        expect.stringMatching(/^No PAYE rates cover .+, so PAYE can't be worked out\./),
+        expect.stringMatching(/^No Health Surcharge rates cover .+, so it can't be worked out\./),
       ]),
     );
   });
@@ -584,10 +584,15 @@ describe("assemblePayslipPreview", () => {
     expect(refused.readiness.isReady).toBe(false);
     expect(refused.readiness.blockingIssues).toEqual([
       "No NIS classes cover 31 Jan 2027, so NIS can't be worked out. Add the NIB schedule in Settings → Statutory rates → NIS classes.",
+      expect.stringMatching(/^No PAYE rates cover 31 Jan 2027/),
+      expect.stringMatching(/^No Health Surcharge rates cover 31 Jan 2027/),
     ]);
     expect(refused.warnings).toContain(refused.readiness.blockingIssues[0]);
-    const optedOut = assemblePayslipPreview({ ...input, exemptFromNis: true });
+    const optedOut = assemblePayslipPreview({ ...input, exemptFromNis: true, exemptFromPaye: true, exemptFromHealthSurcharge: true });
     expect(optedOut.readiness.isReady).toBe(true);
+    const byHand = assemblePayslipPreview({ ...input, exemptFromNis: true, statutoryOverrides: { payeAmount: 300, healthSurchargeAmount: 0 } });
+    expect(byHand.readiness.isReady).toBe(true);
+    expect(byHand.netPay).toBe(4_700);
   });
 
   it("keeps non-taxable allowances in gross pay but excludes them from taxable pay", () => {

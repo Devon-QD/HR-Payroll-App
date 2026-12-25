@@ -9,6 +9,7 @@
  * those three bases.
  */
 
+import { handSetPayeWarning } from "@/src/modules/payroll/lib/hand-set-paye";
 import {
   deductionCode,
   earningCode,
@@ -1425,6 +1426,8 @@ export function assemblePayslipPreview(
   let nis: NisContributionResult | null = null;
   /** Set when normal NIS is due but no NIS classes cover the period. */
   let nisScheduleMissing: string | null = null;
+  // Unknown is never treated as zero: rates that are missing stop the payslip.
+  const ratesMissing: string[] = [];
   let nisSegmentContributions: NisCoverageSegmentResult[] = [];
   let paye: PayeContributionResult | null = null;
   let payeRefunded = 0;
@@ -1736,7 +1739,9 @@ export function assemblePayslipPreview(
         });
       }
     } else {
-      warnings.push("No active PAYE tax config configured.");
+      const missing = `No PAYE rates cover ${formatDisplayDate(periodEnd.toISOString().slice(0, 10))}, so PAYE can't be worked out. Add them in Settings → Statutory rates → PAYE.`;
+      warnings.push(missing);
+      if (monthlyTaxableEarnings > 0 && input.statutoryOverrides?.payeAmount == null && !input.td1Claim?.payeExempt) ratesMissing.push(missing);
     }
 
     if (input.healthConfig != null) {
@@ -1756,7 +1761,9 @@ export function assemblePayslipPreview(
         );
       }
     } else {
-      warnings.push("No active Health Surcharge config configured.");
+      const missing = `No Health Surcharge rates cover ${formatDisplayDate(periodEnd.toISOString().slice(0, 10))}, so it can't be worked out. Add them in Settings → Statutory rates → Health Surcharge.`;
+      warnings.push(missing);
+      if (monthlyHealthEarnings > 0 && !exemptFromHealthSurcharge && !input.pensionOnlyIncome && input.statutoryOverrides?.healthSurchargeAmount == null) ratesMissing.push(missing);
     }
   } else if (input.earnings.length === 0) {
     warnings.push("No earnings available to calculate a payslip.");
@@ -1857,6 +1864,8 @@ export function assemblePayslipPreview(
         });
       }
       notes.push("PAYE amount overridden for this period.");
+      const tooHigh = handSetPayeWarning({ amount, paye, exempt: exemptFromPaye });
+      if (tooHigh) warnings.push(tooHigh);
     }
     if (
       overrides.nisEmployeeAmount != null &&
@@ -2121,8 +2130,8 @@ export function assemblePayslipPreview(
     nisSegmentContributions,
     paye,
     health,
-    readiness: nisScheduleMissing
-      ? { ...input.readiness, isReady: false, blockingIssues: [...input.readiness.blockingIssues, nisScheduleMissing] }
+    readiness: nisScheduleMissing || ratesMissing.length > 0
+      ? { ...input.readiness, isReady: false, blockingIssues: [...input.readiness.blockingIssues, ...(nisScheduleMissing ? [nisScheduleMissing] : []), ...ratesMissing] }
       : input.readiness,
     warnings: uniqueWarnings,
     notes,

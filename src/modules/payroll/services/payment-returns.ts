@@ -6,6 +6,15 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import {
+  BankAccountDecryptError,
+  decryptAccountNumber,
+  encryptAccountNumber,
+  isEncryptedAccountNumber,
+} from "@/src/modules/payroll/lib/bank-account-crypto";
+import { filterEffectiveBankSetup } from "@/src/modules/payroll/lib/effective-dated-banking";
+import { requiresVerifiedBankAccounts } from "@/src/modules/payroll/lib/payroll-banking-flags";
+import { maskAccountNumber } from "@/src/modules/payroll/lib/payslip-preview";
 
 function money(value: { toString(): string }): number {
   return Number(value.toString());
@@ -213,6 +222,80 @@ export async function resolvePaymentAllocation(input: {
   return { ok: true, allocationId: allocation.id };
 }
 
+const ALREADY_REPLACED =
+  "This payment was already dealt with, so it can't be paid again. Refresh the page to see how.";
+
+type PaymentDestination = Pick<
+  Prisma.PayrollPaymentAllocationUncheckedCreateInput,
+  | "employeeBankAccountId"
+  | "financialInstitutionId"
+  | "beneficiaryName"
+  | "bankName"
+  | "branchCode"
+  | "branchName"
+  | "accountType"
+  | "accountNumberMasked"
+  | "accountNumberEncrypted"
+>;
+
+/**
+ * Where a replacement goes: the same account as it is on file today, the one
+ * that took its place, or the person's main account. Never the old number.
+ */
+async function currentAccountFor(original: {
+  employeeBankAccountId: string | null;
+  sourceAllocationId: string | null;
+  payrollPayment: { organizationId: string; employeeId: string };
+}): Promise<
+  | { ok: true; destination: PaymentDestination; sourceAllocationId: string | null }
+  | { ok: false; error: string }
+> {
+  const onFile = filterEffectiveBankSetup(
+    await prisma.employeeBankAccount.findMany({
+      where: {
+        organizationId: original.payrollPayment.organizationId,
+        employeeId: original.payrollPayment.employeeId,
+        isActive: true,
+        archivedAt: null,
+      },
+      include: { allocations: { where: { isActive: true } } },
+      orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+    }),
+    new Date(),
+  );
+  const oldId = original.employeeBankAccountId;
+  const account =
+    onFile.find((row) => oldId != null && row.id === oldId) ??
+    onFile.find((row) => oldId != null && row.supersedesAccountId === oldId) ??
+    onFile.find((row) => row.isPrimary) ??
+    (onFile.length === 1 ? onFile[0] : undefined);
+  if (!account) {
+    return { ok: false, error: "They have no current bank account to pay. Add or choose their main account first." };
+  }
+  if (!account.isVerified && (await requiresVerifiedBankAccounts())) {
+    return { ok: false, error: "Their current bank account has not been verified yet. Verify it first." };
+  }
+  const plain = isEncryptedAccountNumber(account.accountNumber)
+    ? decryptAccountNumber(account.accountNumber)
+    : account.accountNumber;
+  if (!plain) return { ok: false, error: new BankAccountDecryptError().message };
+  return {
+    ok: true,
+    sourceAllocationId: account.id === oldId ? original.sourceAllocationId : null,
+    destination: {
+      employeeBankAccountId: account.id,
+      financialInstitutionId: account.financialInstitutionId,
+      beneficiaryName: account.accountHolderName,
+      bankName: account.bankName,
+      branchCode: account.branchCode,
+      branchName: account.branchName,
+      accountType: account.accountType,
+      accountNumberMasked: maskAccountNumber(plain),
+      accountNumberEncrypted: encryptAccountNumber(plain),
+    },
+  };
+}
+
 /**
  * Create a replacement READY allocation for a failed/returned line.
  * Original row stays RETURNED/REJECTED/FAILED — never deleted.
@@ -227,7 +310,7 @@ export async function regenerateFailedPaymentAllocation(input: {
     where: { id: input.allocationId },
     include: {
       payrollPayment: {
-        select: { id: true, organizationId: true, payRunId: true },
+        select: { id: true, organizationId: true, payRunId: true, employeeId: true },
       },
     },
   });
@@ -247,15 +330,29 @@ export async function regenerateFailedPaymentAllocation(input: {
     };
   }
 
-  const maxSequence = await prisma.payrollPaymentAllocation.aggregate({
-    where: { payrollPaymentId: original.payrollPaymentId },
-    _max: { sequence: true },
-  });
-  const nextSequence = (maxSequence._max.sequence ?? original.sequence) + 1;
+  if (original.resolvedAt) {
+    return { ok: false, error: ALREADY_REPLACED };
+  }
+
+  const account = await currentAccountFor(original);
+  if (!account.ok) {
+    return account;
+  }
+
+  // Only what came back is paid again (a return can be partial).
+  const amount = original.returnedAmount ?? original.amount;
+  if (money(amount) <= 0) {
+    return { ok: false, error: "Nothing came back on this payment, so there is nothing to pay again." };
+  }
 
   const replacement = await prisma.$transaction(async (tx) => {
-    await tx.payrollPaymentAllocation.update({
-      where: { id: original.id },
+    // Claim it first: a second click, or somebody else, finds it taken.
+    const claimed = await tx.payrollPaymentAllocation.updateMany({
+      where: {
+        id: original.id,
+        status: { in: ["RETURNED", "REJECTED", "FAILED"] },
+        resolvedAt: null,
+      },
       data: {
         resolutionNote:
           input.note?.trim() ||
@@ -265,29 +362,31 @@ export async function regenerateFailedPaymentAllocation(input: {
         resolvedByUserId: input.actorUserId,
       },
     });
+    if (claimed.count === 0) return null;
+
+    const maxSequence = await tx.payrollPaymentAllocation.aggregate({
+      where: { payrollPaymentId: original.payrollPaymentId },
+      _max: { sequence: true },
+    });
 
     return tx.payrollPaymentAllocation.create({
       data: {
         payrollPaymentId: original.payrollPaymentId,
-        sourceAllocationId: original.sourceAllocationId,
-        employeeBankAccountId: original.employeeBankAccountId,
-        financialInstitutionId: original.financialInstitutionId,
-        beneficiaryName: original.beneficiaryName,
-        bankName: original.bankName,
-        branchCode: original.branchCode,
-        branchName: original.branchName,
-        accountType: original.accountType,
-        accountNumberMasked: original.accountNumberMasked,
-        accountNumberEncrypted: original.accountNumberEncrypted,
-        amount: original.amount,
+        sourceAllocationId: account.sourceAllocationId,
+        ...account.destination,
+        amount,
         currencyCode: original.currencyCode,
-        sequence: nextSequence,
+        sequence: (maxSequence._max.sequence ?? original.sequence) + 1,
         allocationKind: original.allocationKind,
         status: "READY",
       },
       select: { id: true },
     });
   });
+
+  if (!replacement) {
+    return { ok: false, error: ALREADY_REPLACED };
+  }
 
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,
@@ -301,6 +400,8 @@ export async function regenerateFailedPaymentAllocation(input: {
       originalAllocationId: original.id,
       replacementAllocationId: replacement.id,
       accountNumberMasked: original.accountNumberMasked,
+      paidToAccountMasked: account.destination.accountNumberMasked,
+      amount: money(amount),
       payRunId: original.payrollPayment.payRunId,
       note: input.note?.trim() || null,
     },

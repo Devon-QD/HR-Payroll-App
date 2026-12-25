@@ -11,6 +11,8 @@ import { salariedHourlyRate, type PayRulesVersion } from "@/src/modules/payroll/
 
 /** Leave ledger reference for a payout; its id is the leave balance's id. */
 export const LEAVE_PAYOUT_REFERENCE_TYPE = "PAYSLIP_LEAVE_PAYOUT";
+/** A payout whose pay run was deleted, and the entry that put the days back. */
+export const LEAVE_PAYOUT_UNDONE_REFERENCE_TYPE = "PAYSLIP_LEAVE_PAYOUT_UNDONE";
 
 export const LEAVE_PAYOUT_LABEL = "Unused leave paid out";
 
