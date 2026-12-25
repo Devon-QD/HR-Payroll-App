@@ -60,7 +60,10 @@ test("to do: the first decision is open, a number only chooses, Later goes on", 
   await stock.click();
   const detail = page.getByTestId("inbox-detail").filter({ visible: true });
   await expect(detail.getByTestId("home-stock-decision")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId("todo-position").filter({ visible: true })).toHaveText(new RegExp(`^\\d+ of ${total}$`));
+  // With one thing waiting there is no run to count.
+  const position = page.getByTestId("todo-position").filter({ visible: true });
+  if (total > 1) await expect(position).toHaveText(new RegExp(`^\\d+ of ${total}$`));
+  else await expect(position).toHaveCount(0);
   await detail.getByTestId("inbox-detail-title").click();
   await page.keyboard.press("1");
   await expect(detail.getByRole("button", { name: "Approve" })).toBeFocused();

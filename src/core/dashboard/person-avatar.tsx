@@ -1,3 +1,6 @@
+// The portrait's own look, so it is right on every page that shows one.
+import "./dashboard-spotlight.css";
+
 import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
 import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
 import { PersonPreview } from "@/src/core/dashboard/person-preview";
