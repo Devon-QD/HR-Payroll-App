@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "playwright/test";
 
 /**
  * The approval lists and To do decide in place: the panel opens on the row,
@@ -7,18 +7,18 @@ import { expect, test, type Page } from "@playwright/test";
  * staging-communication (To do) and staging-change-requests (the panel).
  */
 
-const BASE = process.env.E2E_BASE_URL ?? "";
-const ADMIN = process.env.E2E_EMAIL ?? "";
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
-const SHOTS = process.env.E2E_SCREENSHOT_DIR;
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 
-test.skip(!BASE || !ADMIN || !PASSWORD, "Set E2E_BASE_URL, E2E_EMAIL and E2E_PASSWORD");
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
 
 async function signIn(page: Page) {
   await page.goto("/login");
-  await page.getByLabel(/email/i).first().fill(ADMIN);
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
   await page.locator('input[type="password"]').first().fill(PASSWORD);
-  await page.getByRole("button", { name: /sign in/i }).first().click();
+  await page.locator('button[type="submit"]').first().click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 
@@ -85,7 +85,7 @@ test("leave approvals: opens on what is waiting on you", async ({ page }) => {
 });
 
 test("on a phone the lists and the open decision fit the screen", async ({ browser }) => {
-  const page = await (await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true })).newPage();
   await signIn(page);
   for (const [path, name] of [["/notifications", "todo"], ["/assets/inventory/requests", "stock"], ["/people/leave/approvals", "leave"], ["/people/change-requests", "changes"]] as const) {
     await page.goto(path);
