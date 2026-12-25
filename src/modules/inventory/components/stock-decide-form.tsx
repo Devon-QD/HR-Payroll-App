@@ -71,7 +71,7 @@ export function StockGiveOutForm({ requestId, anythingHeld, href, onDone }: { re
     );
   }
   return (
-    <form action={run} className="space-y-3" data-testid="stock-give-out">
+    <form onSubmit={run} className="space-y-3" data-testid="stock-give-out">
       <input type="hidden" name="requestId" value={requestId} />
       <p className="text-sm text-muted-foreground">What is held is given out in one movement. Anything still waiting stays open.</p>
       {state.status === "error" ? <p role="alert" className="text-sm text-destructive">{state.message}</p> : null}
