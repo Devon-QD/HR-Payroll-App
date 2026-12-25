@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { brandOptions, colourOf, colourOptions, equipmentTypeOf, isColourField, issueTargetLabel, matchingAssets, NO_BRAND, typeOptions } from "@/src/modules/inventory/lib/issue-chain";
+import { brandOptions, colourOf, colourOptions, departmentsWithAssets, equipmentTypeOf, isColourField, issueTargetLabel, matchingAssets, NO_BRAND, typeOptions } from "@/src/modules/inventory/lib/issue-chain";
 
 const assets = [
   { id: "a1", categoryId: "cop", categoryName: "Copiers", assetType: "OTHER", manufacturer: "Kyocera" },
@@ -43,6 +43,19 @@ describe("matchingAssets", () => {
     expect(matchingAssets(assets, "c:cop", "kyocera").map((a) => a.id)).toEqual(["a1", "a2"]);
     expect(matchingAssets(assets, "t:PRINTER", NO_BRAND).map((a) => a.id)).toEqual(["a5"]);
     expect(matchingAssets(assets, "", "").length).toBe(6);
+  });
+});
+
+describe("departmentsWithAssets", () => {
+  const departments = [{ id: "d1" }, { id: "d2" }, { id: "d3" }];
+  it("keeps only departments with a matching machine, in list order", () => {
+    expect(departmentsWithAssets(departments, [{ departmentId: "d3" }, { departmentId: null }, { departmentId: "d1" }]).map((d) => d.id)).toEqual(["d1", "d3"]);
+  });
+  it("always keeps the department already chosen", () => {
+    expect(departmentsWithAssets(departments, [{ departmentId: "d1" }], "d2").map((d) => d.id)).toEqual(["d1", "d2"]);
+  });
+  it("is empty when no machine has a department", () => {
+    expect(departmentsWithAssets(departments, [{ departmentId: null }])).toEqual([]);
   });
 });
 

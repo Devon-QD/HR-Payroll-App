@@ -13,7 +13,7 @@ import { StockStatusBadge } from "@/src/modules/inventory/components/inventory-u
 import { FieldError, hintClass, labelClass, selectClass } from "@/src/modules/inventory/components/settings-forms";
 import { useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
 import type { MovementItemOption, MovementOptions } from "@/src/modules/inventory/data/get-movements";
-import { brandKeyOf, brandOptions, colourOptions, equipmentTypeOf, matchingAssets, typeOptions } from "@/src/modules/inventory/lib/issue-chain";
+import { brandKeyOf, brandOptions, colourOptions, departmentsWithAssets, equipmentTypeOf, matchingAssets, typeOptions } from "@/src/modules/inventory/lib/issue-chain";
 import { quantityLabel, stockStatus, STATUS_ORDER } from "@/src/modules/inventory/lib/levels";
 import {
   CORRECTION_KINDS,
@@ -161,6 +161,7 @@ export function MovementForm({
     chain ? (startAssetRow?.departmentId ?? options.employees.find((e) => e.id === startEmployee)?.departmentId ?? "") : "",
   );
   const [showAllStock, setShowAllStock] = useState(false);
+  const [showAllDepartments, setShowAllDepartments] = useState(false);
   const [colour, setColour] = useState("");
   const types = useMemo(() => typeOptions(options.assets), [options.assets]);
   const brands = useMemo(() => brandOptions(options.assets, equipType), [options.assets, equipType]);
@@ -243,6 +244,12 @@ export function MovementForm({
   });
   const chainAssets = chain ? matchingAssets(options.assets, equipType, brand) : options.assets;
   const placeAssets = assetPlace ? chainAssets.filter((a) => a.placeId === assetPlace || a.id === assetId) : chainAssets;
+  // To a machine, once a type, brand, place or machine is chosen: only the departments
+  // that have a matching machine assigned (unless asked for every department).
+  const narrowDepartments = recipientType === "ASSET" && Boolean(equipType || brand || assetPlace || chosenAsset) && !showAllDepartments;
+  const matchedDepartments = narrowDepartments ? departmentsWithAssets(options.departments, placeAssets, departmentId) : options.departments;
+  const departmentChoices = matchedDepartments.length > 0 ? matchedDepartments : options.departments;
+  const departmentsNarrowed = departmentChoices.length < options.departments.length;
 
   if (options.locations.length === 0) {
     return (
@@ -463,7 +470,7 @@ export function MovementForm({
                 </label>
                 <select id="mv-department" name="departmentId" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className={selectClass}>
                   <option value="">{recipientType === "DEPARTMENT" ? "Choose…" : "Not recorded"}</option>
-                  {options.departments.map((d) => (
+                  {departmentChoices.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.label}
                     </option>
@@ -471,6 +478,20 @@ export function MovementForm({
                 </select>
                 {chosenAsset && chosenAsset.departmentId && chosenAsset.departmentId === departmentId ? (
                   <p className={hintClass}>The machine&apos;s department. Change it if the stock is for another.</p>
+                ) : null}
+                {departmentsNarrowed ? (
+                  <p className={hintClass} data-testid="mv-department-narrowed">
+                    Only departments with a matching machine.{" "}
+                    <button type="button" className="underline" onClick={() => setShowAllDepartments(true)}>
+                      Show all departments
+                    </button>
+                  </p>
+                ) : recipientType === "ASSET" && showAllDepartments ? (
+                  <p className={hintClass}>
+                    <button type="button" className="underline" onClick={() => setShowAllDepartments(false)}>
+                      Only departments with a matching machine
+                    </button>
+                  </p>
                 ) : null}
                 <FieldError state={state} name="departmentId" />
               </div>

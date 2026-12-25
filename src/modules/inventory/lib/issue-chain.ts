@@ -71,6 +71,19 @@ export function matchingAssets<T extends ChainAsset>(assets: T[], typeKey: strin
   });
 }
 
+/**
+ * The departments that have one of these machines assigned, in the list's own
+ * order. The one already chosen always stays, so a choice is never lost.
+ */
+export function departmentsWithAssets<D extends { id: string }>(
+  departments: D[],
+  assets: { departmentId: string | null }[],
+  keepId = "",
+): D[] {
+  const held = new Set(assets.map((a) => a.departmentId).filter((id): id is string => Boolean(id)));
+  return departments.filter((d) => held.has(d.id) || d.id === keepId);
+}
+
 /** A custom stock field that holds the colour: labelled or keyed "Colour" / "Color". */
 export function isColourField(field: { key: string; label: string }): boolean {
   return [field.key, field.label].some((v) => /^colou?r$/i.test(v.trim()));
