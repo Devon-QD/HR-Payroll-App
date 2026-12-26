@@ -77,7 +77,9 @@ import {
   notifyPayRunReadyForReview,
 } from "@/src/modules/payroll/services/notify-payroll-events";
 import { finalPayHold, finishFinalPaysForPayRun, putApprovedFinalPaysOn } from "@/src/modules/payroll/services/final-pay";
-import { markGratuitySettlementsPaidForPayRun } from "@/src/modules/payroll/services/mark-gratuity-settlements-paid";
+import { gratuityTaxHeld, LEFT_OUT_GRATUITY } from "@/src/modules/payroll/lib/gratuity-on-run";
+import { finishPaidGratuitiesForPayRun } from "@/src/modules/payroll/services/finish-paid-gratuities";
+import { releaseGratuity } from "@/src/modules/payroll/services/release-gratuity";
 import { postPayRunInTransaction } from "@/src/modules/payroll/services/post-pay-run";
 import {
   recalculateDraftPayRunCore,
@@ -957,9 +959,12 @@ export async function excludePayslipFromPayRun(
 
   revalidatePayRunPaths(payRun.id);
 
+  const gratuities = await prisma.employeeGratuitySettlement.count({
+    where: { payRunId: payRun.id, employeeId: payslip.employeeId, status: "SCHEDULED" },
+  });
   return {
     status: "success",
-    message: `${payslip.employeeName} excluded from this pay run.`,
+    message: `${payslip.employeeName} excluded from this pay run.${gratuities > 0 ? ` ${LEFT_OUT_GRATUITY}` : ""}`,
   };
 }
 
@@ -1742,6 +1747,46 @@ export async function deletePayrollLineItem(
   }
 
   const metadata = await getAuditRequestMetadata(formData);
+
+  // Gratuity and its tax come off together, and the gratuity comes off the run with them.
+  if (line.code === "GRATUITY" || line.code === "GRATUITY_TAX") {
+    const onRun = await prisma.employeeGratuitySettlement.findMany({
+      where: { organizationId: organization.id, payRunId, employeeId: line.employeeId, status: "SCHEDULED" },
+      select: { id: true },
+    });
+    if (line.code === "GRATUITY_TAX") {
+      const gross = await prisma.payrollLineItem.count({ where: { payslipId: line.payslipId, code: "GRATUITY" } });
+      if (gross > 0) return { status: "error", message: gratuityTaxHeld(onRun.length > 0) };
+    } else if (onRun.length > 0) {
+      let payslipRemoved = false;
+      try {
+        for (const { id } of onRun) {
+          const released = await releaseGratuity({
+            settlementId: id,
+            organizationId: organization.id,
+            actorUserId: actor.actor.userId,
+            reason: "Its line was removed from the pay run.",
+            to: "unschedule",
+            metadata,
+          });
+          if (!released.ok) return { status: "error", message: released.message };
+          payslipRemoved ||= released.payslipRemoved;
+        }
+      } catch (error) {
+        console.error("deletePayrollLineItem (gratuity) failed:", error);
+        return { status: "error", message: concurrencyAwareErrorMessage(error, "Could not take the gratuity off this pay run. Nothing was changed.") };
+      }
+      revalidatePayRunPaths(payRunId);
+      revalidatePath("/payroll/gratuity");
+      revalidatePath(`/people/employees/${line.employeeId}`);
+      return {
+        status: "success",
+        message: `Gratuity taken off this pay run, with any tax on it. It is still approved, so you can add it to a pay run again from the Gratuity page.${
+          payslipRemoved ? ` ${line.payslip.employeeName} had nothing else on this run, so their payslip came off too.` : ""
+        }`,
+      };
+    }
+  }
 
   try {
     await prisma.payrollLineItem.delete({ where: { id: line.id } });
@@ -2539,9 +2584,7 @@ export async function postPayRun(
   for (const employeeId of await finishFinalPaysForPayRun(payRun.id, actor.actor.userId)) {
     revalidatePath(`/people/employees/${employeeId}/lifecycle`);
   }
-  await markGratuitySettlementsPaidForPayRun(payRun.id, {
-    actorUserId: actor.actor.userId,
-  });
+  await finishPaidGratuitiesForPayRun(payRun.id, actor.actor.userId);
 
   revalidatePayRunPaths(payRun.id);
 

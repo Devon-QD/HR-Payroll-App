@@ -8,6 +8,7 @@ import {
   filterIncludedPayRunRows,
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
+import { settleGratuitiesForPayRun } from "@/src/modules/payroll/services/settle-gratuities";
 import { decrementRecurringBalancesForPayRun } from "@/src/modules/payroll/services/recurring-payroll-balances";
 import { recordLeavePayoutsForPayRun } from "@/src/modules/payroll/services/record-leave-payouts";
 import { recordBackPayPaidForPayRun } from "@/src/modules/payroll/services/record-back-pay-paid";
@@ -230,6 +231,22 @@ export async function postPayRunInTransaction(
         employeeId: { in: includedPayslips.map((slip) => slip.employeeId).filter((id): id is string => Boolean(id)) },
       },
       data: { status: "PAID", paidAt: input.postedAt },
+    });
+    // Left out of the run, so not paid: still approved, and free to go on another.
+    await transaction.finalPay.updateMany({
+      where: { payRunId: input.payRun.id, status: "APPROVED" },
+      data: { payRunId: null, payslipId: null, placedLineIds: [] },
+    });
+  }
+
+  // Gratuity is paid only where an included payslip carries its line.
+  if (transaction.employeeGratuitySettlement) {
+    await settleGratuitiesForPayRun(transaction, {
+      payRunId: input.payRun.id,
+      runNumber: input.payRun.runNumber,
+      postedAt: input.postedAt,
+      actorUserId: input.actorUserId,
+      metadata: input.metadata,
     });
   }
 

@@ -16,8 +16,10 @@ const MOVED_ON = "Someone else changed this gratuity or its pay run at the same 
 const NOT_FOUND = "We couldn't find this settlement. It may have been deleted — refresh the page.";
 
 export type ReleaseGratuityResult =
-  | { ok: true; employeeId: string; contractId: string; payRun: { id: string; runNumber: string } | null }
+  | { ok: true; employeeId: string; contractId: string; payRun: { id: string; runNumber: string } | null; payslipRemoved: boolean }
   | { ok: false; message: string };
+
+const WHAT = { void: "Voided gratuity settlement", undo: "Undid the approval of gratuity settlement", unschedule: "Took gratuity settlement" } as const;
 
 const lineSelect = { id: true, lineType: true, code: true, label: true, amount: true, isTaxable: true, notes: true } as const;
 const lineMark = (lines: readonly { id: string; amount: { toString(): string } }[]) =>
@@ -25,16 +27,17 @@ const lineMark = (lines: readonly { id: string; amount: { toString(): string } }
 
 /**
  * Takes back an approved gratuity: "undo" returns it to where it was before
- * approval, "void" cancels it. If it is on a draft pay run it comes off that
- * run in the same transaction, so the run can never pay the old amount. An
- * approved or posted run holds it, and nothing changes.
+ * approval, "void" cancels it, "unschedule" only takes it off its pay run and
+ * leaves it approved. If it is on a draft pay run it comes off that run in the
+ * same transaction, so the run can never pay the old amount. An approved or
+ * posted run holds it, and nothing changes.
  */
 export async function releaseGratuity(input: {
   settlementId: string;
   organizationId: string;
   actorUserId: string;
   reason: string;
-  to: "undo" | "void";
+  to: "undo" | "void" | "unschedule";
   metadata: AuditRequestMetadata;
 }): Promise<ReleaseGratuityResult> {
   const settlement = await prisma.employeeGratuitySettlement.findFirst({
@@ -50,6 +53,10 @@ export async function releaseGratuity(input: {
   if (input.to === "undo") {
     const blocker = undoApprovalBlocker({ status: settlement.status, taxRemittanceStatus: settlement.taxRemittanceStatus, payRun });
     if (blocker) return { ok: false, message: blocker };
+  } else if (input.to === "unschedule") {
+    if (settlement.status !== "SCHEDULED" || !payRun) return { ok: false, message: MOVED_ON };
+    const held = payRunHoldsGratuity(payRun);
+    if (held) return { ok: false, message: held };
   } else {
     if (settlement.status === "PAID" || settlement.status === "VOID") {
       return { ok: false, message: `This gratuity is already ${settlement.status === "PAID" ? "paid" : "cancelled"}, so it can't be cancelled.` };
@@ -65,6 +72,11 @@ export async function releaseGratuity(input: {
   });
   if (finalPay && settlement.approvedAt) {
     return { ok: false, message: "This gratuity was approved as part of a final pay. Open that final pay and choose Take it back to change." };
+  }
+
+  // Taking it off the run would change a final pay that run carries.
+  if (input.to === "unschedule" && (await prisma.finalPay.count({ where: { employeeId: settlement.employeeId, status: "APPROVED", payRunId: settlement.payRunId } })) > 0) {
+    return { ok: false, message: "This gratuity is on the run as part of an approved final pay. Open that final pay and choose Take it back to change." };
   }
 
   if (payRun) {
@@ -83,13 +95,13 @@ export async function releaseGratuity(input: {
       return { ok: false, message: `The gratuity can't come off pay run ${payRun.runNumber} yet, because the payslip can't be worked out without it. ${result.message}` };
     }
     if (Number(payslip.baseSalary) <= 0 && result.snapshot.baseSalary > 0) {
-      return { ok: false, message: `${payslip.employeeName}'s payslip on pay run ${payRun.runNumber} has other items on it, and taking the gratuity off would add a full month's salary. Remove those items from the pay run first, then come back here.` };
+      return { ok: false, message: `${payslip.employeeName}'s payslip on pay run ${payRun.runNumber} has other items on it, and taking the gratuity off would add a full month's salary. Remove those items from the pay run first, then try again.` };
     }
     rebuilt = result.snapshot;
   }
 
   const now = new Date();
-  const status = input.to === "void" ? "VOID" : statusBeforeApproval({ snapshot: settlement.calculationSnapshot, calculatedAt: settlement.calculatedAt });
+  const status = input.to === "void" ? "VOID" : input.to === "unschedule" ? "APPROVED" : statusBeforeApproval({ snapshot: settlement.calculationSnapshot, calculatedAt: settlement.calculatedAt });
 
   await prisma.$transaction(async (tx) => {
     if (payRun) {
@@ -110,7 +122,9 @@ export async function releaseGratuity(input: {
           scheduledAt: null,
           ...(input.to === "void"
             ? { voidedAt: now, voidedByUserId: input.actorUserId, voidReason: input.reason }
-            : { approvedAt: null, approvedByUserId: null }),
+            : input.to === "undo"
+              ? { approvedAt: null, approvedByUserId: null }
+              : {}),
         },
       }),
       MOVED_ON,
@@ -135,7 +149,7 @@ export async function releaseGratuity(input: {
       action: "UPDATE",
       entityType: "EmployeeGratuitySettlement",
       entityId: settlement.id,
-      description: `${input.to === "void" ? "Voided gratuity settlement" : "Undid the approval of gratuity settlement"} ${settlement.id}${payRun ? ` and took it off draft pay run ${payRun.runNumber}` : ""}. Reason: ${input.reason}`,
+      description: `${WHAT[input.to]} ${settlement.id}${payRun ? `${input.to === "unschedule" ? "" : " and took it"} off draft pay run ${payRun.runNumber}` : ""}. Reason: ${input.reason}`,
       oldValues: {
         status: settlement.status,
         approvedAt: settlement.approvedAt?.toISOString() ?? null,
@@ -150,5 +164,5 @@ export async function releaseGratuity(input: {
     });
   });
 
-  return { ok: true, employeeId: settlement.employeeId, contractId: settlement.contractId, payRun: payRun ? { id: payRun.id, runNumber: payRun.runNumber } : null };
+  return { ok: true, employeeId: settlement.employeeId, contractId: settlement.contractId, payRun: payRun ? { id: payRun.id, runNumber: payRun.runNumber } : null, payslipRemoved: gratuityOnly };
 }

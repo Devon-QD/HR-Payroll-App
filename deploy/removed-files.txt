@@ -265,4 +265,5 @@ src/modules/payroll/lib/pay-run-gross-change.ts
 src/modules/payroll/lib/payslip-pdf-size.test.ts
 src/modules/payroll/lib/payslip-pdf.tsx
 src/modules/payroll/lib/statutory-rate-types.ts
+src/modules/payroll/services/mark-gratuity-settlements-paid.ts
 src/modules/payroll/services/upsert-employee-tax-profile-td1-sync.ts

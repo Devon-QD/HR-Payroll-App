@@ -71,6 +71,7 @@ import type {
   PayRunDetail,
   PayRunPayslipRow,
 } from "@/src/modules/payroll/data/get-pay-runs";
+import { LEFT_OUT_GRATUITY, LEFT_OUT_GRATUITY_POSTED } from "@/src/modules/payroll/lib/gratuity-on-run";
 import { BUSY_RECALCULATING_REASON, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 import { OUT_OF_DATE_REASON } from "@/src/modules/payroll/lib/pay-engine-job-status";
 import {
@@ -615,6 +616,9 @@ function EndedContractNotice({
   );
 }
 
+const hasGratuityLine = (slip: PayRunPayslipRow) =>
+  slip.lineItems.some((line) => line.code === "GRATUITY");
+
 function ExcludePayslipControls({
   runId,
   slip,
@@ -665,6 +669,9 @@ function ExcludePayslipControls({
       >
         Exclusion reason (required)
       </label>
+      {hasGratuityLine(slip) ? (
+        <p className="text-xs text-muted-foreground">{LEFT_OUT_GRATUITY}</p>
+      ) : null}
       <Textarea
         id={`reason-${slip.id}`}
         name="exclusionReason"
@@ -734,10 +741,12 @@ function RemoveLineItemButton({
   payRunId,
   lineItemId,
   label,
+  isGratuity = false,
 }: {
   payRunId: string;
   lineItemId: string;
   label?: string;
+  isGratuity?: boolean;
 }) {
   const [state, formAction, pending] = useKeepValuesFormAction(
     deletePayrollLineItem,
@@ -760,8 +769,9 @@ function RemoveLineItemButton({
       
       onSubmit={afterChecks(confirmRemove.handler({
         title: label ? `Remove “${label}”?` : "Remove this line?",
-        description:
-          "It comes off this draft payslip and the payslip is worked out again. You can add it back if needed.",
+        description: isGratuity
+          ? "The gratuity and its tax come off this draft payslip, and the payslip is worked out again. The gratuity stays approved, so you can add it to a pay run again from the Gratuity page."
+          : "It comes off this draft payslip and the payslip is worked out again. You can add it back if needed.",
         confirmLabel: "Remove",
         tone: "destructive",
       }), formAction)}
@@ -872,10 +882,13 @@ function LineItemRow({
   runId,
   line,
   canEdit,
+  withGratuity = false,
 }: {
   runId: string;
   line: PayRunPayslipRow["lineItems"][number];
   canEdit: boolean;
+  /** The payslip has a gratuity, which its tax line follows. */
+  withGratuity?: boolean;
 }) {
   const isAdjustment = isCorrectionAdjustmentCode(line.code);
   const [editing, setEditing] = useState(false);
@@ -921,11 +934,18 @@ function LineItemRow({
               Edit
             </Button>
           ) : null}
-          <RemoveLineItemButton
-            payRunId={runId}
-            lineItemId={line.id}
-            label={line.label}
-          />
+          {line.code === "GRATUITY_TAX" && withGratuity ? (
+            <span className="text-muted-foreground">
+              Comes off with the gratuity
+            </span>
+          ) : (
+            <RemoveLineItemButton
+              payRunId={runId}
+              lineItemId={line.id}
+              label={line.label}
+              isGratuity={line.code === "GRATUITY"}
+            />
+          )}
         </div>
       ) : null}
       {editing && canEditLine ? (
@@ -1439,6 +1459,7 @@ function PayrollLineItemsEditor({
               runId={runId}
               line={line}
               canEdit={canEdit}
+              withGratuity={hasGratuityLine(slip)}
             />
           ))}
         </div>
@@ -1615,6 +1636,7 @@ export function PayRunPayslipRow({
   runId,
   slip,
   canEdit,
+  isPosted,
   runKind,
   currency,
   expanded = false,
@@ -1773,6 +1795,11 @@ export function PayRunPayslipRow({
                 {slip.excludedAt ? ` · ${formatDateTime(slip.excludedAt)}` : ""}
               </p>
               <p>Not included in run totals or posted payslips.</p>
+              {hasGratuityLine(slip) ? (
+                <p className="text-foreground">
+                  {isPosted ? LEFT_OUT_GRATUITY_POSTED : LEFT_OUT_GRATUITY}
+                </p>
+              ) : null}
             </div>
           )}
 

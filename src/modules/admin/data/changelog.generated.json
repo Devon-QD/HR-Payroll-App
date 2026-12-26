@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.255.0",
+    "title": "A gratuity is marked paid only when it was paid",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Removing a gratuity from a draft pay run takes it off properly.** Its tax comes off with it, and the gratuity stays approved, so you can add it to a pay run again from the Gratuity page. The tax can't be removed by itself while the gratuity is still there.",
+                "children": []
+              },
+              {
+                "text": "**Leaving somebody out no longer marks their gratuity as paid.** If they are still left out when the run is posted, the gratuity stays approved and waits for another pay run. The pay run says so when you leave them out. Putting them back before posting pays it as before.",
+                "children": []
+              },
+              {
+                "text": "**The leaver's final pay check stays open** until the gratuity is really paid. An approved final pay that was left out can go on another run too.",
+                "children": []
+              },
+              {
+                "text": "**A check for older records.** `scripts/payroll/check-paid-gratuities.sql` lists any gratuity marked paid that no payslip shows as paid. It only reads.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.254.0",
     "title": "Final pay for leavers",
     "sections": [

@@ -79,6 +79,26 @@ describe("postPayRunInTransaction", () => {
     expect(recordAuditEvent.mock.calls[0]![1].newValues.recurringTaken).toEqual([{ itemId: "loan-1", amount: 100 }]);
   });
 
+  it("pays only the gratuity an included payslip carries, and frees the other", async () => {
+    const settlements = [
+      { id: "g-1", organizationId: "org", employeeId: "emp-1", grossAmount: "1000" },
+      { id: "g-2", organizationId: "org", employeeId: "emp-2", grossAmount: "1000" },
+    ];
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 });
+    const tx = {
+      ...fakeTransaction(1),
+      employeeGratuitySettlement: { findMany: vi.fn().mockResolvedValue(settlements), updateMany },
+      payrollLineItem: { findMany: vi.fn().mockResolvedValue([{ employeeId: "emp-1", amount: "1000" }]) },
+    };
+
+    await postPayRunInTransaction(tx as unknown as Prisma.TransactionClient, input);
+
+    // Lines on payslips left out of the run are never asked for.
+    expect(tx.payrollLineItem.findMany.mock.calls[0]![0].where).toMatchObject({ code: "GRATUITY", payslip: { status: "POSTED" } });
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: { in: ["g-1"] }, status: "SCHEDULED" }, data: { status: "PAID", paidAt: input.postedAt } });
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: { in: ["g-2"] }, status: "SCHEDULED" }, data: { status: "APPROVED", scheduledAt: null, payRunId: null, payslipId: null } });
+  });
+
   it("refuses a second post without touching payslips or balances", async () => {
     const tx = fakeTransaction(0);
 

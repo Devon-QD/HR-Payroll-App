@@ -28,7 +28,7 @@ describe.skipIf(!url)("Undo a gratuity approval (database)", () => {
   let gratuity: typeof import("@/src/modules/payroll/actions/manage-gratuity-settlement");
   let runs: typeof import("@/src/modules/payroll/actions/manage-pay-run");
   let approvals: typeof import("@/src/modules/payroll/data/get-gratuity-approvals");
-  let paid: typeof import("./mark-gratuity-settlements-paid");
+  let paid: typeof import("./settle-gratuities");
   let org: Awaited<ReturnType<typeof makeDbOrg>>;
 
   beforeAll(async () => {
@@ -38,7 +38,7 @@ describe.skipIf(!url)("Undo a gratuity approval (database)", () => {
     gratuity = await import("@/src/modules/payroll/actions/manage-gratuity-settlement");
     runs = await import("@/src/modules/payroll/actions/manage-pay-run");
     approvals = await import("@/src/modules/payroll/data/get-gratuity-approvals");
-    paid = await import("./mark-gratuity-settlements-paid");
+    paid = await import("./settle-gratuities");
   }, 60_000);
 
   beforeEach(async () => {
@@ -129,7 +129,7 @@ describe.skipIf(!url)("Undo a gratuity approval (database)", () => {
     expect(await settlement()).toMatchObject({ status: "CALCULATED", payRunId: null, payslipId: null });
 
     // Posting the run now pays no gratuity and marks nothing paid.
-    expect(await paid.markGratuitySettlementsPaidForPayRun(id)).toEqual({ updated: 0 });
+    expect(await prisma.$transaction((tx) => paid.settleGratuitiesForPayRun(tx, { payRunId: id, runNumber: run.runNumber, postedAt: new Date(), actorUserId: org.user.fin, metadata: {} as never }))).toEqual({ paid: 0, notPaid: 0 });
   });
 
   it("removes a payslip that held only the gratuity, instead of paying a whole month", async () => {
