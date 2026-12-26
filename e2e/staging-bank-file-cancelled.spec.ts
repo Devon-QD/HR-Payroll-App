@@ -1,19 +1,41 @@
-import { expect, test, type Page } from "playwright/test";
+import { expect, test, type Browser, type Page } from "playwright/test";
 
 /**
  * STAGING only (anonymised copy, refreshed every run): a payment batch made on
  * a posted pay run, its file, and that nobody can download it once cancelled.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const APPROVER = process.env.E2E_PAYROLL_APPROVER_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 const SETTLE = 30_000;
 
-test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !APPROVER || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
 const says = (page: Page, message: string | RegExp) => expect(page.locator("[data-sonner-toast]").filter({ hasText: message }).first()).toBeVisible({ timeout: SETTLE });
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
+}
+async function step(page: Page, name: string, message: string) {
+  await button(page, name).click({ timeout: SETTLE });
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ visible: true }).getByRole("button", { name, exact: true }).click();
+  await says(page, message);
+}
+/** Whoever makes a batch can't approve it. */
+async function secondPersonApproves(browser: Browser, batch: string) {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await signIn(page, APPROVER);
+  await page.goto(batch);
+  await step(page, "Approve batch", "Payment batch approved.");
+  await context.close();
+}
 async function pick(page: Page, menu: string, item: string) {
   await expect(async () => {
     await button(page, menu).click();
@@ -22,13 +44,9 @@ async function pick(page: Page, menu: string, item: string) {
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 }
 
-test("a cancelled payment batch no longer offers its file, and every step says it worked", async ({ page }) => {
+test("a cancelled payment batch no longer offers its file, and every step says it worked", async ({ page, browser }) => {
   test.setTimeout(180_000);
-  await page.goto("/login");
-  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
-  await page.locator('input[type="password"]').first().fill(PASSWORD);
-  await page.locator('button[type="submit"]').first().click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
+  await signIn(page, ADMIN);
 
   // The newest posted run whose payments are not all in a batch already.
   await page.goto("/payroll/runs");
@@ -91,10 +109,9 @@ test("a cancelled payment batch no longer offers its file, and every step says i
   await says(page, /Created batch/);
   const again = page.locator(`main a[href^="${payments}/c"]`).filter({ visible: true });
   await expect.poll(() => again.evaluateAll((links, old) => links.map((link) => link.getAttribute("href")!).filter((href) => href.split("/").length === 6 && href !== old).length, batch), { timeout: SETTLE }).toBeGreaterThan(0);
-  await page.goto((await again.evaluateAll((links, old) => links.map((link) => link.getAttribute("href")!).find((href) => href.split("/").length === 6 && href !== old), batch))!);
-  for (const [step, message] of [["Mark sent", "Batch marked sent to bank."], ["Mark reconciled", "Batch reconciled."]] as const) {
-    await button(page, step).click();
-    await page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ visible: true }).getByRole("button", { name: step, exact: true }).click();
-    await says(page, message);
-  }
+  const second = (await again.evaluateAll((links, old) => links.map((link) => link.getAttribute("href")!).find((href) => href.split("/").length === 6 && href !== old), batch))!;
+  await secondPersonApproves(browser, second);
+  await page.goto(second);
+  await step(page, "Mark sent", "Batch marked sent to bank.");
+  await step(page, "Mark reconciled", "Batch reconciled.");
 });
