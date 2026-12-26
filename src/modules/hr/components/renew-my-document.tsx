@@ -47,6 +47,7 @@ export function RenewMyDocument({
             {saved ? `${state.message.split(". ").at(-1)} ` : ""}HR can see it, and this has left your To do. You&rsquo;ll be reminded again before it runs out.
           </p>
         </section>
+        <div className="flex-1" />
         <FormBottomBar>
           <Button variant="outline" className={`${TALL} max-sm:flex-1`} nativeButton={false} render={<Link href="/me/documents" />}>
             Open my file

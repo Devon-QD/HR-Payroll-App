@@ -12,6 +12,11 @@ function formatDate(value: Date | null | undefined): string | null {
   return value.toISOString().slice(0, 10);
 }
 
+/** Replaced copies after the ones that count; otherwise the order is kept. */
+function replacedLast<T extends { renewedById: string | null }>(items: T[]): T[] {
+  return [...items.filter((item) => !item.renewedById), ...items.filter((item) => item.renewedById)];
+}
+
 /** History and "not needed" entries stay on the file but ask for nothing. */
 function documentStanding(item: { renewedById: string | null; remindersOffAt: Date | null }): CredentialListItem["standing"] {
   return item.renewedById ? "replaced" : item.remindersOffAt ? "not-needed" : null;
@@ -196,7 +201,7 @@ export async function getEmployeeFileExtras(
         ...qualifications.map((item) => item.storedFileId),
       ]);
 
-  const mappedCredentials: CredentialListItem[] = credentials.map((item) => {
+  const mappedCredentials: CredentialListItem[] = replacedLast(credentials).map((item) => {
     const standing = documentStanding(item);
     const expiryStatus = standing ? "OK" : getExpiryStatus(item.expiryDate);
     return {
@@ -222,7 +227,7 @@ export async function getEmployeeFileExtras(
     };
   });
 
-  const mappedTraining: TrainingListItem[] = trainingRecords.map((item) => {
+  const mappedTraining: TrainingListItem[] = replacedLast(trainingRecords).map((item) => {
     const standing = documentStanding(item);
     const expiryStatus = standing ? "OK" : getExpiryStatus(item.expiryDate);
     return {

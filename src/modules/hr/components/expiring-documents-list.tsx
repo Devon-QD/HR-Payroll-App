@@ -140,7 +140,7 @@ export function ExpiringDocumentsList({
   return (
     <div className="space-y-5" data-testid="expiring-documents">
       {/* Always there so it is read out; takes no room until it says something. */}
-      <div ref={banner} role="status" className={said ? undefined : "-mb-5"}>
+      <div ref={banner} role="status" className={said ? undefined : "mb-0!"}>
         {said ? (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/40 bg-success-bg px-4 py-3 text-sm sm:px-5">
             <CircleCheck className="size-5 shrink-0 text-success" aria-hidden />

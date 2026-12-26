@@ -294,7 +294,7 @@ function credentialRow(item: CredentialListItem, input: CvInput): CvRow {
       item.standing === "replaced" ? { label: "Replaced", tone: "neutral" as const } : null,
       item.standing === "not-needed" ? { label: "Not needed", tone: "neutral" as const } : null,
       expiryTag(item.expiryStatus),
-      !item.hasAttachment ? { label: "No copy on file", tone: "warning" as const } : null,
+      !item.hasAttachment && !item.standing ? { label: "No copy on file", tone: "warning" as const } : null,
       hrOnlyTag(input.canManage, item.employeeVisible),
     ]),
     actions: {
@@ -332,7 +332,7 @@ function trainingRow(item: TrainingListItem, input: CvInput): CvRow {
       item.standing === "replaced" ? { label: "Replaced", tone: "neutral" as const } : null,
       item.standing === "not-needed" ? { label: "Not needed", tone: "neutral" as const } : null,
       expiryTag(item.expiryStatus),
-      !item.hasAttachment ? { label: "No copy on file", tone: "warning" as const } : null,
+      !item.hasAttachment && !item.standing ? { label: "No copy on file", tone: "warning" as const } : null,
       hrOnlyTag(input.canManage, item.employeeVisible),
     ]),
     actions: {

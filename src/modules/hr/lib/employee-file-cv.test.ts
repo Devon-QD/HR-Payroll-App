@@ -124,6 +124,21 @@ describe("employee file as a CV", () => {
     expect(education.rows[0]!.when).toBe("2022");
   });
 
+  it("marks replaced and not-needed documents, and asks for no copy of them", () => {
+    const rows = buildEmployeeFileCv(
+      input({
+        credentials: [
+          credential("new"),
+          credential("old", { standing: "replaced", hasAttachment: false }),
+          credential("gone", { standing: "not-needed", hasAttachment: false }),
+          credential("bare", { hasAttachment: false }),
+        ],
+      }),
+    ).flatMap((section) => section.rows);
+    const tags = (id: string) => rows.find((row) => row.key === `credential:${id}`)!.tags.map((tag) => tag.label);
+    expect([tags("new"), tags("old"), tags("gone"), tags("bare")]).toEqual([[], ["Replaced"], ["Not needed"], ["No copy on file"]]);
+  });
+
   it("shows studying awards with their expected year and award class", () => {
     const [row] = buildEmployeeFileCv(
       input({
