@@ -113,7 +113,7 @@ test("the graphs fit every width in light and dark, and keep still when asked", 
       expect(drawn, `${width}`).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       if (SHOTS && (width === 1440 || width === 390)) {
-        await page.screenshot({ path: `${SHOTS}/home-graphs-${width}-${dark ? "dark" : "light"}.png`, fullPage: true });
+        await page.screenshot({ path: `${SHOTS}/home-graphs-${width}-${dark ? "dark" : "light"}.png`, fullPage: true, animations: "disabled" });
       }
     }
   }

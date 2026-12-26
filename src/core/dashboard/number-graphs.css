@@ -147,6 +147,16 @@
   color: var(--heading);
 }
 
+/* No room for a number on a phone: the rest are one more dot. */
+.nx-graph-plot > .nx-graph-more {
+  width: calc(var(--dot) - 1px);
+  height: calc(var(--dot) - 1px);
+  flex: none;
+  border-radius: 999px;
+  background: var(--muted-foreground);
+  font-size: 0;
+}
+
 /* Leave awaiting you: who is asking. */
 .nx-graph[data-kind="waiting"] {
   align-items: center;
@@ -161,12 +171,13 @@
 }
 
 .nx-graph-portrait + .nx-graph-portrait {
-  margin-left: -0.625rem;
+  margin-left: -0.125rem;
 }
 
 .nx-graph-portrait .nx-person-avatar {
-  width: 1.875rem;
-  height: 1.875rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.5625rem;
 }
 
 .nx-graph-portrait[data-on] {
@@ -312,8 +323,13 @@
   }
 
   /* Room above the highest column for its amount. */
+  .nx-graph[data-kind="columns"] {
+    gap: 0;
+  }
+
   .nx-graph[data-kind="columns"] .nx-graph-plot {
     margin-top: 1rem;
+    padding: 0 2px;
     border-bottom: 1px solid var(--border-strong);
   }
 
@@ -342,14 +358,22 @@
     gap: 2px;
   }
 
+  .nx-graph-plot > .nx-graph-more {
+    width: auto;
+    height: auto;
+    background: none;
+    font-size: 0.625rem;
+  }
+
   .nx-graph[data-kind="waiting"] {
     justify-content: flex-start;
     gap: 0;
   }
 
   .nx-graph-portrait .nx-person-avatar {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.6875rem;
   }
 
   .nx-graph-portrait ~ .nx-graph-more {
