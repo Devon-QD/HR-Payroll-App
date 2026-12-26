@@ -67,7 +67,7 @@ test("a cancelled payment batch no longer offers its file", async ({ page }) => 
   const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ hasText: "Cancel this payment batch?" });
   await dialog.locator("textarea, input[type=text], input:not([type])").first().fill("Browser test");
   await dialog.getByRole("button", { name: "Cancel batch" }).click();
-  await expect(page.getByText("Batch cancelled.").first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.locator("main").getByText("Cancelled", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
 
   await page.goto(batch);
   await button(page, "Batch actions").click();
