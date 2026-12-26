@@ -12,6 +12,8 @@ export type GuideTopic = {
   steps: GuideStep[];
   /** Where to go to do it. */
   link?: { label: string; href: string };
+  /** Only for people who hold any of these, within a section they already see. */
+  anyOf?: readonly string[];
 };
 
 export type GuideSection = {
@@ -27,6 +29,40 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     id: "everyone",
     title: "For everyone",
     topics: [
+      {
+        id: "request-leave",
+        title: "Request leave",
+        steps: [
+          "Open My Profile → Leave and choose Request leave.",
+          "Choose the kind of leave and the dates; you see how many days it takes, what is left and when you are back at work.",
+          "On the next step add a note, a document if one is asked for, and who covers for you if you know.",
+          "Check who decides it, then choose Send request. The days are held for you while it waits.",
+          "Open the request under Your requests to see who it is waiting on. If it is returned, correct it and send it again.",
+          "You can withdraw it while it waits, or cancel approved leave before it starts. After that, ask HR.",
+        ],
+        link: { label: "Request leave", href: "/me/leave/new" },
+      },
+      {
+        id: "my-td4",
+        title: "Get your TD4",
+        steps: [
+          "Your TD4 shows what you were paid in the year and the tax taken from it. It is issued after the year ends, by 28 February.",
+          "Open My Profile → Pay → TD4 to see it once payroll has issued it.",
+          "If a figure looks wrong, tell payroll. A corrected one is marked Corrected.",
+        ],
+        link: { label: "My TD4", href: "/me/td4" },
+      },
+      {
+        id: "ask-for-stock",
+        title: "Ask for something from stock",
+        anyOf: ["inventory.request"],
+        steps: [
+          "Open Stock requests and start a new request.",
+          "Choose what you need and how many, say what it is for, then choose Send the request.",
+          "Open the request to see whether it is approved, held for you or given out. You can withdraw it while it waits.",
+        ],
+        link: { label: "Stock requests", href: "/assets/inventory/requests" },
+      },
       {
         id: "update-details",
         title: "Update your details",
@@ -145,6 +181,35 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     anyOf: ["payroll.bank_accounts.update", "payroll.manage", "payroll.view"],
     topics: [
       {
+        id: "run-payroll",
+        title: "Run payroll",
+        steps: [
+          "Payroll → Pay runs → New period: choose the month and who is being paid, then Create draft run. Employees and board members are paid in separate runs.",
+          "Enter anything that is only for this month, then choose Calculate all.",
+          "Check the problems the run lists. Someone who can't be paid has to be fixed first; the rest are for you to look at.",
+          "Someone who did not prepare the run chooses Approve paysheet.",
+          "Choose Post paysheet. This freezes the payslips for good, so check before you press it.",
+          "On Payments, choose Prepare payments, have the batch approved, pay everyone on the bank's website with the Excel file, then choose Mark sent.",
+          "On Payslips, choose Release & email payslips. Nobody sees their payslip before this.",
+          "When everyone is paid, choose Close run. The run's own page always shows the next step.",
+        ],
+        link: { label: "Pay runs", href: "/payroll/runs" },
+      },
+      {
+        id: "td4-year-end",
+        title: "TD4s at the end of the year",
+        steps: [
+          "Open Reports → TD4 and annual return and choose the income year, after December's pay is posted.",
+          "Fix everything listed as to fix before filing, such as a missing BIR number, and read what is worth checking.",
+          "Choose Generate drafts. Someone who did not generate them approves them, which freezes the figures.",
+          "Choose Issue: each employee then sees theirs under My Profile → Pay → TD4.",
+          "Download the e-Tax upload file and file the return with the IRD by 28 February. The app does not file it for you.",
+          "Record the date and what the IRD said under The employer's return.",
+          "To correct an approved TD4, open the employee's TD4 page and amend it. If you had already filed, file an amended return too.",
+        ],
+        link: { label: "TD4 and annual return", href: "/reports/payroll/td4" },
+      },
+      {
         id: "bank-changes",
         title: "Bank changes",
         steps: [
@@ -191,6 +256,35 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     ],
   },
   {
+    id: "stock",
+    title: "For the people who give out stock",
+    anyOf: ["inventory.issue"],
+    topics: [
+      {
+        id: "issue-stock",
+        title: "Issue stock",
+        steps: [
+          "Open Assets → Inventory → Quick issue and receive, and stay on Issue out.",
+          "Type the machine, person or department it is going to. Picking a machine fills in its department.",
+          "Type or scan the item and set how many. It tells you if a toner is not recorded as fitting the machine, or if there is not enough in stock.",
+          "Check where it is issued from, then choose Issue. The stock count goes down straight away.",
+          "For a project, a place or a batch you choose yourself, use the full Issue stock form.",
+        ],
+        link: { label: "Quick issue and receive", href: "/assets/inventory/quick" },
+      },
+      {
+        id: "issue-request",
+        title: "Issue what someone asked for",
+        steps: [
+          "Open Stock requests and choose the request.",
+          "Once it is approved, choose Issue. What is held for it is given out in one movement.",
+          "Anything still out of stock stays open. Hold it when it comes in, or choose Close the rest.",
+        ],
+        link: { label: "Stock requests", href: "/assets/inventory/requests" },
+      },
+    ],
+  },
+  {
     id: "admins",
     title: "For administrators",
     anyOf: ["administration.view"],
@@ -220,7 +314,10 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
 export function guideSectionsFor(viewer: { hasEmployee: boolean; canAny: (...codes: string[]) => boolean }): GuideSection[] {
   return GUIDE_SECTIONS.filter((section) =>
     section.anyOf ? viewer.canAny(...section.anyOf) : viewer.hasEmployee,
-  );
+  ).map((section) => ({
+    ...section,
+    topics: section.topics.filter((topic) => !topic.anyOf || viewer.canAny(...topic.anyOf)),
+  }));
 }
 
 /**
@@ -229,7 +326,8 @@ export function guideSectionsFor(viewer: { hasEmployee: boolean; canAny: (...cod
  * wins, so keep longer paths above their parents.
  */
 const HELP_ANCHORS: readonly (readonly [prefix: string, anchor: string])[] = [
-  ["/me/td4", "td4"],
+  ["/me/td4", "my-td4"],
+  ["/me/leave", "request-leave"],
   ["/me/payslip", "words-we-use"],
   ["/me/gratuity", "gratuity"],
   ["/me/team", "team"],
@@ -245,14 +343,16 @@ const HELP_ANCHORS: readonly (readonly [prefix: string, anchor: string])[] = [
   ["/announcements", "policies"],
   ["/payroll/bank-changes", "bank-changes"],
   ["/payroll/gratuity", "gratuity"],
-  ["/payroll/runs", "pay-run"],
+  ["/payroll/runs", "run-payroll"],
   ["/payroll", "payroll"],
-  ["/reports/payroll/td4", "td4"],
+  ["/reports/payroll/td4", "td4-year-end"],
   ["/reports/payroll/nis-return", "nis"],
   ["/reports/payroll/nis-detail", "nis"],
   ["/reports/people/leave-register", "bradford-factor"],
   ["/assets/drafts", "new-assets"],
   ["/assets/inventory/stocktakes", "stocktake"],
+  ["/assets/inventory/requests", "ask-for-stock"],
+  ["/assets/inventory", "issue-stock"],
   ["/assets", "assets"],
   ["/registry", "registry-reference"],
   ["/administration/access/review", "access-review"],

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { GUIDE_SECTIONS, guideSectionsFor } from "@/src/config/guides";
+import { GUIDE_SECTIONS, guideSectionsFor, helpHrefForPath } from "@/src/config/guides";
+import { glossaryAlphabetical } from "@/src/lib/glossary";
 
 const viewer = (codes: string[], hasEmployee = true) => ({
   hasEmployee,
@@ -21,5 +22,28 @@ describe("guides", () => {
     for (const topic of GUIDE_SECTIONS.flatMap((section) => section.topics)) {
       if (topic.link) expect(topic.link.href.startsWith("/")).toBe(true);
     }
+  });
+
+  it("shows a topic with its own permission only to people who hold it", () => {
+    const topics = (codes: string[]) => guideSectionsFor(viewer(codes))[0]!.topics.map((topic) => topic.id);
+    expect(topics([])).not.toContain("ask-for-stock");
+    expect(topics(["inventory.request"])).toContain("ask-for-stock");
+  });
+
+  it("covers the everyday tasks, and Help on those pages opens them", () => {
+    expect(helpHrefForPath("/payroll/runs/ck1")).toBe("/guides#run-payroll");
+    expect(helpHrefForPath("/me/leave/new")).toBe("/guides#request-leave");
+    expect(helpHrefForPath("/me/td4")).toBe("/guides#my-td4");
+    expect(helpHrefForPath("/reports/payroll/td4")).toBe("/guides#td4-year-end");
+    expect(helpHrefForPath("/assets/inventory/quick")).toBe("/guides#issue-stock");
+    expect(helpHrefForPath("/assets/inventory/requests/ck1")).toBe("/guides#ask-for-stock");
+  });
+
+  it("gives every place on the page its own address", () => {
+    const ids = [
+      ...GUIDE_SECTIONS.flatMap((section) => [section.id, ...section.topics.map((topic) => topic.id)]),
+      ...glossaryAlphabetical().map((entry) => entry.anchor),
+    ];
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   });
 });
