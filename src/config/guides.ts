@@ -130,7 +130,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         steps: [
           "Add person asks first how you are adding them: new, already works here, or coming back. Many people who already work here can come from a file.",
           "It saves as you type and is then sent for review instead of creating the record.",
-          "Someone else in HR approves it under People → New people to review, which creates the record, or returns it with a note.",
+          "Someone else in HR approves it under People → Drafts, which creates the record, or returns it with a note.",
           "Approving a new or returning person starts their onboarding, unless the entry says not to. Nothing is sent to people who already work here.",
           "A returned entry reopens with what you typed (Fix and resubmit); you can't approve your own.",
         ],
@@ -184,7 +184,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "run-payroll",
         title: "Run payroll",
         steps: [
-          "Payroll → Pay runs → New period: choose the month and who is being paid, then Create draft run. Employees and board members are paid in separate runs.",
+          "Finance → Pay runs → New period: choose the month and who is being paid, then Create draft run. Employees and board members are paid in separate runs.",
           "Enter anything that is only for this month, then choose Calculate all.",
           "Check the problems the run lists. Someone who can't be paid has to be fixed first; the rest are for you to look at.",
           "Someone who did not prepare the run chooses Approve paysheet.",
@@ -199,7 +199,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "td4-year-end",
         title: "TD4s at the end of the year",
         steps: [
-          "Open Reports → TD4 and annual return and choose the income year, after December's pay is posted.",
+          "Open Finance → Payroll reports → TD4 and annual return and choose the income year, after December's pay is posted.",
           "Fix everything listed as to fix before filing, such as a missing BIR number, and read what is worth checking.",
           "Choose Generate drafts. Someone who did not generate them approves them, which freezes the figures.",
           "Choose Issue: each employee then sees theirs under My Profile → Pay → TD4.",
@@ -213,7 +213,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "bank-changes",
         title: "Bank changes",
         steps: [
-          "Payroll → Bank changes lists accounts employees asked to change, and accounts payroll entered, imported or removed.",
+          "Finance → Bank changes lists accounts employees asked to change, and accounts payroll entered, imported or removed.",
           "A change an employee asked for can be approved 3 working days later. A change payroll entered can be approved straight away, but not by the person who entered it.",
           "If two-step verification is on, approving needs your authenticator code.",
           "Reject with a reason if it looks wrong, and check with the employee directly.",
@@ -240,7 +240,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         title: "Adding assets needs a second person",
         steps: [
           "New asset and Bulk receive send the entry for review.",
-          "Someone else on the assets team approves it under Assets → New assets to review, which adds it to the register.",
+          "Someone else on the assets team approves it under Resources → Drafts, which adds it to the register.",
         ],
         link: { label: "New assets to review", href: "/assets/drafts" },
       },
@@ -264,7 +264,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "issue-stock",
         title: "Issue stock",
         steps: [
-          "Open Assets → Inventory → Quick issue and receive, and stay on Issue out.",
+          "Open Resources → Stock register → Quick issue and receive, and stay on Issue out.",
           "Type the machine, person or department it is going to. Picking a machine fills in its department.",
           "Type or scan the item and set how many. It tells you if a toner is not recorded as fitting the machine, or if there is not enough in stock.",
           "Check where it is issued from, then choose Issue. The stock count goes down straight away.",

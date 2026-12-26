@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { GUIDE_SECTIONS, guideSectionsFor, helpHrefForPath } from "@/src/config/guides";
@@ -45,5 +47,17 @@ describe("guides", () => {
       ...glossaryAlphabetical().map((entry) => entry.anchor),
     ];
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+  });
+
+  it("names menu places the way the menu does", () => {
+    const menu = readFileSync("src/config/app-modules.ts", "utf8");
+    const steps = GUIDE_SECTIONS.flatMap((section) => section.topics.flatMap((topic) => topic.steps));
+    const paths = steps.flatMap((step) => [...step.matchAll(/(My Profile|\w+) → ([A-Z][\w &']*)/g)].map((match) => [match[1]!, match[2]!]));
+    const apps = paths.filter(([app]) => !["My Profile", "Settings", "Pay", "runs", "reports", "register"].includes(app!));
+    expect(apps.length).toBeGreaterThan(5);
+    for (const [app, page] of apps) {
+      expect(["People", "Finance", "Resources"], app).toContain(app);
+      expect([...menu.matchAll(/"([^"]+)"/g)].some((label) => page!.startsWith(label[1]!) && label[1]!.length > 3), `${app} → ${page}`).toBe(true);
+    }
   });
 });

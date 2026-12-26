@@ -31,11 +31,11 @@ export default async function GuidesPage() {
       <PageHeader title="Guides" description="Short how-tos for what you can do here." icon={BookOpen} helpHref={null} />
       <nav aria-label="Guide sections" className="flex flex-wrap gap-2 text-sm">
         {sections.map((section) => (
-          <a key={section.id} href={`#${section.id}`} className="rounded-full border px-3 py-1 hover:bg-muted">
+          <a key={section.id} href={`#${section.id}`} className="inline-flex items-center rounded-full border px-3 py-1 hover:bg-muted">
             {section.title}
           </a>
         ))}
-        <a href="#words-we-use" className="rounded-full border px-3 py-1 hover:bg-muted">
+        <a href="#words-we-use" className="inline-flex items-center rounded-full border px-3 py-1 hover:bg-muted">
           Words we use
         </a>
       </nav>
