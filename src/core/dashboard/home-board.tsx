@@ -23,6 +23,7 @@ import {
 import { HomeFold } from "@/src/core/dashboard/home-fold";
 import { NeedsYouFocus, type NeedsYouFocusProps } from "@/src/core/dashboard/needs-you-focus";
 import type { SpotlightMetric } from "@/src/core/dashboard/spotlight-model";
+import { SetupCard, type HomeSetup } from "@/src/core/dashboard/setup-card";
 import { toast } from "@/src/core/toast";
 import type { BackdropFocus } from "@/src/modules/appearance/lib/login-backdrop";
 
@@ -46,6 +47,8 @@ type HomeBoardProps = {
   clearCards?: Partial<Record<PlacedCard, Omit<ClearItem, "id">>>;
   /** A few words beside each folded card on a phone. */
   summaries?: Partial<Record<PlacedCard, string>>;
+  /** Only on a new organisation, for whoever sets it up. */
+  setup: HomeSetup | null;
   /** What this person has chosen to hide. */
   hiddenCards: HomeCardId[];
 };
@@ -55,7 +58,7 @@ type HomeBoardProps = {
  * has already left out anything they have no access to. Work waiting puts the
  * decisions on top; a clear day puts the numbers there.
  */
-export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, clearCards = {}, summaries = {}, hiddenCards }: HomeBoardProps) {
+export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, clearCards = {}, summaries = {}, setup, hiddenCards }: HomeBoardProps) {
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
   // Settled when Home opens: finishing the last decision must not move the page
@@ -111,7 +114,9 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, clearCard
   // The slim All clear card carries the links itself.
   const slim = layout === "clear" && needsYou.actions.length === 0;
 
+  const showSetup = setup !== null && shows("get-set-up");
   const options: HomeCardOption[] = [
+    ...(setup ? [{ id: "get-set-up" as const, empty: false }] : []),
     ...metrics.map((metric) => ({ id: `number-${metric.key}` as const, empty: false })),
     { id: "needs-you-focus", empty: false },
     { id: "needs-you-queue", empty: false },
@@ -145,7 +150,7 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, clearCard
       </div>
     ) : null;
   const numbersRow = <HomeNumbers key="numbers" metrics={numbers} />;
-  const nothingShown = shownMetrics.length === 0 && allowed.length === 0 && lead.length === 0;
+  const nothingShown = shownMetrics.length === 0 && allowed.length === 0 && lead.length === 0 && !showSetup;
 
   return (
     <div className="nx-home-board">
@@ -176,10 +181,11 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, clearCard
         className={cn(
           "nx-home-column flex w-full max-w-[96rem] flex-col gap-4 px-4 pb-10 sm:gap-5 md:px-6 lg:px-8 min-[1920px]:max-w-none",
           // The top card overlaps the band.
-          lead.length > 0 || numbers.length > 0 ? "relative -mt-7" : "pt-5",
+          showSetup || lead.length > 0 || numbers.length > 0 ? "relative -mt-7" : "pt-5",
         )}
         data-layout={layout}
       >
+        {showSetup ? <SetupCard setup={setup} onHide={() => change({ card: "get-set-up", shown: false })} /> : null}
         {layout === "work-first" ? [leadRow, numbersRow] : [numbersRow, leadRow]}
         {clearItems.length > 0 && !slim ? (
           <section aria-label="Nothing to do here" className="nx-home-clear-line rounded-xl border bg-card shadow-card">

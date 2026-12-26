@@ -97,6 +97,8 @@ export type SettingsGroup = {
 };
 
 const ADMINISTRATION_VIEW = ["administration.view"] as const;
+/** Same as the guard on /settings/setup and on naming the organisation. */
+export const SETUP_MANAGE = ["administration.manage", "administration.manage_organization"] as const;
 const PAYROLL_VIEW = PAYROLL_VIEW_CAPABILITIES;
 const LEAVE_MANAGE = ["leave.manage"] as const;
 const REGISTRY_MANAGE = ["registry.manage"] as const;
@@ -128,6 +130,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
     label: "Organisation",
     description: "Who you are and how the app looks.",
     items: [
+      {
+        label: "Get set up",
+        description:
+          "What a new organisation needs before its first pay run, and what is still missing.",
+        href: "/settings/setup",
+        icon: ListChecks,
+        anyOf: SETUP_MANAGE,
+      },
       {
         label: "Company profile",
         description:

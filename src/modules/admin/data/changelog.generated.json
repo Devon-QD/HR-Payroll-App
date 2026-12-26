@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.258.0",
+    "title": "A setup list for new organisations",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Settings → Organisation → Get set up** lists the 10 things a new organisation needs before its first pay run, and 3 that are good to have. Each says what the app found and opens the page where it is done.",
+                "children": []
+              },
+              {
+                "text": "**Steps tick themselves off.** Only the PAYE, NIS and health surcharge rates need somebody to say they compared them; the list keeps who and when.",
+                "children": []
+              },
+              {
+                "text": "**Paying through the bank, email, backups and colours can be marked not needed**, and put back.",
+                "children": []
+              },
+              {
+                "text": "**Home shows a small card** with the progress and the next step, for the administrators who set the app up. It goes away when the 10 steps are done or a pay run has been posted, and each person can hide it and bring it back in Customise Home.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.256.0",
     "title": "Reminders before documents run out",
     "sections": [

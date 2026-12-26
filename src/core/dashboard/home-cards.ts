@@ -11,6 +11,7 @@ export const HOME_CARDS = {
   "number-on-leave": { label: "On leave today", about: "How many people are out", group: "numbers" },
   "number-probation": { label: "Probation ending", about: "Overdue, or ending within the probation warning window", group: "numbers" },
   "number-contracts": { label: "Contracts ending", about: "Ending in the next 90 days", group: "numbers" },
+  "get-set-up": { label: "Get set up", about: "What is left before your first pay run", group: "cards" },
   "needs-you-focus": { label: "Needs you", about: "One decision at a time. They all stay in Notifications.", group: "cards" },
   "needs-you-queue": { label: "Up next", about: "The short list of what else is waiting", group: "cards" },
   "coming-up": { label: "Coming up", about: "Dates in the next 30 days", group: "cards" },
@@ -53,7 +54,7 @@ export function applyHomeCardChange(
 /** A place on the page. The two parts of Needs you share one. */
 export type HomeSlotId =
   | "needs-you"
-  | Exclude<HomeCardId, `number-${string}` | "needs-you-focus" | "needs-you-queue">;
+  | Exclude<HomeCardId, `number-${string}` | "get-set-up" | "needs-you-focus" | "needs-you-queue">;
 
 /**
  * Where the visible cards go, so no row is left with a gap: Needs you and

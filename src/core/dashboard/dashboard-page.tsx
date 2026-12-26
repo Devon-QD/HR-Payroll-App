@@ -30,8 +30,10 @@ import { quietMorningLine } from "@/src/core/dashboard/spotlight-model";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
 import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components/contact-help-card";
+import { SETUP_MANAGE } from "@/src/config/settings-nav.config";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { todayIsoDate } from "@/src/lib/today";
+import { getHomeSetup } from "@/src/modules/admin/data/get-setup-checklist";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { getAlertRotation } from "@/src/core/dashboard/get-alert-rotation";
 import { loadLoginBackdropSetting } from "@/src/modules/appearance/data/get-login-backdrop";
@@ -77,7 +79,7 @@ export async function DashboardPage() {
     return { ...result, comingUp: await attachPersonPhotos(result.comingUp, capabilities) };
   });
   // Cards are awaited here, not rendered in place, so the layout knows which have something to show.
-  const [dashboard, signals, needsYou, spotlight, unreadAlertCount, backdropSetting, rotation, hiddenCards, announcements, help, teamCards] =
+  const [dashboard, signals, needsYou, spotlight, unreadAlertCount, backdropSetting, rotation, hiddenCards, announcements, help, teamCards, setup] =
     await Promise.all([
       dashboardLoad,
       signalsLoad,
@@ -90,6 +92,9 @@ export async function DashboardPage() {
       AnnouncementsDashboardPanel(),
       ContactHelpCard(),
       getTeamCards(),
+      viewer.user.organizationId && capabilities.canAny(...SETUP_MANAGE)
+        ? getHomeSetup(viewer.user.organizationId, viewer.user.id)
+        : null,
     ]);
   const { actions } = needsYou;
   const { comingUp } = spotlight;
@@ -270,6 +275,7 @@ export async function DashboardPage() {
         intro={intro}
         backdrop={backdrop}
         metrics={spotlight.metrics}
+        setup={setup}
         hiddenCards={hiddenCards}
         clearCards={teamCards ? quietTeamCards(teamCards) : undefined}
         summaries={summaries}

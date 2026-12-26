@@ -40,6 +40,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "hr.assumption_of_duty": { label: "Duty forms", href: "/people/leave/duty" },
   "hr.documentExpiryReminders": { label: "Employment setup → Document expiry reminders", href: "/settings/employment" },
   "hr.probationWarningDays": { label: "Employment setup → Probation ending warning", href: "/settings/employment" },
+  "setup.checklist": { label: "Get set up", href: "/settings/setup" },
   "backup.offsite": { label: "Backups", href: "/settings/backups" },
   "helpdesk.settings": { label: "Help desk", href: "/settings/help-desk" },
   "messages.enabled": { label: "Direct messages", href: "/administration/messages" },

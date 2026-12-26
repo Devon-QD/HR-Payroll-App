@@ -201,6 +201,7 @@ const PATH_LABELS: Record<string, string> = {
   "/settings/approvals": "Approval routes",
   "/settings/employment": "Employment setup",
   "/settings/registry": "Registry set-up",
+  "/settings/setup": "Get set up",
   "/administration/organization": "Company profile",
   "/administration/notifications/email/setup": "Mail server",
   "/administration/access/role-migration": "Role migration",
