@@ -44,11 +44,11 @@ export function UndoGratuityApproval({ settlementId, employeeName, onPayRun }: {
         confirmLabel={pending ? "Undoing…" : "Undo approval"}
         cancelLabel="Keep it approved"
         title={`Undo the approval of ${employeeName}'s gratuity?`}
-        description={`It goes back to before it was approved, so you can work it out again. It must be approved again before it can be paid.${onPayRun ? " It also comes off its draft pay run now." : ""} The first approval and your reason stay on record.`}
+        description={`It goes back to before it was approved, so you can work it out again. It must be approved again before it can be paid.${onPayRun ? " If its pay run is still a draft, it comes off that run too." : ""} This approval and your reason stay on record.`}
       >
         <label className="grid gap-1.5 text-sm">
           Why are you undoing it?
-          <Input value={reason} maxLength={500} required onChange={(event) => setReason(event.target.value)} />
+          <Input value={reason} maxLength={500} required onChange={(event) => { setReason(event.target.value); setRefused(""); }} />
         </label>
         {refused ? <p role="alert" className="mt-3 text-sm text-destructive">{refused}</p> : null}
       </ConfirmDialog>

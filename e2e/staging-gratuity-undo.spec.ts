@@ -54,6 +54,7 @@ test("an approval given by mistake can be undone, worked out again and approved 
   await dialog.getByRole("button", { name: "Undo approval" }).click();
   await expect(dialog.getByRole("alert")).toContainText("Say briefly why");
   await dialog.getByLabel("Why are you undoing it?").fill("Approved before the salary was checked");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
   await shot(page, "window");
   await dialog.getByRole("button", { name: "Undo approval" }).click();
   await expect(dialog).toHaveCount(0);
@@ -76,7 +77,7 @@ test("an approval given by mistake can be undone, worked out again and approved 
   await expect(row).toContainText("SCHEDULED");
   await shot(page, "list");
   await row.getByRole("button", { name: "Undo approval" }).click();
-  await expect(dialog).toContainText("comes off its draft pay run");
+  await expect(dialog).toContainText("If its pay run is still a draft, it comes off that run too.");
   await dialog.getByLabel("Why are you undoing it?").fill("Wrong month");
   await dialog.getByRole("button", { name: "Undo approval" }).click();
   await expect(page.getByText(/The gratuity is off pay run E2E-UNDO-DRAFT\./)).toBeVisible();
