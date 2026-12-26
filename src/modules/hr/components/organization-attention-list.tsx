@@ -148,7 +148,7 @@ export function OrganizationAttentionList({
             <span
               className={
                 group.suggestion
-                  ? "flex size-7 shrink-0 items-center justify-center rounded-full bg-info/12 text-info-foreground"
+                  ? "flex size-7 shrink-0 items-center justify-center rounded-full bg-info/12 text-info"
                   : "flex size-7 shrink-0 items-center justify-center rounded-full bg-warning/12 text-warning-ink"
               }
               aria-hidden

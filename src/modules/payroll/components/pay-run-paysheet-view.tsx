@@ -11,15 +11,15 @@ import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-
 const employerKpiClass =
   "rounded-xl border border-info/25 bg-info-bg";
 const employerKpiLabelClass =
-  "text-info-foreground";
+  "text-info";
 const employerThClass =
-  "border-l border-info/40 bg-info/15 px-3 py-2.5 text-right font-medium text-info-foreground";
+  "border-l border-info/40 bg-info/15 px-3 py-2.5 text-right font-medium text-info";
 const employerTdClass =
-  "border-l border-info/40 bg-info/10 px-3 py-2.5 text-right text-info-foreground";
+  "border-l border-info/40 bg-info/10 px-3 py-2.5 text-right text-info";
 const nisTotalThClass =
-  "bg-info/15 px-3 py-2.5 text-right font-semibold text-info-foreground";
+  "bg-info/15 px-3 py-2.5 text-right font-semibold text-info";
 const nisTotalTdClass =
-  "bg-info/10 px-3 py-2.5 text-right font-medium text-info-foreground";
+  "bg-info/10 px-3 py-2.5 text-right font-medium text-info";
 
 function PaysheetMoney({
   amount,

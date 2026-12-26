@@ -204,7 +204,7 @@ export function ApprovalPathDialog({
                 ) : null}
               </div>
             )}
-            {line ? <p className="mt-1 text-xs text-info-foreground">Different from the usual line for {position.title}.</p> : null}
+            {line ? <p className="mt-1 text-xs text-info">Different from the usual line for {position.title}.</p> : null}
           </div>
         </div>
         <Rail />
