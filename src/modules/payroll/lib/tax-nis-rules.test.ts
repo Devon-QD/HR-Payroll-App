@@ -17,6 +17,7 @@ describe("pay rules: tax and NIS", () => {
     expect(checked.ok && checked.version).toMatchObject({
       unpaidLeaveTax: "BEFORE_TAX",
       midYearPaye: "EMPLOYED_MONTHS",
+      bonusTax: "AS_MONTHLY_PAY",
       nisEstimate: "WEEKLY_52",
       nisWeeks: "MONDAYS",
       nisClass: "PERIOD_PAY",
@@ -28,8 +29,8 @@ describe("pay rules: tax and NIS", () => {
     expect(version?.backPay).toBe("FOR_MONTH");
   });
   it("keeps chosen values and ignores unknown ones", () => {
-    const checked = checkPayRulesVersion({ from: "2027-01-01", unpaidLeaveTax: "AFTER_TAX", midYearPaye: "FULL_YEAR", nisEstimate: "WEEKS_EMPLOYED", nisWeeks: "ANY_DAY", nisClass: "nonsense" });
-    expect(checked.ok && checked.version).toMatchObject({ unpaidLeaveTax: "AFTER_TAX", midYearPaye: "FULL_YEAR", nisEstimate: "WEEKS_EMPLOYED", nisWeeks: "ANY_DAY", nisClass: "PERIOD_PAY" });
+    const checked = checkPayRulesVersion({ from: "2027-01-01", unpaidLeaveTax: "AFTER_TAX", midYearPaye: "FULL_YEAR", bonusTax: "COUNT_ONCE", nisEstimate: "WEEKS_EMPLOYED", nisWeeks: "ANY_DAY", nisClass: "nonsense" });
+    expect(checked.ok && checked.version).toMatchObject({ unpaidLeaveTax: "AFTER_TAX", midYearPaye: "FULL_YEAR", bonusTax: "COUNT_ONCE", nisEstimate: "WEEKS_EMPLOYED", nisWeeks: "ANY_DAY", nisClass: "PERIOD_PAY" });
   });
 });
 

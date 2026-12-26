@@ -48,6 +48,7 @@ This list comes from a code sweep on 2026-12-15, after v0.140.0. Strike items th
 **v0.165.0** (release A, tax and NIS: Pay rules, and each leave type)
 - Unpaid leave and leave at reduced pay: before tax (default, owner's choice 2026-12-17), as a minus line under earnings so PAYE, NIS class and Health Surcharge are on what is paid; or after tax, as a deduction (the earlier behaviour). Found while building this release: until v0.164.0 it was always after tax.
 - PAYE for someone hired during the tax year: count only the months they work here (as before), or like everyone else.
+- Tax on a one-off bonus (a Bonus line on a pay run): like the rest of the month's pay (as before, × 12), or count the bonus once: the year's tax with it, less the year's tax without it, in the month it is paid. The year is what was paid so far, this month, and usual pay for the months left; earlier months with nothing on record count at usual pay. Commission, overtime, back pay and leave paid out are still taxed as the month's pay. The Payroll Calculator does not use this choice yet.
 - NIS in the PAYE estimate before any NIS has been paid this year (tax-year and cumulative PAYE): the weekly NIS × 52 (as before), or × the Mondays employed this year.
 - Which weeks count for NIS and Health Surcharge: Mondays employed (as before), or any day employed (a week belongs to the period its Monday is in, and a week split between two contracts counts once).
 - What pay picks the NIS class: the period's pay (as before), or pay per NIS week (× 52 ÷ 12) against the same bands.

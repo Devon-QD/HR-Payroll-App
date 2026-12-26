@@ -84,6 +84,9 @@ export type PayeContributionResult = {
   chargeableIncome: number;
   annualTax: number;
   monthlyPaye: number;
+  /** Set when a bonus is counted once: PAYE on the usual pay, and on the bonus. */
+  usualPaye?: number;
+  bonusPaye?: number;
   /** Present when this result used resolveAnnualTd1. Absent on the legacy path. */
   td1?: Td1Resolution;
 };

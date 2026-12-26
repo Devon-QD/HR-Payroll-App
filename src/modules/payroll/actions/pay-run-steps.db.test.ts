@@ -10,6 +10,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { day, makeDbOrg, type Who } from "@/src/modules/governance/services/db-fixture";
+import { PAY_RULES_DEFAULT, PAY_RULES_SETTING_CODE } from "@/src/modules/payroll/lib/pay-rules";
 import { APPROVED_IT_REASON, BUSY_RECALCULATING_REASON } from "@/src/modules/payroll/lib/pay-run-moves";
 
 const browser = vi.hoisted(() => ({ session: null as { sessionId: string; userId: string } | null, redirected: "", failAudit: "" }));
@@ -198,6 +199,33 @@ describe.skipIf(!url)("A pay run from start to finish (database)", () => {
     expect(totals(await load(id))).toEqual([6, 33000, 4594.82, 28405.18]);
     await post(id);
     expect(totals(await load(id))).toEqual([6, 33000, 4594.82, 28405.18]);
+  });
+
+  it("counts a bonus once when Pay rules say so: on the month's run, an extra run and the next month", async () => {
+    await prisma.domainSetting.create({ data: { organizationId: org.organizationId, settingCode: PAY_RULES_SETTING_CODE, name: "Pay rules", moduleKey: "payroll", dataType: "JSON", status: "ACTIVE", value: { versions: [{ ...PAY_RULES_DEFAULT[0]!, bonusTax: "COUNT_ONCE" }] } } });
+    await prisma.employmentContract.update({ where: { id: org.contract.ao2 }, data: { baseSalary: 7000 } });
+    const id = await create();
+    // 84,000 a year is under the 90,000 allowance: nothing on the usual pay.
+    expect(figures(await slipOf(id, "ao2"))).toEqual([7000, 0, 360, 33, 6607]);
+    await works("fin", runs.addPayrollLineItem, await bonus(id, "ao2", "10000"));
+    await approve(id);
+    // 94,000 less 90,000 and 70% of the NIS (4 x 180, then 9 x 90 = 1,530) is 2,929; x 25%.
+    expect(figures(await slipOf(id, "ao2"))).toEqual([17000, 732.25, 720, 33, 15514.75]);
+    await post(id);
+
+    // 2,000 more on an extra run: every dollar of it is now over the allowance.
+    const { buildOffCycleSnapshot } = await import("@/src/modules/payroll/services/posted-month");
+    const { payrollPeriod } = await load(id);
+    const extra = await buildOffCycleSnapshot({ employeeId: org.employee.ao2, periodStart: payrollPeriod.periodStart, periodEnd: payrollPeriod.periodEnd, lineItems: [{ lineType: "EARNING", code: "BONUS", label: "Second bonus", amount: 2000, isTaxable: true }] });
+    expect(extra!.snapshot.payslip.deductions.map((line) => [line.code, line.amount])).toEqual([["PAYE", 500]]);
+
+    // November knows about October's bonus, so the same 2,000 is taxed in full there too.
+    await as("fin");
+    expect(await press(runs.createMonthlyPayPeriod, { ...OCTOBER, periodKey: "2026-11" })).toBeUndefined();
+    const november = browser.redirected.split("?")[0]!.split("/").at(-1)!;
+    expect(Number((await slipOf(november, "ao2")).payeAmount)).toBe(0);
+    await works("fin", runs.addPayrollLineItem, await bonus(november, "ao2", "2000"));
+    expect(Number((await slipOf(november, "ao2")).payeAmount)).toBe(500);
   });
 
   it("gives no tax-free allowance to somebody with no TD1", async () => {

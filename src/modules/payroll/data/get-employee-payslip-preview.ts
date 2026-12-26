@@ -1408,6 +1408,7 @@ function buildEmployeePayslipPreview(
     nisClassBasis: shared.payRules.nisClass,
     nisEstimate: shared.payRules.nisEstimate,
     midYearPaye: shared.payRules.midYearPaye,
+    bonusTax: shared.payRules.bonusTax,
     td1Claim: td1ClaimFromProfile({
       ...setup.taxProfile.td1Source,
       payeExempt: setup.profile?.exemptFromPaye ?? false,
@@ -1436,6 +1437,8 @@ function buildEmployeePayslipPreview(
       currentEmployerTaxableYtd: currentEmployerYtdBefore.taxableEarnings,
       currentEmployerPayePaidYtd: currentEmployerYtdBefore.paye,
       currentEmployerNisPaidYtd: currentEmployerYtdBefore.nisEmployee,
+      // Opening balances already cover the months before the app was used.
+      monthsPaidBefore: openingYtd.taxableIncomeYtd > 0 ? null : postedEmployerYtdBefore.monthsPaid,
       priorTaxableYtd: resolvedTax.priorEmployment.taxableIncomeYtd,
       priorPayePaidYtd: resolvedTax.priorEmployment.payeDeductedYtd,
       priorNisEmployeeYtd: resolvedTax.priorEmployment.nisEmployeeYtd,

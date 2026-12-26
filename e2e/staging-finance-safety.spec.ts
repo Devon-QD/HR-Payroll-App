@@ -3,7 +3,7 @@ import { expect, test, type Page } from "playwright/test";
 /**
  * Finance safety (v0.129.0) on STAGING: a pay run names who did each step, and
  * saving a PAYE rate that reaches an open pay run lists that run and asks
- * first. Nothing is saved; the draft run made here is deleted again.
+ * first. What is made here (a draft run, pay rules from 2099) is deleted again.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -237,6 +237,7 @@ test("pay rules: the page lists the rules in force and Try it works out an hourl
   await expect(page.getByTestId("pay-rules-back-pay").first()).toContainText("Taxed");
   await expect(page.getByTestId("pay-rules-unpaid-leave-tax").first()).toContainText("Before tax");
   await expect(page.getByTestId("pay-rules-mid-year-paye").first()).toContainText("Count only the months");
+  await expect(page.getByTestId("pay-rules-bonus-tax").first()).toContainText("Like the rest of the month's pay");
   await expect(page.getByTestId("pay-rules-nis-weeks").first()).toContainText("Mondays employed");
   await expect(page.getByTestId("pay-rules-nis-class").first()).toContainText("The period's pay");
   await page.locator("#try-salary").fill("5200");
@@ -245,6 +246,30 @@ test("pay rules: the page lists the rules in force and Try it works out an hourl
   await page.goto("/payroll/settings/overtime");
   await expect(page.getByTestId("overtime-daily-counts-week").first()).toContainText("don't count towards the weekly limit", { timeout: SETTLE });
   await expect(page.getByTestId("overtime-week-and-unit").first()).toContainText("The week runs Monday to Sunday");
+});
+
+test("pay rules: counting a bonus once can be saved from a date, and deleted again", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/payroll/settings/pay-rules");
+  const far = page.getByTestId("pay-rules-version").filter({ hasText: "2099" });
+  await expect(page.getByTestId("pay-rules-bonus-tax").first()).toBeVisible({ timeout: SETTLE });
+  await expect(async () => {
+    await page.getByRole("button", { name: "New rules from a date" }).click({ timeout: 2_000 });
+    await expect(page.getByTestId("pay-rules-editor")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: SETTLE });
+  // It starts on the way bonuses are taxed today.
+  const choice = page.getByTestId("pay-rules-bonusTax-choice");
+  await expect(choice.getByLabel(/Like the rest of the month/)).toBeChecked();
+  await page.locator("#pr-from").fill("2099-01-01");
+  await choice.getByLabel(/Count the bonus once/).check();
+  await page.getByRole("button", { name: "Save rules" }).click();
+  await expect(far.getByTestId("pay-rules-bonus-tax")).toContainText("Count the bonus once", { timeout: SETTLE });
+  // The rules in force today are untouched.
+  await expect(page.getByTestId("pay-rules-version").filter({ hasText: "In force" }).getByTestId("pay-rules-bonus-tax")).toContainText("Like the rest of the month");
+  await far.getByRole("button", { name: /^More for the rules from/ }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: /^Delete/ }).click();
+  await expect(far).toHaveCount(0, { timeout: SETTLE });
 });
 
 test("deductions by group: the Settings page lists each group, Board members not taking NIS by default", async ({ page }) => {

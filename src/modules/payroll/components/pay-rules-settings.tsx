@@ -25,6 +25,8 @@ import {
   BACK_PAY_LABEL,
   BACK_PAY_METHODS,
   type BackPayMethod,
+  BONUS_TAX_LABEL,
+  BONUS_TAX_METHODS,
   MID_YEAR_PAYE_LABEL,
   MID_YEAR_PAYE_METHODS,
   NIS_CLASS_LABEL,
@@ -71,6 +73,7 @@ type Draft = {
   backPay: BackPayMethod;
   unpaidLeaveTax: PayRulesVersion["unpaidLeaveTax"];
   midYearPaye: PayRulesVersion["midYearPaye"];
+  bonusTax: PayRulesVersion["bonusTax"];
   nisEstimate: PayRulesVersion["nisEstimate"];
   nisWeeks: PayRulesVersion["nisWeeks"];
   nisClass: PayRulesVersion["nisClass"];
@@ -134,6 +137,7 @@ const toDraft = (version: PayRulesVersion, from: string): Draft => ({
   backPay: version.backPay,
   unpaidLeaveTax: version.unpaidLeaveTax,
   midYearPaye: version.midYearPaye,
+  bonusTax: version.bonusTax,
   nisEstimate: version.nisEstimate,
   nisWeeks: version.nisWeeks,
   nisClass: version.nisClass,
@@ -281,6 +285,8 @@ export function PayRulesSettings({ versions, saved, canManage }: { versions: Pay
               <dd data-testid="pay-rules-unpaid-leave-tax">{UNPAID_LEAVE_TAX_LABEL[version.unpaidLeaveTax]}</dd>
               <dt className="text-muted-foreground">PAYE for a mid-year hire</dt>
               <dd data-testid="pay-rules-mid-year-paye">{MID_YEAR_PAYE_LABEL[version.midYearPaye]}</dd>
+              <dt className="text-muted-foreground">Tax on a one-off bonus</dt>
+              <dd data-testid="pay-rules-bonus-tax">{BONUS_TAX_LABEL[version.bonusTax]}</dd>
               <dt className="text-muted-foreground">NIS in the PAYE estimate</dt>
               <dd data-testid="pay-rules-nis-estimate">Before any NIS is paid this year: {NIS_ESTIMATE_LABEL[version.nisEstimate].toLowerCase()}</dd>
               <dt className="text-muted-foreground">NIS weeks</dt>
@@ -473,6 +479,15 @@ function PayRulesEditor({
           labels={MID_YEAR_PAYE_LABEL}
           value={draft.midYearPaye}
           onChange={(midYearPaye) => setDraft({ ...draft, midYearPaye })}
+        />
+        <Choice
+          name="bonusTax"
+          title="Tax on a one-off bonus"
+          hint="For a Bonus line added to a pay run. An earning that repeats every month is taxed as usual pay."
+          methods={BONUS_TAX_METHODS}
+          labels={BONUS_TAX_LABEL}
+          value={draft.bonusTax}
+          onChange={(bonusTax) => setDraft({ ...draft, bonusTax })}
         />
         <Choice
           name="nisEstimate"

@@ -72,6 +72,15 @@ export const MID_YEAR_PAYE_LABEL: Record<MidYearPayeMethod, string> = {
   FULL_YEAR: "Like everyone else: this month's pay as if it were paid all year",
 };
 
+/** PAYE on a one-off bonus. */
+export const BONUS_TAX_METHODS = ["AS_MONTHLY_PAY", "COUNT_ONCE"] as const;
+export type BonusTaxMethod = (typeof BONUS_TAX_METHODS)[number];
+
+export const BONUS_TAX_LABEL: Record<BonusTaxMethod, string> = {
+  AS_MONTHLY_PAY: "Like the rest of the month's pay: the bonus month is taxed as if they earned that much every month, which can take more than the year's tax",
+  COUNT_ONCE: "Count the bonus once: the tax on it is the year's tax with the bonus, less the year's tax without it, all taken in the month it is paid",
+};
+
 /** NIS taken off for the PAYE estimate before any NIS has been paid this year. */
 export const NIS_ESTIMATE_METHODS = ["WEEKLY_52", "WEEKS_EMPLOYED"] as const;
 export type NisEstimateMethod = (typeof NIS_ESTIMATE_METHODS)[number];
@@ -127,6 +136,7 @@ export type PayRulesVersion = {
   backPay: BackPayMethod;
   unpaidLeaveTax: UnpaidLeaveTaxMethod;
   midYearPaye: MidYearPayeMethod;
+  bonusTax: BonusTaxMethod;
   nisEstimate: NisEstimateMethod;
   nisWeeks: NisWeekMethod;
   nisClass: NisClassMethod;
@@ -231,6 +241,7 @@ export const PAY_RULES_DEFAULT: readonly PayRulesVersion[] = [
     // Owner's choice 2026-12-17: unpaid leave comes off before tax.
     unpaidLeaveTax: "BEFORE_TAX",
     midYearPaye: "EMPLOYED_MONTHS",
+    bonusTax: "AS_MONTHLY_PAY",
     nisEstimate: "WEEKLY_52",
     nisWeeks: "MONDAYS",
     nisClass: "PERIOD_PAY",
@@ -465,6 +476,7 @@ export function checkPayRulesVersion(value: unknown): Checked {
       backPay,
       unpaidLeaveTax: pick(UNPAID_LEAVE_TAX_METHODS, raw.unpaidLeaveTax, "BEFORE_TAX"),
       midYearPaye: pick(MID_YEAR_PAYE_METHODS, raw.midYearPaye, "EMPLOYED_MONTHS"),
+      bonusTax: pick(BONUS_TAX_METHODS, raw.bonusTax, "AS_MONTHLY_PAY"),
       nisEstimate: pick(NIS_ESTIMATE_METHODS, raw.nisEstimate, "WEEKLY_52"),
       nisWeeks: pick(NIS_WEEK_METHODS, raw.nisWeeks, "MONDAYS"),
       nisClass: pick(NIS_CLASS_METHODS, raw.nisClass, "PERIOD_PAY"),

@@ -57,6 +57,7 @@ import type {
   NisEligibilityConfigInput,
 } from "@/src/modules/payroll/lib/nis-eligibility";
 import type { PayeContributionResult } from "@/src/modules/payroll/lib/paye-contribution";
+import { addBonusTax, yearPayWithoutBonus } from "@/src/modules/payroll/lib/one-off-pay-tax";
 import { payeRefundThisPeriod } from "@/src/modules/payroll/lib/paye-refund";
 import type { LeavePayoutMark } from "@/src/modules/payroll/lib/leave-payout";
 import {
@@ -65,7 +66,7 @@ import {
   takeWithinRoom,
   type DeductionLimitRule,
 } from "@/src/modules/payroll/lib/deduction-limit";
-import type { PayeRefundMethod } from "@/src/modules/payroll/lib/pay-rules";
+import type { BonusTaxMethod, PayeRefundMethod } from "@/src/modules/payroll/lib/pay-rules";
 import {
   computePayeContribution,
   type PayeTaxConfigInput,
@@ -312,6 +313,8 @@ export type AssemblePayslipPreviewInput = {
   nisEstimate?: "WEEKLY_52" | "WEEKS_EMPLOYED";
   /** Pay rules: PAYE for a mid-year hire (counts only the months employed when absent). */
   midYearPaye?: "EMPLOYED_MONTHS" | "FULL_YEAR";
+  /** Pay rules: PAYE on a Bonus line (taxed like the month's other pay when absent). */
+  bonusTax?: BonusTaxMethod;
   /**
    * Employee TD1 for this income year. When omitted, PAYE keeps the legacy
    * allowance path and the payslip does not invent a TD1 line.
@@ -336,6 +339,8 @@ export type AssemblePayslipPreviewInput = {
     currentEmployerTaxableYtd: number;
     currentEmployerPayePaidYtd: number;
     currentEmployerNisPaidYtd: number;
+    /** Earlier months this year with a full payslip here; null when opening balances cover them. */
+    monthsPaidBefore?: number | null;
     priorTaxableYtd: number;
     priorPayePaidYtd: number;
     priorNisEmployeeYtd: number;
@@ -1248,6 +1253,8 @@ function resolvePayslipTd1(input: {
   periodEnd: Date;
   nis: NisContributionResult | null;
   cumulative: AssemblePayslipPreviewInput["cumulativePaye"];
+  /** Weekly NIS for the rest of the year, when a bonus lifts this month's class. */
+  usualNisWeekly?: number;
 }): Td1Resolution | undefined {
   if (!input.claim || input.payeConfig == null) {
     return undefined;
@@ -1273,7 +1280,7 @@ function resolvePayslipTd1(input: {
       (input.cumulative?.currentEmployerNisPaidYtd ?? 0) +
       (input.cumulative?.priorNisEmployeeYtd ?? 0),
     periodNisEmployee: eligible ? input.nis!.employeeMonthly : 0,
-    employeeWeeklyRemaining: eligible ? input.nis!.employeeWeekly : 0,
+    employeeWeeklyRemaining: input.usualNisWeekly ?? (eligible ? input.nis!.employeeWeekly : 0),
   });
 
   return resolveAnnualTd1({
@@ -1308,6 +1315,9 @@ export function assemblePayslipPreview(
   /** Unpaid leave taken off before tax: the NIS pay it removes (for NIS by contract). */
   let leaveOffNisCents = 0;
   let monthlyHealthEarningsCents = 0;
+  /** Bonus lines, and pay that repeats every month: for a bonus counted once. */
+  let bonusTaxableCents = 0;
+  let usualMonthCents = 0;
   let monthlyNonTaxableCents = 0;
   let monthlyReimbursementCents = 0;
 
@@ -1398,6 +1408,10 @@ export function assemblePayslipPreview(
       monthlyTaxableEarningsCents,
       payeCents,
     );
+    if (element.code === "BONUS") bonusTaxableCents = addCents(bonusTaxableCents, payeCents);
+    if (element.source !== "VARIABLE_EARNING" || element.code === "RECURRING_EARNING") {
+      usualMonthCents = addCents(usualMonthCents, payeCents);
+    }
     monthlyNisAssessableCents = addCents(monthlyNisAssessableCents, nisCents);
     if (element.code === "UNPAID_LEAVE" && nisCents < 0) {
       leaveOffNisCents = addCents(leaveOffNisCents, -nisCents);
@@ -1592,6 +1606,21 @@ export function assemblePayslipPreview(
       warnings.push(nisScheduleMissing ?? "No active NIS earnings classes configured.");
     }
 
+    // Pay rules: a bonus counted once. The month without it gives the usual
+    // NIS, so one bonus doesn't lift the NIS expected for the rest of the year.
+    const bonusOnce =
+      input.bonusTax === "COUNT_ONCE" && !exemptFromPaye ? fromCents(Math.max(0, bonusTaxableCents)) : 0;
+    const usualNis =
+      bonusOnce > 0
+        ? assemblePayslipPreview({
+            ...input,
+            earnings: input.earnings.filter((element) => element.code !== "BONUS"),
+            bonusTax: "AS_MONTHLY_PAY",
+          }).nis
+        : nis;
+    const usualNisContributes = usualNis != null && usualNis.category === "NORMAL" && !usualNis.belowMinimum;
+    const usualTaxableEarnings = roundToCents(monthlyTaxableEarnings - bonusOnce);
+
     td1Resolution = resolvePayslipTd1({
       claim: input.td1Claim,
       payeConfig: input.payeConfig,
@@ -1599,6 +1628,7 @@ export function assemblePayslipPreview(
       periodEnd,
       nis,
       cumulative: input.cumulativePaye,
+      ...(bonusOnce > 0 ? { usualNisWeekly: usualNisContributes ? usualNis.employeeWeekly : 0 } : {}),
     });
 
     if (exemptFromPaye) {
@@ -1644,7 +1674,8 @@ export function assemblePayslipPreview(
           employmentEndDate: cumulative.employmentEndDate ?? null,
           config: input.payeConfig,
           personalAllowanceOverride: cumulative.personalAllowanceOverride,
-          periodTaxableEarnings: monthlyTaxableEarnings,
+          periodTaxableEarnings: usualTaxableEarnings,
+          oneOffTaxable: bonusOnce,
           currentEmployerTaxableYtdBefore: cumulative.currentEmployerTaxableYtd,
           currentEmployerPayePaidYtdBefore: cumulative.currentEmployerPayePaidYtd,
           priorTaxableYtd: cumulative.priorTaxableYtd,
@@ -1653,12 +1684,12 @@ export function assemblePayslipPreview(
           recognizePriorEmployment:
             cumulative.recognizePriorEmployment ??
             (cumulative.priorTaxableYtd > 0 || cumulative.priorPayePaidYtd > 0),
-          employeeNisWeekly: nis?.employeeWeekly ?? 0,
+          employeeNisWeekly: usualNis?.employeeWeekly ?? 0,
           nisEstimateWeeks,
           nisEmployeePaidYtdBefore:
             cumulative.currentEmployerNisPaidYtd +
             cumulative.priorNisEmployeeYtd,
-          periodNisEmployee: nis && !nis.belowMinimum ? nis.employeeMonthly : 0,
+          periodNisEmployee: usualNis && !usualNis.belowMinimum ? usualNis.employeeMonthly : 0,
           otherApprovedDeductionsAnnual: input.td1OtherApprovedAnnual ?? 0,
           priorOtherApprovedYtd: cumulative.priorOtherApprovedYtd,
           td1Submitted: cumulative.td1Submitted,
@@ -1731,12 +1762,27 @@ export function assemblePayslipPreview(
         }
       } else {
         paye = computePayeContribution({
-          monthlyTaxableEarnings,
+          monthlyTaxableEarnings: usualTaxableEarnings,
           config: input.payeConfig,
-          employeeNisWeekly: nis?.employeeWeekly ?? 0,
+          employeeNisWeekly: usualNis?.employeeWeekly ?? 0,
           otherApprovedDeductionsAnnual: input.td1OtherApprovedAnnual ?? 0,
           td1: td1Resolution,
         });
+        if (bonusOnce > 0) {
+          const prior = cumulative?.recognizePriorEmployment ? cumulative.priorTaxableYtd : 0;
+          paye = addBonusTax({
+            usual: paye,
+            config: input.payeConfig,
+            bonus: bonusOnce,
+            yearWithout: yearPayWithoutBonus({
+              taxableBefore: (cumulative?.currentEmployerTaxableYtd ?? 0) + prior,
+              taxableThisMonth: usualTaxableEarnings,
+              usualMonth: fromCents(usualMonthCents),
+              month: periodEnd.getUTCMonth() + 1,
+              monthsPaidBefore: prior > 0 ? null : cumulative?.monthsPaidBefore === undefined ? 0 : cumulative.monthsPaidBefore,
+            }),
+          });
+        }
       }
     } else {
       const missing = `No PAYE rates cover ${formatDisplayDate(periodEnd.toISOString().slice(0, 10))}, so PAYE can't be worked out. Add them in Settings → Statutory rates → PAYE.`;
@@ -1807,12 +1853,23 @@ export function assemblePayslipPreview(
     const taxYearMethod =
       paye && "method" in paye && paye.method === "TAX_YEAR_PROJECTION";
     const cumulativeEnabled = input.cumulativePaye?.enabled === true;
+    const bonusTax =
+      paye.bonusPaye != null && paye.usualPaye != null
+        ? { bonus: paye.bonusPaye, usual: paye.usualPaye }
+        : null;
+    if (bonusTax) {
+      notes.push(
+        `Bonus counted once for PAYE (Pay rules) · tax on the bonus ${bonusTax.bonus.toFixed(2)}, on the usual pay ${bonusTax.usual.toFixed(2)}.`,
+      );
+    }
     deductions.push({
       label: "PAYE (income tax)",
       code: "PAYE",
       amount: paye.monthlyPaye,
       detail: payeRefunded > 0
         ? `${PAYE_REFUND_LINE_TEXT} (${payeRefunded.toFixed(2)})`
+        : bonusTax
+        ? `Usual pay ${bonusTax.usual.toFixed(2)} + bonus ${bonusTax.bonus.toFixed(2)}`
         : taxYearMethod
         ? `Tax-year estimate ${paye.monthlyPaye.toFixed(2)}`
         : cumulativeEnabled

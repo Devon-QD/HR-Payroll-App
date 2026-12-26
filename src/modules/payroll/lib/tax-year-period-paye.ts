@@ -59,6 +59,11 @@ export type TaxYearPeriodPayeInput = {
   /** Personal allowance override from TD1 / profile; null = statutory. */
   personalAllowanceOverride?: number | null;
   periodTaxableEarnings: number;
+  /**
+   * Pay rules: a bonus in this period counted once. It is not part of
+   * `periodTaxableEarnings`, so it is not repeated for the months left.
+   */
+  oneOffTaxable?: number;
   currentEmployerTaxableYtdBefore: number;
   currentEmployerPayePaidYtdBefore: number;
   /** Verified prior-employer taxable (0 when not recognized). */
@@ -154,6 +159,7 @@ export function computeTaxYearPeriodPaye(
 ): TaxYearPeriodPayeResult {
   const warnings: string[] = [];
   const periodTaxable = Math.max(0, input.periodTaxableEarnings);
+  const oneOff = roundToCents(Math.max(0, input.oneOffTaxable ?? 0));
   const currentTaxableBefore = Math.max(0, input.currentEmployerTaxableYtdBefore);
   const currentPayeBefore = Math.max(0, input.currentEmployerPayePaidYtdBefore);
 
@@ -202,7 +208,7 @@ export function computeTaxYearPeriodPaye(
     periodTaxable * remainingAfterThis,
   );
   const ytdTaxableIncomeToDate = roundToCents(
-    priorTaxable + currentTaxableBefore + periodTaxable,
+    priorTaxable + currentTaxableBefore + periodTaxable + oneOff,
   );
   const projectedAnnualTaxable = roundToCents(
     ytdTaxableIncomeToDate + projectedRemainingTaxable,
@@ -291,9 +297,28 @@ export function computeTaxYearPeriodPaye(
 
   const payePaidYtdBefore = roundToCents(priorPaye + currentPayeBefore);
   const remainingTaxLiability = roundToCents(annualTax - payePaidYtdBefore);
-  const periodPaye = roundToCents(
+  // A bonus counted once is charged in full now: the year's tax with it, less
+  // the year's tax without it. The usual pay's tax is still spread.
+  let usualPaye = roundToCents(
     Math.max(0, remainingTaxLiability) / remainingIncludingThis,
   );
+  let bonusPaye = 0;
+  if (oneOff > 0) {
+    const deductions = input.td1
+      ? input.td1.annualDeductionsApplied
+      : personalAllowance + approvedDeductionsApplied;
+    const taxWithout = Math.max(
+      0,
+      computeTaxOnChargeableIncome(
+        roundToCents(Math.max(0, projectedAnnualTaxable - oneOff - deductions)),
+        input.config.brackets,
+      ) - (input.td1?.taxCreditsApplied ?? 0),
+    );
+    const leftWithout = roundToCents(Math.max(0, taxWithout - payePaidYtdBefore));
+    usualPaye = roundToCents(leftWithout / remainingIncludingThis);
+    bonusPaye = roundToCents(Math.max(0, remainingTaxLiability) - leftWithout);
+  }
+  const periodPaye = roundToCents(usualPaye + bonusPaye);
 
   const projectedOverDeduction = roundToCents(
     Math.max(0, payePaidYtdBefore - annualTax),
@@ -314,7 +339,7 @@ export function computeTaxYearPeriodPaye(
     );
   } else if (
     remainingTaxLiability > 0 &&
-    periodPaye > periodTaxable * 0.4
+    periodPaye > (periodTaxable + oneOff) * 0.4
   ) {
     payePositionStatus = "POSSIBLE_UNDERDEDUCTION";
     warnings.push(
@@ -344,6 +369,7 @@ export function computeTaxYearPeriodPaye(
     payePaidYtdBefore,
     remainingTaxLiability,
     periodPaye,
+    ...(oneOff > 0 ? { usualPaye, bonusPaye } : {}),
     payePositionStatus,
     projectedOverDeduction,
     nisPaidYtd,

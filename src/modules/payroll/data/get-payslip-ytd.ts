@@ -381,6 +381,8 @@ export async function getEmployeeStatutoryYtdBeforePeriod(input: {
   nisEmployee: number;
   healthSurcharge: number;
   periodCount: number;
+  /** Months with a full payslip (an extra run's payslip has no salary). */
+  monthsPaid: number;
 }> {
   const map = await getEmployeesStatutoryYtdBeforePeriod({
     employeeIds: [input.employeeId],
@@ -426,11 +428,19 @@ export async function getEmployeesStatutoryYtdBeforePeriod(input: {
       payeAmount: true,
       nisEmployeeAmount: true,
       healthSurchargeAmount: true,
+      baseSalary: true,
+      payrollPeriod: { select: { periodKey: true } },
     },
   });
 
   const rowsByEmployee = new Map<string, PayslipYtdContribution[]>();
+  const monthsByEmployee = new Map<string, Set<string>>();
   for (const row of rows) {
+    if (Number(row.baseSalary) > 0) {
+      const months = monthsByEmployee.get(row.employeeId) ?? new Set<string>();
+      months.add(row.payrollPeriod.periodKey);
+      monthsByEmployee.set(row.employeeId, months);
+    }
     const list = rowsByEmployee.get(row.employeeId) ?? [];
     list.push(toContribution(row));
     rowsByEmployee.set(row.employeeId, list);
@@ -447,6 +457,7 @@ export async function getEmployeesStatutoryYtdBeforePeriod(input: {
       nisEmployee: totals.nisEmployee,
       healthSurcharge: totals.healthSurcharge,
       periodCount: totals.periodCount,
+      monthsPaid: monthsByEmployee.get(employeeId)?.size ?? 0,
     });
   }
   return result;

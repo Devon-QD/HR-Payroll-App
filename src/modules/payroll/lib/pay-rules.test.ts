@@ -64,6 +64,7 @@ describe("pay rules versions", () => {
         backPay: "WHEN_PAID",
         unpaidLeaveTax: "BEFORE_TAX",
         midYearPaye: "EMPLOYED_MONTHS",
+        bonusTax: "AS_MONTHLY_PAY",
         nisEstimate: "WEEKLY_52",
         nisWeeks: "MONDAYS",
         nisClass: "PERIOD_PAY",
