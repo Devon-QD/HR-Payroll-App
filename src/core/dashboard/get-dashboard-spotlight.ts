@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import type { DashboardSummary } from "@/src/core/dashboard/get-dashboard-summary";
 import { attachPersonPhotos } from "@/src/core/dashboard/attach-person-photos";
-import { probationWaitingWhere, type OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import { probationWaitingWhere } from "@/src/core/dashboard/home-lists";
 import {
   awayInWeek,
   daysFrom,

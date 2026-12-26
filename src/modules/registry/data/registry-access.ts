@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 import { notFound, redirect } from "next/navigation";
 
 import type { Prisma } from "@/generated/prisma/client";
@@ -64,7 +64,7 @@ export function canUseLinkTarget(viewer: RegistryViewer, type: LinkTargetType): 
   return Boolean(viewer.linkTargets?.[type]);
 }
 
-export const getRegistrySettings = cache(async (organizationId: string): Promise<RegistrySettings> => {
+export const getRegistrySettings = requestCache(async (organizationId: string): Promise<RegistrySettings> => {
   const row = await prisma.domainSetting.findUnique({
     where: { organizationId_settingCode: { organizationId, settingCode: REGISTRY_SETTING_CODE } },
     select: { value: true, status: true },
@@ -74,7 +74,7 @@ export const getRegistrySettings = cache(async (organizationId: string): Promise
 });
 
 /** The signed-in person's Registry rights; null when signed out. */
-export const getRegistryViewer = cache(async (): Promise<RegistryViewer | null> => {
+export const getRegistryViewer = requestCache(async (): Promise<RegistryViewer | null> => {
   const [user, capabilities] = await Promise.all([getCurrentUser(), getUserCapabilities()]);
   if (!user?.isActive || !capabilities) return null;
   const [settings, organization, employee] = await Promise.all([

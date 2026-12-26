@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.251.0",
+    "title": "Faster menu counts and Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The menu counts are about twice as quick to work out.** They are checked every 30 seconds and after each click, and used to load all of Home twice to get four short lists. They now read only those lists.",
+                "children": []
+              },
+              {
+                "text": "**Home opens a little sooner.** Its parts load together instead of one after another, and anything two parts both need is read once.",
+                "children": []
+              },
+              {
+                "text": "**Nothing looks different and no number changes.** Every count and everything on Home was compared between the old and new versions for 13 people with different roles. There were no differences.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.250.0",
     "title": "New graphs on Home",
     "sections": [

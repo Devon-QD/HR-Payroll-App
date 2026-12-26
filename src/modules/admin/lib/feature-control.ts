@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -38,7 +38,7 @@ async function loadFeatureEnabled(
   return control.isEnabled;
 }
 
-const isFeatureEnabledCached = cache(
+const isFeatureEnabledCached = requestCache(
   async (featureCode: string, defaultEnabled: boolean): Promise<boolean> =>
     loadFeatureEnabled(featureCode, defaultEnabled),
 );

@@ -1,5 +1,18 @@
 import { countUnreachableLifecycleTasks, getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
-import { OPEN_LEAVING_STATUSES, RENEWAL_IN_PROGRESS_STATUSES } from "@/src/core/dashboard/contract-end-rules";
+import {
+  addUtcDays,
+  contractsExpiringWhere,
+  getHomeContractsExpiring,
+  getHomePersonalChanges,
+  getHomeProbationsEnding,
+  getHomeStockRequests,
+  getHomeViewer,
+  probationWaitingWhere,
+  startOfUtcDay,
+  type HomeContractExpiring,
+  type HomePersonalChange,
+  type HomeProbationEnding,
+} from "@/src/core/dashboard/home-lists";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { cache } from "react";
 
@@ -17,49 +30,16 @@ import {
   getAssetAttentionMetrics,
   type AssetAttentionMetrics,
 } from "@/src/modules/assets/data/get-asset-attention-metrics";
-import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { getSickCaseAlerts } from "@/src/modules/hr/data/get-sick-case-alerts";
 import type { SickCaseAlert } from "@/src/modules/hr/lib/sick-case-alerts";
-import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
+import { probationDecisionsFromDate } from "@/src/modules/hr/lib/probation-decision-where";
 import { todayIsoDate } from "@/src/lib/today";
 import { loadHomeStockAlerts, type HomeStockAlert } from "@/src/modules/inventory/data/get-stock-alerts";
-import { getStockRequestsWaiting, NO_STOCK_REQUESTS, type StockRequestsWaiting } from "@/src/modules/inventory/data/get-request-counts";
-import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import { NO_STOCK_REQUESTS, type StockRequestsWaiting } from "@/src/modules/inventory/data/get-request-counts";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
-import { FIELD_LABELS } from "@/src/modules/hr/lib/employee-change-request";
-
-function startOfUtcDay(value = new Date()): Date {
-  return new Date(
-    Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()),
-  );
-}
-
-function addUtcDays(value: Date, days: number): Date {
-  const next = new Date(value);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
-}
-
-/** Current contracts whose probation still needs a decision, now or later. Stays until someone decides, even after the date. */
-export function probationWaitingWhere(organizationId: string | null): Prisma.EmploymentContractWhereInput {
-  return {
-    isCurrent: true,
-    status: "ACTIVE",
-    probationEndDate: { gte: probationDecisionsFromDate },
-    ...probationUndecidedWhere,
-    employee: {
-      ...staffOnlyEmployeeWhere(),
-      ...(organizationId ? { organizationId } : {}),
-    },
-  };
-}
-
-/** Personal details changes listed one by one on Home; the rest stay on Change requests. */
-const PERSONAL_CHANGES_ON_HOME = 12;
 
 export type OperationalHomeDashboard = {
   userId: string;
@@ -79,27 +59,11 @@ export type OperationalHomeDashboard = {
   absenceNotices?: { id: string; employeeId: string; employeeName: string; from: string; reason: string }[];
   /** Sick leave cases needing the viewer (leave.medical.view holders only). */
   sickCaseAlerts?: SickCaseAlert[];
-  contractsExpiring: {
-    id: string;
-    employeeId: string;
-    employeeName: string;
-    endDate: string;
-    daysUntilExpiry: number;
-    positionTitle: string;
-    /** Already decided: their leaving is started, or a renewal is on its way. */
-    settled?: "leaving" | "renewing" | null;
-  }[];
+  contractsExpiring: HomeContractExpiring[];
   contractsExpiringCount: number;
   /** Current contracts ending within 30 days (subset of 90-day window). */
   contractsExpiringUrgentCount: number;
-  probationsEnding: {
-    id: string;
-    employeeId: string;
-    employeeName: string;
-    probationEndDate: string;
-    daysUntilEnd: number;
-    positionTitle: string;
-  }[];
+  probationsEnding: HomeProbationEnding[];
   /** People not continuing after probation: the last day is near, or the exit is unfinished. */
   probationLeavers: {
     contractId: string;
@@ -146,7 +110,7 @@ export type OperationalHomeDashboard = {
    * The oldest personal details changes waiting for this viewer, one each, so
    * Home can open them in its side panel. Field names only, never values.
    */
-  personalChangeRequests?: Array<{ id: string; employeeId: string; employeeName: string; fields: string[]; createdAt: string }>;
+  personalChangeRequests?: HomePersonalChange[];
   /** Role managers: the quarterly access review is due (never done, or 90+ days ago). */
   accessReviewDue: boolean;
   /** New people / assets entered by someone else, waiting for this approver. */
@@ -177,74 +141,14 @@ type PendingLeaveRow = {
   employee: { firstName: string; lastName: string };
 };
 
-type ContractEmployeeRow = {
-  firstName: string;
-  lastName: string;
-  position: { title: string } | null;
-  assignments: { position: { title: string } | null }[];
-};
-
-type ContractExpiringRow = {
-  id: string;
-  endDate: Date | null;
-  jobTitle: string;
-  employeeId: string;
-  employee: ContractEmployeeRow & { _count: { offboardingCases: number } };
-  _count: { amendments: number };
-};
-
-type ProbationEndingRow = {
-  id: string;
-  probationEndDate: Date | null;
-  jobTitle: string;
-  employeeId: string;
-  employee: ContractEmployeeRow;
-};
-
-const contractEmployeeSelect = {
-  firstName: true,
-  lastName: true,
-  position: { select: { title: true } },
-  assignments: {
-    where: { isCurrent: true },
-    take: 1,
-    select: { position: { select: { title: true } } },
-  },
-} satisfies Prisma.EmployeeSelect;
-
-function contractPositionTitle(row: {
-  jobTitle: string;
-  employee: ContractEmployeeRow;
-}): string {
-  return (
-    resolveEmployeePositionTitle({
-      assignmentPositionTitle: row.employee.assignments[0]?.position?.title,
-      positionTitle: row.employee.position?.title,
-      contractJobTitle: row.jobTitle,
-    }) ?? row.jobTitle
-  );
-}
-
-function daysBetween(from: Date, to: Date): number {
-  return Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
-}
-
 /** Deduped per React request — layout/stream/page share one dashboard load. */
 export const getOperationalHomeDashboard = cache(async function getOperationalHomeDashboard(): Promise<OperationalHomeDashboard | null> {
-  const capabilities = await getUserCapabilities();
-
-  if (!capabilities) {
-    return null;
-  }
-
-  // Reuse the per-request cached session user instead of a fresh query.
+  // Reuse the per-request session user instead of a fresh query.
   // Reminder notifications (contract expiry, vacation forfeiture) are handled
   // by the scheduled jobs runner — this read path stays side-effect free.
-  const user = await getCurrentUser();
-
-  if (!user || user.id !== capabilities.userId) {
-    return null;
-  }
+  const viewer = await getHomeViewer();
+  if (!viewer) return null;
+  const { capabilities, user, organizationId, canViewContracts, canDecideProbation, canViewPeople, canViewPayroll } = viewer;
 
   const canApproveLeave = capabilities.canAny("leave.approve", "leave.manage");
   const canViewLeave = capabilities.canAny(
@@ -252,22 +156,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     "leave.approve",
     "leave.manage",
   );
-  const canViewContracts = capabilities.canAny(
-    "contracts.view",
-    "contracts.manage",
-    "people.manage",
-  );
   const canViewOccasions = capabilities.canAny("people.occasions.view", "people.manage");
-  const canDecideProbation = capabilities.canAny("contracts.manage", "people.manage");
-  const canViewPeople = capabilities.canAny(
-    "people.directory.view",
-    "people.manage",
-  );
-  const canViewPayroll = capabilities.canAny(
-    "payroll.view",
-    "payroll.manage",
-    "payroll.setup",
-  );
   const canViewLifecycle = capabilities.canAny(
     "people.manage",
     "people.directory.view",
@@ -275,29 +164,28 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
 
   const today = startOfUtcDay();
   const in30Days = addUtcDays(today, 30);
-  const in90Days = addUtcDays(today, 90);
-  const organizationId =
-    user.employee?.organizationId ?? user.organizationId ?? null;
   const canCountOnLeave = canViewLeave && Boolean(organizationId);
 
-  const assetsFeatureEnabled = await isFeatureEnabled("assets");
-  // Tiles count only assets inside the viewer's scope (scoped grants included).
-  const canViewAssets =
-    assetsFeatureEnabled && Boolean((await getAssetAccess())?.can("view"));
-
   // Board members are payroll-only and excluded from HR counts and queues.
-  const governedLeave = organizationId
-    ? await governedLeaveIds(
-        { userId: capabilities.userId, organizationId, permissions: capabilities.permissions },
-        capabilities.can("leave.manage") ? "all" : "mine",
-      )
-    : [];
-  const absenceNotices = organizationId
-    ? await noticesWaitingOn({ userId: capabilities.userId, organizationId, permissions: capabilities.permissions })
-    : [];
-  const sickCaseAlerts = organizationId && capabilities.can("leave.medical.view")
-    ? await getSickCaseAlerts(organizationId, todayIsoDate()).catch(() => [])
-    : [];
+  const [assetsFeatureEnabled, assetAccess, governedLeave, absenceNotices, sickCaseAlerts, probationWarningDays] = await Promise.all([
+    isFeatureEnabled("assets"),
+    getAssetAccess(),
+    organizationId
+      ? governedLeaveIds(
+          { userId: capabilities.userId, organizationId, permissions: capabilities.permissions },
+          capabilities.can("leave.manage") ? "all" : "mine",
+        )
+      : [],
+    organizationId
+      ? noticesWaitingOn({ userId: capabilities.userId, organizationId, permissions: capabilities.permissions })
+      : [],
+    organizationId && capabilities.can("leave.medical.view")
+      ? getSickCaseAlerts(organizationId, todayIsoDate()).catch(() => [])
+      : [],
+    getProbationWarningDays(organizationId),
+  ]);
+  // Tiles count only assets inside the viewer's scope (scoped grants included).
+  const canViewAssets = assetsFeatureEnabled && Boolean(assetAccess?.can("view"));
   const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {
     ...(organizationId ? { organizationId } : {}),
     employee: staffOnlyEmployeeWhere(),
@@ -323,34 +211,23 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         }],
   };
 
-  const contractsExpiringWhere: Prisma.EmploymentContractWhereInput = {
-    isCurrent: true,
-    endDate: {
-      not: null,
-      lte: in90Days,
-    },
-    employee: {
-      ...staffOnlyEmployeeWhere(),
-      ...(organizationId ? { organizationId } : {}),
-    },
-  };
+  const contractsWhere = contractsExpiringWhere(organizationId, today);
 
-  const probationWarningDays = await getProbationWarningDays(organizationId);
   const probationWarningEnd = addUtcDays(today, probationWarningDays);
   const probationEndingWhere = probationWaitingWhere(organizationId);
 
   let pendingLeaveForMe: PendingLeaveRow[] = [];
   let pendingLeaveCount = 0;
-  let contractsExpiring: ContractExpiringRow[] = [];
+  let contractsExpiring: HomeContractExpiring[] = [];
   let contractsExpiringCount = 0;
   let contractsExpiringUrgentCount = 0;
-  let probationsEnding: ProbationEndingRow[] = [];
+  let probationsEnding: HomeProbationEnding[] = [];
   let probationLeavers: OperationalHomeDashboard["probationLeavers"] = [];
   let probationsEndingCount = 0;
   let probationsEndingSoonCount = 0;
   let currentlyOnLeaveCount = 0;
   const changeRequestsWaiting = { personal: 0, bank: 0 };
-  let personalChangeRequests: NonNullable<OperationalHomeDashboard["personalChangeRequests"]> = [];
+  let personalChangeRequests: HomePersonalChange[] = [];
   let accessReviewDue = false;
   const draftsWaiting = { employee: 0, asset: 0 };
   let myLifecycleTasks: OperationalHomeDashboard["myLifecycleTasks"] = [];
@@ -380,9 +257,8 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     })(),
     (async () => {
       if (!canViewAssets || !organizationId) return;
-      const access = await getAssetAccess();
-      if (!access) return;
-      const due = await listMaintenanceDue(organizationId, access.where("view"), todayIsoDate()).catch(() => []);
+      if (!assetAccess) return;
+      const due = await listMaintenanceDue(organizationId, assetAccess.where("view"), todayIsoDate()).catch(() => []);
       maintenanceDue = { due: due.length, overdue: due.filter((m) => m.due.state === "overdue").length };
     })(),
     (async () => {
@@ -390,13 +266,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       stockAlerts = await loadHomeStockAlerts(organizationId);
     })(),
     (async () => {
-      if (!assetsFeatureEnabled || !organizationId) return;
-      stockRequestsWaiting = await getStockRequestsWaiting({
-        userId: capabilities.userId,
-        organizationId,
-        permissions: capabilities.permissions,
-        canIssue: capabilities.can("inventory.issue"),
-      }).catch(() => NO_STOCK_REQUESTS);
+      stockRequestsWaiting = await getHomeStockRequests();
     })(),
     (async () => {
       // No permission check: being named as the approver is enough to decide,
@@ -430,37 +300,11 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       }
 
       const [rows, count, urgentCount] = await Promise.all([
-        prisma.employmentContract.findMany({
-          where: contractsExpiringWhere,
-          orderBy: { endDate: "asc" },
-          take: 8,
-          select: {
-            id: true,
-            endDate: true,
-            jobTitle: true,
-            employeeId: true,
-            employee: {
-              select: {
-                ...contractEmployeeSelect,
-                _count: { select: { offboardingCases: { where: { status: { in: [...OPEN_LEAVING_STATUSES] } } } } },
-              },
-            },
-            _count: {
-              select: {
-                amendments: {
-                  where: {
-                    changeType: { in: ["RENEWAL", "EXTENSION"] },
-                    status: { in: [...RENEWAL_IN_PROGRESS_STATUSES] },
-                  },
-                },
-              },
-            },
-          },
-        }),
-        prisma.employmentContract.count({ where: contractsExpiringWhere }),
+        getHomeContractsExpiring(),
+        prisma.employmentContract.count({ where: contractsWhere }),
         prisma.employmentContract.count({
           where: {
-            ...contractsExpiringWhere,
+            ...contractsWhere,
             endDate: {
               not: null,
               lte: in30Days,
@@ -479,18 +323,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       }
 
       const [rows, count, soonCount] = await Promise.all([
-        prisma.employmentContract.findMany({
-          where: probationEndingWhere,
-          orderBy: { probationEndDate: "asc" },
-          take: 8,
-          select: {
-            id: true,
-            probationEndDate: true,
-            jobTitle: true,
-            employeeId: true,
-            employee: { select: contractEmployeeSelect },
-          },
-        }),
+        getHomeProbationsEnding(),
         prisma.employmentContract.count({ where: probationEndingWhere }),
         prisma.employmentContract.count({
           where: {
@@ -610,38 +443,18 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       if (!organizationId || (!canDecidePersonalChanges && !canDecideBankChanges)) return;
       // Not your own: someone else decides changes to your record.
       const notMine = user.employeeId ? { employeeId: { not: user.employeeId } } : {};
-      const [personal, bank] = await Promise.all([
+      const [personal, bank, listed] = await Promise.all([
         canDecidePersonalChanges
           ? prisma.employeeChangeRequest.count({ where: { organizationId, kind: "PERSONAL", status: "PENDING", ...notMine } })
           : 0,
         canDecideBankChanges
           ? prisma.employeeChangeRequest.count({ where: { organizationId, kind: "BANK", status: "PENDING", ...notMine, requestedByUserId: { not: capabilities.userId } } })
           : 0,
+        getHomePersonalChanges(),
       ]);
       changeRequestsWaiting.personal = personal;
       changeRequestsWaiting.bank = bank;
-      if (personal === 0) return;
-      const oldest = await prisma.employeeChangeRequest.findMany({
-        where: { organizationId, kind: "PERSONAL", status: "PENDING", ...notMine },
-        orderBy: { createdAt: "asc" },
-        take: PERSONAL_CHANGES_ON_HOME,
-        select: { id: true, employeeId: true, changes: true, createdAt: true },
-      });
-      // board-allowed: names for the requests listed, as on Change requests
-      const people = await prisma.employee.findMany({
-        where: { id: { in: [...new Set(oldest.map((row) => row.employeeId))] }, organizationId },
-        select: { id: true, firstName: true, lastName: true, preferredName: true },
-      });
-      const nameOf = new Map(people.map((row) => [row.id, `${row.preferredName?.trim() || row.firstName} ${row.lastName}`]));
-      personalChangeRequests = oldest.map((row) => ({
-        id: row.id,
-        employeeId: row.employeeId,
-        employeeName: nameOf.get(row.employeeId) ?? "An employee",
-        fields: Object.keys((row.changes ?? {}) as Record<string, unknown>).map(
-          (field) => FIELD_LABELS[field as keyof typeof FIELD_LABELS] ?? field,
-        ),
-        createdAt: row.createdAt.toISOString(),
-      }));
+      personalChangeRequests = listed;
     })(),
     (async () => {
       if (!user.employeeId) {
@@ -688,45 +501,13 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     })),
     contractsExpiringCount,
     contractsExpiringUrgentCount,
-    contractsExpiring: contractsExpiring
-      .filter((contract) => contract.endDate)
-      .map((contract) => {
-        const endDate = contract.endDate!;
-
-        return {
-          id: contract.id,
-          employeeId: contract.employeeId,
-          employeeName: `${contract.employee.firstName} ${contract.employee.lastName}`,
-          endDate: endDate.toISOString().slice(0, 10),
-          daysUntilExpiry: daysBetween(today, endDate),
-          positionTitle: contractPositionTitle(contract),
-          settled:
-            contract.employee._count.offboardingCases > 0
-              ? ("leaving" as const)
-              : contract._count.amendments > 0
-                ? ("renewing" as const)
-                : null,
-        };
-      }),
+    contractsExpiring,
     probationLeavers,
     canDecideProbation,
     probationsEndingCount,
     probationsEndingSoonCount,
     probationWarningDays,
-    probationsEnding: probationsEnding
-      .filter((contract) => contract.probationEndDate)
-      .map((contract) => {
-        const endDate = contract.probationEndDate!;
-
-        return {
-          id: contract.id,
-          employeeId: contract.employeeId,
-          employeeName: `${contract.employee.firstName} ${contract.employee.lastName}`,
-          probationEndDate: endDate.toISOString().slice(0, 10),
-          daysUntilEnd: daysBetween(today, endDate),
-          positionTitle: contractPositionTitle(contract),
-        };
-      }),
+    probationsEnding,
     vacationForfeitureWarning,
     changeRequestsWaiting,
     personalChangeRequests,

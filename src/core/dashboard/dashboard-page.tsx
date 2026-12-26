@@ -18,6 +18,7 @@ import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary"
 import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
 import { getHiddenHomeCards } from "@/src/core/dashboard/get-hidden-home-cards";
 import { HomeBoard } from "@/src/core/dashboard/home-board";
+import { getHomeViewer } from "@/src/core/dashboard/home-lists";
 import { HomeLiveRefresh } from "@/src/core/dashboard/home-live-refresh";
 import { quietTeamCards } from "@/src/core/dashboard/team-cards-model";
 import { getTeamCards } from "@/src/core/dashboard/get-team-cards";
@@ -26,7 +27,6 @@ import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
 import { localDateLabel, localGreeting } from "@/src/core/dashboard/greeting";
 import { HOME_STATUS_LABEL, homeStatusTone } from "@/src/core/dashboard/home-status";
 import { quietMorningLine } from "@/src/core/dashboard/spotlight-model";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
 import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components/contact-help-card";
@@ -35,23 +35,13 @@ import { todayIsoDate } from "@/src/lib/today";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { getAlertRotation } from "@/src/core/dashboard/get-alert-rotation";
 import { loadLoginBackdropSetting } from "@/src/modules/appearance/data/get-login-backdrop";
-import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getUnreadNotificationCount } from "@/src/modules/notifications/data/get-user-notifications";
 import { notificationInboxFilterHref } from "@/src/modules/notifications/lib/notification-inbox-filters";
 
 export async function DashboardPage() {
-  const [dashboard, chrome, unreadAlertCount] = await Promise.all([
-    getOperationalHomeDashboard(),
-    getApplicationChrome(),
-    getUnreadNotificationCount(),
-  ]);
-  const signals = dashboard ? await getHomeSignals() : null;
-  const needsYou =
-    dashboard && signals
-      ? await getNeedsYouActions({ ...dashboard, ...signals })
-      : { actions: [], categories: [], attentionTotal: 0 };
+  const [viewer, chrome] = await Promise.all([getHomeViewer(), getApplicationChrome()]);
 
-  if (!dashboard) {
+  if (!viewer) {
     return (
       <PageShell size="lg" className="gap-0">
         <section className="nx-dashboard-hero">
@@ -66,6 +56,43 @@ export async function DashboardPage() {
       </PageShell>
     );
   }
+
+  const { capabilities } = viewer;
+  // Everything starts at once; only what needs another part's answer waits for it.
+  const dashboardLoad = getOperationalHomeDashboard().then((loaded) => {
+    if (!loaded) throw new Error("Home could not be loaded for this person.");
+    return loaded;
+  });
+  const summaryLoad = getDashboardSummary({
+    canViewPeople: viewer.canViewPeople,
+    canViewPayroll: viewer.canViewPayroll,
+  });
+  const signalsLoad = getHomeSignals();
+  const needsYouLoad = Promise.all([dashboardLoad, signalsLoad]).then(async ([loaded, found]) => {
+    const result = await getNeedsYouActions({ ...loaded, ...found });
+    return { ...result, actions: await attachPersonPhotos(result.actions, capabilities) };
+  });
+  const spotlightLoad = Promise.all([dashboardLoad, summaryLoad]).then(async ([loaded, summary]) => {
+    const result = await getDashboardSpotlight(loaded, summary);
+    return { ...result, comingUp: await attachPersonPhotos(result.comingUp, capabilities) };
+  });
+  // Cards are awaited here, not rendered in place, so the layout knows which have something to show.
+  const [dashboard, signals, needsYou, spotlight, unreadAlertCount, backdropSetting, rotation, hiddenCards, announcements, help, teamCards] =
+    await Promise.all([
+      dashboardLoad,
+      signalsLoad,
+      needsYouLoad,
+      spotlightLoad,
+      getUnreadNotificationCount(),
+      viewer.user.organizationId ? loadLoginBackdropSetting(viewer.user.organizationId) : Promise.resolve(null),
+      getAlertRotation(viewer.user.id, viewer.user.organizationId),
+      getHiddenHomeCards(viewer.user.id),
+      AnnouncementsDashboardPanel(),
+      ContactHelpCard(),
+      getTeamCards(),
+    ]);
+  const { actions } = needsYou;
+  const { comingUp } = spotlight;
 
   const now = new Date();
   const greeting = localGreeting(now);
@@ -87,59 +114,40 @@ export async function DashboardPage() {
     kind: needsYou.attentionTotal > 0 ? "needs-you" : "unread",
   });
 
-  const capabilities = await getUserCapabilities();
-  const summary = await getDashboardSummary({
-    canViewPeople: dashboard.canViewPeople,
-    canViewPayroll: dashboard.canViewPayroll,
-  });
-
-  const spotlight = await getDashboardSpotlight(dashboard, summary);
-  const organizationId = await getSessionOrganizationId();
-  // Awaited here, not rendered in place, so the layout knows which have something to show.
-  const [actions, comingUp, backdropSetting, rotation, hiddenCards, announcements, help, teamCards] = await Promise.all([
-    attachPersonPhotos(needsYou.actions, capabilities),
-    attachPersonPhotos(spotlight.comingUp, capabilities),
-    organizationId ? loadLoginBackdropSetting(organizationId) : Promise.resolve(null),
-    getAlertRotation(dashboard.userId, organizationId),
-    getHiddenHomeCards(dashboard.userId),
-    AnnouncementsDashboardPanel(),
-    ContactHelpCard(),
-    getTeamCards(),
-  ]);
   const overdueCount = needsYou.actions.filter((action) => action.dueInDays !== undefined && action.dueInDays < 0).length;
   const quietLine =
-    needsYou.attentionTotal === 0 ? quietMorningLine(spotlight.comingUp, todayIsoDate()) : null;
+    needsYou.attentionTotal === 0 ? quietMorningLine(comingUp, todayIsoDate()) : null;
   const backdrop = backdropSetting?.image && backdropSetting.showOnHome
     ? { imageVersion: backdropSetting.version, focus: backdropSetting.focus }
     : null;
 
   // Same rule as the calendar page itself.
   const canOpenCalendar =
-    capabilities?.canAny(
+    capabilities.canAny(
       "leave.manage",
       "people.manage",
       "leave.approve",
       "people.directory.view",
       "leave.request",
-    ) ?? false;
+    );
 
   const quickActions = [
-    capabilities?.can("people.manage")
+    capabilities.can("people.manage")
       ? { href: "/people/employees/new", label: "Add a person", icon: UserPlus }
       : null,
-    capabilities?.employeeId
+    capabilities.employeeId
       ? { href: "/me/leave/new", label: "Request my leave", icon: CalendarPlus }
       : null,
-    capabilities?.can("leave.manage")
+    capabilities.can("leave.manage")
       ? { href: "/people/leave/new", label: "Leave for an employee", icon: CalendarPlus }
       : null,
-    capabilities?.can("payroll.manage")
+    capabilities.can("payroll.manage")
       ? { href: "/payroll/runs/new", label: "Start a pay period", icon: Wallet }
       : null,
-    capabilities?.can("assets.manage")
+    capabilities.can("assets.manage")
       ? { href: "/assets/new", label: "Register an asset", icon: PackagePlus }
       : null,
-    capabilities?.can("inventory.issue") || capabilities?.can("inventory.receive")
+    capabilities.can("inventory.issue") || capabilities.can("inventory.receive")
       ? { href: "/assets/inventory/quick", label: "Quick issue and receive", icon: ScanBarcode }
       : null,
     dashboard.canViewPayroll || dashboard.canViewPeople
@@ -222,7 +230,7 @@ export async function DashboardPage() {
     </section>
   );
 
-  const forYou = signals?.forYou ?? [];
+  const forYou = signals.forYou;
   const forYouCard = forYou.length > 0 ? (
     <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
       <h2 id="for-you" className="text-base font-semibold text-heading">
@@ -289,7 +297,7 @@ export async function DashboardPage() {
               }
             : {}),
           ...(quickActions.length > 0 ? { "quick-actions": quickActionsStrip } : {}),
-          ...(capabilities?.employeeId || forYou.length > 0 ? { "for-you": forYouCard } : {}),
+          ...(capabilities.employeeId || forYou.length > 0 ? { "for-you": forYouCard } : {}),
           announcements,
           // Board members have no help desk.
           ...(help ? { help } : {}),

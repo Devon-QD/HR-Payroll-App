@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requestCache } from "@/src/lib/request-memo";
 import { renderAnnouncementMarkdown, announcementPlainText } from "@/src/modules/communication/announcements/lib/announcement-markdown";
 import {
   type AnnouncementStatusValue,
@@ -97,7 +98,9 @@ export type ReaderAnnouncement = {
 };
 
 /** Announcements this user can read (active recipient of a published one). */
-export async function listAnnouncementsForReader(userId: string, organizationId: string): Promise<ReaderAnnouncement[]> {
+export const listAnnouncementsForReader = requestCache(loadAnnouncementsForReader);
+
+async function loadAnnouncementsForReader(userId: string, organizationId: string): Promise<ReaderAnnouncement[]> {
   const rows = await prisma.announcement.findMany({
     where: {
       organizationId,

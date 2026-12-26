@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import { prisma } from "@/lib/prisma";
 import type { LifecycleKind } from "@/src/core/lifecycle/requirement-catalogue";
@@ -48,7 +48,7 @@ const DONE_DAYS = 60;
  * through their department or role. HR also gets the ones that need HR: to
  * check, or blocked. To do, Home and Me all read this, so they always agree.
  */
-export const getMyLifecycleTasks = cache(async function getMyLifecycleTasks(): Promise<MyLifecycleTask[]> {
+export const getMyLifecycleTasks = requestCache(async function getMyLifecycleTasks(): Promise<MyLifecycleTask[]> {
   const [viewer, organizationId] = await Promise.all([getUserCapabilities(), getSessionOrganizationId()]);
   if (!viewer || !organizationId) return [];
   const isHr = viewer.can("people.manage");

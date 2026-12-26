@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -433,7 +433,7 @@ function toListItem(row: ListRow, capabilities: UserCapabilities): AppraisalList
 }
 
 /** Round appraisals the viewer is part of (theirs, as supervisor, or on the HR / GM route). */
-export const getMyAppraisals = cache(async function getMyAppraisals() {
+export const getMyAppraisals = requestCache(async function getMyAppraisals() {
   const [capabilities, organizationId] = await Promise.all([getUserCapabilities(), getSessionOrganizationId()]);
   if (!capabilities || !organizationId) return null;
   const isHr = capabilities.permissions.includes(APPRAISAL_HR_PERMISSION);

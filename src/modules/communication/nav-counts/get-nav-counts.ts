@@ -5,7 +5,7 @@ import { countWaitingPolicies, countWaitingSignatures } from "@/src/modules/sign
 import { getAnnouncementHighlights } from "@/src/modules/communication/announcements/data/get-announcements";
 import { deskWhere, getDeskViewer } from "@/src/modules/communication/helpdesk/data/get-help-desk";
 import { DESKS } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
-import { getInbox } from "@/src/modules/communication/inbox/data/get-inbox";
+import { getInboxForCounts } from "@/src/modules/communication/inbox/data/get-inbox";
 import {
   countUnreadMessages,
   getMessagingViewer,
@@ -51,7 +51,7 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
   const [inbox, direct, helpRequests, helpDesk, announcements, signOff] = await Promise.all([
     safe(async () => {
       const [todo, unreadUrls] = await Promise.all([
-        getInbox(),
+        getInboxForCounts(),
         prisma.notificationRecipient.findMany({
           where: { userId: user.id, status: "UNREAD", notificationId: { notIn: await goneNotificationIds(user.id) } },
           select: { notification: { select: { actionUrl: true } } },

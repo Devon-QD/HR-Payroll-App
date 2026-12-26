@@ -1,5 +1,5 @@
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -50,7 +50,7 @@ export type DeskViewer = {
 };
 
 /** Who is looking, and what they may do on the help desk. */
-export const getDeskViewer = cache(async function getDeskViewer(): Promise<DeskViewer> {
+export const getDeskViewer = requestCache(async function getDeskViewer(): Promise<DeskViewer> {
   const [user, capabilities] = await Promise.all([requireCurrentUser(), getUserCapabilities()]);
   const permissions = capabilities?.permissions ?? [];
   const isBoard = user.employee?.workforceCategory === "BOARD";

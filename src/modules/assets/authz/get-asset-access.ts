@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { requestCache } from "@/src/lib/request-memo";
 import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
@@ -164,7 +164,7 @@ async function loadAssetAccess(): Promise<AssetAccess | null> {
 }
 
 /** Deduped per request. Null when signed out. Ignores the feature flag. */
-export const getAssetAccess = cache(loadAssetAccess);
+export const getAssetAccess = requestCache(loadAssetAccess);
 
 export type AssetAccessDenial = { ok: false; status: 401 | 403 | 404 };
 

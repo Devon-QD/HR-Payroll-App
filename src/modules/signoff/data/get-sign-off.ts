@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requestCache } from "@/src/lib/request-memo";
 import { todayIsoDate } from "@/src/lib/today";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -730,8 +731,12 @@ export async function getPersonPolicies(user: { organizationId: string; employee
 
 /** Policies (not contracts) this person still has to do. */
 export async function listWaitingPolicies(user: { organizationId: string; employeeId: string | null }): Promise<WaitingPolicy[]> {
-  return (await getPersonPolicies(user)).waiting;
+  return waitingPolicies(user.organizationId, user.employeeId);
 }
+
+/** The menu, Home and To do each ask: read once per request. */
+const waitingPolicies = requestCache(async (organizationId: string, employeeId: string | null) =>
+  (await getPersonPolicies({ organizationId, employeeId })).waiting);
 
 /** How many of those there are. */
 export async function countWaitingPolicies(user: { organizationId: string; employeeId: string | null }): Promise<number> {

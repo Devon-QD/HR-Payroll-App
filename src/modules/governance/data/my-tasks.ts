@@ -1,5 +1,6 @@
 /** Waiting work on the governance engine: whose it is, and why. */
 import { prisma } from "@/lib/prisma";
+import { requestCache } from "@/src/lib/request-memo";
 import { CHANGE_LABEL, LEAVE_CHANGE, type ChangeKind } from "@/src/modules/governance/services/leave-change-subject";
 import { inDates, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 
@@ -40,6 +41,14 @@ type Explanation = { trace?: { ok: boolean; note: string }[]; note?: string; onB
  * The decision itself is checked again by the engine.
  */
 export async function listGovernedTasks(viewer: Viewer, scope: "mine" | "all", subjectIds?: string[]): Promise<GovernedTask[]> {
+  // Home, To do and the menu counts ask for the full list several times over: read it once per request.
+  return subjectIds ? loadGovernedTasks(viewer, scope, subjectIds) : allGovernedTasks(viewer.userId, viewer.organizationId, viewer.permissions.join(","), scope);
+}
+
+const allGovernedTasks = requestCache((userId: string, organizationId: string, permissions: string, scope: "mine" | "all") =>
+  loadGovernedTasks({ userId, organizationId, permissions: permissions ? permissions.split(",") : [] }, scope));
+
+async function loadGovernedTasks(viewer: Viewer, scope: "mine" | "all", subjectIds?: string[]): Promise<GovernedTask[]> {
   const now = new Date();
   const covers = (await prisma.workflowDelegation.findMany({ where: { organizationId: viewer.organizationId, toUserId: viewer.userId, kind: "DELEGATION", revokedAt: null }, select: { fromUserId: true, startsOn: true, endsOn: true, requestTypes: true } })).filter((c) => inDates(now, c.startsOn, c.endsOn));
   const coveredIds = [...new Set(covers.map((c) => c.fromUserId))];

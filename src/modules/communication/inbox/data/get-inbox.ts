@@ -10,7 +10,14 @@ import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { listFields } from "@/src/core/dashboard/get-needs-you-actions";
-import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import {
+  getHomeContractsExpiring,
+  getHomePersonalChanges,
+  getHomeProbationsEnding,
+  getHomeStockRequests,
+  getHomeViewer,
+} from "@/src/core/dashboard/home-lists";
+import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
@@ -378,10 +385,15 @@ async function payrollItems(userId: string, organizationId: string, permissions:
 
 /** Contract and probation reminders that exist today (same rules as "Needs you"). */
 async function reminderItems(): Promise<InboxItem[]> {
-  const home = await getOperationalHomeDashboard();
-  if (!home || !home.canViewContracts) return [];
+  const viewer = await getHomeViewer();
+  if (!viewer?.canViewContracts) return [];
+  const [contractsExpiring, probationsEnding, probationWarningDays] = await Promise.all([
+    getHomeContractsExpiring(),
+    getHomeProbationsEnding(),
+    getProbationWarningDays(viewer.organizationId),
+  ]);
   const items: InboxItem[] = [];
-  for (const c of home.contractsExpiring) {
+  for (const c of contractsExpiring) {
     items.push({
       key: `contract:${c.id}:${c.endDate}`,
       type: "contract",
@@ -399,8 +411,8 @@ async function reminderItems(): Promise<InboxItem[]> {
       ref: { contractId: c.id, employeeId: c.employeeId },
     });
   }
-  for (const p of home.probationsEnding) {
-    if (p.daysUntilEnd > home.probationWarningDays) continue;
+  for (const p of probationsEnding) {
+    if (p.daysUntilEnd > probationWarningDays) continue;
     items.push({
       key: `probation:${p.id}:${p.probationEndDate}`,
       type: "probation",
@@ -410,7 +422,7 @@ async function reminderItems(): Promise<InboxItem[]> {
       personName: p.employeeName,
       subtitle: `${p.positionTitle} · ${p.daysUntilEnd < 0 ? "ended" : "ends"} ${formatDisplayDate(p.probationEndDate)} · confirm, extend or end`,
       at: todayIsoDate() + "T00:00:00.000Z",
-      href: home.canDecideProbation
+      href: viewer.canDecideProbation
         ? probationDecisionHref(p.employeeId, p.id)
         : `/people/employees/${p.employeeId}/contracts/${p.id}`,
       urgency: p.daysUntilEnd <= 7 ? "high" : "medium",
@@ -425,10 +437,9 @@ async function reminderItems(): Promise<InboxItem[]> {
 
 /** Personal details changes and stock requests to decide: the same ones Home lists. */
 async function requestItems(): Promise<InboxItem[]> {
-  const home = await getOperationalHomeDashboard();
-  if (!home) return [];
+  const [personalChanges, stockRequests] = await Promise.all([getHomePersonalChanges(), getHomeStockRequests()]);
   const today = todayIsoDate();
-  const changes = (home.personalChangeRequests ?? []).map((change) => ({
+  const changes = personalChanges.map((change) => ({
     key: `change:${change.id}`,
     type: "change" as const,
     tab: "todo" as const,
@@ -444,7 +455,7 @@ async function requestItems(): Promise<InboxItem[]> {
     canMarkDone: false,
     ref: { changeRequestId: change.id, employeeId: change.employeeId },
   }));
-  const stock = (home.stockRequestsWaiting?.toDecide ?? []).map((request) => {
+  const stock = stockRequests.toDecide.map((request) => {
     const late = request.neededBy !== null && request.neededBy <= today;
     return {
       key: `stock:${request.id}`,
@@ -743,14 +754,25 @@ export type InboxData = {
  * Everything in the viewer's unified inbox. Each source keeps its own
  * permission rules; Board members never appear (HR sources exclude them).
  */
-export const getInbox = cache(async function getInbox(): Promise<InboxData> {
+export const getInbox = cache(() => loadInbox());
+
+/**
+ * For the menu counts: the same To do items, without the leave that is only
+ * waiting on others or already decided. Those are never unread, so no count
+ * changes; `items` is not the full list.
+ */
+export function getInboxForCounts(): Promise<InboxData> {
+  return loadInbox({ todoOnly: true });
+}
+
+async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
   const [user, capabilities] = await Promise.all([requireCurrentUser(), getUserCapabilities()]);
   const permissions = capabilities?.permissions ?? [];
   const organizationId = user.organizationId;
 
   const settled = await Promise.allSettled([
     leaveToDo(),
-    leaveWaitingAndDone(user.id, user.employeeId, organizationId),
+    todoOnly ? [] : leaveWaitingAndDone(user.id, user.employeeId, organizationId),
     payrollItems(user.id, organizationId, permissions),
     reminderItems(),
     requestItems(),
@@ -784,4 +806,4 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
   });
   const items = applyInboxState(deduped, new Map(states.map((s) => [s.itemKey, s])));
   return { userId: user.id, items, counts: countInbox(items) };
-});
+}
