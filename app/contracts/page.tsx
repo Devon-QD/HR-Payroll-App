@@ -563,10 +563,12 @@ export default async function ContractsPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [capabilities, params, dashboard] = await Promise.all([
+  const params = await searchParams;
+  // Only the Ended tab and the board show contracts that are over.
+  const showsEnded = parseViewFilter(params.view, params.expiring) === "expired" || params.layout === "board";
+  const [capabilities, dashboard] = await Promise.all([
     requireContractViewAccess(),
-    searchParams,
-    getContractMonitoringDashboard(),
+    getContractMonitoringDashboard({ scope: showsEnded ? "all" : "live" }),
   ]);
   const canManageContracts = capabilities.canAny(
     "contracts.manage",
@@ -642,7 +644,7 @@ export default async function ContractsPage({
 
   // Everyone's, whatever the list below is narrowed to.
   const currentCount = allContracts.filter(isActiveMonitoringContract).length;
-  const endedCount = allContracts.filter(isExpiredMonitoringContract).length;
+  const endedCount = dashboard.endedCount;
   const decisions = contractsToDecide(allContracts);
   const photos = await getProfilePhotoSrcMap(
     [...new Set(allContracts.map((contract) => contract.employeeId))].filter((id) => canViewProfilePhoto(capabilities, id)),

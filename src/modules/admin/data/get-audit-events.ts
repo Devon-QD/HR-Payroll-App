@@ -75,6 +75,8 @@ function parseEndDate(value?: string): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
+const filterChoices = (values: string[]) => [...new Set(values)].sort();
+
 export async function getAuditEvents(
   filters: AuditFilters,
 ): Promise<AuditTrailData> {
@@ -164,7 +166,7 @@ export async function getAuditEvents(
     ],
   };
 
-  const [rawEvents, total, modules, actions, entityTypes] = await Promise.all([
+  const [rawEvents, total, kinds] = await Promise.all([
     prisma.auditEvent.findMany({
       where,
       orderBy: {
@@ -200,37 +202,11 @@ export async function getAuditEvents(
       where,
     }),
 
-    prisma.auditEvent.findMany({
+    // Every kind of record once, for the filters. The database picks them out;
+    // `distinct` would send every audit record here first.
+    prisma.auditEvent.groupBy({
+      by: ["moduleKey", "action", "entityType"],
       where: orgScope,
-      distinct: ["moduleKey"],
-      orderBy: {
-        moduleKey: "asc",
-      },
-      select: {
-        moduleKey: true,
-      },
-    }),
-
-    prisma.auditEvent.findMany({
-      where: orgScope,
-      distinct: ["action"],
-      orderBy: {
-        action: "asc",
-      },
-      select: {
-        action: true,
-      },
-    }),
-
-    prisma.auditEvent.findMany({
-      where: orgScope,
-      distinct: ["entityType"],
-      orderBy: {
-        entityType: "asc",
-      },
-      select: {
-        entityType: true,
-      },
     }),
   ]);
 
@@ -266,9 +242,9 @@ export async function getAuditEvents(
     pageSize: PAGE_SIZE,
     totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     filters: {
-      modules: modules.map((item) => item.moduleKey),
-      actions: actions.map((item) => item.action),
-      entityTypes: entityTypes.map((item) => item.entityType),
+      modules: filterChoices(kinds.map((kind) => kind.moduleKey)),
+      actions: filterChoices(kinds.map((kind) => kind.action)),
+      entityTypes: filterChoices(kinds.map((kind) => kind.entityType)),
     },
   };
 }

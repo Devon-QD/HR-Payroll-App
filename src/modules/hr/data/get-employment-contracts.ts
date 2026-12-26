@@ -776,21 +776,17 @@ export type ContractMonitoringRecord = {
 
 export type ContractMonitoringDashboard = {
   contracts: ContractMonitoringRecord[];
-  summary: {
-    active: number;
-    pendingApproval: number;
-    awaitingSignature: number;
-    draft: number;
-    expiringWithin30Days: number;
-    expiringWithin60Days: number;
-    expiringWithin90Days: number;
-    /** Ended undecided, or ending within the probation warning window. */
-    probationEndingSoon: number;
-    expired: number;
-    missingEndDate: number;
-    estimatedNetGratuityExposure: string;
-  };
+  /** Every ended contract, also when `contracts` leaves the old ones out. */
+  endedCount: number;
 };
+
+/** Being prepared, approved or signed: not in force yet. */
+const CONTRACT_WORKFLOW_STATUSES = [
+  "DRAFT",
+  "PENDING_APPROVAL",
+  "APPROVED",
+  "AWAITING_SIGNATURE",
+] as const;
 
 function contractExpiryCategory(
   daysUntilExpiry: number | null,
@@ -842,38 +838,39 @@ function probationMonitorCategory(
   return "LATER";
 }
 
-export async function getContractMonitoringDashboard(): Promise<ContractMonitoringDashboard> {
+/**
+ * `scope: "live"` reads only the contracts in force and those being prepared,
+ * so the Contracts page does not slow down as old contracts add up.
+ */
+export async function getContractMonitoringDashboard({
+  scope = "all",
+}: { scope?: "all" | "live" } = {}): Promise<ContractMonitoringDashboard> {
   const sessionOrganizationId = await getSessionOrganizationId();
   const organization = sessionOrganizationId
     ? { id: sessionOrganizationId }
     : null;
 
   if (!organization) {
-    return {
-      contracts: [],
-      summary: {
-        active: 0,
-        pendingApproval: 0,
-        awaitingSignature: 0,
-        draft: 0,
-        expiringWithin30Days: 0,
-        expiringWithin60Days: 0,
-        expiringWithin90Days: 0,
-        probationEndingSoon: 0,
-        expired: 0,
-        missingEndDate: 0,
-        estimatedNetGratuityExposure: "0.00",
-      },
-    };
+    return { contracts: [], endedCount: 0 };
   }
 
-  const contracts = await prisma.employmentContract.findMany({
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  // Board engagements are payroll's (Payroll → Board members).
+  const employee = { organizationId: organization.id, ...staffOnlyEmployeeWhere() };
+
+  const endedCountQuery = prisma.employmentContract.count({
     where: {
-      employee: {
-        organizationId: organization.id,
-        // Board engagements are payroll's (Payroll → Board members).
-        ...staffOnlyEmployeeWhere(),
-      },
+      employee,
+      OR: [{ endDate: { lt: today } }, { status: { in: ["EXPIRED", "TERMINATED"] } }],
+    },
+  });
+  const contractsQuery = prisma.employmentContract.findMany({
+    where: {
+      employee,
+      ...(scope === "live"
+        ? { OR: [{ isCurrent: true }, { status: { in: [...CONTRACT_WORKFLOW_STATUSES] } }] }
+        : {}),
     },
     orderBy: [
       {
@@ -964,9 +961,11 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
     },
   });
 
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const probationWarningDays = await getProbationWarningDays(organization.id);
+  const [contracts, endedCount, probationWarningDays] = await Promise.all([
+    contractsQuery,
+    endedCountQuery,
+    getProbationWarningDays(organization.id),
+  ]);
 
   const policyCache = new Map<
     string,
@@ -1089,54 +1088,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
   }),
   );
 
-  const currentRecords = records.filter((contract) => contract.isCurrent);
-
-  const estimatedNetGratuityExposure = currentRecords.reduce(
-    (total, contract) => total + Number(contract.estimatedNetGratuity ?? 0),
-    0,
-  );
-
-  return {
-    contracts: records,
-    summary: {
-      active: currentRecords.filter((contract) => contract.status === "ACTIVE")
-        .length,
-      pendingApproval: records.filter(
-        (contract) => contract.status === "PENDING_APPROVAL",
-      ).length,
-      awaitingSignature: records.filter(
-        (contract) =>
-          contract.status === "APPROVED" ||
-          contract.status === "AWAITING_SIGNATURE",
-      ).length,
-      draft: records.filter((contract) => contract.status === "DRAFT").length,
-      expiringWithin30Days: currentRecords.filter(
-        (contract) => contract.expiryCategory === "WITHIN_30_DAYS",
-      ).length,
-      expiringWithin60Days: currentRecords.filter(
-        (contract) => contract.expiryCategory === "WITHIN_60_DAYS",
-      ).length,
-      expiringWithin90Days: currentRecords.filter(
-        (contract) => contract.expiryCategory === "WITHIN_90_DAYS",
-      ).length,
-      probationEndingSoon: currentRecords.filter(
-        (contract) =>
-          contract.isCurrent &&
-          (contract.probationCategory === "ENDING_SOON" ||
-            contract.probationCategory === "ENDED"),
-      ).length,
-      expired: records.filter(
-        (contract) =>
-          contract.expiryCategory === "EXPIRED" ||
-          contract.status === "EXPIRED" ||
-          contract.status === "TERMINATED",
-      ).length,
-      missingEndDate: currentRecords.filter(
-        (contract) => contract.expiryCategory === "NO_END_DATE",
-      ).length,
-      estimatedNetGratuityExposure: estimatedNetGratuityExposure.toFixed(2),
-    },
-  };
+  return { contracts: records, endedCount };
 }
 
 export type AllowanceCategoryRecord = {
