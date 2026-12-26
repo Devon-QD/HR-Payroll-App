@@ -43,7 +43,7 @@ test("payslips are released in the app and never called undelivered", async ({ p
     for (const id of ids.slice(0, 8)) {
       await page.goto(`/payroll/runs/${id}/payslips`);
       await expect(page.getByText("Included payslips")).toBeVisible({ timeout: SETTLE });
-      if ((await page.getByText("Release & delivery").count()) > 0) { path = `/payroll/runs/${id}/payslips`; break; }
+      if ((await page.getByText("Release and email").count()) > 0) { path = `/payroll/runs/${id}/payslips`; break; }
     }
   }
   expect(path, "a posted run").not.toBeNull();
@@ -54,6 +54,11 @@ test("payslips are released in the app and never called undelivered", async ({ p
   const release = page.getByRole("button", { name: "Release payslips" });
   if (await release.isVisible()) {
     await release.click();
+    // It asks first: "Not yet" releases nothing.
+    await page.getByRole("dialog").getByRole("button", { name: "Not yet" }).click();
+    await expect(release).toBeVisible();
+    await release.click();
+    await page.getByRole("dialog").getByRole("button", { name: /^Release \d+ payslips?$/ }).click();
     await expect(page.getByText(/Released \d+ payslips?\. Each person can now open theirs/).first()).toBeVisible({ timeout: SETTLE });
   }
   await expect(page.getByRole("button", { name: "Payslips released" })).toBeVisible({ timeout: SETTLE });
