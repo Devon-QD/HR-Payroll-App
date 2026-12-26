@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { Socket } from "node:net";
 
 /**
@@ -98,13 +99,17 @@ export async function assertCleanUpload(bytes: Uint8Array): Promise<void> {
   }
 }
 
-const text = (value: string) => new TextEncoder().encode(value);
+/** A one-word Word file: the first real one is the slowest scan (2.9 s, measured 2026-12-26; a photo or PDF is quick). */
+const WARM_UP_WORD_FILE =
+  "UEsDBBQAAAAIAFuYml0G8pnQggAAAKEAAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbCWOSQ7CMAxFrxJlTx1YsEBJuqDcgAtYkTuITEoMKrcnoUv7/e9nPe7Biw+VuqVo5HlQcrT6+c1URSOxGrky5xtAdSsFrEPKFBuZUwnIbSwLZHQvXAguSl3BpcgU+cT9hrR6ohnfnsVjb+vD0upS3I9cVxmJOfvNITcMnYLV8H/C/gBQSwMEFAAAAAgAW5iaXXRoaQuCAAAArgAAABEAAAB3b3JkL2RvY3VtZW50LnhtbEXOMQ7DIAwF0KtE7I1phw4RIcfoTIEmSDFGhoT29g3p0OVZX1+2rKY3rt3uOQeKo7j2Ukxa1cGR3dDH0h11zEMdxVJKGgCyXTya3FPy8ehexGjKEXmGSuwSk/U5hzjjCjcp74AmRNFOPsl92kwNbhT9MIyXLSloocmn6fS3AP9n9BdQSwMEFAAAAAgAW5iaXdeoTRq+AQAAdgIAABUAAAB3b3JkL21lZGlhL2ltYWdlMS5qcGf7f+P/AwYBLzdPNwZGRgYGRiBk+H+bwZlBWkhEXERQWlxMXE5GWkHDSVtDVVUj0MrWwCkhNDUlPjQ2OqtiZmNW4YTi6NjWrW0T5i1evXZ1esOek7uWHZ+5YvUSkCGMMnJyGsoaftrafkvyYvOWkAz+H2AQ5GAQYBBgZlRiYBJkZBZk/H+EQR7oTlZGMGCAAkYmZhZWNnYOTi5uoIKtAgxMjMzMTCzMrKwsLEDZWqA8A4sgq5CioSObcGAiu1KhiFHjxIUcyk4bD4oGXfygYpxU1MTJJSYuISmlqqauoallYmpmbmFp5ezi6ubu4ekVHBIaFh4RGZWckpqWnpGZVVxSWlZeUVnV3NLa1t7R2TVp8pSp06bPmDlr0eIlS5ctX7Fy1abNW7Zu275j565Dh48cPXb8xMlTly5fuXrt+o2btx4+evzk6bPnL16++vjp85ev377/+PkL5C9GBmZGGMDqL0Ggv5hYWJhZ2EH+YmQqBykQZGFVNGQTcgxkTywUVjJq5BBxmrhw40FOZeOgD6JJRRe5xFRMHqp+BHkN7DPiPNZEls/gHkP46xYDDzMjMPKYBRnsGV6uWNTF8P8mAFBLAQIUAxQAAAAIAFuYml0G8pnQggAAAKEAAAATAAAAAAAAAAAAAACAAQAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQDFAAAAAgAW5iaXXRoaQuCAAAArgAAABEAAAAAAAAAAAAAAIABswAAAHdvcmQvZG9jdW1lbnQueG1sUEsBAhQDFAAAAAgAW5iaXdeoTRq+AQAAdgIAABUAAAAAAAAAAAAAAIABZAEAAHdvcmQvbWVkaWEvaW1hZ2UxLmpwZ1BLBQYAAAAAAwADAMMAAABVAwAAAAA=";
 
-/** The smallest file of each kind people upload, so each kind's rules are read. */
-const WARM_UP_FILES = [
-  text("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"),
-  Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  Uint8Array.from([0x50, 0x4b, 0x05, 0x06, ...new Array<number>(18).fill(0)]), // an empty zip: Word and Excel files are zips
+/**
+ * Random data makes the scanner walk most of its list, and makes each file new
+ * to it: it remembers files it has seen and would skip them.
+ */
+const warmUpFiles = () => [
+  Buffer.concat([Buffer.from(WARM_UP_WORD_FILE, "base64"), randomBytes(16)]),
+  Buffer.concat([Buffer.from("%PDF-1.4\n"), randomBytes(1024 * 1024), Buffer.from("\n%%EOF\n")]),
 ];
 const WARM_FOR_MS = 10 * 60_000;
 
@@ -122,7 +127,7 @@ export function warmScanner(config = scannerConfig(), now = Date.now()): Promise
   if (!config || now < warmUntil) return Promise.resolve();
   warming ??= (async () => {
     try {
-      for (const file of WARM_UP_FILES) await scanBytes(file, config);
+      for (const file of warmUpFiles()) await scanBytes(file, config);
       warmUntil = Date.now() + WARM_FOR_MS;
     } catch (error) {
       console.warn("[virus-scan] warm-up:", error instanceof Error ? error.message : error);

@@ -74,10 +74,10 @@ describe("virus scanning", () => {
     let scans = 0;
     server!.on("connection", () => scans++);
     await Promise.all([warmScanner(config), warmScanner(config)]);
-    expect(scans).toBe(3);
+    expect(scans).toBe(2);
     await warmScanner(config);
-    expect(scans).toBe(3);
+    expect(scans).toBe(2);
     await warmScanner(config, Date.now() + 11 * 60_000);
-    expect(scans).toBe(6);
+    expect(scans).toBe(4);
   });
 });

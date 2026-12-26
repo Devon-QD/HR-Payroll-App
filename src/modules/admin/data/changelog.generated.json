@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.261.0",
+    "title": "Guides for the everyday tasks",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**New guides:** request leave, get your TD4, ask for stock, run payroll, TD4s at the end of the year, issue stock, and issue what someone asked for. They are on the Guides page for the people they apply to, and Help on those pages opens the matching one.",
+                "children": []
+              },
+              {
+                "text": "**The audit trail opens faster.** Its filters no longer read every audit record three times.",
+                "children": []
+              },
+              {
+                "text": "**Contracts opens faster.** The Current tab loads only contracts in force or being prepared. The Ended tab and the board still show everything.",
+                "children": []
+              },
+              {
+                "text": "**The first upload of a Word file is quicker.** The virus scanner wakes up when someone starts on a form that takes a file. Every file is still scanned before it is saved.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "No change to records, figures or who can see what."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.260.0",
     "title": "Tables you can read on a phone",
     "sections": [
