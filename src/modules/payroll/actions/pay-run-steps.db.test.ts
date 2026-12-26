@@ -339,6 +339,101 @@ describe.skipIf(!url)("A pay run from start to finish (database)", () => {
     expect(await prisma.payslip.count({ where: { organizationId: org.organizationId } })).toBe(6);
   });
 
+  describe("numbers of cancelled pay runs", () => {
+    const number = async (id: string) => (await load(id)).runNumber.split("-").at(-1);
+    const make = async (month: string) => {
+      await as("fin");
+      expect(await press(runs.createMonthlyPayPeriod, { ...OCTOBER, periodKey: month })).toBeUndefined();
+      return browser.redirected.split("?")[0]!.split("/").at(-1)!;
+    };
+    const cancel = (payRunId: string) => works("fin", runs.deleteDraftPayRun, { payRunId });
+    const counter = async () => Number((await prisma.numberingSequence.findFirstOrThrow({ where: { organizationId: org.organizationId, sequenceCode: "PAY_RUN" } })).currentNumber);
+    const setCounter = (currentNumber: number) => prisma.numberingSequence.updateMany({ where: { organizationId: org.organizationId, sequenceCode: "PAY_RUN" }, data: { currentNumber } });
+
+    it("gives the next run the number of a cancelled one, draft or approved, and still shows who cancelled it", async () => {
+      await make("2026-09");
+      const october = await create();
+      await cancel(october);
+      expect(await counter()).toBe(1);
+      const again = await create();
+      expect(await number(again)).toBe("00002");
+      await calculate(again);
+      await approve(again);
+      await cancel(again);
+      expect(await number(await create())).toBe("00002");
+      expect((await history(october)).at(-1)).toEqual([org.user.fin, expect.stringMatching(/^Deleted draft pay run .*-00002 for October 2026/)]);
+      expect((await history(again)).at(-1)).toEqual([org.user.fin, expect.stringMatching(/^Deleted approved pay run .*-00002 for October 2026/)]);
+    });
+
+    it("leaves the gap while a later run exists, and closes it when that one is cancelled too", async () => {
+      await make("2026-08");
+      const september = await make("2026-09");
+      const october = await create();
+      await cancel(september);
+      expect(await counter()).toBe(3);
+      const november = await make("2026-11");
+      expect(await number(november)).toBe("00004");
+      await cancel(november);
+      await cancel(october);
+      expect(await counter()).toBe(1);
+      expect(await number(await create())).toBe("00002");
+    });
+
+    it("never uses a posted run's number again", async () => {
+      const october = await create();
+      await calculate(october);
+      await approve(october);
+      await post(october);
+      const { runNumber } = await load(october);
+      await works("fin", runs.deleteDraftPayRun, { payRunId: october, confirmRunNumber: runNumber });
+      await cancel(await create());
+      expect(await counter()).toBe(1);
+      expect(await number(await create())).toBe("00002");
+    });
+
+    it("closes a gap left by runs cancelled before this was added", async () => {
+      await create();
+      await cancel(await make("2026-11"));
+      await cancel(await make("2026-12"));
+      await setCounter(2);
+      expect(await number(await make("2026-11"))).toBe("00002");
+    });
+
+    it("keeps a gap an administrator made in Settings", async () => {
+      await create();
+      await setCounter(99);
+      const november = await make("2026-11");
+      expect(await number(november)).toBe("00100");
+      await cancel(november);
+      expect(await number(await make("2026-11"))).toBe("00100");
+    });
+
+    it("gives everybody their own number when runs are made and cancelled at once", async () => {
+      const october = await create();
+      await as("fin");
+      await Promise.all([
+        press(runs.deleteDraftPayRun, { payRunId: october }),
+        ...["2026-08", "2026-09", "2026-11"].map((periodKey) => press(runs.createMonthlyPayPeriod, { ...OCTOBER, periodKey })),
+      ]);
+      const left = await prisma.payRun.findMany({ where: { organizationId: org.organizationId }, select: { runNumber: true } });
+      expect(left).toHaveLength(3);
+      expect(new Set(left.map((run) => run.runNumber)).size).toBe(3);
+    });
+
+    it("does not cancel a run that was posted a moment before", async () => {
+      const october = await create();
+      const lookUp = prisma.payRun.findFirst.bind(prisma.payRun);
+      const spy = vi.spyOn(prisma.payRun, "findFirst").mockImplementation(((args: Parameters<typeof lookUp>[0]) => lookUp(args).then(async (found) => {
+        await prisma.payRun.update({ where: { id: october }, data: { status: "POSTED" } });
+        return found;
+      })) as unknown as typeof prisma.payRun.findFirst);
+      await as("fin");
+      const result = await press(runs.deleteDraftPayRun, { payRunId: october }).finally(() => spy.mockRestore());
+      refused(result, "just changed by someone else");
+      expect((await load(october)).status).toBe("POSTED");
+    });
+  });
+
   it("posts once when it is pressed twice, and takes the loan once", async () => {
     const owes = await loan("ao1");
     const id = await create();

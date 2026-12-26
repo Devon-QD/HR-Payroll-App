@@ -360,9 +360,12 @@ function DeletePayRunButton({
                 What posting changed is put back: loan balances, leave paid
                 out, expense claims and gratuity. If the bank was already told
                 to pay, that money has still gone out, and paying the month
-                again would pay people twice. This can&apos;t be undone.
+                again would pay people twice. Its number won&apos;t be used
+                again. This can&apos;t be undone.
               </>
-            ) : null}
+            ) : (
+              " If this is the newest pay run, the next one takes its number."
+            )}
           </DialogDescription>
         </DialogHeader>
         {isFrozen ? (

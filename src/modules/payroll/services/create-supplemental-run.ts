@@ -2,7 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
-import { allocateSystemReference } from "@/src/modules/numbering/services/numbering-service";
+import { takePayRunNumber } from "@/src/modules/payroll/services/pay-run-number";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import {
   aggregatePayRunTotals,
@@ -184,11 +184,7 @@ export async function createSupplementalRun(input: {
       if (refusal) {
         throw new ConcurrentChangeError(refusal);
       }
-      const runNumber = await allocateSystemReference(transaction, {
-        organizationId: organization.id,
-        sequenceCode: "PAY_RUN",
-        missingError: "Pay run numbers haven't been set up yet. Ask an administrator to set up the pay run numbering in Settings.",
-      });
+      const runNumber = await takePayRunNumber(transaction, organization.id);
 
       const payRun = await transaction.payRun.create({
         data: {

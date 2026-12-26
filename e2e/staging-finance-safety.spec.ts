@@ -40,6 +40,16 @@ async function openDraftRun(page: Page): Promise<{ path: string; monthKey: strin
   throw new Error("no month without a pay run");
 }
 
+async function cancelRun(page: Page, path: string) {
+  await page.goto(path);
+  await page.getByRole("button", { name: "More pay run actions" }).first().click();
+  await page.getByRole("menuitem", { name: "Delete draft" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("the next one takes its number");
+  await dialog.getByRole("button", { name: "Delete pay run" }).click();
+  await page.waitForURL((url) => url.pathname === "/payroll/runs", { timeout: SETTLE });
+}
+
 test("pay runs name each step, and a rate save lists the open runs it recalculates", async ({ page }) => {
   test.setTimeout(240_000);
   await signIn(page);
@@ -78,12 +88,23 @@ test("pay runs name each step, and a rate save lists the open runs it recalculat
     expect(new URL(page.url()).pathname).toBe("/payroll/settings/paye/new");
     await expect(page.locator("#sourceReference")).toHaveValue("e2e: not saved");
   } finally {
-    await page.goto(run.path);
-    await page.getByRole("button", { name: "More pay run actions" }).first().click();
-    await page.getByRole("menuitem", { name: "Delete draft" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Delete pay run" }).click();
-    await page.waitForURL((url) => url.pathname === "/payroll/runs", { timeout: SETTLE });
+    await cancelRun(page, run.path);
   }
+});
+
+test("the next pay run takes the number of a cancelled one", async ({ page }) => {
+  test.setTimeout(240_000);
+  await signIn(page);
+  const numbers: string[] = [];
+  for (let round = 0; round < 2; round += 1) {
+    const run = await openDraftRun(page);
+    const number = page.locator("main").getByText(/\bPAY-\d{6}\b/).filter({ visible: true }).first();
+    await expect(number).toBeVisible({ timeout: SETTLE });
+    numbers.push((await number.innerText()).match(/PAY-\d{6}/)![0]);
+    await cancelRun(page, run.path);
+    await expect(page.getByText(`Pay run ${numbers[round]} deleted.`).first()).toBeVisible({ timeout: SETTLE });
+  }
+  expect(numbers[1]).toBe(numbers[0]);
 });
 
 test("the minimum wage is kept by date under Statutory rates", async ({ page }) => {
