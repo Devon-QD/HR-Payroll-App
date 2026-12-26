@@ -124,7 +124,7 @@
   --viz-1: #2a78d6;
   --viz-2: #eb6834;
   /*
-   * Leave types (leave register): three more slots. Same hues, one step
+   * Three more slots for Insights. Same hues, one step
    * darker (v0.213.0) so each clears 3:1 against the card and the canvas
    * (was 2.54 / 2.05 / 2.54 on white; now 3.27 / 3.25 / 3.28).
    */
@@ -135,6 +135,17 @@
   --chart-3: #16a34a;
   --chart-4: #ffc21a;
   --chart-5: #7c3aed;
+  /*
+   * Leave: one colour per category on every page (src/modules/hr/lib/leave-colours.ts).
+   * Clear of the danger red and warning amber, so leave never reads as a problem.
+   */
+  --leave-vacation: #00a182;
+  --leave-sick: #b5338a;
+  --leave-personal: #1f66c4;
+  --leave-other: #7a8496;
+  /* Due soon but not late: a mark between the grey of later and the danger red. */
+  --due-soon: #d97706;
+  --due-soon-foreground: #1b2635;
   /* People → Departments: one colour per department heading (owner palette). */
   --dept-1: #247985;
   --dept-2: #b58a3c;
@@ -550,6 +561,11 @@ html:has([data-print-document]) body {
     --viz-3: #00a888;
     --viz-4: #d28e05;
     --viz-5: #e24d8b;
+    --leave-vacation: #1fb59a;
+    --leave-sick: #a848a0;
+    --leave-personal: #3987e5;
+    --leave-other: #8a94a6;
+    --due-soon: #f5a524;
     --chart-3: #4ade80;
     --chart-4: #ffc21a;
     --chart-5: #a78bfa;
@@ -1579,10 +1595,10 @@ html:has([data-print-document]) body {
   --nx-span-ending-soon: color-mix(in srgb, #ea580c 48%, transparent);
   --nx-span-renewal: #0284c7;
   --nx-span-lifecycle: #64748b;
-  --nx-span-leave-vacation: #0d9488;
-  --nx-span-leave-sick: #e11d48;
-  --nx-span-leave-personal: #0284c7;
-  --nx-span-leave-other: #d97706;
+  --nx-span-leave-vacation: var(--leave-vacation);
+  --nx-span-leave-sick: var(--leave-sick);
+  --nx-span-leave-personal: var(--leave-personal);
+  --nx-span-leave-other: var(--leave-other);
   /* History tab bar: solid colours, one per section (no overlays). */
   --nx-history-probation: #f6c76b;
   --nx-history-earlier: color-mix(in srgb, var(--color-primary) 35%, var(--color-card));

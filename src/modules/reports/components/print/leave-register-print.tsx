@@ -71,7 +71,7 @@ export function LeaveRegisterPrintContent({ data }: { data: LeaveRegisterReport 
               .filter((s) => s.used + s.booked > 0 || (s.balance && s.balance.entitlement > 0))
               .map((s) => ({
                 name: s.type.name,
-                slot: s.type.slot,
+                colour: s.type.colour,
                 used: s.used,
                 booked: s.booked,
                 left: s.balance ? s.balance.available : null,

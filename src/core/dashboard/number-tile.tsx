@@ -133,7 +133,7 @@ function Graph({ graph, picked }: { graph: NumberGraph; picked: number | null })
             <span className="nx-graph-plot">
               {day.count === 0 ? <span className="nx-graph-none" /> : null}
               {Array.from({ length: dots }, (_, dot) => (
-                <span key={dot} className="nx-graph-person" style={styles({ "--turn": index + dot })} />
+                <span key={dot} className="nx-graph-person" style={styles({ "--turn": index + dot, "--leave": day.colours[dot]! })} />
               ))}
               {day.count > dots ? <span className="nx-graph-more">+{day.count - dots}</span> : null}
             </span>

@@ -1,12 +1,13 @@
+import { LEAVE_COLOURS } from "@/src/modules/hr/lib/leave-colours";
 import { formatDays, type ReportLeaveType } from "@/src/modules/reports/lib/leave-report-math";
 
-/** The chart colour of a leave type (its fixed slot), or muted for "Other". */
-export function typeColour(type: Pick<ReportLeaveType, "slot"> | undefined): string {
-  return type && type.slot >= 0 ? `var(--viz-${type.slot + 1})` : "var(--muted-foreground)";
+/** The chart colour of a leave type (the shared leave colours). */
+export function typeColour(type: Pick<ReportLeaveType, "colour"> | undefined): string {
+  return type?.colour ?? LEAVE_COLOURS.other;
 }
 
 /** A soft wash of the type's colour, for group headers and tags. */
-export function typeTint(type: Pick<ReportLeaveType, "slot"> | undefined, percent = 12): string {
+export function typeTint(type: Pick<ReportLeaveType, "colour"> | undefined, percent = 12): string {
   return `color-mix(in oklab, ${typeColour(type)} ${percent}%, transparent)`;
 }
 

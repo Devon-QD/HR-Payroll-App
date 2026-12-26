@@ -18,6 +18,7 @@ import {
 } from "@/src/modules/hr/lib/leave-calendar-grid";
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import type { CalendarEvent, CalendarEventKind } from "@/src/modules/hr/lib/calendar-events";
+import { LEAVE_COLOURS } from "@/src/modules/hr/lib/leave-colours";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { notFound } from "next/navigation";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -44,7 +45,7 @@ export type LeaveCalendarEntry = {
   leaveTypeCategory: string;
   /**
    * Accent for calendar chips — category palette for VACATION/SICK/PERSONAL;
-   * OTHER uses type colour (hex) or amber. Never medical content.
+   * OTHER uses type colour (hex) or the shared grey. Never medical content.
    */
   leaveTypeColour: string;
   status: string;
@@ -454,7 +455,7 @@ function limitEntry(entry: LeaveCalendarEntry): LeaveCalendarEntry {
     leaveTypeName: "Leave",
     leaveTypeCode: "LEAVE",
     leaveTypeCategory: "OTHER",
-    leaveTypeColour: "#64748b",
+    leaveTypeColour: LEAVE_COLOURS.other,
     decidedByName: null,
     coverEmployeeId: null,
     coverName: null,

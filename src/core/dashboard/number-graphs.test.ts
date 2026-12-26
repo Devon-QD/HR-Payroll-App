@@ -81,10 +81,10 @@ describe("latest pay run", () => {
 
 describe("on leave", () => {
   const leave = [
-    { employeeId: "a", name: "Ann", startDate: "2026-12-23", endDate: "2026-12-28" },
-    { employeeId: "a", name: "Ann", startDate: "2026-12-23", endDate: "2026-12-23" },
-    { employeeId: "b", name: "Ben", startDate: "2026-12-26", endDate: "2026-12-26" },
-    { employeeId: "c", name: "Cy", startDate: "2027-01-11", endDate: "2027-01-15" },
+    { employeeId: "a", name: "Ann", startDate: "2026-12-23", endDate: "2026-12-28", leaveType: "Vacation Leave", colour: "vacation" },
+    { employeeId: "a", name: "Ann", startDate: "2026-12-23", endDate: "2026-12-23", leaveType: "Vacation Leave", colour: "vacation" },
+    { employeeId: "b", name: "Ben", startDate: "2026-12-26", endDate: "2026-12-26", leaveType: "Sick Leave", colour: "sick" },
+    { employeeId: "c", name: "Cy", startDate: "2027-01-11", endDate: "2027-01-15", leaveType: "Vacation Leave", colour: "vacation" },
   ];
 
   it("counts each person once a day, weekends too", () => {
@@ -92,7 +92,8 @@ describe("on leave", () => {
     expect(graph.days.map((day) => day.count)).toEqual([0, 0, 1, 1, 1, 2, 1]);
     expect(graph.days.map((day) => day.when)).toEqual(["past", "past", "past", "past", "past", "today", "later"]);
     expect(graph.spots[0]).toEqual({ value: "0", note: "Monday: nobody away." });
-    expect(graph.spots[5]).toEqual({ value: "2", note: "Today: Ann and Ben." });
+    expect(graph.spots[5]).toEqual({ value: "2", note: "Today: Ben and Ann. Sick Leave and Vacation Leave." });
+    expect(graph.days[5]!.colours).toEqual(["sick", "vacation"]);
   });
 
   it("leaves later weeks out of this week", () => {
@@ -132,7 +133,8 @@ describe("probation and contracts", () => {
     ]);
     expect(graph.dots[0]!.at).toBeLessThan(graph.today);
     expect(graph.spots[0]).toEqual({ value: "18 days late", note: "Ann: waiting for a decision.", tone: "danger" });
-    expect(graph.spots[2]).toEqual({ value: "2 days left", note: "Di: probation ends.", tone: "default" });
+    expect(graph.spots[2]).toEqual({ value: "2 days left", note: "Di: probation ends.", tone: "warning" });
+    expect(graph.spots[4]!.tone).toBe("default");
   });
 
   it("starts at today when nobody is late, and stops at 90 days", () => {

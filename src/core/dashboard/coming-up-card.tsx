@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ import {
 } from "@/src/core/dashboard/spotlight-model";
 
 import "./dashboard-spotlight.css";
+
+const leaveStyle = (colour: string) => ({ "--leave": colour }) as CSSProperties;
 
 const DAY_LABEL = new Intl.DateTimeFormat("en-TT", {
   weekday: "long",
@@ -102,7 +104,12 @@ export function ComingUpCard({
               >
                 <span className="nx-coming-day-initial" aria-hidden>{day.initial}</span>
                 <span className="nx-coming-day-number" aria-hidden>{day.day}</span>
-                <span className="nx-coming-day-dot" data-on={day.count > 0 || undefined} aria-hidden />
+                <span
+                  className="nx-coming-day-dot"
+                  data-on={day.count > 0 || undefined}
+                  style={day.leaveColour ? leaveStyle(day.leaveColour) : undefined}
+                  aria-hidden
+                />
               </button>
             </li>
           ))}
@@ -154,7 +161,7 @@ function ComingUpList({ items }: { items: ComingUpItem[] }) {
         const day = date.getUTCDate();
         const body = (
           <>
-            <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-tint py-1 text-primary">
+            <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-muted py-1 text-heading">
               <span className="text-[0.625rem] font-semibold tracking-wide uppercase">{month}</span>
               <span className="text-base leading-tight font-semibold tabular-nums">{day}</span>
             </span>
@@ -164,6 +171,7 @@ function ComingUpList({ items }: { items: ComingUpItem[] }) {
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-heading">{item.title}</span>
               <span className="block truncate text-xs text-muted-foreground">
+                {item.leaveColour ? <span className="nx-leave-mark" style={leaveStyle(item.leaveColour)} aria-hidden /> : null}
                 {item.detail}
                 {item.endDate ? ` · until ${UNTIL.format(new Date(`${item.endDate}T12:00:00Z`))}` : ""}
               </span>

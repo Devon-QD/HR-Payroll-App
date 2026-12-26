@@ -908,7 +908,8 @@ function Avatar({ name, size, live }: { name: string; size: "sm" | "md" | "lg"; 
         size === "md" && "size-9 text-xs",
         size === "lg" && "size-10 text-[13px]",
       )}
-      style={{ background: "var(--wo-c)" }}
+      // A shade deeper than the bar, so the white initials clear 4.5:1 on every leave colour.
+      style={{ background: "color-mix(in srgb, var(--wo-c) 70%, #000000)" }}
     >
       {initials(name)}
       {live && size !== "sm" ? (

@@ -205,7 +205,7 @@ export function LeaveRegisterFilters({
                 <span
                   aria-hidden
                   className="inline-block size-2 rounded-full"
-                  style={{ background: type.slot >= 0 ? `var(--viz-${type.slot + 1})` : "var(--muted-foreground)" }}
+                  style={{ background: type.colour }}
                 />
                 {type.name}
               </label>

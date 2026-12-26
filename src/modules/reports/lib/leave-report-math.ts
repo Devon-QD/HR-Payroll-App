@@ -16,8 +16,8 @@ export type ReportLeaveType = {
   name: string;
   category: LeaveCategory;
   isPaid: boolean;
-  /** Fixed colour slot 0–4 from the organisation's own type order; -1 = "Other". */
-  slot: number;
+  /** The shared leave colour (src/modules/hr/lib/leave-colours.ts), or the type's own. */
+  colour: string;
 };
 
 export type ReportLeaveDay = { date: string; quantity: number };
@@ -46,22 +46,12 @@ export type ReportLeaveRequest = {
 
 export type ReportPeriod = { from: string; to: string };
 
-/** Colour slots available for leave types; the rest fold into "Other". */
-export const LEAVE_TYPE_SLOTS = 5;
-
 export function roundDays(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
 export function formatDays(value: number): string {
   return String(roundDays(value));
-}
-
-/** Give each leave type a fixed colour slot from the organisation's order, never from the filter. */
-export function assignTypeSlots<T extends { id: string }>(types: readonly T[]): Map<string, number> {
-  const slots = new Map<string, number>();
-  types.forEach((type, index) => slots.set(type.id, index < LEAVE_TYPE_SLOTS ? index : -1));
-  return slots;
 }
 
 export function addDaysIso(iso: string, days: number): string {

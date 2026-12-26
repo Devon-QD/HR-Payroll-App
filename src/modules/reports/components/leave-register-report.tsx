@@ -144,7 +144,7 @@ function periodWord(data: LeaveRegisterReport): { current: string; previous: str
 function compareRows(data: LeaveRegisterReport) {
   return data.summaries
     .filter((s) => s.used + s.booked > 0 || (s.previousUsed ?? 0) > 0)
-    .map((s) => ({ name: s.type.name, slot: s.type.slot, current: s.used + s.booked, previous: s.previousUsed ?? 0 }));
+    .map((s) => ({ name: s.type.name, colour: s.type.colour, current: s.used + s.booked, previous: s.previousUsed ?? 0 }));
 }
 
 function PersonOverview({ data }: { data: LeaveRegisterReport }) {
@@ -157,7 +157,7 @@ function PersonOverview({ data }: { data: LeaveRegisterReport }) {
           .filter((s) => s.used + s.booked > 0 || (s.balance && s.balance.entitlement > 0))
           .map((s) => ({
             name: s.type.name,
-            slot: s.type.slot,
+            colour: s.type.colour,
             used: s.used,
             booked: s.booked,
             left: s.balance ? s.balance.available : null,

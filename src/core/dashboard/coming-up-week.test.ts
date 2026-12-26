@@ -24,6 +24,16 @@ describe("comingUpWeek", () => {
     expect(comingUpWeek("2026-12-20", 0, [])[0].date).toBe("2026-12-14");
   });
 
+  it("marks a day by its leave only when nothing else is on", () => {
+    const week = comingUpWeek("2026-12-16", 0, [
+      { date: "2026-12-16", endDate: "2026-12-17", leaveColour: "teal" },
+      { date: "2026-12-17" },
+      { date: "2026-12-18", leaveColour: "teal" },
+      { date: "2026-12-18", leaveColour: "pink" },
+    ]);
+    expect(week.map((d) => d.leaveColour)).toEqual([undefined, undefined, "teal", undefined, undefined, undefined, undefined]);
+  });
+
   it("moves by whole weeks", () => {
     const week = comingUpWeek("2026-12-16", 1, items);
     expect(week[0].date).toBe("2026-12-21");
