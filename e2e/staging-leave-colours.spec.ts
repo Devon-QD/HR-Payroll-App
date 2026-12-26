@@ -1,0 +1,95 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * One set of leave colours on STAGING (nothing is saved):
+ *  - vacation is the same colour on Home, Who's Out and the leave register, light and dark
+ *  - on Home red is only for late: soon is amber, later is grey, whatever the theme
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 }, contextOptions: { reducedMotion: "reduce" } });
+test.setTimeout(180_000);
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+});
+
+const setDark = (page: Page, dark: boolean) =>
+  page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
+
+/** A token as the browser paints it. */
+const painted = (page: Page, token: string) =>
+  page.evaluate((name) => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.background = `var(${name})`;
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  }, token);
+
+const background = (locator: ReturnType<Page["locator"]>) =>
+  locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+test("vacation has one colour on Home, Who's Out and the leave register", async ({ page }) => {
+  for (const dark of [false, true]) {
+    const name = dark ? "dark" : "light";
+    await page.goto("/");
+    await setDark(page, dark);
+    const vacation = await painted(page, "--leave-vacation");
+    expect(vacation).toMatch(/^rgb/);
+    const mark = page.getByTestId("dashboard-coming-up").locator("li", { hasText: "Vacation Leave" }).locator(".nx-leave-mark").first();
+    const today = page.locator('.nx-graph[data-kind="week"] .nx-graph-column[data-when="today"] .nx-graph-person');
+    await expect(today.first()).toBeAttached();
+    // Coming up lists only the nearest few dates, so vacation may not be among them.
+    if (await mark.count()) expect(await background(mark), `Coming up ${name}`).toBe(vacation);
+    expect(await today.evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor)), `graph ${name}`).toContain(vacation);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-home-${name}.png`, fullPage: true, animations: "disabled" });
+
+    await page.goto("/people/leave/calendar");
+    await setDark(page, dark);
+    // The key under the calendar: a dot, then the leave type's name.
+    const key = page.getByTestId("whos-out-live").locator("span.inline-flex", { hasText: /^Vacation Leave$/ }).filter({ visible: true }).last();
+    await expect(key).toBeVisible();
+    const keyColours = await key.evaluate((element) =>
+      [element, ...element.querySelectorAll("*"), ...(element.parentElement?.children ?? [])].map((part) => getComputedStyle(part).backgroundColor),
+    );
+    expect(keyColours, `Who's Out ${name}`).toContain(vacation);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-whos-out-${name}.png`, fullPage: true, animations: "disabled" });
+
+    await page.goto("/reports/people/leave-register");
+    await setDark(page, dark);
+    const chip = page.getByTestId("leave-register-filters").locator("label", { hasText: "Vacation Leave" }).locator("span").first();
+    await expect(chip).toBeVisible();
+    expect(await background(chip), `register ${name}`).toBe(vacation);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-register-${name}.png`, fullPage: true, animations: "disabled" });
+  }
+});
+
+test("on Home red is only for late, in every theme", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".nx-graph-dot").first()).toBeAttached();
+  const themes = ["iris", "cobalt", "navy", "teal", "harbour", "pine", "plum", "rosewood", "terracotta", "graphite"];
+  for (const theme of themes) {
+    await page.evaluate((id) => document.documentElement.setAttribute("data-theme", id), theme);
+    const [red, amber] = [await painted(page, "--destructive"), await painted(page, "--due-soon")];
+    const dots = await page
+      .locator(".nx-graph-dot")
+      .evaluateAll((all) => all.map((dot) => [dot.getAttribute("data-state"), getComputedStyle(dot).backgroundColor] as const));
+    for (const [state, colour] of dots) {
+      if (state === "late") expect(colour, theme).toBe(red);
+      else if (state === "soon") expect(colour, theme).toBe(amber);
+      else expect([red, amber], theme).not.toContain(colour);
+    }
+  }
+  const pills = await page.locator(".nx-focus-due").evaluateAll((all) => all.map((pill) => [pill.textContent ?? "", pill.getAttribute("data-tone")] as const));
+  for (const [text, tone] of pills) {
+    if (!/late|overdue/i.test(text)) expect(tone, text).not.toMatch(/danger|overdue/);
+  }
+});
