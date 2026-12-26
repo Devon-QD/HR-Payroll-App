@@ -845,6 +845,7 @@ model Organization {
   assetManagementGroups AssetManagementGroup[]
   assetCategoryDefinitions AssetCategoryDefinition[]
   assetClassifications     AssetClassification[]
+  finalPays FinalPay[]
 
   @@index([status])
   @@map("organizations")
@@ -1819,6 +1820,8 @@ model Employee {
 
   inventoryIssuedTo InventoryTransaction[] @relation("InventoryRecipientEmployee")
   inventoryRequests InventoryRequest[]     @relation("InventoryRequestFor")
+  finalPays FinalPay[]
+
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, isArchived, employmentStatus])
   @@index([organizationId, workforceCategory])
@@ -4027,6 +4030,7 @@ model EmployeeOffboardingCase {
   owner        User?                    @relation("OffboardingCaseOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
   tasks        EmployeeOffboardingTask[]
   equipment    ExitAssetItem[]
+  finalPay     FinalPay?
 
   @@unique([organizationId, caseNumber])
   @@index([organizationId, status])
@@ -5626,6 +5630,51 @@ model GratuityTaxBand {
   @@schema("payroll")
 }
 
+/// One leaver's final pay: what payroll chose, who sent it and who approved
+/// it. The figures themselves come from the payslip calculation; `figures`
+/// keeps what was sent, so a later change is noticed. The gratuity choice is
+/// on EmployeeGratuitySettlement, not here.
+model FinalPay {
+  id                String    @id @default(cuid())
+  organizationId    String
+  employeeId        String
+  offboardingCaseId String    @unique
+  /// DRAFT, SENT, APPROVED or PAID.
+  status            String    @default("DRAFT")
+  /// [{ itemId, choice: ALL | USUAL | NONE, agreement }]
+  loanChoices       Json      @default("[]")
+  /// Pay or deductions added for this payslip only: [{ id, kind, label, amount, isTaxable }]
+  extraLines        Json      @default("[]")
+  figures           Json?
+  sentByUserId      String?
+  sentAt            DateTime?
+  returnedByUserId  String?
+  returnedAt        DateTime?
+  returnedReason    String?
+  approvedByUserId  String?
+  approvedAt        DateTime?
+  /// The pay run it was put on, and the lines it added there.
+  payRunId          String?
+  payslipId         String?
+  placedLineIds     String[]  @default([])
+  paidAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organization    Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee        Employee                @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  offboardingCase EmployeeOffboardingCase @relation(fields: [offboardingCaseId], references: [id], onDelete: Cascade)
+  payRun          PayRun?                 @relation(fields: [payRunId], references: [id], onDelete: SetNull)
+  payslip         Payslip?                @relation(fields: [payslipId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([employeeId])
+  @@index([payRunId])
+  @@index([payslipId])
+  @@map("final_pays")
+  @@schema("payroll")
+}
+
 /// One settlement ledger row per employment contract (reissue updates same row after void).
 model EmployeeGratuitySettlement {
   id                      String                      @id @default(cuid())
@@ -6037,6 +6086,7 @@ model PayRun {
   approvedBy User? @relation("PayRunApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
   postedBy   User? @relation("PayRunPostedBy", fields: [postedById], references: [id], onDelete: SetNull)
   createdBy  User? @relation("PayRunCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  finalPays FinalPay[]
 
   @@unique([organizationId, runNumber])
   @@index([payrollPeriodId])
@@ -6103,6 +6153,7 @@ model Payslip {
 
   excludedByUser User? @relation("PayslipExcludedByUser", fields: [excludedByUserId], references: [id], onDelete: SetNull)
   releasedBy     User? @relation("PayslipReleasedBy", fields: [releasedById], references: [id], onDelete: SetNull)
+  finalPays FinalPay[]
 
   @@unique([payRunId, employeeId])
   @@index([organizationId, employeeId, status])

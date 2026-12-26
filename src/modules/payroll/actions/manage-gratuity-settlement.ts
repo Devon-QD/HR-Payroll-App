@@ -13,11 +13,6 @@ import {
 } from "@/src/lib/db-concurrency";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
-  getGratuityFallbackPolicyInput,
-  getGratuityPolicyAsOf,
-  toGratuityPolicyInput,
-} from "@/src/modules/payroll/data/get-gratuity-policy";
-import {
   buildCorrectionDeltaEmployeeSnapshot,
   toPayslipCreateData,
 } from "@/src/modules/payroll/lib/build-pay-run-snapshots";
@@ -27,7 +22,6 @@ import {
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
 import {
-  EARLY_EXIT_LABELS,
   earlyExitBlocker,
   gratuityEnd,
   parseEarlyExitGratuity,
@@ -38,8 +32,11 @@ import { applyFixedBankAllocations } from "@/src/modules/payroll/lib/payslip-pre
 import { toStatutoryAsOfKey } from "@/src/modules/payroll/lib/statutory-as-of";
 import { releaseGratuity, type ReleaseGratuityResult } from "@/src/modules/payroll/services/release-gratuity";
 import { rebuildDraftPayslipFromLineItems } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
-import { computeSettlementAmounts } from "@/src/modules/payroll/services/gratuity-settlement";
-import { sumActualEligibleContractEarnings } from "@/src/modules/payroll/services/actual-gratuity-earnings";
+import {
+  GratuityNotWorkedOut,
+  loadContractForSettlement,
+  saveGratuitySettlement,
+} from "@/src/modules/payroll/services/work-out-gratuity";
 import { loadPayrollOrganizationName } from "@/src/modules/payroll/services/sync-correction-delta-lines";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 
@@ -72,55 +69,6 @@ function revalidateGratuitySettlementPaths(options?: {
 
 function moneyDecimal(value: number): Prisma.Decimal {
   return new Prisma.Decimal(value.toFixed(2));
-}
-
-function startOfUtcDay(value: Date): Date {
-  return new Date(
-    Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()),
-  );
-}
-
-async function loadContractForSettlement(contractId: string) {
-  return prisma.employmentContract.findUnique({
-    where: { id: contractId },
-    select: {
-      id: true,
-      employeeId: true,
-      startDate: true,
-      endDate: true,
-      terminationDate: true,
-      baseSalary: true,
-      currency: true,
-      gratuityEligible: true,
-      gratuityRate: true,
-      jobTitle: true,
-      employee: {
-        select: {
-          id: true,
-          organizationId: true,
-          employeeNumber: true,
-          firstName: true,
-          lastName: true,
-          preferredName: true,
-          nisNumber: true,
-          birNumber: true,
-          department: { select: { name: true } },
-          position: { select: { title: true } },
-        },
-      },
-      allowances: {
-        select: {
-          amount: true,
-          frequency: true,
-          includedInGratuity: true,
-          category: { select: { name: true } },
-        },
-      },
-      gratuitySettlement: {
-        select: { id: true, status: true },
-      },
-    },
-  });
 }
 
 export async function recalculateGratuitySettlement(
@@ -163,7 +111,7 @@ export async function recalculateGratuitySettlement(
   }
 
   // A contract that ends early needs a choice from someone who runs payroll.
-  const { end: lastDay, early } = gratuityEnd(contract);
+  const { early } = gratuityEnd(contract);
   const earlyExit = early
     ? parseEarlyExitGratuity(textValue(formData, "earlyExit"))
     : null;
@@ -182,211 +130,31 @@ export async function recalculateGratuitySettlement(
     }
   }
 
-  const asOf = new Date();
-  const policyAsOf = lastDay ?? asOf;
-  const policy = await getGratuityPolicyAsOf(policyAsOf);
-  const policyInput = policy
-    ? toGratuityPolicyInput(policy)
-    : (await getGratuityFallbackPolicyInput());
-
-  const endForActual = lastDay ?? asOf;
-  const useActualBasis =
-    startOfUtcDay(endForActual).getTime() <= startOfUtcDay(asOf).getTime();
-
-  let actual:
-    | Awaited<ReturnType<typeof sumActualEligibleContractEarnings>>
-    | null = null;
-
-  if (useActualBasis) {
-    actual = await sumActualEligibleContractEarnings({
-      employeeId: contract.employeeId,
-      contractStart: contract.startDate,
-      contractEnd: endForActual,
-      includeAllowances: policyInput.includeAllowances,
-      gratuityIncludedAllowanceNames: contract.allowances
-        .filter((row) => row.includedInGratuity)
-        .map((row) => row.category.name),
-      totalAllowanceNames: contract.allowances.map((row) => row.category.name),
-      unpaidLeaveReducesBase: policyInput.unpaidLeaveReducesBase,
-    });
-  }
-
-  let amounts;
-  try {
-    amounts = computeSettlementAmounts(
-      {
-        startDate: contract.startDate,
-        endDate: contract.endDate,
-        terminationDate: contract.terminationDate,
-        baseSalary,
-        allowances: contract.allowances.map((row) => ({
-          amount: row.amount.toString(),
-          frequency: row.frequency,
-          includedInGratuity: row.includedInGratuity,
-        })),
-        gratuityEligible: contract.gratuityEligible,
-        gratuityRate: contract.gratuityRate?.toString() ?? null,
-      },
-      policyInput,
-      {
-        asOf,
-        requireEndDate: true,
-        earlyExit,
-        actualEligibleGrossEarnings:
-          actual?.source === "ACTUAL_PAYROLL" ? actual.amount : null,
-        actualPayslipCount: actual?.payslipCount ?? 0,
-      },
-    );
-  } catch (error) {
-    return {
-      status: "error",
-      message:
-        error instanceof Error
-          ? error.message
-          : "Gratuity couldn't be worked out for this contract. Check the contract's dates and pay, then try again.",
-    };
-  }
-
-  const endDate = amounts.endDateUsed;
-  const today = startOfUtcDay(asOf);
-  const endDay = startOfUtcDay(endDate);
-  const isFuture = endDay > today;
-
-  let status: "ESTIMATED" | "CALCULATED" | "INELIGIBLE" = isFuture
-    ? "ESTIMATED"
-    : "CALCULATED";
-
-  if (amounts.ineligibleReason) {
-    status = "INELIGIBLE";
-  }
-
-  const now = new Date();
-  const snapshot = {
-    policyId: policy?.id ?? null,
-    policy: policyInput,
-    contract: {
-      startDate: contract.startDate.toISOString().slice(0, 10),
-      endDate: endDate.toISOString().slice(0, 10),
-      baseSalary,
-      gratuityRate: contract.gratuityRate?.toString() ?? null,
-      allowances: contract.allowances.map((row) => ({
-        amount: row.amount.toString(),
-        frequency: row.frequency,
-        includedInGratuity: row.includedInGratuity,
-        categoryName: row.category.name,
-      })),
-    },
-    earlyExit,
-    result: amounts,
-    earningsBasis: amounts.earningsBasis,
-    variance: {
-      contractEstimateGrossEarnings: amounts.contractEstimateGrossEarnings,
-      contractEstimateGrossGratuity: amounts.contractEstimateGrossGratuity,
-      varianceGrossEarnings: amounts.varianceGrossEarnings,
-      varianceGrossGratuity: amounts.varianceGrossGratuity,
-      actualPayslipCount: amounts.actualPayslipCount,
-    },
-    calculatedAt: now.toISOString(),
-  };
-
   const organization = await resolvePayrollOrganization({
     actorUserId: actor.actor.userId,
   });
   const metadata = await getAuditRequestMetadata(formData);
 
+  let saved;
   try {
-    await prisma.$transaction(async (tx) => {
-      // Somebody may have approved it while this was being worked out.
-      const [held] = await tx.$queryRaw<{ status: string }[]>(Prisma.sql`SELECT "status"::text AS "status" FROM "payroll"."employee_gratuity_settlements" WHERE "contractId" = ${contract.id} FOR UPDATE`);
-      const blocked = recalculateBlocker(held?.status ?? "");
-      if (blocked) throw new ConcurrentChangeError(blocked);
-
-      const settlement = await tx.employeeGratuitySettlement.upsert({
-        where: { contractId: contract.id },
-        create: {
-          organizationId: organization.id,
-          employeeId: contract.employeeId,
-          contractId: contract.id,
-          policyId: policy?.id ?? null,
-          status,
-          currency: contract.currency,
-          formulaKind: amounts.formulaKind,
-          ratePercent: new Prisma.Decimal(amounts.ratePercent.toFixed(4)),
-          contractMonths: amounts.contractMonths,
-          serviceYears: new Prisma.Decimal(amounts.serviceYears.toFixed(4)),
-          monthlyEligibleEarnings: moneyDecimal(amounts.monthlyEligibleEarnings),
-          eligibleGrossEarnings: moneyDecimal(amounts.estimatedGrossEarnings),
-          grossAmount: moneyDecimal(amounts.estimatedGrossGratuity),
-          taxAmount: moneyDecimal(amounts.estimatedTax),
-          netAmount: moneyDecimal(amounts.estimatedNetGratuity),
-          accruedAmount: moneyDecimal(amounts.accruedAmount),
-          accrualThroughDate: startOfUtcDay(asOf),
-          estimatedAt: status === "ESTIMATED" ? now : null,
-          calculatedAt: status === "CALCULATED" ? now : null,
-          taxRemittanceStatus:
-            amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
-          earlyExitGratuity: earlyExit,
-          calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
-        },
-        update: {
-          policyId: policy?.id ?? null,
-          status,
-          formulaKind: amounts.formulaKind,
-          ratePercent: new Prisma.Decimal(amounts.ratePercent.toFixed(4)),
-          contractMonths: amounts.contractMonths,
-          serviceYears: new Prisma.Decimal(amounts.serviceYears.toFixed(4)),
-          monthlyEligibleEarnings: moneyDecimal(amounts.monthlyEligibleEarnings),
-          eligibleGrossEarnings: moneyDecimal(amounts.estimatedGrossEarnings),
-          grossAmount: moneyDecimal(amounts.estimatedGrossGratuity),
-          taxAmount: moneyDecimal(amounts.estimatedTax),
-          netAmount: moneyDecimal(amounts.estimatedNetGratuity),
-          accruedAmount: moneyDecimal(amounts.accruedAmount),
-          accrualThroughDate: startOfUtcDay(asOf),
-          estimatedAt: status === "ESTIMATED" ? now : undefined,
-          calculatedAt: status === "CALCULATED" ? now : undefined,
-          voidedAt: null,
-          voidedByUserId: null,
-          voidReason: null,
-          taxRemittanceStatus:
-            amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
-          earlyExitGratuity: earlyExit,
-          calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
-        },
-        select: { id: true },
-      });
-
-      await tx.auditEvent.create({
-        data: {
-          userId: actor.actor.userId,
-          moduleKey: "payroll",
-          action: "UPDATE",
-          entityType: "EmployeeGratuitySettlement",
-          entityId: settlement.id,
-          description: `Recalculated gratuity settlement for contract ${contractId} (${status}${
-            earlyExit ? `, contract ends early: ${EARLY_EXIT_LABELS[earlyExit].toLowerCase()}` : ""
-          }).`,
-          newValues: {
-            status,
-            ...(earlyExit
-              ? { earlyExit, lastDay: endDate.toISOString().slice(0, 10) }
-              : {}),
-            grossAmount: amounts.estimatedGrossGratuity,
-            taxAmount: amounts.estimatedTax,
-            netAmount: amounts.estimatedNetGratuity,
-          },
-          ipAddress: metadata.ipAddress,
-          userAgent: metadata.userAgent,
-          clientHostName: metadata.clientHostName,
-        },
-      });
+    saved = await saveGratuitySettlement({
+      contract,
+      earlyExit,
+      organizationId: organization.id,
+      actorUserId: actor.actor.userId,
+      metadata,
     });
   } catch (error) {
+    if (error instanceof GratuityNotWorkedOut) {
+      return { status: "error", message: error.message };
+    }
     console.error("recalculateGratuitySettlement failed:", error);
     return {
       status: "error",
       message: concurrencyAwareErrorMessage(error, "Could not recalculate the gratuity settlement."),
     };
   }
+  const { status, amounts } = saved;
 
   revalidateGratuitySettlementPaths({
     employeeId: contract.employeeId,

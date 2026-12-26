@@ -165,6 +165,7 @@ export const ModelName = {
   HealthSurchargeConfig: 'HealthSurchargeConfig',
   GratuityPolicy: 'GratuityPolicy',
   GratuityTaxBand: 'GratuityTaxBand',
+  FinalPay: 'FinalPay',
   EmployeeGratuitySettlement: 'EmployeeGratuitySettlement',
   GratuityAccrualEntry: 'GratuityAccrualEntry',
   PayrollPeriod: 'PayrollPeriod',
@@ -2985,6 +2986,33 @@ export const GratuityTaxBandScalarFieldEnum = {
 } as const
 
 export type GratuityTaxBandScalarFieldEnum = (typeof GratuityTaxBandScalarFieldEnum)[keyof typeof GratuityTaxBandScalarFieldEnum]
+
+
+export const FinalPayScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  offboardingCaseId: 'offboardingCaseId',
+  status: 'status',
+  loanChoices: 'loanChoices',
+  extraLines: 'extraLines',
+  figures: 'figures',
+  sentByUserId: 'sentByUserId',
+  sentAt: 'sentAt',
+  returnedByUserId: 'returnedByUserId',
+  returnedAt: 'returnedAt',
+  returnedReason: 'returnedReason',
+  approvedByUserId: 'approvedByUserId',
+  approvedAt: 'approvedAt',
+  payRunId: 'payRunId',
+  payslipId: 'payslipId',
+  placedLineIds: 'placedLineIds',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FinalPayScalarFieldEnum = (typeof FinalPayScalarFieldEnum)[keyof typeof FinalPayScalarFieldEnum]
 
 
 export const EmployeeGratuitySettlementScalarFieldEnum = {

@@ -65,6 +65,8 @@ export function resolveOffboardingTaskAction(
   employeeId: string,
   context?: {
     currentContractId?: string | null;
+    /** The exit this task belongs to. */
+    caseId?: string | null;
   },
 ): LifecycleTaskAction | null {
   switch (code) {
@@ -91,8 +93,8 @@ export function resolveOffboardingTaskAction(
       };
     case "FINAL_PAY_CHECK":
       return {
-        label: "Open gratuity queue",
-        href: `/payroll/gratuity?year=${new Date().getUTCFullYear()}`,
+        label: "Open final pay",
+        href: context?.caseId ? `/payroll/final-pay/${context.caseId}` : "/payroll/final-pay",
       };
     case "REVOKE_ACCESS":
       return {

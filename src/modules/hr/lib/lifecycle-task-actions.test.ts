@@ -22,11 +22,12 @@ describe("lifecycle task actions", () => {
     });
   });
 
-  it("routes final pay check to the gratuity queue", () => {
-    expect(resolveOffboardingTaskAction("FINAL_PAY_CHECK", "e1")).toEqual({
-      label: "Open gratuity queue",
-      href: `/payroll/gratuity?year=${new Date().getUTCFullYear()}`,
+  it("opens the final pay of that exit", () => {
+    expect(resolveOffboardingTaskAction("FINAL_PAY_CHECK", "e1", { caseId: "x1" })).toEqual({
+      label: "Open final pay",
+      href: "/payroll/final-pay/x1",
     });
+    expect(resolveOffboardingTaskAction("FINAL_PAY_CHECK", "e1")?.href).toBe("/payroll/final-pay");
   });
 
   it("routes asset assign/return to the employee assets tab", () => {

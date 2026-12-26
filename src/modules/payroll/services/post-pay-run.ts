@@ -221,6 +221,18 @@ export async function postPayRunInTransaction(
     });
   }
 
+  // Final pay this run carried is paid; the leaving task closes after this commits.
+  if (transaction.finalPay) {
+    await transaction.finalPay.updateMany({
+      where: {
+        payRunId: input.payRun.id,
+        status: "APPROVED",
+        employeeId: { in: includedPayslips.map((slip) => slip.employeeId).filter((id): id is string => Boolean(id)) },
+      },
+      data: { status: "PAID", paidAt: input.postedAt },
+    });
+  }
+
   await recordAuditEvent(transaction, {
     userId: input.actorUserId,
     moduleKey: "payroll",

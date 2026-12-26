@@ -30,7 +30,8 @@ export type PayProblemCode =
   | "PAYE_SET_BY_HAND"
   | "NIS_BELOW_FLOOR"
   | "NIS_TOP_CLASS"
-  | "BANK_CHANGED_AFTER_FILE";
+  | "BANK_CHANGED_AFTER_FILE"
+  | "FINAL_PAY";
 
 export type PayProblem = {
   code: PayProblemCode;
@@ -74,6 +75,8 @@ export type PayRunProblemInputs = {
     how?: string;
   }>;
   bankChanges: Array<{ employeeId: string; name: string; changedOn: string; fileMadeOn: string; batchNumber: string }>;
+  /** Leavers whose final pay is not approved, or changed since. */
+  finalPays?: Array<{ employeeId: string; name: string; caseId: string; state: "DECIDE" | "WAITING" | "CHANGED"; detail: string | null }>;
   /** PAYE typed in by hand that looks too high (absent for runs not open). */
   handSetPaye?: Array<{ employeeId: string; name: string; reason: string }>;
   /** NIS checks from the payslips on the run (absent for runs not open). */
@@ -187,6 +190,24 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
       reason: `Bank details changed on ${row.changedOn}, after payment file ${row.batchNumber} was made on ${row.fileMadeOn}. Check the file pays the right account, or make it again.`,
       fixHref: `/payroll/runs/${input.runId}?tab=payments`,
       fixLabel: "Open payments",
+    });
+  }
+
+  for (const row of input.finalPays ?? []) {
+    add({
+      code: "FINAL_PAY",
+      // Sent or changed: approving the run is refused until it is settled.
+      severity: row.state === "DECIDE" ? "check" : "blocks",
+      employeeId: row.employeeId,
+      name: row.name,
+      reason:
+        row.state === "DECIDE"
+          ? "Leaving this month, and their final pay is not decided. This run pays salary and unused leave, takes the usual loan amount and adds no gratuity until it is."
+          : row.state === "WAITING"
+            ? "Their final pay is waiting for approval."
+            : `Their final pay changed after it was approved: ${row.detail}. It has to be sent and approved again.`,
+      fixHref: `/payroll/final-pay/${row.caseId}`,
+      fixLabel: "Open final pay",
     });
   }
 

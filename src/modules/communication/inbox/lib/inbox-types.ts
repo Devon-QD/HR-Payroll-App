@@ -31,7 +31,8 @@ export type InboxItemType =
   | "jobchange"
   | "duty"
   | "change"
-  | "stock";
+  | "stock"
+  | "finalpay";
 
 export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   leave: "Leave",
@@ -51,6 +52,7 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   duty: "Duty form",
   change: "Details changes",
   stock: "Stock requests",
+  finalpay: "Final pay",
 };
 
 export type InboxUrgency = "high" | "medium" | "low";

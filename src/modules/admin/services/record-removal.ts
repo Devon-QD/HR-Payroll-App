@@ -1,3 +1,4 @@
+import { releaseFinalPay } from "@/src/modules/payroll/services/place-final-pay";
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
@@ -279,6 +280,7 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     },
     removes: async () => ["its tasks"],
     remove: async (tx, organizationId, id) => {
+      await releaseFinalPay(tx, id);
       await tx.employeeOffboardingCase.deleteMany({ where: { id, organizationId } });
     },
     paths: ["/people"],

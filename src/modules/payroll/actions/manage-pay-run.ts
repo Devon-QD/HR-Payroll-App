@@ -76,6 +76,7 @@ import {
   notifyPayRunApproved,
   notifyPayRunReadyForReview,
 } from "@/src/modules/payroll/services/notify-payroll-events";
+import { finalPayHold, finishFinalPaysForPayRun, putApprovedFinalPaysOn } from "@/src/modules/payroll/services/final-pay";
 import { markGratuitySettlementsPaidForPayRun } from "@/src/modules/payroll/services/mark-gratuity-settlements-paid";
 import { postPayRunInTransaction } from "@/src/modules/payroll/services/post-pay-run";
 import {
@@ -717,6 +718,9 @@ export async function createMonthlyPayPeriod(
       ),
     };
   }
+
+  // Final pay already approved for this month goes straight onto the new run.
+  await putApprovedFinalPaysOn(payRunId);
 
   const createdRun = await prisma.payRun.findUnique({
     where: { id: payRunId },
@@ -2222,6 +2226,12 @@ export async function approveDraftPayRun(
     };
   }
 
+  // A leaver's final pay needs its own approval, on these figures.
+  const hold = await finalPayHold(payRun.id);
+  if (hold) {
+    return { status: "error", message: hold };
+  }
+
   const approvedAt = new Date();
 
   try {
@@ -2498,6 +2508,11 @@ export async function postPayRun(
     }
   }
 
+  const hold = await finalPayHold(payRun.id);
+  if (hold) {
+    return { status: "error", message: hold };
+  }
+
   const postedAt = new Date();
 
   try {
@@ -2521,6 +2536,9 @@ export async function postPayRun(
     };
   }
 
+  for (const employeeId of await finishFinalPaysForPayRun(payRun.id, actor.actor.userId)) {
+    revalidatePath(`/people/employees/${employeeId}/lifecycle`);
+  }
   await markGratuitySettlementsPaidForPayRun(payRun.id, {
     actorUserId: actor.actor.userId,
   });

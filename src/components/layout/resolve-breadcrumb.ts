@@ -91,6 +91,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
 
 /** When an opaque id follows this segment, use this label for the id crumb. */
 const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
+  "final-pay": "Final pay",
   items: "Item",
   movements: "Movement",
   stocktakes: "Stocktake",
@@ -163,6 +164,7 @@ const HIDDEN_SEGMENTS = new Set([
 
 /** Full-path labels that override the generic segment label. */
 const PATH_LABELS: Record<string, string> = {
+  "/payroll/final-pay": "Leavers",
   "/assets/overview": "Overview",
   "/assets/inventory/receive": "Receive stock",
   "/assets/inventory/quick": "Quick issue and receive",
@@ -291,6 +293,7 @@ const PAYROLL_LIST_HUBS = new Set([
   "/payroll/salaries",
   "/payroll/board",
   "/payroll/gratuity",
+  "/payroll/final-pay",
   "/payroll/calculator",
 ]);
 

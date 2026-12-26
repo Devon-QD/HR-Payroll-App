@@ -99,7 +99,7 @@ async function load(organizationId: string, payrollView: "open" | "named" | "off
       if (!["PENDING", "IN_PROGRESS", "BLOCKED"].includes(t.status)) continue;
       for (const key of t.requirementKeys) covered.add(`${c.employeeId} ${key}`);
       if (waitingFor(t, c.tasks).length || (t.deferredUntil && iso(t.deferredUntil)! > today)) continue;
-      const action = t.code ? (kind === "onboarding" ? resolveOnboardingTaskAction : resolveOffboardingTaskAction)(t.code, c.employeeId) : null;
+      const action = t.code ? (kind === "onboarding" ? resolveOnboardingTaskAction : resolveOffboardingTaskAction)(t.code, c.employeeId, { caseId: c.id }) : null;
       const href = action?.href ?? placeFor(t.requirementKeys[0], c.employeeId);
       const named = t.assignee ? nameOf(t.assignee) : t.ownerKind === "EMPLOYEE" ? "The employee" : t.ownerId ? (owner.get(t.ownerId) ?? null) : null;
       add(c.employeeId, {

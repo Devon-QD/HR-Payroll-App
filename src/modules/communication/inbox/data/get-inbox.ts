@@ -41,6 +41,7 @@ import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { listPayrollToSettle } from "@/src/modules/payroll/data/get-back-pay";
+import { listFinalPayTodos } from "@/src/modules/payroll/data/get-final-pay";
 import { payRunPreparers } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
 import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
@@ -601,6 +602,27 @@ async function salaryItems(organizationId: string, permissions: readonly string[
   }));
 }
 
+/** Final pay to decide, to approve, or sent and waiting. No amounts. */
+async function finalPayItems(organizationId: string, reader: Parameters<typeof listFinalPayTodos>[1]): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await listFinalPayTodos(organizationId, reader)).map((row) => ({
+    key: `finalpay:${row.caseId}:${row.ask}`,
+    type: "finalpay" as const,
+    tab: row.ask === "WAITING" ? ("waiting" as const) : ("todo" as const),
+    title: `Final pay · ${row.name}`,
+    heading: `${row.name}'s final pay`,
+    personName: row.name,
+    subtitle: `Last day ${formatDisplayDate(row.lastDay)}${row.sentBy && row.ask === "APPROVE" ? ` · sent by ${row.sentBy}` : ""}${row.returned ? " · sent back to change" : ""}`,
+    at: row.at,
+    href: `/payroll/final-pay/${row.caseId}`,
+    urgency: row.ask !== "WAITING" && (row.returned || row.lastDay < today) ? ("high" as const) : ("medium" as const),
+    badge: row.ask === "WAITING" ? { label: "Awaiting approver", tone: "info" as const } : { label: row.ask === "APPROVE" ? "Approve" : "Decide", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { caseId: row.caseId, employeeId: row.employeeId, ...(row.taskId ? { taskId: row.taskId } : {}) },
+  }));
+}
+
 /** A change of position to approve, or one that could not take effect. */
 async function jobChangeItems(organizationId: string, user: { id: string; employeeId: string | null }, permissions: readonly string[]): Promise<InboxItem[]> {
   if (!permissions.includes("people.manage")) return [];
@@ -784,6 +806,7 @@ async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
     requisitionItems(),
     lifecycleItems(),
     salaryItems(organizationId, permissions),
+    capabilities ? finalPayItems(organizationId, capabilities) : [],
     jobChangeItems(organizationId, user, permissions),
     probationReviewItems(organizationId, user.id),
     capabilities ? dutyItems(organizationId, capabilities) : [],
@@ -795,9 +818,15 @@ async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
   }
   // A request the viewer must act on now is not also "decided by you".
   const todoLeave = new Set(raw.filter((i) => i.type === "leave" && i.tab === "todo").map((i) => i.ref.leaveRequestId));
+  // The leaving task for final pay is the same thing to do, so it is listed once.
+  const finalPayTasks = new Set(raw.filter((i) => i.type === "finalpay").map((i) => i.ref.taskId));
   // One row per key (e.g. a step both assigned to you and in your HR pool).
   const deduped = dedupeInboxItems(
-    raw.filter((i) => !(i.key.startsWith("leave-decided:") && todoLeave.has(i.ref.leaveRequestId))),
+    raw.filter(
+      (i) =>
+        !(i.key.startsWith("leave-decided:") && todoLeave.has(i.ref.leaveRequestId)) &&
+        !(i.type === "lifecycle" && i.ref.taskId && finalPayTasks.has(i.ref.taskId)),
+    ),
   );
 
   const states = await prisma.inboxItemState.findMany({

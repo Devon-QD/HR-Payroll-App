@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import {
   getEmployeePayslipPreview,
   getEmployeePayslipPreviews,
+  type EmployeePayslipPreviewOptions,
   type EmployeePayslipPreviewResult,
   type PayslipDocumentMeta,
 } from "@/src/modules/payroll/data/get-employee-payslip-preview";
@@ -131,6 +132,8 @@ export async function buildEmployeePayRunSnapshot(
     lineItems?: PayRunLineItemInput[];
     /** Working out a month again after it was paid (corrections, extra payments). */
     settledMonth?: SettledMonth;
+    /** Loan choices on a final pay not approved yet. */
+    loanChoices?: EmployeePayslipPreviewOptions["loanChoices"];
   },
 ): Promise<PayRunEmployeeSnapshot | null> {
   const organizationName =
@@ -143,6 +146,7 @@ export async function buildEmployeePayRunSnapshot(
     periodEnd: options?.periodEnd,
     organizationName,
     settledMonth: options?.settledMonth,
+    loanChoices: options?.loanChoices,
     ...payRunLineItemsToVariableLines(options?.lineItems),
   });
 

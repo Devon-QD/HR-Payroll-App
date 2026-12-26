@@ -82,6 +82,7 @@ import {
   settledRecurringLines,
   type RecurringItemInput,
 } from "@/src/modules/payroll/lib/recurring-payroll-items";
+import type { FinalPayLoanChoice } from "@/src/modules/payroll/lib/recurring-payroll-items";
 import { loadEmployeesRecurringItems } from "@/src/modules/payroll/services/recurring-payroll-balances";
 import { loadLeavePayoutBalances, type ContractLeavePayout } from "@/src/modules/payroll/data/get-leave-payout-balances";
 import {
@@ -193,6 +194,14 @@ export async function getEmployeePayslipPreview(
     return null;
   }
 
+  const chosen = options?.loanChoices;
+  if (chosen) {
+    inputs.recurringItems = inputs.recurringItems.map((item) => {
+      const choice = chosen.byItem[item.id];
+      return { ...item, finalPay: choice ? { choice, lastDay: chosen.lastDay } : null };
+    });
+  }
+
   return buildEmployeePayslipPreview(inputs, loaded.shared, period, options);
 }
 
@@ -298,6 +307,8 @@ export type EmployeePayslipPreviewOptions = {
   organizationName?: string | null;
   /** The month was already paid: repeat what it settled once, pick up nothing new. */
   settledMonth?: SettledMonth;
+  /** Loan choices on a final pay not approved yet, by recurring item. */
+  loanChoices?: { lastDay: string; byItem: Readonly<Record<string, FinalPayLoanChoice>> };
   variableEarnings?: Array<{
     label: string;
     amount: number;

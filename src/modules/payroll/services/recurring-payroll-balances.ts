@@ -7,6 +7,8 @@ import {
   type RecurringItemInput,
 } from "@/src/modules/payroll/lib/recurring-payroll-items";
 
+import { parseLoanChoices } from "@/src/modules/payroll/lib/final-pay";
+
 type DecimalLike = { toString(): string };
 
 function toNumber(value: DecimalLike | number | null | undefined): number | null {
@@ -52,6 +54,15 @@ export async function loadEmployeesRecurringItems(
       startDate: true,
       endDate: true,
       isActive: true,
+      // An approved final pay may take all of a loan, or none of it.
+      employee: {
+        select: {
+          finalPays: {
+            where: { status: "APPROVED", offboardingCase: { status: { not: "CANCELLED" }, lastWorkingDate: { not: null } } },
+            select: { loanChoices: true, offboardingCase: { select: { lastWorkingDate: true } } },
+          },
+        },
+      },
       definition: {
         select: {
           id: true,
@@ -68,7 +79,10 @@ export async function loadEmployeesRecurringItems(
   });
 
   for (const row of rows) {
+    const finalPay = row.employee?.finalPays?.[0];
+    const loan = finalPay ? parseLoanChoices(finalPay.loanChoices).find((choice) => choice.itemId === row.id) : undefined;
     result.get(row.employeeId)?.push({
+      ...(loan ? { finalPay: { choice: loan.choice, lastDay: finalPay!.offboardingCase.lastWorkingDate!.toISOString().slice(0, 10) } } : {}),
       id: row.id,
       amount: Number(row.amount.toString()),
       remainingBalance: toNumber(row.remainingBalance),

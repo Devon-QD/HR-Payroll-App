@@ -110,7 +110,7 @@ export async function getLifecycleCaseViews(input: {
       tasks: row.tasks.map((t): LifecycleTaskView => {
         const open = ["PENDING", "IN_PROGRESS", "BLOCKED"].includes(t.status);
         const live = t.requirementKeys.length ? requirementState(t.requirementKeys, facts) : null;
-        const built = t.code ? (row.kind === "onboarding" ? resolveOnboardingTaskAction : resolveOffboardingTaskAction)(t.code, input.employeeId, input.contracts) : null;
+        const built = t.code ? (row.kind === "onboarding" ? resolveOnboardingTaskAction : resolveOffboardingTaskAction)(t.code, input.employeeId, { ...input.contracts, caseId: row.id }) : null;
         const place = t.requirementKeys.map((key) => facts.find((f) => f.key === key)).find((f) => f?.href && f.state !== "MET");
         const handAdded = !t.code && (row.kind === "onboarding" ? handOnboarding : handOffboarding).has(t.id);
         const changeable = handAdded && !ownCase && t.submittedAt == null;

@@ -30,6 +30,7 @@ const GROUP_TEXT: Record<PayProblemCode, { title: string; hint: string }> = {
   NET_PAY_CHANGE: { title: "Net pay changed a lot", hint: "Say why when you approve" },
   NO_TD1: { title: "No TD1 recorded", hint: "PAYE is higher until it is recorded" },
   PAYE_SET_BY_HAND: { title: "PAYE set by hand looks high", hint: "More than the app works out" },
+  FINAL_PAY: { title: "Final pay not settled", hint: "Decide it, or have it approved, before this run goes out" },
   BANK_CHANGED_AFTER_FILE: { title: "Bank details changed after the payment file", hint: "Check the file pays the right account" },
   CONTRACT_ENDED: { title: "Not on this run", hint: "Check nobody is missed" },
   HOURS_NOT_APPROVED: { title: "Hours not approved", hint: "These people are not on this run yet" },

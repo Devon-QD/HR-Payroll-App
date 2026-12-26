@@ -641,6 +641,14 @@ export type GratuityPolicy = Prisma.GratuityPolicyModel
  */
 export type GratuityTaxBand = Prisma.GratuityTaxBandModel
 /**
+ * Model FinalPay
+ * One leaver's final pay: what payroll chose, who sent it and who approved
+ * it. The figures themselves come from the payslip calculation; `figures`
+ * keeps what was sent, so a later change is noticed. The gratuity choice is
+ * on EmployeeGratuitySettlement, not here.
+ */
+export type FinalPay = Prisma.FinalPayModel
+/**
  * Model EmployeeGratuitySettlement
  * One settlement ledger row per employment contract (reissue updates same row after void).
  */

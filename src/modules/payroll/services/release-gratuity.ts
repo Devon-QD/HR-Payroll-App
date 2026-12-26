@@ -58,6 +58,15 @@ export async function releaseGratuity(input: {
     if (held) return { ok: false, message: held };
   }
 
+  // Approved as part of somebody's final pay: that is changed in one place.
+  const finalPay = await prisma.finalPay.findFirst({
+    where: { employeeId: settlement.employeeId, status: "APPROVED", approvedAt: settlement.approvedAt ?? undefined, approvedByUserId: settlement.approvedByUserId },
+    select: { id: true },
+  });
+  if (finalPay && settlement.approvedAt) {
+    return { ok: false, message: "This gratuity was approved as part of a final pay. Open that final pay and choose Take it back to change." };
+  }
+
   if (payRun) {
     const busy = await payRunBusyReason({ organizationId: input.organizationId, payRunId: payRun.id });
     if (busy) return { ok: false, message: busy };

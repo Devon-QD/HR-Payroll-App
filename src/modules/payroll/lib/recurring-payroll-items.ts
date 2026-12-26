@@ -30,6 +30,9 @@ export type EarningTreatmentOverrideLookup = {
   includeInProjectedEarnings?: boolean;
 };
 
+/** What a leaver's last payslip takes for a loan: all that is owed, the usual amount or nothing. */
+export type FinalPayLoanChoice = "ALL" | "USUAL" | "NONE";
+
 export type RecurringItemInput = {
   id: string;
   amount: number;
@@ -38,6 +41,8 @@ export type RecurringItemInput = {
   endDate: Date | string | null;
   isActive: boolean;
   definition: RecurringItemDefinitionInput;
+  /** Chosen in an approved final pay; only counts for the month of the last day. */
+  finalPay?: { choice: FinalPayLoanChoice; lastDay: string } | null;
 };
 
 export type AppliedRecurringLine = {
@@ -124,6 +129,15 @@ export function resolveRecurringItemPeriodAmount(
   return Math.min(scheduled, balance);
 }
 
+/** The amount a leaver's final pay chose for this month, or null when nothing was chosen. */
+function finalPayAmount(item: RecurringItemInput, periodStart: Date | string, periodEnd: Date | string): number | null {
+  const chosen = item.finalPay;
+  if (!chosen || item.remainingBalance == null) return null;
+  if (chosen.lastDay < toDateOnlyIso(periodStart) || chosen.lastDay > toDateOnlyIso(periodEnd)) return null;
+  if (chosen.choice === "NONE") return 0;
+  return chosen.choice === "ALL" ? roundToCents(Math.max(0, item.remainingBalance)) : null;
+}
+
 /**
  * Filter active-in-period items and map to payslip earning/deduction lines
  * with stable definition codes. Optional treatment overrides replace isTaxable
@@ -142,7 +156,7 @@ export function applyRecurringItemsForPeriod(
       continue;
     }
 
-    const amount = resolveRecurringItemPeriodAmount(item);
+    const amount = finalPayAmount(item, periodStart, periodEnd) ?? resolveRecurringItemPeriodAmount(item);
     if (amount <= 0) {
       continue;
     }

@@ -489,6 +489,7 @@ export type EmployeeWhereInput = {
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   inventoryIssuedTo?: Prisma.InventoryTransactionListRelationFilter
   inventoryRequests?: Prisma.InventoryRequestListRelationFilter
+  finalPays?: Prisma.FinalPayListRelationFilter
 }
 
 export type EmployeeOrderByWithRelationInput = {
@@ -599,6 +600,7 @@ export type EmployeeOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   inventoryIssuedTo?: Prisma.InventoryTransactionOrderByRelationAggregateInput
   inventoryRequests?: Prisma.InventoryRequestOrderByRelationAggregateInput
+  finalPays?: Prisma.FinalPayOrderByRelationAggregateInput
 }
 
 export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -713,6 +715,7 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   inventoryIssuedTo?: Prisma.InventoryTransactionListRelationFilter
   inventoryRequests?: Prisma.InventoryRequestListRelationFilter
+  finalPays?: Prisma.FinalPayListRelationFilter
 }, "id" | "organizationId_employeeNumber">
 
 export type EmployeeOrderByWithAggregationInput = {
@@ -899,6 +902,7 @@ export type EmployeeCreateInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateInput = {
@@ -1005,6 +1009,7 @@ export type EmployeeUncheckedCreateInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUpdateInput = {
@@ -1111,6 +1116,7 @@ export type EmployeeUpdateInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateInput = {
@@ -1217,6 +1223,7 @@ export type EmployeeUncheckedUpdateInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateManyInput = {
@@ -2226,6 +2233,20 @@ export type EmployeeUpdateOneRequiredWithoutPayrollPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutPayrollPaymentsInput, Prisma.EmployeeUpdateWithoutPayrollPaymentsInput>, Prisma.EmployeeUncheckedUpdateWithoutPayrollPaymentsInput>
 }
 
+export type EmployeeCreateNestedOneWithoutFinalPaysInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutFinalPaysInput, Prisma.EmployeeUncheckedCreateWithoutFinalPaysInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutFinalPaysInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneRequiredWithoutFinalPaysNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutFinalPaysInput, Prisma.EmployeeUncheckedCreateWithoutFinalPaysInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutFinalPaysInput
+  upsert?: Prisma.EmployeeUpsertWithoutFinalPaysInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutFinalPaysInput, Prisma.EmployeeUpdateWithoutFinalPaysInput>, Prisma.EmployeeUncheckedUpdateWithoutFinalPaysInput>
+}
+
 export type EmployeeCreateNestedOneWithoutGratuitySettlementsInput = {
   create?: Prisma.XOR<Prisma.EmployeeCreateWithoutGratuitySettlementsInput, Prisma.EmployeeUncheckedCreateWithoutGratuitySettlementsInput>
   connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutGratuitySettlementsInput
@@ -2731,6 +2752,7 @@ export type EmployeeCreateWithoutOrganizationInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutOrganizationInput = {
@@ -2836,6 +2858,7 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutOrganizationInput = {
@@ -3007,6 +3030,7 @@ export type EmployeeCreateWithoutUserInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -3112,6 +3136,7 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -3233,6 +3258,7 @@ export type EmployeeUpdateWithoutUserInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -3338,6 +3364,7 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutDepartmentInput = {
@@ -3443,6 +3470,7 @@ export type EmployeeCreateWithoutDepartmentInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutDepartmentInput = {
@@ -3548,6 +3576,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutDepartmentInput = {
@@ -3679,6 +3708,7 @@ export type EmployeeCreateWithoutDepartmentAssetRolesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutDepartmentAssetRolesInput = {
@@ -3784,6 +3814,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentAssetRolesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutDepartmentAssetRolesInput = {
@@ -3905,6 +3936,7 @@ export type EmployeeUpdateWithoutDepartmentAssetRolesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutDepartmentAssetRolesInput = {
@@ -4010,6 +4042,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentAssetRolesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPositionInput = {
@@ -4115,6 +4148,7 @@ export type EmployeeCreateWithoutPositionInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPositionInput = {
@@ -4220,6 +4254,7 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPositionInput = {
@@ -4351,6 +4386,7 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
@@ -4456,6 +4492,7 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeaveWorkflowProfileInput = {
@@ -4587,6 +4624,7 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
@@ -4692,6 +4730,7 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAssignmentsInput = {
@@ -4813,6 +4852,7 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
@@ -4918,6 +4958,7 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutLeaveBalancesInput = {
@@ -5023,6 +5064,7 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
@@ -5128,6 +5170,7 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeaveBalancesInput = {
@@ -5249,6 +5292,7 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -5354,6 +5398,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutLeaveTransactionsInput = {
@@ -5459,6 +5504,7 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
@@ -5564,6 +5610,7 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeaveTransactionsInput = {
@@ -5685,6 +5732,7 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
@@ -5790,6 +5838,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutLeaveOverridesInput = {
@@ -5895,6 +5944,7 @@ export type EmployeeCreateWithoutLeaveOverridesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeaveOverridesInput = {
@@ -6000,6 +6050,7 @@ export type EmployeeUncheckedCreateWithoutLeaveOverridesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeaveOverridesInput = {
@@ -6121,6 +6172,7 @@ export type EmployeeUpdateWithoutLeaveOverridesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeaveOverridesInput = {
@@ -6226,6 +6278,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveOverridesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutLeavePlanDraftsInput = {
@@ -6331,6 +6384,7 @@ export type EmployeeCreateWithoutLeavePlanDraftsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeavePlanDraftsInput = {
@@ -6436,6 +6490,7 @@ export type EmployeeUncheckedCreateWithoutLeavePlanDraftsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeavePlanDraftsInput = {
@@ -6557,6 +6612,7 @@ export type EmployeeUpdateWithoutLeavePlanDraftsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeavePlanDraftsInput = {
@@ -6662,6 +6718,7 @@ export type EmployeeUncheckedUpdateWithoutLeavePlanDraftsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutLeaveRequestsInput = {
@@ -6767,6 +6824,7 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
@@ -6872,6 +6930,7 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeaveRequestsInput = {
@@ -6982,6 +7041,7 @@ export type EmployeeCreateWithoutLeaveCoversInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeaveCoversInput = {
@@ -7087,6 +7147,7 @@ export type EmployeeUncheckedCreateWithoutLeaveCoversInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeaveCoversInput = {
@@ -7208,6 +7269,7 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -7313,6 +7375,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUpsertWithoutLeaveCoversInput = {
@@ -7429,6 +7492,7 @@ export type EmployeeUpdateWithoutLeaveCoversInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeaveCoversInput = {
@@ -7534,6 +7598,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveCoversInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutDutySignOffsInput = {
@@ -7639,6 +7704,7 @@ export type EmployeeCreateWithoutDutySignOffsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutDutySignOffsInput = {
@@ -7744,6 +7810,7 @@ export type EmployeeUncheckedCreateWithoutDutySignOffsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutDutySignOffsInput = {
@@ -7865,6 +7932,7 @@ export type EmployeeUpdateWithoutDutySignOffsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutDutySignOffsInput = {
@@ -7970,6 +8038,7 @@ export type EmployeeUncheckedUpdateWithoutDutySignOffsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutAbsenceNoticesInput = {
@@ -8075,6 +8144,7 @@ export type EmployeeCreateWithoutAbsenceNoticesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAbsenceNoticesInput = {
@@ -8180,6 +8250,7 @@ export type EmployeeUncheckedCreateWithoutAbsenceNoticesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAbsenceNoticesInput = {
@@ -8301,6 +8372,7 @@ export type EmployeeUpdateWithoutAbsenceNoticesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAbsenceNoticesInput = {
@@ -8406,6 +8478,7 @@ export type EmployeeUncheckedUpdateWithoutAbsenceNoticesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
@@ -8511,6 +8584,7 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
@@ -8616,6 +8690,7 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLeaveAcknowledgementsInput = {
@@ -8737,6 +8812,7 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
@@ -8842,6 +8918,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutCorrespondencesInput = {
@@ -8947,6 +9024,7 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
@@ -9052,6 +9130,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutCorrespondencesInput = {
@@ -9173,6 +9252,7 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
@@ -9278,6 +9358,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutCredentialsInput = {
@@ -9383,6 +9464,7 @@ export type EmployeeCreateWithoutCredentialsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutCredentialsInput = {
@@ -9488,6 +9570,7 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutCredentialsInput = {
@@ -9609,6 +9692,7 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
@@ -9714,6 +9798,7 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutTrainingRecordsInput = {
@@ -9819,6 +9904,7 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
@@ -9924,6 +10010,7 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutTrainingRecordsInput = {
@@ -10045,6 +10132,7 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
@@ -10150,6 +10238,7 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutQualificationDocumentsInput = {
@@ -10255,6 +10344,7 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
@@ -10360,6 +10450,7 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutQualificationDocumentsInput = {
@@ -10481,6 +10572,7 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
@@ -10586,6 +10678,7 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutFileChecklistItemsInput = {
@@ -10691,6 +10784,7 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
@@ -10796,6 +10890,7 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutFileChecklistItemsInput = {
@@ -10917,6 +11012,7 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
@@ -11022,6 +11118,7 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutFileUpdateRequestsInput = {
@@ -11127,6 +11224,7 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
@@ -11232,6 +11330,7 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutFileUpdateRequestsInput = {
@@ -11353,6 +11452,7 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
@@ -11458,6 +11558,7 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
@@ -11563,6 +11664,7 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
@@ -11668,6 +11770,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutCorrespondenceResponsesInput = {
@@ -11789,6 +11892,7 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
@@ -11894,6 +11998,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutAppraisalsInput = {
@@ -11999,6 +12104,7 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
@@ -12104,6 +12210,7 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAppraisalsInput = {
@@ -12225,6 +12332,7 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
@@ -12330,6 +12438,7 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutContractsInput = {
@@ -12435,6 +12544,7 @@ export type EmployeeCreateWithoutContractsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutContractsInput = {
@@ -12540,6 +12650,7 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutContractsInput = {
@@ -12661,6 +12772,7 @@ export type EmployeeUpdateWithoutContractsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutContractsInput = {
@@ -12766,6 +12878,7 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutJobChangesInput = {
@@ -12871,6 +12984,7 @@ export type EmployeeCreateWithoutJobChangesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutJobChangesInput = {
@@ -12976,6 +13090,7 @@ export type EmployeeUncheckedCreateWithoutJobChangesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutJobChangesInput = {
@@ -13097,6 +13212,7 @@ export type EmployeeUpdateWithoutJobChangesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutJobChangesInput = {
@@ -13202,6 +13318,7 @@ export type EmployeeUncheckedUpdateWithoutJobChangesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutProfilePhotoInput = {
@@ -13307,6 +13424,7 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
@@ -13412,6 +13530,7 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutProfilePhotoInput = {
@@ -13533,6 +13652,7 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
@@ -13638,6 +13758,7 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutLifecycleDocumentsInput = {
@@ -13743,6 +13864,7 @@ export type EmployeeCreateWithoutLifecycleDocumentsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutLifecycleDocumentsInput = {
@@ -13848,6 +13970,7 @@ export type EmployeeUncheckedCreateWithoutLifecycleDocumentsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutLifecycleDocumentsInput = {
@@ -13969,6 +14092,7 @@ export type EmployeeUpdateWithoutLifecycleDocumentsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLifecycleDocumentsInput = {
@@ -14074,6 +14198,7 @@ export type EmployeeUncheckedUpdateWithoutLifecycleDocumentsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutRegistrationInput = {
@@ -14179,6 +14304,7 @@ export type EmployeeCreateWithoutRegistrationInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutRegistrationInput = {
@@ -14284,6 +14410,7 @@ export type EmployeeUncheckedCreateWithoutRegistrationInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutRegistrationInput = {
@@ -14405,6 +14532,7 @@ export type EmployeeUpdateWithoutRegistrationInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutRegistrationInput = {
@@ -14510,6 +14638,7 @@ export type EmployeeUncheckedUpdateWithoutRegistrationInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPreviousPeriodsInput = {
@@ -14615,6 +14744,7 @@ export type EmployeeCreateWithoutPreviousPeriodsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPreviousPeriodsInput = {
@@ -14720,6 +14850,7 @@ export type EmployeeUncheckedCreateWithoutPreviousPeriodsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPreviousPeriodsInput = {
@@ -14841,6 +14972,7 @@ export type EmployeeUpdateWithoutPreviousPeriodsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPreviousPeriodsInput = {
@@ -14946,6 +15078,7 @@ export type EmployeeUncheckedUpdateWithoutPreviousPeriodsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutOnboardingCasesInput = {
@@ -15051,6 +15184,7 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
@@ -15156,6 +15290,7 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutOnboardingCasesInput = {
@@ -15277,6 +15412,7 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
@@ -15382,6 +15518,7 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutOffboardingCasesInput = {
@@ -15487,6 +15624,7 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
@@ -15592,6 +15730,7 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutOffboardingCasesInput = {
@@ -15713,6 +15852,7 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
@@ -15818,6 +15958,7 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutTaxProfilesInput = {
@@ -15923,6 +16064,7 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
@@ -16028,6 +16170,7 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutTaxProfilesInput = {
@@ -16149,6 +16292,7 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
@@ -16254,6 +16398,7 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutTd1RevisionsInput = {
@@ -16359,6 +16504,7 @@ export type EmployeeCreateWithoutTd1RevisionsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutTd1RevisionsInput = {
@@ -16464,6 +16610,7 @@ export type EmployeeUncheckedCreateWithoutTd1RevisionsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutTd1RevisionsInput = {
@@ -16585,6 +16732,7 @@ export type EmployeeUpdateWithoutTd1RevisionsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutTd1RevisionsInput = {
@@ -16690,6 +16838,7 @@ export type EmployeeUncheckedUpdateWithoutTd1RevisionsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
@@ -16795,6 +16944,7 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
@@ -16900,6 +17050,7 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPriorEmploymentYtdsInput = {
@@ -17021,6 +17172,7 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
@@ -17126,6 +17278,7 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
@@ -17231,6 +17384,7 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
@@ -17336,6 +17490,7 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutOpeningYtdBalancesInput = {
@@ -17457,6 +17612,7 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
@@ -17562,6 +17718,7 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutStatutoryOverridesInput = {
@@ -17667,6 +17824,7 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
@@ -17772,6 +17930,7 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutStatutoryOverridesInput = {
@@ -17893,6 +18052,7 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
@@ -17998,6 +18158,7 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
@@ -18103,6 +18264,7 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
@@ -18208,6 +18370,7 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAnnualPayrollProjectionsInput = {
@@ -18329,6 +18492,7 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
@@ -18434,6 +18598,7 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
@@ -18539,6 +18704,7 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
@@ -18644,6 +18810,7 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutTaxYearAdjustmentsInput = {
@@ -18765,6 +18932,7 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
@@ -18870,6 +19038,7 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
@@ -18975,6 +19144,7 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
@@ -19080,6 +19250,7 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutEarningTreatmentOverridesInput = {
@@ -19201,6 +19372,7 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
@@ -19306,6 +19478,7 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayrollProfileInput = {
@@ -19411,6 +19584,7 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
@@ -19516,6 +19690,7 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayrollProfileInput = {
@@ -19637,6 +19812,7 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
@@ -19742,6 +19918,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutBankAccountsInput = {
@@ -19847,6 +20024,7 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
@@ -19952,6 +20130,7 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutBankAccountsInput = {
@@ -20073,6 +20252,7 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
@@ -20178,6 +20358,7 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayrollSuspensionsInput = {
@@ -20283,6 +20464,7 @@ export type EmployeeCreateWithoutPayrollSuspensionsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayrollSuspensionsInput = {
@@ -20388,6 +20570,7 @@ export type EmployeeUncheckedCreateWithoutPayrollSuspensionsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayrollSuspensionsInput = {
@@ -20509,6 +20692,7 @@ export type EmployeeUpdateWithoutPayrollSuspensionsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayrollSuspensionsInput = {
@@ -20614,6 +20798,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollSuspensionsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayrollAllocationsInput = {
@@ -20719,6 +20904,7 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
@@ -20824,6 +21010,7 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayrollAllocationsInput = {
@@ -20945,6 +21132,7 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
@@ -21050,6 +21238,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayrollPaymentsInput = {
@@ -21155,6 +21344,7 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
@@ -21260,6 +21450,7 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayrollPaymentsInput = {
@@ -21381,6 +21572,7 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
@@ -21454,6 +21646,447 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveOverrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  absenceNotices?: Prisma.AbsenceNoticeUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveCovers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  registration?: Prisma.EmployeeRegistrationUncheckedUpdateOneWithoutEmployeeNestedInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUncheckedUpdateManyWithoutSetAsideForNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
+  inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutFinalPaysInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollStanding?: Prisma.EmployeePayrollStandingCreateNestedOneWithoutEmployeeInput
+  timeSheets?: Prisma.TimeSheetCreateNestedManyWithoutEmployeeInput
+  jobChanges?: Prisma.EmployeeJobChangeCreateNestedManyWithoutEmployeeInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentCreateNestedManyWithoutEmployeeInput
+  dutySignOffs?: Prisma.DutySignOffCreateNestedManyWithoutEmployeeInput
+  backPayDecisions?: Prisma.BackPayDecisionCreateNestedManyWithoutEmployeeInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptCreateNestedManyWithoutEmployeeInput
+  policyQuestions?: Prisma.PolicyQuestionCreateNestedManyWithoutEmployeeInput
+  policyRequests?: Prisma.PolicyRequestCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  payrollSuspensions?: Prisma.PayrollSuspensionCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactCreateNestedManyWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftCreateNestedManyWithoutEmployeeInput
+  leaveOverrides?: Prisma.LeaveOverrideCreateNestedManyWithoutEmployeeInput
+  absenceNotices?: Prisma.AbsenceNoticeCreateNestedManyWithoutEmployeeInput
+  leaveCovers?: Prisma.LeaveRequestCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutEmployeeInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  registration?: Prisma.EmployeeRegistrationCreateNestedOneWithoutEmployeeInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetCreateNestedManyWithoutSetAsideForInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
+  inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutFinalPaysInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUncheckedCreateNestedOneWithoutEmployeeInput
+  timeSheets?: Prisma.TimeSheetUncheckedCreateNestedManyWithoutEmployeeInput
+  jobChanges?: Prisma.EmployeeJobChangeUncheckedCreateNestedManyWithoutEmployeeInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedCreateNestedManyWithoutEmployeeInput
+  backPayDecisions?: Prisma.BackPayDecisionUncheckedCreateNestedManyWithoutEmployeeInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUncheckedCreateNestedManyWithoutEmployeeInput
+  policyQuestions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutEmployeeInput
+  policyRequests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveOverrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  absenceNotices?: Prisma.AbsenceNoticeUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveCovers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  registration?: Prisma.EmployeeRegistrationUncheckedCreateNestedOneWithoutEmployeeInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  setAsideAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutSetAsideForInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
+  inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutFinalPaysInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutFinalPaysInput, Prisma.EmployeeUncheckedCreateWithoutFinalPaysInput>
+}
+
+export type EmployeeUpsertWithoutFinalPaysInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutFinalPaysInput, Prisma.EmployeeUncheckedUpdateWithoutFinalPaysInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutFinalPaysInput, Prisma.EmployeeUncheckedCreateWithoutFinalPaysInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutFinalPaysInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutFinalPaysInput, Prisma.EmployeeUncheckedUpdateWithoutFinalPaysInput>
+}
+
+export type EmployeeUpdateWithoutFinalPaysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUpdateOneWithoutEmployeeNestedInput
+  timeSheets?: Prisma.TimeSheetUpdateManyWithoutEmployeeNestedInput
+  jobChanges?: Prisma.EmployeeJobChangeUpdateManyWithoutEmployeeNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUpdateManyWithoutEmployeeNestedInput
+  dutySignOffs?: Prisma.DutySignOffUpdateManyWithoutEmployeeNestedInput
+  backPayDecisions?: Prisma.BackPayDecisionUpdateManyWithoutEmployeeNestedInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUpdateManyWithoutEmployeeNestedInput
+  policyQuestions?: Prisma.PolicyQuestionUpdateManyWithoutEmployeeNestedInput
+  policyRequests?: Prisma.PolicyRequestUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  payrollSuspensions?: Prisma.PayrollSuspensionUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  emergencyContacts?: Prisma.EmployeeEmergencyContactUpdateManyWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leavePlanDrafts?: Prisma.LeavePlanDraftUpdateManyWithoutEmployeeNestedInput
+  leaveOverrides?: Prisma.LeaveOverrideUpdateManyWithoutEmployeeNestedInput
+  absenceNotices?: Prisma.AbsenceNoticeUpdateManyWithoutEmployeeNestedInput
+  leaveCovers?: Prisma.LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutEmployeeNestedInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  registration?: Prisma.EmployeeRegistrationUpdateOneWithoutEmployeeNestedInput
+  previousPeriods?: Prisma.EmployeePreviousPeriodUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  setAsideAssets?: Prisma.AssetUpdateManyWithoutSetAsideForNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
+  inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutFinalPaysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollStanding?: Prisma.EmployeePayrollStandingUncheckedUpdateOneWithoutEmployeeNestedInput
+  timeSheets?: Prisma.TimeSheetUncheckedUpdateManyWithoutEmployeeNestedInput
+  jobChanges?: Prisma.EmployeeJobChangeUncheckedUpdateManyWithoutEmployeeNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedUpdateManyWithoutEmployeeNestedInput
+  backPayDecisions?: Prisma.BackPayDecisionUncheckedUpdateManyWithoutEmployeeNestedInput
+  nisBenefitOffsets?: Prisma.NisBenefitOffsetUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyQuizAttempts?: Prisma.PolicyQuizAttemptUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyQuestions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutEmployeeNestedInput
+  policyRequests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollSuspensions?: Prisma.PayrollSuspensionUncheckedUpdateManyWithoutEmployeeNestedInput
   profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
   emergencyContacts?: Prisma.EmployeeEmergencyContactUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -21591,6 +22224,7 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
@@ -21696,6 +22330,7 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutGratuitySettlementsInput = {
@@ -21817,6 +22452,7 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
@@ -21922,6 +22558,7 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
@@ -22027,6 +22664,7 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
@@ -22132,6 +22770,7 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutGratuityAccrualEntriesInput = {
@@ -22253,6 +22892,7 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
@@ -22358,6 +22998,7 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutTimeSheetsInput = {
@@ -22463,6 +23104,7 @@ export type EmployeeCreateWithoutTimeSheetsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutTimeSheetsInput = {
@@ -22568,6 +23210,7 @@ export type EmployeeUncheckedCreateWithoutTimeSheetsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutTimeSheetsInput = {
@@ -22689,6 +23332,7 @@ export type EmployeeUpdateWithoutTimeSheetsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutTimeSheetsInput = {
@@ -22794,6 +23438,7 @@ export type EmployeeUncheckedUpdateWithoutTimeSheetsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayslipsInput = {
@@ -22899,6 +23544,7 @@ export type EmployeeCreateWithoutPayslipsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayslipsInput = {
@@ -23004,6 +23650,7 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayslipsInput = {
@@ -23125,6 +23772,7 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
@@ -23230,6 +23878,7 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayrollLineItemsInput = {
@@ -23335,6 +23984,7 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
@@ -23440,6 +24090,7 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayrollLineItemsInput = {
@@ -23561,6 +24212,7 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
@@ -23666,6 +24318,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayrollStandingInput = {
@@ -23771,6 +24424,7 @@ export type EmployeeCreateWithoutPayrollStandingInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayrollStandingInput = {
@@ -23876,6 +24530,7 @@ export type EmployeeUncheckedCreateWithoutPayrollStandingInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayrollStandingInput = {
@@ -23997,6 +24652,7 @@ export type EmployeeUpdateWithoutPayrollStandingInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayrollStandingInput = {
@@ -24102,6 +24758,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollStandingInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutBackPayDecisionsInput = {
@@ -24207,6 +24864,7 @@ export type EmployeeCreateWithoutBackPayDecisionsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutBackPayDecisionsInput = {
@@ -24312,6 +24970,7 @@ export type EmployeeUncheckedCreateWithoutBackPayDecisionsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutBackPayDecisionsInput = {
@@ -24433,6 +25092,7 @@ export type EmployeeUpdateWithoutBackPayDecisionsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutBackPayDecisionsInput = {
@@ -24538,6 +25198,7 @@ export type EmployeeUncheckedUpdateWithoutBackPayDecisionsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutNisBenefitOffsetsInput = {
@@ -24643,6 +25304,7 @@ export type EmployeeCreateWithoutNisBenefitOffsetsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutNisBenefitOffsetsInput = {
@@ -24748,6 +25410,7 @@ export type EmployeeUncheckedCreateWithoutNisBenefitOffsetsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutNisBenefitOffsetsInput = {
@@ -24869,6 +25532,7 @@ export type EmployeeUpdateWithoutNisBenefitOffsetsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutNisBenefitOffsetsInput = {
@@ -24974,6 +25638,7 @@ export type EmployeeUncheckedUpdateWithoutNisBenefitOffsetsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutTd4EmployeeYearsInput = {
@@ -25079,6 +25744,7 @@ export type EmployeeCreateWithoutTd4EmployeeYearsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput = {
@@ -25184,6 +25850,7 @@ export type EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutTd4EmployeeYearsInput = {
@@ -25305,6 +25972,7 @@ export type EmployeeUpdateWithoutTd4EmployeeYearsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput = {
@@ -25410,6 +26078,7 @@ export type EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutTd4CertificatesInput = {
@@ -25515,6 +26184,7 @@ export type EmployeeCreateWithoutTd4CertificatesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutTd4CertificatesInput = {
@@ -25620,6 +26290,7 @@ export type EmployeeUncheckedCreateWithoutTd4CertificatesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutTd4CertificatesInput = {
@@ -25741,6 +26412,7 @@ export type EmployeeUpdateWithoutTd4CertificatesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutTd4CertificatesInput = {
@@ -25846,6 +26518,7 @@ export type EmployeeUncheckedUpdateWithoutTd4CertificatesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
@@ -25951,6 +26624,7 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
@@ -26056,6 +26730,7 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPayrollRecurringItemsInput = {
@@ -26177,6 +26852,7 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
@@ -26282,6 +26958,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutAssignedAssetsInput = {
@@ -26387,6 +27064,7 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
@@ -26492,6 +27170,7 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAssignedAssetsInput = {
@@ -26602,6 +27281,7 @@ export type EmployeeCreateWithoutSetAsideAssetsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutSetAsideAssetsInput = {
@@ -26707,6 +27387,7 @@ export type EmployeeUncheckedCreateWithoutSetAsideAssetsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutSetAsideAssetsInput = {
@@ -26828,6 +27509,7 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
@@ -26933,6 +27615,7 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUpsertWithoutSetAsideAssetsInput = {
@@ -27049,6 +27732,7 @@ export type EmployeeUpdateWithoutSetAsideAssetsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutSetAsideAssetsInput = {
@@ -27154,6 +27838,7 @@ export type EmployeeUncheckedUpdateWithoutSetAsideAssetsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutAssetAssignmentsInput = {
@@ -27259,6 +27944,7 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
@@ -27364,6 +28050,7 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAssetAssignmentsInput = {
@@ -27485,6 +28172,7 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
@@ -27590,6 +28278,7 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutAssetEssReportsInput = {
@@ -27695,6 +28384,7 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
@@ -27800,6 +28490,7 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutAssetEssReportsInput = {
@@ -27921,6 +28612,7 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
@@ -28026,6 +28718,7 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutExpenseClaimsInput = {
@@ -28131,6 +28824,7 @@ export type EmployeeCreateWithoutExpenseClaimsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
@@ -28236,6 +28930,7 @@ export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutExpenseClaimsInput = {
@@ -28357,6 +29052,7 @@ export type EmployeeUpdateWithoutExpenseClaimsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
@@ -28462,6 +29158,7 @@ export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutEmergencyContactsInput = {
@@ -28567,6 +29264,7 @@ export type EmployeeCreateWithoutEmergencyContactsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutEmergencyContactsInput = {
@@ -28672,6 +29370,7 @@ export type EmployeeUncheckedCreateWithoutEmergencyContactsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutEmergencyContactsInput = {
@@ -28793,6 +29492,7 @@ export type EmployeeUpdateWithoutEmergencyContactsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutEmergencyContactsInput = {
@@ -28898,6 +29598,7 @@ export type EmployeeUncheckedUpdateWithoutEmergencyContactsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPolicySignaturesInput = {
@@ -29003,6 +29704,7 @@ export type EmployeeCreateWithoutPolicySignaturesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
@@ -29108,6 +29810,7 @@ export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPolicySignaturesInput = {
@@ -29229,6 +29932,7 @@ export type EmployeeUpdateWithoutPolicySignaturesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
@@ -29334,6 +30038,7 @@ export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPolicyQuizAttemptsInput = {
@@ -29439,6 +30144,7 @@ export type EmployeeCreateWithoutPolicyQuizAttemptsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPolicyQuizAttemptsInput = {
@@ -29544,6 +30250,7 @@ export type EmployeeUncheckedCreateWithoutPolicyQuizAttemptsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPolicyQuizAttemptsInput = {
@@ -29665,6 +30372,7 @@ export type EmployeeUpdateWithoutPolicyQuizAttemptsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPolicyQuizAttemptsInput = {
@@ -29770,6 +30478,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyQuizAttemptsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPolicyQuestionsInput = {
@@ -29875,6 +30584,7 @@ export type EmployeeCreateWithoutPolicyQuestionsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPolicyQuestionsInput = {
@@ -29980,6 +30690,7 @@ export type EmployeeUncheckedCreateWithoutPolicyQuestionsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPolicyQuestionsInput = {
@@ -30101,6 +30812,7 @@ export type EmployeeUpdateWithoutPolicyQuestionsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPolicyQuestionsInput = {
@@ -30206,6 +30918,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyQuestionsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutPolicyRequestsInput = {
@@ -30311,6 +31024,7 @@ export type EmployeeCreateWithoutPolicyRequestsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutPolicyRequestsInput = {
@@ -30416,6 +31130,7 @@ export type EmployeeUncheckedCreateWithoutPolicyRequestsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutPolicyRequestsInput = {
@@ -30537,6 +31252,7 @@ export type EmployeeUpdateWithoutPolicyRequestsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPolicyRequestsInput = {
@@ -30642,6 +31358,7 @@ export type EmployeeUncheckedUpdateWithoutPolicyRequestsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutCasesInput = {
@@ -30747,6 +31464,7 @@ export type EmployeeCreateWithoutCasesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutCasesInput = {
@@ -30852,6 +31570,7 @@ export type EmployeeUncheckedCreateWithoutCasesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutCasesInput = {
@@ -30962,6 +31681,7 @@ export type EmployeeCreateWithoutCasesAgainstInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
@@ -31067,6 +31787,7 @@ export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutCasesAgainstInput = {
@@ -31188,6 +31909,7 @@ export type EmployeeUpdateWithoutCasesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutCasesInput = {
@@ -31293,6 +32015,7 @@ export type EmployeeUncheckedUpdateWithoutCasesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUpsertWithoutCasesAgainstInput = {
@@ -31409,6 +32132,7 @@ export type EmployeeUpdateWithoutCasesAgainstInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
@@ -31514,6 +32238,7 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutEmploymentRecordsInput = {
@@ -31619,6 +32344,7 @@ export type EmployeeCreateWithoutEmploymentRecordsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutEmploymentRecordsInput = {
@@ -31724,6 +32450,7 @@ export type EmployeeUncheckedCreateWithoutEmploymentRecordsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutEmploymentRecordsInput = {
@@ -31845,6 +32572,7 @@ export type EmployeeUpdateWithoutEmploymentRecordsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutEmploymentRecordsInput = {
@@ -31950,6 +32678,7 @@ export type EmployeeUncheckedUpdateWithoutEmploymentRecordsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutInventoryIssuedToInput = {
@@ -32055,6 +32784,7 @@ export type EmployeeCreateWithoutInventoryIssuedToInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutInventoryIssuedToInput = {
@@ -32160,6 +32890,7 @@ export type EmployeeUncheckedCreateWithoutInventoryIssuedToInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutInventoryIssuedToInput = {
@@ -32281,6 +33012,7 @@ export type EmployeeUpdateWithoutInventoryIssuedToInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutInventoryIssuedToInput = {
@@ -32386,6 +33118,7 @@ export type EmployeeUncheckedUpdateWithoutInventoryIssuedToInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutInventoryRequestsInput = {
@@ -32491,6 +33224,7 @@ export type EmployeeCreateWithoutInventoryRequestsInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutInventoryRequestsInput = {
@@ -32596,6 +33330,7 @@ export type EmployeeUncheckedCreateWithoutInventoryRequestsInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutInventoryRequestsInput = {
@@ -32717,6 +33452,7 @@ export type EmployeeUpdateWithoutInventoryRequestsInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutInventoryRequestsInput = {
@@ -32822,6 +33558,7 @@ export type EmployeeUncheckedUpdateWithoutInventoryRequestsInput = {
   departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutSickCasesInput = {
@@ -32927,6 +33664,7 @@ export type EmployeeCreateWithoutSickCasesInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutSickCasesInput = {
@@ -33032,6 +33770,7 @@ export type EmployeeUncheckedCreateWithoutSickCasesInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutSickCasesInput = {
@@ -33153,6 +33892,7 @@ export type EmployeeUpdateWithoutSickCasesInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutSickCasesInput = {
@@ -33258,6 +33998,7 @@ export type EmployeeUncheckedUpdateWithoutSickCasesInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateWithoutSickCaseDecisionsInput = {
@@ -33363,6 +34104,7 @@ export type EmployeeCreateWithoutSickCaseDecisionsInput = {
   user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeUncheckedCreateWithoutSickCaseDecisionsInput = {
@@ -33468,6 +34210,7 @@ export type EmployeeUncheckedCreateWithoutSickCaseDecisionsInput = {
   user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientEmployeeInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutEmployeeInput
 }
 
 export type EmployeeCreateOrConnectWithoutSickCaseDecisionsInput = {
@@ -33589,6 +34332,7 @@ export type EmployeeUpdateWithoutSickCaseDecisionsInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutSickCaseDecisionsInput = {
@@ -33694,6 +34438,7 @@ export type EmployeeUncheckedUpdateWithoutSickCaseDecisionsInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeCreateManyOrganizationInput = {
@@ -33835,6 +34580,7 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
@@ -33940,6 +34686,7 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
@@ -34117,6 +34864,7 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
@@ -34222,6 +34970,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateManyWithoutDepartmentInput = {
@@ -34399,6 +35148,7 @@ export type EmployeeUpdateWithoutPositionInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutPositionInput = {
@@ -34504,6 +35254,7 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateManyWithoutPositionInput = {
@@ -34681,6 +35432,7 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
@@ -34786,6 +35538,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeNestedInput
   inventoryRequests?: Prisma.InventoryRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutEmployeeNestedInput
 }
 
 export type EmployeeUncheckedUpdateManyWithoutLeaveWorkflowProfileInput = {
@@ -34894,6 +35647,7 @@ export type EmployeeCountOutputType = {
   departmentAssetRoles: number
   inventoryIssuedTo: number
   inventoryRequests: number
+  finalPays: number
 }
 
 export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -34961,6 +35715,7 @@ export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   departmentAssetRoles?: boolean | EmployeeCountOutputTypeCountDepartmentAssetRolesArgs
   inventoryIssuedTo?: boolean | EmployeeCountOutputTypeCountInventoryIssuedToArgs
   inventoryRequests?: boolean | EmployeeCountOutputTypeCountInventoryRequestsArgs
+  finalPays?: boolean | EmployeeCountOutputTypeCountFinalPaysArgs
 }
 
 /**
@@ -35421,6 +36176,13 @@ export type EmployeeCountOutputTypeCountInventoryRequestsArgs<ExtArgs extends ru
   where?: Prisma.InventoryRequestWhereInput
 }
 
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountFinalPaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FinalPayWhereInput
+}
+
 
 export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -35530,6 +36292,7 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   user?: boolean | Prisma.Employee$userArgs<ExtArgs>
   inventoryIssuedTo?: boolean | Prisma.Employee$inventoryIssuedToArgs<ExtArgs>
   inventoryRequests?: boolean | Prisma.Employee$inventoryRequestsArgs<ExtArgs>
+  finalPays?: boolean | Prisma.Employee$finalPaysArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employee"]>
 
@@ -35727,6 +36490,7 @@ export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   user?: boolean | Prisma.Employee$userArgs<ExtArgs>
   inventoryIssuedTo?: boolean | Prisma.Employee$inventoryIssuedToArgs<ExtArgs>
   inventoryRequests?: boolean | Prisma.Employee$inventoryRequestsArgs<ExtArgs>
+  finalPays?: boolean | Prisma.Employee$finalPaysArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -35821,6 +36585,7 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     user: Prisma.$UserPayload<ExtArgs> | null
     inventoryIssuedTo: Prisma.$InventoryTransactionPayload<ExtArgs>[]
     inventoryRequests: Prisma.$InventoryRequestPayload<ExtArgs>[]
+    finalPays: Prisma.$FinalPayPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -36351,6 +37116,7 @@ export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends runtime
   user<T extends Prisma.Employee$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inventoryIssuedTo<T extends Prisma.Employee$inventoryIssuedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$inventoryIssuedToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryRequests<T extends Prisma.Employee$inventoryRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$inventoryRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  finalPays<T extends Prisma.Employee$finalPaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$finalPaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinalPayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -38500,6 +39266,30 @@ export type Employee$inventoryRequestsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.InventoryRequestScalarFieldEnum | Prisma.InventoryRequestScalarFieldEnum[]
+}
+
+/**
+ * Employee.finalPays
+ */
+export type Employee$finalPaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FinalPay
+   */
+  select?: Prisma.FinalPaySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FinalPay
+   */
+  omit?: Prisma.FinalPayOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FinalPayInclude<ExtArgs> | null
+  where?: Prisma.FinalPayWhereInput
+  orderBy?: Prisma.FinalPayOrderByWithRelationInput | Prisma.FinalPayOrderByWithRelationInput[]
+  cursor?: Prisma.FinalPayWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FinalPayScalarFieldEnum | Prisma.FinalPayScalarFieldEnum[]
 }
 
 /**

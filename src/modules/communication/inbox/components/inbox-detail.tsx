@@ -283,13 +283,21 @@ function OpenDetail({ item }: { item: InboxItem }) {
                         ? "Open the review"
                         : item.type === "duty"
                           ? "Open the form"
+                          : item.type === "finalpay"
+                            ? "Open final pay"
                     : "Read and sign"}
             <ArrowUpRight />
           </Button>
         }
       />
       <Fact label="What to do">
-        {item.type === "duty"
+        {item.type === "finalpay"
+          ? item.tab === "waiting"
+            ? "You sent this, so another payroll person has to approve it."
+            : item.badge?.label === "Approve"
+              ? "Check the amounts and the choices, then approve it or send it back with a reason."
+              : "Make the choices, then send it for approval. It leaves your list once it is sent."
+          : item.type === "duty"
           ? item.tab === "waiting"
             ? "You have signed. It leaves this list once it is confirmed."
             : "Open the form and do your step. It leaves your list once that is saved."
@@ -428,7 +436,7 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <LifecycleInboxDetail item={item} />
       ) : item.type === "desk" ? (
         <DeskInboxDetail ticketId={item.ref.ticketId!} />
-      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" || item.type === "jobchange" || item.type === "duty" || item.key.startsWith("probation-review:") ? (
+      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" || item.type === "jobchange" || item.type === "duty" || item.type === "finalpay" || item.key.startsWith("probation-review:") ? (
         <OpenDetail item={item} />
       ) : (
         <ReminderDetail item={item} />

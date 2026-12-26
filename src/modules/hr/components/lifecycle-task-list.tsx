@@ -65,7 +65,6 @@ function TaskItem({ kind, employeeId, task, owners }: { kind: LifecycleCaseView[
   const [ask, setAsk] = useState<Ask | null>(null);
   const [date, setDate] = useState("");
   const [reason, setReason] = useState("");
-  const [payNote, setPayNote] = useState("");
   const { text, tone } = badge(task);
 
   const form = (work: (prev: LifecycleActionState, data: FormData) => Promise<LifecycleActionState>, extra: Record<string, string> = {}) => async () => {
@@ -86,10 +85,12 @@ function TaskItem({ kind, employeeId, task, owners }: { kind: LifecycleCaseView[
     }[ask!];
     change.run(work, () => setAsk(null));
   };
-  const done = form(kind === "onboarding" ? markOnboardingTaskComplete : markOffboardingTaskComplete, task.code === "FINAL_PAY_CHECK" ? { notes: payNote } : {});
+  const done = form(kind === "onboarding" ? markOnboardingTaskComplete : markOffboardingTaskComplete);
   // This step does the work itself: it ends their sessions and closes the login.
   const closesLogin = task.code === "REVOKE_ACCESS" && task.live?.state === "UNSETTLED";
-  const canFinish = task.open && !task.awaitingCheck && (closesLogin || (task.status !== "BLOCKED" && task.waitsFor.length === 0 && task.live?.state !== "UNSETTLED"));
+  // Final pay closes this one when it is paid.
+  const closesItself = task.code === "FINAL_PAY_CHECK";
+  const canFinish = !closesItself && task.open && !task.awaitingCheck && (closesLogin || (task.status !== "BLOCKED" && task.waitsFor.length === 0 && task.live?.state !== "UNSETTLED"));
   const asking = ask ? ASK[ask] : null;
   const error = change.error ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null;
 
@@ -102,7 +103,7 @@ function TaskItem({ kind, employeeId, task, owners }: { kind: LifecycleCaseView[
             <Badge variant={tone}>{text}</Badge>
             {!task.mandatory ? <span className="text-xs text-muted-foreground">Optional</span> : null}
           </p>
-          {task.open && task.instructions ? <p className="text-sm whitespace-pre-line text-muted-foreground">{task.instructions}</p> : null}
+          {task.open && task.instructions && !closesItself ? <p className="text-sm whitespace-pre-line text-muted-foreground">{task.instructions}</p> : null}
           {task.open ? (
             <p className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
               {task.ownerName || task.assigneeName ? <span>{[task.ownerName, task.assigneeName].filter(Boolean).join(" · ")}</span> : <span>Nobody named yet</span>}
@@ -110,6 +111,7 @@ function TaskItem({ kind, employeeId, task, owners }: { kind: LifecycleCaseView[
               {task.milestone ? <span>{kind === "onboarding" ? "Needed before they start" : "Needed before they are cleared"}</span> : null}
             </p>
           ) : null}
+          {task.open && closesItself ? <p className="text-sm text-muted-foreground">Closes by itself when the pay run is posted. No note to type.</p> : null}
           {task.waitsFor.length ? <p className="text-xs text-muted-foreground">Waiting for: {task.waitsFor.join(", ")}</p> : null}
           {task.open && task.live?.state === "UNSETTLED" ? <p className="text-xs text-muted-foreground">{task.live.reasons.join(" ")}</p> : null}
           {task.open && task.live?.state === "SETTLED" && !task.awaitingCheck ? <p className="text-xs text-muted-foreground">Already in place. This closes by itself within 15 minutes.</p> : null}
@@ -128,7 +130,6 @@ function TaskItem({ kind, employeeId, task, owners }: { kind: LifecycleCaseView[
               <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => open("return")}>Send back</Button>
             </>
           ) : null}
-          {canFinish && task.code === "FINAL_PAY_CHECK" ? <Input aria-label="Final pay note" placeholder="Final pay confirmation note" className="h-8 w-56" value={payNote} onChange={(e) => setPayNote(e.target.value)} /> : null}
           {canFinish ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(done)}>{closesLogin ? "Close their login" : "Mark done"}</Button> : null}
           {task.status === "BLOCKED" || task.deferred ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => changeLifecycleTask(kind, { do: "resume", taskId: task.id }))}>{task.status === "BLOCKED" ? "Unblock" : "Needed now"}</Button> : null}
           {task.open || task.canReopen || canDelete ? (

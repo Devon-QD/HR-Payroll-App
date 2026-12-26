@@ -61,6 +61,8 @@ export async function markGratuitySettlementsPaidForPayRun(
         case: {
           employeeId: settlement.employeeId,
           status: { in: ["OPEN", "CLEARED"] },
+          // Still being worked out on the final pay page: that closes it.
+          OR: [{ finalPay: null }, { finalPay: { status: "PAID" } }],
         },
       },
       select: { id: true },

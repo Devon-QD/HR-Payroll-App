@@ -18,6 +18,8 @@ import { listSetAsideFor } from "@/src/modules/assets/data/get-set-aside";
 import { STARTER_CASE_STATUSES } from "@/src/modules/assets/lib/set-aside";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { ExitEquipmentCard } from "@/src/modules/hr/components/exit-equipment-card";
+import { FinalPayCard } from "@/src/modules/payroll/components/final-pay-card";
+import { getFinalPayCard } from "@/src/modules/payroll/data/get-final-pay";
 import { ExitHandoverCard } from "@/src/modules/hr/components/exit-handover-card";
 import { LifecycleDocumentsCard } from "@/src/modules/hr/components/lifecycle-documents-card";
 import { getAssetReach } from "@/src/modules/hr/data/get-asset-reach";
@@ -86,7 +88,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     employee.currentContract?.id ??
     null;
 
-  const [cases, toDos, exit, documents, starter] = await Promise.all([
+  const [cases, toDos, exit, documents, starter, finalPay] = await Promise.all([
     getLifecycleCaseViews({
       organizationId,
       employeeId: id,
@@ -106,6 +108,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
           getInventoryAccess(),
         ]).then(([kept, open, inv]) => (kept.length > 0 || open > 0 ? { kept, canIssueStock: Boolean(inv?.can("inventory.issue")) } : null))
       : Promise.resolve(null),
+    readiness?.leaving && viewer.employeeId !== id ? getFinalPayCard(organizationId, id, viewer) : Promise.resolve(null),
   ]);
 
   const contractStartIso = employee.currentContract?.startDate ?? null;
@@ -147,6 +150,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
         />
       ) : null}
       {toDos ? <PersonToDoCard toDos={toDos} /> : null}
+      {finalPay ? <FinalPayCard view={finalPay} /> : null}
       <EmployeeLifecyclePanel employeeId={id} cases={cases} owners={owners} />
       {starter ? <StarterEquipmentCard employeeId={id} kept={starter.kept} canIssueStock={starter.canIssueStock} /> : null}
       {exit ? (

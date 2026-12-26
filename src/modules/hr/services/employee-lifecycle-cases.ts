@@ -1,3 +1,4 @@
+import { releaseFinalPay } from "@/src/modules/payroll/services/place-final-pay";
 import type {
   OffboardingCaseReason,
   OnboardingCaseType,
@@ -887,6 +888,7 @@ export async function cancelEmployeeOffboardingCase(input: {
     if (stillOpen !== 1) {
       throw new Error("OFFBOARDING_CASE_NOT_CANCELLABLE");
     }
+    await releaseFinalPay(transaction, input.caseId);
     await transaction.employeeOffboardingTask.updateMany({
       where: {
         caseId: input.caseId,

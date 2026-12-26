@@ -23,6 +23,7 @@ import {
 import { DEFAULT_HOURS_PER_DAY, hourlyRateOf } from "@/src/modules/payroll/lib/pay-basis";
 import { getNisClassesAsOf } from "@/src/modules/payroll/data/get-nis-classes";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
+import { listFinalPaysToCheck } from "@/src/modules/payroll/services/final-pay";
 import { payRulesOn, salariedHourlyText } from "@/src/modules/payroll/lib/pay-rules";
 import { buildPayRunProblems, type NisChecks, type PayProblem } from "@/src/modules/payroll/lib/pay-problems";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
@@ -58,7 +59,7 @@ export async function getPayRunProblems(input: {
   const ids = included.map((slip) => slip.employeeId);
   const periodEnd = run.period.periodEnd.slice(0, 10);
 
-  const [leftOut, dutyForms, minimumWage, bankChanges, checks] = await Promise.all([
+  const [leftOut, dutyForms, minimumWage, bankChanges, checks, finalPays] = await Promise.all([
     input.leftOut ??
       (open && run.runKind === "REGULAR"
         ? findLeftOutPeople({
@@ -73,6 +74,7 @@ export async function getPayRunProblems(input: {
     open ? belowMinimumWage(organizationId, ids, periodEnd) : Promise.resolve([]),
     bankChangedAfterFile(organizationId, run.id),
     open ? payslipChecks(run.id, ids, run.period) : Promise.resolve(undefined),
+    open ? listFinalPaysToCheck(run.id) : Promise.resolve([]),
   ]);
 
   const nameById = new Map(included.map((slip) => [slip.employeeId, slip.employeeName]));
@@ -105,6 +107,7 @@ export async function getPayRunProblems(input: {
     bankChanges,
     nis: checks?.nis,
     handSetPaye: checks?.handSetPaye,
+    finalPays,
   });
 }
 

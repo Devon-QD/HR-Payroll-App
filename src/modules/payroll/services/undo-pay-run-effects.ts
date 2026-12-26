@@ -17,6 +17,7 @@ export type UndoneEffects = {
   sickDays: number;
   expenseClaims: number;
   gratuities: number;
+  finalPays: number;
 };
 
 type Run = {
@@ -37,7 +38,7 @@ type Run = {
  */
 export async function undoPayRunEffects(transaction: Prisma.TransactionClient, run: Run): Promise<UndoneEffects> {
   await refuseWhenDependedOn(transaction, run);
-  const undone: UndoneEffects = { recurring: [], leavePayouts: 0, backPay: 0, nisBenefits: 0, sickDays: 0, expenseClaims: 0, gratuities: 0 };
+  const undone: UndoneEffects = { recurring: [], leavePayouts: 0, backPay: 0, nisBenefits: 0, sickDays: 0, expenseClaims: 0, gratuities: 0, finalPays: 0 };
 
   if (run.posted) {
     undone.recurring = await restoreRecurringBalances(transaction, run);
@@ -53,6 +54,7 @@ export async function undoPayRunEffects(transaction: Prisma.TransactionClient, r
     ).count;
   }
   undone.gratuities = await releaseGratuities(transaction, run);
+  if (transaction.finalPay) undone.finalPays = await releaseFinalPays(transaction, run);
   return undone;
 }
 
@@ -225,12 +227,17 @@ async function releaseGratuities(transaction: Prisma.TransactionClient, run: Run
     where: { id: { in: ids } },
     data: { status: "APPROVED", scheduledAt: null, paidAt: null, payRunId: null, payslipId: null },
   });
+  await reopenFinalPayTasks(transaction, { type: "EmployeeGratuitySettlement", ids }, `Needed again: pay run ${run.runNumber}, which paid the gratuity, was deleted.`);
+  return ids.length;
+}
+
+async function reopenFinalPayTasks(transaction: Prisma.TransactionClient, of: { type: string; ids: string[] }, notes: string): Promise<void> {
   const tasks = await transaction.employeeOffboardingTask.findMany({
     where: {
       code: "FINAL_PAY_CHECK",
       status: "COMPLETED",
-      relatedEntityType: "EmployeeGratuitySettlement",
-      relatedEntityId: { in: ids },
+      relatedEntityType: of.type,
+      relatedEntityId: { in: of.ids },
       notes: { startsWith: "Auto-completed:" },
       case: { status: { in: ["OPEN", "CLEARED"] } },
     },
@@ -240,9 +247,18 @@ async function releaseGratuities(transaction: Prisma.TransactionClient, run: Run
     await lockCase(transaction, task.caseId);
     await transaction.employeeOffboardingTask.update({
       where: { id: task.id },
-      data: { status: "PENDING", completedAt: null, completedByUserId: null, relatedEntityType: null, relatedEntityId: null, notes: `Needed again: pay run ${run.runNumber}, which paid the gratuity, was deleted.` },
+      data: { status: "PENDING", completedAt: null, completedByUserId: null, relatedEntityType: null, relatedEntityId: null, notes },
     });
     await recomputeCase(transaction, "offboarding", task.caseId);
   }
+}
+
+/** Final pay on the run is approved and waiting for a run again; its leaving task opens again. */
+async function releaseFinalPays(transaction: Prisma.TransactionClient, run: Run): Promise<number> {
+  const rows = await transaction.finalPay.findMany({ where: { payRunId: run.id }, select: { id: true } });
+  if (rows.length === 0) return 0;
+  const ids = rows.map((row) => row.id);
+  await transaction.finalPay.updateMany({ where: { id: { in: ids } }, data: { status: "APPROVED", paidAt: null, payRunId: null, payslipId: null, placedLineIds: [] } });
+  await reopenFinalPayTasks(transaction, { type: "FinalPay", ids }, `Needed again: pay run ${run.runNumber}, which paid it, was deleted.`);
   return ids.length;
 }
