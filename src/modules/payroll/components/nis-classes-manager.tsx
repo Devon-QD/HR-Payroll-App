@@ -313,7 +313,7 @@ export function NisClassForm({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[56rem] text-sm">
+            <table className="phone-cards w-full min-w-[56rem] text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Class</th>
@@ -340,7 +340,7 @@ export function NisClassForm({
                         row.classCode
                       )}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td data-label="Monthly min (TTD)" className="py-2 pr-3">
                       {canManage ? (
                         <Input
                           type="number"
@@ -356,7 +356,7 @@ export function NisClassForm({
                         formatMoney(row.monthlyMin)
                       )}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td data-label="Monthly max (TTD)" className="py-2 pr-3">
                       {canManage ? (
                         <Input
                           type="number"
@@ -374,7 +374,7 @@ export function NisClassForm({
                         "—"
                       )}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td data-label="Employee / week" className="py-2 pr-3">
                       {canManage ? (
                         <Input
                           type="number"
@@ -392,7 +392,7 @@ export function NisClassForm({
                         formatMoney(row.employeeWeeklyAmount)
                       )}
                     </td>
-                    <td className="py-2">
+                    <td data-label="Employer / week" className="py-2">
                       {canManage ? (
                         <Input
                           type="number"
@@ -563,7 +563,7 @@ export function NisClassesDirectory({
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[48rem] text-sm">
+                <table className="phone-cards w-full min-w-[48rem] text-sm">
                   <thead>
                     <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                       <th className="py-2 pr-4 font-medium">Class</th>
@@ -588,23 +588,23 @@ export function NisClassesDirectory({
                           <td className="py-2.5 pr-4 font-medium">
                             {row.classCode}
                           </td>
-                          <td className="py-2.5 pr-4 text-muted-foreground">
+                          <td data-label="Monthly earnings" className="py-2.5 pr-4 text-muted-foreground">
                             {formatMoney(row.monthlyMin)} –{" "}
                             {row.monthlyMax
                               ? formatMoney(row.monthlyMax)
                               : "and over"}
                           </td>
-                          <td className="py-2.5 pr-4">
+                          <td data-label="Employee / week" className="py-2.5 pr-4">
                             {formatMoney(row.employeeWeeklyAmount, {
                               currency: "TTD",
                             })}
                           </td>
-                          <td className="py-2.5 pr-4">
+                          <td data-label="Employer / week" className="py-2.5 pr-4">
                             {formatMoney(row.employerWeeklyAmount, {
                               currency: "TTD",
                             })}
                           </td>
-                          <td className="py-2.5">
+                          <td data-label="Employee / 4 wks" className="py-2.5">
                             {formatMoney(employeeMonthly, { currency: "TTD" })}
                           </td>
                         </tr>

@@ -62,7 +62,7 @@ export function YearEndPayrollReport({
           <SectionHeading>{year} employee summaries</SectionHeading>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[52rem] text-sm">
+          <table className="phone-cards w-full min-w-[52rem] text-sm">
             <thead>
               <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">Employee</th>
@@ -86,7 +86,7 @@ export function YearEndPayrollReport({
                       {row.employeeNumber} · {row.currency}
                     </p>
                   </td>
-                  <td className="py-2 pr-3 text-right">
+                  <td data-label="Gross" className="py-2 pr-3 text-right">
                     <MoneyAmount
                       value={row.grossPay}
                       currency={row.currency}
@@ -94,7 +94,7 @@ export function YearEndPayrollReport({
                       align="end"
                     />
                   </td>
-                  <td className="py-2 pr-3 text-right">
+                  <td data-label="PAYE" className="py-2 pr-3 text-right">
                     <MoneyAmount
                       value={row.paye}
                       currency={row.currency}
@@ -102,7 +102,7 @@ export function YearEndPayrollReport({
                       align="end"
                     />
                   </td>
-                  <td className="py-2 pr-3 text-right">
+                  <td data-label="NIS" className="py-2 pr-3 text-right">
                     <MoneyAmount
                       value={row.nisEmployee}
                       currency={row.currency}
@@ -110,7 +110,7 @@ export function YearEndPayrollReport({
                       align="end"
                     />
                   </td>
-                  <td className="py-2 pr-3 text-right">
+                  <td data-label="Health" className="py-2 pr-3 text-right">
                     <MoneyAmount
                       value={row.healthSurcharge}
                       currency={row.currency}
@@ -118,7 +118,7 @@ export function YearEndPayrollReport({
                       align="end"
                     />
                   </td>
-                  <td className="py-2 pr-3 text-right">
+                  <td data-label="Deductions" className="py-2 pr-3 text-right">
                     <MoneyAmount
                       value={row.totalDeductions}
                       currency={row.currency}
@@ -126,7 +126,7 @@ export function YearEndPayrollReport({
                       align="end"
                     />
                   </td>
-                  <td className="py-2 text-right">
+                  <td data-label="Net" className="py-2 text-right">
                     <MoneyAmount
                       value={row.netPay}
                       currency={row.currency}

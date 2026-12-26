@@ -80,7 +80,7 @@ export default async function CorrespondencePage({ searchParams }: { searchParam
         </p>
       ) : null}
       <div className="mt-4 overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[56rem] text-left text-sm" data-testid="correspondence-table">
+        <table className="phone-cards w-full min-w-[56rem] text-left text-sm" data-testid="correspondence-table">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Reference</th>
@@ -107,14 +107,14 @@ export default async function CorrespondencePage({ searchParams }: { searchParam
                       {row.reference}
                     </Link>
                   </td>
-                  <td className="px-3 py-2">{row.directionLabel}</td>
-                  <td className="px-3 py-2">
+                  <td data-label="Direction" className="px-3 py-2">{row.directionLabel}</td>
+                  <td data-label="From / to" className="px-3 py-2">
                     {row.party ?? "—"}
                     {row.theirReference ? <span className="block font-mono text-xs text-muted-foreground">{row.theirReference}</span> : null}
                   </td>
-                  <td className="px-3 py-2">{row.subject}</td>
-                  <td className="px-3 py-2 text-xs">{row.transmittedOn ? formatDisplayDate(row.transmittedOn) : "—"}</td>
-                  <td className="px-3 py-2 text-xs">
+                  <td data-label="Subject" className="px-3 py-2">{row.subject}</td>
+                  <td data-label="Received / sent" className="px-3 py-2 text-xs">{row.transmittedOn ? formatDisplayDate(row.transmittedOn) : "—"}</td>
+                  <td data-label="Reply" className="px-3 py-2 text-xs">
                     {!row.responseRequired ? (
                       <span className="text-muted-foreground">Not needed</span>
                     ) : row.respondedAt ? (
@@ -126,7 +126,7 @@ export default async function CorrespondencePage({ searchParams }: { searchParam
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-xs">{row.assignedToUserId ? names.user.get(row.assignedToUserId) ?? "Former user" : "—"}</td>
+                  <td data-label="Handled by" className="px-3 py-2 text-xs">{row.assignedToUserId ? names.user.get(row.assignedToUserId) ?? "Former user" : "—"}</td>
                 </tr>
               ))
             )}

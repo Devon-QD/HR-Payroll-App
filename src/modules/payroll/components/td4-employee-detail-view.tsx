@@ -261,7 +261,7 @@ export function Td4EmployeeDetailView({ detail }: { detail: Td4EmployeeDetail })
           <p className="text-xs text-muted-foreground">Every posted payslip in {year}. The totals are this person&apos;s TD4.</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[56rem] text-sm">
+          <table className="phone-cards w-full min-w-[56rem] text-sm">
             <thead>
               <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">Month</th>
@@ -283,14 +283,14 @@ export function Td4EmployeeDetailView({ detail }: { detail: Td4EmployeeDetail })
                     <br />
                     <span className="text-xs">{openingIncluded ? "Pay from us before EdgeConnect" : opening.verified ? "Not included (answer says we didn't pay them before)" : "Not included until verified"}</span>
                   </td>
-                  <td className="py-2 pr-3 text-right"><Money cents={opening.grossCents} /></td>
-                  <td className="py-2 pr-3 text-right">—</td>
-                  <td className="py-2 pr-3 text-right">—</td>
-                  <td className="py-2 pr-3 text-right"><Money cents={opening.grossCents} /></td>
-                  <td className="py-2 pr-3 text-right"><Money cents={opening.nisCents} /></td>
-                  <td className="py-2 pr-3 text-right"><Money cents={opening.payeCents} /></td>
-                  <td className="py-2 pr-3 text-right"><Money cents={opening.healthCents} /></td>
-                  <td className="py-2 text-right">—</td>
+                  <td data-label="Remuneration" className="py-2 pr-3 text-right"><Money cents={opening.grossCents} /></td>
+                  <td data-label="Allowances" className="py-2 pr-3 text-right">—</td>
+                  <td data-label="Other income" className="py-2 pr-3 text-right">—</td>
+                  <td data-label="Gross" className="py-2 pr-3 text-right"><Money cents={opening.grossCents} /></td>
+                  <td data-label="NIS" className="py-2 pr-3 text-right"><Money cents={opening.nisCents} /></td>
+                  <td data-label="PAYE" className="py-2 pr-3 text-right"><Money cents={opening.payeCents} /></td>
+                  <td data-label="Health" className="py-2 pr-3 text-right"><Money cents={opening.healthCents} /></td>
+                  <td data-label="Left out" className="py-2 text-right">—</td>
                 </tr>
               ) : null}
               {months.map((month) => {
@@ -304,27 +304,27 @@ export function Td4EmployeeDetailView({ detail }: { detail: Td4EmployeeDetail })
                       <br />
                       <span className="text-xs text-muted-foreground">{month.runNumber}</span>
                     </td>
-                    <td className="py-2 pr-3 text-right"><Money cents={b.fieldCents.remuneration} /></td>
-                    <td className="py-2 pr-3 text-right"><Money cents={b.fieldCents.travelAllowance + b.fieldCents.otherAllowance + b.fieldCents.allowanceIt76} /></td>
-                    <td className="py-2 pr-3 text-right"><Money cents={b.fieldCents.commission + b.fieldCents.previousIncome} /></td>
-                    <td className="py-2 pr-3 text-right"><Money cents={b.grossCents} /></td>
-                    <td className="py-2 pr-3 text-right"><Money cents={b.nisCents} /></td>
-                    <td className="py-2 pr-3 text-right"><Money cents={b.payeCents} /></td>
-                    <td className="py-2 pr-3 text-right"><Money cents={b.healthCents} /></td>
-                    <td className="py-2 text-right"><Money cents={b.notReportedCents} /></td>
+                    <td data-label="Remuneration" className="py-2 pr-3 text-right"><Money cents={b.fieldCents.remuneration} /></td>
+                    <td data-label="Allowances" className="py-2 pr-3 text-right"><Money cents={b.fieldCents.travelAllowance + b.fieldCents.otherAllowance + b.fieldCents.allowanceIt76} /></td>
+                    <td data-label="Other income" className="py-2 pr-3 text-right"><Money cents={b.fieldCents.commission + b.fieldCents.previousIncome} /></td>
+                    <td data-label="Gross" className="py-2 pr-3 text-right"><Money cents={b.grossCents} /></td>
+                    <td data-label="NIS" className="py-2 pr-3 text-right"><Money cents={b.nisCents} /></td>
+                    <td data-label="PAYE" className="py-2 pr-3 text-right"><Money cents={b.payeCents} /></td>
+                    <td data-label="Health" className="py-2 pr-3 text-right"><Money cents={b.healthCents} /></td>
+                    <td data-label="Left out" className="py-2 text-right"><Money cents={b.notReportedCents} /></td>
                   </tr>
                 );
               })}
               <tr className="font-semibold" data-testid="td4-month-totals">
                 <td className="py-2 pr-3">Total (TD4)</td>
-                <td className="py-2 pr-3 text-right"><Money value={record.remuneration} /></td>
-                <td className="py-2 pr-3 text-right"><Money value={record.travelAllowance + record.otherAllowance + (record.allowanceIt76 ?? 0)} /></td>
-                <td className="py-2 pr-3 text-right"><Money value={(record.commission ?? 0) + (record.previousIncome ?? 0)} /></td>
-                <td className="py-2 pr-3 text-right"><Money value={record.grossEarnings} /></td>
-                <td className="py-2 pr-3 text-right"><Money value={record.nisDeducted} /></td>
-                <td className="py-2 pr-3 text-right"><Money value={record.incomeTax} /></td>
-                <td className="py-2 pr-3 text-right"><Money value={record.healthSurchargeAmount} /></td>
-                <td className="py-2 text-right"><Money cents={sum((month) => month.breakdown.notReportedCents)} /></td>
+                <td data-label="Remuneration" className="py-2 pr-3 text-right"><Money value={record.remuneration} /></td>
+                <td data-label="Allowances" className="py-2 pr-3 text-right"><Money value={record.travelAllowance + record.otherAllowance + (record.allowanceIt76 ?? 0)} /></td>
+                <td data-label="Other income" className="py-2 pr-3 text-right"><Money value={(record.commission ?? 0) + (record.previousIncome ?? 0)} /></td>
+                <td data-label="Gross" className="py-2 pr-3 text-right"><Money value={record.grossEarnings} /></td>
+                <td data-label="NIS" className="py-2 pr-3 text-right"><Money value={record.nisDeducted} /></td>
+                <td data-label="PAYE" className="py-2 pr-3 text-right"><Money value={record.incomeTax} /></td>
+                <td data-label="Health" className="py-2 pr-3 text-right"><Money value={record.healthSurchargeAmount} /></td>
+                <td data-label="Left out" className="py-2 text-right"><Money cents={sum((month) => month.breakdown.notReportedCents)} /></td>
               </tr>
             </tbody>
           </table>

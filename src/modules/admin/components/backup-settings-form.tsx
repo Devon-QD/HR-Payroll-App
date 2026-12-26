@@ -213,7 +213,7 @@ export function BackupRunsTable({ runs }: { runs: BackupRunRow[] }) {
   }
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm" data-testid="backup-runs">
+      <table className="phone-cards w-full text-left text-sm" data-testid="backup-runs">
         <thead className="text-xs text-muted-foreground">
           <tr>
             <th className="py-2 pr-3 font-medium">When</th>
@@ -235,17 +235,17 @@ export function BackupRunsTable({ runs }: { runs: BackupRunRow[] }) {
                     {new Date(run.requestedAt).toLocaleTimeString("en-TT", { hour: "2-digit", minute: "2-digit", timeZone: APP_TIME_ZONE })}
                   </span>
                 </td>
-                <td className="py-2 pr-3">
+                <td data-label="What" className="py-2 pr-3">
                   {run.kind !== "BACKUP" ? BACKUP_RUN_LABELS[run.kind] : run.trigger === "REQUESTED" ? "Backup (asked for)" : "Nightly backup"}
                   {run.requestedBy ? <span className="block text-xs text-muted-foreground">by {run.requestedBy}</span> : null}
                 </td>
-                <td className="py-2 pr-3">
+                <td data-label="Result" className="py-2 pr-3">
                   <Badge variant={badge.variant}>{badge.label}</Badge>
                   {run.detail && run.status !== "OK" ? <span className="block max-w-64 text-xs text-muted-foreground">{run.detail}</span> : null}
                 </td>
-                <td className="py-2 pr-3">{copyStateLabel(run.usbState)}</td>
-                <td className="py-2 pr-3">{copyStateLabel(run.networkState)}</td>
-                <td className="py-2 tabular-nums">{run.kind === "BACKUP" ? size(run.bytes) : "—"}</td>
+                <td data-label="USB drive" className="py-2 pr-3">{copyStateLabel(run.usbState)}</td>
+                <td data-label="Network folder" className="py-2 pr-3">{copyStateLabel(run.networkState)}</td>
+                <td data-label="Size" className="py-2 tabular-nums">{run.kind === "BACKUP" ? size(run.bytes) : "—"}</td>
               </tr>
             );
           })}

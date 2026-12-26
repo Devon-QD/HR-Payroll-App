@@ -409,7 +409,7 @@ export function StatutoryWhatIfWorkspace({
           </p>
 
           <div className="overflow-x-auto rounded-md border border-border">
-            <table className="w-full min-w-[640px] text-sm">
+            <table className="phone-cards w-full min-w-[640px] text-sm">
               <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">Total</th>
@@ -422,13 +422,13 @@ export function StatutoryWhatIfWorkspace({
                 {SUMMARY_KEYS.map(({ key, label }) => (
                   <tr key={key} className="border-t border-border/60">
                     <td className="px-3 py-2">{label}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td data-label="Current" className="px-3 py-2 text-right tabular-nums">
                       {formatMoney(result.result.totals.current[key])}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td data-label="Draft" className="px-3 py-2 text-right tabular-nums">
                       {formatMoney(result.result.totals.draft[key])}
                     </td>
-                    <td
+                    <td data-label="Change"
                       className={`px-3 py-2 text-right tabular-nums ${deltaClass(result.result.totals.delta[key])}`}
                     >
                       {signedMoney(result.result.totals.delta[key])}
@@ -441,7 +441,7 @@ export function StatutoryWhatIfWorkspace({
 
           {result.result.perEmployeeVisible && perEmployeeVisible ? (
             <div className="overflow-x-auto rounded-md border border-border">
-              <table className="w-full min-w-[880px] text-sm">
+              <table className="phone-cards w-full min-w-[880px] text-sm">
                 <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 font-medium">Employee</th>
@@ -471,25 +471,25 @@ export function StatutoryWhatIfWorkspace({
                           </div>
                         ))}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td data-label="PAYE now" className="px-3 py-2 text-right tabular-nums">
                         {formatMoney(row.current.paye)}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td data-label="PAYE draft" className="px-3 py-2 text-right tabular-nums">
                         {formatMoney(row.draft.paye)}
                       </td>
-                      <td className={`px-3 py-2 text-right tabular-nums ${deltaClass(row.delta.paye)}`}>
+                      <td data-label="Δ PAYE" className={`px-3 py-2 text-right tabular-nums ${deltaClass(row.delta.paye)}`}>
                         {signedMoney(row.delta.paye)}
                       </td>
-                      <td className={`px-3 py-2 text-right tabular-nums ${deltaClass(row.delta.nisEmployee)}`}>
+                      <td data-label="Δ NIS" className={`px-3 py-2 text-right tabular-nums ${deltaClass(row.delta.nisEmployee)}`}>
                         {signedMoney(row.delta.nisEmployee)}
                       </td>
-                      <td className={`px-3 py-2 text-right tabular-nums ${deltaClass(row.delta.healthSurcharge)}`}>
+                      <td data-label="Δ HS" className={`px-3 py-2 text-right tabular-nums ${deltaClass(row.delta.healthSurcharge)}`}>
                         {signedMoney(row.delta.healthSurcharge)}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td data-label="Net now" className="px-3 py-2 text-right tabular-nums">
                         {formatMoney(row.current.netPay)}
                       </td>
-                      <td className={`px-3 py-2 text-right tabular-nums ${deltaClass(-row.delta.netPay)}`}>
+                      <td data-label="Δ Net" className={`px-3 py-2 text-right tabular-nums ${deltaClass(-row.delta.netPay)}`}>
                         {signedMoney(row.delta.netPay)}
                       </td>
                     </tr>

@@ -199,7 +199,7 @@ export function CountSheet({ stocktakeId, lines, blind, editable }: { stocktakeI
       {scanMessage ? <p className="text-sm text-warning-ink">{scanMessage}</p> : null}
 
       <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-sm">
+        <table className="phone-cards w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Item</th>
@@ -221,9 +221,9 @@ export function CountSheet({ stocktakeId, lines, blind, editable }: { stocktakeI
                     {line.addedDuringCount ? " · found during the count" : ""}
                   </span>
                 </td>
-                <td className="px-3 py-2 text-xs">{line.place}</td>
-                {reveal ? <td className="px-3 py-2 text-right tabular-nums">{quantityLabel(line.expected / 1000, line.item.unit)}</td> : null}
-                <td className="px-3 py-2">
+                <td data-label="Place" className="px-3 py-2 text-xs">{line.place}</td>
+                {reveal ? <td data-label="Expected" className="px-3 py-2 text-right tabular-nums">{quantityLabel(line.expected / 1000, line.item.unit)}</td> : null}
+                <td data-label="Counted" className="px-3 py-2">
                   <Input
                     ref={(el) => {
                       if (el) inputs.current.set(line.id, el);
@@ -238,12 +238,12 @@ export function CountSheet({ stocktakeId, lines, blind, editable }: { stocktakeI
                   />
                 </td>
                 {reveal ? (
-                  <td className={`px-3 py-2 text-right font-medium tabular-nums ${diff === null || diff === 0 ? "text-muted-foreground" : diff > 0 ? "text-success" : "text-destructive"}`}>
+                  <td data-label="Difference" className={`px-3 py-2 text-right font-medium tabular-nums ${diff === null || diff === 0 ? "text-muted-foreground" : diff > 0 ? "text-success" : "text-destructive"}`}>
                     {diff === null ? "—" : diff === 0 ? "0" : `${diff > 0 ? "+" : "−"}${Math.abs(diff) / 1000}`}
                   </td>
                 ) : null}
                 {reveal ? (
-                  <td className="px-3 py-2">
+                  <td data-label="Why" className="px-3 py-2">
                     {diff !== null && diff !== 0 ? (
                       <div className="flex flex-col gap-1">
                         <select

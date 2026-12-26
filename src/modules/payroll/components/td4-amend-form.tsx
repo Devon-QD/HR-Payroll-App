@@ -37,7 +37,7 @@ export function Td4AmendForm({ employeeId, year, differences }: { employeeId: st
         </p>
       </div>
       {differences.length > 0 ? (
-        <table className="w-full max-w-xl text-xs" data-testid="td4-amend-differences">
+        <table className="phone-cards w-full max-w-xl text-xs" data-testid="td4-amend-differences">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th className="py-1 pr-3 font-medium">Field</th>
@@ -49,8 +49,8 @@ export function Td4AmendForm({ employeeId, year, differences }: { employeeId: st
             {differences.map((row) => (
               <tr key={row.label}>
                 <td className="py-1 pr-3">{row.label}</td>
-                <td className="py-1 pr-3 text-right tabular-nums">{row.before}</td>
-                <td className="py-1 text-right font-medium tabular-nums">{row.after}</td>
+                <td data-label="On the certificate" className="py-1 pr-3 text-right tabular-nums">{row.before}</td>
+                <td data-label="Now" className="py-1 text-right font-medium tabular-nums">{row.after}</td>
               </tr>
             ))}
           </tbody>

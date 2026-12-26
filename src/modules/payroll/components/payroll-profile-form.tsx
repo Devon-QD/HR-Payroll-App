@@ -1618,7 +1618,7 @@ export function PayrollProfileForm({
               audit).
             </p>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[40rem] text-left text-sm">
+              <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
                 <thead>
                   <tr className="border-b text-xs text-muted-foreground">
                     <th className="py-2 pr-4 font-medium">Bank</th>
@@ -1633,22 +1633,22 @@ export function PayrollProfileForm({
                   {setup.bankAccountHistory.map((row) => (
                     <tr key={row.id} className="border-b border-border/60">
                       <td className="py-2.5 pr-4">{row.bankName}</td>
-                      <td className="py-2.5 pr-4 font-mono text-xs">
+                      <td data-label="Account" className="py-2.5 pr-4 font-mono text-xs">
                         {row.accountNumberMasked}
                       </td>
-                      <td className="py-2.5 pr-4">
+                      <td data-label="Status" className="py-2.5 pr-4">
                         <Badge variant="secondary">
                           {row.verificationStatus}
                         </Badge>
                       </td>
-                      <td className="py-2.5 pr-4">{row.dataSource}</td>
-                      <td className="py-2.5 pr-4 text-xs text-muted-foreground">
+                      <td data-label="Source" className="py-2.5 pr-4">{row.dataSource}</td>
+                      <td data-label="Effective" className="py-2.5 pr-4 text-xs text-muted-foreground">
                         {row.effectiveFrom.slice(0, 10)}
                         {row.archivedAt
                           ? ` → ${row.archivedAt.slice(0, 10)}`
                           : ""}
                       </td>
-                      <td className="py-2.5 text-xs text-muted-foreground">
+                      <td data-label="Reason" className="py-2.5 text-xs text-muted-foreground">
                         {row.changeReason ?? "—"}
                       </td>
                     </tr>

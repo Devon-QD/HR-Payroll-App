@@ -150,7 +150,7 @@ export function AnnualPayeProjectionWorksheet({
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[40rem] text-left text-sm">
+        <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Source</th>
@@ -165,19 +165,19 @@ export function AnnualPayeProjectionWorksheet({
                 Previous employer{" "}
                 <span className="text-xs text-muted-foreground">(actual)</span>
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Taxable" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.previousEmployer.taxableEarnings}
                   currency={currency}
                 />
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="PAYE" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.previousEmployerPaye}
                   currency={currency}
                 />
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Employee NIS" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.previousEmployer.employeeNis}
                   currency={currency}
@@ -189,19 +189,19 @@ export function AnnualPayeProjectionWorksheet({
                 Current employer YTD{" "}
                 <span className="text-xs text-muted-foreground">(actual)</span>
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Taxable" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.currentEmployerActual.taxableEarnings}
                   currency={currency}
                 />
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="PAYE" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.currentEmployerPaye}
                   currency={currency}
                 />
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Employee NIS" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.currentEmployerActual.employeeNis}
                   currency={currency}
@@ -213,16 +213,16 @@ export function AnnualPayeProjectionWorksheet({
                 Projected remaining{" "}
                 <span className="text-xs text-muted-foreground">(not paid)</span>
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Taxable" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.projectedRemaining.taxableEarnings}
                   currency={currency}
                 />
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
+              <td data-label="PAYE" className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
                 —
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Employee NIS" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.projectedRemaining.employeeNis}
                   currency={currency}
@@ -231,16 +231,16 @@ export function AnnualPayeProjectionWorksheet({
             </tr>
             <tr className="border-b font-medium">
               <td className="px-3 py-2.5">Projected calendar-year total</td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Taxable" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.projectedAnnual.taxableEarnings}
                   currency={currency}
                 />
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
+              <td data-label="PAYE" className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
                 —
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td data-label="Employee NIS" className="px-3 py-2.5 text-right">
                 <MoneyCell
                   value={projection.projectedAnnual.employeeNis}
                   currency={currency}

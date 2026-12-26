@@ -303,7 +303,7 @@ export function NisClassZRateForm({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm">
+            <table className="phone-cards w-full min-w-[40rem] text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Monthly min (TTD)</th>
@@ -330,7 +330,7 @@ export function NisClassZRateForm({
                         formatMoney(row.monthlyMin)
                       )}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td data-label="Monthly max (TTD)" className="py-2 pr-3">
                       {canManage ? (
                         <Input
                           type="number"
@@ -348,7 +348,7 @@ export function NisClassZRateForm({
                         "—"
                       )}
                     </td>
-                    <td className="py-2">
+                    <td data-label="Employer / week" className="py-2">
                       {canManage ? (
                         <Input
                           type="number"
@@ -772,7 +772,7 @@ export function NisClassZDirectory({
                 </p>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[36rem] text-sm">
+                  <table className="phone-cards w-full min-w-[36rem] text-sm">
                     <thead>
                       <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                         <th className="py-2 pr-4 font-medium">
@@ -800,12 +800,12 @@ export function NisClassZDirectory({
                                 ? formatMoney(row.monthlyMax)
                                 : "and over"}
                             </td>
-                            <td className="py-2.5 pr-4">
+                            <td data-label="Employer / week" className="py-2.5 pr-4">
                               {formatMoney(row.employerWeeklyAmount, {
                                 currency: "TTD",
                               })}
                             </td>
-                            <td className="py-2.5">
+                            <td data-label="Employer / 4 wks" className="py-2.5">
                               {formatMoney(employerMonthly, {
                                 currency: "TTD",
                               })}

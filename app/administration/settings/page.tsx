@@ -276,7 +276,7 @@ export default async function DomainSettingsPage({
 
           <DirectoryDesktopOnly>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] table-fixed text-left text-sm">
+              <table className="phone-cards w-full min-w-[720px] table-fixed text-left text-sm">
                 <colgroup>
                   <col className="w-[32%]" />
                   <col className="w-[32%]" />
@@ -322,7 +322,7 @@ export default async function DomainSettingsPage({
                               {setting.settingCode}
                             </p>
                           </td>
-                          <td className="px-3 py-3 align-top">
+                          <td data-label="Value" className="px-3 py-3 align-top">
                             <p className="break-words text-sm font-medium">
                               {settingValue(setting)}
                             </p>
@@ -330,10 +330,10 @@ export default async function DomainSettingsPage({
                               {label(setting.dataType)}
                             </p>
                           </td>
-                          <td className="px-3 py-3 align-top">
+                          <td data-label="Changed in" className="px-3 py-3 align-top">
                             <SettingPageLink settingCode={setting.settingCode} />
                           </td>
-                          <td className="px-3 py-3 align-top">
+                          <td data-label="Status" className="px-3 py-3 align-top">
                             <SettingStatusBadges setting={setting} />
                           </td>
                         </tr>

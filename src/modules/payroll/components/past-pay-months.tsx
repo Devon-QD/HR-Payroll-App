@@ -56,7 +56,7 @@ export function PastPayMonths({ months }: { months: PayRunMonth<PayRunListItem>[
         </div>
         {currencies.length === 1 ? <p className="text-xs text-muted-foreground">All amounts in {currencies[0]}</p> : null}
       </div>
-      <table className="w-full text-left text-sm">
+      <table className="phone-cards w-full text-left text-sm">
         <caption className="sr-only">Pay runs in {shownYear}, by month</caption>
         <thead className="border-y border-border bg-[var(--table-head)] text-xs text-muted-foreground">
           <tr>
@@ -101,11 +101,11 @@ export function PastPayMonths({ months }: { months: PayRunMonth<PayRunListItem>[
                       {month.board ? <>board <MoneyAmount value={month.board.net} size="sm" className="text-xs" /></> : null}
                     </span>
                   </th>
-                  <td className={money}><Amount value={month.staff?.gross} /></td>
-                  <td className={money}><Amount value={month.staff?.net} /></td>
-                  {hasBoard ? <td className={money}><Amount value={month.board?.gross} /></td> : null}
-                  {hasBoard ? <td className={money}><Amount value={month.board?.net} /></td> : null}
-                  <td className={cn(cell, "max-md:text-right")}>
+                  <td data-label="Staff gross" className={money}><Amount value={month.staff?.gross} /></td>
+                  <td data-label="Staff net" className={money}><Amount value={month.staff?.net} /></td>
+                  {hasBoard ? <td data-label="Board gross" className={money}><Amount value={month.board?.gross} /></td> : null}
+                  {hasBoard ? <td data-label="Board net" className={money}><Amount value={month.board?.net} /></td> : null}
+                  <td data-label="Status" className={cn(cell, "max-md:text-right")}>
                     <Badge variant={month.finished ? "success" : "warning"}>{month.statusLabel}</Badge>
                   </td>
                 </tr>

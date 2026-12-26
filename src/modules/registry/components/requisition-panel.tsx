@@ -77,7 +77,7 @@ function LinesEditor({ view }: { view: RequisitionView }) {
       <input type="hidden" name="recordId" value={view.recordId} />
       <input type="hidden" name="lines" value={JSON.stringify(rows)} />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-sm">
+        <table className="phone-cards w-full min-w-[40rem] text-sm">
           <thead className="text-left text-xs text-muted-foreground">
             <tr>
               <th className="w-8 py-1 font-medium">#</th>
@@ -93,20 +93,20 @@ function LinesEditor({ view }: { view: RequisitionView }) {
             {rows.map((row, index) => (
               <tr key={index} className="align-top">
                 <td className="py-1 pt-3 text-xs text-muted-foreground">{index + 1}</td>
-                <td className="py-1 pr-2">
+                <td data-label="What is needed" className="py-1 pr-2">
                   <Input value={row.description} onChange={(e) => set(index, "description", e.target.value)} maxLength={300} aria-label={`Line ${index + 1}: what is needed`} />
                 </td>
-                <td className="py-1 pr-2">
+                <td data-label="Quantity" className="py-1 pr-2">
                   <Input value={row.quantity} onChange={(e) => set(index, "quantity", e.target.value)} inputMode="decimal" aria-label={`Line ${index + 1}: quantity`} />
                 </td>
-                <td className="py-1 pr-2">
+                <td data-label="Unit" className="py-1 pr-2">
                   <Input value={row.unit} onChange={(e) => set(index, "unit", e.target.value)} maxLength={30} placeholder="e.g. each" aria-label={`Line ${index + 1}: unit`} />
                 </td>
-                <td className="py-1 pr-2">
+                <td data-label="Unit price" className="py-1 pr-2">
                   <Input value={row.unitPrice} onChange={(e) => set(index, "unitPrice", e.target.value)} inputMode="decimal" aria-label={`Line ${index + 1}: unit price`} />
                 </td>
-                <td className="py-1 pt-3 text-right tabular-nums">{money(amount(row))}</td>
-                <td className="py-1 text-right">
+                <td data-label="Amount" className="py-1 pt-3 text-right tabular-nums">{money(amount(row))}</td>
+                <td data-label="" className="py-1 text-right">
                   <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove line ${index + 1}`} onClick={() => setRows(rows.filter((_, i) => i !== index))} disabled={rows.length === 1}>
                     <Trash2 />
                   </Button>
@@ -119,10 +119,10 @@ function LinesEditor({ view }: { view: RequisitionView }) {
               <td colSpan={5} className="pt-2 text-right text-sm font-medium">
                 Total ({view.currency})
               </td>
-              <td className="pt-2 text-right font-semibold tabular-nums" data-testid="requisition-draft-total">
+              <td data-label="Amount" className="pt-2 text-right font-semibold tabular-nums" data-testid="requisition-draft-total">
                 {money(total)}
               </td>
-              <td />
+              <td data-label="" />
             </tr>
           </tfoot>
         </table>
@@ -273,7 +273,7 @@ export function RequisitionPanel({ view }: { view: RequisitionView }) {
         <LinesEditor view={view} />
       ) : view.lines.length ? (
         <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[36rem] text-sm" data-testid="requisition-lines">
+          <table className="phone-cards w-full min-w-[36rem] text-sm" data-testid="requisition-lines">
             <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">#</th>
@@ -287,13 +287,13 @@ export function RequisitionPanel({ view }: { view: RequisitionView }) {
               {view.lines.map((line) => (
                 <tr key={line.lineNo} className="border-b last:border-0">
                   <td className="px-3 py-2 text-xs text-muted-foreground">{line.lineNo}</td>
-                  <td className="px-3 py-2">{line.description}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td data-label="What is needed" className="px-3 py-2">{line.description}</td>
+                  <td data-label="Quantity" className="px-3 py-2 text-right tabular-nums">
                     {line.quantity}
                     {line.unit ? ` ${line.unit}` : ""}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{line.unitPrice}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{line.amount}</td>
+                  <td data-label="Unit price" className="px-3 py-2 text-right tabular-nums">{line.unitPrice}</td>
+                  <td data-label="Amount" className="px-3 py-2 text-right tabular-nums">{line.amount}</td>
                 </tr>
               ))}
             </tbody>

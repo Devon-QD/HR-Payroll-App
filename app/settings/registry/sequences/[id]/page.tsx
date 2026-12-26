@@ -93,7 +93,7 @@ export default async function SequencePage({ params }: { params: Promise<{ id: s
         {effective && scopes.length > 0 ? (
           <CalmCard icon={ListOrdered} title="Next numbers">
             <div className="overflow-x-auto">
-              <table className="mb-4 w-full text-sm">
+              <table className="phone-cards mb-4 w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Counter</th>
@@ -105,8 +105,8 @@ export default async function SequencePage({ params }: { params: Promise<{ id: s
                   {scopes.map((scope) => (
                     <tr key={scope.key} className="border-t border-border">
                       <td className="py-2 pr-3">{scope.label}</td>
-                      <td className="py-2 pr-3 tabular-nums">{scope.lastValue ?? "None this period"}</td>
-                      <td className="py-2 font-mono text-xs">{scope.next}</td>
+                      <td data-label="Last issued value" className="py-2 pr-3 tabular-nums">{scope.lastValue ?? "None this period"}</td>
+                      <td data-label="Next reference" className="py-2 font-mono text-xs">{scope.next}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -145,7 +145,7 @@ export default async function SequencePage({ params }: { params: Promise<{ id: s
 
         <CalmCard icon={History} title="Versions">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="phone-cards w-full text-sm">
               <thead className="text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Version</th>
@@ -159,8 +159,8 @@ export default async function SequencePage({ params }: { params: Promise<{ id: s
                 {sequence.schemeVersions.map((version) => (
                   <tr key={version.id} className="border-t border-border">
                     <td className="py-2 pr-3 tabular-nums">{version.versionNumber}</td>
-                    <td className="py-2 pr-3 font-mono text-xs">{version.pattern}</td>
-                    <td className="py-2 pr-3">
+                    <td data-label="Pattern" className="py-2 pr-3 font-mono text-xs">{version.pattern}</td>
+                    <td data-label="Restarts" className="py-2 pr-3">
                       {RESET_POLICY_LABELS[schemeConfigFromRow(version).resetPolicy]}
                       {version.resetPolicy === "FINANCIAL_YEAR" ? (
                         <span className="block text-xs text-muted-foreground">
@@ -168,8 +168,8 @@ export default async function SequencePage({ params }: { params: Promise<{ id: s
                         </span>
                       ) : null}
                     </td>
-                    <td className="py-2 pr-3">{version.status === "DRAFT" ? "—" : formatDisplayDate(version.effectiveFrom)}</td>
-                    <td className="py-2">
+                    <td data-label="Effective from" className="py-2 pr-3">{version.status === "DRAFT" ? "—" : formatDisplayDate(version.effectiveFrom)}</td>
+                    <td data-label="Status" className="py-2">
                       {version.id === effective?.id ? "In use" : STATUS_LABEL[version.status] ?? version.status}
                       {version.status === "PUBLISHED" && version.effectiveFrom > now ? " (scheduled)" : ""}
                     </td>

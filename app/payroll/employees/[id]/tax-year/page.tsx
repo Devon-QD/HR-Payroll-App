@@ -429,7 +429,7 @@ export default async function EmployeeTaxYearPage({
           )}
           {prior.records.length > 0 ? (
             <div className="overflow-x-auto rounded-xl border bg-card">
-              <table className="w-full min-w-[36rem] text-left text-sm">
+              <table className="phone-cards w-full min-w-[36rem] text-left text-sm">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 font-medium">Employer</th>
@@ -471,27 +471,27 @@ export default async function EmployeeTaxYearPage({
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-3 py-2.5 tabular-nums">{row.asOfDate}</td>
-                      <td className="px-3 py-2.5">
+                      <td data-label="As of" className="px-3 py-2.5 tabular-nums">{row.asOfDate}</td>
+                      <td data-label="Taxable" className="px-3 py-2.5">
                         <MoneyAmount
                           value={Number(row.taxableIncomeYtd)}
                           currency={row.currencyCode}
                           size="sm"
                         />
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td data-label="PAYE" className="px-3 py-2.5">
                         <MoneyAmount
                           value={Number(row.payeDeductedYtd)}
                           currency={row.currencyCode}
                           size="sm"
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-xs text-muted-foreground">
+                      <td data-label="Entry" className="px-3 py-2.5 text-xs text-muted-foreground">
                         {row.taxableIncomeEntryMode === "WORKSHEET"
                           ? "Worksheet"
                           : "Direct"}
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td data-label="Status" className="px-3 py-2.5">
                         <Badge
                           variant={
                             row.status === "ACTIVE" ? "success" : "secondary"

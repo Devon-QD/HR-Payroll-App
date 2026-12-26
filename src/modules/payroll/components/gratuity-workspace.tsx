@@ -210,7 +210,7 @@ function UnpaidTable({
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[64rem] text-left text-sm">
+        <table className="phone-cards w-full min-w-[64rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Employee</th>
@@ -250,7 +250,7 @@ function UnpaidTable({
                       {row.employeeNumber}
                     </p>
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="Contract" className="px-3 py-3">
                     <Link
                       href={`/people/employees/${row.employeeId}/contracts/${row.contractId}`}
                       className="underline-offset-2 hover:underline"
@@ -258,7 +258,7 @@ function UnpaidTable({
                       {row.jobTitle}
                     </Link>
                   </td>
-                  <td className="px-3 py-3 tabular-nums">
+                  <td data-label="Period end" className="px-3 py-3 tabular-nums">
                     {row.contractEndDate
                       ? formatDisplayDate(row.contractEndDate)
                       : "—"}
@@ -269,7 +269,7 @@ function UnpaidTable({
                       </p>
                     ) : null}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="Status" className="px-3 py-3">
                     {row.earlyExit?.choice === "NONE" ? (
                       <Badge variant="secondary">NO GRATUITY</Badge>
                     ) : (
@@ -281,17 +281,17 @@ function UnpaidTable({
                       <GratuityApprovals approvals={row.approvals} stacked />
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Gross" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.grossAmount} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Tax" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.taxAmount} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Net" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.netAmount} currency={row.currency} />
                   </td>
                   {canManage ? (
-                    <td className="px-3 py-3">
+                    <td data-label="Actions" className="px-3 py-3">
                       <UnpaidRowActions
                         row={{
                           contractId: row.contractId,
@@ -338,7 +338,7 @@ function PaidTable({
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[60rem] text-left text-sm">
+        <table className="phone-cards w-full min-w-[60rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Employee</th>
@@ -377,7 +377,7 @@ function PaidTable({
                       {row.employeeNumber}
                     </p>
                   </td>
-                  <td className="px-3 py-3 tabular-nums">
+                  <td data-label="Paid at" className="px-3 py-3 tabular-nums">
                     {row.paidAt
                       ? formatDisplayDate(row.paidAt.slice(0, 10))
                       : "—"}
@@ -385,16 +385,16 @@ function PaidTable({
                       <GratuityApprovals approvals={row.approvals} stacked />
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Gross" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.grossAmount} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Tax" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.taxAmount} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Net" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.netAmount} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="Pay run" className="px-3 py-3">
                     {row.payRunId ? (
                       <Link
                         href={`/payroll/runs/${row.payRunId}`}
@@ -406,7 +406,7 @@ function PaidTable({
                       "—"
                     )}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="Remittance" className="px-3 py-3">
                     <div className="flex flex-col gap-2">
                       <Badge
                         variant={
@@ -466,7 +466,7 @@ function AccrualsPanel({
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[56rem] text-left text-sm">
+        <table className="phone-cards w-full min-w-[56rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Period</th>
@@ -498,23 +498,23 @@ function AccrualsPanel({
               rows.map((row) => (
                 <tr key={row.id} className="border-b border-border/50">
                   <td className="px-3 py-3 tabular-nums">{row.periodKey}</td>
-                  <td className="px-3 py-3">
+                  <td data-label="Employee" className="px-3 py-3">
                     <p className="font-medium">{row.employeeName}</p>
                     <p className="text-xs text-muted-foreground">
                       {row.employeeNumber}
                     </p>
                   </td>
-                  <td className="px-3 py-3">{row.jobTitle}</td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Contract" className="px-3 py-3">{row.jobTitle}</td>
+                  <td data-label="Gross obligation" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.grossObligation} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Accrued to date" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.accruedToDate} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
+                  <td data-label="Period accrual" className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.periodAccrualAmount} currency={row.currency} />
                   </td>
-                  <td className="px-3 py-3 tabular-nums">
+                  <td data-label="Posted" className="px-3 py-3 tabular-nums">
                     {formatDisplayDate(row.postedAt.slice(0, 10))}
                   </td>
                 </tr>
@@ -651,7 +651,7 @@ function BudgetPanel({
       <section>
         <SectionHeading className="mb-4">Monthly breakdown</SectionHeading>
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[36rem] text-left text-sm">
+          <table className="phone-cards w-full min-w-[36rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Month</th>
@@ -665,10 +665,10 @@ function BudgetPanel({
               {budget.byMonth.map((month) => (
                 <tr key={month.month} className="border-b border-border/50">
                   <td className="px-3 py-2">{month.label}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td data-label="Salary" className="px-3 py-2 text-right tabular-nums">
                     <Money value={month.salaryOutlay} />
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td data-label="Gratuity (net)" className="px-3 py-2 text-right tabular-nums">
                     <Money value={month.gratuityNet} />
                   </td>
                 </tr>
@@ -683,7 +683,7 @@ function BudgetPanel({
           Contracts ending this year
         </SectionHeading>
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[56rem] text-left text-sm">
+          <table className="phone-cards w-full min-w-[56rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Employee</th>
@@ -719,24 +719,24 @@ function BudgetPanel({
                         {row.employeeNumber} · {row.jobTitle}
                       </p>
                     </td>
-                    <td className="px-3 py-3 tabular-nums">
+                    <td data-label="End date" className="px-3 py-3 tabular-nums">
                       {row.contractEndDate
                         ? formatDisplayDate(row.contractEndDate)
                         : "—"}
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums">
+                    <td data-label="Months" className="px-3 py-3 text-right tabular-nums">
                       {row.monthsInYear}
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums">
+                    <td data-label="Salary outlay" className="px-3 py-3 text-right tabular-nums">
                       <Money value={row.salaryOutlay} />
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums">
+                    <td data-label="Gross" className="px-3 py-3 text-right tabular-nums">
                       <Money value={row.grossAmount} />
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums">
+                    <td data-label="Net" className="px-3 py-3 text-right tabular-nums">
                       <Money value={row.netAmount} />
                     </td>
-                    <td className="px-3 py-3">
+                    <td data-label="Status" className="px-3 py-3">
                       <Badge variant={statusBadgeVariant(row.settlementStatus)}>
                         {statusLabel(row.settlementStatus)}
                       </Badge>

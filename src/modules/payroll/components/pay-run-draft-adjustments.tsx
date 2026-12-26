@@ -241,7 +241,7 @@ export function PayRunDraftAdjustments({
                 <input type="hidden" name="payRunId" value={runId} />
 
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
+                  <table className="phone-cards w-full min-w-[44rem] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-border/70 text-xs uppercase tracking-wide text-muted-foreground">
                         <th className="sticky left-0 z-20 bg-card px-2 py-1.5 font-medium">
@@ -285,7 +285,7 @@ export function PayRunDraftAdjustments({
                               );
                               const baseline = amountForCode(slip, code);
                               return (
-                                <td key={code} className="px-1 py-0.5">
+                                <td key={code} data-label={DRAFT_ADJUSTMENT_FULL_LABELS[code]} className="px-1 py-0.5">
                                   <Input
                                     name={field}
                                     type="text"

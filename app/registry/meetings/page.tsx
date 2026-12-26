@@ -53,7 +53,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
         ]}
       />
       <div className="mt-4 overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[44rem] text-left text-sm" data-testid="meetings-table">
+        <table className="phone-cards w-full min-w-[44rem] text-left text-sm" data-testid="meetings-table">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Date</th>
@@ -75,20 +75,20 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
               rows.map((row) => (
                 <tr key={row.recordId} className="border-b last:border-0">
                   <td className="px-3 py-2 whitespace-nowrap">{formatDisplayDate(row.meetingDate)}</td>
-                  <td className="px-3 py-2">
+                  <td data-label="Body" className="px-3 py-2">
                     {row.bodyName}
                     {row.meetingNumber ? <span className="text-muted-foreground"> · {row.meetingNumber}</span> : null}
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs">
+                  <td data-label="Reference" className="px-3 py-2 font-mono text-xs">
                     <Link href={`/registry/${row.recordId}`} className="text-primary hover:underline">
                       {row.reference}
                     </Link>
                   </td>
-                  <td className="px-3 py-2">{row.subject}</td>
-                  <td className="px-3 py-2">
+                  <td data-label="Subject" className="px-3 py-2">{row.subject}</td>
+                  <td data-label="Status" className="px-3 py-2">
                     <Badge variant="outline">{MEETING_STATUS_LABELS[row.status]}</Badge>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{row.decisionCount}</td>
+                  <td data-label="Decisions" className="px-3 py-2 text-right tabular-nums">{row.decisionCount}</td>
                 </tr>
               ))
             )}

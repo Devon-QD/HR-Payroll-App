@@ -75,7 +75,7 @@ export function SavedBackups({
         <p className="text-sm text-muted-foreground">No backups on the server yet. The nightly backup at 02:00 makes the first one.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm" data-testid="backup-files">
+          <table className="phone-cards w-full text-left text-sm" data-testid="backup-files">
             <thead className="text-xs text-muted-foreground">
               <tr>
                 <th className="py-2 pr-3 font-medium">Taken</th>
@@ -101,8 +101,8 @@ export function SavedBackups({
                           {row.run?.trigger === "REQUESTED" ? `Asked for${row.run.requestedBy ? ` by ${row.run.requestedBy}` : ""}` : "Nightly"}
                         </span>
                       </td>
-                      <td className="py-2 pr-3">{badge ? <Badge variant={badge.variant}>{badge.label}</Badge> : <span className="text-muted-foreground">Saved</span>}</td>
-                      <td className="py-2 pr-3 text-xs">
+                      <td data-label="Result" className="py-2 pr-3">{badge ? <Badge variant={badge.variant}>{badge.label}</Badge> : <span className="text-muted-foreground">Saved</span>}</td>
+                      <td data-label="Copies" className="py-2 pr-3 text-xs">
                         {row.run ? (
                           <>
                             <span className="block">USB: {copyStateLabel(row.run.usbState)}</span>
@@ -112,9 +112,9 @@ export function SavedBackups({
                           <span className="text-muted-foreground">—</span>
                         )}
                       </td>
-                      <td className="py-2 pr-3">{row.tiers.map((tier) => TIER_LABEL[tier]).join(", ")}</td>
-                      <td className="py-2 pr-3 tabular-nums">{size(row.bytes)}</td>
-                      <td className="py-2">
+                      <td data-label="Kept as" className="py-2 pr-3">{row.tiers.map((tier) => TIER_LABEL[tier]).join(", ")}</td>
+                      <td data-label="Size" className="py-2 pr-3 tabular-nums">{size(row.bytes)}</td>
+                      <td data-label="Actions" className="py-2">
                         {verifyHref ? null : (
                           <div className="flex justify-end gap-2">
                             <a

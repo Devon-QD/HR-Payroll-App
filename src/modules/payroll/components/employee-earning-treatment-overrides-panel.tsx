@@ -200,7 +200,7 @@ export function EmployeeEarningTreatmentOverridesPanel({
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[40rem] text-left text-sm">
+          <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Component</th>
@@ -224,17 +224,17 @@ export function EmployeeEarningTreatmentOverridesPanel({
                         : " · excluded from projection"}
                     </p>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Treatment" className="px-3 py-2.5">
                     {row.taxTreatment.replaceAll("_", " ")}
                     <p className="text-xs text-muted-foreground">{row.reason}</p>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Status" className="px-3 py-2.5">
                     <Badge variant={statusVariant(row.status)}>
                       {row.status.replaceAll("_", " ")}
                     </Badge>
                     <WhoDidWhat stacked className="mt-1.5" steps={row.people} />
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Actions" className="px-3 py-2.5">
                     {canManage && row.status === "PENDING_APPROVAL" ? (
                       <div className="flex gap-1">
                         <form onSubmit={decideAction}>

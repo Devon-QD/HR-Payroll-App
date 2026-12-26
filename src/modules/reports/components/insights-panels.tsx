@@ -246,7 +246,7 @@ export function Scorecard({
         <p className="text-xs text-muted-foreground">Each figure beside the same months a year earlier</p>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="phone-cards w-full text-sm">
           <thead>
             <tr className="border-y border-border bg-muted/40 text-xs text-muted-foreground">
               <th scope="col" className="px-5 py-2 text-left font-medium">Measure</th>
@@ -277,9 +277,9 @@ export function Scorecard({
                     </span>
                     {compact ? <span className="block text-xs text-muted-foreground">{figure.definition}</span> : null}
                   </th>
-                  <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-heading">{formatFigure(figure.value, figure.format)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">{formatFigure(figure.previous, figure.format)}</td>
-                  <td className="px-5 py-2.5 text-right">
+                  <td data-label={periodLabel} className="px-3 py-2.5 text-right font-semibold tabular-nums text-heading">{formatFigure(figure.value, figure.format)}</td>
+                  <td data-label={previousLabel} className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">{formatFigure(figure.previous, figure.format)}</td>
+                  <td data-label="Change" className="px-5 py-2.5 text-right">
                     <ChangeBadge change={figureChange(figure)} today={figure.today} className="justify-end" />
                   </td>
                 </tr>

@@ -43,7 +43,7 @@ export function Td4PayItemsForm({ items, canChange }: { items: Td4PayItem[]; can
           ) : null}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-sm">
+          <table className="phone-cards w-full min-w-[36rem] text-sm">
             <thead>
               <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">Pay item</th>
@@ -61,7 +61,7 @@ export function Td4PayItemsForm({ items, canChange }: { items: Td4PayItem[]; can
                       <Badge variant="warning" className="mt-1">Not confirmed</Badge>
                     ) : null}
                   </td>
-                  <td className="py-2">
+                  <td data-label="TD4 field" className="py-2">
                     {item.locked ? (
                       <span className="text-sm text-muted-foreground">{TD4_EARNING_FIELD_INFO[item.field].label}</span>
                     ) : (

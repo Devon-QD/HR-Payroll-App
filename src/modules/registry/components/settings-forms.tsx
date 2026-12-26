@@ -278,7 +278,7 @@ export function ImportRegisterForm() {
           <legend className={LABEL}>Match your columns</legend>
           <p className={HINT}>Each of your columns fills one field. Columns set to “Don&apos;t import” are left out.</p>
           <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-sm">
+            <table className="phone-cards w-full text-sm">
               <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">Your column</th>
@@ -290,8 +290,8 @@ export function ImportRegisterForm() {
                 {header.map((name, index) => (
                   <tr key={`${index}-${name}`} className="border-t">
                     <td className="px-3 py-2 font-medium">{name || `Column ${index + 1}`}</td>
-                    <td className="max-w-48 truncate px-3 py-2 text-muted-foreground">{table[1]?.[index] ?? ""}</td>
-                    <td className="px-3 py-2">
+                    <td data-label="First value" className="max-w-48 truncate px-3 py-2 text-muted-foreground">{table[1]?.[index] ?? ""}</td>
+                    <td data-label="Goes into" className="px-3 py-2">
                       <select
                         aria-label={`Column ${name || index + 1} goes into`}
                         className={`${CONTROL} mt-0 h-9`}

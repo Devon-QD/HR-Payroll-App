@@ -230,10 +230,10 @@ function isAdjusted(final: number | null, formula: number | null): boolean {
   return final != null && formula != null && Math.abs(final - formula) >= 0.05;
 }
 
-function RatingCell({ value, labels }: { value: number | null; labels: RatingLabel[] }) {
+function RatingCell({ heading, value, labels }: { heading: string; value: number | null; labels: RatingLabel[] }) {
   const label = labels.find((l) => l.value === value);
   return (
-    <td className="px-2 py-2 text-center tabular-nums" title={label ? `${label.value} · ${label.label}` : undefined}>
+    <td data-label={heading} className="px-2 py-2 text-center tabular-nums" title={label ? `${label.value} · ${label.label}` : undefined}>
       {fmt(value)}
     </td>
   );
@@ -265,7 +265,7 @@ function ComparisonTable({ detail, finals, onFinal }: { detail: AppraisalDetail;
         </p>
       ) : null}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-sm" data-testid="appraisal-comparison">
+        <table className="phone-cards w-full min-w-[36rem] text-sm" data-testid="appraisal-comparison">
           <thead>
             <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
               <th className="py-2 pr-3 font-medium">Question</th>
@@ -306,10 +306,10 @@ function ComparisonTable({ detail, finals, onFinal }: { detail: AppraisalDetail;
                         </Badge>
                       ) : null}
                     </td>
-                    {v.employeeRatings ? <RatingCell value={c.employeeRating} labels={detail.ratingLabels} /> : null}
-                    {v.supervisorRatings ? <RatingCell value={c.supervisorRating} labels={detail.ratingLabels} /> : null}
+                    {v.employeeRatings ? <RatingCell heading={employeeName} value={c.employeeRating} labels={detail.ratingLabels} /> : null}
+                    {v.supervisorRatings ? <RatingCell heading={supervisorName} value={c.supervisorRating} labels={detail.ratingLabels} /> : null}
                     {showFinal ? (
-                      <td className="px-2 py-2 text-center tabular-nums">
+                      <td data-label="Final" className="px-2 py-2 text-center tabular-nums">
                         {finals && onFinal ? (
                           <div className="flex flex-col items-center gap-1">
                             <Input

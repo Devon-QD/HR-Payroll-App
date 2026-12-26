@@ -242,7 +242,7 @@ export default async function UserAccountPage({
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-200 text-left text-sm">
+              <table className="phone-cards w-full min-w-200 text-left text-sm">
                 <thead className="border-b border-border text-xs text-muted-foreground">
                   <tr>
                     <th className="px-3 py-3 font-medium">Role</th>
@@ -269,7 +269,7 @@ export default async function UserAccountPage({
                         </p>
                       </td>
 
-                      <td className="px-3 py-3">
+                      <td data-label="Status" className="px-3 py-3">
                         <Badge
                           variant={recordStatusBadgeVariant(assignment.status)}
                         >
@@ -277,19 +277,19 @@ export default async function UserAccountPage({
                         </Badge>
                       </td>
 
-                      <td className="px-3 py-3">
+                      <td data-label="Effective from" className="px-3 py-3">
                         {dateOnly(assignment.effectiveFrom)}
                       </td>
 
-                      <td className="px-3 py-3">
+                      <td data-label="Effective until" className="px-3 py-3">
                         {dateOnly(assignment.effectiveUntil)}
                       </td>
 
-                      <td className="px-3 py-3">
+                      <td data-label="Assigned" className="px-3 py-3">
                         {dateTime(assignment.assignedAt)}
                       </td>
 
-                      <td className="max-w-72 px-3 py-3 text-muted-foreground">
+                      <td data-label="Reason" className="max-w-72 px-3 py-3 text-muted-foreground">
                         {assignment.reason ?? "Not provided"}
                       </td>
                     </tr>

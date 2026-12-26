@@ -217,7 +217,7 @@ export function ConfigDisplayPanel(editor: EditorProps) {
         </p>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[920px] text-sm">
+        <table className="phone-cards w-full min-w-[920px] text-sm">
           <caption className="sr-only">Display configuration for {model.name}</caption>
           <thead>
             <tr className="border-b border-border text-left text-xs text-muted-foreground">
@@ -245,7 +245,7 @@ export function ConfigDisplayPanel(editor: EditorProps) {
                       {field.access !== "ALL" ? ` · ${field.access === "REMUNERATION" ? "remuneration" : "HR only"}` : ""}
                     </span>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Capture" className="py-2 pr-3">
                     {locked ? (
                       <span className="flex items-center gap-1 text-xs">
                         <Lock className="size-3" aria-hidden /> Required (protected)
@@ -272,7 +272,7 @@ export function ConfigDisplayPanel(editor: EditorProps) {
                       <span className="text-xs text-muted-foreground">{field.kind === "widget" ? "Component" : "Calculated"}</span>
                     )}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Read-only" className="py-2 pr-3">
                     {capturable && !locked && visibility === "OPTIONAL" ? (
                       <input
                         type="checkbox"
@@ -284,7 +284,7 @@ export function ConfigDisplayPanel(editor: EditorProps) {
                       />
                     ) : null}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Shown when" className="py-2 pr-3">
                     {capturable && !locked && visibility !== "HIDDEN" ? (
                       <ConditionEditor
                         idPrefix={`cond-${field.key}`}
@@ -299,7 +299,7 @@ export function ConfigDisplayPanel(editor: EditorProps) {
                       />
                     ) : null}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Overview" className="py-2 pr-3">
                     {surfaceAllowed(field, "overview") ? (
                       <input
                         type="checkbox"
@@ -316,7 +316,7 @@ export function ConfigDisplayPanel(editor: EditorProps) {
                       />
                     ) : null}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Quick Facts" className="py-2 pr-3">
                     {surfaceAllowed(field, "quickFacts") ? (
                       <input
                         type="checkbox"
@@ -342,7 +342,7 @@ export function ConfigDisplayPanel(editor: EditorProps) {
                       />
                     ) : null}
                   </td>
-                  <td className="py-2">
+                  <td data-label="Register" className="py-2">
                     {surfaceAllowed(field, "register") && defaultView ? (
                       <input
                         type="checkbox"

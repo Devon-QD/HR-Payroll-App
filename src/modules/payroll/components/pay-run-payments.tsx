@@ -498,7 +498,7 @@ export function PayRunPaymentsView({
           <HubEmptyState className="mt-3" message="No payment batches yet." />
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
+            <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground">
                   <th className="py-2 pr-4 font-medium">Batch</th>
@@ -516,12 +516,12 @@ export function PayRunPaymentsView({
                       {batch.batchNumber}
                       <WhoDidWhat stacked className="mt-1 font-normal" steps={batch.people} />
                     </td>
-                    <td className="py-2.5 pr-4">
+                    <td data-label="Status" className="py-2.5 pr-4">
                       <Badge variant={statusBadgeVariant(batch.status)}>
                         {humanizeEnum(batch.status)}
                       </Badge>
                     </td>
-                    <td className="py-2.5 pr-4">
+                    <td data-label="Bank file format" className="py-2.5 pr-4">
                       {batch.profileName}
                       {batch.isPlaceholder ? (
                         <span className="ml-1 text-xs text-muted-foreground">
@@ -529,9 +529,9 @@ export function PayRunPaymentsView({
                         </span>
                       ) : null}
                     </td>
-                    <td className="py-2.5 pr-4">{batch.detailCount}</td>
-                    <td className="py-2.5 pr-4">{batch.controlTotalLabel}</td>
-                    <td className="py-2.5">
+                    <td data-label="Payments" className="py-2.5 pr-4">{batch.detailCount}</td>
+                    <td data-label="Total" className="py-2.5 pr-4">{batch.controlTotalLabel}</td>
+                    <td data-label="Actions" className="py-2.5">
                       <div className="flex flex-wrap gap-2">
                         <Button
                           nativeButton={false}
@@ -581,7 +581,7 @@ export function PayRunPaymentsView({
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
+            <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground">
                   <th className="py-2 pr-4 font-medium">Employee</th>
@@ -606,17 +606,17 @@ export function PayRunPaymentsView({
                         </div>
                       ) : null}
                     </td>
-                    <td className="py-2.5 pr-4">{humanizeEnum(payment.paymentMethod)}</td>
-                    <td className="py-2.5 pr-4">
+                    <td data-label="Method" className="py-2.5 pr-4">{humanizeEnum(payment.paymentMethod)}</td>
+                    <td data-label="Status" className="py-2.5 pr-4">
                       <Badge
                         variant={statusBadgeVariant(payment.paymentStatus)}
                       >
                         {humanizeEnum(payment.paymentStatus)}
                       </Badge>
                     </td>
-                    <td className="py-2.5 pr-4">{payment.netPayLabel}</td>
-                    <td className="py-2.5 pr-4">{payment.allocatedLabel}</td>
-                    <td className="py-2.5">{payment.allocationCount}</td>
+                    <td data-label="Net" className="py-2.5 pr-4">{payment.netPayLabel}</td>
+                    <td data-label="Allocated" className="py-2.5 pr-4">{payment.allocatedLabel}</td>
+                    <td data-label="Lines" className="py-2.5">{payment.allocationCount}</td>
                   </tr>
                 ))}
               </tbody>
@@ -985,7 +985,7 @@ export function AchPaymentBatchDetailView({
       <section>
         <SectionHeading>Payments in this batch</SectionHeading>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[48rem] text-left text-sm">
+          <table className="phone-cards w-full min-w-[48rem] text-left text-sm">
             <thead>
               <tr className="border-b text-xs text-muted-foreground">
                 <th className="py-2 pr-4 font-medium">#</th>
@@ -1016,19 +1016,19 @@ export function AchPaymentBatchDetailView({
                 return (
                   <tr key={detail.id} className="border-b border-border/60">
                     <td className="py-2.5 pr-4">{detail.sequence}</td>
-                    <td className="py-2.5 pr-4">
+                    <td data-label="Employee" className="py-2.5 pr-4">
                       <div className="font-medium">{detail.employeeName}</div>
                       <div className="text-xs text-muted-foreground">
                         {detail.employeeNumber}
                       </div>
                     </td>
-                    <td className="py-2.5 pr-4">{detail.bankName}</td>
-                    <td className="py-2.5 pr-4 font-mono text-xs">
+                    <td data-label="Bank" className="py-2.5 pr-4">{detail.bankName}</td>
+                    <td data-label="Account" className="py-2.5 pr-4 font-mono text-xs">
                       {detail.accountNumberMasked}
                     </td>
-                    <td className="py-2.5 pr-4">{humanizeEnum(detail.allocationKind)}</td>
-                    <td className="py-2.5 pr-4">{detail.amountLabel}</td>
-                    <td className="py-2.5 pr-4">
+                    <td data-label="Kind" className="py-2.5 pr-4">{humanizeEnum(detail.allocationKind)}</td>
+                    <td data-label="Amount" className="py-2.5 pr-4">{detail.amountLabel}</td>
+                    <td data-label="Status" className="py-2.5 pr-4">
                       <Badge
                         variant={statusBadgeVariant(detail.allocationStatus)}
                       >
@@ -1050,7 +1050,7 @@ export function AchPaymentBatchDetailView({
                         </p>
                       ) : null}
                     </td>
-                    <td className="py-2.5">
+                    <td data-label="Actions" className="py-2.5">
                       <div className="flex flex-col gap-2">
                         {canReturn ? (
                           <>

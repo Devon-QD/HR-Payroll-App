@@ -212,7 +212,7 @@ export default async function NumberingSequencesPage({
 
             <DirectoryDesktopOnly>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-sm">
+                <table className="phone-cards w-full min-w-[720px] text-left text-sm">
                   <thead className="border-b border-border text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-3 py-3 font-medium">Sequence</th>
@@ -241,13 +241,13 @@ export default async function NumberingSequencesPage({
                               {sequence.sequenceCode}
                             </p>
                           </td>
-                          <td className="px-3 py-3 font-mono text-sm font-medium">
+                          <td data-label="Next preview" className="px-3 py-3 font-mono text-sm font-medium">
                             {preview}
                           </td>
-                          <td className="px-3 py-3 font-mono tabular-nums text-muted-foreground">
+                          <td data-label="Last issued" className="px-3 py-3 font-mono tabular-nums text-muted-foreground">
                             {sequence.currentNumber}
                           </td>
-                          <td className="px-3 py-3">
+                          <td data-label="Reset" className="px-3 py-3">
                             <p className="text-sm">
                               {label(sequence.resetFrequency)}
                             </p>
@@ -257,7 +257,7 @@ export default async function NumberingSequencesPage({
                                 : "Never"}
                             </p>
                           </td>
-                          <td className="px-3 py-3">
+                          <td data-label="Status" className="px-3 py-3">
                             <Badge
                               variant={activeStateBadgeVariant(
                                 sequence.isActive,

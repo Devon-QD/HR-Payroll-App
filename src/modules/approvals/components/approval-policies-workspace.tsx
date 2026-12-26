@@ -178,7 +178,7 @@ export function ApprovalPoliciesWorkspace({ policies, findings, summary }: { pol
           </div>
         </div>
         <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-sm" data-testid="approval-policies">
+          <table className="phone-cards w-full text-sm" data-testid="approval-policies">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Policy</th>
@@ -198,12 +198,12 @@ export function ApprovalPoliciesWorkspace({ policies, findings, summary }: { pol
                     {flagged.has(p.key) ? <AlertTriangle className="ml-1.5 inline size-3.5 text-warning-ink" aria-label="Needs attention" /> : null}
                     <span className="block text-xs text-muted-foreground">{p.source === "CONFIGURED" ? "Configured" : "Built in"}</span>
                   </td>
-                  <td className="px-3 py-2.5 text-muted-foreground">{p.module}</td>
-                  <td className="px-3 py-2.5">{sequenceText(p.steps)}</td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Module" className="px-3 py-2.5 text-muted-foreground">{p.module}</td>
+                  <td data-label="Route" className="px-3 py-2.5">{sequenceText(p.steps)}</td>
+                  <td data-label="Status" className="px-3 py-2.5">
                     <Badge variant={p.status === "ACTIVE" ? "success" : "secondary"}>{POLICY_STATUS_LABEL[p.status]}</Badge>
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{p.pending || "—"}</td>
+                  <td data-label="Waiting" className="px-3 py-2.5 text-right tabular-nums">{p.pending || "—"}</td>
                 </tr>
               ))}
               {shown.length === 0 ? (

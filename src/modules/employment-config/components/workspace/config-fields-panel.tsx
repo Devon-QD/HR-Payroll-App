@@ -307,7 +307,7 @@ export function ConfigFieldsPanel({ doc, update, workspace, canManage }: EditorP
           draft); protected fields (<Lock className="inline size-3" aria-label="protected" />) are always captured.
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="phone-cards w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">Field</th>
@@ -326,7 +326,7 @@ export function ConfigFieldsPanel({ doc, update, workspace, canManage }: EditorP
                     </span>
                     <span className="block text-xs text-muted-foreground">{field.description}</span>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Label shown" className="py-2 pr-3">
                     <Input
                       aria-label={`Label for ${field.label}`}
                       className="h-8 text-sm"
@@ -343,11 +343,11 @@ export function ConfigFieldsPanel({ doc, update, workspace, canManage }: EditorP
                       }
                     />
                   </td>
-                  <td className="py-2 pr-3 text-xs text-muted-foreground">
+                  <td data-label="Applies to" className="py-2 pr-3 text-xs text-muted-foreground">
                     {field.recordKinds.length === 2 ? "All records" : field.recordKinds[0] === "CONTRACT" ? "Contracts" : "Acting"}
                     {field.kind !== "value" ? ` · ${field.kind === "widget" ? "component" : "calculated"}` : ""}
                   </td>
-                  <td className="py-2 text-xs text-muted-foreground">
+                  <td data-label="Access" className="py-2 text-xs text-muted-foreground">
                     {field.access === "ALL" ? "Everyone" : field.access === "REMUNERATION" ? "Remuneration" : "HR only"}
                   </td>
                 </tr>

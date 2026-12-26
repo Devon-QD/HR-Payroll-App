@@ -90,7 +90,7 @@ export function PayrollComponentsManager({
       ) : null}
 
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[48rem] text-left text-sm">
+        <table className="phone-cards w-full min-w-[48rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Code</th>

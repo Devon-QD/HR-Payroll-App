@@ -353,7 +353,7 @@ function PayCard({ sickCase }: { sickCase: View }) {
         <p className="text-sm text-muted-foreground">No posted payslip has held pay for these days yet.</p>
       ) : (
         <div className="space-y-2 text-sm" data-testid="sick-case-pay">
-          <table className="w-full text-left">
+          <table className="phone-cards w-full text-left">
             <thead className="text-xs text-muted-foreground">
               <tr>
                 <th className="py-1 font-medium">Month</th>
@@ -366,9 +366,9 @@ function PayCard({ sickCase }: { sickCase: View }) {
               {sickCase.pay.map((m) => (
                 <tr key={m.month} className="border-t border-border">
                   <td className="py-1">{monthName(m.month)}</td>
-                  <td className="py-1 text-right tabular-nums">{money(m.held)}</td>
-                  <td className="py-1 text-right tabular-nums">{money(m.shouldHold)}</td>
-                  <td className="py-1 text-right tabular-nums">{money(m.difference)}</td>
+                  <td data-label="Held on posted payslips" className="py-1 text-right tabular-nums">{money(m.held)}</td>
+                  <td data-label="Should be held now" className="py-1 text-right tabular-nums">{money(m.shouldHold)}</td>
+                  <td data-label="Difference" className="py-1 text-right tabular-nums">{money(m.difference)}</td>
                 </tr>
               ))}
             </tbody>

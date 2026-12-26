@@ -179,7 +179,7 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
 
         <form onSubmit={action} className="space-y-4">
           <div className="overflow-x-auto border-y border-border">
-            <table className="w-full min-w-[56rem] text-sm">
+            <table className="phone-cards w-full min-w-[56rem] text-sm">
               <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">User</th>
@@ -226,7 +226,7 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
                           {user.email}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
+                      <td data-label="Current roles" className="px-3 py-3">
                         <div className="flex flex-wrap gap-1">
                           {user.currentRoles.length === 0 ? (
                             <span className="text-muted-foreground">None</span>
@@ -247,7 +247,7 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
+                      <td data-label="Roles to add" className="px-3 py-3">
                         <div className="space-y-1.5">
                           {candidates.map((candidate) => (
                             <label
@@ -312,7 +312,7 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
                           </select>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-xs">
+                      <td data-label="Notes" className="px-3 py-3 text-xs">
                         <div className="max-w-sm space-y-1.5">
                           {user.notes.map((note) => (
                             <p key={note.legacyCode}>
@@ -394,7 +394,7 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
           </p>
         </div>
         <div className="overflow-x-auto border-y border-border">
-          <table className="w-full min-w-[48rem] text-sm">
+          <table className="phone-cards w-full min-w-[48rem] text-sm">
             <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Legacy role</th>

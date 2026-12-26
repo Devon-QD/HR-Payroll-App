@@ -93,7 +93,7 @@ export function Td4StartQuestions({ questions, year, canChange }: { questions: T
         {open > 0 ? <p className="text-xs font-medium text-warning-ink">{open} still to answer.</p> : null}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[48rem] text-sm">
+        <table className="phone-cards w-full min-w-[48rem] text-sm">
           <thead>
             <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
               <th className="py-2 pr-3 font-medium">Employee</th>

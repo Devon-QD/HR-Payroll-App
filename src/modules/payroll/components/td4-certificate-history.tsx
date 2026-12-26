@@ -45,7 +45,7 @@ export function Td4CertificateHistory({
       ) : null}
       {versions.length > 0 ? (
         <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="phone-cards w-full text-sm">
           <thead>
             <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
               <th className="py-2 pr-3 font-medium">Version</th>
@@ -61,14 +61,14 @@ export function Td4CertificateHistory({
                 <td className="py-2 pr-3 tabular-nums">
                   {version.version} · {version.certificateType}
                 </td>
-                <td className="py-2 pr-3">
+                <td data-label="Status" className="py-2 pr-3">
                   <Badge variant={version.status === "ISSUED" || version.status === "APPROVED" ? "success" : "secondary"}>{TD4_CERTIFICATE_STATUS_LABEL[version.status]}</Badge>
                 </td>
-                <td className="py-2 pr-3 text-xs text-muted-foreground">
+                <td data-label="Who and when" className="py-2 pr-3 text-xs text-muted-foreground">
                   <WhoDidWhat stacked steps={version.people} />
                   {version.supersededAt ? `Replaced ${when(version.supersededAt)}` : ""}
                 </td>
-                <td className="py-2 pr-3 text-xs text-muted-foreground">
+                <td data-label="Reason" className="py-2 pr-3 text-xs text-muted-foreground">
                   {version.amendmentReason ?? "—"}
                   {(() => {
                     const previous = versions.find((other) => other.version === version.version - 1);
@@ -81,7 +81,7 @@ export function Td4CertificateHistory({
                     ) : null;
                   })()}
                 </td>
-                <td className="py-2 text-right">
+                <td data-label="" className="py-2 text-right">
                   <Link href={`/reports/payroll/td4/print?certificate=${version.id}`} target="_blank" className="text-xs text-primary underline-offset-4 hover:underline">
                     Print
                   </Link>

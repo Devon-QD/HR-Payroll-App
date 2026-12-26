@@ -206,7 +206,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
         <p className="text-sm text-muted-foreground">No adjustments for {taxYear}.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[36rem] text-left text-sm">
+          <table className="phone-cards w-full min-w-[36rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Type</th>
@@ -225,7 +225,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
                       from {row.effectiveFrom}
                     </p>
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Amount" className="px-3 py-2.5 text-right">
                     <MoneyAmount
                       value={row.adjustmentValue}
                       currency={currency}
@@ -233,19 +233,19 @@ export function EmployeeTaxYearAdjustmentsPanel({
                       align="end"
                     />
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Status" className="px-3 py-2.5">
                     <Badge variant={statusVariant(row.status)}>
                       {row.status.replaceAll("_", " ")}
                     </Badge>
                     <WhoDidWhat stacked className="mt-1.5" steps={row.people} />
                   </td>
-                  <td className="px-3 py-2.5 text-xs text-muted-foreground">
+                  <td data-label="Reason" className="px-3 py-2.5 text-xs text-muted-foreground">
                     {row.reason}
                     {row.rejectedReason ? (
                       <p className="mt-1 text-destructive">{row.rejectedReason}</p>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Actions" className="px-3 py-2.5">
                     {canDecide && row.status === "PENDING_APPROVAL" ? (
                       <div className="flex flex-wrap gap-1">
                         <form onSubmit={decideAction}>

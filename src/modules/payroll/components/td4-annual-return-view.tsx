@@ -191,7 +191,7 @@ export function Td4AnnualReturnView({
 
         <section>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[66rem] text-sm" data-testid="td4-table">
+            <table className="phone-cards w-full min-w-[66rem] text-sm" data-testid="td4-table">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Employee</th>
@@ -215,19 +215,19 @@ export function Td4AnnualReturnView({
                       </Link>
                       <p className="text-xs text-muted-foreground">{record.employeeNumber}</p>
                     </td>
-                    <td className="py-2 pr-3 text-xs tabular-nums text-muted-foreground">
+                    <td data-label="BIR / NIS" className="py-2 pr-3 text-xs tabular-nums text-muted-foreground">
                       {record.employeeBirNumber || "—"}
                       <br />
                       {record.employeeNisNumber || "—"}
                     </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{record.weeksEmployed}</td>
-                    <td className="py-2 pr-3 text-right"><Money value={record.remuneration} /></td>
-                    <td className="py-2 pr-3 text-right"><Money value={record.travelAllowance + record.otherAllowance} /></td>
-                    <td className="py-2 pr-3 text-right"><Money value={record.grossEarnings} /></td>
-                    <td className="py-2 pr-3 text-right"><Money value={record.nisDeducted} /></td>
-                    <td className="py-2 pr-3 text-right"><Money value={record.incomeTax} /></td>
-                    <td className="py-2 pr-3 text-right"><Money value={record.healthSurchargeAmount} /></td>
-                    <td className="py-2" data-testid="td4-cert-status">
+                    <td data-label="Weeks" className="py-2 pr-3 text-right tabular-nums">{record.weeksEmployed}</td>
+                    <td data-label="Remuneration" className="py-2 pr-3 text-right"><Money value={record.remuneration} /></td>
+                    <td data-label="Allowances" className="py-2 pr-3 text-right"><Money value={record.travelAllowance + record.otherAllowance} /></td>
+                    <td data-label="Gross" className="py-2 pr-3 text-right"><Money value={record.grossEarnings} /></td>
+                    <td data-label="NIS" className="py-2 pr-3 text-right"><Money value={record.nisDeducted} /></td>
+                    <td data-label="Income tax" className="py-2 pr-3 text-right"><Money value={record.incomeTax} /></td>
+                    <td data-label="Health" className="py-2 pr-3 text-right"><Money value={record.healthSurchargeAmount} /></td>
+                    <td data-label="Certificate" className="py-2" data-testid="td4-cert-status">
                       {(() => {
                         const cert = certificates?.byEmployee[record.employeeId];
                         if (!cert) return <span className="text-xs text-muted-foreground">{TD4_CERTIFICATE_STATUS_LABEL.NONE}</span>;

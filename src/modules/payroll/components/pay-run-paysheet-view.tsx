@@ -138,7 +138,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-max min-w-full text-left text-sm whitespace-nowrap">
+          <table className="phone-cards w-max min-w-full text-left text-sm whitespace-nowrap">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5 font-medium">Emp #</th>
@@ -179,59 +179,59 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
                       </div>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2.5 text-muted-foreground">
+                  <td data-label="Department" className="px-3 py-2.5 text-muted-foreground">
                     {row.departmentName ?? "—"}
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Basic" className="px-3 py-2.5 text-right">
                     <PaysheetMoney amount={row.baseSalary} currency={currency} />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Allowances" className="px-3 py-2.5 text-right">
                     <PaysheetMoney
                       amount={row.allowancesTotal}
                       currency={currency}
                     />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Gross" className="px-3 py-2.5 text-right">
                     <PaysheetMoney amount={row.grossPay} currency={currency} />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="PAYE" className="px-3 py-2.5 text-right">
                     <PaysheetMoney amount={row.paye} currency={currency} />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="NIS (ee)" className="px-3 py-2.5 text-right">
                     <PaysheetMoney
                       amount={row.nisEmployee}
                       currency={currency}
                     />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Health" className="px-3 py-2.5 text-right">
                     <PaysheetMoney
                       amount={row.healthSurcharge}
                       currency={currency}
                     />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Other" className="px-3 py-2.5 text-right">
                     <PaysheetMoney
                       amount={row.otherDeductions}
                       currency={currency}
                     />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Deductions" className="px-3 py-2.5 text-right">
                     <PaysheetMoney
                       amount={row.totalDeductions}
                       currency={currency}
                     />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Net" className="px-3 py-2.5 text-right">
                     <PaysheetMoney
                       amount={row.netPay}
                       currency={currency}
                       className="font-semibold"
                     />
                   </td>
-                  <td className={employerTdClass}>
+                  <td data-label="NIS (er)" className={employerTdClass}>
                     <PaysheetMoney amount={row.nisEmployer} currency={currency} />
                   </td>
-                  <td className={nisTotalTdClass}>
+                  <td data-label="NIS payment" className={nisTotalTdClass}>
                     <PaysheetMoney
                       amount={row.nisPayment}
                       currency={currency}
@@ -246,58 +246,58 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
                 <td className="px-3 py-2.5" colSpan={3}>
                   Total
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="Basic" className="px-3 py-2.5 text-right">
                   <PaysheetMoney
                     amount={totals.baseSalary}
                     currency={currency}
                   />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="Allowances" className="px-3 py-2.5 text-right">
                   <PaysheetMoney
                     amount={totals.allowancesTotal}
                     currency={currency}
                   />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="Gross" className="px-3 py-2.5 text-right">
                   <PaysheetMoney amount={totals.grossPay} currency={currency} />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="PAYE" className="px-3 py-2.5 text-right">
                   <PaysheetMoney amount={totals.paye} currency={currency} />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="NIS (ee)" className="px-3 py-2.5 text-right">
                   <PaysheetMoney
                     amount={totals.nisEmployee}
                     currency={currency}
                   />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="Health" className="px-3 py-2.5 text-right">
                   <PaysheetMoney
                     amount={totals.healthSurcharge}
                     currency={currency}
                   />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="Other" className="px-3 py-2.5 text-right">
                   <PaysheetMoney
                     amount={totals.otherDeductions}
                     currency={currency}
                   />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="Deductions" className="px-3 py-2.5 text-right">
                   <PaysheetMoney
                     amount={totals.totalDeductions}
                     currency={currency}
                   />
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td data-label="Net" className="px-3 py-2.5 text-right">
                   <PaysheetMoney amount={totals.netPay} currency={currency} />
                 </td>
-                <td className={cn(employerTdClass, "font-semibold")}>
+                <td data-label="NIS (er)" className={cn(employerTdClass, "font-semibold")}>
                   <PaysheetMoney
                     amount={totals.nisEmployer}
                     currency={currency}
                   />
                 </td>
-                <td className={cn(nisTotalTdClass, "font-semibold")}>
+                <td data-label="NIS payment" className={cn(nisTotalTdClass, "font-semibold")}>
                   <PaysheetMoney amount={totals.nisPayment} currency={currency} />
                 </td>
               </tr>
@@ -310,7 +310,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
         <section className="mt-10">
           <h2 className="mb-3 text-sm font-semibold">Excluded employees</h2>
           <div className="overflow-x-auto rounded-xl border border-border bg-card">
-            <table className="w-full text-left text-sm">
+            <table className="phone-cards w-full text-left text-sm">
               <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">Emp #</th>
@@ -328,7 +328,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
                       {row.employeeNumber}
                     </td>
                     <td className="px-3 py-2">{row.employeeName}</td>
-                    <td className="px-3 py-2 text-muted-foreground">
+                    <td data-label="Reason" className="px-3 py-2 text-muted-foreground">
                       {row.exclusionReason ?? "Excluded"}
                     </td>
                   </tr>

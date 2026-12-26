@@ -62,7 +62,7 @@ export function DepartmentMinimumsForm({ departments, canEdit }: { departments: 
   return (
     <form onSubmit={action} className="space-y-4" data-testid="department-minimums">
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full text-sm">
+        <table className="phone-cards w-full text-sm">
           <caption className="sr-only">People needed at work in each department</caption>
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
@@ -75,8 +75,8 @@ export function DepartmentMinimumsForm({ departments, canEdit }: { departments: 
             {departments.map((d) => (
               <tr key={d.id}>
                 <th scope="row" className="px-4 py-2.5 text-left font-medium text-heading">{d.name}</th>
-                <td className="px-4 py-2.5 text-right tabular-nums">{d.headcount}</td>
-                <td className="px-4 py-2.5">
+                <td data-label="Staff" className="px-4 py-2.5 text-right tabular-nums">{d.headcount}</td>
+                <td data-label="Needed at work" className="px-4 py-2.5">
                   {canEdit ? (
                     <>
                       <input type="hidden" name={`was:${d.id}`} value={d.minimum ?? ""} />

@@ -61,7 +61,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <CalmCard title="Items">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="phone-cards w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Item</th>
@@ -81,12 +81,12 @@ export default async function InventoryMovementPage({ params }: { params: Promis
                       </Link>
                       <span className="block text-xs text-muted-foreground">{l.item.sku}</span>
                     </td>
-                    <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">
+                    <td data-label="Quantity" className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">
                       {quantityLabel(l.quantity, l.item.baseUnit)}
                       {l.isPack && l.enteredUnit ? <span className="block text-xs text-muted-foreground">{quantityLabel(l.entered, l.enteredUnit)}</span> : null}
                     </td>
                     {anyBatch ? (
-                      <td className="py-2 pr-3 text-xs">
+                      <td data-label="Batch" className="py-2 pr-3 text-xs">
                         {l.batch ? (
                           <>
                             {l.batch.number}
@@ -97,9 +97,9 @@ export default async function InventoryMovementPage({ params }: { params: Promis
                         )}
                       </td>
                     ) : null}
-                    <td className="py-2 pr-3 text-xs">{l.from && l.to ? `${l.from} → ${l.to}` : (l.to ?? l.from)}</td>
-                    {showCost ? <td className="py-2 pr-3 text-right tabular-nums">{l.unitCost === null ? "—" : money(l.unitCost)}</td> : null}
-                    {showCost ? <td className="py-2 text-right tabular-nums">{l.value === null ? "—" : money(l.value)}</td> : null}
+                    <td data-label="Where" className="py-2 pr-3 text-xs">{l.from && l.to ? `${l.from} → ${l.to}` : (l.to ?? l.from)}</td>
+                    {showCost ? <td data-label="Cost each" className="py-2 pr-3 text-right tabular-nums">{l.unitCost === null ? "—" : money(l.unitCost)}</td> : null}
+                    {showCost ? <td data-label="Value" className="py-2 text-right tabular-nums">{l.value === null ? "—" : money(l.value)}</td> : null}
                   </tr>
                 ))}
               </tbody>

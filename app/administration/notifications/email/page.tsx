@@ -387,7 +387,7 @@ export default async function SystemEmailPage({
 
             <DirectoryDesktopOnly>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] table-fixed text-left text-sm">
+                <table className="phone-cards w-full min-w-[720px] table-fixed text-left text-sm">
                   <colgroup>
                     <col className="w-[46%]" />
                     <col className="w-[16%]" />
@@ -419,7 +419,7 @@ export default async function SystemEmailPage({
                             </p>
                           ) : null}
                         </td>
-                        <td className="px-3 py-3 align-top">
+                        <td data-label="Status" className="px-3 py-3 align-top">
                           <Badge
                             variant={deliveryStatusBadgeVariant(
                               delivery.status,
@@ -428,10 +428,10 @@ export default async function SystemEmailPage({
                             {label(delivery.status)}
                           </Badge>
                         </td>
-                        <td className="px-3 py-3 align-top tabular-nums text-muted-foreground">
+                        <td data-label="Attempts" className="px-3 py-3 align-top tabular-nums text-muted-foreground">
                           {delivery.attemptCount} / {delivery.maximumAttempts}
                         </td>
-                        <td className="px-3 py-3 align-top text-xs text-muted-foreground">
+                        <td data-label="Created" className="px-3 py-3 align-top text-xs text-muted-foreground">
                           {formatDisplayDateTime(delivery.createdAt)}
                         </td>
                       </tr>

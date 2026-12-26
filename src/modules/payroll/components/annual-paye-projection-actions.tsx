@@ -132,7 +132,7 @@ export function AnnualPayeProjectionActions({
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[40rem] text-left text-sm">
+          <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Version</th>
@@ -155,7 +155,7 @@ export function AnnualPayeProjectionActions({
                       {row.calculationDate}
                     </p>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Status" className="px-3 py-2.5">
                     <Badge variant={statusVariant(row.status)}>
                       {row.status.replaceAll("_", " ")}
                     </Badge>
@@ -166,7 +166,7 @@ export function AnnualPayeProjectionActions({
                       </p>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="Remaining tax" className="px-3 py-2.5 text-right">
                     <MoneyAmount
                       value={row.remainingTaxLiability}
                       currency={currency}
@@ -174,7 +174,7 @@ export function AnnualPayeProjectionActions({
                       align="end"
                     />
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td data-label="PAYE / period" className="px-3 py-2.5 text-right">
                     {row.recommendedPayePerPeriod != null ? (
                       <MoneyAmount
                         value={row.recommendedPayePerPeriod}
@@ -186,7 +186,7 @@ export function AnnualPayeProjectionActions({
                       "—"
                     )}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Actions" className="px-3 py-2.5">
                     <div className="flex flex-col gap-2">
                       {canSave &&
                       (row.status === "CALCULATED" || row.status === "DRAFT") ? (

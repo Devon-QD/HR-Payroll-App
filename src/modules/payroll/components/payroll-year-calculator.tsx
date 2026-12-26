@@ -312,7 +312,7 @@ function AnnualBreakdown({ result, year }: { result: YearResult; year: number })
         </label>
       </div>
       <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Breakdown table, scrolls sideways">
-        <table className="w-full whitespace-nowrap text-sm">
+        <table className="phone-cards w-full whitespace-nowrap text-sm">
           <thead className="text-xs text-muted-foreground">
             <tr className="border-b border-border">
               <th scope="col" className="py-2 pr-4 text-left align-bottom font-medium">Period</th>
@@ -335,11 +335,11 @@ function AnnualBreakdown({ result, year }: { result: YearResult; year: number })
                 )}
               >
                 <th scope="row" className="py-2 pr-4 text-left font-medium">{rowDates(row)}</th>
-                <td className="py-2 pr-4 text-muted-foreground">{rowStatus(row)}</td>
+                <td data-label="Status" className="py-2 pr-4 text-muted-foreground">{rowStatus(row)}</td>
                 {shown.map((column) => {
                   const value = column.value?.(row);
                   return (
-                    <td key={column.label} className="py-2 pl-3 text-right tabular-nums">
+                    <td key={column.label} data-label={column.label} className="py-2 pl-3 text-right tabular-nums">
                       {row.kind === "NO_PAY"
                         ? ""
                         : column.text
@@ -356,7 +356,7 @@ function AnnualBreakdown({ result, year }: { result: YearResult; year: number })
               <th scope="row" className="py-2 pr-4 text-left">Year</th>
               <td />
               {shown.map((column) => (
-                <td key={column.label} className="py-2 pl-3 text-right tabular-nums">
+                <td key={column.label} data-label={column.label} className="py-2 pl-3 text-right tabular-nums">
                   {total(column)}
                 </td>
               ))}

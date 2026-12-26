@@ -68,7 +68,7 @@ export function AccountingExportForm({ settings, canChange }: { settings: Accoun
           </p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-sm">
+          <table className="phone-cards w-full min-w-[40rem] text-sm">
             <thead>
               <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">Line</th>

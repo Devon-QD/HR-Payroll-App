@@ -35,7 +35,7 @@ export default async function NumberingSequencesPage() {
             <p className="text-sm text-muted-foreground">No numbering sequences yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="phone-cards w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Sequence</th>
@@ -55,15 +55,15 @@ export default async function NumberingSequencesPage() {
                           {sequence.name}
                         </Link>
                       </td>
-                      <td className="py-2 pr-3 font-mono text-xs">{sequence.pattern ?? "Draft only"}</td>
-                      <td className="py-2 pr-3 font-mono text-xs">{sequence.next ?? "—"}</td>
-                      <td className="py-2 pr-3">
+                      <td data-label="Format" className="py-2 pr-3 font-mono text-xs">{sequence.pattern ?? "Draft only"}</td>
+                      <td data-label="Next" className="py-2 pr-3 font-mono text-xs">{sequence.next ?? "—"}</td>
+                      <td data-label="Restarts" className="py-2 pr-3">
                         {sequence.resetPolicy ? RESET_POLICY_LABELS[coerceResetPolicy(sequence.resetPolicy)] : "—"}
                         {sequence.scope ? <span className="block text-xs text-muted-foreground">{SCOPE_LABELS[coerceScope(sequence.scope)]}</span> : null}
                       </td>
-                      <td className="py-2 pr-3">{sequence.types.join(", ") || <span className="text-muted-foreground">No types</span>}</td>
-                      <td className="py-2 pr-3 tabular-nums">{sequence.issued}</td>
-                      <td className="py-2">
+                      <td data-label="Used by" className="py-2 pr-3">{sequence.types.join(", ") || <span className="text-muted-foreground">No types</span>}</td>
+                      <td data-label="Issued" className="py-2 pr-3 tabular-nums">{sequence.issued}</td>
+                      <td data-label="Status" className="py-2">
                         <div className="flex flex-wrap gap-1">
                           {!sequence.pattern ? (
                             <Badge variant="outline">Not published</Badge>

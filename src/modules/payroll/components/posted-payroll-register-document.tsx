@@ -34,35 +34,35 @@ function RegisterMoneyCells({
 }) {
   return (
     <>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="Basic" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.baseSalary, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="Allowances" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.allowancesTotal, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="Gross" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.grossPay, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="PAYE" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.paye, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="NIS (ee)" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.nisEmployee, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="Health" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.healthSurcharge, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="Other" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.otherDeductions, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="Deductions" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.totalDeductions, currency)}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">
+      <td data-label="Net" className="px-3 py-2.5 text-right tabular-nums">
         {money(totals.netPay, currency)}
       </td>
-      <td className={employerTdClass}>{money(totals.nisEmployer, currency)}</td>
-      <td className={nisTotalTdClass}>{money(totals.nisPayment, currency)}</td>
+      <td data-label="NIS (er)" className={employerTdClass}>{money(totals.nisEmployer, currency)}</td>
+      <td data-label="NIS payment" className={nisTotalTdClass}>{money(totals.nisPayment, currency)}</td>
     </>
   );
 }
@@ -160,7 +160,7 @@ export function PostedPayrollRegisterDocument({
       </div>
 
       <div className="overflow-x-auto rounded-md border border-border/70">
-        <table className="w-full min-w-[72rem] text-left text-sm">
+        <table className="phone-cards w-full min-w-[72rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               {showSlipMeta ? (
@@ -196,7 +196,7 @@ export function PostedPayrollRegisterDocument({
                     <td className="px-3 py-2.5 text-muted-foreground">
                       {row.periodName ?? "—"}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td data-label="Run" className="px-3 py-2.5">
                       <div className="font-medium">{row.runNumber ?? "—"}</div>
                       {row.runKind && row.runKind !== "REGULAR" ? (
                         <div className="text-xs text-muted-foreground">
@@ -222,40 +222,40 @@ export function PostedPayrollRegisterDocument({
                     </div>
                   ) : null}
                 </td>
-                <td className="px-3 py-2.5 text-muted-foreground">
+                <td data-label="Department" className="px-3 py-2.5 text-muted-foreground">
                   {row.departmentName ?? "—"}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="Basic" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.baseSalary, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="Allowances" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.allowancesTotal, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="Gross" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.grossPay, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="PAYE" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.paye, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="NIS (ee)" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.nisEmployee, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="Health" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.healthSurcharge, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="Other" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.otherDeductions, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td data-label="Deductions" className="px-3 py-2.5 text-right tabular-nums">
                   {money(row.totalDeductions, currency)}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums font-medium">
+                <td data-label="Net" className="px-3 py-2.5 text-right tabular-nums font-medium">
                   {money(row.netPay, currency)}
                 </td>
-                <td className={employerTdClass}>
+                <td data-label="NIS (er)" className={employerTdClass}>
                   {money(row.nisEmployer, currency)}
                 </td>
-                <td className={nisTotalTdClass}>
+                <td data-label="NIS payment" className={nisTotalTdClass}>
                   {money(row.nisPayment, currency)}
                 </td>
               </tr>
@@ -285,37 +285,37 @@ export function PostedPayrollRegisterDocument({
               >
                 Total
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="Basic" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.baseSalary, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="Allowances" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.allowancesTotal, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="Gross" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.grossPay, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="PAYE" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.paye, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="NIS (ee)" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.nisEmployee, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="Health" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.healthSurcharge, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="Other" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.otherDeductions, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="Deductions" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.totalDeductions, currency)}
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
+              <td data-label="Net" className="px-3 py-2.5 text-right tabular-nums">
                 {money(totals.netPay, currency)}
               </td>
-              <td className={cn(employerTdClass, "font-semibold")}>
+              <td data-label="NIS (er)" className={cn(employerTdClass, "font-semibold")}>
                 {money(totals.nisEmployer, currency)}
               </td>
-              <td className={cn(nisTotalTdClass, "font-semibold")}>
+              <td data-label="NIS payment" className={cn(nisTotalTdClass, "font-semibold")}>
                 {money(totals.nisPayment, currency)}
               </td>
             </tr>

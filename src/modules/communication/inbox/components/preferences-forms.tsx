@@ -46,7 +46,7 @@ export function NotificationPreferencesForm({
   return (
     <form onSubmit={action} className="space-y-6">
       <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-sm">
+        <table className="phone-cards w-full text-sm">
           <caption className="sr-only">Notification channels per type</caption>
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
@@ -62,7 +62,7 @@ export function NotificationPreferencesForm({
                   <span className="block font-medium text-foreground">{type.label}</span>
                   <span className="block text-xs text-muted-foreground">{type.description}</span>
                 </th>
-                <td className="px-4 py-3 text-center">
+                <td data-label="In the app" className="px-4 py-3 text-center">
                   <input
                     type="checkbox"
                     name={`${type.key}.inApp`}
@@ -71,7 +71,7 @@ export function NotificationPreferencesForm({
                     className="size-4 accent-[var(--primary)]"
                   />
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td data-label="Email" className="px-4 py-3 text-center">
                   <input
                     type="checkbox"
                     name={`${type.key}.email`}

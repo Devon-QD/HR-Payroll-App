@@ -56,7 +56,7 @@ export function DeskSettingsForm({
           </h2>
           <p className="mb-3 text-sm text-muted-foreground">In working days (Monday to Friday, organisation holidays excluded).</p>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[32rem] text-sm">
+            <table className="phone-cards w-full min-w-[32rem] text-sm">
               <thead>
                 <tr className="text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Category</th>
@@ -68,7 +68,7 @@ export function DeskSettingsForm({
                 {DESK_CATEGORIES.filter((c) => c.desk === desk.code).map((c) => (
                   <tr key={c.code}>
                     <td className="py-2 pr-3">{c.label}</td>
-                    <td className="py-2 pr-3">
+                    <td data-label="First reply" className="py-2 pr-3">
                       <Input
                         type="number"
                         min={1}
@@ -79,7 +79,7 @@ export function DeskSettingsForm({
                         required
                       />
                     </td>
-                    <td className="py-2">
+                    <td data-label="Resolution" className="py-2">
                       <Input
                         type="number"
                         min={1}

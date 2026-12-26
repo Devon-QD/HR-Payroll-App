@@ -18,7 +18,7 @@ function date(value: string | null) {
 export function Ni184Table({ group }: { group: NisReturnGroup }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[62rem] text-sm" data-testid="ni184-table">
+      <table className="phone-cards w-full min-w-[62rem] text-sm" data-testid="ni184-table">
         <thead>
           <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
             <th className="py-2 pr-3 font-medium">1. NI number</th>
@@ -34,17 +34,17 @@ export function Ni184Table({ group }: { group: NisReturnGroup }) {
           {group.lines.map((line) => (
             <tr key={line.employeeId} className="border-b border-border/50">
               <td className={`py-2 pr-3 tabular-nums ${line.nisNumberValid ? "" : "text-destructive"}`}>{line.nisNumber || "missing"}</td>
-              <td className="py-2 pr-3">
+              <td data-label="2. Name (surname, first name)" className="py-2 pr-3">
                 <span className="font-medium">{line.surname.toUpperCase()}</span>, {line.firstName}
               </td>
-              <td className="py-2 pr-3">{date(line.dateOfBirth)}</td>
-              <td className="py-2 pr-3">
+              <td data-label="3. Date of birth" className="py-2 pr-3">{date(line.dateOfBirth)}</td>
+              <td data-label="4. Date employed / last date worked" className="py-2 pr-3">
                 {line.dateEmployed ? `Employed ${date(line.dateEmployed)}` : ""}
                 {line.lastDateWorked ? `Last worked ${date(line.lastDateWorked)}` : ""}
               </td>
-              <td className="py-2 pr-3 text-right"><MoneyAmount value={line.salaryForPeriod} currency="TTD" size="sm" align="end" /></td>
-              <td className="py-2 pr-3 text-right"><MoneyAmount value={line.weeklyContribution} currency="TTD" size="sm" align="end" /></td>
-              <td className="py-2 text-right"><MoneyAmount value={line.totalContribution} currency="TTD" size="sm" align="end" /></td>
+              <td data-label="5. Salary for period" className="py-2 pr-3 text-right"><MoneyAmount value={line.salaryForPeriod} currency="TTD" size="sm" align="end" /></td>
+              <td data-label="6. Contribution due weekly" className="py-2 pr-3 text-right"><MoneyAmount value={line.weeklyContribution} currency="TTD" size="sm" align="end" /></td>
+              <td data-label="7. Total value of contributions" className="py-2 text-right"><MoneyAmount value={line.totalContribution} currency="TTD" size="sm" align="end" /></td>
             </tr>
           ))}
         </tbody>

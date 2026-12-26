@@ -77,7 +77,7 @@ export function PayrollJournalView({ data }: { data: PayrollJournalReport }) {
               </p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[44rem] text-sm" data-testid="journal-table">
+              <table className="phone-cards w-full min-w-[44rem] text-sm" data-testid="journal-table">
                 <thead>
                   <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                     <th className="py-2 pr-3 font-medium">Account</th>
@@ -93,10 +93,10 @@ export function PayrollJournalView({ data }: { data: PayrollJournalReport }) {
                       <td className="py-2 pr-3">
                         <span className="tabular-nums text-muted-foreground">{line.accountCode}</span> {line.accountName}
                       </td>
-                      {data.settings.splitByDepartment ? <td className="py-2 pr-3 text-muted-foreground">{line.costCentre}</td> : null}
-                      <td className="py-2 pr-3 text-muted-foreground">{line.memo}</td>
-                      <td className="py-2 pr-3 text-right">{line.debit > 0 ? <MoneyAmount value={line.debit} currency={journal.currency} size="sm" align="end" /> : null}</td>
-                      <td className="py-2 text-right">{line.credit > 0 ? <MoneyAmount value={line.credit} currency={journal.currency} size="sm" align="end" /> : null}</td>
+                      {data.settings.splitByDepartment ? <td data-label="Cost centre" className="py-2 pr-3 text-muted-foreground">{line.costCentre}</td> : null}
+                      <td data-label="Memo" className="py-2 pr-3 text-muted-foreground">{line.memo}</td>
+                      <td data-label="Debit" className="py-2 pr-3 text-right">{line.debit > 0 ? <MoneyAmount value={line.debit} currency={journal.currency} size="sm" align="end" /> : null}</td>
+                      <td data-label="Credit" className="py-2 text-right">{line.credit > 0 ? <MoneyAmount value={line.credit} currency={journal.currency} size="sm" align="end" /> : null}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -105,8 +105,8 @@ export function PayrollJournalView({ data }: { data: PayrollJournalReport }) {
                     <td className="py-2 pr-3" colSpan={data.settings.splitByDepartment ? 3 : 2}>
                       Totals {journal.balanced ? <span className="ml-2 text-xs font-normal text-success" data-testid="journal-balanced">Balanced</span> : null}
                     </td>
-                    <td className="py-2 pr-3 text-right" data-testid="journal-total-debit"><MoneyAmount value={journal.totalDebit} currency={journal.currency} size="sm" align="end" /></td>
-                    <td className="py-2 text-right" data-testid="journal-total-credit"><MoneyAmount value={journal.totalCredit} currency={journal.currency} size="sm" align="end" /></td>
+                    <td data-label="Debit" className="py-2 pr-3 text-right" data-testid="journal-total-debit"><MoneyAmount value={journal.totalDebit} currency={journal.currency} size="sm" align="end" /></td>
+                    <td data-label="Credit" className="py-2 text-right" data-testid="journal-total-credit"><MoneyAmount value={journal.totalCredit} currency={journal.currency} size="sm" align="end" /></td>
                   </tr>
                 </tfoot>
               </table>

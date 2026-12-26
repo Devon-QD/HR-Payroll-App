@@ -937,7 +937,7 @@ export function LeaveRequestForm({
                     <summary className="cursor-pointer py-1 font-medium">
                       Show each day
                     </summary>
-                    <table className="w-full mt-1 text-xs">
+                    <table className="phone-cards w-full mt-1 text-xs">
                       <thead>
                         <tr className="border-b border-border text-left text-muted-foreground">
                           <th className="px-2 py-2 font-medium">Date</th>
@@ -956,10 +956,10 @@ export function LeaveRequestForm({
                             <td className="px-2 py-2 tabular-nums">
                               {formatWeekday(day.date)}
                             </td>
-                            <td className="px-2 py-2 text-right tabular-nums">
+                            <td data-label="Days" className="px-2 py-2 text-right tabular-nums">
                               {day.quantity}
                             </td>
-                            <td className="px-2 py-2 text-muted-foreground">
+                            <td data-label="Note" className="px-2 py-2 text-muted-foreground">
                               {day.isPublicHoliday
                                 ? "Holiday"
                                 : !day.isWorkingDay && day.quantity > 0

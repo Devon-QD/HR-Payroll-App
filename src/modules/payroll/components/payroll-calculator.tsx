@@ -140,7 +140,7 @@ function EmployerCostTable({
   ];
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="phone-cards w-full text-sm">
         <thead className="text-xs text-muted-foreground">
           <tr>
             <th scope="col" className="py-1.5 text-left font-medium">Cost</th>
@@ -163,8 +163,8 @@ function EmployerCostTable({
               >
                 {label}
               </th>
-              <td className="py-1.5 pl-3 text-right tabular-nums">{formatMoney(month[key])}</td>
-              <td className="py-1.5 pl-3 text-right tabular-nums">{formatMoney(year[key])}</td>
+              <td data-label="This month" className="py-1.5 pl-3 text-right tabular-nums">{formatMoney(month[key])}</td>
+              <td data-label="Full year" className="py-1.5 pl-3 text-right tabular-nums">{formatMoney(year[key])}</td>
             </tr>
           ))}
         </tbody>

@@ -294,7 +294,7 @@ export function UserAccessForm({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-200 text-left text-sm">
+            <table className="phone-cards w-full min-w-200 text-left text-sm">
               <thead className="border-b border-border text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-3 font-medium">Role</th>
@@ -316,7 +316,7 @@ export function UserAccessForm({
                       </p>
                     </td>
 
-                    <td className="px-3 py-3">
+                    <td data-label="Status" className="px-3 py-3">
                       <Badge
                         variant={recordStatusBadgeVariant(assignment.status)}
                       >
@@ -324,21 +324,21 @@ export function UserAccessForm({
                       </Badge>
                     </td>
 
-                    <td className="px-3 py-3 text-xs text-muted-foreground">
+                    <td data-label="Effective from" className="px-3 py-3 text-xs text-muted-foreground">
                       {dateValue(assignment.effectiveFrom)}
                     </td>
 
-                    <td className="px-3 py-3 text-xs text-muted-foreground">
+                    <td data-label="Effective until" className="px-3 py-3 text-xs text-muted-foreground">
                       {assignment.effectiveUntil
                         ? dateValue(assignment.effectiveUntil)
                         : "Open-ended"}
                     </td>
 
-                    <td className="max-w-60 px-3 py-3 text-xs text-muted-foreground">
+                    <td data-label="Reason" className="max-w-60 px-3 py-3 text-xs text-muted-foreground">
                       {assignment.reason ?? "—"}
                     </td>
 
-                    <td className="px-3 py-3">
+                    <td data-label="Action" className="px-3 py-3">
                       {assignment.status === "ACTIVE" ||
                       assignment.status === "PENDING" ? (
                         <form onSubmit={revokeAction}>

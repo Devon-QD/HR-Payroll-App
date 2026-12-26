@@ -448,7 +448,7 @@ export function EmployeeStatutoryOverridesPanel({
       />
 
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[48rem] text-left text-sm">
+        <table className="phone-cards w-full min-w-[48rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Period end</th>
@@ -475,10 +475,10 @@ export function EmployeeStatutoryOverridesPanel({
               overrides.map((row) => (
                 <tr key={row.id} className="border-b align-top">
                   <td className="px-3 py-3 tabular-nums">{row.periodEnd}</td>
-                  <td className="px-3 py-3 text-xs text-muted-foreground">
+                  <td data-label="Applies" className="px-3 py-3 text-xs text-muted-foreground">
                     {applyScopeLabel(row.applyScope)}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="PAYE" className="px-3 py-3">
                     {row.payeAmount != null ? (
                       <MoneyAmount
                         value={Number(row.payeAmount)}
@@ -490,7 +490,7 @@ export function EmployeeStatutoryOverridesPanel({
                       "—"
                     )}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="NIS" className="px-3 py-3">
                     {row.nisEmployeeAmount != null ? (
                       <MoneyAmount
                         value={Number(row.nisEmployeeAmount)}
@@ -502,7 +502,7 @@ export function EmployeeStatutoryOverridesPanel({
                       "—"
                     )}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="Health" className="px-3 py-3">
                     {row.healthSurchargeAmount != null ? (
                       <MoneyAmount
                         value={Number(row.healthSurchargeAmount)}
@@ -514,7 +514,7 @@ export function EmployeeStatutoryOverridesPanel({
                       "—"
                     )}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="Status" className="px-3 py-3">
                     <Badge variant={statusVariant(row.status)}>
                       {row.status.replaceAll("_", " ")}
                     </Badge>
@@ -537,10 +537,10 @@ export function EmployeeStatutoryOverridesPanel({
                       </p>
                     ) : null}
                   </td>
-                  <td className="px-3 py-3 text-xs text-muted-foreground">
+                  <td data-label="Reason" className="px-3 py-3 text-xs text-muted-foreground">
                     {row.reason}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="" className="px-3 py-3">
                     <DeleteOverrideForm
                       overrideId={row.id}
                       periodEnd={row.periodEnd}

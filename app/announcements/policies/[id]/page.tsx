@@ -275,7 +275,7 @@ export default async function PolicyPage({
             </details>
             {policy.roster.length ? (
               <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full text-sm" data-testid="policy-roster">
+                <table className="phone-cards w-full text-sm" data-testid="policy-roster">
                   <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2 font-medium">Name</th>
@@ -290,16 +290,16 @@ export default async function PolicyPage({
                         <td className="px-3 py-2 font-medium text-heading">
                           {row.name}
                         </td>
-                        <td className="px-3 py-2 text-muted-foreground">
+                        <td data-label="Department" className="px-3 py-2 text-muted-foreground">
                           {row.department ?? "—"}
                         </td>
-                        <td className="px-3 py-2">
+                        <td data-label="Status" className="px-3 py-2">
                           <Badge variant={STATE_BADGE[row.state]}>
                             {SIGN_OFF_STATE_LABEL[row.state]}
                           </Badge>
                           {row.questionOpen ? <Badge variant="warning" className="ml-1">Question asked</Badge> : null}
                         </td>
-                        <td className="px-3 py-2 text-muted-foreground">
+                        <td data-label="Done" className="px-3 py-2 text-muted-foreground">
                           {row.signedAt ? (
                             <a href={`/announcements/policies/${policy.id}/record/${row.signatureId}`} className="hover:underline">
                               {`Version ${row.signedVersion} · ${formatDisplayDate(row.signedAt)}`}

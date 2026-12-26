@@ -115,7 +115,7 @@ export default async function EmployeePayrollYearHistoryPage({
             </p>
           ) : (
             <div className="overflow-x-auto rounded-xl border bg-card">
-              <table className="w-full min-w-[64rem] text-left text-sm">
+              <table className="phone-cards w-full min-w-[64rem] text-left text-sm">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 font-medium">Period</th>
@@ -138,7 +138,7 @@ export default async function EmployeePayrollYearHistoryPage({
                           {row.periodStart} → {row.periodEnd}
                         </p>
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td data-label="Gross" className="px-3 py-2.5 text-right">
                         <MoneyAmount
                           value={row.grossPay}
                           currency={currency}
@@ -146,7 +146,7 @@ export default async function EmployeePayrollYearHistoryPage({
                           align="end"
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td data-label="Taxable" className="px-3 py-2.5 text-right">
                         <MoneyAmount
                           value={row.taxablePay}
                           currency={currency}
@@ -154,7 +154,7 @@ export default async function EmployeePayrollYearHistoryPage({
                           align="end"
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td data-label="PAYE" className="px-3 py-2.5 text-right">
                         <MoneyAmount
                           value={row.paye}
                           currency={currency}
@@ -162,7 +162,7 @@ export default async function EmployeePayrollYearHistoryPage({
                           align="end"
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td data-label="NIS emp" className="px-3 py-2.5 text-right">
                         <MoneyAmount
                           value={row.nisEmployee}
                           currency={currency}
@@ -170,7 +170,7 @@ export default async function EmployeePayrollYearHistoryPage({
                           align="end"
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td data-label="HS" className="px-3 py-2.5 text-right">
                         <MoneyAmount
                           value={row.healthSurcharge}
                           currency={currency}
@@ -178,7 +178,7 @@ export default async function EmployeePayrollYearHistoryPage({
                           align="end"
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-right font-medium">
+                      <td data-label="Net" className="px-3 py-2.5 text-right font-medium">
                         <MoneyAmount
                           value={row.netPay}
                           currency={currency}
@@ -186,10 +186,10 @@ export default async function EmployeePayrollYearHistoryPage({
                           align="end"
                         />
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td data-label="Status" className="px-3 py-2.5">
                         <Badge variant="outline">{row.payslipStatus}</Badge>
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td data-label="Payslip" className="px-3 py-2.5">
                         <Link
                           href={`/payroll/runs/${row.payRunId}/payslips/${row.payslipId}`}
                           className="text-sm font-medium underline-offset-4 hover:underline"
@@ -201,7 +201,7 @@ export default async function EmployeePayrollYearHistoryPage({
                   ))}
                   <tr className="bg-muted/20 font-medium">
                     <td className="px-3 py-2.5">Year-to-date total</td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td data-label="Gross" className="px-3 py-2.5 text-right">
                       <MoneyAmount
                         value={history.yearTotals.grossPay}
                         currency={currency}
@@ -209,7 +209,7 @@ export default async function EmployeePayrollYearHistoryPage({
                         align="end"
                       />
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td data-label="Taxable" className="px-3 py-2.5 text-right">
                       <MoneyAmount
                         value={history.yearTotals.taxablePay}
                         currency={currency}
@@ -217,7 +217,7 @@ export default async function EmployeePayrollYearHistoryPage({
                         align="end"
                       />
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td data-label="PAYE" className="px-3 py-2.5 text-right">
                       <MoneyAmount
                         value={history.yearTotals.paye}
                         currency={currency}
@@ -225,7 +225,7 @@ export default async function EmployeePayrollYearHistoryPage({
                         align="end"
                       />
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td data-label="NIS emp" className="px-3 py-2.5 text-right">
                       <MoneyAmount
                         value={history.yearTotals.nisEmployee}
                         currency={currency}
@@ -233,7 +233,7 @@ export default async function EmployeePayrollYearHistoryPage({
                         align="end"
                       />
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td data-label="HS" className="px-3 py-2.5 text-right">
                       <MoneyAmount
                         value={history.yearTotals.healthSurcharge}
                         currency={currency}
@@ -241,7 +241,7 @@ export default async function EmployeePayrollYearHistoryPage({
                         align="end"
                       />
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td data-label="Net" className="px-3 py-2.5 text-right">
                       <MoneyAmount
                         value={history.yearTotals.netPay}
                         currency={currency}
@@ -249,7 +249,7 @@ export default async function EmployeePayrollYearHistoryPage({
                         align="end"
                       />
                     </td>
-                    <td className="px-3 py-2.5" colSpan={2} />
+                    <td data-label="" className="px-3 py-2.5" colSpan={2} />
                   </tr>
                 </tbody>
               </table>

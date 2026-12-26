@@ -53,7 +53,7 @@ export function WorkforceStatutoryDefaultsSettings({
       description="Which deductions a new payroll profile starts with, for each group. Each person keeps their own switches on their payroll profile: saving here changes no one's profile, and payroll warns when a profile takes a deduction its group does not."
     >
       <div className="overflow-x-auto">
-        <table className="w-full text-sm" data-testid="deductions-by-group">
+        <table className="phone-cards w-full text-sm" data-testid="deductions-by-group">
           <thead>
             <tr className="border-b border-border text-left text-muted-foreground">
               <th className="py-2 pr-4 font-medium">Group</th>
@@ -68,7 +68,7 @@ export function WorkforceStatutoryDefaultsSettings({
               <tr key={group} className="border-b border-border">
                 <td className="py-2 pr-4">{GROUP_LABEL[group]}</td>
                 {DEDUCTIONS.map((deduction) => (
-                  <td key={deduction.key} className="py-2 pr-4">
+                  <td key={deduction.key} data-label={`Takes ${deduction.label}`} className="py-2 pr-4">
                     <input
                       type="checkbox"
                       className="size-4"
@@ -80,7 +80,7 @@ export function WorkforceStatutoryDefaultsSettings({
                     />
                   </td>
                 ))}
-                <td className="py-2 text-muted-foreground">
+                <td data-label="People now" className="py-2 text-muted-foreground">
                   {counts[group]?.people ?? 0} with a payroll profile
                   {counts[group]?.differ ? (
                     <>

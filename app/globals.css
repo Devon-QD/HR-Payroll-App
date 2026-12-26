@@ -2639,3 +2639,59 @@ a.nx-home-status:focus-visible {
 :root[data-reduce-motion] .nx-home-status {
   animation: none;
 }
+
+/*
+ * Tables on a phone: each row is a card, with the column's name beside its
+ * value, so nothing scrolls sideways. Give the table `phone-cards` and every
+ * cell a `data-label`; a cell without one is the card's heading.
+ * Computers, tablets and print keep the table. See phone-cards.test.ts.
+ */
+@media screen and (max-width: 639px) {
+  table.phone-cards,
+  .phone-cards > tbody,
+  .phone-cards > tfoot,
+  .phone-cards > tbody > tr,
+  .phone-cards > tfoot > tr {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .phone-cards { white-space: normal !important; }
+  .phone-cards > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .phone-cards > tbody > tr,
+  .phone-cards > tfoot > tr { padding: 0.75rem 1rem; }
+  .phone-cards > * > tr > td,
+  .phone-cards > * > tr > th {
+    position: static !important;
+    display: block;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0.125rem 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .phone-cards > * > tr > [data-label]:not([data-label=""]) {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 2fr) minmax(0, 3fr);
+    column-gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.25rem !important;
+  }
+  .phone-cards > * > tr > [data-label]:not([data-label=""])::before {
+    content: attr(data-label);
+    grid-row: 1 / span 9;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  /* Everything in the cell stays in the value column. */
+  .phone-cards > * > tr > [data-label]:not([data-label=""]) > * { grid-column: 2; justify-self: start; text-align: left; }
+  .phone-cards > * > tr > td:empty { display: none; }
+}
