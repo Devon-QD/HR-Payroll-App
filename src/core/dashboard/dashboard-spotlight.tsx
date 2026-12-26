@@ -7,7 +7,8 @@ import {
   type BackdropFocus,
 } from "@/src/modules/appearance/lib/login-backdrop";
 import type { ClearItem } from "@/src/core/dashboard/home-cards";
-import { describeTrend, type SpotlightMetric } from "@/src/core/dashboard/spotlight-model";
+import { NumberTile } from "@/src/core/dashboard/number-tile";
+import type { SpotlightMetric } from "@/src/core/dashboard/spotlight-model";
 
 import "./dashboard-spotlight.css";
 
@@ -48,37 +49,9 @@ export function HomeNumbers({ metrics }: { metrics: SpotlightMetric[] }) {
   return (
     <section aria-label="Key numbers" className="nx-spot-tiles" data-count={metrics.length}>
       {metrics.map((metric) => (
-        <Link key={metric.key} href={metric.href} className="nx-spot-tile">
-          <span className="nx-spot-tile-label">{metric.title}</span>
-          <span className="nx-spot-tile-value" data-words={/[a-z]{4}/i.test(metric.value) || undefined}>
-            {metric.value}
-          </span>
-          <TrendBars metric={metric} />
-          <span className="nx-spot-tile-note" data-tone={metric.tone}>
-            {metric.summary}
-          </span>
-        </Link>
+        <NumberTile key={metric.key} metric={metric} />
       ))}
     </section>
-  );
-}
-
-function TrendBars({ metric }: { metric: SpotlightMetric }) {
-  const highest = Math.max(...metric.trend.map((point) => point.value));
-  // One bar, or none above zero, shows no movement.
-  if (metric.trend.length < 2 || highest <= 0) return null;
-  const words = describeTrend(metric);
-  return (
-    <span className="nx-spot-tile-bars" role="img" aria-label={words} title={words}>
-      {metric.trend.map((point, index) => (
-        <span
-          key={`${point.label}-${index}`}
-          data-now={index === metric.trendNow || undefined}
-          data-tone={index === metric.trendNow && metric.tone === "danger" ? "danger" : undefined}
-          style={{ height: `${Math.max(4, (point.value / highest) * 100)}%` }}
-        />
-      ))}
-    </span>
   );
 }
 

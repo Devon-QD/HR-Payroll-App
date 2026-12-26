@@ -1,0 +1,458 @@
+/*
+ * The graphs on Home's number cards. Everything is placed in percentages, so
+ * they are right in the first paint at any width. On a phone each card is a
+ * row and its graph a small one without labels.
+ */
+.nx-graph {
+  --graph-soft: color-mix(in srgb, var(--primary) 38%, var(--card));
+  --graph-wash: color-mix(in srgb, var(--primary) 10%, var(--card));
+  --dot: 8px;
+  --pitch: 9px;
+  position: relative;
+  display: flex;
+  grid-area: graph;
+  width: 5.5rem;
+  height: 2.25rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-graph-column {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+}
+
+.nx-graph-plot {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+.nx-graph-label,
+.nx-graph-ends,
+.nx-graph-change,
+.nx-graph-amount,
+.nx-graph-beside {
+  display: none;
+}
+
+/* Active people: the line, the space under it, and where it stands. */
+.nx-graph-steps {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: nx-graph-draw 900ms var(--motion-ease) both;
+}
+
+.nx-graph-area {
+  fill: var(--graph-wash);
+}
+
+.nx-graph-stroke {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.nx-graph-end {
+  position: absolute;
+  bottom: calc(var(--level) - 6px);
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--card);
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+/* Latest pay run: a column for each month, the latest in full colour. */
+.nx-graph[data-kind="columns"] {
+  gap: 3px;
+}
+
+.nx-graph-bar {
+  position: relative;
+  width: 100%;
+  max-width: 1.5rem;
+  height: var(--share);
+  border-radius: 4px 4px 0 0;
+  background: var(--graph-soft);
+  transform-origin: bottom;
+  animation: nx-graph-grow 600ms calc(var(--turn) * 70ms) var(--motion-ease) both;
+}
+
+[data-on] > .nx-graph-plot > .nx-graph-bar {
+  background: var(--primary);
+}
+
+/* On leave: a dot for each person, hollow for days to come. */
+.nx-graph[data-kind="week"] .nx-graph-column {
+  border-radius: 6px;
+}
+
+.nx-graph[data-kind="week"] .nx-graph-column[data-on] {
+  background: var(--graph-wash);
+}
+
+.nx-graph[data-kind="week"] .nx-graph-plot {
+  gap: 1px;
+  padding-bottom: 1px;
+}
+
+.nx-graph-person {
+  width: calc(var(--dot) - 1px);
+  height: calc(var(--dot) - 1px);
+  flex: none;
+  border: 2px solid var(--graph-soft);
+  border-radius: 999px;
+  background: var(--graph-soft);
+  animation: nx-graph-pop 400ms calc(var(--turn) * 80ms) var(--motion-ease) both;
+}
+
+[data-when="later"] .nx-graph-person {
+  background: var(--card);
+}
+
+[data-on] .nx-graph-person {
+  border-color: var(--primary);
+}
+
+[data-on]:not([data-when="later"]) .nx-graph-person {
+  background: var(--primary);
+}
+
+.nx-graph-none {
+  width: 6px;
+  height: 2px;
+  margin-bottom: 2px;
+  border-radius: 1px;
+  background: var(--border-strong);
+}
+
+.nx-graph-more {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+/* Leave awaiting you: who is asking. */
+.nx-graph[data-kind="waiting"] {
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.nx-graph-portrait {
+  flex: none;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--card);
+  animation: nx-graph-pop 400ms calc(var(--turn) * 80ms) var(--motion-ease) both;
+}
+
+.nx-graph-portrait + .nx-graph-portrait {
+  margin-left: -0.625rem;
+}
+
+.nx-graph-portrait .nx-person-avatar {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.nx-graph-portrait[data-on] {
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.nx-graph-portrait ~ .nx-graph-more {
+  margin-left: 0.25rem;
+}
+
+/* Probation and contracts: a dot for each person, from today to 90 days. */
+.nx-graph-line {
+  --line-at: calc((100% - var(--dot)) * var(--today) - 1px);
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+}
+
+.nx-graph-line > .nx-graph-plot {
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.nx-graph-today {
+  position: absolute;
+  top: 0;
+  bottom: -4px;
+  left: max(0px, var(--line-at));
+  width: 1.5px;
+  background: var(--muted-foreground);
+}
+
+.nx-graph-late {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--line-at);
+  border-radius: 4px 0 0 0;
+  background: color-mix(in srgb, var(--destructive) 12%, var(--card));
+}
+
+.nx-graph-dot {
+  position: absolute;
+  bottom: calc(1px + var(--row) * var(--pitch));
+  left: calc((100% - var(--dot)) * var(--at) + 1px);
+  display: grid;
+  width: calc(var(--dot) - 1px);
+  height: calc(var(--dot) - 1px);
+  place-items: center;
+  border-radius: 999px;
+  background: var(--graph-soft);
+  animation: nx-graph-pop 400ms calc(min(var(--turn), 10) * 80ms) var(--motion-ease) both;
+}
+
+/* Late dots sit clear of the line that marks today. */
+.nx-graph-line[data-late] .nx-graph-dot[data-state="late"] {
+  left: calc((var(--line-at) - var(--dot)) * var(--at) / var(--today));
+}
+
+.nx-graph-dot[data-state="soon"] {
+  background: var(--primary);
+}
+
+.nx-graph-dot[data-state="late"] {
+  background: var(--destructive);
+}
+
+.nx-graph-dot[data-state="late"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--destructive);
+  animation: nx-graph-pulse 2400ms ease-out infinite;
+  pointer-events: none;
+}
+
+.nx-graph-dot[data-on] {
+  z-index: 1;
+  outline: 2px solid var(--heading);
+  outline-offset: 1px;
+}
+
+.nx-graph-dot > span {
+  display: none;
+}
+
+@container home (min-width: 44rem) {
+  .nx-spot-tile {
+    --graph-picks: 1;
+  }
+
+  .nx-graph {
+    --dot: 12px;
+    --pitch: 13px;
+    width: 100%;
+    height: 4.875rem;
+    margin-top: 0.75rem;
+    container: graph / inline-size;
+  }
+
+  .nx-spot-tile[data-picked] .nx-spot-tile-note {
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .nx-graph-label,
+  .nx-graph-ends {
+    display: block;
+    height: 1.125rem;
+    flex: none;
+    padding-top: 0.4375rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .nx-graph-label > span {
+    display: none;
+  }
+
+  [data-on] > .nx-graph-label,
+  .nx-graph-ends > b {
+    font-weight: 600;
+    color: var(--heading);
+  }
+
+  .nx-graph-steps {
+    height: calc(100% - 1.125rem);
+  }
+
+  .nx-graph-change {
+    position: absolute;
+    right: calc(100% + 0.25rem);
+    bottom: calc(var(--level) - 0.34375rem);
+    display: block;
+    animation: nx-graph-fade 600ms 500ms ease-out both;
+  }
+
+  .nx-graph-change[data-down] {
+    right: auto;
+    left: 0.25rem;
+  }
+
+  /* Room above the highest column for its amount. */
+  .nx-graph[data-kind="columns"] .nx-graph-plot {
+    margin-top: 1rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .nx-graph-amount {
+    position: absolute;
+    bottom: calc(100% + 0.25rem);
+    left: 50%;
+    display: block;
+    font-weight: 600;
+    color: var(--heading);
+    transform: translateX(-50%);
+  }
+
+  .nx-graph-column:last-child .nx-graph-amount {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+
+  .nx-graph-column:first-child .nx-graph-amount {
+    left: 0;
+    transform: none;
+  }
+
+  .nx-graph[data-kind="week"] .nx-graph-plot {
+    gap: 2px;
+  }
+
+  .nx-graph[data-kind="waiting"] {
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .nx-graph-portrait .nx-person-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .nx-graph-portrait ~ .nx-graph-more {
+    margin-left: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .nx-graph-beside {
+    display: -webkit-box;
+    overflow: hidden;
+    min-width: 0;
+    margin-left: 0.5rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .nx-graph-beside > b {
+    display: block;
+    font-weight: 600;
+    color: var(--heading);
+  }
+
+  .nx-graph-line > .nx-graph-ends {
+    position: relative;
+    text-align: right;
+  }
+
+  .nx-graph-ends > b {
+    position: absolute;
+    left: 0;
+  }
+
+  .nx-graph-line[data-late] .nx-graph-ends > b {
+    left: var(--line-at);
+    transform: translateX(-50%);
+  }
+
+  .nx-graph-dot > span {
+    display: block;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    color: var(--primary-foreground);
+  }
+
+  .nx-graph-dot[data-state="later"] > span {
+    color: var(--heading);
+  }
+}
+
+@container graph (min-width: 11.5rem) {
+  .nx-graph-label > span {
+    display: inline;
+  }
+}
+
+@keyframes nx-graph-draw {
+  from {
+    clip-path: inset(-10% 100% 0 0);
+  }
+  to {
+    clip-path: inset(-10% 0 0 0);
+  }
+}
+
+@keyframes nx-graph-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes nx-graph-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes nx-graph-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nx-graph-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* Reduce motion: the finished graph, still. */
+:root[data-reduce-motion] .nx-graph *,
+:root[data-reduce-motion] .nx-graph *::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-graph *,
+  .nx-graph *::after {
+    animation: none !important;
+  }
+}

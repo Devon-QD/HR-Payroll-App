@@ -44,6 +44,20 @@ function addUtcDays(value: Date, days: number): Date {
   return next;
 }
 
+/** Current contracts whose probation still needs a decision, now or later. Stays until someone decides, even after the date. */
+export function probationWaitingWhere(organizationId: string | null): Prisma.EmploymentContractWhereInput {
+  return {
+    isCurrent: true,
+    status: "ACTIVE",
+    probationEndDate: { gte: probationDecisionsFromDate },
+    ...probationUndecidedWhere,
+    employee: {
+      ...staffOnlyEmployeeWhere(),
+      ...(organizationId ? { organizationId } : {}),
+    },
+  };
+}
+
 /** Personal details changes listed one by one on Home; the rest stay on Change requests. */
 const PERSONAL_CHANGES_ON_HOME = 12;
 
@@ -323,17 +337,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
 
   const probationWarningDays = await getProbationWarningDays(organizationId);
   const probationWarningEnd = addUtcDays(today, probationWarningDays);
-  const probationEndingWhere: Prisma.EmploymentContractWhereInput = {
-    isCurrent: true,
-    status: "ACTIVE",
-    // Stays until someone decides, even after the date has passed.
-    probationEndDate: { gte: probationDecisionsFromDate },
-    ...probationUndecidedWhere,
-    employee: {
-      ...staffOnlyEmployeeWhere(),
-      ...(organizationId ? { organizationId } : {}),
-    },
-  };
+  const probationEndingWhere = probationWaitingWhere(organizationId);
 
   let pendingLeaveForMe: PendingLeaveRow[] = [];
   let pendingLeaveCount = 0;

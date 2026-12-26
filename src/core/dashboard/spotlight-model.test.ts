@@ -5,7 +5,8 @@ import {
   buildComingUp,
   describeHeadcount,
   describePayroll,
-  describeTrend,
+  grossSentence,
+  joinNames,
   headcountAt,
   mondayOf,
   monthEndsBack,
@@ -46,10 +47,15 @@ describe("headcount", () => {
     expect(describeHeadcount({ joined: 0, left: 0 })).toBe("Nobody has joined or left this year.");
   });
 
-  it("puts the bars into words", () => {
-    expect(describeTrend({ trendLabel: "Staff each month", trend: [{ label: "Nov", value: 12 }, { label: "Dec", value: 1300 }] })).toBe(
-      "Staff each month: Nov 12, Dec 1,300",
-    );
+  it("says when somebody on the list has not started", () => {
+    expect(describeHeadcount({ joined: 3, left: 1, startingLater: 1 })).toBe("3 joined this year, 1 left. 1 starts later.");
+    expect(describeHeadcount({ joined: 0, left: 0, startingLater: 2 })).toBe("Nobody has joined or left this year. 2 start later.");
+  });
+
+  it("shortens a list of names", () => {
+    expect(joinNames(["Ann"])).toBe("Ann");
+    expect(joinNames(["Ann", "Ben"])).toBe("Ann and Ben");
+    expect(joinNames(["Ann", "Ben", "Cy", "Di"])).toBe("Ann, Ben and 2 more");
   });
 });
 
@@ -69,6 +75,12 @@ describe("payroll sentence", () => {
   it("compares a posted run with the period before", () => {
     expect(describePayroll(run)).toBe("Posted. Gross TT$103.1K, up 3.1% on October 2026.");
     expect(describePayroll({ ...run, posted: posted.slice(1) })).toBe("Posted. Gross TT$103.1K.");
+  });
+
+  it("compares gross pay with the period before", () => {
+    expect(grossSentence(posted[0]!, posted[1])).toBe("Gross TT$100.0K, down 3.0% on November 2026");
+    expect(grossSentence(posted[0]!, posted[0])).toBe("Gross TT$100.0K, level with October 2026");
+    expect(grossSentence(posted[0]!, undefined)).toBe("Gross TT$100.0K");
   });
 
   it("gives no figure that belongs to another period", () => {

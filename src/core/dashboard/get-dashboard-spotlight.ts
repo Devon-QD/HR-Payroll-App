@@ -1,6 +1,19 @@
 import { prisma } from "@/lib/prisma";
 import type { DashboardSummary } from "@/src/core/dashboard/get-dashboard-summary";
-import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import { attachPersonPhotos } from "@/src/core/dashboard/attach-person-photos";
+import { probationWaitingWhere, type OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import {
+  awayInWeek,
+  daysFrom,
+  headcountGraph,
+  leaveWaitingGraph,
+  leaveWeekGraph,
+  payrollGraph,
+  shortPeriodName,
+  timelineGraph,
+  TIMELINE_DAYS,
+} from "@/src/core/dashboard/number-graphs";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { todayIsoDate } from "@/src/lib/today";
@@ -11,6 +24,7 @@ import {
   describeHeadcount,
   describePayroll,
   headcountAt,
+  joinNames,
   monthEndsBack,
   mondayOf,
   type ComingUpItem,
@@ -23,7 +37,10 @@ export type DashboardSpotlight = {
 };
 
 const POSTED_STATUSES = ["POSTED", "RECONCILED", "CLOSED"] as const;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const COMING_UP_DAYS = 30;
+/** Contracts ending this soon are urgent, the same line as the card's own count. */
+const CONTRACT_SOON_DAYS = 30;
 
 function iso(value: Date): string {
   return value.toISOString().slice(0, 10);
@@ -47,7 +64,7 @@ export async function getDashboardSpotlight(
   const canSeeLeave = dashboard.canApproveLeave || dashboard.canViewLeave;
   const staffWhere = staffOnlyEmployeeWhere();
 
-  const [employees, postedRuns, latestPeriod, weekLeave, contractEnds, holidays] =
+  const [employees, postedRuns, latestPeriod, leaveRows, contractEnds, probations, holidays] =
     await Promise.all([
       summary.headcount
         ? prisma.employee.findMany({
@@ -111,11 +128,22 @@ export async function getDashboardSpotlight(
         ? prisma.employmentContract.findMany({
             where: {
               isCurrent: true,
-              endDate: { gte: new Date(`${today}T00:00:00.000Z`) },
+              endDate: {
+                gte: new Date(`${today}T00:00:00.000Z`),
+                lte: new Date(`${addDaysIso(today, TIMELINE_DAYS)}T23:59:59.999Z`),
+              },
               employee: { ...staffWhere, organizationId },
             },
-            select: { endDate: true },
+            select: { endDate: true, employee: { select: { firstName: true, lastName: true } } },
             orderBy: { endDate: "asc" },
+            take: 200,
+          })
+        : Promise.resolve(null),
+      dashboard.canViewContracts
+        ? prisma.employmentContract.findMany({
+            where: probationWaitingWhere(organizationId),
+            select: { probationEndDate: true, employee: { select: { firstName: true, lastName: true } } },
+            orderBy: { probationEndDate: "asc" },
             take: 200,
           })
         : Promise.resolve(null),
@@ -143,6 +171,13 @@ export async function getDashboardSpotlight(
     const left = rows.filter(
       (row) => row.terminationDate?.startsWith(year) && row.terminationDate <= today,
     ).length;
+    // On the list as active before their first day, so the card's figure can be above the graph.
+    const startingLater = employees.filter(
+      (employee) =>
+        !employee.isArchived &&
+        (employee.employmentStatus === "ACTIVE" || employee.employmentStatus === "ON_LEAVE") &&
+        iso(employee.hireDate) > today,
+    ).length;
     const count = summary.headcount.employees;
     metrics.push({
       key: "people",
@@ -150,69 +185,62 @@ export async function getDashboardSpotlight(
       value: String(count),
       tone: "default",
       href: "/people",
-      summary: describeHeadcount({ joined, left }),
-      trend,
-      trendLabel: "Staff at the end of each month",
-      trendNow: trend.length - 1,
+      summary: describeHeadcount({ joined, left, startingLater }),
+      graph: headcountGraph(trend, startingLater),
     });
   }
 
   if (summary.latestPayRun) {
     const run = summary.latestPayRun;
-    const byPeriod = new Map<string, { label: string; order: number; gross: number }>();
+    const byPeriod = new Map<string, { label: string; month: string | null; order: number; gross: number }>();
     for (const posted of postedRuns ?? []) {
       const period = posted.payrollPeriod;
       const entry = byPeriod.get(period.id) ?? {
         label: period.name,
+        month: period.month ? MONTHS[period.month - 1]! : null,
         order: period.year * 100 + (period.month ?? 0),
         gross: 0,
       };
       entry.gross += Number(posted.totalGross);
       byPeriod.set(period.id, entry);
     }
-    const posted = [...byPeriod.values()].sort((a, b) => a.order - b.order).slice(-6);
+    const posted = [...byPeriod.values()].sort((a, b) => a.order - b.order);
     const periodEnd = latestPeriod?.payrollPeriod.periodEnd
       ? iso(latestPeriod.payrollPeriod.periodEnd)
       : null;
     metrics.push({
       key: "payroll",
       title: "Latest pay run",
-      value: run.periodName,
+      value: shortPeriodName(run.periodName),
       tone: run.status === "DRAFT" ? "warning" : "default",
       href: `/payroll/runs/${run.id}`,
       summary: describePayroll({ status: run.status, periodName: run.periodName, periodEnd, today, posted }),
-      trend: posted.map((entry) => ({
-        label: entry.label,
-        value: Math.round(entry.gross),
-      })),
-      trendLabel: "Gross pay of the last posted pay periods",
-      trendNow: posted.length - 1,
+      graph: payrollGraph(posted, 6),
     });
   }
 
   if (canSeeLeave) {
-    const days = [0, 1, 2, 3, 4].map((offset) => addDaysIso(weekStart, offset));
-    const trend = days.map((day) => {
-      const out = new Set(
-        (weekLeave ?? [])
-          .filter((leave) => iso(leave.startDate) <= day && iso(leave.endDate) >= day)
-          .map((leave) => leave.employeeId),
-      );
-      return {
-        label: new Intl.DateTimeFormat("en-TT", { weekday: "short", timeZone: "UTC" }).format(
-          new Date(`${day}T12:00:00Z`),
-        ),
-        value: out.size,
-      };
-    });
-    const todayIndex = days.indexOf(today);
-    const trendNow = todayIndex === -1 ? undefined : todayIndex;
-    const booked = new Set((weekLeave ?? []).map((leave) => leave.employeeId)).size;
+    const leave = (leaveRows ?? []).map((row) => ({
+      employeeId: row.employeeId,
+      name: personName(row.employee),
+      startDate: iso(row.startDate),
+      endDate: iso(row.endDate),
+    }));
+    const booked = awayInWeek(leave, weekStart);
     const pending = dashboard.pendingLeaveCount;
     const only = dashboard.pendingLeaveForMe[0];
     const onLeave = dashboard.currentlyOnLeaveCount;
     // Only for people who decide leave; for anyone else it would always say 0.
     if (dashboard.canApproveLeave) {
+      const waiting = await attachPersonPhotos(
+        dashboard.pendingLeaveForMe.map((row) => ({
+          employeeId: row.employeeId,
+          name: row.employeeName,
+          when: formatRange(row.startDate, row.endDate),
+          detail: row.leaveTypeName,
+        })),
+        await getUserCapabilities(),
+      );
       metrics.push({
         key: "leave",
         title: "Leave awaiting you",
@@ -226,9 +254,7 @@ export async function getDashboardSpotlight(
               ? `${only.employeeName}, ${formatRange(only.startDate.slice(0, 10), only.endDate.slice(0, 10))}.`
               : `${pending} ${pending === 1 ? "request is" : "requests are"} waiting for approval.`,
         ...(pending === 0 ? { clear: "No leave to approve" } : {}),
-        trend,
-        trendLabel: "People on approved leave each weekday this week",
-        trendNow,
+        graph: leaveWaitingGraph(waiting, pending),
       });
     }
     metrics.push({
@@ -238,38 +264,28 @@ export async function getDashboardSpotlight(
       tone: "default",
       href: "/people/leave?view=on-leave",
       summary: `${booked === 1 ? "1 person has" : `${booked} people have`} approved leave this week.`,
-      trend,
-      trendLabel: "People on approved leave each weekday this week",
-      trendNow,
+      graph: leaveWeekGraph(leave, weekStart, today),
       ...(onLeave === 0 ? { clear: "Nobody on leave today" } : {}),
     });
   }
 
   if (dashboard.canViewContracts) {
-    const soon = dashboard.probationsEnding.filter((row) => row.daysUntilEnd <= dashboard.probationWarningDays);
-    const overdue = soon.filter((row) => row.daysUntilEnd < 0);
-    const urgent = soon.filter((row) => row.daysUntilEnd <= 7);
-    const first = soon[0] ?? dashboard.probationsEnding[0] ?? null;
+    const waiting = (probations ?? []).map((row) => ({
+      name: `${row.employee.firstName} ${row.employee.lastName}`,
+      date: iso(row.probationEndDate!),
+      days: daysFrom(today, iso(row.probationEndDate!)),
+    }));
+    const overdue = waiting.filter((row) => row.days < 0);
+    const urgent = waiting.filter((row) => row.days <= Math.min(7, dashboard.probationWarningDays));
+    const first = waiting[0] ?? null;
     const probationSummary =
       overdue.length > 0
-        ? `${joinNames(overdue.map((row) => row.employeeName))} ${overdue.length === 1 ? "is" : "are"} past the end date.`
+        ? `${joinNames(overdue.map((row) => row.name))} ${overdue.length === 1 ? "is" : "are"} past the end date.`
         : urgent.length > 0
-          ? `${joinNames(urgent.map((row) => row.employeeName))} ${urgent.length === 1 ? "ends" : "end"} within 7 days.`
+          ? `${joinNames(urgent.map((row) => row.name))} ${urgent.length === 1 ? "ends" : "end"} within 7 days.`
           : first
-            ? `Next: ${first.employeeName} on ${formatShort(first.probationEndDate)}.`
+            ? `Next: ${first.name} on ${formatShort(first.date)}.`
             : "No probation periods are running.";
-    // The bars start with the ones already past, the reason to look.
-    const buckets = [
-      { label: "Past the end date", value: dashboard.probationsEnding.filter((row) => row.daysUntilEnd < 0).length },
-      ...[0, 1, 2, 3, 4, 5].map((index) => {
-        const from = index * 15;
-        const to = from + 15;
-        return {
-          label: `${from} to ${to - 1} days`,
-          value: dashboard.probationsEnding.filter((row) => row.daysUntilEnd >= from && row.daysUntilEnd < to).length,
-        };
-      }),
-    ];
     metrics.push({
       key: "probation",
       title: "Probation ending",
@@ -277,20 +293,16 @@ export async function getDashboardSpotlight(
       tone: urgent.length > 0 ? "danger" : dashboard.probationsEndingSoonCount > 0 ? "warning" : "default",
       href: "/contracts",
       summary: probationSummary,
-      trend: buckets,
-      trendLabel: "Probations past their end date, then ending in each 15 days",
-      ...(overdue.length > 0 ? { trendNow: 0 } : {}),
+      graph: timelineGraph({
+        rows: waiting,
+        soonDays: dashboard.probationWarningDays,
+        what: "Probations",
+        ending: "probation ends",
+        late: "waiting for a decision",
+      }),
       ...(dashboard.probationsEndingSoonCount === 0 ? { clear: "No probation to decide" } : {}),
     });
 
-    const ends = (contractEnds ?? []).map((row) => iso(row.endDate!));
-    const months = monthEndsBack(addDaysIso(today, 31 * 5), 6);
-    let previousEnd = addDaysIso(today, -1);
-    const contractTrend = months.map((month) => {
-      const value = ends.filter((date) => date > previousEnd && date <= month.end).length;
-      previousEnd = month.end;
-      return { label: month.label, value };
-    });
     const count = dashboard.contractsExpiringCount;
     metrics.push({
       key: "contracts",
@@ -304,18 +316,19 @@ export async function getDashboardSpotlight(
           : count === 0
             ? "None in the next 90 days."
             : "In the next 90 days.",
-      trend: contractTrend,
-      trendLabel: "Contracts ending in each month from now",
-      trendNow: 0,
+      graph: timelineGraph({
+        rows: (contractEnds ?? []).map((row) => ({
+          name: `${row.employee.firstName} ${row.employee.lastName}`,
+          days: daysFrom(today, iso(row.endDate!)),
+        })),
+        soonDays: CONTRACT_SOON_DAYS,
+        what: "Contracts",
+        ending: "contract ends",
+        late: "contract has ended",
+      }),
       ...(count === 0 ? { clear: "No contracts ending in 90 days" } : {}),
     });
   }
-
-  const personName = (employee: {
-    firstName: string;
-    lastName: string;
-    preferredName: string | null;
-  }) => `${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`.trim();
 
   // Personal dates only for those allowed to see them, not every directory viewer.
   const activeForOccasions = (dashboard.canViewOccasions ? (employees ?? []) : []).filter(
@@ -362,7 +375,7 @@ export async function getDashboardSpotlight(
     return [{ id: employee.id, name: personName(employee), date, years }];
   });
 
-  const away = (weekLeave ?? []).flatMap((leave) => {
+  const away = (leaveRows ?? []).flatMap((leave) => {
     const start = iso(leave.startDate);
     const end = iso(leave.endDate);
     if (end < today || start > comingUpEnd) return [];
@@ -414,10 +427,8 @@ export async function getDashboardSpotlight(
   return { metrics, comingUp };
 }
 
-function joinNames(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+function personName(employee: { firstName: string; lastName: string; preferredName: string | null }): string {
+  return `${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`.trim();
 }
 
 /** "5 Jan to 9 Jan", or one date. */

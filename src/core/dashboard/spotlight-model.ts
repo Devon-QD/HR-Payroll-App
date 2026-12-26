@@ -3,6 +3,8 @@
  * sentences it shows. Kept free of Prisma so they can be unit-tested.
  */
 
+import type { NumberGraph } from "@/src/core/dashboard/number-graphs";
+
 export type SpotlightTone = "default" | "success" | "warning" | "danger";
 
 export type SpotlightMetric = {
@@ -15,20 +17,17 @@ export type SpotlightMetric = {
   summary: string;
   tone: SpotlightTone;
   href: string;
-  /** Small bars beside the figure, in time order. */
-  trend: { label: string; value: number }[];
-  /** What the bars show, in words. */
-  trendLabel: string;
-  /** Which bar is now (or, for probation, overdue). None when it is not in view. */
-  trendNow?: number;
+  /** The card's graph. None when there is nothing to compare yet. */
+  graph: NumberGraph | null;
   /** Set when there is nothing to look at: the tile becomes this short link on the All clear line. */
   clear?: string;
 };
 
-/** "Staff at the end of each month: Jul 11, Aug 12." for a screen reader and the tooltip. */
-export function describeTrend(metric: Pick<SpotlightMetric, "trend" | "trendLabel">): string {
-  const values = metric.trend.map((point) => `${point.label} ${point.value.toLocaleString("en-TT")}`);
-  return `${metric.trendLabel}: ${values.join(", ")}`;
+/** "Ann", "Ann and Ben", or "Ann, Ben and 3 more". */
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
 }
 
 export type ComingUpKind =
@@ -108,8 +107,18 @@ export function headcountAt(
   }).length;
 }
 
-export function describeHeadcount({ joined, left }: { joined: number; left: number }): string {
-  return joined === 0 && left === 0 ? "Nobody has joined or left this year." : `${joined} joined this year, ${left} left.`;
+export function describeHeadcount({
+  joined,
+  left,
+  startingLater = 0,
+}: {
+  joined: number;
+  left: number;
+  /** Counted as active already, with a first day still to come. */
+  startingLater?: number;
+}): string {
+  const year = joined === 0 && left === 0 ? "Nobody has joined or left this year." : `${joined} joined this year, ${left} left.`;
+  return startingLater > 0 ? `${year} ${startingLater} ${startingLater === 1 ? "starts" : "start"} later.` : year;
 }
 
 const MONEY = new Intl.NumberFormat("en-TT", {
@@ -141,12 +150,19 @@ export function describePayroll(input: {
   }
   const last = posted.at(-1);
   if (!last || last.label !== periodName) return "Posted.";
-  const gross = `Posted. Gross ${formatCompactMoney(last.gross)}`;
-  const before = posted.at(-2);
-  if (!before || before.gross <= 0) return `${gross}.`;
-  const change = ((last.gross - before.gross) / before.gross) * 100;
-  if (Math.abs(change) < 0.05) return `${gross}, level with ${before.label}.`;
-  return `${gross}, ${change > 0 ? "up" : "down"} ${Math.abs(change).toFixed(1)}% on ${before.label}.`;
+  return `Posted. ${grossSentence(last, posted.at(-2))}.`;
+}
+
+/** "Gross TT$262K, up 9.2% on November 2026", with no full stop. */
+export function grossSentence(
+  period: { label: string; gross: number },
+  before: { label: string; gross: number } | undefined,
+): string {
+  const gross = `Gross ${formatCompactMoney(period.gross)}`;
+  if (!before || before.gross <= 0) return gross;
+  const change = ((period.gross - before.gross) / before.gross) * 100;
+  if (Math.abs(change) < 0.05) return `${gross}, level with ${before.label}`;
+  return `${gross}, ${change > 0 ? "up" : "down"} ${Math.abs(change).toFixed(1)}% on ${before.label}`;
 }
 
 /** This year's (or next year's) date for a month-and-day that comes around yearly. */

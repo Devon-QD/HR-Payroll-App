@@ -167,7 +167,7 @@
   display: grid;
   min-width: 0;
   align-items: center;
-  grid-template-areas: "label bars value" "note bars value";
+  grid-template-areas: "label graph value" "note graph value";
   grid-template-columns: minmax(0, 1fr) auto minmax(2.5rem, auto);
   gap: 0.125rem 0.75rem;
   padding: 0.75rem 1rem;
@@ -220,29 +220,6 @@
   color: var(--destructive);
 }
 
-/* The trend: thin bars from one baseline, today's in the full colour. */
-.nx-spot-tile-bars {
-  display: flex;
-  grid-area: bars;
-  height: 2rem;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.nx-spot-tile-bars > span {
-  width: 6px;
-  border-radius: 2px 2px 0 0;
-  background: color-mix(in srgb, var(--primary) 38%, var(--card));
-}
-
-.nx-spot-tile-bars > [data-now] {
-  background: var(--primary);
-}
-
-.nx-spot-tile-bars > [data-tone="danger"] {
-  background: var(--destructive);
-}
-
 @container home (min-width: 44rem) {
   .nx-spot-tiles {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -257,9 +234,9 @@
   .nx-spot-tile {
     grid-column: span 4;
     align-content: start;
-    grid-template-areas: "label bars" "value bars" "note note";
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "label" "value" "note" "graph";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     gap: 0.25rem 0.75rem;
     padding: 1.125rem;
     border: 1px solid var(--border);
@@ -294,17 +271,6 @@
     line-height: 1.56;
   }
 
-  .nx-spot-tile-bars {
-    height: 2.875rem;
-    align-self: end;
-    gap: 3px;
-  }
-
-  .nx-spot-tile-bars > span {
-    width: 8px;
-    border-radius: 3px 3px 0 0;
-  }
-
   .nx-spot-tiles[data-count="1"] > * {
     grid-column: 1 / -1;
   }
@@ -322,7 +288,7 @@
   }
 }
 
-/* Five or six still share one row: the bars go under the words to make room. */
+/* Five or six still share one row. */
 @container home (min-width: 64rem) {
   .nx-spot-tiles[data-count="5"] {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -334,14 +300,6 @@
 
   .nx-spot-tiles:is([data-count="5"], [data-count="6"]) > :nth-child(n) {
     grid-column: auto;
-    grid-template-areas: "label" "value" "note" "bars";
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-  }
-
-  .nx-spot-tiles:is([data-count="5"], [data-count="6"]) .nx-spot-tile-bars {
-    height: 2rem;
-    margin-top: 0.5rem;
   }
 
   .nx-spot-tiles:is([data-count="4"], [data-count="5"], [data-count="6"]) .nx-spot-tile-value[data-words] {

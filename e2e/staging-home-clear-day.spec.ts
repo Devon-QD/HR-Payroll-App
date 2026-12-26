@@ -144,8 +144,8 @@ test("the numbers explain themselves, and Home reads well on a phone and in dark
   const top = async (selector: string) => (await page.locator(selector).first().boundingBox())!.y;
   expect(await top('[data-testid="needs-you-focus"]')).toBeLessThan(await top(".nx-spot-tiles"));
   for (const note of await page.locator(".nx-spot-tile-note").allInnerTexts()) expect(note.trim()).toMatch(/\S.*\.$/);
-  for (const words of await page.locator(".nx-spot-tile-bars").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))) {
-    expect(words).toMatch(/: .+ \d/);
+  for (const words of await page.locator(".nx-graph").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))) {
+    expect(words).toMatch(/: .+/);
   }
   await expect(page.locator('.nx-spot-tile[href="/people"]')).toContainText("Active people");
   for (const link of await page.locator('[data-testid="home-clear-links"] a').all()) {
