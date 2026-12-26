@@ -137,6 +137,7 @@ async function uploadCredentialSlot(input: {
         where: {
           employeeId: input.employee.id,
           name: credentialName,
+          renewedById: null,
         },
         select: { id: true, storageKey: true },
       });

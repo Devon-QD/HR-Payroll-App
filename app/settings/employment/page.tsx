@@ -6,12 +6,14 @@ import { SettingsSectionChrome } from "@/src/components/settings/settings-sectio
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { ConfigWorkspaceEditor } from "@/src/modules/employment-config/components/workspace/config-workspace";
 import { getConfigWorkspace } from "@/src/modules/employment-config/data/get-config-workspace";
+import { DocumentRemindersForm } from "@/src/modules/hr/components/document-reminders-form";
 import { EmployeeFilePackForm } from "@/src/modules/hr/components/employee-file-pack-form";
 import { ProbationWarningForm } from "@/src/modules/hr/components/probation-warning-form";
 import { CHOOSABLE_CHECKLIST_ITEM_TYPES } from "@/src/modules/hr/lib/employee-file-checklist";
 import { packChoiceFor } from "@/src/modules/hr/lib/employee-file-pack-choices";
 import { ensureDefaultEmployeeFilePack } from "@/src/modules/hr/services/employee-file-packs";
 import { prisma } from "@/lib/prisma";
+import { getDocumentReminders } from "@/src/modules/hr/data/document-reminders";
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
@@ -32,9 +34,10 @@ export default async function EmploymentConfigurationPage() {
   }
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return <NotFoundState />;
-  const [workspace, probationWarningDays, packItems] = await Promise.all([
+  const [workspace, probationWarningDays, documentReminders, packItems] = await Promise.all([
     getConfigWorkspace(organizationId),
     getProbationWarningDays(organizationId),
+    getDocumentReminders(organizationId),
     ensureDefaultEmployeeFilePack(organizationId).then(({ id }) =>
       prisma.employeeFilePackItem.findMany({
         where: { packId: id },
@@ -62,6 +65,25 @@ export default async function EmploymentConfigurationPage() {
         </h2>
         <ProbationWarningForm
           days={probationWarningDays}
+          canChange={capabilities.can("employment_config.manage")}
+        />
+      </section>
+      <section
+        id="document-reminders"
+        aria-labelledby="document-reminders-heading"
+        className="mb-6 space-y-3 rounded-lg border border-border p-4"
+        data-testid="document-reminders"
+      >
+        <div>
+          <h2 id="document-reminders-heading" className="text-base font-semibold text-heading">
+            Document expiry reminders
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            For licences, permits, certificates and training that have an expiry date.
+          </p>
+        </div>
+        <DocumentRemindersForm
+          settings={documentReminders}
           canChange={capabilities.can("employment_config.manage")}
         />
       </section>

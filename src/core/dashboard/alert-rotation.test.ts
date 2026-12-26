@@ -43,6 +43,7 @@ describe("mayRotate", () => {
 describe("rotationKindOf", () => {
   it("groups the new kinds", () => {
     expect(rotationKindOf({ id: "change-1", category: "changes", personName: "Ann" })).toBe("changes");
+    expect(rotationKindOf({ id: "document-credential-1", category: "documents", personName: "Ann" })).toBe("documents");
     expect(rotationKindOf({ id: "drafts-employee", category: "changes" })).toBe("approvals");
     expect(rotationKindOf({ id: "appraisals-waiting", category: "follow-up" })).toBe("approvals");
     expect(rotationKindOf({ id: "td4-due", category: "follow-up" })).toBe("payroll");
@@ -62,9 +63,9 @@ describe("rotationKindOf", () => {
 describe("resolveAlertRotation", () => {
   it("prefers the person's choice, then the organisation's, then everything", () => {
     expect(resolveAlertRotation({ kinds: ["leave"], withinDays: 7 }, { kinds: ["probation"] })).toEqual({ kinds: ["leave"], withinDays: 7 });
-    // The organisation's choice predates the four later kinds, so those start on.
+    // The organisation's choice predates the later kinds, so those start on.
     expect(resolveAlertRotation(null, { kinds: ["probation"], withinDays: 14 })).toEqual({
-      kinds: ["probation", "changes", "approvals", "payroll", "assets"],
+      kinds: ["probation", "documents", "changes", "approvals", "payroll", "assets"],
       withinDays: 14,
     });
     expect(resolveAlertRotation({ kinds: ["probation"], withinDays: null }, { kinds: [] })).toEqual({ kinds: ["probation"], withinDays: null });

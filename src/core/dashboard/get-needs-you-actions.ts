@@ -3,6 +3,7 @@ import type { HomeSignals } from "@/src/core/dashboard/get-home-signals";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { orderByDeadline } from "@/src/core/dashboard/needs-you-queue";
 import { formatDisplayDate } from "@/src/lib/format";
+import { documentInSentence, expiringListHref } from "@/src/modules/hr/lib/document-expiry";
 import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
 
 /** "today", "tomorrow", "in 12 days", "3 days ago". */
@@ -63,6 +64,7 @@ export type NeedsYouCategoryId =
   | "leave"
   | "contracts"
   | "probation"
+  | "documents"
   | "assets"
   | "changes"
   | "lifecycle"
@@ -181,6 +183,29 @@ export async function getNeedsYouActions(
       actionLabel: "Decide",
       employeeId: probation.employeeId,
       personName: probation.employeeName,
+    });
+  }
+
+  const documents = dashboard.expiringDocuments ?? [];
+  for (const document of documents.slice(0, 8)) {
+    const late = document.daysLeft < 0;
+    const what = `${document.employeeName}'s ${documentInSentence(document.name)}`;
+    actions.push({
+      id: `document-${document.kind}-${document.id}`,
+      title: `${what} ${late ? "ran out" : "runs out"} ${inDays(document.daysLeft)}`,
+      shortTitle: `${what} ${late ? "ran out" : "runs out"}`,
+      reason: [
+        document.positionTitle,
+        formatDisplayDate(document.expiryDate),
+        document.remindedOn ? `${document.firstName} was reminded ${formatDisplayDate(document.remindedOn)}` : null,
+      ].filter(Boolean).join(" · "),
+      href: expiringListHref(document.kind, document.id),
+      urgency: document.daysLeft <= 7 ? "high" : "medium",
+      category: "documents",
+      dueInDays: document.daysLeft,
+      actionLabel: "Add new copy",
+      employeeId: document.employeeId,
+      personName: document.employeeName,
     });
   }
 
@@ -596,6 +621,15 @@ export async function getNeedsYouActions(
       label: "Probation",
       count: probationAttention,
       href: "/contracts",
+    });
+  }
+
+  if (documents.length > 0) {
+    categories.push({
+      id: "documents",
+      label: "Documents",
+      count: documents.length,
+      href: "/people/documents/expiring",
     });
   }
 

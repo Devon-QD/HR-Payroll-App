@@ -341,6 +341,7 @@ export async function uploadChecklistCredentialDocument(
           where: {
             employeeId: access.employee.id,
             name: credentialName,
+            renewedById: null,
           },
           select: {
             id: true,

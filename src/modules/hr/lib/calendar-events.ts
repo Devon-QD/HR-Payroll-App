@@ -13,6 +13,7 @@ export const CALENDAR_KINDS = [
   "anniversary",
   "probation",
   "contract",
+  "document",
   "starter",
   "leaver",
   "task",
@@ -36,6 +37,7 @@ export const CALENDAR_KIND_LABELS: Record<CalendarKind, string> = {
   anniversary: "Work anniversaries",
   probation: "Probation endings",
   contract: "Contract endings",
+  document: "Documents running out",
   starter: "New starters",
   leaver: "Last days",
   task: "My onboarding tasks",
@@ -54,6 +56,7 @@ export const CALENDAR_KIND_COLOURS: Record<CalendarKind, string> = {
   anniversary: "#7c3aed",
   probation: "#c2410c",
   contract: "#b91c1c",
+  document: "#a16207",
   starter: "#15803d",
   leaver: "#475569",
   task: "#4f46e5",
@@ -110,6 +113,8 @@ export function buildCalendarEvents(input: {
   leavers?: PersonDate[];
   probations?: (PersonDate & { employeeId: string; positionTitle: string })[];
   contracts?: (PersonDate & { employeeId: string; positionTitle: string })[];
+  /** HR only (people.manage). */
+  documents?: (PersonDate & { title: string; detail: string; href: string })[];
   tasks?: (PersonDate & { employeeId: string; label: string; stage: string })[];
   payPeriod?: { id: string; name: string; date: string } | null;
   /** Sick leave case reminders (leave.medical.view holders only); overdue ones dated today. */
@@ -204,6 +209,19 @@ export function buildCalendarEvents(input: {
         href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
       },
       contract.date,
+    );
+  }
+  for (const document of input.documents ?? []) {
+    add(
+      {
+        id: `document-${document.id}`,
+        kind: "document",
+        label: document.name,
+        title: document.title,
+        detail: document.detail,
+        href: document.href,
+      },
+      document.date,
     );
   }
   for (const task of input.tasks ?? []) {

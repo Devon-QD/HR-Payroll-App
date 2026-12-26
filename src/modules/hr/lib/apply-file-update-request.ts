@@ -72,7 +72,7 @@ export async function applyApprovedFileUpdateRequest(
 
     if (!credentialId) {
       const namedMatch = await transaction.employeeCredential.findFirst({
-        where: { employeeId: input.employeeId, name: credentialName },
+        where: { employeeId: input.employeeId, name: credentialName, renewedById: null },
         select: { id: true },
       });
       credentialId = namedMatch?.id ?? null;

@@ -20,6 +20,7 @@ export type InboxItemType =
   | "ach"
   | "contract"
   | "probation"
+  | "document"
   | "announcement"
   | "desk"
   | "expense"
@@ -40,6 +41,7 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   ach: "Payment batches",
   contract: "Contracts",
   probation: "Probation",
+  document: "Documents running out",
   announcement: "Announcements",
   desk: "Help desk",
   expense: "Expense claims",

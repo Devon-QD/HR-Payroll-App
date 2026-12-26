@@ -233,6 +233,7 @@ playwright() {
     -e E2E_UNDO_FREE_PATH="${undo_free_path:-}" -e E2E_UNDO_HELD_PATH="${undo_held_path:-}" \
     -e E2E_FINAL_PAY_PHASE="${fp_phase:-}" -e E2E_FINAL_PAY_EMPLOYEE="${fp_employee:-}" -e E2E_FINAL_PAY_CASE="e2e-final-pay-case" \
     -e E2E_FINAL_PAY_MONTH="${fp_month:-}" -e E2E_FINAL_PAY_RUN="${fp_run:-}" -e E2E_FINAL_PAY_EMAIL="${fp_email:-}" \
+    -e E2E_EXPIRY_READY="${ex_ready:-}" \
     -e E2E_EARLY_EXIT_EMAIL="${early_exit_email:-}" -e E2E_MFA_USER_EMAIL="${mfa_user:-}" -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
     mcr.microsoft.com/playwright:v1.65.1-noble \
     node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
@@ -522,6 +523,50 @@ case "${E2E_SPECS:-staging-final-pay}" in *staging-final-pay*)
   fp_is "select count(*) from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract' and status in ('CALCULATED', 'ESTIMATED') and \"approvedAt\" is null" 1 "gratuity should be waiting again"
   fp_phase=""
   echo "final-pay: decided, approved, paid to the cent, stated and put back" ;;
+esac
+
+# Documents running out: four for the test employee (one HR only, already past).
+# The daily reminders run before the browser part and twice after it: each
+# reminder goes once, and a renewed or not-needed document asks for nothing.
+case "${E2E_SPECS:-staging-expiry-reminders}" in *staging-expiry-reminders*)
+  ex_clean() {
+    staging_sql "
+      delete from core.notifications where \"relatedId\" like 'e2e-expiry-%' or \"relatedType\" = 'ExpiringDocuments';
+      delete from hr.employee_credentials where \"employeeId\" = '$employee_id' and (id like 'e2e-expiry-%' or id in (select \"renewedById\" from hr.employee_credentials where id like 'e2e-expiry-%'));
+      delete from hr.employee_training_records where \"employeeId\" = '$employee_id' and (id like 'e2e-expiry-%' or id in (select \"renewedById\" from hr.employee_training_records where id like 'e2e-expiry-%'))" >/dev/null
+  }
+  ex_jobs() {
+    docker run --rm --network hr-staging_internal --env-file "$HOME/.config/hr-staging/staging.env" \
+      --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$REPO":/repo:ro -w /repo node:22-bookworm \
+      node_modules/.bin/tsx scripts/run-document-reminders.ts
+  }
+  ex_sent() { staging_sql "select count(*) from core.notifications where \"relatedType\" in ('ExpiringDocument', 'ExpiringDocuments', 'ExpiringDocumentManager')"; }
+  ex_is() { [ "$(staging_sql "$1")" = "$2" ] || { echo "FAILED: expiry: $3 (got $(staging_sql "$1"))"; exit 1; }; }
+  ex_clean
+  staging_sql "
+    insert into hr.employee_credentials (id, \"organizationId\", \"employeeId\", name, \"referenceNumber\", \"expiryDate\", \"employeeVisible\", \"updatedAt\")
+    select v.id, e.\"organizationId\", e.id, v.name, 'E2E-OLD', (now() at time zone 'America/Port_of_Spain')::date + v.days, v.visible, now()
+    from hr.employees e, (values ('e2e-expiry-permit', 'Driver''s permit', 5, true), ('e2e-expiry-work', 'Work permit', -7, false), ('e2e-expiry-food', 'Food badge', 59, true)) v(id, name, days, visible)
+    where e.id = '$employee_id';
+    insert into hr.employee_training_records (id, \"organizationId\", \"employeeId\", \"courseName\", \"completedAt\", \"expiryDate\", \"employeeVisible\", \"updatedAt\")
+    select 'e2e-expiry-aid', \"organizationId\", id, 'First aid', '2025-01-10', (now() at time zone 'America/Port_of_Spain')::date + 20, true, now() from hr.employees where id = '$employee_id'" >/dev/null
+  ex_jobs | tee "$OUT/expiry-jobs-1.json"
+  ex_is "select string_agg(\"relatedId\", ',' order by \"relatedId\") from core.notifications where \"relatedId\" like 'e2e-expiry-%'" "e2e-expiry-aid,e2e-expiry-food,e2e-expiry-permit" "the person should have three reminders, none for the HR-only one"
+  ex_is "select count(*) from core.notifications where \"relatedType\" = 'ExpiringDocuments'" 1 "HR should have one message"
+  ex_first="$(ex_sent)"
+  ex_jobs > "$OUT/expiry-jobs-2.json"
+  [ "$(ex_sent)" = "$ex_first" ] || { echo "FAILED: expiry: a second run sent again"; exit 1; }
+  ex_ready=1 playwright e2e/staging-expiry-reminders.spec.ts
+  ex_is "select n.\"referenceNumber\" from hr.employee_credentials o join hr.employee_credentials n on n.id = o.\"renewedById\" where o.id = 'e2e-expiry-permit' and n.\"employeeVisible\" and n.\"storageKey\" is not null" "E2E-NEW-1" "the new permit should be filed with its copy"
+  ex_is "select \"referenceNumber\" from hr.employee_credentials where id = 'e2e-expiry-permit'" "E2E-OLD" "the old permit should be unchanged"
+  ex_is "select \"renewedById\" is null from hr.employee_training_records where id = 'e2e-expiry-aid'" t "the undone renewal should leave the old one current"
+  ex_is "select \"remindersOffAt\" is not null from hr.employee_credentials where id = 'e2e-expiry-work'" t "the work permit should be marked not needed"
+  # With nothing sent before, only the two that still count are reminded about.
+  staging_sql "delete from core.notifications where \"relatedId\" like 'e2e-expiry-%'" >/dev/null
+  ex_jobs > "$OUT/expiry-jobs-3.json"
+  ex_is "select string_agg(\"relatedId\", ',' order by \"relatedId\") from core.notifications where \"relatedId\" like 'e2e-expiry-%'" "e2e-expiry-aid,e2e-expiry-food" "renewed and not-needed ones should be quiet"
+  ex_clean
+  echo "expiry: reminded once each, renewed by HR and by the person, undone and stopped" ;;
 esac
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of

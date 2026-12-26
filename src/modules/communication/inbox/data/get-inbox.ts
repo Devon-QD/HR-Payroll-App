@@ -12,10 +12,12 @@ import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { listFields } from "@/src/core/dashboard/get-needs-you-actions";
 import {
   getHomeContractsExpiring,
+  getHomeExpiringDocuments,
   getHomePersonalChanges,
   getHomeProbationsEnding,
   getHomeStockRequests,
   getHomeViewer,
+  getOwnExpiringDocuments,
 } from "@/src/core/dashboard/home-lists";
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
@@ -35,6 +37,7 @@ import {
 import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { DUTY_TITLE, dutyName } from "@/src/modules/hr/lib/duty-sign-off";
+import { documentInSentence, expiringListHref, renewHref, runsOut } from "@/src/modules/hr/lib/document-expiry";
 import { listMyProbationReviews } from "@/src/modules/hr/data/get-probation-plan";
 import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
@@ -436,6 +439,33 @@ async function reminderItems(): Promise<InboxItem[]> {
   return items;
 }
 
+/** Documents run out or running out: the person's own, and everyone's for HR. */
+async function documentItems(): Promise<InboxItem[]> {
+  const [own, all] = await Promise.all([getOwnExpiringDocuments(), getHomeExpiringDocuments()]);
+  const mine = new Set(own.map((d) => d.id));
+  return [...own, ...all.filter((d) => !mine.has(d.id))].map((d) => {
+    const isOwn = mine.has(d.id);
+    const name = documentInSentence(d.name);
+    const late = d.daysLeft < 0;
+    return {
+      key: `document:${d.kind}:${d.id}:${d.expiryDate}`,
+      type: "document" as const,
+      tab: "todo" as const,
+      title: isOwn ? `Your ${name} ${runsOut(d.daysLeft)}` : `Document · ${d.employeeName}`,
+      heading: isOwn ? `Your ${name}` : `${d.employeeName}'s ${name}`,
+      personName: isOwn ? undefined : d.employeeName,
+      subtitle: [isOwn ? null : d.positionTitle, `${late ? "ran out" : "runs out"} ${formatDisplayDate(d.expiryDate)}`, "add the new one"].filter(Boolean).join(" · "),
+      at: todayIsoDate() + "T00:00:00.000Z",
+      href: isOwn ? renewHref(d.kind, d.id) : expiringListHref(d.kind, d.id),
+      urgency: d.daysLeft <= 7 ? ("high" as const) : ("medium" as const),
+      badge: { label: `${late ? "Ran out" : "Runs out"} ${inDays(d.daysLeft)}`, tone: d.daysLeft <= 7 ? ("warning" as const) : ("secondary" as const) },
+      unread: true,
+      canMarkDone: true,
+      ref: { documentId: d.id, employeeId: d.employeeId },
+    };
+  });
+}
+
 /** Personal details changes and stock requests to decide: the same ones Home lists. */
 async function requestItems(): Promise<InboxItem[]> {
   const [personalChanges, stockRequests] = await Promise.all([getHomePersonalChanges(), getHomeStockRequests()]);
@@ -797,6 +827,7 @@ async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
     todoOnly ? [] : leaveWaitingAndDone(user.id, user.employeeId, organizationId),
     payrollItems(user.id, organizationId, permissions),
     reminderItems(),
+    documentItems(),
     requestItems(),
     announcementItems(user.id, organizationId),
     deskInboxItems(),

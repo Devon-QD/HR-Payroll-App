@@ -3,6 +3,7 @@
 import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { refresh, revalidatePath } from "next/cache";
 
+import { releaseFromHistory } from "@/src/modules/hr/services/renew-document";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
@@ -100,7 +101,8 @@ export async function deleteEmployeeFileEntry(
       });
       if (!row) return { status: "error", message: "We couldn't find this record. It may have been deleted — refresh the page." };
       await prisma.$transaction(async (tx) => {
-        // A required-document slot pointing at it goes back to Missing.
+        // A required-document slot pointing at it goes back to the copy it replaced, else to Missing.
+        await releaseFromHistory(tx, "credential", row.id);
         await tx.employeeCredential.delete({ where: { id: row.id } });
         await recordAuditEvent(tx, audit("EmployeeCredential", row.id, `“${row.name}”`));
       });
@@ -113,6 +115,7 @@ export async function deleteEmployeeFileEntry(
       });
       if (!row) return { status: "error", message: "We couldn't find this training record. It may have been deleted — refresh the page." };
       await prisma.$transaction(async (tx) => {
+        await releaseFromHistory(tx, "training", row.id);
         await tx.employeeTrainingRecord.delete({ where: { id: row.id } });
         await recordAuditEvent(tx, audit("EmployeeTrainingRecord", row.id, `training “${row.courseName}”`));
       });

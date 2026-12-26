@@ -2754,11 +2754,18 @@ model EmployeeCredential {
   fileSize        Int?
   /// Current attachment pointer (version chain via StoredFile.replacesFileId).
   storedFileId    String?
+  /// The newer copy that replaced this one. The old one stays in the file as history.
+  renewedById     String?   @unique
+  /// "Not needed any more": no reminders, though it stays in the file.
+  remindersOffAt  DateTime?
+  remindersOffByUserId String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  renewedBy    EmployeeCredential?  @relation("CredentialRenewal", fields: [renewedById], references: [id], onDelete: SetNull)
+  renews       EmployeeCredential?  @relation("CredentialRenewal")
   storedFile   StoredFile?  @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
   checklistLinks EmployeeFileChecklistItem[]
 
@@ -2786,11 +2793,20 @@ model EmployeeTrainingRecord {
   fileSize        Int?
   /// Current attachment pointer (version chain via StoredFile.replacesFileId).
   storedFileId    String?
+  /// Who added it, when the app knows.
+  addedByUserId   String?
+  /// The newer copy that replaced this one. The old one stays in the file as history.
+  renewedById     String?   @unique
+  /// "Not needed any more": no reminders, though it stays in the file.
+  remindersOffAt  DateTime?
+  remindersOffByUserId String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  renewedBy    EmployeeTrainingRecord?  @relation("TrainingRenewal", fields: [renewedById], references: [id], onDelete: SetNull)
+  renews       EmployeeTrainingRecord?  @relation("TrainingRenewal")
   storedFile   StoredFile?  @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, expiryDate])

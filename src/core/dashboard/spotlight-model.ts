@@ -34,6 +34,7 @@ export type ComingUpKind =
   | "holiday"
   | "probation"
   | "contract"
+  | "document"
   | "starter"
   | "leaver"
   | "away"
@@ -186,6 +187,8 @@ export function buildComingUp(input: {
    * omitted: they are listed there.
    */
   contracts: { id: string; employeeId: string; employeeName: string; endDate: string; positionTitle: string }[];
+  /** Documents running out, for HR. */
+  documents?: { id: string; employeeId: string; name: string; title: string; date: string; detail: string; href: string }[];
   starters: { id: string; name: string; date: string }[];
   leavers?: { id: string; name: string; date: string }[];
   /** Approved leave overlapping the window. `date` is the start, or today if they are already away. */
@@ -218,6 +221,19 @@ export function buildComingUp(input: {
       title: `${contract.employeeName}'s contract ends`,
       detail: contract.positionTitle,
       href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
+    });
+  }
+  for (const document of input.documents ?? []) {
+    if (!inWindow(document.date)) continue;
+    items.push({
+      id: `document-${document.id}`,
+      date: document.date,
+      kind: "document",
+      title: document.title,
+      detail: document.detail,
+      href: document.href,
+      employeeId: document.employeeId,
+      personName: document.name,
     });
   }
   for (const starter of input.starters) {

@@ -18,6 +18,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { todayIsoDate } from "@/src/lib/today";
+import { expiringListHref, expiryTitle, whoSeesDocument } from "@/src/modules/hr/lib/document-expiry";
 import {
   addDaysIso,
   annualOccurrence,
@@ -408,6 +409,15 @@ export async function getDashboardSpotlight(
     // Probation endings, and contract ends already listed under Needs you,
     // stay in that list. Coming up keeps holidays, starters and the rest.
     contracts: [],
+    documents: (dashboard.expiringDocuments ?? []).map((document) => ({
+      id: document.id,
+      employeeId: document.employeeId,
+      name: document.employeeName,
+      title: expiryTitle(document),
+      date: document.expiryDate,
+      detail: whoSeesDocument(document),
+      href: expiringListHref(document.kind, document.id),
+    })),
     starters,
     leavers,
     away,

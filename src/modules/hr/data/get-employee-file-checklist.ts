@@ -183,7 +183,8 @@ export async function getEmployeeFileChecklist(
         orderBy: { createdAt: "desc" },
       }),
       prisma.employeeCredential.findMany({
-        where: { employeeId, ...visibilityFilter },
+        // A replaced copy is history; the newer one fills the slot.
+        where: { employeeId, renewedById: null, ...visibilityFilter },
         select: {
           id: true,
           name: true,
@@ -194,6 +195,7 @@ export async function getEmployeeFileChecklist(
           addedByUserId: true,
           issueDate: true,
           expiryDate: true,
+          remindersOffAt: true,
         },
         orderBy: { createdAt: "desc" },
       }),
@@ -310,7 +312,7 @@ export async function getEmployeeFileChecklist(
             issueDate: credential.issueDate?.toISOString().slice(0, 10) ?? null,
             expiryDate:
               credential.expiryDate?.toISOString().slice(0, 10) ?? null,
-            expiryStatus: getExpiryStatus(credential.expiryDate),
+            expiryStatus: credential.remindersOffAt ? "OK" : getExpiryStatus(credential.expiryDate),
             addedByUserId: credential.addedByUserId,
           }
         : null,

@@ -12,6 +12,11 @@ function formatDate(value: Date | null | undefined): string | null {
   return value.toISOString().slice(0, 10);
 }
 
+/** History and "not needed" entries stay on the file but ask for nothing. */
+function documentStanding(item: { renewedById: string | null; remindersOffAt: Date | null }): CredentialListItem["standing"] {
+  return item.renewedById ? "replaced" : item.remindersOffAt ? "not-needed" : null;
+}
+
 export type CredentialListItem = {
   id: string;
   name: string;
@@ -23,6 +28,8 @@ export type CredentialListItem = {
   expiryDate: string | null;
   employeeVisible: boolean;
   expiryStatus: "EXPIRED" | "EXPIRING" | "OK";
+  /** Set when a newer copy replaced it, or it was marked "not needed any more". */
+  standing: "replaced" | "not-needed" | null;
   hasAttachment: boolean;
   downloadHref: string | null;
   mimeType: string | null;
@@ -38,6 +45,8 @@ export type TrainingListItem = {
   expiryDate: string | null;
   employeeVisible: boolean;
   expiryStatus: "EXPIRED" | "EXPIRING" | "OK";
+  /** Set when a newer copy replaced it, or it was marked "not needed any more". */
+  standing: "replaced" | "not-needed" | null;
   hasAttachment: boolean;
   downloadHref: string | null;
   mimeType: string | null;
@@ -119,6 +128,8 @@ export async function getEmployeeFileExtras(
         addedByUserId: true,
         issueDate: true,
         expiryDate: true,
+        renewedById: true,
+        remindersOffAt: true,
         employeeVisible: true,
         storageKey: true,
         mimeType: true,
@@ -134,6 +145,8 @@ export async function getEmployeeFileExtras(
         provider: true,
         completedAt: true,
         expiryDate: true,
+        renewedById: true,
+        remindersOffAt: true,
         employeeVisible: true,
         storageKey: true,
         mimeType: true,
@@ -184,7 +197,8 @@ export async function getEmployeeFileExtras(
       ]);
 
   const mappedCredentials: CredentialListItem[] = credentials.map((item) => {
-    const expiryStatus = getExpiryStatus(item.expiryDate);
+    const standing = documentStanding(item);
+    const expiryStatus = standing ? "OK" : getExpiryStatus(item.expiryDate);
     return {
       id: item.id,
       name: item.name,
@@ -195,6 +209,7 @@ export async function getEmployeeFileExtras(
       expiryDate: formatDate(item.expiryDate),
       employeeVisible: item.employeeVisible,
       expiryStatus,
+      standing,
       hasAttachment: Boolean(item.storageKey),
       downloadHref: item.storageKey
         ? `/people/employees/${employeeId}/credentials/${item.id}/attachment`
@@ -208,7 +223,8 @@ export async function getEmployeeFileExtras(
   });
 
   const mappedTraining: TrainingListItem[] = trainingRecords.map((item) => {
-    const expiryStatus = getExpiryStatus(item.expiryDate);
+    const standing = documentStanding(item);
+    const expiryStatus = standing ? "OK" : getExpiryStatus(item.expiryDate);
     return {
       id: item.id,
       courseName: item.courseName,
@@ -217,6 +233,7 @@ export async function getEmployeeFileExtras(
       expiryDate: formatDate(item.expiryDate),
       employeeVisible: item.employeeVisible,
       expiryStatus,
+      standing,
       hasAttachment: Boolean(item.storageKey),
       downloadHref: item.storageKey
         ? `/people/employees/${employeeId}/training/${item.id}/attachment`

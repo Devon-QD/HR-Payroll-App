@@ -11,6 +11,7 @@ export const ALERT_ROTATION_SETTING_CODE = "ui.home_alert_rotation";
 export const ROTATING_KINDS = [
   "probation",
   "contracts",
+  "documents",
   "leave",
   "lifecycle",
   "changes",
@@ -23,6 +24,7 @@ export type RotatingKind = (typeof ROTATING_KINDS)[number];
 export const ROTATING_KIND_LABELS: Record<RotatingKind, string> = {
   probation: "Probations ending",
   contracts: "Contracts ending",
+  documents: "Documents running out",
   leave: "Leave to approve",
   lifecycle: "Hire and exit tasks",
   changes: "Details changes",
@@ -34,6 +36,7 @@ export const ROTATING_KIND_LABELS: Record<RotatingKind, string> = {
 export const ROTATING_KIND_HINTS: Record<RotatingKind, string> = {
   probation: "Probations ending soon, or ended without a decision.",
   contracts: "Contracts that have ended or end soon.",
+  documents: "Licences, permits, certificates and training that have run out or soon will.",
   leave: "Requests waiting for you.",
   lifecycle: "Joining and leaving tasks given to you.",
   changes: "Each person's request to change their details.",
@@ -57,7 +60,7 @@ const PAYROLL_IDS = new Set([
   "td4-due",
 ]);
 const APPROVAL_FOLLOW_UP_IDS = new Set(["missing-documents", "appraisals-waiting", "open-cases"]);
-const PERSON_KINDS = new Set(["probation", "contracts", "leave", "lifecycle"]);
+const PERSON_KINDS = new Set(["probation", "contracts", "documents", "leave", "lifecycle"]);
 
 /** Days ahead that count as close enough; null is any date. */
 export const ROTATION_WINDOWS = [null, 7, 14, 30] as const;
@@ -88,11 +91,11 @@ export function parseAlertRotation(value: unknown): AlertRotation {
 }
 
 /**
- * Kinds added on 18 Dec 2026, after the organisation-wide choice could last be
+ * Kinds added from 18 Dec 2026 on, after the organisation-wide choice could last be
  * saved. A saved organisation choice never had the chance to tick them, so
  * they start on (owner's decision). A person's own choice is kept exactly.
  */
-const KINDS_ADDED_LATER: readonly RotatingKind[] = ["changes", "approvals", "payroll", "assets"];
+const KINDS_ADDED_LATER: readonly RotatingKind[] = ["documents", "changes", "approvals", "payroll", "assets"];
 
 /** The person's own choice when they have made one, else the organisation's, else everything. */
 export function resolveAlertRotation(personal: unknown, organisation: unknown): AlertRotation {

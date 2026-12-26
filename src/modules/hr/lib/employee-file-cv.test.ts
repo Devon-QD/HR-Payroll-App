@@ -53,6 +53,7 @@ function credential(id: string, overrides: Partial<CredentialListItem> = {}): Cr
     expiryDate: null,
     employeeVisible: true,
     expiryStatus: "OK",
+    standing: null,
     hasAttachment: true,
     downloadHref: `/c/${id}`,
     mimeType: null,

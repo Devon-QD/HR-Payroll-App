@@ -3,6 +3,7 @@ import {
   addUtcDays,
   contractsExpiringWhere,
   getHomeContractsExpiring,
+  getHomeExpiringDocuments,
   getHomePersonalChanges,
   getHomeProbationsEnding,
   getHomeStockRequests,
@@ -13,6 +14,7 @@ import {
   type HomePersonalChange,
   type HomeProbationEnding,
 } from "@/src/core/dashboard/home-lists";
+import { lastReminderDays, type ExpiringDocument } from "@/src/modules/hr/data/get-expiring-documents";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { cache } from "react";
 
@@ -41,6 +43,8 @@ import { loadHomeStockAlerts, type HomeStockAlert } from "@/src/modules/inventor
 import { NO_STOCK_REQUESTS, type StockRequestsWaiting } from "@/src/modules/inventory/data/get-request-counts";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
+export type HomeExpiringDocument = ExpiringDocument & { remindedOn: string | null };
+
 export type OperationalHomeDashboard = {
   userId: string;
   userName: string;
@@ -59,6 +63,8 @@ export type OperationalHomeDashboard = {
   absenceNotices?: { id: string; employeeId: string; employeeName: string; from: string; reason: string }[];
   /** Sick leave cases needing the viewer (leave.medical.view holders only). */
   sickCaseAlerts?: SickCaseAlert[];
+  /** HR only: documents run out or running out, with the day the person was last reminded. */
+  expiringDocuments?: HomeExpiringDocument[];
   contractsExpiring: HomeContractExpiring[];
   contractsExpiringCount: number;
   /** Current contracts ending within 30 days (subset of 90-day window). */
@@ -167,7 +173,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   const canCountOnLeave = canViewLeave && Boolean(organizationId);
 
   // Board members are payroll-only and excluded from HR counts and queues.
-  const [assetsFeatureEnabled, assetAccess, governedLeave, absenceNotices, sickCaseAlerts, probationWarningDays] = await Promise.all([
+  const [assetsFeatureEnabled, assetAccess, governedLeave, absenceNotices, sickCaseAlerts, probationWarningDays, expiringDocuments] = await Promise.all([
     isFeatureEnabled("assets"),
     getAssetAccess(),
     organizationId
@@ -183,6 +189,15 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       ? getSickCaseAlerts(organizationId, todayIsoDate()).catch(() => [])
       : [],
     getProbationWarningDays(organizationId),
+    getHomeExpiringDocuments()
+      .then(async (documents): Promise<HomeExpiringDocument[]> => {
+        const reminded = await lastReminderDays(documents.map((document) => document.id));
+        return documents.map((document) => ({ ...document, remindedOn: reminded.get(document.id) ?? null }));
+      })
+      .catch((error) => {
+        console.error("[home] expiring documents failed:", error);
+        return [];
+      }),
   ]);
   // Tiles count only assets inside the viewer's scope (scoped grants included).
   const canViewAssets = assetsFeatureEnabled && Boolean(assetAccess?.can("view"));
@@ -490,6 +505,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     pendingLeaveCount,
     absenceNotices: absenceNotices.map(({ id, employeeId, employeeName, from, reason }) => ({ id, employeeId, employeeName, from, reason })),
     sickCaseAlerts,
+    expiringDocuments,
     pendingLeaveForMe: pendingLeaveForMe.map((request) => ({
       id: request.id,
       requestNumber: request.requestNumber,

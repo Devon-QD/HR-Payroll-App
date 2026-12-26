@@ -112,6 +112,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   positions: "Position",
   "probation-reviews": "Probation review",
   duty: "Duty forms",
+  renew: "Add new copy",
   policies: "Policy",
   cases: "Case",
   qualifications: "Qualification",
@@ -225,7 +226,8 @@ const isHiddenPath = (href: string) =>
   // No list page of their own: the record they belong to comes before them.
   /^\/people\/employees\/[^/]+\/job-changes$/.test(href) ||
   href === "/me/probation-reviews" ||
-  href === "/me/duty";
+  href === "/me/duty" ||
+  /^\/me\/renew(\/[^/]+)?$/.test(href);
 
 /**
  * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader

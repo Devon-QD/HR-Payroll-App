@@ -14,6 +14,7 @@ import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire
 import { commenceScheduledEmploymentContracts } from "@/src/modules/hr/services/commence-scheduled-employment-contracts";
 import { prepareDutySignOffs } from "@/src/modules/hr/services/duty-sign-offs";
 import { notifyDutySignOffs } from "@/src/modules/hr/services/notify-duty-sign-offs";
+import { notifyExpiringDocuments } from "@/src/modules/hr/services/notify-expiring-documents";
 import { notifyContractExpiryReminders } from "@/src/modules/hr/services/notify-contract-expiry";
 import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/services/notify-correspondence-acknowledgement";
 import { closeDueLogins } from "@/src/modules/hr/services/exit-access";
@@ -122,6 +123,11 @@ const jobs: ScheduledJob[] = [
   {
     name: "contract-expiry-reminders",
     run: () => notifyContractExpiryReminders(),
+  },
+  {
+    // Licences, permits, certificates and training about to run out, or run out.
+    name: "document-expiry-reminders",
+    run: () => notifyExpiringDocuments(),
   },
   {
     name: "gratuity-ending-reminders",

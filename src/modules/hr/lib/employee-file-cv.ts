@@ -291,6 +291,8 @@ function credentialRow(item: CredentialListItem, input: CvInput): CvRow {
     ]),
     when: yearOf(item.issueDate),
     tags: compact([
+      item.standing === "replaced" ? { label: "Replaced", tone: "neutral" as const } : null,
+      item.standing === "not-needed" ? { label: "Not needed", tone: "neutral" as const } : null,
       expiryTag(item.expiryStatus),
       !item.hasAttachment ? { label: "No copy on file", tone: "warning" as const } : null,
       hrOnlyTag(input.canManage, item.employeeVisible),
@@ -327,6 +329,8 @@ function trainingRow(item: TrainingListItem, input: CvInput): CvRow {
     ]),
     when: monthYear(item.completedAt),
     tags: compact([
+      item.standing === "replaced" ? { label: "Replaced", tone: "neutral" as const } : null,
+      item.standing === "not-needed" ? { label: "Not needed", tone: "neutral" as const } : null,
       expiryTag(item.expiryStatus),
       !item.hasAttachment ? { label: "No copy on file", tone: "warning" as const } : null,
       hrOnlyTag(input.canManage, item.employeeVisible),

@@ -4,6 +4,7 @@ import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/rec
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { releaseFromHistory } from "@/src/modules/hr/services/renew-document";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -352,6 +353,7 @@ export async function deleteEmployeeTrainingRecord(
   const metadata = await getAuditRequestMetadata(formData);
 
   await prisma.$transaction(async (transaction) => {
+    await releaseFromHistory(transaction, "training", existing.id);
     await transaction.employeeTrainingRecord.delete({
       where: { id: existing.id },
     });

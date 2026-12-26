@@ -493,7 +493,7 @@ function GeneralPanel({ doc, update, workspace, canManage, catalog }: EditorProp
           </ol>
           <FieldHint>
             A probation end date that passes is shown as “confirmation not recorded”, never as a confirmation.
-            Document expiry milestones are not available: documents have no expiry dates yet.
+            Document expiry has its own reminders, set further up this page.
           </FieldHint>
         </fieldset>
       </section>

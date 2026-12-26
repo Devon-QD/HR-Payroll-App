@@ -262,3 +262,28 @@ describe("asset maintenance due", () => {
     expect(result.actions.find((a) => a.id === "assets-maintenance")).toBeUndefined();
   });
 });
+
+describe("Needs you: documents running out", () => {
+  const document = {
+    kind: "credential" as const, id: "c1", name: "Work permit", number: null, expiryDate: "2027-01-19", daysLeft: 15, createdAt: new Date(),
+    employeeId: "e1", employeeNumber: "1", employeeName: "Ana R", firstName: "Ana", positionTitle: "Officer", user: null, hasLogin: true, employeeVisible: true, remindedOn: "2027-01-02",
+  };
+
+  it("says whose, when and who was reminded, and opens the form", async () => {
+    const result = await getNeedsYouActions(dashboard({ expiringDocuments: [document] }));
+    expect(result.actions[0]).toMatchObject({
+      title: "Ana R's work permit runs out in 15 days",
+      shortTitle: "Ana R's work permit runs out",
+      reason: "Officer · 19 Jan 2027 · Ana was reminded 2 Jan 2027",
+      href: "/people/documents/expiring?add=credential-c1",
+      urgency: "medium",
+      actionLabel: "Add new copy",
+    });
+    expect(result.categories).toEqual([{ id: "documents", label: "Documents", count: 1, href: "/people/documents/expiring" }]);
+  });
+
+  it("is urgent once it has run out", async () => {
+    const result = await getNeedsYouActions(dashboard({ expiringDocuments: [{ ...document, daysLeft: -7, remindedOn: null }] }));
+    expect(result.actions[0]).toMatchObject({ title: "Ana R's work permit ran out 7 days ago", urgency: "high", reason: "Officer · 19 Jan 2027" });
+  });
+});

@@ -8,6 +8,8 @@ import {
   type CalendarEvent,
   type CalendarEventKind,
 } from "@/src/modules/hr/lib/calendar-events";
+import { getExpiringDocuments } from "@/src/modules/hr/data/get-expiring-documents";
+import { expiringListHref, expiryTitle, whoSeesDocument } from "@/src/modules/hr/lib/document-expiry";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { isoDay } from "@/src/modules/hr/lib/leave-calendar-grid";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -70,6 +72,7 @@ export async function getCalendarEvents(input: {
   const canViewContracts = capabilities.canAny("contracts.view", "contracts.manage", "people.manage");
   const canViewPayroll = capabilities.canAny("payroll.view", "payroll.manage", "payroll.setup");
   const canViewSickCases = capabilities.can("leave.medical.view");
+  const canViewDocuments = capabilities.can("people.manage");
 
   const inRange = {
     gte: new Date(`${from}T00:00:00.000Z`),
@@ -92,7 +95,7 @@ export async function getCalendarEvents(input: {
     case: { select: { employee: { select: personSelect } } },
   } as const;
 
-  const [people, probations, contracts, onboarding, offboarding, payRun] = await Promise.all([
+  const [people, probations, contracts, onboarding, offboarding, payRun, documents] = await Promise.all([
     canViewPeople
       ? prisma.employee.findMany({
           where: { ...scopeWhere, ...staffOnlyEmployeeWhere() },
@@ -161,6 +164,17 @@ export async function getCalendarEvents(input: {
           },
         })
       : Promise.resolve(null),
+    canViewDocuments
+      ? getExpiringDocuments({
+          organizationId,
+          from,
+          until: to,
+          employeeWhere: {
+            ...(input.departmentId ? { departmentId: input.departmentId } : {}),
+            ...(input.employeeIds ? { id: { in: input.employeeIds } } : {}),
+          },
+        })
+      : Promise.resolve([]),
   ]);
 
   // Sick case reminders are about the organisation's open cases, not one team.
@@ -229,6 +243,14 @@ export async function getCalendarEvents(input: {
       ...onboarding.flatMap((task) => taskRow(task, "Onboarding")),
       ...offboarding.flatMap((task) => taskRow(task, "Offboarding")),
     ],
+    documents: documents.map((document) => ({
+      id: document.id,
+      name: document.employeeName,
+      date: document.expiryDate,
+      title: expiryTitle(document),
+      detail: whoSeesDocument(document),
+      href: expiringListHref(document.kind, document.id),
+    })),
     payPeriod:
       payRun && payRunOpen && payRun.payrollPeriod.periodEnd
         ? {
@@ -251,6 +273,7 @@ export async function getCalendarEvents(input: {
   const kinds: CalendarEventKind[] = [
     ...(canViewOccasions ? (["birthday", "anniversary"] as const) : []),
     ...(canViewContracts ? (["probation", "contract"] as const) : []),
+    ...(canViewDocuments ? (["document"] as const) : []),
     ...(canViewPeople ? (["starter", "leaver"] as const) : []),
     ...(canViewPeople || events.some((event) => event.kind === "task") ? (["task"] as const) : []),
     ...(canViewPayroll ? (["payroll"] as const) : []),

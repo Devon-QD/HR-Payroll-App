@@ -5,6 +5,10 @@ import { requestCache } from "@/src/lib/request-memo";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { todayIsoDate } from "@/src/lib/today";
+import { getDocumentReminders } from "@/src/modules/hr/data/document-reminders";
+import { getExpiringDocuments, type ExpiringDocument } from "@/src/modules/hr/data/get-expiring-documents";
+import { addIsoDays, DOCUMENT_HOME_DAYS } from "@/src/modules/hr/lib/document-expiry";
 import { FIELD_LABELS } from "@/src/modules/hr/lib/employee-change-request";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
@@ -193,6 +197,33 @@ export const getHomeProbationsEnding = requestCache(async (): Promise<HomeProbat
       daysUntilEnd: daysBetween(today, contract.probationEndDate!),
       positionTitle: contractPositionTitle(contract),
     }));
+});
+
+/**
+ * Licences, permits, certificates and training HR should act on: run out, or
+ * running out within 30 days (sooner when the first reminder is later than that).
+ */
+export const getHomeExpiringDocuments = requestCache(async (): Promise<ExpiringDocument[]> => {
+  const viewer = await getHomeViewer();
+  if (!viewer?.organizationId || !viewer.capabilities.can("people.manage")) return [];
+  const { firstDays } = await getDocumentReminders(viewer.organizationId);
+  return getExpiringDocuments({
+    organizationId: viewer.organizationId,
+    until: addIsoDays(todayIsoDate(), Math.min(DOCUMENT_HOME_DAYS, firstDays)),
+  });
+});
+
+/** The viewer's own, from their first reminder on. Empty when the person is not reminded. */
+export const getOwnExpiringDocuments = requestCache(async (): Promise<ExpiringDocument[]> => {
+  const viewer = await getHomeViewer();
+  if (!viewer?.organizationId || !viewer.capabilities.employeeId || !viewer.capabilities.can("people.profile.view_own")) return [];
+  const settings = await getDocumentReminders(viewer.organizationId);
+  if (!settings.person) return [];
+  return getExpiringDocuments({
+    organizationId: viewer.organizationId,
+    until: addIsoDays(todayIsoDate(), settings.firstDays),
+    ownEmployeeId: viewer.capabilities.employeeId,
+  });
 });
 
 /** Personal details changes listed one by one on Home; the rest stay on Change requests. */

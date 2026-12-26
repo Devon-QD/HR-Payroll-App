@@ -172,7 +172,7 @@ export async function getOrgEmployeeFileCompleteness(options?: {
       },
     }),
     prisma.employeeCredential.findMany({
-      where: { employeeId: { in: employeeIds } },
+      where: { employeeId: { in: employeeIds }, renewedById: null },
       select: {
         id: true,
         employeeId: true,

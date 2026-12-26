@@ -18,8 +18,8 @@ export const NOTIFICATION_TYPES = [
   },
   {
     key: "reminders",
-    label: "Contract and probation reminders",
-    description: "Contracts and probation periods ending soon.",
+    label: "Contract, probation and document reminders",
+    description: "Contracts and probation periods ending soon, and licences, permits and certificates running out.",
   },
   {
     key: "announcements",

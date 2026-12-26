@@ -22355,6 +22355,9 @@ export const EmployeeCredentialScalarFieldEnum = {
   mimeType: 'mimeType',
   fileSize: 'fileSize',
   storedFileId: 'storedFileId',
+  renewedById: 'renewedById',
+  remindersOffAt: 'remindersOffAt',
+  remindersOffByUserId: 'remindersOffByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -22376,6 +22379,10 @@ export const EmployeeTrainingRecordScalarFieldEnum = {
   mimeType: 'mimeType',
   fileSize: 'fileSize',
   storedFileId: 'storedFileId',
+  addedByUserId: 'addedByUserId',
+  renewedById: 'renewedById',
+  remindersOffAt: 'remindersOffAt',
+  remindersOffByUserId: 'remindersOffByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
