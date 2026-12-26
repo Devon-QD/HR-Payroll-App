@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 
-import { expect, test, type Browser, type Page } from "playwright/test";
+import { expect, test, type Browser, type Page, type Locator } from "playwright/test";
 
 /**
  * Direct messages, phase 2: deleting (STAGING ONLY). run-e2e.sh runs this
@@ -48,9 +48,13 @@ async function shot(page: Page, name: string) {
 
 // The visible confirm box once its opening animation has finished: a click that
 // lands mid-animation can dismiss it instead (seen intermittently on staging).
-async function openedDialog(page: Page) {
+// A click on a page still starting up can do nothing, so it is tried again.
+async function openedDialog(page: Page, open: Locator) {
   const dialog = page.getByRole("dialog").filter({ visible: true });
-  await expect(dialog).toBeVisible();
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await open.click({ timeout: 2_000 });
+    await expect(dialog).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: SETTLE_MS });
   await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((x) => x.finished)));
   return dialog;
 }
@@ -73,8 +77,7 @@ test("delete: A deletes an hour-old message; B sees 'Message deleted'", async ({
   await a.goto(`/messages/${conversationId}`);
   const bubble = pane(a).locator(`[data-message-id="${first!.id}"]`);
   await expect(bubble).toContainText(FIRST_TEXT, { timeout: SETTLE_MS });
-  await bubble.getByRole("button", { name: "Delete message" }).click();
-  const confirmBox = await openedDialog(a);
+  const confirmBox = await openedDialog(a, bubble.getByRole("button", { name: "Delete message" }));
   await confirmBox.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(bubble.getByTestId("message-body")).toHaveText("Message deleted", { timeout: SETTLE_MS });
   await a.context().close();
@@ -95,8 +98,7 @@ test("delete: A deletes the conversation; it is gone for A and still there for B
   const a = await signedIn(browser, A);
   await a.goto(`/messages/${conversationId}`);
   await expect(pane(a)).toBeVisible({ timeout: SETTLE_MS });
-  await pane(a).getByTestId("conversation-delete").click();
-  const dialog = await openedDialog(a);
+  const dialog = await openedDialog(a, pane(a).getByTestId("conversation-delete"));
   await expect(dialog).toContainText("keeps their copy");
   await shot(a, "messages-delete-conversation-confirm-desktop");
   await dialog.getByRole("button", { name: "Delete conversation" }).click();
@@ -120,8 +122,7 @@ test("delete: B deletes it too; it is gone for B", async ({ browser }) => {
   const b = await signedIn(browser, B);
   await b.goto(`/messages/${conversationId}`);
   await expect(pane(b)).toBeVisible({ timeout: SETTLE_MS });
-  await pane(b).getByTestId("conversation-delete").click();
-  await (await openedDialog(b)).getByRole("button", { name: "Delete conversation" }).click();
+  await (await openedDialog(b, pane(b).getByTestId("conversation-delete"))).getByRole("button", { name: "Delete conversation" }).click();
   await b.waitForURL((url) => url.pathname.startsWith("/messages") && !url.pathname.includes(conversationId), { timeout: SETTLE_MS });
   await expect(listRow(b)).toHaveCount(0, { timeout: SETTLE_MS });
   expect((await b.request.get(`/api/messages/conversations/${conversationId}`)).status()).toBe(404);
