@@ -162,68 +162,6 @@ board_names="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_st
 staff_active="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
   select count(*) from hr.employees where not \"isArchived\"
     and \"employmentStatus\" in ('ACTIVE', 'ON_LEAVE') and \"workforceCategory\" <> 'BOARD'")"
-# Final pay for a leaver: one person whose contract ends early in the first month
-# with no pay run, with an open exit and a staff loan of 3,200.00. Decided and
-# approved in the browser, put on a real run, posted, then the run is deleted
-# again. Everybody else is left out of that run, so only this person changes.
-case "${E2E_SPECS:-staging-final-pay}" in *staging-final-pay*)
-  fp_month="$(staging_sql "
-    select to_char(m, 'YYYY-MM') from generate_series(date_trunc('month', now()) + interval '1 month', now() + interval '14 months', interval '1 month') m
-    where not exists (select 1 from payroll.payroll_periods p join payroll.pay_runs r on r.\"payrollPeriodId\" = p.id where p.\"periodKey\" = to_char(m, 'YYYY-MM'))
-    order by m limit 1")"
-  fp_contract="$(staging_sql "
-    select c.id from hr.employment_contracts c
-    join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"employmentStatus\" = 'ACTIVE' and e.\"workforceCategory\" <> 'BOARD'
-    where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"gratuityEligible\" and c.\"terminationDate\" is null and c.\"baseSalary\" is not null
-      and c.\"startDate\" < now() and c.\"endDate\" > ('$fp_month-15'::date + interval '60 days')
-      and not exists (select 1 from payroll.employee_gratuity_settlements g where g.\"contractId\" = c.id)
-      and not exists (select 1 from hr.employee_offboarding_cases o where o.\"employeeId\" = e.id)
-      and exists (select 1 from payroll.payslips s where s.\"employeeId\" = e.id and s.status = 'POSTED')
-      and not exists (
-        select 1 from core.users u where u.\"employeeId\" = e.id and
-          u.email in ('$admin', '$employee', '$approver', '$hr', '$registry_approver', '$desk_hr', '$cases_hr',
-                      '$asset_approver', '$people_approver', '$payroll_approver', '$gm_email',
-                      '$appraisal_outsider', '$mfa_user', '$board_email', '${early_exit_email:-}'))
-    order by exists (select 1 from core.users u where u.\"employeeId\" = e.id and u.\"isActive\") desc, c.id limit 1")"
-  [ -n "$fp_contract" ] && [ -n "$payroll_approver" ] || { echo "final-pay: no suitable person or approver"; exit 1; }
-  fp_employee="$(staging_sql "select \"employeeId\" from hr.employment_contracts where id = '$fp_contract'")"
-  fp_email="$(staging_sql "
-    select u.email from core.users u where u.\"employeeId\" = '$fp_employee' and u.\"isActive\"
-      and not exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE') limit 1")"
-  staging_sql "
-    update hr.employment_contracts set \"terminationDate\" = '$fp_month-15' where id = '$fp_contract';
-    insert into hr.employee_offboarding_cases (id, \"organizationId\", \"employeeId\", \"caseNumber\", status, \"reasonCode\", \"lastWorkingDate\", \"updatedAt\")
-    select 'e2e-final-pay-case', \"organizationId\", id, 'E2E-FINAL-PAY', 'OPEN', 'RESIGNATION', '$fp_month-15', now() from hr.employees where id = '$fp_employee';
-    insert into hr.employee_offboarding_tasks (id, \"caseId\", code, label, \"updatedAt\")
-    values ('e2e-final-pay-task', 'e2e-final-pay-case', 'FINAL_PAY_CHECK', 'Final pay', now());
-    insert into payroll.payroll_component_definitions (id, \"organizationId\", code, name, kind, category, \"updatedAt\")
-    select 'e2e-final-pay-loan', \"organizationId\", 'E2E_STAFF_LOAN', 'Staff loan', 'DEDUCTION', 'LOAN', now() from hr.employees where id = '$fp_employee';
-    insert into payroll.employee_payroll_recurring_items (id, \"organizationId\", \"employeeId\", \"definitionId\", amount, \"remainingBalance\", \"startDate\", \"updatedAt\")
-    select 'e2e-final-pay-item', \"organizationId\", id, 'e2e-final-pay-loan', 400, 3200, '$fp_month-01', now() from hr.employees where id = '$fp_employee'" >/dev/null
-  fp_is() { [ "$(staging_sql "$1")" = "$2" ] || { echo "FAILED: final-pay: $3 (got $(staging_sql "$1"))"; exit 1; }; }
-  fp_phase=decide playwright e2e/staging-final-pay.spec.ts
-  fp_run="$(staging_sql "select \"payRunId\" from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case'")"
-  [ -n "$fp_run" ] || { echo "FAILED: final-pay: not put on the pay run"; exit 1; }
-  fp_is "select status from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract'" SCHEDULED "gratuity should be on the run"
-  fp_is "select count(*) from payroll.payroll_line_items where \"payRunId\" = '$fp_run' and \"employeeId\" = '$fp_employee' and code = 'GRATUITY'" 1 "one gratuity line"
-  # Only this person is paid by the test run.
-  staging_sql "update payroll.payslips set status = 'EXCLUDED' where \"payRunId\" = '$fp_run' and \"employeeId\" <> '$fp_employee'" >/dev/null
-  fp_phase=pay playwright e2e/staging-final-pay.spec.ts
-  fp_is "select status from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case'" PAID "should be paid"
-  fp_is "select status from hr.employee_offboarding_tasks where id = 'e2e-final-pay-task'" COMPLETED "the leaving task should close itself"
-  fp_is "select \"remainingBalance\" from payroll.employee_payroll_recurring_items where id = 'e2e-final-pay-item'" 0.00 "the loan should be fully paid"
-  fp_is "select status from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract'" PAID "gratuity should be paid"
-  fp_is "select (f.figures->>'netPay')::numeric = s.\"netPay\" from payroll.final_pays f join payroll.payslips s on s.id = f.\"payslipId\" where f.\"offboardingCaseId\" = 'e2e-final-pay-case'" t "the amount paid is the amount approved"
-  staging_sql "update payroll.payslips set \"releasedAt\" = now() where \"payRunId\" = '$fp_run' and \"employeeId\" = '$fp_employee'" >/dev/null
-  fp_phase=undo playwright e2e/staging-final-pay.spec.ts
-  fp_is "select status from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case'" DRAFT "should be back with payroll"
-  fp_is "select status from hr.employee_offboarding_tasks where id = 'e2e-final-pay-task'" PENDING "the leaving task should open again"
-  fp_is "select \"remainingBalance\" from payroll.employee_payroll_recurring_items where id = 'e2e-final-pay-item'" 3200.00 "the loan balance should be put back"
-  fp_is "select count(*) from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract' and status in ('CALCULATED', 'ESTIMATED') and \"approvedAt\" is null" 1 "gratuity should be waiting again"
-  fp_phase=""
-  echo "final-pay: decided, approved, paid to the cent, stated and put back" ;;
-esac
-
 # Board numbering and deleting a person (v0.51.0): the next staff and Board
 # numbers, and a staff member with a posted payslip (not the admin's own
 # record) whose delete must be refused.
@@ -513,6 +451,68 @@ esac
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
 playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-duty.spec.ts e2e/staging-long-forms.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-payroll-screens.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-lifecycle.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-people-directory.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-bank-second-person.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-settings-menu.spec.ts e2e/staging-deletion.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-leave-register.spec.ts e2e/staging-leave-no-double.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-gratuity-undo.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-finance-safety.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-home-cards-more.spec.ts e2e/staging-home-four.spec.ts e2e/staging-approval-lists.spec.ts e2e/staging-leave-phones.spec.ts e2e/staging-home-clear-day.spec.ts e2e/staging-home-graphs.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-inventory.spec.ts e2e/staging-employee-file-cv.spec.ts e2e/staging-lists-overviews.spec.ts e2e/staging-baseline.spec.ts}
+
+# Final pay for a leaver: one person whose contract ends early in the first month
+# with no pay run, with an open exit and a staff loan of 3,200.00. Decided and
+# approved in the browser, put on a real run, posted, then the run is deleted
+# again. Everybody else is left out of that run, so only this person changes.
+case "${E2E_SPECS:-staging-final-pay}" in *staging-final-pay*)
+  fp_month="$(staging_sql "
+    select to_char(m, 'YYYY-MM') from generate_series(date_trunc('month', now()) + interval '1 month', now() + interval '14 months', interval '1 month') m
+    where not exists (select 1 from payroll.payroll_periods p join payroll.pay_runs r on r.\"payrollPeriodId\" = p.id where p.\"periodKey\" = to_char(m, 'YYYY-MM'))
+    order by m limit 1")"
+  fp_contract="$(staging_sql "
+    select c.id from hr.employment_contracts c
+    join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"employmentStatus\" = 'ACTIVE' and e.\"workforceCategory\" <> 'BOARD'
+    where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"gratuityEligible\" and c.\"terminationDate\" is null and c.\"baseSalary\" is not null
+      and c.\"startDate\" < now() and c.\"endDate\" > ('$fp_month-15'::date + interval '60 days')
+      and not exists (select 1 from payroll.employee_gratuity_settlements g where g.\"contractId\" = c.id)
+      and not exists (select 1 from hr.employee_offboarding_cases o where o.\"employeeId\" = e.id)
+      and exists (select 1 from payroll.payslips s where s.\"employeeId\" = e.id and s.status = 'POSTED')
+      and not exists (
+        select 1 from core.users u where u.\"employeeId\" = e.id and
+          u.email in ('$admin', '$employee', '$approver', '$hr', '$registry_approver', '$desk_hr', '$cases_hr',
+                      '$asset_approver', '$people_approver', '$payroll_approver', '$gm_email',
+                      '$appraisal_outsider', '$mfa_user', '$board_email', '${early_exit_email:-}'))
+    order by exists (select 1 from core.users u where u.\"employeeId\" = e.id and u.\"isActive\") desc, c.id limit 1")"
+  [ -n "$fp_contract" ] && [ -n "$payroll_approver" ] || { echo "final-pay: no suitable person or approver"; exit 1; }
+  fp_employee="$(staging_sql "select \"employeeId\" from hr.employment_contracts where id = '$fp_contract'")"
+  fp_email="$(staging_sql "
+    select u.email from core.users u where u.\"employeeId\" = '$fp_employee' and u.\"isActive\"
+      and not exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE') limit 1")"
+  staging_sql "
+    update hr.employment_contracts set \"terminationDate\" = '$fp_month-15' where id = '$fp_contract';
+    insert into hr.employee_offboarding_cases (id, \"organizationId\", \"employeeId\", \"caseNumber\", status, \"reasonCode\", \"lastWorkingDate\", \"updatedAt\")
+    select 'e2e-final-pay-case', \"organizationId\", id, 'E2E-FINAL-PAY', 'OPEN', 'RESIGNATION', '$fp_month-15', now() from hr.employees where id = '$fp_employee';
+    insert into hr.employee_offboarding_tasks (id, \"caseId\", code, label, \"updatedAt\")
+    values ('e2e-final-pay-task', 'e2e-final-pay-case', 'FINAL_PAY_CHECK', 'Final pay', now());
+    insert into payroll.payroll_component_definitions (id, \"organizationId\", code, name, kind, category, \"updatedAt\")
+    select 'e2e-final-pay-loan', \"organizationId\", 'E2E_STAFF_LOAN', 'Staff loan', 'DEDUCTION', 'LOAN', now() from hr.employees where id = '$fp_employee';
+    insert into payroll.employee_payroll_recurring_items (id, \"organizationId\", \"employeeId\", \"definitionId\", amount, \"remainingBalance\", \"startDate\", \"updatedAt\")
+    select 'e2e-final-pay-item', \"organizationId\", id, 'e2e-final-pay-loan', 400, 3200, '$fp_month-01', now() from hr.employees where id = '$fp_employee'" >/dev/null
+  fp_is() { [ "$(staging_sql "$1")" = "$2" ] || { echo "FAILED: final-pay: $3 (got $(staging_sql "$1"))"; exit 1; }; }
+  fp_phase=decide playwright e2e/staging-final-pay.spec.ts
+  fp_run="$(staging_sql "select \"payRunId\" from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case'")"
+  [ -n "$fp_run" ] || { echo "FAILED: final-pay: not put on the pay run"; exit 1; }
+  fp_is "select status from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract'" SCHEDULED "gratuity should be on the run"
+  fp_is "select count(*) from payroll.payroll_line_items where \"payRunId\" = '$fp_run' and \"employeeId\" = '$fp_employee' and code = 'GRATUITY'" 1 "one gratuity line"
+  # Only this person is paid by the test run.
+  staging_sql "update payroll.payslips set status = 'EXCLUDED' where \"payRunId\" = '$fp_run' and \"employeeId\" <> '$fp_employee'" >/dev/null
+  fp_phase=pay playwright e2e/staging-final-pay.spec.ts
+  fp_is "select status from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case'" PAID "should be paid"
+  fp_is "select status from hr.employee_offboarding_tasks where id = 'e2e-final-pay-task'" COMPLETED "the leaving task should close itself"
+  fp_is "select \"remainingBalance\" from payroll.employee_payroll_recurring_items where id = 'e2e-final-pay-item'" 0.00 "the loan should be fully paid"
+  fp_is "select status from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract'" PAID "gratuity should be paid"
+  fp_is "select (f.figures->>'netPay')::numeric = s.\"netPay\" from payroll.final_pays f join payroll.payslips s on s.id = f.\"payslipId\" where f.\"offboardingCaseId\" = 'e2e-final-pay-case'" t "the amount paid is the amount approved"
+  staging_sql "update payroll.payslips set \"releasedAt\" = now() where \"payRunId\" = '$fp_run' and \"employeeId\" = '$fp_employee'" >/dev/null
+  fp_phase=undo playwright e2e/staging-final-pay.spec.ts
+  fp_is "select status from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case'" DRAFT "should be back with payroll"
+  fp_is "select status from hr.employee_offboarding_tasks where id = 'e2e-final-pay-task'" PENDING "the leaving task should open again"
+  fp_is "select \"remainingBalance\" from payroll.employee_payroll_recurring_items where id = 'e2e-final-pay-item'" 3200.00 "the loan balance should be put back"
+  fp_is "select count(*) from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract' and status in ('CALCULATED', 'ESTIMATED') and \"approvedAt\" is null" 1 "gratuity should be waiting again"
+  fp_phase=""
+  echo "final-pay: decided, approved, paid to the cent, stated and put back" ;;
+esac
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database
