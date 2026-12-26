@@ -5,6 +5,7 @@ import {
   STALE_EDIT_MESSAGE,
   assertClaimed,
   concurrencyAwareErrorMessage,
+  expectedErrorMessage,
   isDeadlockError,
   isUniqueConstraintError,
   lockAdvisoryXact,
@@ -105,5 +106,13 @@ describe("concurrencyAwareErrorMessage", () => {
 
   it("falls back for non-errors", () => {
     expect(concurrencyAwareErrorMessage("boom", "Fallback")).toBe("Fallback");
+  });
+});
+
+describe("expectedErrorMessage", () => {
+  it("keeps words written for the reader and never passes on technical text", () => {
+    expect(expectedErrorMessage(new ConcurrentChangeError("Moved on."))).toBe("Moved on.");
+    expect(expectedErrorMessage(new Error("Can't reach database server at 10.0.0.1:5432"))).toBeNull();
+    expect(expectedErrorMessage("boom")).toBeNull();
   });
 });

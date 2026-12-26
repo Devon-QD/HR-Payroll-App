@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { ConcurrentChangeError } from "@/src/lib/db-concurrency";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 
 /**
@@ -29,7 +30,7 @@ export async function recordNisBenefitTakenForPayRun(
   });
   const takenElsewhere = offsets.find((offset) => offset.paidPayRunId && offset.paidPayRunId !== input.payRunId);
   if (takenElsewhere) {
-    throw new Error(`The NIS benefit for ${takenElsewhere.leaveRequest.leaveType.name} was already taken off on another run. Recalculate this run, then post it.`);
+    throw new ConcurrentChangeError(`The NIS benefit for ${takenElsewhere.leaveRequest.leaveType.name} was already taken off on another run. Recalculate this run, then post it.`);
   }
   const { count } = await transaction.nisBenefitOffset.updateMany({
     where: { id: { in: [...ids] }, paidPayRunId: null },

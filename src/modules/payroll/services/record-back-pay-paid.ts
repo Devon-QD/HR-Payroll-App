@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { ConcurrentChangeError } from "@/src/lib/db-concurrency";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 
 /**
@@ -28,7 +29,7 @@ export async function recordBackPayPaidForPayRun(
   });
   const paidElsewhere = decisions.find((decision) => decision.paidPayRunId && decision.paidPayRunId !== input.payRunId);
   if (paidElsewhere) {
-    throw new Error(`Back pay for ${paidElsewhere.payrollPeriod.name} was already paid on another run. Recalculate this run, then post it.`);
+    throw new ConcurrentChangeError(`Back pay for ${paidElsewhere.payrollPeriod.name} was already paid on another run. Recalculate this run, then post it.`);
   }
   const { count } = await transaction.backPayDecision.updateMany({
     where: { id: { in: [...ids] }, paidPayRunId: null },

@@ -38,9 +38,11 @@ describe.skipIf(!url)("Records & Governance R2 (database)", () => {
       payroll: await import("@/src/modules/registry/services/registry-payroll-check"),
       admin: await import("@/src/modules/numbering/services/numbering-admin-service"),
     };
-    const users = await m.prisma.user.findMany({ take: 2, orderBy: { createdAt: "asc" }, select: { id: true } });
-    userA = users[0]!.id;
-    userB = users[1]!.id;
+    const code = randomUUID().slice(0, 8);
+    const org = await m.prisma.organization.create({ data: { code, name: `Registry people ${code}` } });
+    const person = (firstName: string) => m.prisma.user.create({ data: { organizationId: org.id, email: `${firstName}-${code}@example.test`, firstName, lastName: "Tester" } });
+    userA = (await person("ada")).id;
+    userB = (await person("bo")).id;
   });
 
   type Viewer = import("@/src/modules/registry/data/registry-access").RegistryViewer;
@@ -198,7 +200,7 @@ describe.skipIf(!url)("Records & Governance R2 (database)", () => {
     // A viewer who can only edit their own references cannot link someone else's.
     const narrow = viewer(org.id, { userId: userB, canEdit: false, canManage: false, canViewAll: true });
     await expect(m.links.addLink(narrow, { recordId, targetType: "DEPARTMENT", targetId: (await m.prisma.department.findFirstOrThrow({ where: { organizationId: org.id } })).id }, {})).rejects.toThrow(
-      "cannot change the links",
+      "don't have access to change the links",
     );
   });
 

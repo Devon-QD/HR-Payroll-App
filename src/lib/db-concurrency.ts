@@ -97,13 +97,10 @@ export function isDeadlockError(error: unknown): boolean {
 }
 
 /**
- * Message for catch blocks in server actions: keeps intentional errors,
- * translates Prisma race failures, and hides raw driver text.
+ * Plain words for a failure we expect (somebody else got there first), or null
+ * for anything else, whose own text may be technical.
  */
-export function concurrencyAwareErrorMessage(
-  error: unknown,
-  fallback: string,
-): string {
+export function expectedErrorMessage(error: unknown): string | null {
   if (error instanceof ConcurrentChangeError) {
     return error.message;
   }
@@ -113,5 +110,17 @@ export function concurrencyAwareErrorMessage(
   if (isRecordNotFoundError(error)) {
     return "This record was changed or removed by someone else. Refresh and try again.";
   }
-  return error instanceof Error ? error.message : fallback;
+  return null;
+}
+
+/**
+ * Message for catch blocks whose services throw errors worded for the reader:
+ * translates race failures and shows any other error's own text. Where that
+ * text could be technical, use expectedErrorMessage with a plain fallback.
+ */
+export function concurrencyAwareErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  return expectedErrorMessage(error) ?? (error instanceof Error ? error.message : fallback);
 }

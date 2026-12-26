@@ -15,6 +15,7 @@ import {
   ConcurrentChangeError,
   assertClaimed,
   concurrencyAwareErrorMessage,
+  expectedErrorMessage,
   lockAdvisoryXact,
 } from "@/src/lib/db-concurrency";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
@@ -2574,10 +2575,9 @@ export async function postPayRun(
     console.error("postPayRun failed:", error);
     return {
       status: "error",
-      message: concurrencyAwareErrorMessage(
-        error,
-        "Could not post the pay run.",
-      ),
+      message:
+        expectedErrorMessage(error) ??
+        "The pay run wasn't posted, and nobody's pay was changed. Try again in a minute. If it keeps happening, tell your administrator.",
     };
   }
 

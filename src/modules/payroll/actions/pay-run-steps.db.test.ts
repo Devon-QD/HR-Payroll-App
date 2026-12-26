@@ -358,7 +358,7 @@ describe.skipIf(!url)("A pay run from start to finish (database)", () => {
     const before = await load(id);
     browser.failAudit = "Posted pay run";
     await as("fin");
-    expect(await press(runs.postPayRun, { payRunId: id })).toMatchObject({ status: "error" });
+    refused(await press(runs.postPayRun, { payRunId: id }), "The pay run wasn't posted, and nobody's pay was changed.");
     const after = await load(id);
     expect(after).toMatchObject({ status: "APPROVED", approvedById: org.user.gm, postedAt: null, payrollPeriod: { status: "OPEN" } });
     expect(after.payslips.map((slip) => slip.status)).toEqual(before.payslips.map(() => "DRAFT"));
