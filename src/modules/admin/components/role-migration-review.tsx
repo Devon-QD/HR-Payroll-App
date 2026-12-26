@@ -451,10 +451,10 @@ function RetirementRow({
           </Badge>
         </div>
       </td>
-      <td className="px-3 py-3 text-xs">
+      <td data-label="Replaced by" className="px-3 py-3 text-xs">
         {row.replacements.map((code) => nameByCode.get(code) ?? code).join(" + ")}
       </td>
-      <td className="px-3 py-3 text-xs">
+      <td data-label="Impact" className="px-3 py-3 text-xs">
         <div className="max-w-md space-y-1">
           <p>{row.holders.length} active holder(s).</p>
           {row.dependentUserNames.length > 0 ? (
@@ -476,7 +476,7 @@ function RetirementRow({
             : null}
         </div>
       </td>
-      <td className="px-3 py-3">
+      <td data-label="" className="px-3 py-3">
         {row.isActive && row.canRetire ? (
           open ? (
             <form onSubmit={action} className="w-72 space-y-2">

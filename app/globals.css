@@ -2673,27 +2673,34 @@ a.nx-home-status:focus-visible {
     width: auto !important;
     max-width: none !important;
     padding: 0.125rem 0 !important;
+    border: 0 !important;
+    background: none !important;
     text-align: left !important;
     white-space: normal !important;
     overflow-wrap: anywhere;
   }
+  /*
+   * The name on the left, everything in the cell on the right. The name is a
+   * float that takes no width (its margins cancel it), so text and links in
+   * the cell stay on one line, and a long name still makes the row taller.
+   */
   .phone-cards > * > tr > [data-label]:not([data-label=""]) {
-    display: grid;
-    grid-template-columns: minmax(6.5rem, 2fr) minmax(0, 3fr);
-    column-gap: 1rem;
-    align-items: baseline;
-    padding-block: 0.25rem !important;
+    display: flow-root;
+    padding: 0.1875rem 0 0.1875rem 40% !important;
+    text-align: right !important;
   }
   .phone-cards > * > tr > [data-label]:not([data-label=""])::before {
     content: attr(data-label);
-    grid-row: 1 / span 9;
+    float: left;
+    width: 60%;
+    margin: 0 6.667% 0 -66.667%;
+    text-align: left;
     font-size: 0.8125rem;
     font-weight: 400;
     color: var(--muted-foreground);
   }
-  /* Everything in the cell stays in the value column. */
-  .phone-cards > * > tr > [data-label]:not([data-label=""]) > * { grid-column: 2; justify-self: start; text-align: left; }
+  .phone-cards > * > tr > [data-label]:not([data-label=""]) > .flex { justify-content: flex-end; }
   /* The heading comes first, also where its column is further along. */
   .phone-cards > * > tr > :not([data-label]) { order: -1; }
-  .phone-cards > * > tr > td:empty { display: none; }
+  .phone-cards > * > tr > :is(td, th):empty { display: none !important; }
 }

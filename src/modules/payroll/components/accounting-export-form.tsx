@@ -45,12 +45,12 @@ export function AccountingExportForm({ settings, canChange }: { settings: Accoun
           <p className="font-medium text-heading">{info.label}</p>
           <p className="text-xs text-muted-foreground">{info.hint}</p>
         </td>
-        <td className="py-2 pr-3 text-xs text-muted-foreground">{info.side === "debit" ? "Debit" : "Credit"}</td>
-        <td className="w-32 py-2 pr-3">
+        <td data-label="Side" className="py-2 pr-3 text-xs text-muted-foreground">{info.side === "debit" ? "Debit" : "Credit"}</td>
+        <td data-label="Code" className="w-32 py-2 pr-3">
           <Input name={`${key}.code`} defaultValue={ref.code} disabled={disabled} aria-label={`${info.label} account code`} autoComplete="off" data-testid={`account-${key}-code`} />
           <FieldError message={errors[`${key}.code`]} />
         </td>
-        <td className="py-2">
+        <td data-label="Account name" className="py-2">
           <Input name={`${key}.name`} defaultValue={ref.name} disabled={disabled} aria-label={`${info.label} account name`} autoComplete="off" data-testid={`account-${key}-name`} />
           <FieldError message={errors[`${key}.name`]} />
         </td>

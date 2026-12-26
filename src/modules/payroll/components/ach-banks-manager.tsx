@@ -290,19 +290,19 @@ function AchBankRow({
       </td>
       {!canManage ? (
         <>
-          <td className="px-3 py-3 font-mono text-xs">
+          <td data-label="Routing" className="px-3 py-3 font-mono text-xs">
             {institution.routingCode ?? "—"}
           </td>
-          <td className="px-3 py-3 text-xs">
+          <td data-label="Account length" className="px-3 py-3 text-xs">
             {institution.accountNumberMinLength ?? "—"}–
             {institution.accountNumberMaxLength ?? "—"}
           </td>
-          <td className="px-3 py-3">
+          <td data-label="Flags" className="px-3 py-3">
             <FlagBadges institution={institution} />
           </td>
         </>
       ) : (
-        <td className="px-3 py-3" colSpan={4}>
+        <td data-label="" className="px-3 py-3" colSpan={4}>
           <form
             onSubmit={formAction}
             className="grid gap-2 md:grid-cols-6 md:items-end"

@@ -31,12 +31,12 @@ function QuestionRow({ question, year, canChange }: { question: Td4StartQuestion
         <p className="font-medium">{question.employeeName}</p>
         <p className="text-xs text-muted-foreground">{question.employeeNumber}</p>
       </td>
-      <td className="py-2 pr-3 text-xs text-muted-foreground">
+      <td data-label="Dates" className="py-2 pr-3 text-xs text-muted-foreground">
         Hired {question.hireDate ? formatDisplayDate(new Date(`${question.hireDate}T12:00:00Z`)) : "—"}
         <br />
         First EdgeConnect payslip: {question.firstPaidMonth}
       </td>
-      <td className="py-2 pr-3">
+      <td data-label="Answer" className="py-2 pr-3">
         {answer === null && !question.hasOpeningBalance ? (
           <Badge variant="warning">Needs an answer</Badge>
         ) : answer === false ? (
@@ -55,7 +55,7 @@ function QuestionRow({ question, year, canChange }: { question: Td4StartQuestion
         )}
         <p className="text-xs text-muted-foreground">Weeks counted from {formatDisplayDate(new Date(`${question.paidFrom}T12:00:00Z`))}</p>
       </td>
-      <td className="py-2 text-right">
+      <td data-label="" className="py-2 text-right">
         {canChange ? (
           <form onSubmit={onSubmit} className="inline-flex flex-wrap justify-end gap-2">
             <input type="hidden" name="employeeId" value={question.employeeId} />

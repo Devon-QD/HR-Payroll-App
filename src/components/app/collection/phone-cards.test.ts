@@ -33,17 +33,18 @@ function unlabelled(path: string): string[] {
     for (const cell of cells.slice(1)) {
       // An empty cell is hidden, and a person's number and name head the card wherever they stand.
       const text = cell.getText();
-      if (attribute(cell, "data-label") || ts.isJsxSelfClosingElement(cell) || /[eE]mployee(Name|Number)/.test(text)) continue;
+      if (attribute(cell, "data-label") || ts.isJsxSelfClosingElement(cell) || /[eE]mployee(Name|Number)|line\.surname/.test(text)) continue;
       missing.push(`${path}:${source.getLineAndCharacterOfPosition(cell.getStart()).line + 1}`);
     }
   };
-  const walk = (node: ts.Node, inTable: boolean): void => {
+  // A row outside any table belongs to a row component of this file's cards.
+  const walk = (node: ts.Node, cards: boolean): void => {
     if (name(node) === "thead") return;
-    if (inTable && name(node) === "tr") return inRow(node);
-    const cards = name(node) === "table" ? (attribute(node, "className")?.getText().includes("phone-cards") ?? false) : inTable;
-    ts.forEachChild(node, (child) => walk(child, cards));
+    if (cards && /^tr$|Row$/.test(name(node))) return inRow(node);
+    const inside = name(node) === "table" ? (attribute(node, "className")?.getText().includes("phone-cards") ?? false) : cards;
+    ts.forEachChild(node, (child) => walk(child, inside));
   };
-  walk(source, false);
+  walk(source, true);
   return missing;
 }
 

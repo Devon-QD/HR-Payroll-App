@@ -166,17 +166,17 @@ function DefinitionRow({
   return (
     <tr className="border-b align-top">
       <td className="px-3 py-3 font-mono text-xs">{definition.code}</td>
-      <td className="px-3 py-3">
+      <td data-label="Name" className="px-3 py-3">
         <p className="font-medium">{definition.name}</p>
       </td>
-      <td className="px-3 py-3 text-xs">
+      <td data-label="Category" className="px-3 py-3 text-xs">
         {categoryLabel(definition.category)}
       </td>
-      <td className="px-3 py-3 text-xs">{definition.kind}</td>
-      <td className="px-3 py-3 text-xs">
+      <td data-label="Kind" className="px-3 py-3 text-xs">{definition.kind}</td>
+      <td data-label="Tax" className="px-3 py-3 text-xs">
         {taxTreatmentLabel(definition.taxTreatment)}
       </td>
-      <td className="px-3 py-3 text-xs">
+      <td data-label="Default" className="px-3 py-3 text-xs">
         {definition.defaultAmount != null ? (
           <MoneyAmount
             value={definition.defaultAmount}
@@ -187,7 +187,7 @@ function DefinitionRow({
           "—"
         )}
       </td>
-      <td className="px-3 py-3">
+      <td data-label="Status" className="px-3 py-3">
         <Badge variant={definition.isActive ? "success" : "secondary"}>
           {definition.isActive ? "Active" : "Inactive"}
         </Badge>
@@ -197,9 +197,9 @@ function DefinitionRow({
           </Badge>
         ) : null}
       </td>
-      <td className="px-3 py-3 text-xs">{definition.assignmentCount}</td>
+      <td data-label="Assignments" className="px-3 py-3 text-xs">{definition.assignmentCount}</td>
       {canManage ? (
-        <td className="px-3 py-3">
+        <td data-label="Edit" className="px-3 py-3">
           <Button
             type="button"
             variant="outline"
