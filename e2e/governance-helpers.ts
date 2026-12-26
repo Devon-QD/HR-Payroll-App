@@ -13,6 +13,8 @@ export function week(offsetWeeks = 8) {
 export async function applyForLeave(page: Page, offsetWeeks?: number, shot: (name: string) => Promise<unknown> = async () => {}): Promise<string> {
   const { from, to } = week(offsetWeeks);
   await page.goto("/me/leave/new");
+  // The form arrives after the page: looking for its fields too early skips them.
+  await expect(page.locator('input[name="startDate"]:not([type=hidden])').first()).toBeVisible({ timeout: 30_000 });
   for (let step = 0; step < 8; step += 1) {
     const type = page.getByRole("button", { name: /vacation/i }).or(page.getByRole("radio", { name: /vacation/i })).filter({ visible: true }).first();
     if (await type.isVisible().catch(() => false)) await type.click();
