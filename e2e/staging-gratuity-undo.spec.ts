@@ -35,7 +35,7 @@ async function listRow(page: Page, path: string) {
 }
 
 test("an approval given by mistake can be undone, worked out again and approved again", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   await signIn(page);
   await page.goto(`${FREE}?tab=gratuity`);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
@@ -85,6 +85,45 @@ test("an approval given by mistake can be undone, worked out again and approved 
   await expect(row.getByRole("button", { name: "Approve" })).toBeVisible();
   await page.goto("/payroll/runs/e2e-undo-draft");
   await expect(page.locator("main")).not.toContainText("Contract gratuity");
+
+  // On the run again: leaving the person out says their gratuity is not paid,
+  // and taking its line off frees it, still approved.
+  const again = await listRow(page, FREE);
+  await again.getByRole("button", { name: "Approve" }).click();
+  await again.locator('select[name="payRunId"]').selectOption("e2e-undo-draft");
+  await again.getByRole("button", { name: "Schedule" }).click();
+  await expect(again).toContainText("SCHEDULED");
+
+  await page.goto("/payroll/runs/e2e-undo-draft/payslips");
+  const main = page.locator("main");
+  const slip = main.locator('button[aria-controls^="payslip-row-"]').first();
+  const open = async () => {
+    if ((await slip.getAttribute("aria-expanded")) !== "true") await slip.click();
+  };
+  await open();
+  await main.getByRole("button", { name: "Exclude", exact: true }).click();
+  await expect(main).toContainText("Their gratuity is not paid while they are left out.");
+  await main.getByLabel("Exclusion reason (required)").fill("Checking the amount");
+  await shot(page, "leave-out");
+  await main.getByRole("button", { name: "Confirm exclude" }).click();
+  await expect(main.getByRole("heading", { name: "Excluded from this run" })).toBeVisible();
+  await open();
+  await expect(main).toContainText("it stays approved and waits for another pay run");
+  await shot(page, "left-out");
+  await main.getByRole("button", { name: "Re-include" }).click();
+  await expect(main.getByRole("heading", { name: "Excluded from this run" })).toHaveCount(0);
+
+  await open();
+  await main.getByRole("button", { name: "Remove", exact: true }).first().click();
+  const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await expect(confirm).toContainText("The gratuity stays approved");
+  await shot(page, "remove-line");
+  await confirm.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.getByText(/Gratuity taken off this pay run, with any tax on it\. It is still approved/)).toBeVisible();
+  await expect(main).not.toContainText("Contract gratuity");
+  const freed = await listRow(page, FREE);
+  await expect(freed).toContainText("APPROVED");
+  await expect(freed.getByRole("button", { name: "Schedule" })).toBeVisible();
 });
 
 test("it is refused while the gratuity is on an approved pay run", async ({ page }) => {
