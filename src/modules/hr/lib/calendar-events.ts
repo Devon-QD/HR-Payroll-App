@@ -2,6 +2,7 @@
  * What the leave calendar can show besides leave, and the switches that turn
  * each kind on or off. Client-safe and free of Prisma so it can be tested.
  */
+import { LEAVE_COLOURS } from "@/src/modules/hr/lib/leave-colours";
 
 export const CALENDAR_KINDS = [
   "vacation",
@@ -47,10 +48,10 @@ export const CALENDAR_KIND_LABELS: Record<CalendarKind, string> = {
 
 /** Accent per kind. The leave ones match the leave bars. */
 export const CALENDAR_KIND_COLOURS: Record<CalendarKind, string> = {
-  vacation: "#0d9488",
-  sick: "#e11d48",
-  personal: "#0284c7",
-  "other-leave": "#d97706",
+  vacation: LEAVE_COLOURS.vacation,
+  sick: LEAVE_COLOURS.sick,
+  personal: LEAVE_COLOURS.personal,
+  "other-leave": LEAVE_COLOURS.other,
   holiday: "#ca8a04",
   birthday: "#db2777",
   anniversary: "#7c3aed",
@@ -61,7 +62,7 @@ export const CALENDAR_KIND_COLOURS: Record<CalendarKind, string> = {
   leaver: "#475569",
   task: "#4f46e5",
   payroll: "#4d7c0f",
-  "sick-case": "#be123c",
+  "sick-case": LEAVE_COLOURS.sick,
 };
 
 /** A one-day item on the calendar. Start and end match so it lays out like leave. */

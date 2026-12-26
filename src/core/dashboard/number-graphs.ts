@@ -26,7 +26,8 @@ export type ColumnsGraph = GraphBase & {
 };
 export type WeekGraph = GraphBase & {
   kind: "week";
-  days: { label: string; count: number; when: "past" | "today" | "later" }[];
+  /** `colours`: the leave colour of each person away, one for each of `count`. */
+  days: { label: string; count: number; colours: string[]; when: "past" | "today" | "later" }[];
 };
 export type WaitingGraph = GraphBase & {
   kind: "waiting";
@@ -117,14 +118,22 @@ export function payrollGraph(posted: { label: string; month: string | null; gros
   };
 }
 
-export type LeaveSpan = { employeeId: string; name: string; startDate: string; endDate: string };
+export type LeaveSpan = {
+  employeeId: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  /** The type of leave, by name, and its shared colour. */
+  leaveType: string;
+  colour: string;
+};
 
-/** Everyone away on `day`, once each. */
-function awayOn(leave: LeaveSpan[], day: string): string[] {
-  const names = new Map(
-    leave.filter((row) => row.startDate <= day && row.endDate >= day).map((row) => [row.employeeId, row.name]),
+/** Everyone away on `day`, once each, people on the same kind of leave together. */
+function awayOn(leave: LeaveSpan[], day: string): LeaveSpan[] {
+  const people = new Map(
+    leave.filter((row) => row.startDate <= day && row.endDate >= day).map((row) => [row.employeeId, row]),
   );
-  return [...names.values()];
+  return [...people.values()].sort((a, b) => a.leaveType.localeCompare(b.leaveType));
 }
 
 /** How many people have approved leave in the seven days from `weekStart`. */
@@ -144,22 +153,27 @@ export function leaveWeekGraph(leave: LeaveSpan[], weekStart: string, today: str
       date,
       label: new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(at),
       full: new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(at),
-      names: awayOn(leave, date),
+      people: awayOn(leave, date),
     };
   });
   return {
     kind: "week",
-    words: `People on approved leave each day this week: ${days.map((day) => `${day.label} ${day.names.length}`).join(", ")}`,
+    words: `People on approved leave each day this week: ${days.map((day) => `${day.label} ${day.people.length}`).join(", ")}`,
     days: days.map((day) => ({
       label: day.label,
-      count: day.names.length,
+      count: day.people.length,
+      colours: day.people.map((person) => person.colour),
       when: day.date === today ? "today" : day.date > today ? "later" : "past",
     })),
     spots: days.map((day) => {
       const when = day.date === today ? "Today" : day.full;
       return {
-        value: String(day.names.length),
-        note: day.names.length === 0 ? `${when}: nobody away.` : `${when}: ${joinNames(day.names)}.`,
+        value: String(day.people.length),
+        // The words behind the colours of the dots.
+        note:
+          day.people.length === 0
+            ? `${when}: nobody away.`
+            : `${when}: ${joinNames(day.people.map((person) => person.name))}. ${joinNames([...new Set(day.people.map((person) => person.leaveType))])}.`,
       };
     }),
   };
@@ -235,11 +249,12 @@ export function timelineGraph(input: {
     spots: placed.map((dot) => {
       const first = dot.people[0]!;
       const late = first.days < 0;
+      const soon = first.days <= input.soonDays;
       const names = joinNames(dot.people.map((person) => person.name));
       return {
         value: daysWords(first.days),
         note: `${names}: ${late ? input.late : input.ending}.`,
-        tone: late ? "danger" : "default",
+        tone: late ? "danger" : soon ? "warning" : "default",
       };
     }),
   };

@@ -53,6 +53,8 @@ export type ComingUpItem = {
   title: string;
   detail: string;
   href: string | null;
+  /** The shared colour of the leave, when somebody is away. */
+  leaveColour?: string;
   /** Set when the row is about one person. */
   employeeId?: string;
   personName?: string;
@@ -192,7 +194,7 @@ export function buildComingUp(input: {
   starters: { id: string; name: string; date: string }[];
   leavers?: { id: string; name: string; date: string }[];
   /** Approved leave overlapping the window. `date` is the start, or today if they are already away. */
-  away?: { id: string; employeeId: string; name: string; date: string; endDate?: string; detail: string; href: string }[];
+  away?: { id: string; employeeId: string; name: string; date: string; endDate?: string; detail: string; leaveColour?: string; href: string }[];
   birthdays?: { id: string; name: string; date: string }[];
   anniversaries?: { id: string; name: string; date: string; years: number }[];
   tasks: { id: string; label: string; employeeId: string; employeeName: string | null; dueAt: string | null; href: string; kind: "onboarding" | "offboarding" }[];
@@ -271,6 +273,7 @@ export function buildComingUp(input: {
       kind: "away",
       title: `${person.name} is away`,
       detail: person.detail,
+      ...(person.leaveColour ? { leaveColour: person.leaveColour } : {}),
       href: person.href,
       employeeId: person.employeeId,
       personName: person.name,
@@ -361,6 +364,8 @@ export type ComingUpDay = {
   isPast: boolean;
   /** How many Coming up items fall on it. */
   count: number;
+  /** Set when one kind of leave is all there is that day. */
+  leaveColour?: string;
 };
 
 const WEEKDAY_INITIALS = ["M", "T", "W", "T", "F", "S", "S"];
@@ -372,19 +377,23 @@ const WEEKDAY_INITIALS = ["M", "T", "W", "T", "F", "S", "S"];
 export function comingUpWeek(
   today: string,
   weekOffset: number,
-  items: readonly Pick<ComingUpItem, "date" | "endDate">[],
+  items: readonly Pick<ComingUpItem, "date" | "endDate" | "leaveColour">[],
 ): ComingUpDay[] {
   const monday = addDaysIso(mondayOf(today), weekOffset * 7);
   const counts = new Map<string, number>();
+  const colours = new Map<string, Set<string | undefined>>();
   for (const item of items) {
     // Leave counts on every day it covers, not just the first.
     for (let index = 0; index < 7; index += 1) {
       const date = addDaysIso(monday, index);
-      if (comingUpOn(item, date)) counts.set(date, (counts.get(date) ?? 0) + 1);
+      if (!comingUpOn(item, date)) continue;
+      counts.set(date, (counts.get(date) ?? 0) + 1);
+      colours.set(date, (colours.get(date) ?? new Set()).add(item.leaveColour));
     }
   }
   return WEEKDAY_INITIALS.map((initial, index) => {
     const date = addDaysIso(monday, index);
+    const [only, ...rest] = colours.get(date) ?? [];
     return {
       date,
       day: Number(date.slice(8, 10)),
@@ -392,6 +401,7 @@ export function comingUpWeek(
       isToday: date === today,
       isPast: date < today,
       count: counts.get(date) ?? 0,
+      ...(only && rest.length === 0 ? { leaveColour: only } : {}),
     };
   });
 }

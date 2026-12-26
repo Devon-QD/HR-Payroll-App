@@ -14,6 +14,7 @@ import {
   timelineGraph,
   TIMELINE_DAYS,
 } from "@/src/core/dashboard/number-graphs";
+import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -41,6 +42,16 @@ export type DashboardSpotlight = {
 const POSTED_STATUSES = ["POSTED", "RECONCILED", "CLOSED"] as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const COMING_UP_DAYS = 30;
+/** The shared colour of a leave type. */
+function leaveColour(type: { name: string; code: string; category: string; colour: string | null }): string {
+  return resolveLeaveDisplayColour({
+    leaveTypeCategory: type.category,
+    leaveTypeColour: type.colour,
+    leaveTypeCode: type.code,
+    leaveTypeName: type.name,
+  });
+}
+
 /** Contracts ending this soon are urgent, the same line as the card's own count. */
 const CONTRACT_SOON_DAYS = 30;
 
@@ -122,7 +133,7 @@ export async function getDashboardSpotlight(
               employeeId: true,
               startDate: true,
               endDate: true,
-              leaveType: { select: { name: true } },
+              leaveType: { select: { name: true, code: true, category: true, colour: true } },
               employee: { select: { firstName: true, lastName: true, preferredName: true } },
             },
           })
@@ -215,7 +226,7 @@ export async function getDashboardSpotlight(
       key: "payroll",
       title: "Latest pay run",
       value: shortPeriodName(run.periodName),
-      tone: run.status === "DRAFT" ? "warning" : "default",
+      tone: "default",
       href: `/payroll/runs/${run.id}`,
       summary: describePayroll({ status: run.status, periodName: run.periodName, periodEnd, today, posted }),
       graph: payrollGraph(posted, 6),
@@ -228,6 +239,8 @@ export async function getDashboardSpotlight(
       name: personName(row.employee),
       startDate: iso(row.startDate),
       endDate: iso(row.endDate),
+      leaveType: row.leaveType.name,
+      colour: leaveColour(row.leaveType),
     }));
     const booked = awayInWeek(leave, weekStart);
     const pending = dashboard.pendingLeaveCount;
@@ -248,7 +261,7 @@ export async function getDashboardSpotlight(
         key: "leave",
         title: "Leave awaiting you",
         value: String(pending),
-        tone: pending > 0 ? "warning" : "default",
+        tone: "default",
         href: "/people/leave",
         summary:
           pending === 0
@@ -293,7 +306,8 @@ export async function getDashboardSpotlight(
       key: "probation",
       title: "Probation ending",
       value: String(dashboard.probationsEndingSoonCount),
-      tone: urgent.length > 0 ? "danger" : dashboard.probationsEndingSoonCount > 0 ? "warning" : "default",
+      // Red is for late only; coming up is amber.
+      tone: overdue.length > 0 ? "danger" : dashboard.probationsEndingSoonCount > 0 ? "warning" : "default",
       href: "/contracts",
       summary: probationSummary,
       graph: timelineGraph({
@@ -311,7 +325,7 @@ export async function getDashboardSpotlight(
       key: "contracts",
       title: "Contracts ending",
       value: String(count),
-      tone: dashboard.contractsExpiringUrgentCount > 0 ? "danger" : "default",
+      tone: dashboard.contractsExpiringUrgentCount > 0 ? "warning" : "default",
       href: "/contracts",
       summary:
         dashboard.contractsExpiringUrgentCount > 0
@@ -390,6 +404,7 @@ export async function getDashboardSpotlight(
         date: start < today ? today : start,
         endDate: end,
         detail: leave.leaveType.name,
+        leaveColour: leaveColour(leave.leaveType),
         href: `/people/leave/${leave.id}`,
       },
     ];

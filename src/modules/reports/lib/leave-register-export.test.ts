@@ -7,8 +7,8 @@ import { frequencyOf, type ReportLeaveType } from "@/src/modules/reports/lib/lea
 import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 
 const types: ReportLeaveType[] = [
-  { id: "vac", code: "VAC", name: "Vacation Leave", category: "VACATION", isPaid: true, slot: 0 },
-  { id: "sick", code: "SICK", name: "Sick Leave", category: "SICK", isPaid: true, slot: 1 },
+  { id: "vac", code: "VAC", name: "Vacation Leave", category: "VACATION", isPaid: true, colour: "var(--leave-vacation)" },
+  { id: "sick", code: "SICK", name: "Sick Leave", category: "SICK", isPaid: true, colour: "var(--leave-sick)" },
 ];
 
 function row(id: string, leaveTypeId: string, start: string, days: number, booked = 0) {
@@ -46,7 +46,7 @@ describe("leave register Excel", () => {
       ["Sick Leave total", 1, 1, 0],
     ]);
     expect(leave!.subtotalRows![0]!.balance).toBe("15 entitlement + 2 carried − 5 used − 4 booked = 8 left");
-    expect(leave!.rowAccents).toEqual(["#2a78d6", "#2a78d6", "#eb6834"]);
+    expect(leave!.rowAccents).toEqual(["#00a182", "#00a182", "#b5338a"]);
   });
 
   it("does not write a sum that does not add up", () => {

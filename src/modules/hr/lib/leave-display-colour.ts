@@ -10,7 +10,7 @@ export { LEAVE_CATEGORY_COLORS };
  * Resolve the accent colour for leave calendar / who’s-out surfaces.
  * Same order as the employment-span timeline palette:
  * category (VACATION/SICK/PERSONAL) → fixed palette;
- * OTHER → type colour when valid hex, else amber.
+ * OTHER → type colour when valid hex, else grey.
  */
 export function resolveLeaveDisplayColour(input: {
   leaveTypeCategory?: string | null;

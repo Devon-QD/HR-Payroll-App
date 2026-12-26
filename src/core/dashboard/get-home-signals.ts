@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { getPayRules } from "@/src/modules/payroll/data/get-pay-rules";
 import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { getPayRunProblemsById } from "@/src/modules/payroll/data/get-pay-run-problems";
@@ -18,6 +19,8 @@ export type HomeForYouItem = {
   title: string;
   detail: string;
   href: string;
+  /** The shared colour of the leave, on a leave balance. */
+  leaveColour?: string;
 };
 
 export type HomeSignals = {
@@ -188,7 +191,7 @@ export async function getHomeSignals(): Promise<HomeSignals> {
           },
           select: {
             availableBalance: true,
-            leaveType: { select: { name: true, category: true } },
+            leaveType: { select: { name: true, code: true, category: true, colour: true } },
           },
           take: 8,
         }),
@@ -214,6 +217,12 @@ export async function getHomeSignals(): Promise<HomeSignals> {
           id: "leave-balance",
           title: vacation.leaveType.name,
           detail: daysLeft(vacation.availableBalance),
+          leaveColour: resolveLeaveDisplayColour({
+            leaveTypeCategory: vacation.leaveType.category,
+            leaveTypeColour: vacation.leaveType.colour,
+            leaveTypeCode: vacation.leaveType.code,
+            leaveTypeName: vacation.leaveType.name,
+          }),
           href: "/me/leave",
         });
       }

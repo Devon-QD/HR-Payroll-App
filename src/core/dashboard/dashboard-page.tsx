@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 
 import {
@@ -243,7 +244,12 @@ export async function DashboardPage() {
               href={item.href}
               className="flex flex-col rounded-lg px-2 py-2 transition-colors duration-hover hover:bg-tint"
             >
-              <span className="text-sm font-medium text-heading">{item.title}</span>
+              <span className="text-sm font-medium text-heading">
+                {item.leaveColour ? (
+                  <span className="nx-leave-mark" style={{ "--leave": item.leaveColour } as CSSProperties} aria-hidden />
+                ) : null}
+                {item.title}
+              </span>
               <span className="text-xs text-muted-foreground">{item.detail}</span>
             </Link>
           </li>

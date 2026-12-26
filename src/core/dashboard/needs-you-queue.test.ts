@@ -103,7 +103,9 @@ describe("stepThrough", () => {
 describe("due labels", () => {
   it("says how long is left or how late it is", () => {
     expect([-2, -1, 0, 1, 5].map(dueLabel)).toEqual(["2 days late", "1 day late", "Today", "1 day left", "5 days left"]);
-    expect(dueTone(item("a", 7))).toBe("danger");
+    expect(dueTone(item("a", -1))).toBe("danger");
+    expect(dueTone(item("a", 0))).toBe("warning");
+    expect(dueTone(item("a", 19, "high"))).toBe("warning");
     expect(dueTone(item("a", 30))).toBe("warning");
     expect(dueTone(item("a"))).toBe("default");
   });

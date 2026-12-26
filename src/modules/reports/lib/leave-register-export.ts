@@ -1,3 +1,4 @@
+import { leaveColourHex } from "@/src/modules/hr/lib/leave-colours";
 import { formatDays, groupByType } from "@/src/modules/reports/lib/leave-report-math";
 import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import type { ReportExportMetadataLine, ReportExportTable } from "@/src/modules/reports/lib/report-export-table";
@@ -16,11 +17,9 @@ function metadata(data: LeaveRegisterReport): ReportExportMetadataLine[] {
   ];
 }
 
-/** Leave type colours for Excel: the light-mode --viz-1..5 (app/globals.css). */
-const SLOT_HEX = ["#2a78d6", "#eb6834", "#00a182", "#bf8300", "#e95b95"];
-
-function typeHex(type: { slot: number } | undefined): string {
-  return type && type.slot >= 0 ? SLOT_HEX[type.slot]! : "#8a94a6";
+/** Leave type colours for Excel, which cannot read the tokens. */
+function typeHex(type: { colour: string } | undefined): string {
+  return leaveColourHex(type?.colour);
 }
 
 /** The year's balance written out, e.g. "15 + 2 carried − 5 used − 4 booked = 8 left". */

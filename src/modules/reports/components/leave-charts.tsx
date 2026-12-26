@@ -2,6 +2,7 @@
 
 import { useId, useState, type CSSProperties } from "react";
 
+import { LEAVE_COLOURS } from "@/src/modules/hr/lib/leave-colours";
 import { monthLabel } from "@/src/modules/reports/lib/insights-math";
 import {
   daysBetween,
@@ -12,25 +13,21 @@ import {
   type ReportLeaveType,
 } from "@/src/modules/reports/lib/leave-report-math";
 
-/** One colour per leave type, from its fixed slot; types past the fifth share "Other". */
-export function seriesColour(slot: number): string {
-  return slot >= 0 ? `var(--viz-${slot + 1})` : "var(--muted-foreground)";
-}
+type Series = { key: string; name: string; colour: string };
 
-type Series = { key: string; name: string; slot: number };
-
-/** Leave types as chart series: the first five by name, the rest folded into "Other". */
+/**
+ * Leave types as chart series, in the organisation's order. Two or more types
+ * with only the shared grey could not be told apart, so they fold into "Other".
+ */
 function toSeries(types: readonly ReportLeaveType[], typeIds: readonly string[]): { series: Series[]; seriesOf: (typeId: string) => string } {
-  const byId = new Map(types.map((t) => [t.id, t]));
-  const series: Series[] = [];
-  let other = false;
-  for (const type of types) {
-    if (!typeIds.includes(type.id)) continue;
-    if (type.slot >= 0) series.push({ key: type.id, name: type.name, slot: type.slot });
-    else other = true;
-  }
-  if (other) series.push({ key: "other", name: "Other", slot: -1 });
-  return { series, seriesOf: (typeId) => ((byId.get(typeId)?.slot ?? -1) >= 0 ? typeId : "other") };
+  const present = types.filter((type) => typeIds.includes(type.id));
+  const grey = present.filter((type) => type.colour === LEAVE_COLOURS.other);
+  const series: Series[] = present
+    .filter((type) => grey.length < 2 || !grey.includes(type))
+    .map((type) => ({ key: type.id, name: type.name, colour: type.colour }));
+  const own = new Set(series.map((s) => s.key));
+  if (grey.length > 1) series.push({ key: "other", name: "Other", colour: LEAVE_COLOURS.other });
+  return { series, seriesOf: (typeId) => (own.has(typeId) ? typeId : "other") };
 }
 
 function niceMax(value: number): number {
@@ -101,7 +98,7 @@ function TableView({ headers, rows }: { headers: string[]; rows: (string | numbe
 
 export type RingInput = {
   name: string;
-  slot: number;
+  colour: string;
   used: number;
   booked: number;
   /** Null when the period has no entitlement to measure against. */
@@ -116,7 +113,7 @@ export function BalanceRings({ rings }: { rings: RingInput[] }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="leave-balance-rings">
       {rings.map((ring, index) => {
-        const colour = seriesColour(ring.slot);
+        const { colour } = ring;
         const left = Math.max(0, ring.left ?? 0);
         const total = ring.left == null ? 0 : ring.used + ring.booked + left;
         const r = 34;
@@ -253,15 +250,15 @@ export function MonthlyLeaveBars({
     <figure className="space-y-2" data-testid={testId}>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-sm font-semibold text-heading">{title}</span>
-        <Legend items={series.map((s) => ({ name: s.name, colour: seriesColour(s.slot) }))} booked={anyBooked} />
+        <Legend items={series.map((s) => ({ name: s.name, colour: s.colour }))} booked={anyBooked} />
       </figcaption>
       <div className="relative">
         <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="group" aria-label={`${title}: days of leave per month by leave type`}>
           <defs>
             {series.map((s) => (
               <pattern key={s.key} id={`${id}-h-${s.key}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="5" height="5" fill={seriesColour(s.slot)} opacity="0.25" />
-                <line x1="0" y1="0" x2="0" y2="5" stroke={seriesColour(s.slot)} strokeWidth="2.2" />
+                <rect width="5" height="5" fill={s.colour} opacity="0.25" />
+                <line x1="0" y1="0" x2="0" y2="5" stroke={s.colour} strokeWidth="2.2" />
               </pattern>
             ))}
           </defs>
@@ -281,7 +278,7 @@ export function MonthlyLeaveBars({
               const cell = cells.get(s.key)?.[i];
               if (!cell) continue;
               if (cell.used > 0) {
-                segments.push({ from: base, to: base + cell.used, fill: seriesColour(s.slot), key: `${s.key}-u` });
+                segments.push({ from: base, to: base + cell.used, fill: s.colour, key: `${s.key}-u` });
                 base += cell.used;
               }
               if (cell.booked > 0) {
@@ -337,7 +334,7 @@ export function MonthlyLeaveBars({
               if (!cell || cell.used + cell.booked === 0) return null;
               return (
                 <p key={s.key} className="flex items-center gap-1.5">
-                  <span className="inline-block size-2 rounded-sm" style={{ background: seriesColour(s.slot) }} aria-hidden />
+                  <span className="inline-block size-2 rounded-sm" style={{ background: s.colour }} aria-hidden />
                   <span className="font-semibold text-heading tabular-nums">{formatDays(cell.used + cell.booked)}</span>
                   <span className="text-muted-foreground">
                     {s.name}
@@ -505,7 +502,7 @@ export function CompareBars({
   currentLabel,
   previousLabel,
 }: {
-  rows: { name: string; slot: number; current: number; previous: number }[];
+  rows: { name: string; colour: string; current: number; previous: number }[];
   currentLabel: string;
   previousLabel: string;
 }) {
@@ -534,11 +531,11 @@ export function CompareBars({
             return (
               <li key={row.name} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 text-sm">
                 <span className="row-span-2 flex items-center gap-1.5 truncate text-muted-foreground">
-                  <span aria-hidden className="inline-block size-2 shrink-0 rounded-full" style={{ background: seriesColour(row.slot) }} />
+                  <span aria-hidden className="inline-block size-2 shrink-0 rounded-full" style={{ background: row.colour }} />
                   {row.name}
                 </span>
                 <span className="h-2.5">
-                  <span className="nx-viz-grow-x block h-2.5 rounded-r-[4px]" style={{ width: `${Math.max(row.current > 0 ? 2 : 0, (row.current / max) * 100)}%`, background: seriesColour(row.slot), "--i": index } as CSSProperties} />
+                  <span className="nx-viz-grow-x block h-2.5 rounded-r-[4px]" style={{ width: `${Math.max(row.current > 0 ? 2 : 0, (row.current / max) * 100)}%`, background: row.colour, "--i": index } as CSSProperties} />
                 </span>
                 <span className="text-right font-medium tabular-nums text-heading">{formatDays(row.current)}</span>
                 <span className="h-2.5">
@@ -654,7 +651,7 @@ export function AbsenceTimeline({
           <span className="block text-sm font-semibold text-heading">Each time off</span>
           <span className="block text-xs text-muted-foreground">One block per absence; leave either side of a weekend or holiday is one absence.</span>
         </span>
-        <Legend items={presentTypes.map((t) => ({ name: t.name, colour: seriesColour(t.slot) }))} />
+        <Legend items={presentTypes.map((t) => ({ name: t.name, colour: t.colour }))} />
       </figcaption>
       {absences.length === 0 ? (
         <p className="text-sm text-muted-foreground">No time off in this period.</p>
@@ -670,7 +667,7 @@ export function AbsenceTimeline({
                   key={`${absence.start}-${absence.leaveTypeId}`}
                   title={`${type?.name ?? "Leave"}: ${shortDate(absence.start)}${absence.end !== absence.start ? ` – ${shortDate(absence.end)}` : ""}, ${formatDays(absence.days)} day${absence.days === 1 ? "" : "s"}`}
                   className="nx-viz-fade absolute top-1.5 bottom-1.5 rounded-[3px] ring-2 ring-card"
-                  style={{ left: `${left}%`, width: `max(4px, ${right - left}%)`, background: seriesColour(type?.slot ?? -1), "--i": index } as CSSProperties}
+                  style={{ left: `${left}%`, width: `max(4px, ${right - left}%)`, background: type?.colour ?? LEAVE_COLOURS.other, "--i": index } as CSSProperties}
                 />
               );
             })}
@@ -726,7 +723,7 @@ export function DepartmentBars({
     <figure className="space-y-2" data-testid="leave-department-bars">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-sm font-semibold text-heading">Days by department</span>
-        <Legend items={series.map((s) => ({ name: s.name, colour: seriesColour(s.slot) }))} />
+        <Legend items={series.map((s) => ({ name: s.name, colour: s.colour }))} />
       </figcaption>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">No leave in this period.</p>
@@ -738,7 +735,7 @@ export function DepartmentBars({
               <span className="nx-viz-grow-x flex h-3 gap-[2px]" style={{ width: `${(row.total / max) * 100}%`, "--i": index } as CSSProperties}>
                 {series.map((s) => {
                   const v = row.parts.get(s.key) ?? 0;
-                  return v > 0 ? <span key={s.key} className="h-3 first:rounded-l-[2px] last:rounded-r-[4px]" style={{ flexGrow: v, background: seriesColour(s.slot) }} /> : null;
+                  return v > 0 ? <span key={s.key} className="h-3 first:rounded-l-[2px] last:rounded-r-[4px]" style={{ flexGrow: v, background: s.colour }} /> : null;
                 })}
               </span>
               <span className="tabular-nums font-medium text-heading">

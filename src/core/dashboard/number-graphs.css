@@ -97,7 +97,7 @@
   background: var(--primary);
 }
 
-/* On leave: a dot for each person, hollow for days to come. */
+/* On leave: a dot for each person in the colour of their leave, hollow for days to come. */
 .nx-graph[data-kind="week"] .nx-graph-column {
   border-radius: 6px;
 }
@@ -112,12 +112,13 @@
 }
 
 .nx-graph-person {
+  --leave-soft: color-mix(in srgb, var(--leave) 45%, var(--card));
   width: calc(var(--dot) - 1px);
   height: calc(var(--dot) - 1px);
   flex: none;
-  border: 2px solid var(--graph-soft);
+  border: 2px solid var(--leave-soft);
   border-radius: 999px;
-  background: var(--graph-soft);
+  background: var(--leave-soft);
   animation: nx-graph-pop 400ms calc(var(--turn) * 80ms) var(--motion-ease) both;
 }
 
@@ -126,11 +127,11 @@
 }
 
 [data-on] .nx-graph-person {
-  border-color: var(--primary);
+  border-color: var(--leave);
 }
 
 [data-on]:not([data-when="later"]) .nx-graph-person {
-  background: var(--primary);
+  background: var(--leave);
 }
 
 .nx-graph-none {
@@ -239,7 +240,12 @@
 }
 
 .nx-graph-dot[data-state="soon"] {
-  background: var(--primary);
+  background: var(--due-soon);
+}
+
+/* Grey, not the theme colour: some themes sit close to the red of late. */
+.nx-graph-dot[data-state="later"] {
+  background: color-mix(in srgb, var(--muted-foreground) 45%, var(--card));
 }
 
 .nx-graph-dot[data-state="late"] {
@@ -417,6 +423,10 @@
     font-size: 0.5625rem;
     font-weight: 700;
     color: var(--primary-foreground);
+  }
+
+  .nx-graph-dot[data-state="soon"] > span {
+    color: var(--due-soon-foreground);
   }
 
   .nx-graph-dot[data-state="later"] > span {

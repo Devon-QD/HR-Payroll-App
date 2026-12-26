@@ -1,3 +1,4 @@
+import { LEAVE_COLOURS } from "@/src/modules/hr/lib/leave-colours";
 import { addCalendarMonths } from "@/src/lib/contract-dates";
 import { formatDisplayDate } from "@/src/lib/format";
 import {
@@ -149,13 +150,8 @@ const CANCELLED_STATUSES = new Set(["CANCELLED"]);
 
 const MS_DAY = 24 * 60 * 60 * 1000;
 
-/** Lively frost-friendly leave ledger colors (not purple/neon). */
-export const LEAVE_CATEGORY_COLORS: Record<LeaveSpanCategory, string> = {
-  vacation: "#0d9488", // teal
-  sick: "#e11d48", // rose
-  personal: "#0284c7", // sky
-  other: "#d97706", // amber
-};
+/** The shared leave colours, by category. */
+export const LEAVE_CATEGORY_COLORS: Record<LeaveSpanCategory, string> = LEAVE_COLOURS;
 
 export const LEAVE_CATEGORY_LABELS: Record<LeaveSpanCategory, string> = {
   vacation: "Vacation",
@@ -253,7 +249,7 @@ export function categorizeLeaveType(input: {
  * 1. Valid `leaveTypeCategory` (DB) → span token
  * 2. Else infer from code/name (rollout fallback)
  * 3. VACATION/SICK/PERSONAL → fixed category palette (legend-stable)
- * 4. OTHER → valid hex `leaveTypeColour`, else amber
+ * 4. OTHER → valid hex `leaveTypeColour`, else the shared grey
  * Labels prefer the leave type name (modal/legend).
  */
 export function resolveLeaveBandColor(input: {

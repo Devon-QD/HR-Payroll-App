@@ -75,10 +75,11 @@ export function dueLabel(days: number): string {
   return days === 1 ? "1 day left" : `${days} days left`;
 }
 
+/** Red once the date has passed; amber up to 30 days before, and for anything urgent. */
 export function dueTone(item: Queued): "danger" | "warning" | "default" {
   const days = item.dueInDays;
-  if (item.urgency === "high" || (days !== undefined && days <= 7)) return "danger";
-  return days !== undefined && days <= 30 ? "warning" : "default";
+  if (days !== undefined && days < 0) return "danger";
+  return item.urgency === "high" || (days !== undefined && days <= 30) ? "warning" : "default";
 }
 
 /** What this person put off today, kept in this browser. Tomorrow it all comes back. */

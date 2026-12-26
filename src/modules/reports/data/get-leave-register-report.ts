@@ -1,4 +1,5 @@
 import { LeaveRequestStatus, type Prisma } from "@/generated/prisma/client";
+import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { leaveDocumentStatus } from "@/src/modules/hr/lib/leave-document-rules";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
@@ -14,7 +15,6 @@ import { anniversaryInYear, contractYearIndex, previewYearEndLoss } from "@/src/
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import {
   addDaysIso,
-  assignTypeSlots,
   BRADFORD_BANDS_SETTING,
   buildAbsences,
   frequencyByPerson,
@@ -124,7 +124,7 @@ export type LeaveRegisterReport = {
   employee: LeaveRegisterEmployee | null;
   contracts: LeaveContractOption[];
   yearOptions: LeaveYearOption[];
-  /** Every leave type of the organisation, in its own order, with its colour slot. */
+  /** Every leave type of the organisation, in its own order, with its colour. */
   types: ReportLeaveType[];
   rows: RequestInPeriod[];
   summaries: LeaveTypeSummary[];
@@ -307,6 +307,7 @@ export async function getLeaveRegisterReport(
         code: true,
         name: true,
         category: true,
+        colour: true,
         isPaid: true,
         isActive: true,
         carryForwardAllowed: true,
@@ -330,14 +331,18 @@ export async function getLeaveRegisterReport(
       : null,
   ]);
 
-  const slots = assignTypeSlots(leaveTypes);
   const types: ReportLeaveType[] = leaveTypes.map((type) => ({
     id: type.id,
     code: type.code,
     name: type.name,
     category: type.category,
     isPaid: type.isPaid,
-    slot: slots.get(type.id) ?? -1,
+    colour: resolveLeaveDisplayColour({
+      leaveTypeCategory: type.category,
+      leaveTypeColour: type.colour,
+      leaveTypeCode: type.code,
+      leaveTypeName: type.name,
+    }),
   }));
   const typeById = new Map(leaveTypes.map((type) => [type.id, type]));
 

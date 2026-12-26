@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  assignTypeSlots,
   bradfordBand,
   buildAbsences,
   DEFAULT_BRADFORD_BANDS,
@@ -187,17 +186,10 @@ describe("Bradford bands", () => {
   });
 });
 
-describe("colour slots", () => {
-  it("follow the organisation's order and fold the rest", () => {
-    const slots = assignTypeSlots(["a", "b", "c", "d", "e", "f"].map((id) => ({ id })));
-    expect([...slots.values()]).toEqual([0, 1, 2, 3, 4, -1]);
-  });
-});
-
 describe("grouping by leave type", () => {
   it("follows the organisation's type order and adds each group's days", () => {
-    const types = ["vac", "sick", "pers"].map((id, slot) => ({
-      id, code: id.toUpperCase(), name: id, category: "OTHER", isPaid: true, slot,
+    const types = ["vac", "sick", "pers"].map((id) => ({
+      id, code: id.toUpperCase(), name: id, category: "OTHER", isPaid: true, colour: "var(--leave-other)",
     }));
     const rows = [
       { leaveTypeId: "pers", daysInPeriod: 1 },

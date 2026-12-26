@@ -220,6 +220,10 @@
   color: var(--destructive);
 }
 
+.nx-spot-tile-note[data-tone="warning"] {
+  color: var(--warning-ink);
+}
+
 @container home (min-width: 44rem) {
   .nx-spot-tiles {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -464,7 +468,7 @@
 }
 
 .nx-coming-day-dot[data-on] {
-  background: var(--primary);
+  background: var(--leave, var(--primary));
 }
 
 .nx-coming-day[aria-pressed="true"] .nx-coming-day-dot[data-on] {
@@ -485,4 +489,14 @@
 
 :root[data-reduce-motion] .nx-coming-list > li {
   animation: none;
+}
+
+/* The kind of leave, beside its name. */
+.nx-leave-mark {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.375rem;
+  border-radius: 999px;
+  background: var(--leave);
 }
