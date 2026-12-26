@@ -33,7 +33,7 @@ export function Ni184Table({ group }: { group: NisReturnGroup }) {
         <tbody>
           {group.lines.map((line) => (
             <tr key={line.employeeId} className="border-b border-border/50">
-              <td data-label="1. NIS number" className={`py-2 pr-3 tabular-nums ${line.nisNumberValid ? "" : "text-destructive"}`}>{line.nisNumber || "missing"}</td>
+              <td data-label="1. NI number" className={`py-2 pr-3 tabular-nums ${line.nisNumberValid ? "" : "text-destructive"}`}>{line.nisNumber || "missing"}</td>
               <td className="py-2 pr-3">
                 <span className="font-medium">{line.surname.toUpperCase()}</span>, {line.firstName}
               </td>
