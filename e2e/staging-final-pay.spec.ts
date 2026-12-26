@@ -160,11 +160,10 @@ test("the pay run pays it and the statement shows it", async ({ page, browser })
   const second = await phone(browser, APPROVER);
   await second.setViewportSize({ width: 1440, height: 1000 });
   await second.goto(`/payroll/runs/${RUN}`);
-  await second.getByRole("button", { name: "Approve paysheet" }).first().click();
-  const dialog = second.getByRole("dialog");
-  await dialog.locator("#approvalNote").fill("Final pay test on staging");
-  await dialog.getByRole("button", { name: "Approve paysheet" }).click();
-  await expect(second.getByText("Waiting for a second officer to post").first()).toBeVisible({ timeout: 90_000 });
+  await second.getByRole("link", { name: "Review and approve" }).click();
+  await second.locator("#approvalNote").fill("Final pay test on staging");
+  await second.getByRole("button", { name: "Approve paysheet" }).click();
+  await expect(second.getByText("You approved this run, so another payroll officer posts it.").first()).toBeVisible({ timeout: 90_000 });
   await second.context().close();
 
   await signIn(page, ADMIN);

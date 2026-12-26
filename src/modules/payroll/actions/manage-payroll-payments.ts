@@ -10,6 +10,8 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import {
+  ALL_PAYMENTS_IN_A_BATCH,
+  NO_BANK_PAYMENTS_READY,
   approveAchPaymentBatch,
   cancelAchPaymentBatch,
   createAchPaymentBatch,
@@ -22,6 +24,8 @@ import {
   notifyAchBatchFileGenerated,
   notifyAchBatchPendingApproval,
 } from "@/src/modules/payroll/services/notify-payroll-events";
+import { reconcilePayRun } from "@/src/modules/payroll/actions/manage-pay-run";
+import { isPaidByHand, unsentBankFile } from "@/src/modules/payroll/lib/pay-run-disburse-flow";
 import { preparePayrollPaymentsForPayRun } from "@/src/modules/payroll/services/prepare-payroll-payments";
 
 export type PayrollPaymentActionState = {
@@ -561,4 +565,92 @@ export async function reconcilePayRunPaymentBatch(
   }
 
   return { status: "success", message: "Batch reconciled." };
+}
+
+/** The run's payment batches, for the one-press Send and Match steps. */
+async function runBatches(payRunId: string) {
+  const organizationId = await getSessionOrganizationId();
+  const run = organizationId
+    ? await prisma.payRun.findFirst({
+        where: { id: payRunId, organizationId },
+        select: { status: true, achPaymentBatches: { select: { id: true, status: true, detailCount: true, bankExportProfile: { select: { adapterKind: true } } } } },
+      })
+    : null;
+  return run
+    ? { status: run.status, batches: run.achPaymentBatches.map((batch) => ({ id: batch.id, status: batch.status, detailCount: batch.detailCount, adapterKind: batch.bankExportProfile.adapterKind })) }
+    : null;
+}
+
+const RUN_NOT_FOUND = "We couldn't find this pay run. It may have been deleted. Refresh the page.";
+const BANK_FILE_OPEN = "A First Citizens file was made for this run and is not finished. Send it or cancel it first.";
+
+/**
+ * "I've paid everyone": payments entered on the bank's website by hand. Makes
+ * the bank record for whatever is not in one yet and marks it sent: the same
+ * two recorded steps as doing each by itself, with the same checks.
+ */
+export async function markPayRunPaidByHand(
+  _prev: PayrollPaymentActionState,
+  formData: FormData,
+): Promise<PayrollPaymentActionState> {
+  const [prepare, send] = await Promise.all([
+    requireActor("payroll.payment_batches.prepare", "payroll.manage"),
+    requireActor("payroll.payment_batches.export", "payroll.manage"),
+  ]);
+  if (!prepare.ok) return { status: "error", message: prepare.message };
+  if (!send.ok) return { status: "error", message: send.message };
+
+  const payRunId = textValue(formData, "payRunId");
+  const before = payRunId ? await runBatches(payRunId) : null;
+  if (!before) return { status: "error", message: RUN_NOT_FOUND };
+  if (unsentBankFile(before.batches)) return { status: "error", message: BANK_FILE_OPEN };
+
+  const actorUserId = send.actor.userId;
+  const audit = await getAuditRequestMetadata();
+  const made = await createAchPaymentBatch({ payRunId, actorUserId, preferManualRegister: true, audit });
+  const toSend = ((await runBatches(payRunId))?.batches ?? []).filter((batch) => isPaidByHand(batch.adapterKind) && !["RELEASED", "RECONCILED", "CANCELLED", "INVALIDATED"].includes(batch.status));
+  // Everything may already be in a record somebody made earlier; that one is sent.
+  const madeEarlier = !made.ok && toSend.length > 0 && (made.error === ALL_PAYMENTS_IN_A_BATCH || made.error === NO_BANK_PAYMENTS_READY);
+  if (!made.ok && !madeEarlier) return { status: "error", message: made.error };
+
+  let paid = 0;
+  let problem: string | null = null;
+  for (const batch of toSend) {
+    const sent = await markAchPaymentBatchReleased({ batchId: batch.id, actorUserId, audit });
+    if (sent.ok) paid += batch.detailCount;
+    else problem ??= sent.error;
+  }
+
+  revalidatePath(`/payroll/runs/${payRunId}`, "layout");
+  if (problem) return { status: "error", message: problem };
+  return { status: "success", message: `${paid} ${paid === 1 ? "payment" : "payments"} marked as sent to the bank.` };
+}
+
+/** "They all match": every sent payment shows on the bank statement. */
+export async function matchPayRunPayments(
+  previous: PayrollPaymentActionState,
+  formData: FormData,
+): Promise<PayrollPaymentActionState> {
+  const actor = await requireActor("payroll.manage");
+  if (!actor.ok) return { status: "error", message: actor.message };
+
+  const payRunId = textValue(formData, "payRunId");
+  const run = payRunId ? await runBatches(payRunId) : null;
+  if (!run) return { status: "error", message: RUN_NOT_FOUND };
+  if (unsentBankFile(run.batches)) return { status: "error", message: BANK_FILE_OPEN };
+  if (!run.batches.some((batch) => batch.status === "RELEASED" || batch.status === "RECONCILED")) {
+    return { status: "error", message: "Mark the payments as sent first." };
+  }
+
+  const audit = await getAuditRequestMetadata();
+  for (const batch of run.batches.filter((row) => row.status === "RELEASED")) {
+    const matched = await markAchPaymentBatchReconciled({ batchId: batch.id, actorUserId: actor.actor.userId, audit });
+    if (!matched.ok) return { status: "error", message: matched.error };
+  }
+  if (run.status === "POSTED") {
+    const result = await reconcilePayRun(previous, formData);
+    if (result.status === "error") return { status: "error", message: result.message };
+  }
+  revalidatePath(`/payroll/runs/${payRunId}`, "layout");
+  return { status: "success", message: "Payments matched to the bank statement." };
 }

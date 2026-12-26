@@ -201,7 +201,7 @@ export function PayRunDraftAdjustments({
               aria-hidden
             />
             <span className="text-sm font-semibold text-heading">
-              Adjustments
+              Adjustments for this month
             </span>
           </span>
           <span className="text-xs text-muted-foreground">
@@ -220,7 +220,7 @@ export function PayRunDraftAdjustments({
             ) : null}
           </span>
           <span className="ml-auto text-xs font-medium text-muted-foreground">
-            {expanded ? "Collapse" : "Expand"}
+            {expanded ? "Close" : "Open"}
           </span>
         </summary>
 

@@ -51,6 +51,7 @@ export async function getPayRunApproval(input: {
   const approvers = await payRunApprovers({ organizationId: input.organizationId, preparerUserIds });
   return {
     names: approvers.filter((user) => user.id !== input.viewerUserId).map((user) => `${user.firstName} ${user.lastName}`),
+    twoPerson,
     calculatingGivesItUp: twoPerson && approvers.some((user) => user.id === input.viewerUserId),
   };
 }

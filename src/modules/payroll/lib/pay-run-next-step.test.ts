@@ -35,16 +35,20 @@ describe("payRunNextStep", () => {
   it("goes through the bank, the payslips and closing in order", () => {
     expect(after("APPROVED")).toMatchObject({ step: 4, kind: "post" });
     expect(after("POSTED", { prepared: false, markedSent: false })).toMatchObject({ step: 5, title: "Prepare the payments", tab: "payments" });
-    expect(after("POSTED", { markedSent: false })).toMatchObject({ step: 5, title: "Send the payments to the bank", tab: "payments" });
+    expect(after("POSTED", { markedSent: false })).toMatchObject({ step: 5, title: "Pay everyone on the bank's website", tab: "payments" });
     expect(after("POSTED", { releasedCount: 3, unreleasedCount: 9 })).toMatchObject({ step: 6, kind: "release", tab: "payslips" });
     expect(after("POSTED", { emailsPending: 2 })).toMatchObject({ step: 7, kind: "close", title: "Payslips are released", detail: "2 emails still going out. Close the run once they are sent, or sooner if you give a reason." });
     expect(after("POSTED")).toMatchObject({ step: 7, kind: "close" });
     expect(after("RECONCILED", { markedSent: false })).toMatchObject({ step: 7, kind: "close" });
   });
 
-  it("a closed run has nothing left, except what is owed to the tax offices", () => {
-    expect(after("CLOSED")).toMatchObject({ kind: "done", title: "Nothing left to do" });
-    expect(payRunNextStep({ status: "CLOSED", groups: [], pay: facts, remitNext: "pay PAYE" })).toMatchObject({ kind: "done", detail: "Still to do outside the run: pay PAYE." });
+  it("a closed run says the month is done and thanks who did it", () => {
+    const people = [["Created", "Maya Chen"], ["Approved", "Ben Ali"], ["Posted", "Hana Joseph"]].map(([action, name]) => ({ action: action!, name: name!, at: null }));
+    const closed = (over: Partial<typeof facts> = {}) => payRunNextStep({ status: "CLOSED", groups: [], pay: { ...facts, ...over }, month: "January 2027", people });
+    expect(closed()).toMatchObject({ kind: "done", title: "January 2027 is done. 12 people were paid.", detail: "Prepared by Maya Chen, approved by Ben Ali and posted by Hana Joseph. Thank you all." });
+    // Closed without marking the payments sent: it never claims anyone was paid.
+    expect(closed({ markedSent: false }).title).toBe("January 2027 is closed.");
+    expect(after("CLOSED").detail).toBe("Nothing is left to do on this run.");
   });
 
   it("still says something useful when the payments can't be read", () => {

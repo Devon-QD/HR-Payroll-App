@@ -270,7 +270,7 @@ describe.skipIf(!url)("Paying a posted pay run (database)", () => {
 
     it("needs payroll access at every step", async () => {
       const ids = await batch(await run());
-      const steps = [pay.preparePayRunPayments, pay.createPayRunPaymentBatch, pay.approvePayRunPaymentBatch, pay.generatePayRunPaymentBatchFile, pay.releasePayRunPaymentBatch, pay.cancelPayRunPaymentBatch, pay.reconcilePayRunPaymentBatch, achPage.generateFcbLegacyAchFromPayRun, runs.releasePayRunPayslips];
+      const steps = [pay.preparePayRunPayments, pay.createPayRunPaymentBatch, pay.approvePayRunPaymentBatch, pay.generatePayRunPaymentBatchFile, pay.releasePayRunPaymentBatch, pay.cancelPayRunPaymentBatch, pay.reconcilePayRunPaymentBatch, pay.markPayRunPaidByHand, pay.matchPayRunPayments, achPage.generateFcbLegacyAchFromPayRun, runs.releasePayRunPayslips];
       const before = await batches(ids.payRunId);
       for (const step of steps) {
         await as("adm");
@@ -388,6 +388,56 @@ describe.skipIf(!url)("Paying a posted pay run (database)", () => {
       expect(lines(await (await get(second)).text())).toEqual([ANA]);
     });
 
+    describe("paid by hand on the bank's website", () => {
+      const prepared = async () => {
+        const payRunId = await run();
+        await works("fin", pay.preparePayRunPayments, { payRunId });
+        return payRunId;
+      };
+
+      it("is one press to say everyone is paid, with no second approval, and one to say they match", async () => {
+        const payRunId = await prepared();
+        await as("fin");
+        refused(await press(pay.matchPayRunPayments, { payRunId }), "Mark the payments as sent first");
+        // The same payments as the bank file has: Ana's one and Ben's two.
+        expect(await works("fin", pay.markPayRunPaidByHand, { payRunId })).toBe("3 payments marked as sent to the bank.");
+        const [made, ...others] = await batches(payRunId);
+        expect(others).toEqual([]);
+        expect(made).toMatchObject({ status: "RELEASED", releasedByUserId: org.user.fin, detailCount: 3 });
+        expect(Number(made!.controlTotalAmount)).toBe(28000);
+        // Both steps are on the record, as they are when done one by one.
+        expect((await history(made!.id)).map(([, action]) => action)).toContain("RELEASE_PAYMENT_BATCH");
+
+        await works("fin", pay.matchPayRunPayments, { payRunId });
+        expect((await load(made!.id)).status).toBe("RECONCILED");
+        expect((await prisma.payRun.findUniqueOrThrow({ where: { id: payRunId } })).status).toBe("RECONCILED");
+      });
+
+      it("sends the record somebody already made, and makes only one however often it is pressed", async () => {
+        const { payRunId, batchId } = await batch(await run(), "manual");
+        await as("fin");
+        const results = await Promise.all([1, 2, 3].map(() => press(pay.markPayRunPaidByHand, { payRunId })));
+        expect(results.filter((result) => result?.status === "success")).toHaveLength(1);
+        expect((await batches(payRunId)).map((row) => [row.id, row.status])).toEqual([[batchId, "RELEASED"]]);
+        expect((await press(pay.markPayRunPaidByHand, { payRunId }))?.status).toBe("error");
+      });
+
+      it("never sends or matches past a bank file that still needs its second person", async () => {
+        const { payRunId, batchId } = await batch(await run());
+        await as("fin");
+        refused(await press(pay.markPayRunPaidByHand, { payRunId }), "not finished");
+        refused(await press(pay.matchPayRunPayments, { payRunId }), "not finished");
+        expect((await batches(payRunId)).map((row) => [row.id, row.status])).toEqual([[batchId, "PENDING_APPROVAL"]]);
+      });
+
+      it("does nothing before the payments are prepared", async () => {
+        const payRunId = await run();
+        await as("fin");
+        refused(await press(pay.markPayRunPaidByHand, { payRunId }), "Prepare payments");
+        expect(await batches(payRunId)).toEqual([]);
+      });
+    });
+
     it("can be a register typed in at the bank, marked sent without a file", async () => {
       const ids = await batch(await run(), "manual");
       expect(Number((await load(ids.batchId)).controlTotalAmount)).toBe(28000);
@@ -483,9 +533,9 @@ describe.skipIf(!url)("Paying a posted pay run (database)", () => {
       const close = async () => { await as("fin"); return press(runs.closePayRun, { payRunId: ids.payRunId }); };
       refused(await close(), "Sent to the bank; Payslips released");
       await works("fin", pay.releasePayRunPaymentBatch, ids);
-      refused(await close(), /complete: Payslips released\./);
+      refused(await close(), /Not everything is done: Payslips released\./);
       await works("fin", runs.releasePayRunPayslips, { payRunId: ids.payRunId });
-      refused(await close(), /complete: Payslips released\./);
+      refused(await close(), /Not everything is done: Payslips released\./);
       await prisma.payslip.updateMany({ where: { payRunId: ids.payRunId }, data: { emailDeliveryStatus: "SENT" } });
       expect(await close()).toMatchObject({ status: "success" });
       expect((await prisma.payRun.findUniqueOrThrow({ where: { id: ids.payRunId } })).status).toBe("CLOSED");

@@ -21,6 +21,8 @@ type ProgressInput = {
    * other tabs leave it out and point there.
    */
   toCheck?: number;
+  /** "Maya Chen or Ben Ali", while it waits for approval. */
+  approvers?: string | null;
   /** The bank and the payslips, once posted. */
   pay?: PayRunPayFacts | null;
 };
@@ -100,7 +102,7 @@ export function payRunProgressSteps(input: ProgressInput): ProgressStep[] {
       key: "approved",
       label: "Approve",
       state: state(2),
-      detail: approvedText?.text ?? "Not approved yet",
+      detail: approvedText?.text ?? input.approvers ?? "Not approved yet",
       name: approvedText?.name ?? null,
     },
     {

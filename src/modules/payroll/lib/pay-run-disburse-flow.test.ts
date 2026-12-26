@@ -1,107 +1,35 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  buildPayRunDisburseFlow,
-  payRunDisburseAchBranchHint,
-  payRunDisburseNextAction,
-} from "./pay-run-disburse-flow";
+import { payRunBankSteps, unsentBankFile } from "./pay-run-disburse-flow";
 
-const base = {
-  payRunId: "run-1",
-  paymentPrepared: false,
-  hasBankWorksheet: false,
-  hasMarkedSent: false,
-  hasReconciled: false,
-  achExportEnabled: false,
-  activeBatchId: null as string | null,
-};
+const base = { status: "POSTED", prepared: false, markedSent: false, matched: false };
+const states = (input: Partial<typeof base>) => payRunBankSteps({ ...base, ...input }).map((step) => step.state);
 
-describe("buildPayRunDisburseFlow", () => {
-  it("starts at Prepare after post", () => {
-    const steps = buildPayRunDisburseFlow({
-      ...base,
-      status: "POSTED",
-    });
-    expect(steps[0]).toMatchObject({ id: "prepare", state: "current" });
-    expect(payRunDisburseNextAction(steps)?.stepId).toBe("prepare");
+describe("payRunBankSteps", () => {
+  it("goes Prepare, Send, Match, one at a time", () => {
+    expect(states({})).toEqual(["current", "todo", "todo"]);
+    expect(states({ prepared: true })).toEqual(["done", "current", "todo"]);
+    expect(states({ prepared: true, markedSent: true })).toEqual(["done", "done", "current"]);
+    expect(states({ prepared: true, markedSent: true, matched: true })).toEqual(["done", "done", "done"]);
   });
 
-  it("walks Prepare → worksheet → sent → reconcile", () => {
-    const prepared = buildPayRunDisburseFlow({
-      ...base,
-      status: "POSTED",
-      paymentPrepared: true,
-    });
-    expect(prepared.find((s) => s.id === "worksheet")?.state).toBe("current");
-    expect(prepared.find((s) => s.id === "worksheet")?.href).toContain(
-      "bank-export-xlsx",
-    );
-
-    const worksheet = buildPayRunDisburseFlow({
-      ...base,
-      status: "POSTED",
-      paymentPrepared: true,
-      hasBankWorksheet: true,
-    });
-    expect(worksheet.find((s) => s.id === "sent")?.state).toBe("current");
-
-    const sent = buildPayRunDisburseFlow({
-      ...base,
-      status: "POSTED",
-      paymentPrepared: true,
-      hasBankWorksheet: true,
-      hasMarkedSent: true,
-      activeBatchId: "batch-1",
-    });
-    expect(sent.find((s) => s.id === "reconcile")?.state).toBe("current");
-    expect(sent.find((s) => s.id === "reconcile")?.href).toContain(
-      "/payments/batch-1",
-    );
-
-    const reconciled = buildPayRunDisburseFlow({
-      ...base,
-      status: "POSTED",
-      paymentPrepared: true,
-      hasBankWorksheet: true,
-      hasMarkedSent: true,
-      hasReconciled: true,
-    });
-    expect(reconciled.every((s) => s.state === "complete")).toBe(true);
-    expect(payRunDisburseNextAction(reconciled)).toBeNull();
+  it("is all done once the run is matched", () => {
+    expect(states({ status: "RECONCILED", prepared: true })).toEqual(["done", "done", "done"]);
   });
 
-  it("completes the path when the pay run is RECONCILED", () => {
-    const steps = buildPayRunDisburseFlow({
-      ...base,
-      status: "RECONCILED",
-      paymentPrepared: true,
-      hasBankWorksheet: true,
-    });
-    expect(steps.every((s) => s.state === "complete")).toBe(true);
+  it("shows what really happened on a closed run, with nothing waiting", () => {
+    expect(states({ status: "CLOSED", prepared: true })).toEqual(["done", "todo", "todo"]);
+    expect(states({ status: "CLOSED", prepared: true, markedSent: true })).toEqual(["done", "done", "todo"]);
   });
 });
 
-describe("payRunDisburseAchBranchHint", () => {
-  it("hides ACH when the flag is off", () => {
-    expect(
-      payRunDisburseAchBranchHint({
-        achExportEnabled: false,
-        paymentPrepared: true,
-        payRunId: "run-1",
-      }),
-    ).toBeNull();
+describe("unsentBankFile", () => {
+  const file = { status: "PENDING_APPROVAL", adapterKind: "FIRST_CITIZENS_IMPORT" };
+  it("finds a bank file still to be sent, not one entered by hand", () => {
+    expect(unsentBankFile([{ status: "READY_FOR_APPROVAL", adapterKind: "MANUAL_REGISTER" }, file])).toBe(file);
+    expect(unsentBankFile([{ status: "READY_FOR_APPROVAL", adapterKind: "FIRST_CITIZENS_MANUAL_WORKSHEET" }])).toBeNull();
   });
-
-  it("exposes ACH as an optional branch after prepare", () => {
-    expect(
-      payRunDisburseAchBranchHint({
-        achExportEnabled: true,
-        paymentPrepared: true,
-        payRunId: "run-1",
-      }),
-    ).toMatchObject({
-      label: "First Citizens file (optional)",
-      href: "/payroll/runs/run-1/ach",
-    });
+  it("leaves out files that were sent or cancelled", () => {
+    for (const status of ["RELEASED", "RECONCILED", "CANCELLED", "INVALIDATED"]) expect(unsentBankFile([{ ...file, status }])).toBeNull();
   });
 });

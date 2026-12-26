@@ -171,7 +171,7 @@ export async function notifyPayRunCalculated(input: {
       message: `${userDisplayName(actor)} calculated ${input.periodName ?? "this pay run"}. You can check it and approve it.`,
       severity: NotificationSeverity.INFORMATION,
       moduleKey: "payroll",
-      actionUrl: `/payroll/runs/${input.payRunId}`,
+      actionUrl: `/payroll/runs/${input.payRunId}/review`,
       relatedType: "PayRun",
       relatedId: input.payRunId,
       recipients,

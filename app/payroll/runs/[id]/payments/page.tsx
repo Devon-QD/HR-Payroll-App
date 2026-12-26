@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PayRunPaymentsView } from "@/src/modules/payroll/components/pay-run-payments";
+import { PayRunProgress } from "@/src/modules/payroll/components/pay-run-overview-visuals";
+import { getPayRunWorkspaceChrome } from "@/src/modules/payroll/data/get-pay-run-workspace-chrome";
 import { getPayRunPaymentsPage } from "@/src/modules/payroll/data/get-payroll-payments";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
@@ -25,9 +27,9 @@ export default async function PayRunPaymentsPage({
     requirePayrollViewAccess(),
     searchParams,
   ]);
-  const data = await getPayRunPaymentsPage(id);
+  const [data, chrome] = await Promise.all([getPayRunPaymentsPage(id), getPayRunWorkspaceChrome(id)]);
 
-  if (!data) {
+  if (!data || !chrome) {
     notFound();
   }
 
@@ -49,11 +51,25 @@ export default async function PayRunPaymentsPage({
   return (
     <PayRunPaymentsView
       data={data}
+      pay={chrome.pay}
+      progress={
+        <PayRunProgress
+          plain
+          status={chrome.status}
+          createdAt={chrome.createdAt}
+          approvedAt={chrome.approvedAt}
+          postedAt={chrome.postedAt}
+          people={chrome.people}
+          pay={chrome.pay}
+        />
+      }
       achError={achError}
       capabilities={{
         canPrepare,
         canCreateBatch,
         canExportFiles,
+        canMarkSent: capabilities.can("payroll.payment_batches.export") || capabilities.can("payroll.manage"),
+        canMatch: capabilities.can("payroll.manage"),
       }}
     />
   );

@@ -40,8 +40,12 @@ function Rows({ rows }: { rows: PayRunChangeRow[] }) {
   );
 }
 
+/** The same title on the fold and on the review page. */
+export const changesTitle = (compared: boolean, since: string | null) =>
+  compared ? `Who changed since ${since ?? "last time"}` : "What is different on this run";
+
 /** Whose pay is different from last time, and why. */
-export function PayRunChanges({ rows, compared = true, since, month, total, paysheetHref, currency }: {
+export function PayRunChanges({ rows, compared = true, since, month, total, paysheetHref, currency, plain = false }: {
   rows: PayRunChangeRow[];
   /** False for a correction or off-cycle run. */
   compared?: boolean;
@@ -52,6 +56,8 @@ export function PayRunChanges({ rows, compared = true, since, month, total, pays
   total: number;
   paysheetHref: string;
   currency: string;
+  /** Inside a fold that already has the heading: no border or title of its own. */
+  plain?: boolean;
 }) {
   const [first, rest] = rows.length > FIRST + 1 ? [rows.slice(0, FIRST), rows.slice(FIRST)] : [rows, []];
   const head = (
@@ -66,9 +72,9 @@ export function PayRunChanges({ rows, compared = true, since, month, total, pays
     </thead>
   );
   return (
-    <section id="changes" className="scroll-mt-24 overflow-hidden rounded-xl border border-border bg-card" data-testid="pay-run-changes" aria-label="Who changed">
+    <section id="changes" className={cn("scroll-mt-24", !plain && "overflow-hidden rounded-xl border border-border bg-card")} data-testid="pay-run-changes" aria-label="Who changed">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 sm:px-5">
-        <h2 className="text-base font-semibold text-heading">{compared ? `Who changed since ${since ?? "last time"}` : "What is different on this run"}</h2>
+        {plain ? null : <h2 className="text-base font-semibold text-heading">{changesTitle(compared, since)}</h2>}
         <Link href={paysheetHref} className="inline-flex min-h-9 items-center text-sm font-medium text-primary hover:underline">
           See all {total}
         </Link>

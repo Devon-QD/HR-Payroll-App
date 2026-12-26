@@ -6,6 +6,7 @@ import {
   approverNames,
   payRunMoves,
   preparedItText,
+  whoDoesWhat,
   type PayRunMovesInput,
 } from "@/src/modules/payroll/lib/pay-run-moves";
 
@@ -31,6 +32,27 @@ describe("who can approve", () => {
   it("says so when nobody else can", () => {
     expect(preparedItText(["Maya Chen"])).toBe("You prepared this run, so Maya Chen can approve it");
     expect(preparedItText([])).toContain("nobody else can approve it yet");
+  });
+});
+
+describe("who does what", () => {
+  const approval = { names: ["Maya Chen"], calculatingGivesItUp: false, twoPerson: true };
+  const line = (over: Partial<PayRunMovesInput>, viewer: Partial<PayRunMovesInput["viewer"]> = {}, more = {}) => {
+    const all = input(over, viewer);
+    return whoDoesWhat(all.status, payRunMoves(all), { ...approval, ...more });
+  };
+  it("tells the preparer who approves, and that someone else posts", () => {
+    expect(line({}, { userId: "maker" })).toBe("You prepared this run, so Maya Chen can approve it. After that, a different payroll officer posts it.");
+    expect(line({}, { userId: "maker" }, { names: [] })).toBe("You prepared this run, and nobody else can approve it yet. Choose who can in Settings, Approval routes.");
+  });
+  it("tells an approver, and warns what calculating would cost", () => {
+    expect(line({}, {}, { calculatingGivesItUp: true })).toContain("If you calculate it yourself, you can no longer approve it.");
+    expect(line({ twoPerson: false }, {}, { twoPerson: false })).toBe("You can approve this run.");
+  });
+  it("after approval, says who posts", () => {
+    expect(line({ status: "APPROVED", approvedById: "checker" })).toBe("You approved this run, so another payroll officer posts it.");
+    expect(line({ status: "APPROVED", approvedById: "other" })).toBe("It has been approved, so you can post it.");
+    expect(line({ status: "POSTED" })).toBeNull();
   });
 });
 

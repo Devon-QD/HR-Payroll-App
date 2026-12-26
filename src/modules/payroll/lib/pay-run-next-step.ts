@@ -5,6 +5,7 @@
  *
  * Client-safe: pure.
  */
+import type { DidStep } from "@/src/lib/who-did-what";
 import { approverNames } from "@/src/modules/payroll/lib/pay-run-moves";
 import type { PayProblemGroup } from "@/src/modules/payroll/lib/pay-problem-groups";
 import { emailsText, payRunPayDone, releaseText, type PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
@@ -24,6 +25,19 @@ export type PayRunNextStep = {
 
 const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
 
+/** "Prepared by Maya Chen, approved by Ben Ali and posted by Hana Joseph. Thank you all." */
+export function thanksLine(steps: readonly DidStep[]): string | null {
+  const parts = [["Created", "prepared"], ["Approved", "approved"], ["Posted", "posted"]].flatMap(([action, word]) => {
+    const name = steps.find((step) => step.action === action)?.name;
+    return name ? [{ name, text: `${word} by ${name}` }] : [];
+  });
+  if (parts.length === 0) return null;
+  const last = parts.at(-1)!.text;
+  const line = parts.length === 1 ? last : `${parts.slice(0, -1).map((part) => part.text).join(", ")} and ${last}`;
+  const thanks = new Set(parts.map((part) => part.name)).size > 1 ? "Thank you all." : "Thank you.";
+  return `${line[0]!.toUpperCase()}${line.slice(1)}. ${thanks}`;
+}
+
 /** "No TD1 recorded: 9 people" or "No TD1 recorded: Rowan Cruz". */
 function groupLine(group: PayProblemGroup): string {
   const names = [...new Set(group.problems.map((problem) => problem.name).filter(Boolean))];
@@ -41,8 +55,10 @@ export function payRunNextStep(input: {
   groups: readonly PayProblemGroup[];
   /** After posting: the bank, the payslips. Null when they can't be read. */
   pay?: PayRunPayFacts | null;
-  /** Once closed: what the tax offices are still owed, in words. */
-  remitNext?: string | null;
+  /** "January 2027", for the finish. */
+  month?: string;
+  /** Who created, approved and posted it, for the finish. */
+  people?: readonly DidStep[];
   /** Other people who can approve it, by name, when known. */
   approvers?: readonly string[];
 }): PayRunNextStep {
@@ -51,9 +67,8 @@ export function payRunNextStep(input: {
     return { step: 4, kind: "post", title: "Post the paysheet", detail: "It is approved. Posting freezes the payslips for good." };
   }
   if (status === "CLOSED") {
-    return input.remitNext
-      ? { step: 7, kind: "done", title: "This run is closed", detail: `Still to do outside the run: ${input.remitNext}.` }
-      : { step: 7, kind: "done", title: "Nothing left to do", detail: "This run is paid and closed." };
+    const paid = input.pay?.markedSent ? ` ${people(input.pay.postedCount)} ${input.pay.postedCount === 1 ? "was" : "were"} paid.` : "";
+    return { step: 7, kind: "done", title: `${input.month ?? "This run"} is ${paid ? "done" : "closed"}.${paid}`, detail: thanksLine(input.people ?? []) ?? "Nothing is left to do on this run." };
   }
   if (status === "POSTED" || status === "RECONCILED") {
     const pay = input.pay;
@@ -63,7 +78,7 @@ export function payRunNextStep(input: {
       return { step: 5, kind: "bank", tab: "payments", title: "Prepare the payments", detail: "This works out who is paid, where and how much, from the posted payslips." };
     }
     if (!done.bank) {
-      return { step: 5, kind: "bank", tab: "payments", title: "Send the payments to the bank", detail: "Pay everyone on the bank's website with the Excel file, then mark it sent." };
+      return { step: 5, kind: "bank", tab: "payments", title: "Pay everyone on the bank's website", detail: "Download the payment list, enter it at the bank, then come back and say it is done." };
     }
     if (!done.released) {
       return { step: 6, kind: "release", tab: "payslips", title: "Release the payslips", detail: `${releaseText(pay)}. People can't see a payslip until it is released.` };

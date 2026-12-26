@@ -56,7 +56,7 @@ test("a cancelled payment batch no longer offers its file, and every step says i
   for (const id of runs.slice(0, 8)) {
     await page.goto(`/payroll/runs/${id}/payments`);
     const batches = () => page.locator(`main a[href^="/payroll/runs/${id}/payments/c"]`).evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!).filter((href) => href.split("/").length === 6))]);
-    await expect(page.getByText("Prepared", { exact: true }).first()).toBeVisible({ timeout: SETTLE });
+    await expect(page.locator("main")).toBeVisible({ timeout: SETTLE });
     const prepare = button(page, "Prepare payments");
     // The buttons arrive in the page header after the page itself.
     if (!(await prepare.or(button(page, "Payment actions")).first().waitFor({ timeout: 8_000 }).then(() => true, () => false))) continue;
@@ -107,7 +107,7 @@ test("a cancelled payment batch no longer offers its file, and every step says i
   await page.goto(payments);
   await pick(page, "Payment actions", "Create tracking batch");
   await says(page, /Created batch/);
-  const again = page.locator(`main a[href^="${payments}/c"]`).filter({ visible: true });
+  const again = page.locator(`main a[href^="${payments}/c"]`);
   await expect.poll(() => again.evaluateAll((links, old) => links.map((link) => link.getAttribute("href")!).filter((href) => href.split("/").length === 6 && href !== old).length, batch), { timeout: SETTLE }).toBeGreaterThan(0);
   const second = (await again.evaluateAll((links, old) => links.map((link) => link.getAttribute("href")!).find((href) => href.split("/").length === 6 && href !== old), batch))!;
   await secondPersonApproves(browser, second);

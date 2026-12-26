@@ -43,6 +43,8 @@ import {
   createPayRunPaymentBatch,
   generatePayRunPaymentBatchFile,
   markPayRunAllocationReturned,
+  markPayRunPaidByHand,
+  matchPayRunPayments,
   preparePayRunPayments,
   regeneratePayRunAllocation,
   reconcilePayRunPaymentBatch,
@@ -50,18 +52,16 @@ import {
   resolvePayRunAllocation,
   type PayrollPaymentActionState,
 } from "@/src/modules/payroll/actions/manage-payroll-payments";
-import {
-  PayRunDisburseFlowRail,
-  PayRunDisburseNextStrip,
-} from "@/src/modules/payroll/components/pay-run-disburse-flow";
+import { PayRunFold } from "@/src/modules/payroll/components/pay-run-fold";
+import { PayRunNextStepCard } from "@/src/modules/payroll/components/pay-run-next-step-card";
 import type {
   AchPaymentBatchDetailData,
   PayRunPaymentsPageData,
 } from "@/src/modules/payroll/data/get-payroll-payments";
-import {
-  buildPayRunDisburseFlow,
-  payRunDisburseNextAction,
-} from "@/src/modules/payroll/lib/pay-run-disburse-flow";
+import { payRunBankSteps, unsentBankFile, type PayRunBankStep } from "@/src/modules/payroll/lib/pay-run-disburse-flow";
+import { payRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
+import type { PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
+import { cn } from "@/lib/utils";
 import { BANK_FORMAT_UNCONFIRMED, bankFileKindLabel } from "@/src/modules/payroll/lib/bank-check-results";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 
@@ -228,15 +228,48 @@ export type PayRunPaymentsCapabilities = {
   canPrepare: boolean;
   canCreateBatch: boolean;
   canExportFiles: boolean;
+  /** Say the payments were sent. */
+  canMarkSent: boolean;
+  /** Match them to the bank statement. */
+  canMatch: boolean;
 };
+
+const paymentsText = (count: number) => `${count} ${count === 1 ? "payment" : "payments"}`;
+
+const BANK_STEP_TITLE = { prepare: "1. Prepare", send: "2. Send", match: "3. Match" } as const;
+
+/** One of the three bank steps; the one to do now stands out. */
+function BankStepBox({ step, children }: { step: PayRunBankStep; children: React.ReactNode }) {
+  return (
+    <li
+      data-step={step.id}
+      data-state={step.state}
+      aria-current={step.state === "current" ? "step" : undefined}
+      className={cn("flex min-w-0 flex-col gap-2 rounded-xl border p-4", step.state === "current" ? "border-2 border-primary" : "border-border")}
+    >
+      <h3 className={cn("flex items-center gap-2 text-sm font-semibold", step.state === "todo" ? "text-muted-foreground" : "text-heading")}>
+        {step.state === "done" ? <CheckCircle2 aria-hidden className="size-5 text-success" /> : null}
+        {BANK_STEP_TITLE[step.id]}
+        <span className="sr-only">{step.state === "done" ? " (done)" : step.state === "current" ? " (next)" : " (later)"}</span>
+      </h3>
+      {children}
+    </li>
+  );
+}
 
 export function PayRunPaymentsView({
   data,
+  pay,
   capabilities,
+  progress = null,
   achError = null,
 }: {
   data: PayRunPaymentsPageData;
+  /** The bank and the payslips, once posted: they decide the next step. */
+  pay: PayRunPayFacts | null;
   capabilities: PayRunPaymentsCapabilities;
+  /** The seven steps (server-rendered). */
+  progress?: React.ReactNode;
   achError?: string | null;
 }) {
   const { paymentSummary, flags, disburse } = data;
@@ -248,21 +281,15 @@ export function PayRunPaymentsView({
     capabilities.canCreateBatch &&
     flags.manualPaymentEnabled;
 
-  const disburseSteps = buildPayRunDisburseFlow({
-    payRunId: data.payRunId,
+  const [prepare, send, match] = payRunBankSteps({
     status: data.status,
-    paymentPrepared: paymentSummary.prepared,
-    hasBankWorksheet: disburse.hasBankWorksheet,
-    hasMarkedSent: disburse.hasMarkedSent,
-    hasReconciled: disburse.hasReconciled,
-    achExportEnabled: flags.achExportEnabled,
-    activeBatchId: disburse.activeBatchId,
-  });
-  const disburseNext = payRunDisburseNextAction(disburseSteps);
-  const needsTrackingBatch =
-    disburseNext?.stepId === "sent" &&
-    !disburse.activeBatchId &&
-    canManualBatch;
+    prepared: paymentSummary.prepared,
+    markedSent: disburse.hasMarkedSent,
+    matched: disburse.hasReconciled,
+  }) as [PayRunBankStep, PayRunBankStep, PayRunBankStep];
+  const bankFile = unsentBankFile(data.batches);
+  const toFix = paymentSummary.setupRequiredCount + paymentSummary.errorCount;
+  const next = isPosted ? payRunNextStep({ status: data.status, groups: [], pay }) : null;
 
   useEffect(() => {
     if (achError?.trim()) {
@@ -295,93 +322,14 @@ export function PayRunPaymentsView({
           },
         ]
       : []),
-    ...(flags.achExportEnabled
-      ? [
-          {
-            key: "ach",
-            label: "First Citizens file (optional)",
-            href: `/payroll/runs/${data.payRunId}/ach`,
-            separatorBefore: true,
-          },
-        ]
-      : []),
   ];
 
+  const words = "text-sm text-muted-foreground";
   return (
     <>
-      <PayRunDisburseFlowRail
-        steps={disburseSteps}
-        achExportEnabled={flags.achExportEnabled}
-        paymentPrepared={paymentSummary.prepared}
-        payRunId={data.payRunId}
-      />
-
-      {/* Tab actions live in the pay run header, not a row of their own. */}
       <PayRunWorkspaceHeaderActions>
         <PageActionsEnd>
-          {capabilities.canPrepare && isPosted && !paymentSummary.prepared ? (
-            <PaymentActionForm
-              action={preparePayRunPayments}
-              hidden={{ payRunId: data.payRunId }}
-            >
-              <Button type="submit">
-                <Wallet />
-                Prepare payments
-              </Button>
-            </PaymentActionForm>
-          ) : null}
-          {isPosted &&
-          paymentSummary.prepared &&
-          disburseNext?.stepId === "worksheet" &&
-          capabilities.canExportFiles ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link href={`/payroll/runs/${data.payRunId}/bank-export-xlsx`} />
-              }
-            >
-              <Download />
-              Download Excel
-            </Button>
-          ) : null}
-          {needsTrackingBatch ? (
-            <PaymentActionForm
-              action={createPayRunPaymentBatch}
-              hidden={{ payRunId: data.payRunId, mode: "manual" }}
-            >
-              <Button type="submit">
-                <Send />
-                Create tracking batch
-              </Button>
-            </PaymentActionForm>
-          ) : null}
-          {disburseNext?.stepId === "sent" && disburse.activeBatchId ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  href={`/payroll/runs/${data.payRunId}/payments/${disburse.activeBatchId}`}
-                />
-              }
-            >
-              <Send />
-              Open batch to mark sent
-            </Button>
-          ) : null}
-          {disburseNext?.stepId === "reconcile" && disburse.activeBatchId ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  href={`/payroll/runs/${data.payRunId}/payments/${disburse.activeBatchId}`}
-                />
-              }
-            >
-              <CheckCircle2 />
-              Open batch to reconcile
-            </Button>
-          ) : null}
-          {isPosted && paymentSummary.prepared ? (
+          {isPosted && paymentSummary.prepared && (canManualBatch || capabilities.canExportFiles) ? (
             <>
               {canManualBatch ? (
                 <PaymentActionForm
@@ -393,116 +341,124 @@ export function PayRunPaymentsView({
                   <button type="submit" hidden />
                 </PaymentActionForm>
               ) : null}
-              <OverflowMenu
-                label="Payment actions"
-                items={preparedOverflowItems}
-              />
+              <OverflowMenu label="Payment actions" items={preparedOverflowItems} />
             </>
-          ) : null}
-          {isPosted &&
-          !paymentSummary.prepared &&
-          capabilities.canExportFiles ? (
-            <p className="max-w-xs text-xs text-muted-foreground sm:text-right">
-              Prepare the payments first. Before that, the Excel file is only a
-              preview.
-            </p>
           ) : null}
         </PageActionsEnd>
       </PayRunWorkspaceHeaderActions>
 
-      <PayRunDisburseNextStrip steps={disburseSteps} />
-
-      <HelpHint className="mb-4">
-        Once prepared, these payments stay as they are, even if someone&apos;s
-        bank account changes later. Use the Excel file to pay on the
-        bank&apos;s website, mark it sent when the bank confirms, then{" "}
-        <Term code="RECONCILED">reconcile</Term> once the bank statement shows the payments.
-        {flags.achExportEnabled && !flags.allowBatchSelfApproval ? (
-          <>
-            {" "}
-            <Term code="ACH">ACH</Term> batches need a second person: whoever prepares a batch can’t
-            also approve it.
-          </>
-        ) : null}
-      </HelpHint>
+      {next ? (
+        <PayRunNextStepCard
+          next={next}
+          actions={
+            next.kind === "release" ? (
+              <Button nativeButton={false} render={<Link href={`/payroll/runs/${data.payRunId}/payslips`} />}>Go to payslips</Button>
+            ) : next.kind === "close" ? (
+              <Button nativeButton={false} render={<Link href={`/payroll/runs/${data.payRunId}`} />}>Go to the overview</Button>
+            ) : null
+          }
+          progress={progress}
+        >
+          <ol aria-label="Payment steps" data-testid="bank-steps" className="grid gap-3 px-4 pb-4 sm:px-5 md:grid-cols-3">
+            <BankStepBox step={prepare}>
+              {paymentSummary.prepared ? (
+                <>
+                  <p className={words}>{paymentsText(paymentSummary.paymentCount)} · {paymentSummary.totalAllocatedLabel}</p>
+                  {toFix > 0 ? (
+                    <p className="text-sm text-destructive">{toFix} {toFix === 1 ? "needs" : "need"} bank details fixed. See the list below.</p>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <p className={words}>Work out who is paid, where and how much. They then stay as they are, even if someone&apos;s bank account changes later.</p>
+                  {prepare.state === "current" && capabilities.canPrepare ? (
+                    <PaymentActionForm action={preparePayRunPayments} hidden={{ payRunId: data.payRunId }} className="mt-auto flex">
+                      <Button type="submit" className="w-full"><Wallet />Prepare payments</Button>
+                    </PaymentActionForm>
+                  ) : null}
+                </>
+              )}
+            </BankStepBox>
+            <BankStepBox step={send}>
+              {send.state === "done" ? (
+                <p className={words}>{pay?.sentBy ? `Marked as sent by ${pay.sentBy}.` : "Marked as sent."}</p>
+              ) : bankFile ? (
+                <>
+                  <p className={words}>A First Citizens file was made for this run. Finish it there, or cancel it to pay by hand.</p>
+                  {send.state === "current" ? (
+                    <Button nativeButton={false} className="mt-auto w-full" render={<Link href={bankFile.viewHref} />}>Open the bank file</Button>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <p className={words}>Download the list, enter it on the bank&apos;s website, then come back and say it is done. Paying by hand needs no second approval.</p>
+                  {send.state === "current" ? (
+                    <div className="mt-auto grid gap-2">
+                      {capabilities.canExportFiles ? (
+                        <Button nativeButton={false} variant="outline" className="w-full" render={<Link href={`/payroll/runs/${data.payRunId}/bank-export-xlsx`} />}>
+                          <Download />Download the payment list
+                        </Button>
+                      ) : null}
+                      {canManualBatch && capabilities.canMarkSent ? (
+                        <PaymentActionForm
+                          action={markPayRunPaidByHand}
+                          hidden={{ payRunId: data.payRunId }}
+                          className="flex"
+                          confirm={{
+                            title: "Have you paid everyone at the bank?",
+                            description: "Say yes only once the bank's website has accepted the payments. They can't be changed here after this.",
+                            confirmLabel: "Yes, they are sent",
+                            cancelLabel: "Not yet",
+                          }}
+                        >
+                          <Button type="submit" className="w-full"><Send />I&apos;ve paid everyone</Button>
+                        </PaymentActionForm>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </BankStepBox>
+            <BankStepBox step={match}>
+              {match.state === "done" ? (
+                <p className={words}>Matched to the bank statement.</p>
+              ) : (
+                <>
+                  <p className={words}>When the payments show on the bank statement, say so here. You can close the run without this.</p>
+                  {match.state === "current" && capabilities.canMatch && !bankFile ? (
+                    <PaymentActionForm
+                      action={matchPayRunPayments}
+                      hidden={{ payRunId: data.payRunId }}
+                      className="mt-auto flex"
+                      confirm={{
+                        title: "Do they all match?",
+                        description: "Do this once the bank statement shows every payment on this run.",
+                        confirmLabel: "Yes, they match",
+                        cancelLabel: "Not yet",
+                      }}
+                    >
+                      <Button type="submit" variant="outline" className="w-full"><CheckCircle2 />They all match</Button>
+                    </PaymentActionForm>
+                  ) : null}
+                </>
+              )}
+            </BankStepBox>
+          </ol>
+        </PayRunNextStepCard>
+      ) : (
+        <p className="text-sm text-muted-foreground">Payments start once the run is posted.</p>
+      )}
 
       {!flags.bankingEnabled ? (
-        <p className="mb-4 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Bank payments are switched off in Payroll settings, so nobody&apos;s
           bank details will be filled in here.
         </p>
       ) : null}
 
-      {isPosted && !paymentSummary.prepared ? (
-        <div
-          role="status"
-          className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
-        >
-          <p className="font-medium">Step 1 — Prepare payments</p>
-          <p className="mt-1 text-muted-foreground">
-            This works out who is paid, where and how much. Until you do, the
-            Excel and CSV files are only a preview.
-          </p>
-          {capabilities.canExportFiles ? (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button
-                nativeButton={false}
-                size="sm"
-                variant="outline"
-                render={
-                  <Link href={`/payroll/runs/${data.payRunId}/bank-export-xlsx`} />
-                }
-              >
-                <Download />
-                Excel (as it is now)
-              </Button>
-              <Button
-                nativeButton={false}
-                size="sm"
-                variant="outline"
-                render={
-                  <Link href={`/payroll/runs/${data.payRunId}/bank-export`} />
-                }
-              >
-                <Download />
-                CSV (as it is now)
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
-
-      <HubMetricGrid columns={4} className="mb-8">
-        <HubMetricTile
-          label="Prepared"
-          value={paymentSummary.prepared ? "Yes" : "No"}
-          icon={CheckCircle2}
-        />
-        <HubMetricTile
-          label="Payments"
-          value={paymentSummary.paymentCount}
-          icon={Wallet}
-        />
-        <HubMetricTile
-          label="Waiting for a batch"
-          value={paymentSummary.readyCount}
-          hint="Payments not yet included in a bank batch"
-          icon={CheckCircle2}
-        />
-        <HubMetricTile
-          label="Allocated"
-          value={paymentSummary.totalAllocatedLabel}
-          icon={Landmark}
-        />
-      </HubMetricGrid>
-
-      <section className="mb-10">
-        <SectionHeading>Payment batches</SectionHeading>
-        {data.batches.length === 0 ? (
-          <HubEmptyState className="mt-3" message="No payment batches yet." />
-        ) : (
-          <div className="mt-4 overflow-x-auto">
+      {data.batches.length > 0 ? (
+        <PayRunFold title="Bank records" testId="bank-records" open={bankFile != null} hint={`${data.batches.length} made for this run`}>
+          <div className="overflow-x-auto px-4 pb-3 sm:px-5">
             <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground">
@@ -575,19 +531,17 @@ export function PayRunPaymentsView({
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </PayRunFold>
+      ) : null}
 
-      <section>
-        <SectionHeading>Employee payments</SectionHeading>
-        {data.payments.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {isPosted
-              ? "Payments have not been prepared for this run."
-              : "Post the pay run before preparing payments."}
-          </p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
+      {data.payments.length > 0 ? (
+        <PayRunFold
+          title={`The ${paymentsText(data.payments.length)}`}
+          testId="run-payments"
+          open={toFix > 0}
+          hint={toFix > 0 ? `${toFix} to fix` : "Names, amounts and how each is paid"}
+        >
+          <div className="overflow-x-auto px-4 pb-3 sm:px-5">
             <table className="phone-cards w-full min-w-[40rem] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground">
@@ -629,8 +583,22 @@ export function PayRunPaymentsView({
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </PayRunFold>
+      ) : null}
+
+      {isPosted && flags.achExportEnabled && paymentSummary.prepared ? (
+        <PayRunFold title="Use a bank upload file instead" hint="First Citizens only">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+            <p className="max-w-prose text-sm text-muted-foreground">
+              Makes a file to upload at First Citizens in place of typing the payments in.
+              {flags.allowBatchSelfApproval ? "" : " A second person has to approve it."}
+            </p>
+            <Button nativeButton={false} variant="outline" render={<Link href={`/payroll/runs/${data.payRunId}/ach`} />}>
+              <Landmark />Open the First Citizens file
+            </Button>
+          </div>
+        </PayRunFold>
+      ) : null}
     </>
   );
 }

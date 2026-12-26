@@ -45,6 +45,7 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
     const tracker = page.getByTestId("who-did-what").filter({ visible: true });
     await expect(tracker).toHaveCount(1);
     await expect(tracker.getByRole("listitem")).toHaveCount(7);
+    await page.getByTestId("pay-run-totals-fold").locator("summary").first().click();
     const totals = page.getByTestId("pay-run-totals");
     for (const label of ["Gross", "PAYE", "NIS", "Health Surcharge", "Other deductions", "Net pay"]) {
       await expect(totals.getByText(label, { exact: true }).first()).toBeVisible();

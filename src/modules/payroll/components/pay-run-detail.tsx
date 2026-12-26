@@ -59,7 +59,6 @@ import {
   deletePayrollLineItem,
   excludePayslipFromPayRun,
   postPayRun,
-  approveDraftPayRun,
   recalculateDraftPayRun,
   reconcilePayRun,
   reincludePayslipInPayRun,
@@ -72,8 +71,10 @@ import type {
   PayRunPayslipRow,
 } from "@/src/modules/payroll/data/get-pay-runs";
 import { LEFT_OUT_GRATUITY, LEFT_OUT_GRATUITY_POSTED } from "@/src/modules/payroll/lib/gratuity-on-run";
-import { approverNames, BUSY_RECALCULATING_REASON, preparedItText, type PayRunApproval, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
-import { OUT_OF_DATE_REASON } from "@/src/modules/payroll/lib/pay-engine-job-status";
+import { APPROVED_IT_REASON, approverNames, BUSY_RECALCULATING_REASON, whoDoesWhat, type PayRunApproval, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
+import { CalmCard } from "@/src/components/record/detail";
+import type { DidStep } from "@/src/lib/who-did-what";
+import { PayRunFold } from "@/src/modules/payroll/components/pay-run-fold";
 import {
   isPayRunPosted,
   payRunStatusLabel,
@@ -198,107 +199,6 @@ function RecalculatePayRunButton({
         </Button>
       )}
     </form>
-  );
-}
-
-function ApprovePayRunButton({
-  payRunId,
-  varianceFlagCount,
-  quiet = false,
-}: {
-  payRunId: string;
-  varianceFlagCount: number;
-  /** Problems are still listed, so looking at them is the main button. */
-  quiet?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useKeepValuesFormAction(
-    approveDraftPayRun,
-    initialState, { resetOnSuccess: true },
-  );
-  const noteRequired = varianceFlagCount > 0;
-
-  useEffect(() => {
-    if (state.status === "error") {
-      toast.error(state.message);
-    }
-    if (state.status === "success" && state.message) {
-      toast.success(state.message);
-      setOpen(false);
-    }
-  }, [state]);
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <Button
-        type="button"
-        variant={quiet ? "outline" : "success"}
-        onClick={() => setOpen(true)}
-      >
-        <CircleCheck />
-        Approve paysheet
-      </Button>
-      <DialogContent showCloseButton={!pending}>
-        <DialogHeader>
-          <DialogTitle>Approve and lock this paysheet?</DialogTitle>
-          <DialogDescription>
-            {noteRequired ? (
-              <>
-                Approving recalculates every included employee, saves the draft
-                paysheet, then locks it for posting. This run has{" "}
-                {varianceFlagCount} net pay change
-                {varianceFlagCount === 1 ? "" : "s"} to explain (listed under Who
-                changed). Add a note before approving. A different
-                payroll officer must post this run.
-              </>
-            ) : (
-              <>
-                Approving recalculates every included employee, saves the draft
-                paysheet, then locks figures and membership for posting. Use
-                Unlock &amp; calculate all if you need to revise afterward. A
-                different payroll officer must post this run.
-              </>
-            )}
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          onSubmit={formAction}
-          className="flex flex-col gap-3"
-        >
-          <input type="hidden" name="payRunId" value={payRunId} />
-          <label className="grid gap-1.5 text-xs" htmlFor="approvalNote">
-            <span className="text-muted-foreground">
-              Approval note{noteRequired ? " (required)" : " (optional)"}
-            </span>
-            <Textarea
-              id="approvalNote"
-              name="approvalNote"
-              rows={3}
-              required={noteRequired}
-              placeholder={
-                noteRequired
-                  ? "Explain the flagged net-pay variance(s) before approving."
-                  : "Optional note for the approval audit trail."
-              }
-            />
-          </label>
-          {state.status === "error" ? (
-            <p className="text-xs text-destructive">{state.message}</p>
-          ) : null}
-          <DialogFooter>
-            <DialogClose
-              render={<Button type="button" variant="outline" disabled={pending} />}
-            >
-              Cancel
-            </DialogClose>
-            <Button type="submit" variant="success" disabled={pending}>
-              <CircleCheck />
-              {pending ? "Calculating & approving…" : "Approve paysheet"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -1879,23 +1779,10 @@ export function PayRunPayslipRow({
   );
 }
 
-/** Header payments link: complete is green, partial is amber, none ready is red. */
-function paymentProgressClass(
-  summary: {
-    prepared: boolean;
-    readyCount: number;
-    paymentCount: number;
-  } | null,
-): string {
-  if (!summary?.prepared) return "text-warning-ink";
-  if (
-    summary.paymentCount > 0 &&
-    summary.readyCount >= summary.paymentCount
-  ) {
-    return "text-success";
-  }
-  if (summary.readyCount === 0) return "text-destructive";
-  return "text-warning-ink";
+/** "Last calculated 3 Dec 2026, 10:12". */
+function historyHint(run: PayRunDetail): string | null {
+  if (run.lastRecalc) return `Last calculated ${formatDateTime(run.lastRecalc.at)}`;
+  return run.exports.length > 0 ? `${run.exports.length} ${run.exports.length === 1 ? "download" : "downloads"}` : null;
 }
 
 export function PayRunDetailView({
@@ -1914,8 +1801,10 @@ export function PayRunDetailView({
   problemGroups,
   progress,
   pay = null,
+  people = [],
   totals = null,
   changes = null,
+  changesHint = null,
 }: {
   /** The run's problems by kind: they decide the next step. */
   problemGroups: PayProblemGroup[];
@@ -1925,8 +1814,11 @@ export function PayRunDetailView({
   pay?: PayRunPayFacts | null;
   /** Totals, with what moved since last time (server-rendered). */
   totals?: React.ReactNode;
+  /** Who created, approved and posted it. */
+  people?: readonly DidStep[];
   /** Whose pay changed, and why (server-rendered). */
   changes?: React.ReactNode;
+  changesHint?: { title: string; text: string; open: boolean } | null;
   /** The run's problem list (server-rendered, Pay engine step 4). */
   problems?: React.ReactNode;
   /** Background work on the run, with progress (server-rendered). */
@@ -1974,7 +1866,6 @@ export function PayRunDetailView({
   const isPosted = isPayRunPosted(run.status);
   const isApproved = run.status === "APPROVED";
   const isSupplemental = isSupplementalPayRunKind(run.runKind);
-  const unexplainedVarianceCount = run.varianceFlags.length;
   const canDelete = moves.delete.allowed;
   const canClose = moves.close.allowed;
   const canRecalculate = moves.recalculate.allowed;
@@ -2001,7 +1892,8 @@ export function PayRunDetailView({
     groups: problemGroups,
     approvers: approval?.names,
     pay,
-    remitNext: remittanceComplete ? null : "pay and file PAYE, NIS and Health Surcharge for this month",
+    month: run.period.name,
+    people,
   });
 
   const postedOverflowItems: OverflowMenuItem[] = [
@@ -2100,21 +1992,26 @@ export function PayRunDetailView({
         <Button nativeButton={false} render={<a href="#problems" />}>Look at them</Button>
       ) : null}
       {canApprove ? (
-        <ApprovePayRunButton payRunId={run.id} varianceFlagCount={unexplainedVarianceCount} quiet={next.kind === "problems"} />
-      ) : approveBlockedReason ? (
-        <span className={cn(waitingClass, "max-w-sm")} title={approveBlockedReason}>
+        <Button
+          nativeButton={false}
+          variant={next.kind === "problems" ? "outline" : "success"}
+          render={<Link href={`/payroll/runs/${run.id}/review`} />}
+        >
+          <CircleCheck />
+          Review and approve
+        </Button>
+      ) : approveBlockedReason === BUSY_RECALCULATING_REASON ? (
+        <span className={waitingClass} title={approveBlockedReason}>
           <Lock className="size-3.5 shrink-0" aria-hidden />
-          {approveBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : preparedItText(approval?.names ?? [])}
+          Waiting for the recalculation
         </span>
       ) : null}
-      {postBlockedReason ? (
+      {postBlockedReason && postBlockedReason !== APPROVED_IT_REASON ? (
         <span className={waitingClass} title={postBlockedReason}>
           <Lock className="size-3.5" aria-hidden />
           {postBlockedReason === BUSY_RECALCULATING_REASON
             ? "Waiting for the recalculation"
-            : postBlockedReason === OUT_OF_DATE_REASON
-              ? "Out of date: press Calculate all"
-              : "Waiting for a second officer to post"}
+            : "Out of date: press Calculate all"}
         </span>
       ) : canPost ? (
         <form
@@ -2153,33 +2050,16 @@ export function PayRunDetailView({
       {next.kind === "close" && canClose ? (
         <Button type="button" onClick={() => setCloseOpen(true)}>Close run</Button>
       ) : null}
-      {run.status === "CLOSED" && !remittanceComplete ? (
-        <Button nativeButton={false} variant="outline" render={<Link href={remittanceKitHref(run.period.periodKey)} />}>
-          Go to tax payments
-        </Button>
-      ) : null}
     </>
   );
 
   return (
     <>
-      <PayRunNextStepCard next={next} actions={nextActions} progress={progress} />
+      <PayRunNextStepCard next={next} actions={nextActions} who={whoDoesWhat(run.status, moves, approval)} progress={progress} />
       <PayRunWorkspaceHeaderActions>
         <PageActionsEnd>
           {isPosted ? (
             <>
-              <Link
-                href={`/payroll/runs/${run.id}/payments`}
-                className={cn(
-                  "inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-semibold hover:underline",
-                  paymentProgressClass(paymentSummary),
-                )}
-              >
-                <Wallet className="size-3.5" />
-                {paymentSummary?.prepared
-                  ? `Payments (${paymentSummary.readyCount}/${paymentSummary.paymentCount})`
-                  : "Prepare payments"}
-              </Link>
               {canReconcile ? (
                 <ReconcilePayRunButton
                   payRunId={run.id}
@@ -2273,136 +2153,35 @@ export function PayRunDetailView({
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
       {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
       {!isPosted ? dutyNotice : null}
-      {(run.status === "POSTED" || run.status === "RECONCILED") && pay ? <PayRunClosingListCard status={run.status} facts={pay} /> : null}
-      {totals}
-      {changes}
-
-      {isPosted ? (
-        <HubPanel>
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/payroll/runs/${run.id}/payslips`}
-                className="text-muted-foreground hover:text-foreground hover:underline"
-              >
-                Payslip release
-              </Link>
-              {run.releaseSummary.releasedCount > 0 ? (
-                <>
-                  <Badge variant="success">
-                    {run.releaseSummary.releasedCount}/
-                    {run.releaseSummary.postedCount} released
-                  </Badge>
-                  {run.releaseSummary.sentCount > 0 ? (
-                    <Badge variant="outline">
-                      {run.releaseSummary.sentCount} emailed
-                    </Badge>
-                  ) : null}
-                  {run.releaseSummary.pendingCount > 0 ? (
-                    <Badge variant="warning">
-                      {run.releaseSummary.pendingCount} email
-                      {run.releaseSummary.pendingCount === 1 ? "" : "s"} queued
-                    </Badge>
-                  ) : null}
-                  {run.releaseSummary.failedCount > 0 ? (
-                    <Badge variant="destructive">
-                      {run.releaseSummary.failedCount} failed
-                    </Badge>
-                  ) : null}
-                  {run.releaseSummary.skippedCount > 0 ? (
-                    <Badge variant="outline">
-                      {run.releaseSummary.skippedCount} skipped
-                    </Badge>
-                  ) : null}
-                </>
-              ) : (
-                <Badge variant="warning">Not released</Badge>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-muted-foreground">Payments</span>
-              {paymentSummary?.prepared ? (
-                <>
-                  <Badge variant="success">
-                    {paymentSummary.readyCount}/{paymentSummary.paymentCount}{" "}
-                    ready
-                  </Badge>
-                  {paymentSummary.batchCount > 0 ? (
-                    <Badge variant="outline">
-                      {paymentSummary.batchCount} batch
-                      {paymentSummary.batchCount === 1 ? "" : "es"}
-                      {paymentSummary.latestBatchStatus
-                        ? ` · ${humanizeEnum(paymentSummary.latestBatchStatus)}`
-                        : ""}
-                    </Badge>
-                  ) : (
-                    <Badge variant="warning">No batch yet</Badge>
-                  )}
-                </>
-              ) : (
-                <Badge variant="warning">Not prepared</Badge>
-              )}
-              <Button
-                nativeButton={false}
-                size="sm"
-                variant="outline"
-                render={<Link href={`/payroll/runs/${run.id}/payslips`} />}
-              >
-                Payslips
-              </Button>
-              <Button
-                nativeButton={false}
-                size="sm"
-                variant={paymentSummary?.prepared ? "outline" : "default"}
-                render={<Link href={`/payroll/runs/${run.id}/payments`} />}
-              >
-                <Wallet />
-                {paymentSummary?.prepared ? "Payments" : "Prepare"}
-              </Button>
-            </div>
+      {run.status === "CLOSED" && !remittanceComplete ? (
+        <CalmCard title="Still to do outside the run">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm">Pay and file PAYE, NIS and Health Surcharge for this month.</p>
+            <Button nativeButton={false} variant="outline" render={<Link href={remittanceKitHref(run.period.periodKey)} />}>
+              Go to tax payments
+            </Button>
           </div>
-        </HubPanel>
+        </CalmCard>
       ) : null}
-
-      {run.lastRecalc || run.exports.length > 0 ? (
-        <section className="grid gap-4 text-sm lg:grid-cols-3">
-          {run.lastRecalc ? (
-            <div>
-              <p className="text-xs text-muted-foreground">Last recalculated</p>
-              <p className="mt-1 font-medium">
-                {formatDateTime(run.lastRecalc.at)}
-              </p>
-              {run.lastRecalc.byName ? (
-                <p className="text-xs text-muted-foreground">
-                  by {run.lastRecalc.byName}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-          {run.exports.length > 0 ? (
-            <div className="lg:col-span-2">
-              <p className="text-xs text-muted-foreground">Export history</p>
-              <ul className="mt-1 space-y-0.5">
-                {run.exports.map((entry, index) => (
-                  <li
-                    key={`${entry.kind}-${entry.at}-${index}`}
-                    className="text-xs text-muted-foreground"
-                  >
-                    <span className="font-medium text-foreground">
-                      {entry.label}
-                    </span>{" "}
-                    · {formatDateTime(entry.at)}
-                    {entry.byName ? ` · ${entry.byName}` : ""}
-                    {entry.uncertain ? ` · ${UNCERTAIN_EXPORT_LABEL.toLowerCase()}` : ""}
-                  </li>
-                ))}
-              </ul>
-              {run.exports.some((entry) => entry.uncertain) ? (
-                <p className="mt-1 text-xs text-muted-foreground">{UNCERTAIN_EXPORT_NOTE}</p>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
+      {isPosted && run.releaseSummary.failedCount > 0 ? (
+        <PageAlert severity="warning" title={`${run.releaseSummary.failedCount} payslip ${run.releaseSummary.failedCount === 1 ? "email was" : "emails were"} not sent`}>
+          <Link href={`/payroll/runs/${run.id}/payslips`} className="underline underline-offset-2">Open Payslips to send again</Link>
+        </PageAlert>
+      ) : null}
+      {(run.status === "POSTED" || run.status === "RECONCILED") && pay ? <PayRunClosingListCard status={run.status} facts={pay} /> : null}
+      {totals ? (
+        <PayRunFold
+          title="Totals"
+          testId="pay-run-totals-fold"
+          hint={`${run.employeeCount} ${run.employeeCount === 1 ? "person" : "people"} · net pay ${formatMoney(run.totalNet, { currency: run.currency })}`}
+        >
+          {totals}
+        </PayRunFold>
+      ) : null}
+      {changes && changesHint ? (
+        <PayRunFold title={changesHint.title} hint={changesHint.text} open={changesHint.open} testId="pay-run-changes-fold">
+          {changes}
+        </PayRunFold>
       ) : null}
 
       {canManage && !isPosted && !isApproved && !isSupplemental ? (
@@ -2477,18 +2256,43 @@ export function PayRunDetailView({
         </p>
       ) : null}
 
-      {isPosted ? (
-        <details className="rounded-lg border border-border/70 bg-muted/15 px-4 py-3 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-medium text-foreground">
-            GL export mapping
-          </summary>
-          <p className="mt-2">
-            5000 Salary expense (debit gross), 5050 Employer NIS expense
-            (debit employer NIS), 2100 Net payroll payable, 2110 PAYE payable,
-            2120 NIS payable, 2130 Health surcharge payable. This is a default
-            chart-of-accounts stub for review before import.
-          </p>
-        </details>
+      {run.lastRecalc || run.exports.length > 0 || isPosted ? (
+        <PayRunFold title="Downloads and history" hint={historyHint(run)}>
+          <div className="grid gap-4 px-4 py-4 text-sm sm:px-5 lg:grid-cols-3">
+            {run.lastRecalc ? (
+              <div>
+                <p className="text-xs text-muted-foreground">Last calculated</p>
+                <p className="mt-1 font-medium">{formatDateTime(run.lastRecalc.at)}</p>
+                {run.lastRecalc.byName ? <p className="text-xs text-muted-foreground">by {run.lastRecalc.byName}</p> : null}
+              </div>
+            ) : null}
+            {run.exports.length > 0 ? (
+              <div className="lg:col-span-2">
+                <p className="text-xs text-muted-foreground">Downloads made</p>
+                <ul className="mt-1 space-y-0.5">
+                  {run.exports.map((entry, index) => (
+                    <li key={`${entry.kind}-${entry.at}-${index}`} className="text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">{entry.label}</span> · {formatDateTime(entry.at)}
+                      {entry.byName ? ` · ${entry.byName}` : ""}
+                      {entry.uncertain ? ` · ${UNCERTAIN_EXPORT_LABEL.toLowerCase()}` : ""}
+                    </li>
+                  ))}
+                </ul>
+                {run.exports.some((entry) => entry.uncertain) ? (
+                  <p className="mt-1 text-xs text-muted-foreground">{UNCERTAIN_EXPORT_NOTE}</p>
+                ) : null}
+              </div>
+            ) : null}
+            {isPosted ? (
+              <div className="lg:col-span-3">
+                <p className="text-xs text-muted-foreground">Accounting codes in the journal</p>
+                <p className="mt-1 text-xs">
+                  5000 Salary expense (debit gross), 5050 Employer NIS expense (debit employer NIS), 2100 Net payroll payable, 2110 PAYE payable, 2120 NIS payable, 2130 Health surcharge payable. Check these against your own accounts before importing.
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </PayRunFold>
       ) : null}
 
       {references}

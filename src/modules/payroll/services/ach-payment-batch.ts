@@ -31,6 +31,7 @@ import {
 } from "@/src/modules/payroll/lib/bank-account-crypto";
 import { isPaidOutsideBank, paidOutsideBankBlocker } from "@/src/modules/payroll/lib/payment-method";
 import { sumMoney } from "@/src/modules/payroll/lib/money";
+import { isPaidByHand } from "@/src/modules/payroll/lib/pay-run-disburse-flow";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import {
   isPayrollBankingFeatureEnabled,
@@ -105,6 +106,12 @@ export function resolveAchExportAbsolutePath(storageKey: string): string {
 export async function deleteAchExportFile(storageKey: string): Promise<void> {
   return deleteStoredFile(storageKey, resolveAchExportAbsolutePath);
 }
+
+/** Everyone is paid in cash or by cheque, or every payment is in a batch already. */
+export const NO_BANK_PAYMENTS_READY =
+  "No bank payments are ready. People paid in cash or by cheque are not sent to the bank.";
+/** Nothing is left to put in a new batch. */
+export const ALL_PAYMENTS_IN_A_BATCH = "All ready payments are already in a payment batch.";
 
 export async function createAchPaymentBatch(input: {
   payRunId: string;
@@ -291,8 +298,7 @@ export async function createAchPaymentBatch(input: {
   if (readyAllocations.length === 0) {
     return {
       ok: false,
-      error:
-        "No bank payment allocations are ready. Cheque/cash-only runs use the manual register without ACH details.",
+      error: NO_BANK_PAYMENTS_READY,
     };
   }
 
@@ -315,7 +321,7 @@ export async function createAchPaymentBatch(input: {
   if (available.length === 0) {
     return {
       ok: false,
-      error: "All ready allocations are already included in a payment batch.",
+      error: ALL_PAYMENTS_IN_A_BATCH,
     };
   }
 
@@ -1158,13 +1164,6 @@ export async function cancelAchPaymentBatch(input: {
   return { ok: true, data: { batchId: batch.id, status: "CANCELLED" } };
 }
 
-function isManualBankAdapter(adapterKind: string): boolean {
-  return (
-    adapterKind === "MANUAL_REGISTER" ||
-    adapterKind === "FIRST_CITIZENS_MANUAL_WORKSHEET"
-  );
-}
-
 /** Statuses that may advance to RELEASED ("mark sent"). */
 function canMarkBatchSent(
   status: string,
@@ -1176,7 +1175,7 @@ function canMarkBatchSent(
   // Worksheet / Excel path: operators confirm bank-portal entry without a
   // generated ACH/NACHA file.
   if (
-    isManualBankAdapter(adapterKind) &&
+    isPaidByHand(adapterKind) &&
     (status === "DRAFT" ||
       status === "APPROVED" ||
       status === "READY_FOR_APPROVAL" ||

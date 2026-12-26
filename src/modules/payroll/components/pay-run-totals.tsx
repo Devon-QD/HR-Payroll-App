@@ -20,7 +20,7 @@ type RunTotals = {
 const other = (deductions: number, paye: number, nis: number, health: number) => roundToCents(deductions - paye - nis - health);
 
 /** Gross to net in one row: what was taken, what is paid, and what moved since last time. */
-export function PayRunTotals({ run, previous = null }: { run: RunTotals; previous?: PreviousRunTotals | null }) {
+export function PayRunTotals({ run, previous = null, plain = false }: { run: RunTotals; previous?: PreviousRunTotals | null; /** Inside another card: no border of its own. */ plain?: boolean }) {
   const [gross, paye, nis, health, deductions, net] = [run.totalGross, run.totalPaye, run.totalNisEmployee, run.totalHealthSurcharge, run.totalDeductions, run.totalNet].map(Number) as [number, number, number, number, number, number];
   const figures: { key: string; label: ReactNode; value: number; before?: number }[] = [
     { key: "gross", label: "Gross", value: gross, before: previous?.gross },
@@ -31,7 +31,7 @@ export function PayRunTotals({ run, previous = null }: { run: RunTotals; previou
     { key: "net", label: "Net pay", value: net, before: previous?.net },
   ];
   return (
-    <section aria-label="Totals" className="overflow-hidden rounded-xl border border-border bg-card" data-testid="pay-run-totals">
+    <section aria-label="Totals" className={plain ? undefined : "overflow-hidden rounded-xl border border-border bg-card"} data-testid="pay-run-totals">
       {/* One pixel of the border colour shows between the cells, however many fit in a row. */}
       <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3 xl:grid-cols-6">
         {figures.map((figure) => (
