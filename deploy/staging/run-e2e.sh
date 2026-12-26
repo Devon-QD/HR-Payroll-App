@@ -531,7 +531,8 @@ esac
 case "${E2E_SPECS:-staging-expiry-reminders}" in *staging-expiry-reminders*)
   ex_clean() {
     staging_sql "
-      delete from core.notifications where \"relatedId\" like 'e2e-expiry-%' or \"relatedType\" = 'ExpiringDocuments';
+      delete from core.domain_settings where \"settingCode\" = 'hr.documentExpiryReminders';
+      delete from notifications.notifications where \"relatedId\" like 'e2e-expiry-%' or \"relatedType\" = 'ExpiringDocuments';
       delete from hr.employee_credentials where \"employeeId\" = '$employee_id' and (id like 'e2e-expiry-%' or id in (select \"renewedById\" from hr.employee_credentials where id like 'e2e-expiry-%'));
       delete from hr.employee_training_records where \"employeeId\" = '$employee_id' and (id like 'e2e-expiry-%' or id in (select \"renewedById\" from hr.employee_training_records where id like 'e2e-expiry-%'))" >/dev/null
   }
@@ -540,7 +541,7 @@ case "${E2E_SPECS:-staging-expiry-reminders}" in *staging-expiry-reminders*)
       --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$REPO":/repo:ro -w /repo node:22-bookworm \
       node_modules/.bin/tsx scripts/run-document-reminders.ts
   }
-  ex_sent() { staging_sql "select count(*) from core.notifications where \"relatedType\" in ('ExpiringDocument', 'ExpiringDocuments', 'ExpiringDocumentManager')"; }
+  ex_sent() { staging_sql "select count(*) from notifications.notifications where \"relatedType\" in ('ExpiringDocument', 'ExpiringDocuments', 'ExpiringDocumentManager')"; }
   ex_is() { [ "$(staging_sql "$1")" = "$2" ] || { echo "FAILED: expiry: $3 (got $(staging_sql "$1"))"; exit 1; }; }
   ex_clean
   staging_sql "
@@ -551,8 +552,8 @@ case "${E2E_SPECS:-staging-expiry-reminders}" in *staging-expiry-reminders*)
     insert into hr.employee_training_records (id, \"organizationId\", \"employeeId\", \"courseName\", \"completedAt\", \"expiryDate\", \"employeeVisible\", \"updatedAt\")
     select 'e2e-expiry-aid', \"organizationId\", id, 'First aid', '2025-01-10', (now() at time zone 'America/Port_of_Spain')::date + 20, true, now() from hr.employees where id = '$employee_id'" >/dev/null
   ex_jobs | tee "$OUT/expiry-jobs-1.json"
-  ex_is "select string_agg(\"relatedId\", ',' order by \"relatedId\") from core.notifications where \"relatedId\" like 'e2e-expiry-%'" "e2e-expiry-aid,e2e-expiry-food,e2e-expiry-permit" "the person should have three reminders, none for the HR-only one"
-  ex_is "select count(*) from core.notifications where \"relatedType\" = 'ExpiringDocuments'" 1 "HR should have one message"
+  ex_is "select string_agg(\"relatedId\", ',' order by \"relatedId\") from notifications.notifications where \"relatedId\" like 'e2e-expiry-%'" "e2e-expiry-aid,e2e-expiry-food,e2e-expiry-permit" "the person should have three reminders, none for the HR-only one"
+  ex_is "select count(*) from notifications.notifications where \"relatedType\" = 'ExpiringDocuments'" 1 "HR should have one message"
   ex_first="$(ex_sent)"
   ex_jobs > "$OUT/expiry-jobs-2.json"
   [ "$(ex_sent)" = "$ex_first" ] || { echo "FAILED: expiry: a second run sent again"; exit 1; }
@@ -562,9 +563,9 @@ case "${E2E_SPECS:-staging-expiry-reminders}" in *staging-expiry-reminders*)
   ex_is "select \"renewedById\" is null from hr.employee_training_records where id = 'e2e-expiry-aid'" t "the undone renewal should leave the old one current"
   ex_is "select \"remindersOffAt\" is not null from hr.employee_credentials where id = 'e2e-expiry-work'" t "the work permit should be marked not needed"
   # With nothing sent before, only the two that still count are reminded about.
-  staging_sql "delete from core.notifications where \"relatedId\" like 'e2e-expiry-%'" >/dev/null
+  staging_sql "delete from notifications.notifications where \"relatedId\" like 'e2e-expiry-%'" >/dev/null
   ex_jobs > "$OUT/expiry-jobs-3.json"
-  ex_is "select string_agg(\"relatedId\", ',' order by \"relatedId\") from core.notifications where \"relatedId\" like 'e2e-expiry-%'" "e2e-expiry-aid,e2e-expiry-food" "renewed and not-needed ones should be quiet"
+  ex_is "select string_agg(\"relatedId\", ',' order by \"relatedId\") from notifications.notifications where \"relatedId\" like 'e2e-expiry-%'" "e2e-expiry-aid,e2e-expiry-food" "renewed and not-needed ones should be quiet"
   ex_clean
   echo "expiry: reminded once each, renewed by HR and by the person, undone and stopped" ;;
 esac

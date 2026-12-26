@@ -62,6 +62,8 @@ test("HR sees, renews, takes back and stops", async ({ page }) => {
   await form.getByLabel("New expiry date").fill(inDays(730));
   await form.getByLabel("Day it was finished").fill(inDays(-1));
   await form.getByLabel("Copy of the new one").setInputFiles(COPY);
+  // Each warning goes once its field is filled.
+  await expect(form.getByRole("alert")).toHaveCount(0);
   await shot(page, "2-form");
   await form.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status").filter({ hasText: "is saved. Reminders start again before" })).toBeVisible(SETTLE);
@@ -115,14 +117,14 @@ test("the setting is saved and kept", async ({ page }) => {
   await first.fill("45");
   await card.getByLabel(/^Their manager/).check();
   await card.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText(/45, 30 and 7 days before/)).toBeVisible(SETTLE);
+  await expect(page.getByText("Saved. Reminders follow this from the next check.")).toBeVisible(SETTLE);
   await page.reload();
   await expect(first).toHaveValue("45");
   await expect(card.getByLabel(/^Their manager/)).toBeChecked();
   await first.fill("60");
   await card.getByLabel(/^Their manager/).uncheck();
   await card.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText(/60, 30 and 7 days before/)).toBeVisible(SETTLE);
+  await expect(page.getByText("Saved. Reminders follow this from the next check.")).toBeVisible(SETTLE);
 });
 
 test("the person adds the new one from a phone", async ({ browser }) => {

@@ -35,41 +35,50 @@ export function RenewDocumentFields({
 }) {
   const id = useId();
   const [fileName, setFileName] = useState("");
+  // A warning goes as soon as its field is changed, and comes back only if saving is refused again.
+  const [fixed, setFixed] = useState<{ of: typeof errors; names: string[] }>({ of: errors, names: [] });
+  const problem = (name: string) => (fixed.of === errors && fixed.names.includes(name) ? undefined : errors[name]);
   const Icon = big ? Camera : FileText;
   const field = (name: string) => ({
     id: `${id}-${name}`,
     name,
-    "aria-invalid": errors[name] ? (true as const) : undefined,
-    "aria-describedby": errors[name] ? `${id}-${name}-problem` : undefined,
-    className: big ? "h-12" : "h-11",
+    "aria-invalid": problem(name) ? (true as const) : undefined,
+    "aria-describedby": problem(name) ? `${id}-${name}-problem` : undefined,
+    className: big ? "h-12 md:h-12" : "md:h-10",
   });
   return (
-    <div className={cn("grid gap-4", !big && "sm:grid-cols-3")}>
+    <div
+      className={cn("grid gap-4", !big && "sm:grid-cols-3")}
+      onChange={(event) => {
+        const { name } = event.target as HTMLInputElement;
+        setFixed((was) => ({ of: errors, names: was.of === errors ? [...was.names, name] : [name] }));
+      }}
+    >
       <div>
-        <FieldLabel htmlFor={`${id}-expiryDate`}>New expiry date</FieldLabel>
+        <FieldLabel className="mb-1.5 block" htmlFor={`${id}-expiryDate`}>New expiry date</FieldLabel>
         <Input {...field("expiryDate")} type="date" min={today} required />
-        <Problem id={`${id}-expiryDate-problem`}>{errors.expiryDate}</Problem>
+        <Problem id={`${id}-expiryDate-problem`}>{problem("expiryDate")}</Problem>
       </div>
       {kind === "training" ? (
         <div>
-          <FieldLabel htmlFor={`${id}-completedAt`}>Day it was finished</FieldLabel>
+          <FieldLabel className="mb-1.5 block" htmlFor={`${id}-completedAt`}>Day it was finished</FieldLabel>
           <Input {...field("completedAt")} type="date" max={today} required />
-          <Problem id={`${id}-completedAt-problem`}>{errors.completedAt}</Problem>
+          <Problem id={`${id}-completedAt-problem`}>{problem("completedAt")}</Problem>
         </div>
       ) : (
         <div>
-          <FieldLabel htmlFor={`${id}-referenceNumber`}>{numberLabel}</FieldLabel>
+          <FieldLabel className="mb-1.5 block" htmlFor={`${id}-referenceNumber`}>{numberLabel}</FieldLabel>
           <Input {...field("referenceNumber")} defaultValue={number ?? ""} maxLength={80} />
         </div>
       )}
       <div>
-        <FieldLabel htmlFor={`${id}-attachment`}>{copyLabel}</FieldLabel>
+        <FieldLabel className="mb-1.5 block" htmlFor={`${id}-attachment`}>{copyLabel}</FieldLabel>
         <label
           htmlFor={`${id}-attachment`}
           className={cn(
             "relative flex cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 text-sm focus-within:ring-2 focus-within:ring-ring/50 hover:bg-muted/40",
-            big ? "min-h-22 flex-col justify-center border-dashed border-border-strong py-3 font-medium" : "h-11 border-input",
-            errors.attachment && "border-destructive",
+            big ? "min-h-22 flex-col justify-center border-dashed border-border-strong py-3 font-medium" : "h-10 border-input",
+            problem("attachment") && "border-destructive",
           )}
         >
           <Icon className={cn("shrink-0 text-muted-foreground", big ? "size-6" : "size-4")} aria-hidden />
@@ -82,13 +91,13 @@ export function RenewDocumentFields({
             type="file"
             accept={ACCEPT}
             required
-            aria-invalid={errors.attachment ? true : undefined}
-            aria-describedby={errors.attachment ? `${id}-attachment-problem` : undefined}
+            aria-invalid={problem("attachment") ? true : undefined}
+            aria-describedby={problem("attachment") ? `${id}-attachment-problem` : undefined}
             onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
             className="absolute inset-0 cursor-pointer opacity-0"
           />
         </label>
-        <Problem id={`${id}-attachment-problem`}>{errors.attachment}</Problem>
+        <Problem id={`${id}-attachment-problem`}>{problem("attachment")}</Problem>
       </div>
     </div>
   );
