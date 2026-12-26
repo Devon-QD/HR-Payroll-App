@@ -45,7 +45,7 @@ export type LeaveCalendarEntry = {
   leaveTypeCategory: string;
   /**
    * Accent for calendar chips — category palette for VACATION/SICK/PERSONAL;
-   * OTHER uses type colour (hex) or amber. Never medical content.
+   * OTHER uses type colour (hex) or the shared grey. Never medical content.
    */
   leaveTypeColour: string;
   status: string;

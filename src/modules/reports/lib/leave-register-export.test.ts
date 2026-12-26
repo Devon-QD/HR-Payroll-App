@@ -65,7 +65,7 @@ describe("leave register Excel", () => {
       const c = r.getCell(1);
       if (typeof c.value === "string" && /Leave/.test(c.value)) cells.push({ value: c.value, edge: c.border?.left?.color?.argb });
     });
-    expect(cells.find((c) => c.value === "Vacation Leave")?.edge).toBe("FF2A78D6");
-    expect(cells.find((c) => c.value === "Sick Leave total")?.edge).toBe("FFEB6834");
+    expect(cells.find((c) => c.value === "Vacation Leave")?.edge).toBe("FF00A182");
+    expect(cells.find((c) => c.value === "Sick Leave total")?.edge).toBe("FFB5338A");
   });
 });
