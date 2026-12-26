@@ -39,6 +39,8 @@ test("a cancelled payment batch no longer offers its file", async ({ page }) => 
     const batches = () => page.locator(`main a[href^="/payroll/runs/${id}/payments/c"]`).evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!).filter((href) => href.split("/").length === 6))]);
     await expect(page.getByText("Prepared", { exact: true }).first()).toBeVisible({ timeout: SETTLE });
     const prepare = button(page, "Prepare payments");
+    // The buttons arrive in the page header after the page itself.
+    if (!(await prepare.or(button(page, "Payment actions")).first().waitFor({ timeout: 8_000 }).then(() => true, () => false))) continue;
     if (await prepare.isVisible()) {
       await prepare.click();
       await expect(button(page, "Payment actions")).toBeVisible({ timeout: SETTLE });
