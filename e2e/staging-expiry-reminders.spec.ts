@@ -137,8 +137,12 @@ test("the person adds the new one from a phone", async ({ browser }) => {
   await expect(page.getByText("Your driver's permit").first()).toBeVisible(SETTLE);
   await noSideScroll(page);
 
-  // Someone else's kind of thing: the HR-only one is not theirs to see.
-  expect((await page.goto("/me/renew/credential/e2e-expiry-work"))?.status()).toBe(404);
+  // The HR-only one is not theirs to see: not its name, not the form. (The
+  // page streams, so the answer's status is 200 even when nothing is found.)
+  const hidden = await page.goto("/me/renew/credential/e2e-expiry-work");
+  await expect(page.getByText(/not found|couldn.t find/i).first()).toBeVisible(SETTLE);
+  await expect(page.getByTestId("renew-my-document")).toHaveCount(0);
+  expect(await hidden!.text()).not.toMatch(/work permit/i);
 
   await page.goto("/me/renew/credential/e2e-expiry-permit");
   await expect(page.getByRole("heading", { name: /^Your driver's permit runs out in \d+ days$/ })).toBeVisible();
