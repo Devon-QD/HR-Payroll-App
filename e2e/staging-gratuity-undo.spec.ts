@@ -106,6 +106,7 @@ test("an approval given by mistake can be undone, worked out again and approved 
   await main.getByLabel("Exclusion reason (required)").fill("Checking the amount");
   await shot(page, "leave-out");
   await main.getByRole("button", { name: "Confirm exclude" }).click();
+  await expect(page.getByText(/excluded from this pay run\. Their gratuity is not paid while they are left out/)).toBeVisible();
   await expect(main.getByRole("heading", { name: "Excluded from this run" })).toBeVisible();
   await open();
   await expect(main).toContainText("it stays approved and waits for another pay run");

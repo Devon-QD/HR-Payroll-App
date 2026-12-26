@@ -627,20 +627,19 @@ function ExcludePayslipControls({
   slip: PayRunPayslipRow;
 }) {
   const [open, setOpen] = useState(false);
+  // This row goes when it works, so the message comes from the result.
   const [state, formAction, pending] = useKeepValuesFormAction(
-    excludePayslipFromPayRun,
+    async (previous: PayRunFormState, formData: FormData) => {
+      const result = await excludePayslipFromPayRun(previous, formData);
+      if (result.status === "error") toast.error(result.message);
+      if (result.status === "success") {
+        toast.success(result.message);
+        setOpen(false);
+      }
+      return result;
+    },
     initialState, { resetOnSuccess: true },
   );
-
-  useEffect(() => {
-    if (state.status === "error") {
-      toast.error(state.message);
-    }
-    if (state.status === "success") {
-      toast.success(state.message);
-      setOpen(false);
-    }
-  }, [state]);
 
   if (!open) {
     return (
@@ -748,19 +747,18 @@ function RemoveLineItemButton({
   label?: string;
   isGratuity?: boolean;
 }) {
-  const [state, formAction, pending] = useKeepValuesFormAction(
-    deletePayrollLineItem,
+  // This row goes when it works, so the message comes from the result.
+  const [, formAction, pending] = useKeepValuesFormAction(
+    async (previous: PayRunFormState, formData: FormData) => {
+      const result = await deletePayrollLineItem(previous, formData);
+      if (result.status === "error") toast.error(result.message);
+      if (result.status === "success") {
+        toast.success(result.message);
+      }
+      return result;
+    },
     initialState, { resetOnSuccess: true },
   );
-
-  useEffect(() => {
-    if (state.status === "error") {
-      toast.error(state.message);
-    }
-    if (state.status === "success" && state.message) {
-      toast.success(state.message);
-    }
-  }, [state]);
 
   const confirmRemove = useConfirmSubmit();
 
