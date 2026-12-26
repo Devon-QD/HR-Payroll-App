@@ -46,7 +46,8 @@ playwright new http://localhost:3000 administrator --network "container:$APP"
 psql_in "$DB" "
   with o as (select id from core.organizations limit 1),
   d as (insert into hr.departments (id, \"organizationId\", name, \"updatedAt\") select 'e2e-dept', id, 'Office', now() from o returning id),
-  p as (insert into hr.positions (id, \"departmentId\", title, \"updatedAt\") select 'e2e-pos', id, 'Manager', now() from d returning id),
+  p as (insert into hr.positions (id, \"departmentId\", title, \"reportsToPositionId\", \"updatedAt\")
+    select 'e2e-pos', d.id, 'Manager', c.id, now() from d, (select p.id from hr.positions p join hr.departments b on b.id = p.\"departmentId\" where b.code = 'BOARD' and p.title = 'Chairman') c returning id),
   h as (insert into hr.organization_holidays (id, \"organizationId\", \"holidayDate\", name, \"isRecurring\", \"updatedAt\") select 'e2e-hol', id, '2026-12-25', 'Christmas Day', true, now() from o),
   e as (insert into hr.employees (id, \"organizationId\", \"employeeNumber\", \"firstName\", \"lastName\", \"employmentType\", \"hireDate\", \"departmentId\", \"positionId\", \"updatedAt\")
     select 'e2e-emp', o.id, 'E2E1', 'Dana', 'Moore', 'PERMANENT', '2026-01-05', d.id, p.id, now() from o, d, p returning id)

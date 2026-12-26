@@ -166,7 +166,7 @@ export function buildSetupChecklist(facts: SetupFacts, state: SetupChecklistStat
       id: "managers", group: "people", title: "Who approves leave",
       done: people > 0 && facts.withoutManager === 0,
       found: people === 0 ? "Waits for your people" : facts.withoutManager === 0 ? "Everyone has a manager" : `${count(facts.withoutManager, "person has", "people have")} no manager set`,
-      why: "Each person's leave goes to their manager. The page names every position with nobody above it.",
+      why: "Each person's leave goes to their manager. The page names every position with nobody above it. Whoever runs the organisation can report to the Chairman.",
       go: { label: "Open reporting lines", href: "/people/structure?tab=attention" },
     },
     {
