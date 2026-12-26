@@ -20,7 +20,7 @@ vi.mock("next/navigation", async (original) => {
 });
 const untilRedirect = <T,>(run: Promise<T>) => run.catch((error: { digest?: string }) => { if (error.digest?.startsWith("NEXT_REDIRECT")) return undefined; throw error; });
 vi.mock("@/src/lib/audit-request-metadata", () => ({ getAuditRequestMetadata: async () => ({}) }));
-vi.mock("@/src/modules/auth/lib/organization-scope", async (original) => ({ ...(await original<object>()), getSessionOrganizationId: async () => session.organizationId, requireSessionOrganizationId: async () => session.organizationId }));
+vi.mock("@/src/modules/auth/lib/organization-scope", async (original) => ({ ...(await original<object>()), getSessionOrganizationId: async () => session.organizationId, resolveActorOrganizationId: async () => session.organizationId, requireSessionOrganizationId: async () => session.organizationId }));
 vi.mock("@/src/modules/auth/data/get-user-capabilities", async (original) => ({ ...(await original<object>()), requireActor: async () => ({ ok: true, actor: { userId: session.userId, can: () => true, canAny: () => true } }) }));
 vi.mock("@/src/modules/payroll/services/notify-payroll-events", async (original) => ({ ...(await original<object>()), notifyPayRunReadyForReview: async () => undefined }));
 
@@ -188,6 +188,52 @@ describe.skipIf(!url)("Money safety (database)", () => {
     // Back pay for the month already goes on another payslip: never both.
     await prisma.backPayDecision.create({ data: { organizationId: org.organizationId, employeeId: org.employee.ao1, payrollPeriodId: (await load(id)).payrollPeriodId, outcome: "NEXT_PAYSLIP", amount: 100, note: "Rise" } });
     expect(await supplemental(id, "CORRECTION", "ao1")).toMatchObject({ status: "error", message: expect.stringContaining("would pay it twice") });
+  });
+
+  it("reports a corrected month exactly as if it was paid right the first time", async () => {
+    const { getNisMonthlyReturn } = await import("@/src/modules/payroll/data/get-nis-monthly-return");
+    const { getTd4AnnualReturn } = await import("@/src/modules/payroll/data/get-td4-annual-return");
+    const { extractStatutoryRemittanceRow, aggregateStatutoryRemittance } = await import("@/src/modules/payroll/lib/statutory-remittance");
+    const salary = (who: Who, baseSalary: number) => prisma.employmentContract.update({ where: { id: org.contract[who] }, data: { baseSalary } });
+    /** Everything filed or remitted for one person: NI 184, TD4, remittance, taxable pay. */
+    async function filed(who: Who) {
+      const employeeId = org.employee[who];
+      const slips = await prisma.payslip.findMany({ where: { employeeId, status: "POSTED" } });
+      const line = (await getNisMonthlyReturn("2026-10")).groups.flatMap((group) => group.lines).find((row) => row.employeeId === employeeId)!;
+      const td4 = (await getTd4AnnualReturn(2026)).records.find((row) => row.employeeId === employeeId)!;
+      return {
+        remitted: aggregateStatutoryRemittance(slips.map((slip) => extractStatutoryRemittanceRow(slip.snapshot, "TTD")))[0],
+        taxable: slips.reduce((sum, slip) => sum + Math.round(Number(slip.monthlyTaxableEarnings) * 100), 0) / 100,
+        ni184: [line.salaryForPeriod, line.weeks, line.weeklyContribution, line.employeeShare, line.employerShare],
+        td4: [td4.grossEarnings, td4.incomeTax, td4.nisDeducted, td4.healthSurchargeAmount],
+      };
+    }
+    await salary("ao2", 12000);
+    const id = await regular();
+    await post(id);
+    const [before, right] = [await filed("ao1"), await filed("ao2")];
+    expect(right.ni184[4]).toBe(before.ni184[4]! * 2);
+
+    await salary("ao1", 12000);
+    const raise = await extra(id, "CORRECTION", "ao1");
+    expect(await work(raise, "manual")).toMatchObject({ ok: true });
+    await post(raise);
+    expect(await filed("ao1")).toEqual(right);
+
+    // Put back: the second correction takes money, NIS and tax off again.
+    await salary("ao1", 8000);
+    const back = await extra(id, "CORRECTION", "ao1");
+    expect(Number((await slipOf(back, "ao1")).monthlyTaxableEarnings)).toBeLessThan(0);
+    await post(back);
+    expect(await filed("ao1")).toEqual(before);
+
+    // A line typed on a correction is paid once and is no part of the next difference.
+    const typed = await extra(id, "CORRECTION", "ao1");
+    await addLine(typed, "ao1", { label: "Agreed extra", amount: "250", isTaxable: "on" });
+    expect(Number((await slipOf(typed, "ao1")).monthlyTaxableEarnings)).toBe(250);
+    await post(typed);
+    const after = await extra(id, "CORRECTION", "ao1");
+    expect(Number((await slipOf(after, "ao1")).monthlyTaxableEarnings)).toBe(0);
   });
 
   it("puts back what a deleted posted run changed, once its number is typed", async () => {

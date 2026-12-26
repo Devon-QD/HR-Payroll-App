@@ -63,6 +63,17 @@ describe("NI 184 lines", () => {
     expect(lines[0].totalContribution).toBe(1380);
     expect(lines[0].salaryForPeriod).toBe(10500);
   });
+
+  it("takes a correction off the month, and drops a person whose NIS was all given back", () => {
+    const month = { periodStart: "2026-11-01", periodEnd: "2026-11-30" };
+    const correction = slip({ isCorrection: true, nis: null, grossPay: -2000, employeePeriod: -50, employerPeriod: -100 });
+    for (const slips of [[slip({}), correction], [correction, slip({})]]) {
+      expect(buildNi184Lines({ ...month, slips })[0]).toMatchObject({ salaryForPeriod: 8000, weeks: 5, employeeShare: 400, employerShare: 800, totalContribution: 1200, weeklyContribution: 240 });
+    }
+    // Pay changed inside the same NIS class.
+    expect(buildNi184Lines({ ...month, slips: [slip({}), { ...correction, employeePeriod: 0, employerPeriod: 0 }] })[0]).toMatchObject({ salaryForPeriod: 8000, totalContribution: 1350 });
+    expect(buildNi184Lines({ ...month, slips: [slip({}), { ...correction, employeePeriod: -450, employerPeriod: -900 }] })).toEqual([]);
+  });
 });
 
 describe("filing dates", () => {

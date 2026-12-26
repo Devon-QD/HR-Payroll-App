@@ -11,7 +11,7 @@ import {
 } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { payslipPreviewToYtdContribution } from "@/src/modules/payroll/data/get-payslip-ytd";
 import { roundToCents, sumMoney } from "@/src/modules/payroll/lib/money";
-import type { SettledMonth } from "@/src/modules/payroll/lib/posted-month";
+import type { CorrectionReporting, SettledMonth } from "@/src/modules/payroll/lib/posted-month";
 import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
 import {
   buildPayslipSnapshot,
@@ -302,6 +302,8 @@ export function buildCorrectionDeltaEmployeeSnapshot(input: {
   periodLabel: string;
   periodAsOf: string;
   lineItems: CorrectionDeltaLineInput[];
+  /** Employer NIS and taxable pay the correction changes (a gratuity alone has none). */
+  reporting?: CorrectionReporting;
   isReady?: boolean;
   blockingIssues?: string[];
 }): PayRunEmployeeSnapshot {
@@ -356,11 +358,12 @@ export function buildCorrectionDeltaEmployeeSnapshot(input: {
     baseSalary: 0,
     allowancesTotal: 0,
     grossPay,
-    monthlyTaxableEarnings: 0,
+    monthlyTaxableEarnings: input.reporting?.monthlyTaxableEarnings ?? 0,
+    ...(input.reporting ? { monthlyNisAssessableEarnings: input.reporting.monthlyNisAssessableEarnings } : {}),
     deductions,
     totalDeductions,
     netPay,
-    employerContributions: [],
+    employerContributions: input.reporting?.employerContributions ?? [],
     bankDistribution: null,
     nis: null,
     paye: null,

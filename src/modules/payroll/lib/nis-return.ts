@@ -62,6 +62,7 @@ export type Ni184PayslipInput = {
   /** Employer NIS (incl. Class Z) for the period, from the payslip. */
   employerPeriod: number;
   employeePeriod: number;
+  isCorrection?: boolean;
 };
 
 function iso(date: Date | null): string | null {
@@ -83,7 +84,8 @@ export function buildNi184Lines(input: {
   for (const slip of input.slips) {
     const employeeCents = toCents(slip.employeePeriod);
     const employerCents = toCents(slip.employerPeriod);
-    if (employeeCents + employerCents <= 0) continue;
+    // A correction can change the pay without moving the NIS class.
+    if (employeeCents === 0 && employerCents === 0 && !slip.isCorrection) continue;
     const weeks = slip.nis?.weeksInPeriod ?? 0;
     const started = within(slip.hireDate, input.periodStart, input.periodEnd);
     const left = within(slip.terminationDate, input.periodStart, input.periodEnd);
@@ -119,7 +121,8 @@ export function buildNi184Lines(input: {
       classCode: slip.nis?.classCode ?? null,
     });
   }
-  return [...byEmployee.values()].sort((a, b) => a.surname.localeCompare(b.surname) || a.firstName.localeCompare(b.firstName));
+  // A correction can take the whole month's NIS back.
+  return [...byEmployee.values()].filter((line) => line.totalContribution > 0).sort((a, b) => a.surname.localeCompare(b.surname) || a.firstName.localeCompare(b.firstName));
 }
 
 export type Ni187Summary = {

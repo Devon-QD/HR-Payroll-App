@@ -14,7 +14,7 @@ import {
   suggestedCorrectionLinesFromCategoryDelta,
   type SuggestedCorrectionLine,
 } from "@/src/modules/payroll/lib/payroll-correction-delta";
-import { isFullPayslip, postedCategoryAmounts } from "@/src/modules/payroll/lib/posted-month";
+import { correctionReporting, isFullPayslip, postedCategoryAmounts } from "@/src/modules/payroll/lib/posted-month";
 import { buildPostedMonthAgain, loadPostedMonth } from "@/src/modules/payroll/services/posted-month";
 
 type DecimalLike = { toString(): string };
@@ -87,7 +87,8 @@ export async function planCorrectionDeltaForEmployee(input: {
   }
 
   // Never paid for the month: there is nothing to compare with.
-  const suggestedLines = posted.some(isFullPayslip)
+  const paidBefore = posted.some(isFullPayslip);
+  const suggestedLines = paidBefore
     ? suggestedCorrectionLinesFromCategoryDelta(
         computeCategoryDeltas(extractPayslipCategoryAmounts(target.snapshot.payslip), postedCategoryAmounts(posted)),
       )
@@ -131,6 +132,11 @@ export async function planCorrectionDeltaForEmployee(input: {
     periodLabel: target.snapshot.payslip.period.label,
     periodAsOf: target.snapshot.payslip.period.asOf,
     lineItems: allLines,
+    reporting: correctionReporting({
+      target: paidBefore ? target.snapshot.payslip : null,
+      posted,
+      lines: allLines.map((line) => ({ ...line, amount: Number(line.amount.toString()), notes: line.notes ?? null })),
+    }),
     isReady: true,
     blockingIssues: [],
   });

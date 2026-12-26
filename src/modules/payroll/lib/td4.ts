@@ -249,10 +249,11 @@ export const HEALTH_SURCHARGE_WEEKLY_CENTS = { higher: 825, lower: 480 } as cons
  * Health Surcharge weeks for an amount without its own weeks (an opening
  * balance, or an amount set by hand):
  * whole weeks at one rate, or null when the amount isn't a whole number of
- * weeks at either rate (someone has to check it).
+ * weeks at either rate (someone has to check it). A correction that gives
+ * Health Surcharge back takes its weeks off.
  */
 export function healthWeeksFromAmount(cents: number): { higher: number; lower: number } | null {
-  if (cents <= 0) return { higher: 0, lower: 0 };
+  if (cents === 0) return { higher: 0, lower: 0 };
   if (cents % HEALTH_SURCHARGE_WEEKLY_CENTS.higher === 0) return { higher: cents / HEALTH_SURCHARGE_WEEKLY_CENTS.higher, lower: 0 };
   if (cents % HEALTH_SURCHARGE_WEEKLY_CENTS.lower === 0) return { higher: 0, lower: cents / HEALTH_SURCHARGE_WEEKLY_CENTS.lower };
   return null;

@@ -297,6 +297,8 @@ describe("TD4 partial years", () => {
     expect(totals.healthWeeksHigher).toBe(9 + 30);
     expect(healthWeeksFromAmount(480 * 7)).toEqual({ higher: 0, lower: 7 });
     expect(healthWeeksFromAmount(1001)).toBeNull();
+    // Given back on a correction.
+    expect(healthWeeksFromAmount(-825 * 2)).toEqual({ higher: -2, lower: 0 });
   });
 
   it("flags more Health Surcharge weeks than weeks employed as a warning, not a blocker", () => {

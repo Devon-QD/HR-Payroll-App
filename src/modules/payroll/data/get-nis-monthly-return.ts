@@ -64,6 +64,7 @@ async function loadSlips(organizationId: string, year: number, month: number) {
       grossPay: true,
       nisEmployeeAmount: true,
       snapshot: true,
+      payRun: { select: { runKind: true } },
       payrollPeriod: { select: { frequency: true, periodStart: true, periodEnd: true } },
       employee: { select: { firstName: true, lastName: true, dateOfBirth: true, hireDate: true, terminationDate: true } },
     },
@@ -117,6 +118,7 @@ export async function getNisMonthlyReturn(periodKey?: string | null): Promise<Ni
             }
           : null,
         employeePeriod: toNumber(slip.nisEmployeeAmount),
+        isCorrection: slip.payRun.runKind === "CORRECTION",
         // Employer NIS including Class Z, the same figure the remittance kit pays.
         employerPeriod: extractEmployerNisFromSnapshot(slip.snapshot),
       };

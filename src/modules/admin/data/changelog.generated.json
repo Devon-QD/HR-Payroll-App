@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.259.0",
+    "title": "Corrections count in everything you file",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Employer's NIS follows a correction.** When a correction changes someone's NIS, the employer's share for the month changes with it: on the payslip, the NIS return, what is owed to NIB, the payroll register and the accounting journal.",
+                "children": []
+              },
+              {
+                "text": "**Taxable pay follows a correction**, so the year-to-date figures and later months' PAYE count it.",
+                "children": []
+              },
+              {
+                "text": "**Money taken back comes off.** A correction that lowers someone's NIS now lowers their line on the NIS return, and Health Surcharge weeks on the TD4 go down when it is given back.",
+                "children": []
+              },
+              {
+                "text": "**The rule:** a month that was corrected reports exactly what it would have if it had been paid right the first time.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "The employee's own PAYE, NIS and Health Surcharge on corrections were already right."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.258.0",
     "title": "A setup list for new organisations",
     "sections": [

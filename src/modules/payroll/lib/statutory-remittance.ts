@@ -56,14 +56,14 @@ function employerContributionAmount(
   return sumMoney(...amounts);
 }
 
-/** Employer NIS from a payslip snapshot (lines first, then NIS block fallback). */
+/** Employer NIS from a payslip snapshot (lines first, then NIS block fallback). Negative on a correction that takes some back. */
 export function extractEmployerNisFromSnapshot(snapshot: unknown): number {
   const parsed = parsePayslipSnapshot(snapshot);
   const fromLines = sumMoney(
     employerContributionAmount(parsed, "NIS (employer)"),
     employerContributionAmount(parsed, "NIS Class Z (employer)"),
   );
-  if (fromLines > 0) {
+  if (fromLines !== 0) {
     return roundToCents(fromLines);
   }
 
