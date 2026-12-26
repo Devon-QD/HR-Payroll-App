@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.254.0",
+    "title": "Final pay for leavers",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One page for a leaver's final pay.** It shows the last month's pay, unused leave, gratuity and any loan together, and asks only for what is left to decide. The figures come from the same calculation as the pay run.",
+                "children": []
+              },
+              {
+                "text": "**A second payroll person approves it.** Whoever sends it can't approve it. The approver finds it in To do and can approve it, send it back with a reason or undo their approval.",
+                "children": []
+              },
+              {
+                "text": "**The pay run picks it up.** An approved final pay goes on that month's run by itself. The run can't be approved or posted while a final pay on it is waiting for approval or has changed since; leaving that person out lets the run go ahead.",
+                "children": []
+              },
+              {
+                "text": "**A statement for the leaver.** It lists what was paid and taken off, ready to print. The leaver sees it under My payslips once the payslip is released.",
+                "children": []
+              },
+              {
+                "text": "**The leaving task closes by itself** when the pay run is posted, and opens again if that run is deleted.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.253.0",
     "title": "Undo a gratuity approval",
     "sections": [
