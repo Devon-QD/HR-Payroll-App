@@ -14,6 +14,9 @@ import {
   type GratuitySettlementFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-settlement";
 import { EarlyExitGratuityForm } from "@/src/modules/payroll/components/early-exit-gratuity-form";
+import { GratuityApprovals } from "@/src/modules/payroll/components/gratuity-approvals";
+import { UndoGratuityApproval } from "@/src/modules/payroll/components/undo-gratuity-approval";
+import { canUndoGratuityApproval } from "@/src/modules/payroll/lib/gratuity-undo";
 import { EARLY_EXIT_LABELS } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import type { GratuitySettlementDetail } from "@/src/modules/payroll/data/get-gratuity-settlements";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
@@ -229,6 +232,8 @@ export function ContractGratuityPanel({
     settlement.settlementId != null &&
     (!earlyExit || earlyExit.choice === "TIME_WORKED") &&
     (settlement.status === "CALCULATED" || settlement.status === "ESTIMATED");
+  const canUndo =
+    canManage && settlement.settlementId != null && canUndoGratuityApproval(settlement.status);
   const canRecalculate =
     canManage &&
     settlement.status !== "PAID" &&
@@ -266,6 +271,8 @@ export function ContractGratuityPanel({
           Employee payroll
         </Link>
       </div>
+
+      <GratuityApprovals approvals={settlement.approvals} />
 
       {earlyExit && settlement.contractEndDate ? (
         <div className="space-y-4 rounded-lg border border-border p-4">
@@ -423,7 +430,7 @@ export function ContractGratuityPanel({
         ) : null}
       </div>
 
-      {canManage && ((canRecalculate && !earlyExit) || canApprove) ? (
+      {canManage && ((canRecalculate && !earlyExit) || canApprove || canUndo) ? (
         <div className="flex flex-wrap gap-2">
           {canRecalculate && !earlyExit ? (
             <ActionForm
@@ -444,6 +451,13 @@ export function ContractGratuityPanel({
                 Approve
               </Button>
             </ActionForm>
+          ) : null}
+          {canUndo ? (
+            <UndoGratuityApproval
+              settlementId={settlement.settlementId!}
+              employeeName={settlement.employeeName}
+              onPayRun={settlement.payRunId != null}
+            />
           ) : null}
         </div>
       ) : null}

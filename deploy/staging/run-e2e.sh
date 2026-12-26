@@ -230,6 +230,7 @@ playwright() {
     -e E2E_CY_EMAIL="${cy_email:-}" -e E2E_CONTRACT_YEAR_PHASE="${cy_phase:-}" \
     -e E2E_CY_YEAR_END="${cy_year_end:-}" -e E2E_CY_CONTRACT_END="${cy_contract_end:-}" \
     -e E2E_CY_YEAR2_DAY="${cy_year2_day:-}" -e E2E_CY_AFTER_END_DAY="${cy_after_end_day:-}" \
+    -e E2E_UNDO_FREE_PATH="${undo_free_path:-}" -e E2E_UNDO_HELD_PATH="${undo_held_path:-}" \
     -e E2E_EARLY_EXIT_EMAIL="${early_exit_email:-}" -e E2E_MFA_USER_EMAIL="${mfa_user:-}" -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
     mcr.microsoft.com/playwright:v1.65.1-noble \
     node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
@@ -411,9 +412,43 @@ case "${E2E_SPECS:-staging-gratuity-early-exit}" in *staging-gratuity-early-exit
       where ur.\"userId\" = u.id and ur.status = 'ACTIVE' and r.code <> 'EMPLOYEE') limit 1")"
   echo "gratuity-early-exit: one contract ends early in 10 days (employee view: $([ -n "$early_exit_email" ] && echo yes || echo no))" ;;
 esac
+# Undoing a gratuity approval: two contracts with gratuity and nothing saved yet.
+# One is free to work out, with an empty draft off-cycle run to add it to. The
+# other is on an approved off-cycle run, which must hold it. The runs are ours
+# (fixed ids, made again each run) in the oldest month, so they are never the latest.
+case "${E2E_SPECS:-staging-gratuity-undo}" in *staging-gratuity-undo*)
+  staging_sql "
+    delete from payroll.employee_gratuity_settlements where \"payRunId\" in ('e2e-undo-draft', 'e2e-undo-approved')
+      or id = 'e2e-undo-held' or \"contractId\" in (select notes from payroll.pay_runs where id = 'e2e-undo-draft');
+    delete from payroll.pay_runs where id in ('e2e-undo-draft', 'e2e-undo-approved')" >/dev/null
+  undo_contracts="$(staging_sql "
+    select c.id from hr.employment_contracts c
+    join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
+    where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"gratuityEligible\" and c.\"terminationDate\" is null
+      and c.\"baseSalary\" is not null and c.\"endDate\" > now() + interval '460 days'
+      and not exists (select 1 from payroll.employee_gratuity_settlements g where g.\"contractId\" = c.id)
+    order by c.id desc limit 2")"
+  undo_free="$(sed -n 1p <<<"$undo_contracts")"; undo_held="$(sed -n 2p <<<"$undo_contracts")"
+  [ -n "$undo_held" ] || { echo "gratuity-undo: two suitable contracts are needed"; exit 1; }
+  staging_sql "
+    insert into payroll.pay_runs (id, \"organizationId\", \"payrollPeriodId\", \"runNumber\", status, \"runKind\", notes, \"createdAt\", \"updatedAt\")
+    select run.id, p.\"organizationId\", p.id, run.number, run.status::payroll.\"PayRunStatus\", 'OFF_CYCLE', run.contract, '2000-01-01', now()
+    from (select * from payroll.payroll_periods order by \"periodStart\" limit 1) p,
+      (values ('e2e-undo-draft', 'E2E-UNDO-DRAFT', 'DRAFT', '$undo_free'),
+              ('e2e-undo-approved', 'E2E-UNDO-APPROVED', 'APPROVED', '$undo_held')) as run(id, number, status, contract);
+    insert into payroll.employee_gratuity_settlements (id, \"organizationId\", \"employeeId\", \"contractId\", status, \"ratePercent\",
+      \"monthlyEligibleEarnings\", \"eligibleGrossEarnings\", \"grossAmount\", \"taxAmount\", \"netAmount\",
+      \"approvedAt\", \"approvedByUserId\", \"scheduledAt\", \"payRunId\", \"updatedAt\")
+    select 'e2e-undo-held', e.\"organizationId\", e.id, c.id, 'SCHEDULED', 20, 1000, 12000, 2400, 0, 2400,
+      now(), (select id from core.users where email = '$admin'), now(), 'e2e-undo-approved', now()
+    from hr.employment_contracts c join hr.employees e on e.id = c.\"employeeId\" where c.id = '$undo_held'" >/dev/null
+  undo_path() { staging_sql "select '/people/employees/' || \"employeeId\" || '/contracts/' || id from hr.employment_contracts where id = '$1'"; }
+  undo_free_path="$(undo_path "$undo_free")"; undo_held_path="$(undo_path "$undo_held")"
+  echo "gratuity-undo: one contract to work out, one held on an approved run" ;;
+esac
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-duty.spec.ts e2e/staging-long-forms.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-payroll-screens.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-lifecycle.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-people-directory.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-bank-second-person.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-settings-menu.spec.ts e2e/staging-deletion.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-leave-register.spec.ts e2e/staging-leave-no-double.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-finance-safety.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-home-cards-more.spec.ts e2e/staging-home-four.spec.ts e2e/staging-approval-lists.spec.ts e2e/staging-leave-phones.spec.ts e2e/staging-home-clear-day.spec.ts e2e/staging-home-graphs.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-inventory.spec.ts e2e/staging-employee-file-cv.spec.ts e2e/staging-lists-overviews.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-duty.spec.ts e2e/staging-long-forms.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-payroll-screens.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-lifecycle.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-people-directory.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-bank-second-person.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-settings-menu.spec.ts e2e/staging-deletion.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-leave-register.spec.ts e2e/staging-leave-no-double.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-gratuity-undo.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-finance-safety.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-home-cards-more.spec.ts e2e/staging-home-four.spec.ts e2e/staging-approval-lists.spec.ts e2e/staging-leave-phones.spec.ts e2e/staging-home-clear-day.spec.ts e2e/staging-home-graphs.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-inventory.spec.ts e2e/staging-employee-file-cv.spec.ts e2e/staging-lists-overviews.spec.ts e2e/staging-baseline.spec.ts}
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database

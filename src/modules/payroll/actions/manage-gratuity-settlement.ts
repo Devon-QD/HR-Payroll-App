@@ -1,11 +1,16 @@
 "use server";
 
-import { humanizeEnum } from "@/src/lib/format";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import {
+  ConcurrentChangeError,
+  assertClaimed,
+  concurrencyAwareErrorMessage,
+  lockAdvisoryXact,
+} from "@/src/lib/db-concurrency";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
   getGratuityFallbackPolicyInput,
@@ -28,9 +33,10 @@ import {
   parseEarlyExitGratuity,
   snapshotEndDate,
 } from "@/src/modules/payroll/lib/gratuity-early-exit";
-import { isPayRunMutable } from "@/src/modules/payroll/lib/pay-run-lifecycle";
+import { recalculateBlocker } from "@/src/modules/payroll/lib/gratuity-undo";
 import { applyFixedBankAllocations } from "@/src/modules/payroll/lib/payslip-preview";
 import { toStatutoryAsOfKey } from "@/src/modules/payroll/lib/statutory-as-of";
+import { releaseGratuity, type ReleaseGratuityResult } from "@/src/modules/payroll/services/release-gratuity";
 import { rebuildDraftPayslipFromLineItems } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
 import { computeSettlementAmounts } from "@/src/modules/payroll/services/gratuity-settlement";
 import { sumActualEligibleContractEarnings } from "@/src/modules/payroll/services/actual-gratuity-earnings";
@@ -42,6 +48,8 @@ export type GratuitySettlementFormState = {
   message: string;
   fieldErrors?: Record<string, string>;
 };
+
+const GRATUITY_MOVED_ON = "Someone else changed this gratuity at the same time. Refresh the page to see where it is now.";
 
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -149,16 +157,9 @@ export async function recalculateGratuitySettlement(
     return { status: "error", message: "This contract has no salary yet. Enter it first; gratuity is worked out from it." };
   }
 
-  if (
-    contract.gratuitySettlement &&
-    (contract.gratuitySettlement.status === "PAID" ||
-      contract.gratuitySettlement.status === "SCHEDULED" ||
-      contract.gratuitySettlement.status === "APPROVED")
-  ) {
-    return {
-      status: "error",
-      message: `This gratuity is already ${humanizeEnum(contract.gratuitySettlement.status).toLowerCase()}, so it can't be worked out again.`,
-    };
+  const settled = recalculateBlocker(contract.gratuitySettlement?.status ?? "");
+  if (settled) {
+    return { status: "error", message: settled };
   }
 
   // A contract that ends early needs a choice from someone who runs payroll.
@@ -294,92 +295,96 @@ export async function recalculateGratuitySettlement(
   const metadata = await getAuditRequestMetadata(formData);
 
   try {
-    const settlement = await prisma.employeeGratuitySettlement.upsert({
-      where: { contractId: contract.id },
-      create: {
-        organizationId: organization.id,
-        employeeId: contract.employeeId,
-        contractId: contract.id,
-        policyId: policy?.id ?? null,
-        status,
-        currency: contract.currency,
-        formulaKind: amounts.formulaKind,
-        ratePercent: new Prisma.Decimal(amounts.ratePercent.toFixed(4)),
-        contractMonths: amounts.contractMonths,
-        serviceYears: new Prisma.Decimal(amounts.serviceYears.toFixed(4)),
-        monthlyEligibleEarnings: moneyDecimal(amounts.monthlyEligibleEarnings),
-        eligibleGrossEarnings: moneyDecimal(amounts.estimatedGrossEarnings),
-        grossAmount: moneyDecimal(amounts.estimatedGrossGratuity),
-        taxAmount: moneyDecimal(amounts.estimatedTax),
-        netAmount: moneyDecimal(amounts.estimatedNetGratuity),
-        accruedAmount: moneyDecimal(amounts.accruedAmount),
-        accrualThroughDate: startOfUtcDay(asOf),
-        estimatedAt: status === "ESTIMATED" ? now : null,
-        calculatedAt: status === "CALCULATED" ? now : null,
-        taxRemittanceStatus:
-          amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
-        earlyExitGratuity: earlyExit,
-        calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
-      },
-      update: {
-        policyId: policy?.id ?? null,
-        status,
-        formulaKind: amounts.formulaKind,
-        ratePercent: new Prisma.Decimal(amounts.ratePercent.toFixed(4)),
-        contractMonths: amounts.contractMonths,
-        serviceYears: new Prisma.Decimal(amounts.serviceYears.toFixed(4)),
-        monthlyEligibleEarnings: moneyDecimal(amounts.monthlyEligibleEarnings),
-        eligibleGrossEarnings: moneyDecimal(amounts.estimatedGrossEarnings),
-        grossAmount: moneyDecimal(amounts.estimatedGrossGratuity),
-        taxAmount: moneyDecimal(amounts.estimatedTax),
-        netAmount: moneyDecimal(amounts.estimatedNetGratuity),
-        accruedAmount: moneyDecimal(amounts.accruedAmount),
-        accrualThroughDate: startOfUtcDay(asOf),
-        estimatedAt: status === "ESTIMATED" ? now : undefined,
-        calculatedAt: status === "CALCULATED" ? now : undefined,
-        voidedAt: null,
-        voidedByUserId: null,
-        voidReason: null,
-        taxRemittanceStatus:
-          amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
-        earlyExitGratuity: earlyExit,
-        calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
-      },
-      select: { id: true },
-    });
+    await prisma.$transaction(async (tx) => {
+      // Somebody may have approved it while this was being worked out.
+      const [held] = await tx.$queryRaw<{ status: string }[]>(Prisma.sql`SELECT "status"::text AS "status" FROM "payroll"."employee_gratuity_settlements" WHERE "contractId" = ${contract.id} FOR UPDATE`);
+      const blocked = recalculateBlocker(held?.status ?? "");
+      if (blocked) throw new ConcurrentChangeError(blocked);
 
-    await prisma.auditEvent.create({
-      data: {
-        userId: actor.actor.userId,
-        moduleKey: "payroll",
-        action: "UPDATE",
-        entityType: "EmployeeGratuitySettlement",
-        entityId: settlement.id,
-        description: `Recalculated gratuity settlement for contract ${contractId} (${status}${
-          earlyExit ? `, contract ends early: ${EARLY_EXIT_LABELS[earlyExit].toLowerCase()}` : ""
-        }).`,
-        newValues: {
+      const settlement = await tx.employeeGratuitySettlement.upsert({
+        where: { contractId: contract.id },
+        create: {
+          organizationId: organization.id,
+          employeeId: contract.employeeId,
+          contractId: contract.id,
+          policyId: policy?.id ?? null,
           status,
-          ...(earlyExit
-            ? { earlyExit, lastDay: endDate.toISOString().slice(0, 10) }
-            : {}),
-          grossAmount: amounts.estimatedGrossGratuity,
-          taxAmount: amounts.estimatedTax,
-          netAmount: amounts.estimatedNetGratuity,
+          currency: contract.currency,
+          formulaKind: amounts.formulaKind,
+          ratePercent: new Prisma.Decimal(amounts.ratePercent.toFixed(4)),
+          contractMonths: amounts.contractMonths,
+          serviceYears: new Prisma.Decimal(amounts.serviceYears.toFixed(4)),
+          monthlyEligibleEarnings: moneyDecimal(amounts.monthlyEligibleEarnings),
+          eligibleGrossEarnings: moneyDecimal(amounts.estimatedGrossEarnings),
+          grossAmount: moneyDecimal(amounts.estimatedGrossGratuity),
+          taxAmount: moneyDecimal(amounts.estimatedTax),
+          netAmount: moneyDecimal(amounts.estimatedNetGratuity),
+          accruedAmount: moneyDecimal(amounts.accruedAmount),
+          accrualThroughDate: startOfUtcDay(asOf),
+          estimatedAt: status === "ESTIMATED" ? now : null,
+          calculatedAt: status === "CALCULATED" ? now : null,
+          taxRemittanceStatus:
+            amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
+          earlyExitGratuity: earlyExit,
+          calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
         },
-        ipAddress: metadata.ipAddress,
-        userAgent: metadata.userAgent,
-        clientHostName: metadata.clientHostName,
-      },
+        update: {
+          policyId: policy?.id ?? null,
+          status,
+          formulaKind: amounts.formulaKind,
+          ratePercent: new Prisma.Decimal(amounts.ratePercent.toFixed(4)),
+          contractMonths: amounts.contractMonths,
+          serviceYears: new Prisma.Decimal(amounts.serviceYears.toFixed(4)),
+          monthlyEligibleEarnings: moneyDecimal(amounts.monthlyEligibleEarnings),
+          eligibleGrossEarnings: moneyDecimal(amounts.estimatedGrossEarnings),
+          grossAmount: moneyDecimal(amounts.estimatedGrossGratuity),
+          taxAmount: moneyDecimal(amounts.estimatedTax),
+          netAmount: moneyDecimal(amounts.estimatedNetGratuity),
+          accruedAmount: moneyDecimal(amounts.accruedAmount),
+          accrualThroughDate: startOfUtcDay(asOf),
+          estimatedAt: status === "ESTIMATED" ? now : undefined,
+          calculatedAt: status === "CALCULATED" ? now : undefined,
+          voidedAt: null,
+          voidedByUserId: null,
+          voidReason: null,
+          taxRemittanceStatus:
+            amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
+          earlyExitGratuity: earlyExit,
+          calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
+        },
+        select: { id: true },
+      });
+
+      await tx.auditEvent.create({
+        data: {
+          userId: actor.actor.userId,
+          moduleKey: "payroll",
+          action: "UPDATE",
+          entityType: "EmployeeGratuitySettlement",
+          entityId: settlement.id,
+          description: `Recalculated gratuity settlement for contract ${contractId} (${status}${
+            earlyExit ? `, contract ends early: ${EARLY_EXIT_LABELS[earlyExit].toLowerCase()}` : ""
+          }).`,
+          newValues: {
+            status,
+            ...(earlyExit
+              ? { earlyExit, lastDay: endDate.toISOString().slice(0, 10) }
+              : {}),
+            grossAmount: amounts.estimatedGrossGratuity,
+            taxAmount: amounts.estimatedTax,
+            netAmount: amounts.estimatedNetGratuity,
+          },
+          ipAddress: metadata.ipAddress,
+          userAgent: metadata.userAgent,
+          clientHostName: metadata.clientHostName,
+        },
+      });
     });
   } catch (error) {
     console.error("recalculateGratuitySettlement failed:", error);
     return {
       status: "error",
-      message:
-        error instanceof Error
-          ? error.message
-          : "Could not recalculate the gratuity settlement.",
+      message: concurrencyAwareErrorMessage(error, "Could not recalculate the gratuity settlement."),
     };
   }
 
@@ -423,6 +428,7 @@ export async function approveGratuitySettlement(
       contractId: true,
       employeeId: true,
       netAmount: true,
+      updatedAt: true,
       earlyExitGratuity: true,
       calculationSnapshot: true,
       contract: { select: { endDate: true, terminationDate: true } },
@@ -455,32 +461,41 @@ export async function approveGratuitySettlement(
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
 
-  await prisma.employeeGratuitySettlement.update({
-    where: { id: settlement.id },
-    data: {
-      status: "APPROVED",
-      approvedAt: now,
-      approvedByUserId: actor.actor.userId,
-    },
-  });
-
-  await prisma.auditEvent.create({
-    data: {
-      userId: actor.actor.userId,
-      moduleKey: "payroll",
-      action: "UPDATE",
-      entityType: "EmployeeGratuitySettlement",
-      entityId: settlement.id,
-      description: `Approved gratuity settlement ${settlement.id}.`,
-      newValues: {
+  const approved = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.employeeGratuitySettlement.updateMany({
+      // The amount approved is the one read above, or nothing is approved.
+      where: { id: settlement.id, status: settlement.status, updatedAt: settlement.updatedAt },
+      data: {
         status: "APPROVED",
-        netAmount: settlement.netAmount.toString(),
+        approvedAt: now,
+        approvedByUserId: actor.actor.userId,
       },
-      ipAddress: metadata.ipAddress,
-      userAgent: metadata.userAgent,
-      clientHostName: metadata.clientHostName,
-    },
+    });
+
+    if (claimed.count !== 1) return false;
+
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        moduleKey: "payroll",
+        action: "UPDATE",
+        entityType: "EmployeeGratuitySettlement",
+        entityId: settlement.id,
+        description: `Approved gratuity settlement ${settlement.id}.`,
+        newValues: {
+          status: "APPROVED",
+          netAmount: settlement.netAmount.toString(),
+        },
+        ipAddress: metadata.ipAddress,
+        userAgent: metadata.userAgent,
+        clientHostName: metadata.clientHostName,
+      },
+    });
+    return true;
   });
+  if (!approved) {
+    return { status: "error", message: GRATUITY_MOVED_ON };
+  }
 
   revalidateGratuitySettlementPaths({
     employeeId: settlement.employeeId,
@@ -514,94 +529,69 @@ export async function voidGratuitySettlement(
     };
   }
 
-  const settlement = await prisma.employeeGratuitySettlement.findUnique({
-    where: { id: settlementId },
-    select: {
-      id: true,
-      status: true,
-      contractId: true,
-      employeeId: true,
-      payslipId: true,
-      payRunId: true,
-    },
-  });
-
-  if (!settlement) {
-    return { status: "error", message: "We couldn't find this settlement. It may have been deleted — refresh the page." };
-  }
-
-  if (settlement.status === "PAID" || settlement.status === "VOID") {
-    return {
-      status: "error",
-      message: `This gratuity is already ${humanizeEnum(settlement.status).toLowerCase()}, so it can't be cancelled.`,
-    };
-  }
-
-  const metadata = await getAuditRequestMetadata(formData);
-  const now = new Date();
-
-  try {
-    await prisma.$transaction(async (tx) => {
-      if (settlement.payslipId && settlement.payRunId) {
-        const payRun = await tx.payRun.findUnique({
-          where: { id: settlement.payRunId },
-          select: { status: true },
-        });
-
-        if (payRun && isPayRunMutable(payRun.status)) {
-          await tx.payrollLineItem.deleteMany({
-            where: {
-              payslipId: settlement.payslipId,
-              code: { in: ["GRATUITY", "GRATUITY_TAX"] },
-            },
-          });
-        }
-      }
-
-      await tx.employeeGratuitySettlement.update({
-        where: { id: settlement.id },
-        data: {
-          status: "VOID",
-          voidedAt: now,
-          voidedByUserId: actor.actor.userId,
-          voidReason: reason,
-          payRunId: null,
-          payslipId: null,
-          scheduledAt: null,
-        },
-      });
-    });
-
-    await prisma.auditEvent.create({
-      data: {
-        userId: actor.actor.userId,
-        moduleKey: "payroll",
-        action: "UPDATE",
-        entityType: "EmployeeGratuitySettlement",
-        entityId: settlement.id,
-        description: `Voided gratuity settlement ${settlement.id}.`,
-        newValues: { status: "VOID", reason },
-        ipAddress: metadata.ipAddress,
-        userAgent: metadata.userAgent,
-        clientHostName: metadata.clientHostName,
-      },
-    });
-  } catch (error) {
-    console.error("voidGratuitySettlement failed:", error);
-    return {
-      status: "error",
-      message:
-        error instanceof Error
-          ? error.message
-          : "Could not void the gratuity settlement.",
-    };
-  }
-
-  revalidateGratuitySettlementPaths({
-    employeeId: settlement.employeeId,
-    contractId: settlement.contractId,
-  });
+  const released = await releaseAs("void", { settlementId, reason, actorUserId: actor.actor.userId, formData });
+  if (!released.ok) return { status: "error", message: released.message };
   return { status: "success", message: "Gratuity settlement voided." };
+}
+
+/** Shared by undo and void: runs the release, then refreshes the screens that show it. */
+async function releaseAs(
+  to: "undo" | "void",
+  input: { settlementId: string; reason: string; actorUserId: string; formData: FormData },
+): Promise<ReleaseGratuityResult> {
+  const organization = await resolvePayrollOrganization({ actorUserId: input.actorUserId });
+  try {
+    const released = await releaseGratuity({
+      settlementId: input.settlementId,
+      organizationId: organization.id,
+      actorUserId: input.actorUserId,
+      reason: input.reason,
+      to,
+      metadata: await getAuditRequestMetadata(input.formData),
+    });
+    if (released.ok) {
+      revalidateGratuitySettlementPaths(released);
+      if (released.payRun) revalidatePath(`/payroll/runs/${released.payRun.id}`);
+    }
+    return released;
+  } catch (error) {
+    console.error(`releaseGratuity (${to}) failed:`, error);
+    return {
+      ok: false,
+      message: concurrencyAwareErrorMessage(error, "This gratuity couldn't be changed. Refresh the page and try again."),
+    };
+  }
+}
+
+/** Takes back an approval given by mistake, with the same permission as approving. */
+export async function undoGratuityApproval(
+  _previousState: GratuitySettlementFormState,
+  formData: FormData,
+): Promise<GratuitySettlementFormState> {
+  const actor = await requireActor("payroll.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const settlementId = textValue(formData, "settlementId");
+  const reason = textValue(formData, "reason").slice(0, 500);
+  if (!settlementId) {
+    return { status: "error", message: "Something went wrong opening this gratuity settlement. Refresh the page and try again." };
+  }
+  if (!reason) {
+    return {
+      status: "error",
+      message: "Say briefly why you are undoing the approval.",
+      fieldErrors: { reason: "A short reason is required." },
+    };
+  }
+
+  const released = await releaseAs("undo", { settlementId, reason, actorUserId: actor.actor.userId, formData });
+  if (!released.ok) return { status: "error", message: released.message };
+  return {
+    status: "success",
+    message: `Approval undone.${released.payRun ? ` The gratuity is off pay run ${released.payRun.runNumber}.` : ""} You can work it out again, then approve it.`,
+  };
 }
 
 export async function scheduleGratuitySettlement(
@@ -632,6 +622,7 @@ export async function scheduleGratuitySettlement(
       contractId: true,
       employeeId: true,
       organizationId: true,
+      updatedAt: true,
       currency: true,
       grossAmount: true,
       taxAmount: true,
@@ -717,6 +708,20 @@ export async function scheduleGratuitySettlement(
 
   try {
     const payslipId = await prisma.$transaction(async (tx) => {
+      await lockAdvisoryXact(tx, "pay-run", payRun.id);
+      const [held] = await tx.$queryRaw<{ status: string }[]>(Prisma.sql`SELECT "status"::text AS "status" FROM "payroll"."pay_runs" WHERE "id" = ${payRun.id} FOR UPDATE`);
+      if (held?.status !== "DRAFT") {
+        throw new ConcurrentChangeError("This pay run is no longer a draft. Refresh the page and choose another.");
+      }
+      // Claimed first, so an amount undone and approved again meanwhile is never added at its old figure.
+      assertClaimed(
+        await tx.employeeGratuitySettlement.updateMany({
+          where: { id: settlement.id, status: "APPROVED", updatedAt: settlement.updatedAt },
+          data: { status: "SCHEDULED", payRunId: payRun.id, scheduledAt: now },
+        }),
+        GRATUITY_MOVED_ON,
+      );
+
       let payslip = payRun.payslips[0] ?? null;
 
       if (!payslip) {
@@ -954,12 +959,7 @@ export async function scheduleGratuitySettlement(
 
       await tx.employeeGratuitySettlement.update({
         where: { id: settlement.id },
-        data: {
-          status: "SCHEDULED",
-          payRunId: payRun.id,
-          payslipId: payslip.id,
-          scheduledAt: now,
-        },
+        data: { payslipId: payslip.id },
       });
 
       return payslip.id;

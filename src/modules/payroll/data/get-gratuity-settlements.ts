@@ -15,6 +15,7 @@ import {
   toGratuityPolicyInput,
   type GratuityPolicyRecord,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
+import { getGratuityApprovals, type GratuityApproval } from "@/src/modules/payroll/data/get-gratuity-approvals";
 import { sumActualEligibleContractEarnings } from "@/src/modules/payroll/services/actual-gratuity-earnings";
 import { computeSettlementAmounts } from "@/src/modules/payroll/services/gratuity-settlement";
 
@@ -164,6 +165,7 @@ const contractListSelect = {
       estimatedAt: true,
       calculatedAt: true,
       approvedAt: true,
+      approvedByUserId: true,
       scheduledAt: true,
       paidAt: true,
       voidedAt: true,
@@ -226,6 +228,8 @@ export type GratuitySettlementListItem = {
   paidAt: string | null;
   approvedAt: string | null;
   scheduledAt: string | null;
+  /** Who approved it, and any approval that was undone. */
+  approvals: GratuityApproval[];
   isSynthesized: boolean;
 };
 
@@ -269,6 +273,7 @@ function mapSettlementRow(input: {
     scheduledAt: Date | null;
     earlyExitGratuity: string | null;
   } | null;
+  approvals?: GratuityApproval[];
   estimate?: {
     ratePercent: number;
     contractMonths: number;
@@ -342,6 +347,7 @@ function mapSettlementRow(input: {
     scheduledAt: settlement?.scheduledAt
       ? settlement.scheduledAt.toISOString()
       : null,
+    approvals: input.approvals ?? [],
     isSynthesized: synthesized,
   };
 }
@@ -376,6 +382,10 @@ export async function listUnpaidGratuitySettlements(options?: {
     orderBy: [{ endDate: "asc" }, { startDate: "asc" }],
   });
 
+  const approvals = await getGratuityApprovals(
+    contracts.flatMap((contract) => contract.gratuitySettlement ?? []),
+  );
+
   return contracts.flatMap((contract) => {
     if (year && !endsInYear(contract, year)) {
       return [];
@@ -388,7 +398,7 @@ export async function listUnpaidGratuitySettlements(options?: {
         : null;
 
     if (settlement) {
-      return [mapSettlementRow({ contract, settlement })];
+      return [mapSettlementRow({ contract, settlement, approvals: approvals.get(settlement.id) })];
     }
 
     // Without a salary there is nothing to estimate from.
@@ -462,12 +472,15 @@ export async function listPaidGratuitySettlements(options?: {
     orderBy: [{ paidAt: "desc" }, { updatedAt: "desc" }],
   });
 
+  const approvals = await getGratuityApprovals(settlements);
+
   return settlements
     .filter((settlement) => !year || endsInYear(settlement.contract, year))
     .map((settlement) =>
       mapSettlementRow({
         contract: settlement.contract,
         settlement,
+        approvals: approvals.get(settlement.id),
       }),
     );
 }
@@ -618,6 +631,7 @@ export async function getGratuitySettlementForContract(
   const base = mapSettlementRow({
     contract,
     settlement,
+    approvals: settlement ? (await getGratuityApprovals([settlement])).get(settlement.id) : undefined,
     estimate: settlement ? undefined : amounts,
   });
 

@@ -13,6 +13,7 @@ import {
   RemittedCorrectForm,
   UnpaidRowActions,
 } from "@/src/modules/payroll/components/gratuity-action-forms";
+import { GratuityApprovals } from "@/src/modules/payroll/components/gratuity-approvals";
 import type {
   DraftPayRunForGratuity,
   GratuityBudgetForYear,
@@ -276,6 +277,9 @@ function UnpaidTable({
                         {statusLabel(row.status)}
                       </Badge>
                     )}
+                    <div className="mt-1.5 max-w-60">
+                      <GratuityApprovals approvals={row.approvals} stacked />
+                    </div>
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.grossAmount} currency={row.currency} />
@@ -293,6 +297,9 @@ function UnpaidTable({
                           contractId: row.contractId,
                           settlementId: row.settlementId,
                           status: row.status,
+                          employeeName: row.employeeName,
+                          onPayRun: row.payRunId != null,
+                          taxRemittance: row.taxRemittanceStatus === "REMITTED" ? { reference: row.taxRemittanceReference, remittedAt: row.taxRemittedAt } : null,
                           earlyExit: row.earlyExit,
                         }}
                         draftPayRuns={draftPayRuns}
@@ -374,6 +381,9 @@ function PaidTable({
                     {row.paidAt
                       ? formatDisplayDate(row.paidAt.slice(0, 10))
                       : "—"}
+                    <div className="mt-1.5 max-w-60">
+                      <GratuityApprovals approvals={row.approvals} stacked />
+                    </div>
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.grossAmount} currency={row.currency} />

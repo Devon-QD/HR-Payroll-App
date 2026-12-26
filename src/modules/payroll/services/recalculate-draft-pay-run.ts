@@ -496,12 +496,7 @@ export async function recalculateDraftPayRunCore(
   }
 }
 
-/**
- * Rebuild a single draft payslip after a line-item add/delete.
- * CORRECTION runs use delta-payment assembly from current lines (auto lines
- * are left as-is until a full Recalculate refreshes them).
- */
-export async function rebuildDraftPayslipFromLineItems(input: {
+type DraftPayslipInput = {
   payRun: {
     id: string;
     organizationId: string;
@@ -524,14 +519,12 @@ export async function rebuildDraftPayslipFromLineItems(input: {
       notes?: string | null;
     }>;
   };
-  siblingPayslips: Array<{
-    id: string;
-    status: PayRunMembershipStatus;
-    grossPay: DecimalLike;
-    totalDeductions: DecimalLike;
-    netPay: DecimalLike;
-  }>;
-}): Promise<{ ok: true; snapshot: PayRunEmployeeSnapshot } | { ok: false; message: string }> {
+};
+
+/** One draft payslip's figures from these line items. Writes nothing. */
+export async function buildDraftPayslipSnapshot(
+  input: DraftPayslipInput,
+): Promise<{ ok: true; snapshot: PayRunEmployeeSnapshot } | { ok: false; message: string }> {
   if (!isPayRunEditable(input.payRun.status)) {
     return {
       ok: false,
@@ -617,19 +610,42 @@ export async function rebuildDraftPayslipFromLineItems(input: {
     }
   }
 
+  return { ok: true, snapshot };
+}
+
+/**
+ * Rebuild a single draft payslip after a line-item add/delete.
+ * CORRECTION runs use delta-payment assembly from current lines (auto lines
+ * are left as-is until a full Recalculate refreshes them).
+ */
+export async function rebuildDraftPayslipFromLineItems(
+  input: DraftPayslipInput & {
+    siblingPayslips: Array<{
+      id: string;
+      status: PayRunMembershipStatus;
+      grossPay: DecimalLike;
+      totalDeductions: DecimalLike;
+      netPay: DecimalLike;
+    }>;
+  },
+): Promise<{ ok: true; snapshot: PayRunEmployeeSnapshot } | { ok: false; message: string }> {
+  const built = await buildDraftPayslipSnapshot(input);
+  if (!built.ok) return built;
+  const { snapshot } = built;
+
   await prisma.$transaction(async (transaction) => {
     await transaction.payslip.update({
       where: { id: input.payslip.id },
-      data: toPayslipRecalcUpdateData(snapshot!),
+      data: toPayslipRecalcUpdateData(snapshot),
     });
 
     const amountRows = input.siblingPayslips.map((row) =>
       row.id === input.payslip.id
         ? {
             status: row.status,
-            grossPay: snapshot!.grossPay,
-            totalDeductions: snapshot!.totalDeductions,
-            netPay: snapshot!.netPay,
+            grossPay: snapshot.grossPay,
+            totalDeductions: snapshot.totalDeductions,
+            netPay: snapshot.netPay,
           }
         : {
             status: row.status,

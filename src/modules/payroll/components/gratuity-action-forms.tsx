@@ -22,6 +22,8 @@ import {
   type GratuitySettlementFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-settlement";
 import { EarlyExitGratuityForm } from "@/src/modules/payroll/components/early-exit-gratuity-form";
+import { canUndoGratuityApproval } from "@/src/modules/payroll/lib/gratuity-undo";
+import { UndoGratuityApproval } from "@/src/modules/payroll/components/undo-gratuity-approval";
 import type { EarlyExitGratuity } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import type { DraftPayRunForGratuity } from "@/src/modules/payroll/data/get-gratuity-settlements";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
@@ -80,6 +82,9 @@ export function UnpaidRowActions({
     contractId: string;
     settlementId: string | null;
     status: string;
+    employeeName: string;
+    onPayRun: boolean;
+    taxRemittance: { reference: string | null; remittedAt: string | null } | null;
     earlyExit: { choice: EarlyExitGratuity | null } | null;
   };
   draftPayRuns: DraftPayRunForGratuity[];
@@ -98,15 +103,19 @@ export function UnpaidRowActions({
 
   return (
     <div className="flex flex-col gap-1.5">
-      {row.earlyExit ? (
-        row.status === "APPROVED" || row.status === "SCHEDULED" ? null : (
-          <EarlyExitGratuityForm
-            key={row.earlyExit.choice ?? "none-yet"}
-            contractId={row.contractId}
-            choice={row.earlyExit.choice}
-            compact
-          />
-        )
+      {canUndoGratuityApproval(row.status) && row.settlementId ? (
+        <>
+          <UndoGratuityApproval settlementId={row.settlementId} employeeName={row.employeeName} onPayRun={row.onPayRun} />
+          {/* Tax paid over before the pay run was deleted: undo that first. */}
+          {row.taxRemittance ? <RemittedCorrectForm settlementId={row.settlementId} {...row.taxRemittance} /> : null}
+        </>
+      ) : row.earlyExit ? (
+        <EarlyExitGratuityForm
+          key={row.earlyExit.choice ?? "none-yet"}
+          contractId={row.contractId}
+          choice={row.earlyExit.choice}
+          compact
+        />
       ) : (
         <SettlementActionForm
           action={recalculateGratuitySettlement}
