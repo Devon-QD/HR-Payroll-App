@@ -32,12 +32,12 @@ test("an employee can ask for a change, ask for help and find a how-to", async (
   test.setTimeout(120_000);
   await signIn(page, EMPLOYEE);
   await page.goto("/me/leave");
-  await page.getByRole("link", { name: "Request a change" }).click();
+  await page.getByRole("button", { name: "Request a change" }).click();
   await page.waitForURL(/\/me#update-details$/, { timeout: SETTLE });
   await expect(page.getByTestId("my-details-changes")).toBeInViewport({ timeout: SETTLE });
   await shot(page, "request-a-change");
 
-  await page.getByRole("button", { name: "New", exact: true }).click();
+  await page.getByRole("button", { name: "Create new" }).click();
   await expect(page.getByRole("menuitem", { name: "Ask for help" })).toBeVisible();
   await shot(page, "new-menu");
   await page.keyboard.press("Escape");
@@ -54,7 +54,7 @@ test("an employee can ask for a change, ask for help and find a how-to", async (
 test("a sent leave request says who has it", async ({ page }) => {
   test.setTimeout(180_000);
   await signIn(page, EMPLOYEE);
-  const id = await applyForLeave(page, 14);
+  const id = await applyForLeave(page, 53);
   await expect(page.getByTestId("leave-sent")).toContainText(/^Sent to |^Leave request sent/, { timeout: SETTLE });
   await shot(page, "leave-sent");
   // Opened later, it is a plain request again.

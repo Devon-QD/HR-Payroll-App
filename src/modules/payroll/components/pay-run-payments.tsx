@@ -60,6 +60,7 @@ import type {
 } from "@/src/modules/payroll/data/get-payroll-payments";
 import { payRunBankSteps, unsentBankFile, type PayRunBankStep } from "@/src/modules/payroll/lib/pay-run-disburse-flow";
 import { payRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
+import type { DidStep } from "@/src/lib/who-did-what";
 import type { PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
 import { cn } from "@/lib/utils";
 import { BANK_FORMAT_UNCONFIRMED, bankFileKindLabel } from "@/src/modules/payroll/lib/bank-check-results";
@@ -260,6 +261,8 @@ function BankStepBox({ step, children }: { step: PayRunBankStep; children: React
 export function PayRunPaymentsView({
   data,
   pay,
+  month,
+  people,
   capabilities,
   progress = null,
   achError = null,
@@ -267,6 +270,9 @@ export function PayRunPaymentsView({
   data: PayRunPaymentsPageData;
   /** The bank and the payslips, once posted: they decide the next step. */
   pay: PayRunPayFacts | null;
+  /** For the finish: "January 2027", and who did each step. */
+  month: string;
+  people: readonly DidStep[];
   capabilities: PayRunPaymentsCapabilities;
   /** The seven steps (server-rendered). */
   progress?: React.ReactNode;
@@ -287,9 +293,10 @@ export function PayRunPaymentsView({
     markedSent: disburse.hasMarkedSent,
     matched: disburse.hasReconciled,
   }) as [PayRunBankStep, PayRunBankStep, PayRunBankStep];
-  const bankFile = unsentBankFile(data.batches);
+  const closed = data.status === "CLOSED";
+  const bankFile = closed ? null : unsentBankFile(data.batches);
   const toFix = paymentSummary.setupRequiredCount + paymentSummary.errorCount;
-  const next = isPosted ? payRunNextStep({ status: data.status, groups: [], pay }) : null;
+  const next = isPosted ? payRunNextStep({ status: data.status, groups: [], pay, month, people }) : null;
 
   useEffect(() => {
     if (achError?.trim()) {
@@ -382,6 +389,8 @@ export function PayRunPaymentsView({
             <BankStepBox step={send}>
               {send.state === "done" ? (
                 <p className={words}>{pay?.sentBy ? `Marked as sent by ${pay.sentBy}.` : "Marked as sent."}</p>
+              ) : closed ? (
+                <p className={words}>Not marked as sent before the run was closed.</p>
               ) : bankFile ? (
                 <>
                   <p className={words}>A First Citizens file was made for this run. Finish it there, or cancel it to pay by hand.</p>
@@ -422,6 +431,8 @@ export function PayRunPaymentsView({
             <BankStepBox step={match}>
               {match.state === "done" ? (
                 <p className={words}>Matched to the bank statement.</p>
+              ) : closed ? (
+                <p className={words}>Not matched before the run was closed.</p>
               ) : (
                 <>
                   <p className={words}>When the payments show on the bank statement, say so here. You can close the run without this.</p>

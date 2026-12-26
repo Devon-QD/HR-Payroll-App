@@ -52,6 +52,8 @@ export default async function PayRunPaymentsPage({
     <PayRunPaymentsView
       data={data}
       pay={chrome.pay}
+      month={chrome.periodName}
+      people={chrome.people}
       progress={
         <PayRunProgress
           plain

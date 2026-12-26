@@ -33,8 +33,11 @@ for (const [name, width] of [["computer", 1440], ["phone", 390]] as const) {
     expect(new Set(names).size).toBe(names.length);
     const several = months.getByRole("button", { name: /pay runs in/ }).first();
     if (await several.count()) {
-      await several.click();
-      await expect(several).toHaveAttribute("aria-expanded", "true");
+      // Pressed again if the page was not ready for the first press.
+      await expect(async () => {
+        if ((await several.getAttribute("aria-expanded")) !== "true") await several.click();
+        await expect(several).toHaveAttribute("aria-expanded", "true", { timeout: 1_000 });
+      }).toPass({ timeout: 20_000 });
       await expect(months.getByRole("link", { name: /^PAY-/ }).first()).toBeVisible();
     }
     expect(await noSideways(page)).toBeLessThanOrEqual(0);
