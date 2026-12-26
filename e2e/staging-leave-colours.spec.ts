@@ -72,6 +72,18 @@ test("vacation has one colour on Home, Who's Out and the leave register", async 
   }
 });
 
+test("the printed leave register uses the same colours", async ({ page }) => {
+  await page.goto("/reports/people/leave-register/print");
+  const sheet = page.getByTestId("leave-register-print");
+  await expect(sheet).toBeVisible();
+  const vacation = await painted(page, "--leave-vacation");
+  const used = await sheet
+    .locator("*")
+    .evaluateAll((parts) => parts.flatMap((part) => [getComputedStyle(part).backgroundColor, getComputedStyle(part).fill]));
+  expect(used).toContain(vacation);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-print.png`, fullPage: true });
+});
+
 test("on Home red is only for late, in every theme", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".nx-graph-dot").first()).toBeAttached();
