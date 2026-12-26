@@ -51,6 +51,8 @@ describe("settings hub catalog", () => {
   it("derives the access union from every item", () => {
     expect([...SETTINGS_ACCESS_PERMISSIONS].sort()).toEqual(
       [
+        "administration.manage",
+        "administration.manage_organization",
         "administration.view",
         "assets.manage",
         "contracts.manage",
