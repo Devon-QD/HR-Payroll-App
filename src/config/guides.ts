@@ -57,7 +57,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         title: "Ask for something from stock",
         anyOf: ["inventory.request"],
         steps: [
-          "Open Stock requests and start a new request.",
+          "Open Stock requests and choose Ask for stock.",
           "Choose what you need and how many, say what it is for, then choose Send the request.",
           "Open the request to see whether it is approved, held for you or given out. You can withdraw it while it waits.",
         ],
