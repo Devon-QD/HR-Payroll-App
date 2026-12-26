@@ -68,6 +68,8 @@ export type FinalPayGratuity = {
   onOtherRun: boolean;
   /** What this final pay includes. */
   included: { gross: number; tax: number } | null;
+  /** The saved row these amounts came from, so approving can check it has not moved. */
+  saved: { id: string; status: string; updatedAt: Date } | null;
 };
 export type FinalPayLoan = {
   itemId: string;
@@ -199,7 +201,7 @@ export async function workOutFinalPay(organizationId: string, caseId: string) {
 async function finalPayGratuity(contract: NonNullable<Awaited<ReturnType<typeof loadContractForSettlement>>>, status: FinalPayStatus, payRunId: string | null): Promise<FinalPayGratuity> {
   const saved = await prisma.employeeGratuitySettlement.findUnique({
     where: { contractId: contract.id },
-    select: { status: true, grossAmount: true, taxAmount: true, netAmount: true, earlyExitGratuity: true, calculationSnapshot: true, formulaKind: true, ratePercent: true, serviceYears: true, contractMonths: true, eligibleGrossEarnings: true, payRunId: true },
+    select: { id: true, updatedAt: true, status: true, grossAmount: true, taxAmount: true, netAmount: true, earlyExitGratuity: true, calculationSnapshot: true, formulaKind: true, ratePercent: true, serviceYears: true, contractMonths: true, eligibleGrossEarnings: true, payRunId: true },
   });
   const { end, early } = gratuityEnd(contract);
   const ours = status !== "DRAFT";
@@ -236,6 +238,7 @@ async function finalPayGratuity(contract: NonNullable<Awaited<ReturnType<typeof 
     choice: early ? (settledElsewhere || ours ? savedChoice : choice) : null,
     timeWorked, problem, settledElsewhere, onOtherRun: elsewhere,
     included: counts ? { gross: timeWorked!.gross, tax: timeWorked!.tax } : null,
+    saved: live ? { id: live.id, status: live.status, updatedAt: live.updatedAt } : null,
   };
 }
 
@@ -457,11 +460,17 @@ export async function approveFinalPay(actor: FinalPayActor, caseId: string): Pro
       data: { status: "APPROVED", approvedByUserId: actor.userId, approvedAt },
     });
     assertClaimed(claimed, "Someone else changed this final pay while you were looking at it. Refresh the page.");
-    if (working.gratuity?.included) {
-      await tx.employeeGratuitySettlement.updateMany({
-        where: { contractId: working.gratuity.contractId, status: { in: ["CALCULATED", "ESTIMATED"] } },
-        data: { status: "APPROVED", approvedAt, approvedByUserId: actor.userId },
-      });
+    const saved = working.gratuity?.included ? working.gratuity.saved : null;
+    if (saved) {
+      // Only the amount shown here: an undo or a new sum at the same moment stops this.
+      const where = { id: saved.id, status: saved.status as "CALCULATED" | "ESTIMATED" | "APPROVED", updatedAt: saved.updatedAt };
+      const waiting = saved.status === "CALCULATED" || saved.status === "ESTIMATED";
+      assertClaimed(
+        waiting
+          ? await tx.employeeGratuitySettlement.updateMany({ where, data: { status: "APPROVED", approvedAt, approvedByUserId: actor.userId } })
+          : { count: await tx.employeeGratuitySettlement.count({ where }) },
+        "Someone else changed the gratuity while you were looking at it. Refresh the page.",
+      );
     }
     await audit(tx, actor, working.finalPay!.id, `Approved the final pay of ${working.name}: ${money(working.figures!.netPay)}.`, { netPay: working.figures!.netPay });
   });

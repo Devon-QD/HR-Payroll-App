@@ -106,8 +106,17 @@ export async function placeFinalPaysOnRun(run: {
 
       const settlement = await tx.employeeGratuitySettlement.findFirst({
         where: { employeeId: finalPay.employeeId, status: "APPROVED", contract: contractOnLastDay(finalPay.offboardingCase.lastWorkingDate!) },
-        select: { id: true, grossAmount: true, taxAmount: true },
+        select: { id: true, grossAmount: true, taxAmount: true, updatedAt: true },
       });
+      if (settlement && Number(settlement.grossAmount) > 0) {
+        // Taken first: if its approval is undone at the same moment, nothing goes on
+        // the run, and the run is refused until the final pay is approved again.
+        const claimed = await tx.employeeGratuitySettlement.updateMany({
+          where: { id: settlement.id, status: "APPROVED", updatedAt: settlement.updatedAt },
+          data: { status: "SCHEDULED", payRunId: run.id, payslipId: slip.id, scheduledAt: new Date() },
+        });
+        if (claimed.count === 0) return finalPay.employeeId;
+      }
       const lines = finalPayLines({
         gratuity: settlement ? { gross: Number(settlement.grossAmount), tax: Number(settlement.taxAmount) } : null,
         extraLines: finalPay.extraLines,
@@ -127,12 +136,6 @@ export async function placeFinalPaysOnRun(run: {
           select: { id: true },
         });
         placed.push(created.id);
-      }
-      if (settlement && lines.some((line) => line.code === "GRATUITY")) {
-        await tx.employeeGratuitySettlement.update({
-          where: { id: settlement.id },
-          data: { status: "SCHEDULED", payRunId: run.id, payslipId: slip.id, scheduledAt: new Date() },
-        });
       }
       await tx.finalPay.update({ where: { id }, data: { payRunId: run.id, payslipId: slip.id, placedLineIds: placed } });
       return finalPay.employeeId;
@@ -159,8 +162,8 @@ export async function unapproveFinalPayGratuity(tx: Tx, finalPay: { employeeId: 
     select: { id: true, calculationSnapshot: true, calculatedAt: true },
   });
   for (const row of rows) {
-    await tx.employeeGratuitySettlement.update({
-      where: { id: row.id },
+    await tx.employeeGratuitySettlement.updateMany({
+      where: { id: row.id, status: "APPROVED" },
       data: { status: statusBeforeApproval({ snapshot: row.calculationSnapshot, calculatedAt: row.calculatedAt }), approvedAt: null, approvedByUserId: null },
     });
   }
