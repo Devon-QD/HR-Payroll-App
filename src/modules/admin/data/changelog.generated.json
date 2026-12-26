@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.265.0",
+    "title": "Payslips without email",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "While no email server is set up:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Home no longer says \"Payslips not delivered\".**",
+                "children": []
+              },
+              {
+                "text": "**The button on a pay run says Release payslips.** Releasing opens each payslip on the employee's own profile and sends them a notice in the app.",
+                "children": []
+              },
+              {
+                "text": "**No emails are lined up,** so none go out late if email is set up one day.",
+                "children": []
+              },
+              {
+                "text": "**Emails that can't go are not shown as pending or failed,** and they no longer hold up closing a pay run.",
+                "children": []
+              },
+              {
+                "text": "**The payslip delivery report lists only payslips that are not released yet.**",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "A pay run still shows when its payslips are not released, because employees can't see them until then. Once email is set up, everything works as before. No existing record is changed."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.264.0",
     "title": "Choose how a one-off bonus is taxed",
     "sections": [
