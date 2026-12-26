@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { stepUpRedirectForDownload } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   markAchPaymentBatchExported,
@@ -34,7 +35,7 @@ export async function GET(request: Request, { params }: RouteContext) {
 
   const { id: payRunId, batchId } = await params;
   const batch = await prisma.achPaymentBatch.findFirst({
-    where: { id: batchId, payRunId },
+    where: { id: batchId, payRunId, organizationId: (await getSessionOrganizationId()) ?? "" },
   });
 
   if (!batch?.fileStorageKey || !batch.fileName) {
@@ -44,6 +45,13 @@ export async function GET(request: Request, { params }: RouteContext) {
   if (batch.status === "INVALIDATED") {
     return new Response(
       "This ACH file was invalidated because payroll amounts changed. Regenerate from the ACH preview page.",
+      { status: 409 },
+    );
+  }
+
+  if (batch.status === "CANCELLED") {
+    return new Response(
+      "This bank file was cancelled, so it can't be downloaded. Make a new one under Payments.",
       { status: 409 },
     );
   }

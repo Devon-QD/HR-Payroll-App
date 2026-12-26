@@ -1,3 +1,4 @@
+import { isPaidOutsideBank } from "@/src/modules/payroll/lib/payment-method";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
@@ -124,6 +125,7 @@ export async function loadPayRunDisbursementExport(
               nisEmployeeAmount: true,
               healthSurchargeAmount: true,
               netPay: true,
+              paymentMethod: true,
             },
           },
         },
@@ -141,7 +143,7 @@ export async function loadPayRunDisbursementExport(
 
   if (requireVerified) {
     const unverified = run.payrollPayments.some((payment) =>
-      payment.allocations.some(
+      !isPaidOutsideBank(payment.payslip.paymentMethod) && payment.allocations.some(
         (allocation) =>
           allocation.employeeBankAccount != null &&
           !allocation.employeeBankAccount.isVerified,
@@ -176,6 +178,7 @@ export async function loadPayRunDisbursementExport(
     rows = buildPayrollDisbursementRows({
       run: runMeta,
       employees: run.payrollPayments
+        .filter((payment) => !isPaidOutsideBank(payment.payslip.paymentMethod))
         .filter((payment) =>
           netPayAllowed(
             Number(payment.netPay.toString()),

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   queueEmail,
   retryFailedEmail,
@@ -68,8 +69,9 @@ export async function retryPayRunPayslipEmailDeliveryCore(input: {
   /** Drain the queue after re-queue (best-effort; still reports real outcomes). */
   processQueue?: boolean;
 }): Promise<RetryPayslipEmailDeliveryResult> {
+  const organizationId = await resolveActorOrganizationId({ actorUserId: input.actorUserId });
   const payRun = await prisma.payRun.findUnique({
-    where: { id: input.payRunId },
+    where: { id: input.payRunId, organizationId: organizationId ?? "" },
     include: {
       payrollPeriod: { select: { name: true } },
       payslips: {

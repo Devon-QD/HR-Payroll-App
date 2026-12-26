@@ -6,7 +6,7 @@
  * Skipped unless HR_TEST_DATABASE_URL points at a THROW-AWAY database with
  * the migrations applied (never staging or production).
  */
-import { rm } from "node:fs/promises";
+import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -459,62 +459,133 @@ describe.skipIf(!url)("Paying a posted pay run (database)", () => {
     });
   });
 
-  // Each of these is a fault in the app today. It "fails" on purpose, and turns red once the app is put right.
-  describe("known faults", () => {
-    it.fails("does not also pay into the bank somebody who is paid in cash", async () => {
+  describe("faults found on 2026-12-26, now put right", () => {
+    /** Alicia is paid this way, and still has an old bank account on file. */
+    async function oldAccount(paymentMethod: "CASH" | "CHEQUE") {
       const { encryptAccountNumber } = await import("@/src/modules/payroll/lib/bank-account-crypto");
-      const old = await prisma.employeeBankAccount.create({ data: { organizationId: org.organizationId, employeeId: org.employee.adm, financialInstitutionId: banks[0], bankName: "First Test Bank", routingNumber: "010100013", accountHolderName: "Alicia Thompson", accountNumber: encryptAccountNumber("3333333")!, accountNumberLastFour: "3333", accountType: "SAVINGS", isPrimary: true, effectiveFrom: day("2026-01-01") } });
-      await prisma.employeePayrollAllocation.create({ data: { organizationId: org.organizationId, employeeId: org.employee.adm, employeeBankAccountId: old.id, allocationType: "REMAINDER", receivesRemainder: true, effectiveFrom: day("2026-01-01") } });
+      const mine = { organizationId: org.organizationId, employeeId: org.employee.adm, effectiveFrom: day("2026-01-01") };
+      await prisma.payrollProfile.update({ where: { employeeId: org.employee.adm }, data: { paymentMethod } });
+      const { id } = await prisma.employeeBankAccount.create({ data: { ...mine, financialInstitutionId: banks[0], bankName: "First Test Bank", routingNumber: "010100013", accountHolderName: "Alicia Thompson", accountNumber: encryptAccountNumber("3333333")!, accountNumberLastFour: "3333", accountType: "SAVINGS", isPrimary: true } });
+      await prisma.employeePayrollAllocation.create({ data: { ...mine, employeeBankAccountId: id, allocationType: "REMAINDER", receivesRemainder: true } });
+      return id;
+    }
+    /** What the app wrote for her before this was put right: a payment to that account. */
+    async function preparedTheOldWay(payRunId: string, employeeBankAccountId: string) {
+      const { encryptAccountNumber } = await import("@/src/modules/payroll/lib/bank-account-crypto");
+      await works("fin", pay.preparePayRunPayments, { payRunId });
+      const payment = await prisma.payrollPayment.findFirstOrThrow({ where: { payRunId, employeeId: org.employee.adm } });
+      await prisma.payrollPayment.update({ where: { id: payment.id }, data: { paymentMethod: "BANK_TRANSFER", allocatedAmount: 1000 } });
+      return prisma.payrollPaymentAllocation.create({ data: { payrollPaymentId: payment.id, employeeBankAccountId, beneficiaryName: "Alicia Thompson", bankName: "First Test Bank", accountType: "SAVINGS", accountNumberMasked: "••••3333", accountNumberEncrypted: encryptAccountNumber("3333333"), amount: 1000, allocationKind: "REMAINDER", status: "READY" } });
+    }
+    const bankCsv = async (payRunId: string) => {
+      const { GET } = await import("@/app/payroll/runs/[id]/bank-export/route");
+      await as("fin");
+      return (await GET(new Request(`http://localhost/payroll/runs/${payRunId}/bank-export`), { params: Promise.resolve({ id: payRunId }) })).text();
+    };
+
+    it.each(["CASH", "CHEQUE"] as const)("does not also pay into the bank somebody who is paid by %s", async (method) => {
+      await oldAccount(method);
       const ids = await file(await run());
+      await as("fin");
+      expect(lines(await (await get(ids)).text())).toEqual(EVERYBODY);
+      const csv = await bankCsv(ids.payRunId);
+      expect(csv).toContain("0012345");
+      expect(csv).not.toContain("3333333");
+    });
+
+    it("leaves them out when the payments were prepared before this was put right", async () => {
+      const payRunId = await run();
+      await preparedTheOldWay(payRunId, await oldAccount("CASH"));
+      const { loadAchPreviewPage } = await import("@/src/modules/payroll/data/get-ach-preview");
+      await as("fin");
+      const preview = await loadAchPreviewPage(payRunId);
+      expect(preview.status === "ok" && preview.data.validation.rows.filter((row) => !row.excluded).map((row) => row.employeeName).sort()).toEqual(["Ana One", "Ben Two", "Ben Two"]);
+      expect(await bankCsv(payRunId)).not.toContain("3333333");
+      const ids = await file(payRunId);
       await as("fin");
       expect(lines(await (await get(ids)).text())).toEqual(EVERYBODY);
     });
 
-    it.fails("asks for no bank details from somebody who is paid in cash", async () => {
+    it("makes no file from an old batch with them in it, and says who", async () => {
+      const payRunId = await run();
+      const hers = await preparedTheOldWay(payRunId, await oldAccount("CASH"));
+      const ids = await batch(payRunId);
+      await prisma.achPaymentBatchDetail.create({ data: { achPaymentBatchId: ids.batchId, payrollPaymentAllocationId: hers.id, sequence: 4, amount: 1000, employeeNumber: "x", employeeName: "Alicia Thompson", bankName: "First Test Bank", abaNumber: "010100013", accountNumberMasked: "••••3333", paymentType: "Savings Credit", allocationKind: "REMAINDER" } });
+      await prisma.achPaymentBatch.update({ where: { id: ids.batchId }, data: { controlTotalAmount: 29000, detailCount: 4 } });
+      await works("gm", pay.approvePayRunPaymentBatch, ids);
+      await as("fin");
+      refused(await press(pay.generatePayRunPaymentBatchFile, ids), "Alicia Thompson is paid in cash or by cheque");
+      refused(await press(achPage.generateFcbLegacyAchFromPayRun, { payRunId }), "Alicia Thompson is paid in cash or by cheque");
+      expect(await load(ids.batchId)).toMatchObject({ status: "APPROVED", fileStorageKey: null });
+    });
+
+    it("asks for no bank details from somebody who is paid in cash", async () => {
       const payRunId = await run();
       await works("fin", pay.preparePayRunPayments, { payRunId });
       const cash = await prisma.payrollPayment.findFirstOrThrow({ where: { payRunId, employeeId: org.employee.fin } });
       expect(cash).toMatchObject({ paymentMethod: "CASH", paymentStatus: "READY" });
     });
 
-    it.fails("does not cancel a batch that was marked sent in the meantime", async () => {
+    it("does not cancel a batch that was marked sent in the meantime", async () => {
       const ids = await file(await run());
       await as("fin");
-      await meanwhile(ids.batchId, "RELEASED", () => press(pay.cancelPayRunPaymentBatch, ids));
+      refused(await meanwhile(ids.batchId, "RELEASED", () => press(pay.cancelPayRunPaymentBatch, ids)), "updated by someone else");
       expect((await load(ids.batchId)).status).toBe("RELEASED");
+      expect((await allocations(ids.payRunId)).map((row) => row.status)).toEqual(["EXPORTED", "EXPORTED", "READY", "EXPORTED"]);
+      refused(await press(pay.createPayRunPaymentBatch, { payRunId: ids.payRunId, mode: "ach" }), "No bank payment");
     });
 
-    it.fails("does not make the file again for a batch that was marked sent in the meantime", async () => {
+    it.each(["Payments page", "bank file page"])("does not make the file again from the %s for a batch that was marked sent in the meantime", async (where) => {
       const ids = await file(await run());
       await setting("PAYMENT_BATCH_APPROVAL_REQUIRED", false);
+      const before = await load(ids.batchId);
       await as("fin");
-      await meanwhile(ids.batchId, "RELEASED", () => press(pay.generatePayRunPaymentBatchFile, ids));
+      const step = where === "Payments page" ? pay.generatePayRunPaymentBatchFile : achPage.generateFcbLegacyAchFromPayRun;
+      refused(await meanwhile(ids.batchId, "RELEASED", () => press(step, ids)), "by someone else");
+      expect(await load(ids.batchId)).toMatchObject({ status: "RELEASED", fileStorageKey: before.fileStorageKey, fileContentHash: before.fileContentHash });
+      expect(await readdir(path.join(UPLOADS_ROOT, "ach-exports", ids.batchId))).toEqual([path.basename(before.fileStorageKey!)]);
+    });
+
+    it("keeps the sent mark when the file is downloaded at the same moment", async () => {
+      const ids = await file(await run());
+      await as("fin");
+      await meanwhile(ids.batchId, "RELEASED", async () => { await get(ids); return undefined; });
       expect((await load(ids.batchId)).status).toBe("RELEASED");
     });
 
-    it.fails("does not give out a cancelled bank file", async () => {
+    it("does not give out a cancelled bank file", async () => {
       const ids = await file(await run());
       await works("fin", pay.cancelPayRunPaymentBatch, ids);
-      expect((await get(ids)).status).not.toBe(200);
+      expect((await get(ids)).status).toBe(409);
+      const { getAchPaymentBatchDetail } = await import("@/src/modules/payroll/data/get-payroll-payments");
+      expect(await getAchPaymentBatchDetail(ids.payRunId, ids.batchId, org.user.fin)).toMatchObject({ status: "CANCELLED", hasDownload: false, downloadHref: null });
     });
 
-    it.fails("keeps another organisation's payroll away from a batch and its file", async () => {
+    it("keeps another organisation's payroll away from a batch and its file", async () => {
       const ids = await batch(await run());
       const other = await makeDbOrg(prisma);
       await allow(other, "gm", ["payroll.manage"]);
       await prisma.userMfaFactor.create({ data: { userId: other.user.gm, status: "ACTIVE", secretCiphertext: "made-up" } });
       await as("gm", 1, other);
-      const results = [];
-      for (const step of [pay.approvePayRunPaymentBatch, pay.generatePayRunPaymentBatchFile, pay.releasePayRunPaymentBatch]) results.push((await press(step, ids))?.status);
-      expect([...results, (await get(ids)).status, (await load(ids.batchId)).status]).toEqual(["error", "error", "error", 404, "PENDING_APPROVAL"]);
+      const before = await batches(ids.payRunId);
+      const [ana] = await allocations(ids.payRunId);
+      for (const step of [pay.approvePayRunPaymentBatch, pay.generatePayRunPaymentBatchFile, pay.releasePayRunPaymentBatch, pay.reconcilePayRunPaymentBatch, pay.cancelPayRunPaymentBatch, pay.markPayRunAllocationReturned, pay.resolvePayRunAllocation, pay.regeneratePayRunAllocation, achPage.updateAchBankValidationStatus]) {
+        refused(await press(step, { ...ids, allocationId: ana!.id, resolutionNote: "x", bankValidationStatus: "PROCESSED" }), "couldn't find");
+      }
+      expect(await batches(ids.payRunId)).toEqual(before);
+      expect((await allocations(ids.payRunId))[0]).toEqual(ana);
+      await works("gm", pay.approvePayRunPaymentBatch, ids);
+      await works("fin", pay.generatePayRunPaymentBatchFile, ids);
+      await as("gm", 1, other);
+      expect((await get(ids)).status).toBe(404);
     });
 
-    it.fails("keeps another organisation's payroll from releasing payslips", async () => {
+    it("keeps another organisation's payroll from releasing payslips", async () => {
       const payRunId = await run();
       const other = await makeDbOrg(prisma);
       await allow(other, "gm", ["payroll.manage"]);
       await as("gm", 1, other);
-      await press(runs.releasePayRunPayslips, { payRunId });
+      refused(await press(runs.releasePayRunPayslips, { payRunId }), "Post this pay run first");
       expect((await slips(payRunId)).every((slip) => slip.releasedAt === null)).toBe(true);
     });
   });

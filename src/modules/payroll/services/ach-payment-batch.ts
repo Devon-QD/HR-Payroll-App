@@ -29,6 +29,7 @@ import {
   decryptAccountNumber,
   isEncryptedAccountNumber,
 } from "@/src/modules/payroll/lib/bank-account-crypto";
+import { isPaidOutsideBank, paidOutsideBankBlocker } from "@/src/modules/payroll/lib/payment-method";
 import { sumMoney } from "@/src/modules/payroll/lib/money";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import {
@@ -62,6 +63,12 @@ async function nextBatchNumber(
   });
   const seq = String(count + 1).padStart(3, "0");
   return `ACH-${run?.runNumber ?? payRunId.slice(0, 8)}-${seq}`;
+}
+
+/** A batch by id, only in the organisation of the person acting. */
+async function ownBatch(input: { batchId: string; actorUserId: string }) {
+  const organizationId = await resolveActorOrganizationId({ actorUserId: input.actorUserId });
+  return { id: input.batchId, organizationId: organizationId ?? "" };
 }
 
 function batchChangedMessage(batchNumber: string): string {
@@ -164,7 +171,7 @@ export async function createAchPaymentBatch(input: {
             },
           },
           payslip: {
-            select: { employeeNumber: true, employeeName: true },
+            select: { employeeNumber: true, employeeName: true, paymentMethod: true },
           },
         },
       },
@@ -193,6 +200,10 @@ export async function createAchPaymentBatch(input: {
   ]);
 
   const eligiblePayments = run.payrollPayments.filter((payment) => {
+    // Also covers payments prepared before cash and cheque were told apart.
+    if (isPaidOutsideBank(payment.payslip.paymentMethod)) {
+      return false;
+    }
     const net = Number(payment.netPay.toString());
     if (net < 0) {
       return allowNegativeNet;
@@ -703,8 +714,8 @@ export async function approveAchPaymentBatch(input: {
       PAYROLL_BANKING_FEATURE_FLAGS.ACH_FILE_APPROVAL_REQUIRED,
     ));
 
-  const batch = await prisma.achPaymentBatch.findUnique({
-    where: { id: input.batchId },
+  const batch = await prisma.achPaymentBatch.findFirst({
+    where: await ownBatch(input),
   });
 
   if (!batch) {
@@ -792,8 +803,8 @@ export async function generateAchPaymentBatchFile(input: {
     PAYROLL_BANKING_FEATURE_FLAGS.PAYMENT_BATCH_APPROVAL_REQUIRED,
   );
 
-  const batch = await prisma.achPaymentBatch.findUnique({
-    where: { id: input.batchId },
+  const batch = await prisma.achPaymentBatch.findFirst({
+    where: await ownBatch(input),
     include: {
       bankExportProfile: true,
       payRun: {
@@ -813,6 +824,7 @@ export async function generateAchPaymentBatchFile(input: {
               beneficiaryName: true,
               branchCode: true,
               branchName: true,
+              payrollPayment: { select: { payslip: { select: { paymentMethod: true } } } },
             },
           },
         },
@@ -848,6 +860,16 @@ export async function generateAchPaymentBatchFile(input: {
       ok: false,
       error: `The bank file can't be made while this batch is ${humanizeEnum(batch.status).toLowerCase()}. Approve the batch first.`,
     };
+  }
+
+  const outsideBank = paidOutsideBankBlocker(
+    batch.details.map((detail) => ({
+      employeeName: detail.employeeName,
+      paymentMethod: detail.payrollPaymentAllocation.payrollPayment.payslip.paymentMethod,
+    })),
+  );
+  if (outsideBank) {
+    return { ok: false, error: outsideBank };
   }
 
   const {
@@ -956,8 +978,9 @@ export async function generateAchPaymentBatchFile(input: {
   });
 
   const updated = await prisma.$transaction(async (tx) => {
-    const row = await tx.achPaymentBatch.update({
-      where: { id: batch.id },
+    // Somebody may have sent, cancelled or remade it since it was read.
+    const claimed = await tx.achPaymentBatch.updateMany({
+      where: { id: batch.id, status: batch.status, fileStorageKey: previousStorageKey },
       data: {
         status: "GENERATED",
         fileName: generated.fileName,
@@ -971,6 +994,9 @@ export async function generateAchPaymentBatchFile(input: {
         detailCount: generated.detailCount,
       },
     });
+    if (claimed.count === 0) {
+      return null;
+    }
 
     await tx.payrollPaymentAllocation.updateMany({
       where: {
@@ -981,8 +1007,12 @@ export async function generateAchPaymentBatchFile(input: {
       data: { status: "EXPORTED" },
     });
 
-    return row;
+    return { id: batch.id, status: "GENERATED" as const };
   });
+  if (!updated) {
+    await deleteAchExportFile(stored.storageKey);
+    return { ok: false, error: batchChangedMessage(batch.batchNumber) };
+  }
 
   if (previousStorageKey && previousStorageKey !== stored.storageKey) {
     await deleteAchExportFile(previousStorageKey);
@@ -1026,17 +1056,20 @@ export async function markAchPaymentBatchExported(input: {
   actorUserId: string;
   audit?: AuditRequestMetadata;
 }): Promise<void> {
-  const batch = await prisma.achPaymentBatch.findUnique({
-    where: { id: input.batchId },
+  const batch = await prisma.achPaymentBatch.findFirst({
+    where: await ownBatch(input),
   });
   if (!batch || batch.status !== "GENERATED") {
     return;
   }
 
-  await prisma.achPaymentBatch.update({
-    where: { id: batch.id },
+  const claimed = await prisma.achPaymentBatch.updateMany({
+    where: { id: batch.id, status: "GENERATED" },
     data: { status: "EXPORTED", exportedAt: new Date() },
   });
+  if (claimed.count === 0) {
+    return;
+  }
 
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,
@@ -1059,8 +1092,8 @@ export async function cancelAchPaymentBatch(input: {
   reason?: string | null;
   audit?: AuditRequestMetadata;
 }): Promise<AchBatchServiceResult<{ batchId: string; status: string }>> {
-  const batch = await prisma.achPaymentBatch.findUnique({
-    where: { id: input.batchId },
+  const batch = await prisma.achPaymentBatch.findFirst({
+    where: await ownBatch(input),
     include: { details: { select: { payrollPaymentAllocationId: true } } },
   });
   if (!batch) {
@@ -1078,9 +1111,10 @@ export async function cancelAchPaymentBatch(input: {
   }
 
   const allocationIds = batch.details.map((d) => d.payrollPaymentAllocationId);
-  await prisma.$transaction(async (tx) => {
-    await tx.achPaymentBatch.update({
-      where: { id: batch.id },
+  const cancelled = await prisma.$transaction(async (tx) => {
+    // Never over the top of "sent": those payments are already with the bank.
+    const claimed = await tx.achPaymentBatch.updateMany({
+      where: { id: batch.id, status: batch.status },
       data: {
         status: "CANCELLED",
         notes: input.reason
@@ -1088,6 +1122,9 @@ export async function cancelAchPaymentBatch(input: {
           : batch.notes,
       },
     });
+    if (claimed.count === 0) {
+      return false;
+    }
     if (allocationIds.length > 0) {
       await tx.payrollPaymentAllocation.updateMany({
         where: {
@@ -1097,7 +1134,11 @@ export async function cancelAchPaymentBatch(input: {
         data: { status: "READY" },
       });
     }
+    return true;
   });
+  if (!cancelled) {
+    return { ok: false, error: batchChangedMessage(batch.batchNumber) };
+  }
 
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,
@@ -1151,8 +1192,8 @@ export async function markAchPaymentBatchReleased(input: {
   actorUserId: string;
   audit?: AuditRequestMetadata;
 }): Promise<AchBatchServiceResult<{ batchId: string; status: string }>> {
-  const batch = await prisma.achPaymentBatch.findUnique({
-    where: { id: input.batchId },
+  const batch = await prisma.achPaymentBatch.findFirst({
+    where: await ownBatch(input),
     include: {
       bankExportProfile: { select: { adapterKind: true } },
     },
@@ -1205,8 +1246,8 @@ export async function markAchPaymentBatchReconciled(input: {
   actorUserId: string;
   audit?: AuditRequestMetadata;
 }): Promise<AchBatchServiceResult<{ batchId: string; status: string }>> {
-  const batch = await prisma.achPaymentBatch.findUnique({
-    where: { id: input.batchId },
+  const batch = await prisma.achPaymentBatch.findFirst({
+    where: await ownBatch(input),
   });
   if (!batch) {
     return { ok: false, error: "We couldn't find this payment batch. It may have been deleted — refresh the page." };

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { queueEmail } from "@/src/modules/notifications/services/email-queue";
 import {
   buildPayslipSecureUrl,
@@ -54,8 +55,9 @@ export async function releasePayRunPayslipsCore(input: {
   metadata: AuditRequestMetadata;
   baseUrl?: string | null;
 }): Promise<ReleasePayRunPayslipsResult> {
+  const organizationId = await resolveActorOrganizationId({ actorUserId: input.actorUserId });
   const payRun = await prisma.payRun.findUnique({
-    where: { id: input.payRunId },
+    where: { id: input.payRunId, organizationId: organizationId ?? "" },
     include: {
       payrollPeriod: { select: { name: true } },
       payslips: {

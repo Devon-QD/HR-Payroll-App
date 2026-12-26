@@ -21,10 +21,11 @@ import {
   isEncryptedAccountNumber,
 } from "@/src/modules/payroll/lib/bank-account-crypto";
 import { resolveFirstCitizensAbaNumber } from "@/src/modules/payroll/lib/payment-instructions";
+import { paidOutsideBankBlocker } from "@/src/modules/payroll/lib/payment-method";
 import { bankFileApprovalBlocker } from "@/src/modules/payroll/lib/bank-file-approval";
 import { isPayrollBankingFeatureEnabled, PAYROLL_BANKING_FEATURE_FLAGS } from "@/src/modules/payroll/lib/payroll-banking-flags";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
-import { createAchPaymentBatch } from "@/src/modules/payroll/services/ach-payment-batch";
+import { createAchPaymentBatch, deleteAchExportFile } from "@/src/modules/payroll/services/ach-payment-batch";
 import { invalidateAchBatchesIfPayrollChanged } from "@/src/modules/payroll/services/invalidate-ach-batches";
 import { preparePayrollPaymentsForPayRun } from "@/src/modules/payroll/services/prepare-payroll-payments";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -170,6 +171,7 @@ export async function generateFcbLegacyAchFromPayRun(
               accountNumberEncrypted: true,
               accountType: true,
               beneficiaryName: true,
+              payrollPayment: { select: { payslip: { select: { paymentMethod: true } } } },
               employeeBankAccount: {
                 select: {
                   routingNumber: true,
@@ -200,6 +202,16 @@ export async function generateFcbLegacyAchFromPayRun(
   const approvalBlocker = bankFileApprovalBlocker({ approvalRequired, status: batch.status, approvedAt: batch.approvedAt });
   if (approvalBlocker) {
     return { status: "error", message: approvalBlocker };
+  }
+
+  const outsideBank = paidOutsideBankBlocker(
+    batch.details.map((detail) => ({
+      employeeName: detail.employeeName,
+      paymentMethod: detail.payrollPaymentAllocation.payrollPayment.payslip.paymentMethod,
+    })),
+  );
+  if (outsideBank) {
+    return { status: "error", message: outsideBank };
   }
 
   const isRegen =
@@ -312,9 +324,10 @@ export async function generateFcbLegacyAchFromPayRun(
     await mkdir(path.dirname(absolute), { recursive: true });
     await writeFile(absolute, exported.content, "utf8");
 
-    await prisma.$transaction(async (tx) => {
-      await tx.achPaymentBatch.update({
-        where: { id: batch.id },
+    const saved = await prisma.$transaction(async (tx) => {
+      // Somebody may have sent, cancelled or remade it since it was read.
+      const claimed = await tx.achPaymentBatch.updateMany({
+        where: { id: batch.id, status: batch.status, fileStorageKey: batch.fileStorageKey },
         data: {
           status: "GENERATED",
           exportFormat: FCB_TT_LEGACY_NACHA_NO_HEADER_V1,
@@ -340,6 +353,9 @@ export async function generateFcbLegacyAchFromPayRun(
             exported.validation as unknown as Prisma.InputJsonValue,
         },
       });
+      if (claimed.count === 0) {
+        return false;
+      }
 
       for (const entry of exported.entries) {
         await tx.achPaymentBatchDetail.updateMany({
@@ -362,7 +378,12 @@ export async function generateFcbLegacyAchFromPayRun(
         },
         data: { status: "EXPORTED" },
       });
+      return true;
     });
+    if (!saved) {
+      await deleteAchExportFile(storageKey);
+      return { status: "error", message: `Payment batch ${batch.batchNumber} was changed by someone else. Refresh to see its latest status.` };
+    }
 
     await recordAuditEvent(prisma, {
       userId: actor.actor.userId,
@@ -439,7 +460,7 @@ export async function updateAchBankValidationStatus(
   }
 
   const batch = await prisma.achPaymentBatch.findUnique({
-    where: { id: batchId },
+    where: { id: batchId, organizationId: (await getSessionOrganizationId()) ?? "" },
     select: { id: true, organizationId: true, payRunId: true },
   });
   if (!batch) {

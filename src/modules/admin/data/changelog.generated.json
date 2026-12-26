@@ -1,5 +1,56 @@
 [
   {
+    "version": "v0.262.0",
+    "title": "Safer bank files",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**People paid in cash or by cheque stay out of bank files.** Before, somebody paid in cash who still had a bank account on file could also be put in the bank file. This covers the First Citizens file, the bank CSV and Excel, and payments prepared before this update.",
+                "children": []
+              },
+              {
+                "text": "**An older batch with one of them in it won't make a file.** It names the person, and asks for the batch to be cancelled and made again.",
+                "children": []
+              },
+              {
+                "text": "**Cash and cheque payments show as ready** on the Payments page, instead of asking for bank details. This applies to payments prepared from now on.",
+                "children": []
+              },
+              {
+                "text": "**A batch marked sent stays sent**, even if somebody cancels it, downloads it or makes its file again at the same moment.",
+                "children": []
+              },
+              {
+                "text": "**A cancelled bank file can no longer be downloaded.**",
+                "children": []
+              },
+              {
+                "text": "**Payments, bank files and payslips** can only be acted on by payroll staff of the same organisation.",
+                "children": []
+              },
+              {
+                "text": "**A pay run that could not be posted** says so plainly, and that nobody's pay was changed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "No existing record is changed."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.261.0",
     "title": "Guides for the everyday tasks",
     "sections": [

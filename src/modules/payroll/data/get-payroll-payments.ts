@@ -371,13 +371,13 @@ export async function getPayRunPaymentsPage(
         currency: batch.currencyCode,
       }),
       fileName: batch.fileName,
-      hasDownload: Boolean(batch.fileStorageKey),
+      hasDownload: canDownloadFile(batch),
       preparedAt: batch.preparedAt?.toISOString() ?? null,
       approvedAt: batch.approvedAt?.toISOString() ?? null,
       generatedAt: batch.generatedAt?.toISOString() ?? null,
       people: batchPeople(batch, batchNames),
       viewHref: `/payroll/runs/${run.id}/payments/${batch.id}`,
-      downloadHref: batch.fileStorageKey
+      downloadHref: canDownloadFile(batch)
         ? `/payroll/runs/${run.id}/payments/${batch.id}/download`
         : null,
       fcbWorksheetHref: `/payroll/runs/${run.id}/payments/${batch.id}/fcb-worksheet`,
@@ -400,6 +400,11 @@ export async function getPayRunPaymentsPage(
     flags,
     exportProfiles,
   };
+}
+
+/** A cancelled file must not reach the bank, so it is no longer offered. */
+function canDownloadFile(batch: { fileStorageKey: string | null; status: string }): boolean {
+  return Boolean(batch.fileStorageKey) && batch.status !== "CANCELLED";
 }
 
 export async function getAchPaymentBatchDetail(
@@ -497,8 +502,8 @@ export async function getAchPaymentBatchDetail(
     detailCount: batch.detailCount,
     fileName: batch.fileName,
     fileContentHash: batch.fileContentHash,
-    hasDownload: Boolean(batch.fileStorageKey),
-    downloadHref: batch.fileStorageKey
+    hasDownload: canDownloadFile(batch),
+    downloadHref: canDownloadFile(batch)
       ? `/payroll/runs/${payRunId}/payments/${batch.id}/download`
       : null,
     fcbWorksheetHref: `/payroll/runs/${payRunId}/payments/${batch.id}/fcb-worksheet`,

@@ -6,6 +6,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   BankAccountDecryptError,
   decryptAccountNumber,
@@ -18,6 +19,12 @@ import { maskAccountNumber } from "@/src/modules/payroll/lib/payslip-preview";
 
 function money(value: { toString(): string }): number {
   return Number(value.toString());
+}
+
+/** A payment by id, only in the organisation of the person acting. */
+async function ownAllocation(input: { allocationId: string; actorUserId: string }) {
+  const organizationId = await resolveActorOrganizationId({ actorUserId: input.actorUserId });
+  return { id: input.allocationId, payrollPayment: { organizationId: organizationId ?? "" } };
 }
 
 export type MarkAllocationReturnedResult =
@@ -54,8 +61,8 @@ export async function markPaymentAllocationReturned(input: {
   settledAt?: Date | null;
   audit?: AuditRequestMetadata;
 }): Promise<MarkAllocationReturnedResult> {
-  const allocation = await prisma.payrollPaymentAllocation.findUnique({
-    where: { id: input.allocationId },
+  const allocation = await prisma.payrollPaymentAllocation.findFirst({
+    where: await ownAllocation(input),
     include: {
       payrollPayment: {
         select: {
@@ -164,8 +171,8 @@ export async function resolvePaymentAllocation(input: {
     return { ok: false, error: "A resolution note is required." };
   }
 
-  const allocation = await prisma.payrollPaymentAllocation.findUnique({
-    where: { id: input.allocationId },
+  const allocation = await prisma.payrollPaymentAllocation.findFirst({
+    where: await ownAllocation(input),
     include: {
       payrollPayment: {
         select: { id: true, organizationId: true, payRunId: true },
@@ -306,8 +313,8 @@ export async function regenerateFailedPaymentAllocation(input: {
   note?: string | null;
   audit?: AuditRequestMetadata;
 }): Promise<RegenerateFailedPaymentResult> {
-  const original = await prisma.payrollPaymentAllocation.findUnique({
-    where: { id: input.allocationId },
+  const original = await prisma.payrollPaymentAllocation.findFirst({
+    where: await ownAllocation(input),
     include: {
       payrollPayment: {
         select: { id: true, organizationId: true, payRunId: true, employeeId: true },

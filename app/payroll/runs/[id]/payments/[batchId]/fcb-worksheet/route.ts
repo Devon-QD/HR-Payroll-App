@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { stepUpRedirectForDownload } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   FirstCitizensManualWorksheetAdapter,
@@ -36,7 +37,7 @@ export async function GET(request: Request, { params }: RouteContext) {
 
   const { id: payRunId, batchId } = await params;
   const batch = await prisma.achPaymentBatch.findFirst({
-    where: { id: batchId, payRunId },
+    where: { id: batchId, payRunId, organizationId: (await getSessionOrganizationId()) ?? "" },
     include: {
       bankExportProfile: true,
       payRun: {
@@ -66,6 +67,13 @@ export async function GET(request: Request, { params }: RouteContext) {
 
   if (!batch) {
     return new Response("Batch not found", { status: 404 });
+  }
+
+  if (batch.status === "CANCELLED") {
+    return new Response(
+      "This payment batch was cancelled, so its worksheet can't be downloaded. Make a new batch under Payments.",
+      { status: 409 },
+    );
   }
 
   const config = parseFirstCitizensConfiguration(

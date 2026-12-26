@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { checkPayrollApprover } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   approveAchPaymentBatch,
@@ -163,7 +164,7 @@ export async function approvePayRunPaymentBatch(
   }
 
   const pending = await prisma.achPaymentBatch.findUnique({
-    where: { id: batchId },
+    where: { id: batchId, organizationId: (await getSessionOrganizationId()) ?? "" },
     select: { organizationId: true, preparedByUserId: true },
   });
   if (!pending) {
@@ -242,7 +243,7 @@ export async function generatePayRunPaymentBatchFile(
   }
 
   const run = await prisma.payRun.findUnique({
-    where: { id: payRunId },
+    where: { id: payRunId, organizationId: (await getSessionOrganizationId()) ?? "" },
     select: { runNumber: true },
   });
   if (!run) {

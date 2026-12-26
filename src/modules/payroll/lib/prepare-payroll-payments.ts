@@ -3,6 +3,7 @@
  * Prefers payslip bankDistribution; never mutates net-pay math.
  */
 
+import { paymentMethodCode } from "@/src/modules/payroll/lib/payment-method";
 import type { BankAccountType, PayrollPaymentMethod } from "@/generated/prisma/client";
 import {
   BankAccountDecryptError,
@@ -86,13 +87,6 @@ export type PreparePaymentsSummary = {
 
 function normalizeAccountKey(value: string | null | undefined): string {
   return (value ?? "").replace(/\D/g, "");
-}
-
-function parsePaymentMethod(value: string | null | undefined): PayrollPaymentMethod {
-  if (value === "CHEQUE" || value === "CASH" || value === "BANK_TRANSFER") {
-    return value;
-  }
-  return "BANK_TRANSFER";
 }
 
 function plaintextAccountNumber(stored: string | null | undefined): string {
@@ -227,7 +221,7 @@ export function buildPaymentDraftFromPayslip(input: {
   /** When true, bank lines linked to unverified accounts are not READY. */
   requireVerifiedAccounts?: boolean;
 }): PreparedPaymentDraft {
-  const paymentMethod = parsePaymentMethod(
+  const paymentMethod: PayrollPaymentMethod = paymentMethodCode(
     input.payslip?.period.paymentMethod ?? input.paymentMethod,
   );
   const netPay = roundToCents(input.netPay);

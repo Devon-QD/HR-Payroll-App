@@ -552,15 +552,17 @@ export function PayRunPaymentsView({
                             Download
                           </Button>
                         ) : null}
-                        <Button
-                          nativeButton={false}
-                          size="sm"
-                          variant="outline"
-                          render={<Link href={batch.fcbWorksheetHref} />}
-                        >
-                          <Download />
-                          FCB worksheet
-                        </Button>
+                        {batch.status !== "CANCELLED" ? (
+                          <Button
+                            nativeButton={false}
+                            size="sm"
+                            variant="outline"
+                            render={<Link href={batch.fcbWorksheetHref} />}
+                          >
+                            <Download />
+                            FCB worksheet
+                          </Button>
+                        ) : null}
                       </div>
                     </td>
                   </tr>
@@ -709,11 +711,15 @@ export function AchPaymentBatchDetailView({
           },
         ]
       : []),
-    {
-      key: "fcb-worksheet",
-      label: "First Citizens worksheet",
-      href: batch.fcbWorksheetHref,
-    },
+    ...(batch.status !== "CANCELLED"
+      ? [
+          {
+            key: "fcb-worksheet",
+            label: "First Citizens worksheet",
+            href: batch.fcbWorksheetHref,
+          },
+        ]
+      : []),
     {
       key: "payments",
       label: "Back to Disburse",

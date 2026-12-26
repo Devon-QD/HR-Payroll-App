@@ -1,3 +1,4 @@
+import { isPaidOutsideBank } from "@/src/modules/payroll/lib/payment-method";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
@@ -73,6 +74,7 @@ export async function loadAchPreviewPage(
             select: {
               employeeNumber: true,
               employeeName: true,
+              paymentMethod: true,
             },
           },
           allocations: {
@@ -194,6 +196,9 @@ export async function loadAchPreviewPage(
   const candidates: AchCandidateRow[] = [];
   let sequence = 0;
   for (const payment of run.payrollPayments) {
+    if (isPaidOutsideBank(payment.payslip.paymentMethod)) {
+      continue;
+    }
     for (const allocation of payment.allocations) {
       sequence += 1;
       let accountNumber: string | null = null;

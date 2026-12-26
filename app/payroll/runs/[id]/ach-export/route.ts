@@ -163,7 +163,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     );
   }
 
-  if (batch.status === "INVALIDATED") {
+  if (batch.status === "INVALIDATED" || batch.status === "CANCELLED") {
     return relativeRedirect(`/payroll/runs/${payRunId}/ach`, 303);
   }
 
