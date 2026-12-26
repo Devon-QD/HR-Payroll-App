@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.250.0",
+    "title": "New graphs on Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Each number card on Home has its own graph.** Active people steps up where people joined, the latest pay run shows its months with the amount on top, On leave shows a dot for each person away each day, Leave awaiting you shows who is asking, and probations and contracts sit on a line from today to 90 days, with late probations in red.",
+                "children": []
+              },
+              {
+                "text": "**Point at a graph to read it.** The card's figure and sentence change to that month, day or person, and change back when you leave. The arrow keys do the same. Clicking still opens the page.",
+                "children": []
+              },
+              {
+                "text": "**On a phone** each card keeps a small version of its graph.",
+                "children": []
+              },
+              {
+                "text": "**Active people says when somebody has not started yet**, which is why its figure can be above the graph.",
+                "children": []
+              },
+              {
+                "text": "**Fixed: \"approved leave this week\"** counted leave up to 30 days ahead. It now counts this week only.",
+                "children": []
+              },
+              {
+                "text": "**Fixed: Probation ending** looked at the first 8 people only. It now covers everybody waiting, up to 200.",
+                "children": []
+              },
+              {
+                "text": "The graphs keep still for anyone who has reduced motion switched on.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": true
+  },
+  {
     "version": "v0.249.0",
     "title": "Faster payroll",
     "sections": [
