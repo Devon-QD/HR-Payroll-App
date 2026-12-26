@@ -53,7 +53,7 @@ psql_in "$DB" "
   insert into hr.employee_assignments (id, \"employeeId\", \"departmentId\", \"positionId\", \"startDate\", \"isCurrent\", \"updatedAt\")
   select 'e2e-asg', e.id, d.id, p.id, '2026-01-05', true, now() from e, d, p" >/dev/null
 playwright filled http://localhost:3000 administrator --network "container:$APP"
-[ "$(psql_in "$DB" "select count(*) from core.audit_events where \"entityId\" = 'setup.checklist'")" = 4 ] || { echo "FAILED: every answer should be in the audit trail"; exit 1; }
+[ "$(psql_in "$DB" "select count(*) from audit.audit_events where \"entityId\" = 'setup.checklist'")" = 4 ] || { echo "FAILED: every answer should be in the audit trail"; exit 1; }
 if docker logs "$APP" 2>&1 | grep -iE "unhandled|⨯"; then echo "FAILED: the new install logged errors"; exit 1; fi
 echo "setup: a new install counted, ticked, skipped, put back and hid its list"
 echo "results and screenshots: $OUT"

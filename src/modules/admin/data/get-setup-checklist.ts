@@ -85,13 +85,19 @@ export async function getSetupChecklist(organizationId: string, viewerId: string
   const peopleLoad = prisma.employee.count({
     where: { organizationId, isArchived: false, employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] }, ...staffOnlyEmployeeWhere() },
   });
+  // Every new install comes with the Board and its three seats: not a sign that anything was set up.
+  const ownDepartment = {
+    organizationId,
+    isActive: true,
+    OR: [{ code: null }, { code: { not: "BOARD" } }],
+  };
   const stateLoad = getSetupChecklistState(organizationId);
   const [state, organization, departments, positions, others, leaveTypes, holidays, people, withoutManager, rates, checkedBy, filing, ach, readiness, smtp, backup, theme] =
     await Promise.all([
       stateLoad,
       prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { name: true, status: true } }),
-      prisma.department.count({ where: { organizationId, isActive: true } }),
-      prisma.position.count({ where: { isActive: true, department: { organizationId, isActive: true } } }),
+      prisma.department.count({ where: ownDepartment }),
+      prisma.position.count({ where: { isActive: true, department: ownDepartment } }),
       prisma.user.findMany({
         where: {
           organizationId,

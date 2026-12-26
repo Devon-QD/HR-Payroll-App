@@ -73,11 +73,13 @@ test("a new install shows what is left, and takes answers back", async ({ page }
   await expect(card).toContainText("Next: departments and positions");
   await noSideScroll(page);
   await shot(page, "1-home");
-  await card.getByRole("link", { name: "Continue" }).click();
+  await card.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(`**${PAGE}`);
 
   await expect(list(page)).toContainText("1 of 10 done");
   await expect(step(page, "organisation")).toContainText("Northgate Supplies Ltd");
+  // General comes with every install; the Board does too, and does not count.
+  await expect(step(page, "departments")).toContainText("1 department, 0 positions");
   await expect(step(page, "second-person")).toContainText("Only you can prepare and approve");
   await expect(step(page, "people")).toContainText("Nobody yet");
   await expect(step(page, "rates")).toContainText("not checked");
@@ -134,7 +136,7 @@ test("steps tick themselves off, and the card can be hidden and brought back", a
   await expect(step(page, "people")).toHaveCount(0);
   await shot(page, "4-filled");
   await unfold(page);
-  await expect(step(page, "departments")).toContainText("1 department, 1 position");
+  await expect(step(page, "departments")).toContainText("2 departments, 1 position");
   await expect(step(page, "leave")).toHaveAttribute("data-done", "true");
   await expect(step(page, "people")).toContainText("1 person");
   await expect(step(page, "managers")).toContainText("Everyone has a manager");
