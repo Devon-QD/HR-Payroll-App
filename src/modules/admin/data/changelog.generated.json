@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.264.0",
+    "title": "Choose how a one-off bonus is taxed",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A new pay rule: Tax on a one-off bonus.** It is under Settings → Statutory rates → Pay rules, and applies from the date you choose.",
+                "children": []
+              },
+              {
+                "text": "**It starts on today's way,** where the bonus month is taxed as if the person earned that much every month. Nobody's pay changes until you pick the other choice.",
+                "children": []
+              },
+              {
+                "text": "**The other choice counts the bonus once.** The tax on it is the year's tax with the bonus, less the year's tax without it, taken in the month it is paid.",
+                "children": []
+              },
+              {
+                "text": "**It works on the month's pay run and on an extra run,** and a second bonus in the same year is taxed on top of the first.",
+                "children": []
+              },
+              {
+                "text": "**The payslip's working shows both parts:** the tax on usual pay and the tax on the bonus.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "It applies to Bonus lines added to a pay run. An earning that repeats every month is usual pay. Commission, overtime, back pay and leave paid out are taxed as before. The Payroll Calculator still works the way it did."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.263.0",
     "title": "Pay run numbers stay close together",
     "sections": [
