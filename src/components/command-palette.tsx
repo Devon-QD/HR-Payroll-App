@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
   BookMarked,
+  BookOpen,
   Briefcase,
   CalendarDays,
   CalendarRange,
@@ -27,8 +28,10 @@ import {
 
 import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
+import { glossaryAlphabetical } from "@/src/lib/glossary";
 import { useOptionalShell } from "@/src/components/shell/shell-context";
 import type { AppModuleId } from "@/src/config/app-modules";
+import { guideSectionsFor } from "@/src/config/guides";
 import { filterSettingsGroups } from "@/src/config/settings-nav.config";
 import {
   readPaletteRecents,
@@ -679,6 +682,33 @@ export function CommandPalette() {
     );
   }, [canAny, navCommands, settingsCommands]);
 
+  // How-tos and word meanings, only while searching: they answer a question,
+  // they are not places to go every day.
+  const helpCommands = useMemo((): PaletteCommand[] => {
+    if (!query.trim()) return [];
+    const guides = guideSectionsFor({ hasEmployee: Boolean(user?.employeeId), canAny }).flatMap((section) =>
+      section.topics.map((topic) => ({
+        id: `guide-${topic.id}`,
+        label: topic.title,
+        href: `/guides#${topic.id}`,
+        group: "Guides",
+        keywords: `guide help how to ${section.title}`,
+        icon: BookOpen,
+        detail: "How to",
+      })),
+    );
+    const words = glossaryAlphabetical().map((entry) => ({
+      id: `word-${entry.anchor}`,
+      label: entry.fullName ? `${entry.term} (${entry.fullName})` : entry.term,
+      href: `/guides#${entry.anchor}`,
+      group: "What words mean",
+      keywords: "meaning what is",
+      icon: BookOpen,
+      detail: entry.meaning,
+    }));
+    return [...guides, ...words];
+  }, [query, user?.employeeId, canAny]);
+
   const recentCommands = useMemo(() => {
     return recents
       .filter((item) => {
@@ -813,6 +843,8 @@ export function CommandPalette() {
     "Actions",
     "Navigate",
     "Settings",
+    "Guides",
+    "What words mean",
   ] as const;
 
   const allCommands: PaletteCommand[] = [
@@ -822,6 +854,7 @@ export function CommandPalette() {
     ...payRunCommands,
     ...referenceCommands,
     ...staticCommands,
+    ...helpCommands,
   ];
 
   // Avoid duplicate hrefs when a Recent also appears in Navigate/Actions.
@@ -875,12 +908,12 @@ export function CommandPalette() {
           autoFocus
           value={query}
           onValueChange={setQuery}
-          placeholder="Search apps, people, assets, pay runs, settings…"
+          placeholder="Search people, pages, settings and how-tos…"
           className="w-full border-b border-border bg-transparent px-4 py-3 text-sm outline-none placeholder:text-placeholder"
         />
         <Command.List className="max-h-80 overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-sm text-muted-foreground">
-            {searching ? "Searching…" : "No matching commands."}
+            {searching ? "Searching…" : "Nothing found. Try another word, or use New, then Ask for help."}
           </Command.Empty>
           {showEntityHint && !searching && people.length === 0 ? (
             <p className="px-3 py-2 text-xs text-muted-foreground">

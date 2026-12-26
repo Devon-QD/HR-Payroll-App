@@ -15,7 +15,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
 import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
-import { getPayRunMoves } from "@/src/modules/payroll/data/get-pay-run-moves";
+import { getPayRunApproval, getPayRunMoves } from "@/src/modules/payroll/data/get-pay-run-moves";
 import { getPreviousRunTotals } from "@/src/modules/payroll/data/get-previous-run-totals";
 import { payRunChangeRows } from "@/src/modules/payroll/lib/pay-run-changes";
 import { groupsToCheck } from "@/src/modules/payroll/lib/pay-run-next-step";
@@ -95,6 +95,11 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
         viewer: { userId: capabilities.userId, canManage: false, onApproverRoute: false },
       });
 
+  const approval =
+    organizationId && (run.status === "DRAFT" || run.status === "APPROVED")
+      ? await getPayRunApproval({ organizationId, run: { id: run.id, createdById: run.createdById }, viewerUserId: capabilities.userId })
+      : null;
+
   const leftOut =
     organizationId && run.runKind === "REGULAR" && (run.status === "DRAFT" || run.status === "APPROVED")
       ? await findLeftOutPeople({
@@ -155,6 +160,7 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       run={run}
       canManage={canManage}
       moves={moves}
+      approval={approval}
       paymentSummary={paymentSummary}
       pay={chrome.pay}
       remittanceComplete={remittanceComplete}

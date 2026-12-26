@@ -347,7 +347,7 @@ export async function updateOrganization(
     return {
       status: "error",
       message:
-        "The Organization could not be saved. Check the server log and try again.",
+        "The Organization could not be saved. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 }

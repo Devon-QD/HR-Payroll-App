@@ -72,7 +72,7 @@ import type {
   PayRunPayslipRow,
 } from "@/src/modules/payroll/data/get-pay-runs";
 import { LEFT_OUT_GRATUITY, LEFT_OUT_GRATUITY_POSTED } from "@/src/modules/payroll/lib/gratuity-on-run";
-import { BUSY_RECALCULATING_REASON, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
+import { approverNames, BUSY_RECALCULATING_REASON, preparedItText, type PayRunApproval, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 import { OUT_OF_DATE_REASON } from "@/src/modules/payroll/lib/pay-engine-job-status";
 import {
   isPayRunPosted,
@@ -134,11 +134,13 @@ function formatDateTime(iso: string | null) {
 function RecalculatePayRunButton({
   payRunId,
   isApproved,
+  approval,
   hideTrigger = false,
   formRef,
 }: {
   payRunId: string;
   isApproved: boolean;
+  approval: PayRunApproval | null;
   hideTrigger?: boolean;
   formRef?: RefObject<HTMLFormElement | null>;
 }) {
@@ -146,18 +148,25 @@ function RecalculatePayRunButton({
     recalculateDraftPayRun,
     initialState,
   );
-  // Recalculating an approved run sends it back to draft: ask first.
+  // Ask first when it costs something: an approved run goes back to draft, and
+  // whoever calculates a run can't approve it (two-person rule).
+  const others = approverNames(approval?.names ?? []);
+  const givesUp = approval?.calculatingGivesItUp
+    ? `Whoever calculates a run can't approve it, so you will no longer be able to. ${others ? `${others} still can.` : "Nobody else is set up to approve it."}`
+    : null;
   const confirmSubmit = useConfirmSubmit();
   const confirmUnlock = confirmSubmit.handler(() =>
     isApproved
       ? {
           title: "Unlock this approved pay run?",
           description:
-            "Calculating again clears the approval. The run goes back to draft and must be approved again before it can be posted.",
+            `Calculating again clears the approval. The run goes back to draft and must be approved again before it can be posted.${givesUp ? ` ${givesUp}` : ""}`,
           confirmLabel: "Unlock and calculate",
           tone: "destructive",
         }
-      : null,
+      : givesUp
+        ? { title: "Calculate it yourself?", description: givesUp, confirmLabel: "Calculate all" }
+        : null,
   );
 
   useEffect(() => {
@@ -350,7 +359,7 @@ function DeletePayRunButton({
             <span className="font-medium text-foreground">{runNumber}</span>{" "}
             ({statusLabel}) for {periodName}, including payslips
             {isFrozen
-              ? ", payment batches, and disbursement records"
+              ? ", and the payments made from it"
               : " (excluded employees included)"}
             . The period will be freed when no other runs remain so you can
             create a new run for the same month.
@@ -504,9 +513,9 @@ function ClosePayRunButton({
         <DialogHeader>
           <DialogTitle>Close this pay run?</DialogTitle>
           <DialogDescription>
-            Closing is terminal — no further payment or reopen is possible
-            without creating a new correction or off-cycle run. Remittance
-            (BIR / NIB / Health) is tracked separately on the remittance ledger.
+            A closed run can&apos;t be opened again. A later payment needs a
+            correction or off-cycle run. Tax, NIS and Health Surcharge payments
+            are followed separately.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={formAction} className="flex flex-col gap-3">
@@ -524,7 +533,7 @@ function ClosePayRunButton({
                   </span>
                 </span>
                 <Badge variant={gate.satisfied ? "success" : "warning"}>
-                  {gate.satisfied ? "Ready" : "Open"}
+                  {gate.satisfied ? "Done" : "Not done"}
                 </Badge>
               </li>
             ))}
@@ -532,7 +541,7 @@ function ClosePayRunButton({
           {waiveRequired ? (
             <label className="grid gap-1.5 text-xs" htmlFor="closeWaiveReason">
               <span className="text-muted-foreground">
-                Waive reason (required — audited)
+                Why close it now? (needed, and kept on the record)
               </span>
               <Textarea
                 id="closeWaiveReason"
@@ -540,7 +549,7 @@ function ClosePayRunButton({
                 rows={3}
                 required
                 minLength={8}
-                placeholder="Explain why this run is closing before prepare / bank sent / release are complete."
+                placeholder="For example: the bank confirmed by phone, and the file will be marked later."
               />
               {state.fieldErrors?.closeWaiveReason ? (
                 <span className="text-destructive">
@@ -565,7 +574,7 @@ function ClosePayRunButton({
               {pending
                 ? "Closing…"
                 : waiveRequired
-                  ? "Close with waive"
+                  ? "Close anyway"
                   : "Close run"}
             </Button>
           </DialogFooter>
@@ -1576,7 +1585,7 @@ function CorrectionDeltaPanel({
       {comparison.lineDeltas.length > 0 ? (
         <div className="space-y-1 border-t border-warning/40 pt-2">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Line-level deltas
+            What changed, line by line
           </p>
           <ul className="space-y-1 text-xs">
             {comparison.lineDeltas.map((line) => {
@@ -1893,6 +1902,7 @@ export function PayRunDetailView({
   run,
   canManage,
   moves,
+  approval = null,
   paymentSummary = null,
   remittanceComplete = false,
   pendingExpenseCount = 0,
@@ -1933,6 +1943,8 @@ export function PayRunDetailView({
   canManage: boolean;
   /** Pay engine: what this viewer can do to the run next, and why not. */
   moves: PayRunMoves;
+  /** While the run is open: who can approve it. */
+  approval?: PayRunApproval | null;
   paymentSummary?: {
     prepared: boolean;
     paymentCount: number;
@@ -1987,6 +1999,7 @@ export function PayRunDetailView({
   const next = payRunNextStep({
     status: run.status,
     groups: problemGroups,
+    approvers: approval?.names,
     pay,
     remitNext: remittanceComplete ? null : "pay and file PAYE, NIS and Health Surcharge for this month",
   });
@@ -2005,12 +2018,12 @@ export function PayRunDetailView({
       ? [
           {
             key: "disburse",
-            label: "Disburse (payments)",
+            label: "Payments",
             href: `/payroll/runs/${run.id}/payments`,
           },
           {
             key: "ach",
-            label: "Optional: FCB ACH file",
+            label: "First Citizens file (optional)",
             href: `/payroll/runs/${run.id}/ach`,
           },
         ]
@@ -2089,9 +2102,9 @@ export function PayRunDetailView({
       {canApprove ? (
         <ApprovePayRunButton payRunId={run.id} varianceFlagCount={unexplainedVarianceCount} quiet={next.kind === "problems"} />
       ) : approveBlockedReason ? (
-        <span className={waitingClass} title={approveBlockedReason}>
-          <Lock className="size-3.5" aria-hidden />
-          {approveBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : "Waiting for someone else to approve"}
+        <span className={cn(waitingClass, "max-w-sm")} title={approveBlockedReason}>
+          <Lock className="size-3.5 shrink-0" aria-hidden />
+          {approveBlockedReason === BUSY_RECALCULATING_REASON ? "Waiting for the recalculation" : preparedItText(approval?.names ?? [])}
         </span>
       ) : null}
       {postBlockedReason ? (
@@ -2209,6 +2222,7 @@ export function PayRunDetailView({
                 <RecalculatePayRunButton
                   payRunId={run.id}
                   isApproved={isApproved}
+                  approval={approval}
                   hideTrigger={!recalculateIsPrimary}
                   formRef={recalculateFormRef}
                 />
@@ -2419,7 +2433,7 @@ export function PayRunDetailView({
               {run.runKind === "CORRECTION" ? (
                 <>
                   {" "}
-                  Category deltas vs the source run are auto-suggested as{" "}
+                  Differences from the original run are added for you as{" "}
                   <span className="font-medium text-foreground">
                     CORRECTION
                   </span>{" "}
@@ -2431,7 +2445,7 @@ export function PayRunDetailView({
                   <span className="font-medium text-foreground">
                     Calculate all
                   </span>{" "}
-                  to refresh auto lines from current master data.
+                  to bring those lines up to date.
                 </>
               ) : (
                 <>
@@ -2440,7 +2454,7 @@ export function PayRunDetailView({
                   <span className="font-medium text-foreground">
                     Add adjustment
                   </span>{" "}
-                  for one-off earning or deduction deltas, then{" "}
+                  for one-off pay or deductions, then{" "}
                   <span className="font-medium text-foreground">
                     Calculate all
                   </span>{" "}
@@ -2457,7 +2471,7 @@ export function PayRunDetailView({
         </p>
       ) : isPosted ? (
         <p className="text-sm text-muted-foreground">
-          This run is posted. Included payslip amounts are frozen. Excluded
+          This run is posted, so its payslips can no longer change. Excluded
           employees were not posted and do not appear in official payslip
           history for this run.
         </p>

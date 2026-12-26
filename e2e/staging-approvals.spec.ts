@@ -143,5 +143,5 @@ test("pay run route: maker-checker is on by default, can be tested, and warns wh
   // Nothing saved: leaving the page keeps maker-checker on.
   await page.goto("/settings/approvals");
   await page.getByTestId("approval-policies").getByRole("button", { name: "Pay run", exact: true }).click();
-  await expect(page.getByTestId("approval-policy-panel")).toContainText("Maker-checker: whoever created");
+  await expect(page.getByTestId("approval-policy-panel")).toContainText("Two people: whoever created");
 });

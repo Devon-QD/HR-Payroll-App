@@ -7,11 +7,6 @@ import { usePathname } from "next/navigation";
 import { MessageSquarePlus, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { RecordSectionHead } from "@/src/components/record/record-shell";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { EmployeeRecordFrame } from "@/src/modules/hr/components/employee-record-frame";
@@ -62,18 +57,13 @@ type MeProfileChromeProps = {
   children: ReactNode;
 };
 
-/** Self-service change requests are not built yet (owner decision). */
+/** Opens the "Update your details" card on the Overview tab. */
 function RequestChangeAction() {
   return (
-    <Tooltip>
-      <TooltipTrigger render={<span tabIndex={0} className="inline-flex rounded-full" />}>
-        <Button type="button" variant="outline" disabled aria-describedby="me-request-change-soon">
-          <MessageSquarePlus aria-hidden />
-          Request a change
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent id="me-request-change-soon">Coming soon</TooltipContent>
-    </Tooltip>
+    <Button variant="outline" nativeButton={false} render={<Link href="/me#update-details" />}>
+      <MessageSquarePlus aria-hidden />
+      Request a change
+    </Button>
   );
 }
 

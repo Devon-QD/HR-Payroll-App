@@ -141,9 +141,9 @@ export function ContractLeaveYearGrid({
       <div>
         <h3 className="text-sm font-medium">Per contract year schedule</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Leave cells empty to store null. Personal days reduce vacation
-          availability when entered — they are not added on top. Total vac is
-          vacation plus additional (read-only).
+          Leave a box empty if it does not apply. Personal days come out of
+          vacation days; they are not extra. Total vacation is worked out for
+          you: vacation plus additional days.
         </p>
       </div>
 

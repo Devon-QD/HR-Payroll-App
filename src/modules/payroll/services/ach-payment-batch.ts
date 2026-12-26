@@ -134,7 +134,7 @@ export async function createAchPaymentBatch(input: {
     return {
       ok: false,
       error:
-        "ACH export is disabled. Use Generate manual payment register, or enable ACH_EXPORT_ENABLED.",
+        "The bank salary file is switched off. Pay with the Excel file instead, or switch the file on in Payroll settings.",
     };
   }
 
@@ -239,7 +239,7 @@ export async function createAchPaymentBatch(input: {
         return {
           ok: false,
           error:
-            "Batch blocked: one or more allocations use unverified bank accounts. Verify accounts or enable ALLOW_UNVERIFIED_BANK_ACCOUNTS.",
+            "Some of these payments go to bank accounts nobody has checked yet. Check those accounts first, then try again.",
         };
       }
     }
@@ -370,7 +370,7 @@ export async function createAchPaymentBatch(input: {
     return {
       ok: false,
       error:
-        "No active bank export profile found. Seed the default MANUAL_REGISTER / First Citizens worksheet profiles.",
+        "No bank file layout is set up. Add one in Payroll settings, under export profiles.",
     };
   }
 
@@ -745,7 +745,7 @@ export async function approveAchPaymentBatch(input: {
       return {
         ok: false,
         error:
-          "Maker-checker: the user who prepared this batch cannot approve it unless ALLOW_BATCH_SELF_APPROVAL is enabled.",
+          "You prepared this payment batch, so someone else must approve it.",
       };
     }
   }

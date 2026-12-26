@@ -477,8 +477,10 @@ export function GratuityPolicyForm({
                 className="font-mono text-xs"
               />
               <p className="text-xs text-muted-foreground">
-                Tiered mode: array of {"{ upToAmount, ratePercent }"}. Use{" "}
-                <code>null</code> upToAmount for the open remainder band.
+                For tiered rates only. One band per entry:{" "}
+                <code>upToAmount</code> is where the band ends and{" "}
+                <code>ratePercent</code> is its rate. Write <code>null</code>{" "}
+                as the end of the last band, which covers everything above.
               </p>
             </div>
           </div>

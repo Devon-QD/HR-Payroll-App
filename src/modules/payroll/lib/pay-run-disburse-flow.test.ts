@@ -100,7 +100,7 @@ describe("payRunDisburseAchBranchHint", () => {
         payRunId: "run-1",
       }),
     ).toMatchObject({
-      label: "Optional: FCB ACH salary file",
+      label: "First Citizens file (optional)",
       href: "/payroll/runs/run-1/ach",
     });
   });

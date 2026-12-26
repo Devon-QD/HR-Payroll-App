@@ -972,8 +972,8 @@ export function PayrollProfileForm({
               bank export profile / batch — not per employee. Branch is not
               required for ACH.{" "}
               {canAddAnotherAccount
-                ? `Mark one destination as primary — it receives the remainder after fixed amounts. Changing instructions after a posted run is prepared does not rewrite frozen payments.`
-                : "Split deposits are disabled — one FULL_BALANCE destination only."}
+                ? `Mark one account as the main one: it gets what is left after the fixed amounts. A change here does not alter payments already prepared.`
+                : "Splitting pay is switched off, so all of it goes to one account."}
             </p>
 
             {hasBaseSalary ? (
@@ -1363,7 +1363,7 @@ export function PayrollProfileForm({
                           {bankingFlags.percentageAllocationEnabled &&
                           !bankingFlags.postNetSplitEnabled ? (
                             <p className="text-xs text-muted-foreground">
-                              % splits apply when POST_NET_SPLIT_ENABLED is on.
+                              Percentages are not used yet: splitting pay is switched off in Payroll settings.
                             </p>
                           ) : null}
                         </div>

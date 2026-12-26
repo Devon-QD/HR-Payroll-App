@@ -387,7 +387,7 @@ export function buildPaymentDraftFromPayslip(input: {
         paymentStatus: "PAYMENT_SETUP_REQUIRED",
         currencyCode: input.currencyCode,
         setupErrorMessage:
-          "One or more bank accounts are unverified. Verify accounts or enable ALLOW_UNVERIFIED_BANK_ACCOUNTS.",
+          "One or more bank accounts have not been checked yet. Check them first, then prepare again.",
         allocations: allocations.map((row) => ({
           ...row,
           status: "PENDING" as const,

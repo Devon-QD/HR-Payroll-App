@@ -299,7 +299,7 @@ export function PayRunPaymentsView({
       ? [
           {
             key: "ach",
-            label: "Optional: FCB ACH salary file",
+            label: "First Citizens file (optional)",
             href: `/payroll/runs/${data.payRunId}/ach`,
             separatorBefore: true,
           },
@@ -403,8 +403,8 @@ export function PayRunPaymentsView({
           !paymentSummary.prepared &&
           capabilities.canExportFiles ? (
             <p className="max-w-xs text-xs text-muted-foreground sm:text-right">
-              Prepare first to freeze bank lines. Excel before prepare uses live
-              payslip distribution.
+              Prepare the payments first. Before that, the Excel file is only a
+              preview.
             </p>
           ) : null}
         </PageActionsEnd>
@@ -413,9 +413,9 @@ export function PayRunPaymentsView({
       <PayRunDisburseNextStrip steps={disburseSteps} />
 
       <HelpHint className="mb-4">
-        After prepare, payment snapshots are frozen — changing employee bank
-        accounts later does not rewrite these rows. Use Excel for bank-website
-        entry; mark sent only after the bank portal confirms, then{" "}
+        Once prepared, these payments stay as they are, even if someone&apos;s
+        bank account changes later. Use the Excel file to pay on the
+        bank&apos;s website, mark it sent when the bank confirms, then{" "}
         <Term code="RECONCILED">reconcile</Term> once the bank statement shows the payments.
         {flags.achExportEnabled && !flags.allowBatchSelfApproval ? (
           <>
@@ -428,8 +428,8 @@ export function PayRunPaymentsView({
 
       {!flags.bankingEnabled ? (
         <p className="mb-4 text-sm text-muted-foreground">
-          Payroll banking is disabled — prepare will create NOT_CONFIGURED
-          stubs only.
+          Bank payments are switched off in Payroll settings, so nobody&apos;s
+          bank details will be filled in here.
         </p>
       ) : null}
 
@@ -440,8 +440,8 @@ export function PayRunPaymentsView({
         >
           <p className="font-medium">Step 1 — Prepare payments</p>
           <p className="mt-1 text-muted-foreground">
-            Freeze disbursement snapshots before downloading the bank
-            worksheet. Live Excel/CSV before prepare is preview-only.
+            This works out who is paid, where and how much. Until you do, the
+            Excel and CSV files are only a preview.
           </p>
           {capabilities.canExportFiles ? (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -727,7 +727,7 @@ export function AchPaymentBatchDetailView({
       : []),
     {
       key: "payments",
-      label: "Back to Disburse",
+      label: "Back to Payments",
       href: `/payroll/runs/${batch.payRun.id}/payments`,
       separatorBefore: true,
     },
@@ -1154,7 +1154,7 @@ export function AchPaymentBatchDetailView({
                                 allocationId: detail.allocationId,
                                 payRunId: batch.payRun.id,
                                 batchId: batch.id,
-                                note: "Regenerated replacement allocation.",
+                                note: "Payment made again to replace the earlier one.",
                               }}
                             >
                               <Button type="submit" size="sm">

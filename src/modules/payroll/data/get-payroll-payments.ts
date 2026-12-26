@@ -560,7 +560,7 @@ export async function getAchPaymentBatchDetail(
     canRelease,
     canReconcile,
     approvalBlockedReason: selfApprovalBlocked
-      ? "Maker-checker: you prepared this batch. Another user must approve it, or enable ALLOW_BATCH_SELF_APPROVAL."
+      ? "You prepared this payment batch, so someone else must approve it."
       : null,
     importFileDisabled: false,
     importDisabledReason: null,

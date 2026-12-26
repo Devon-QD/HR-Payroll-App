@@ -6,6 +6,7 @@ import {
   resolveRecipientsByPermission,
   resolveRecipientsByPermissions,
 } from "@/src/modules/notifications/lib/resolve-notification-recipients";
+import { payRunApprovers, payRunPreparers } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 async function safeNotify(
@@ -105,10 +106,12 @@ export async function notifyPayRunReadyForReview(input: {
 }): Promise<void> {
   await safeNotify("payRunReadyForReview", async () => {
     const actor = await loadUser(input.actorUserId);
-    const recipients = await resolveRecipientsByPermission(
-      input.organizationId,
-      "payroll.manage",
-      { excludeUserIds: [input.actorUserId], sendEmail: false },
+    const recipients = mergeNotificationRecipients(
+      await resolveRecipientsByPermission(input.organizationId, "payroll.manage", {
+        excludeUserIds: [input.actorUserId],
+        sendEmail: false,
+      }),
+      await approverRecipients(input),
     );
     if (recipients.length === 0) {
       return;
@@ -127,6 +130,45 @@ export async function notifyPayRunReadyForReview(input: {
     await createSystemNotification({
       title,
       message: `${body}${approvalTrail({ initiatedBy: userDisplayName(actor) })}`,
+      severity: NotificationSeverity.INFORMATION,
+      moduleKey: "payroll",
+      actionUrl: `/payroll/runs/${input.payRunId}`,
+      relatedType: "PayRun",
+      relatedId: input.payRunId,
+      recipients,
+    });
+  });
+}
+
+/** The people who can approve this run, without whoever just acted. */
+async function approverRecipients(input: { organizationId: string; payRunId: string; actorUserId: string }) {
+  const run = await prisma.payRun.findUnique({ where: { id: input.payRunId }, select: { id: true, createdById: true } });
+  if (!run) return [];
+  const approvers = await payRunApprovers({ organizationId: input.organizationId, preparerUserIds: await payRunPreparers(run) });
+  return recipientsFromUsers(approvers, { excludeUserIds: [input.actorUserId], sendEmail: false });
+}
+
+/**
+ * The first time someone calculates a draft, tell the people who can approve
+ * it. Once per run: calculating again sends nothing more.
+ */
+export async function notifyPayRunCalculated(input: {
+  organizationId: string;
+  payRunId: string;
+  runNumber: string;
+  periodName?: string | null;
+  actorUserId: string;
+}): Promise<void> {
+  await safeNotify("payRunCalculated", async () => {
+    const id = `payrun-calculated:${input.payRunId}`;
+    if (await prisma.notification.findUnique({ where: { id }, select: { id: true } })) return;
+    const recipients = await approverRecipients(input);
+    if (recipients.length === 0) return;
+    const actor = await loadUser(input.actorUserId);
+    await createSystemNotification({
+      id,
+      title: `Pay run to approve: ${input.runNumber}`,
+      message: `${userDisplayName(actor)} calculated ${input.periodName ?? "this pay run"}. You can check it and approve it.`,
       severity: NotificationSeverity.INFORMATION,
       moduleKey: "payroll",
       actionUrl: `/payroll/runs/${input.payRunId}`,

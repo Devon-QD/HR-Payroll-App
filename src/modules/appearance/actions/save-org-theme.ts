@@ -74,7 +74,7 @@ export async function saveOrgTheme(
     console.error("Unable to save organisation theme:", error);
     return {
       status: "error",
-      message: "The theme could not be saved. Check the server log and try again.",
+      message: "The theme could not be saved. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 

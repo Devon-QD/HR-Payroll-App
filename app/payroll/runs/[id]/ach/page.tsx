@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { AchPreviewView } from "@/src/modules/payroll/components/ach-preview-view";
 import { loadAchPreviewPage } from "@/src/modules/payroll/data/get-ach-preview";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import { payRunStatusLabel } from "@/src/modules/payroll/lib/pay-run-lifecycle";
-import { preparePayrollPaymentsForPayRun } from "@/src/modules/payroll/services/prepare-payroll-payments";
 
 export const metadata: Metadata = {
   title: "ACH export preview",
@@ -33,20 +31,7 @@ export default async function AchPreviewPage({ params }: PageProps) {
     notFound();
   }
 
-  // Ensure payment snapshots exist so preview has rows.
-  if (
-    capabilities.can("payroll.ach.generate") ||
-    capabilities.can("payroll.payment_batches.prepare") ||
-    capabilities.can("payroll.manage")
-  ) {
-    const audit = await getAuditRequestMetadata();
-    await preparePayrollPaymentsForPayRun({
-      payRunId: id,
-      actorUserId: capabilities.userId,
-      audit,
-    });
-  }
-
+  // Only looking: payments are prepared on the Payments tab, by pressing the button there.
   const result = await loadAchPreviewPage(id);
   if (result.status === "not_found") {
     notFound();

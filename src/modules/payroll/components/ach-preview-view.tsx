@@ -77,7 +77,7 @@ export function AchPreviewView({
   const overflowItems = [
     {
       key: "payments",
-      label: "Back to Disburse",
+      label: "Back to Payments",
       href: `/payroll/runs/${data.payRunId}/payments`,
     },
     {
@@ -134,7 +134,7 @@ export function AchPreviewView({
               <Link href={`/payroll/runs/${data.payRunId}/payments`} />
             }
           >
-            Disburse flow
+            Payments
           </Button>
           {canGenerate && data.settingsEnabled ? (
             <form
@@ -339,16 +339,19 @@ export function AchPreviewView({
       <section>
         <SectionHeading>ACH payment preview</SectionHeading>
         <p className="mt-1 text-xs text-muted-foreground">
-          Payment date is only in Individual Identification (
-          <code className="text-xs">SALARY YYYYMMDD</code>, positions
-          40–54). Trace Number (positions 80–94) is an opaque 15-digit string —
-          digits that look like a period inside it are coincidental.
+          For the bank: the payment date is only in Individual Identification (
+          <code className="text-xs">SALARY YYYYMMDD</code>, positions 40–54).
+          The Trace Number (positions 80–94) is only a number to follow the
+          payment by; it holds no date.
         </p>
         <div className="mt-3 flex flex-col gap-3 lg:hidden">
           {v.rows.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              No prepared bank payment allocations. Prepare payments on the pay
-              run first.
+              No payments are prepared yet.{" "}
+              <Link href={`/payroll/runs/${data.payRunId}/payments`} className="font-medium text-primary hover:underline">
+                Prepare them on Payments
+              </Link>
+              , then come back here.
             </p>
           ) : (
             v.rows.map((row) => (
@@ -509,8 +512,11 @@ export function AchPreviewView({
           </table>
           {v.rows.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              No prepared bank payment allocations. Prepare payments on the pay
-              run first.
+              No payments are prepared yet.{" "}
+              <Link href={`/payroll/runs/${data.payRunId}/payments`} className="font-medium text-primary hover:underline">
+                Prepare them on Payments
+              </Link>
+              , then come back here.
             </p>
           ) : null}
         </div>

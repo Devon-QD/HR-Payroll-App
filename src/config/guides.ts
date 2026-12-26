@@ -43,6 +43,42 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         link: { label: "Request leave", href: "/me/leave/new" },
       },
       {
+        id: "read-payslip",
+        title: "Read your payslip",
+        steps: [
+          "Open My Profile → Pay and choose a month. You can see it once payroll has released it.",
+          "Gross pay is everything you earned: basic pay, allowances and any overtime.",
+          "Deductions are taken from it: PAYE is income tax, NIS is National Insurance and Health Surcharge goes to public health care. Loans or other amounts you agreed to are listed too.",
+          "Net pay is what is left, and what goes to your bank account.",
+          "Year to date is the running total since 1 January.",
+          "If a figure looks wrong, choose New, then Ask for help, and say which month and which line.",
+        ],
+        link: { label: "My payslips", href: "/me/payslips" },
+      },
+      {
+        id: "hand-in-td1",
+        title: "Hand in a TD1",
+        steps: [
+          "The TD1 tells payroll which tax allowances to use. Without one you get no personal allowance, so more PAYE is taken.",
+          "Fill in and sign the TD1 for this year. HR or payroll can tell you where to get the form.",
+          "Give it to HR, or attach it on My Profile under Notes with HR.",
+          "Tell HR whenever your allowances change, and hand in a new one when they ask for it.",
+        ],
+        link: { label: "My Profile", href: "/me#comments" },
+      },
+      {
+        id: "my-appraisal",
+        title: "Do your appraisal",
+        steps: [
+          "Open My Profile → Appraisals. The tab appears once HR has started one for you.",
+          "Under Rate yourself, choose a rating for each line and add a comment where it helps. Save draft keeps your work; Submit ratings sends it.",
+          "Your supervisor rates you separately. Neither of you sees the other's ratings until both have submitted.",
+          "Your supervisor then sets the final ratings. Choose Accept the ratings, or Raise a query to say what you disagree with. You can raise only one query, so put everything in it.",
+          "Last, read the appraisal, add any comments of your own and type your name to sign.",
+        ],
+        link: { label: "My appraisals", href: "/me/appraisals" },
+      },
+      {
         id: "my-td4",
         title: "Get your TD4",
         steps: [
@@ -78,7 +114,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "bank-change",
         title: "Change the account you're paid into",
         steps: [
-          "On My Profile, choose Change bank account and enter the new account twice.",
+          "On My Profile, choose Update pay account and enter the new account twice.",
           "Payroll can approve it 3 working days later; you keep being paid to your current account until then.",
           "You get a notice as soon as it's requested. If you didn't ask for it, withdraw it and tell HR straight away.",
         ],
@@ -185,11 +221,11 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         title: "Run payroll",
         steps: [
           "Finance → Pay runs → New period: choose the month and who is being paid, then Create draft run. Employees and board members are paid in separate runs.",
-          "Enter anything that is only for this month, then choose Calculate all.",
+          "Enter anything that is only for this month, then choose Calculate all. Whoever creates, changes or calculates the run can't approve it, so agree first who will approve.",
           "Check the problems the run lists. Someone who can't be paid has to be fixed first; the rest are for you to look at.",
-          "Someone who did not prepare the run chooses Approve paysheet.",
+          "Someone who did not prepare the run chooses Approve paysheet. The run's page names who can.",
           "Choose Post paysheet. This freezes the payslips for good, so check before you press it.",
-          "On Payments, choose Prepare payments, have the batch approved, pay everyone on the bank's website with the Excel file, then choose Mark sent.",
+          "On Payments, choose Prepare payments, pay everyone on the bank's website with the Excel file, then mark it sent. Paying by hand needs no second approval; a First Citizens file does.",
           "On Payslips, choose Release payslips (Release & email payslips when email is set up). Nobody sees their payslip before this.",
           "When everyone is paid, choose Close run. The run's own page always shows the next step.",
         ],
@@ -328,7 +364,9 @@ export function guideSectionsFor(viewer: { hasEmployee: boolean; canAny: (...cod
 const HELP_ANCHORS: readonly (readonly [prefix: string, anchor: string])[] = [
   ["/me/td4", "my-td4"],
   ["/me/leave", "request-leave"],
-  ["/me/payslip", "words-we-use"],
+  ["/me/payslips", "read-payslip"],
+  ["/me/payslip", "read-payslip"],
+  ["/me/appraisals", "my-appraisal"],
   ["/me/gratuity", "gratuity"],
   ["/me/team", "team"],
   ["/me/probation-reviews", "probation"],

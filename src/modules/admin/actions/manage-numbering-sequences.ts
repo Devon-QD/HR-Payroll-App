@@ -281,7 +281,7 @@ export async function saveNumberingSequences(
     return {
       status: "error",
       message:
-        "Numbering sequences could not be saved. Check the server log and try again.",
+        "Numbering sequences could not be saved. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 }
@@ -417,7 +417,7 @@ export async function resetNumberingSequence(
     return {
       status: "error",
       message:
-        "The numbering sequence could not be reset. Check the server log and try again.",
+        "The numbering sequence could not be reset. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 }

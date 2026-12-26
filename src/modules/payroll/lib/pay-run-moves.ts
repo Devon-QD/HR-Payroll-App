@@ -55,6 +55,30 @@ export type PayRunMovesInput = {
   };
 };
 
+/** Who can approve a run that is still open, and what calculating it would cost the viewer. */
+export type PayRunApproval = {
+  /** Other people who can approve it now; the viewer is left out. */
+  names: string[];
+  /** The viewer can approve now, but not once they press Calculate all. */
+  calculatingGivesItUp: boolean;
+};
+
+/** "Maya Chen", "Maya Chen or Ben Ali", "Maya Chen, Ben Ali or 2 others". */
+export function approverNames(names: readonly string[]): string | null {
+  if (names.length === 0) return null;
+  if (names.length <= 2) return names.join(" or ");
+  if (names.length === 3) return `${names[0]}, ${names[1]} or ${names[2]}`;
+  return `${names[0]}, ${names[1]} or ${names.length - 2} others`;
+}
+
+/** Shown to someone who prepared the run, in place of the Approve button. */
+export function preparedItText(names: readonly string[]): string {
+  const who = approverNames(names);
+  return who
+    ? `You prepared this run, so ${who} can approve it`
+    : "You prepared this run, and nobody else can approve it yet. Choose who can in Settings, Approval routes.";
+}
+
 const ALLOWED: PayRunMove = { allowed: true, reason: null };
 const NOT_APPLICABLE: PayRunMove = { allowed: false, reason: null };
 const blocked = (reason: string): PayRunMove => ({ allowed: false, reason });

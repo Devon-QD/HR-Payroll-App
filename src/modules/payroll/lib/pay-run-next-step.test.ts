@@ -19,6 +19,12 @@ describe("payRunNextStep", () => {
     expect(next.detail).toBe("Can't be paid yet: Rowan Cruz. No TD1 recorded: Rowan Cruz.");
   });
 
+  it("names who can approve it", () => {
+    const clean = (approvers?: string[]) => payRunNextStep({ status: "DRAFT", groups: [], approvers }).detail;
+    expect(clean(["Maya Chen"])).toBe("No problems found. Maya Chen can approve it.");
+    expect(clean([])).toBe("No problems found. A second person approves it.");
+  });
+
   it("a note is not a problem", () => {
     expect(draft(problem({ code: "NIS_TOP_CLASS", severity: "info", employeeId: null, name: null }))).toMatchObject({ step: 3, kind: "approve" });
   });
@@ -31,7 +37,7 @@ describe("payRunNextStep", () => {
     expect(after("POSTED", { prepared: false, markedSent: false })).toMatchObject({ step: 5, title: "Prepare the payments", tab: "payments" });
     expect(after("POSTED", { markedSent: false })).toMatchObject({ step: 5, title: "Send the payments to the bank", tab: "payments" });
     expect(after("POSTED", { releasedCount: 3, unreleasedCount: 9 })).toMatchObject({ step: 6, kind: "release", tab: "payslips" });
-    expect(after("POSTED", { emailsPending: 2 })).toMatchObject({ step: 6, title: "Payslip emails are going out" });
+    expect(after("POSTED", { emailsPending: 2 })).toMatchObject({ step: 7, kind: "close", title: "Payslips are released", detail: "2 emails still going out. Close the run once they are sent, or sooner if you give a reason." });
     expect(after("POSTED")).toMatchObject({ step: 7, kind: "close" });
     expect(after("RECONCILED", { markedSent: false })).toMatchObject({ step: 7, kind: "close" });
   });

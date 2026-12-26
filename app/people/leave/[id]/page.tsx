@@ -39,14 +39,19 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+/** Statuses where "Sent to …" is still true, so an old link never shows it late. */
+const LEAVE_WAITING = new Set(["SUBMITTED", "PENDING_APPROVAL", "MANAGER_APPROVED", "AWAITING_ACKNOWLEDGEMENT"]);
+
 export default async function LeaveRequestPage({
   params,
+  searchParams,
 }: {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{ sent?: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { sent }] = await Promise.all([params, searchParams]);
   const request = await getLeaveRequestDetail(id);
 
   if (!request) {
@@ -165,6 +170,7 @@ export default async function LeaveRequestPage({
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
       <LeaveRequestDetailView
         request={request}
+        justSent={sent === "1" && LEAVE_WAITING.has(request.status)}
         caseHref={request.sick?.caseId && (canManageLeave || capabilities?.can("leave.medical.view")) ? `/people/leave/sick-cases/${request.sick.caseId}` : null}
         coverOptions={coverOptions}
         duty={{

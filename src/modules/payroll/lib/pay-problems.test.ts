@@ -27,7 +27,7 @@ describe("pay run problems", () => {
       ...empty,
       bankChanges: [{ employeeId: "e1", name: "Avery", changedOn: "16 Dec 2026", fileMadeOn: "15 Dec 2026", batchNumber: "ACH-0004" }],
     });
-    expect(problem.fixHref).toBe("/payroll/runs/run1?tab=payments");
+    expect(problem.fixHref).toBe("/payroll/runs/run1/payments");
   });
 });
 

@@ -388,7 +388,7 @@ describe("prepare payment drafts from payslip snapshots", () => {
     });
 
     expect(draft.paymentStatus).toBe("PAYMENT_SETUP_REQUIRED");
-    expect(draft.setupErrorMessage).toMatch(/unverified/i);
+    expect(draft.setupErrorMessage).toMatch(/not been checked yet/);
   });
 
   it("summarizes prepared payment statuses", () => {

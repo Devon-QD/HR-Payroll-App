@@ -941,7 +941,7 @@ export async function createLeaveRequest(
     revalidatePath(`/people/leave/${leaveRequest.id}`);
     revalidatePath("/notifications");
 
-    redirect(`/people/leave/${leaveRequest.id}`);
+    redirect(`/people/leave/${leaveRequest.id}?sent=1`);
   } catch (error: unknown) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;

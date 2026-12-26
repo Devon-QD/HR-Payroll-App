@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   APPROVED_IT_REASON,
   PREPARED_IT_REASON,
+  approverNames,
   payRunMoves,
+  preparedItText,
   type PayRunMovesInput,
 } from "@/src/modules/payroll/lib/pay-run-moves";
 
@@ -18,6 +20,19 @@ function input(overrides: Partial<PayRunMovesInput> = {}, viewer: Partial<PayRun
     viewer: { userId: "checker", canManage: true, onApproverRoute: true, ...viewer },
   };
 }
+
+describe("who can approve", () => {
+  it("lists names in words", () => {
+    expect(approverNames([])).toBeNull();
+    expect(approverNames(["Maya Chen", "Ben Ali"])).toBe("Maya Chen or Ben Ali");
+    expect(approverNames(["A B", "C D", "E F", "G H"])).toBe("A B, C D or 2 others");
+  });
+
+  it("says so when nobody else can", () => {
+    expect(preparedItText(["Maya Chen"])).toBe("You prepared this run, so Maya Chen can approve it");
+    expect(preparedItText([])).toContain("nobody else can approve it yet");
+  });
+});
 
 describe("payRunMoves", () => {
   it("lets someone who did not prepare a draft approve it", () => {

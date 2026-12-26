@@ -94,7 +94,7 @@ test("a cancelled payment batch no longer offers its file, and every step says i
 
   await page.goto(batch);
   await button(page, "Batch actions").click();
-  await expect(page.getByRole("menuitem", { name: "Back to Disburse" })).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("menuitem", { name: "Back to Payments" })).toBeVisible({ timeout: SETTLE });
   for (const gone of ["Download file", "First Citizens worksheet", "Mark sent", "Generate file"]) await expect(page.getByRole("menuitem", { name: gone, exact: true })).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/bank-file-cancelled.png` });
   for (const file of ["download", "fcb-worksheet"]) {

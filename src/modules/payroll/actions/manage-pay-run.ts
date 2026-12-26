@@ -76,6 +76,7 @@ import { isEmailSetUp } from "@/src/modules/notifications/services/smtp-config";
 import { summarizePayslipDelivery } from "@/src/modules/payroll/lib/payslip-release";
 import {
   notifyPayRunApproved,
+  notifyPayRunCalculated,
   notifyPayRunReadyForReview,
 } from "@/src/modules/payroll/services/notify-payroll-events";
 import { finalPayHold, finishFinalPaysForPayRun, putApprovedFinalPaysOn } from "@/src/modules/payroll/services/final-pay";
@@ -2103,6 +2104,14 @@ export async function recalculateDraftPayRun(
       periodName: payRun.payrollPeriod.name,
       actorUserId: actor.actor.userId,
       reason: "approval_cleared",
+    });
+  } else {
+    await notifyPayRunCalculated({
+      organizationId: organization.id,
+      payRunId: payRun.id,
+      runNumber: payRun.runNumber,
+      periodName: payRun.payrollPeriod.name,
+      actorUserId: actor.actor.userId,
     });
   }
 

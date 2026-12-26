@@ -156,7 +156,7 @@ export async function loadPayRunDisbursementExport(
         body: {
           error: "UNVERIFIED_BANK_ACCOUNTS",
           message:
-            "Export blocked: one or more payment allocations use unverified bank accounts. Verify accounts or enable ALLOW_UNVERIFIED_BANK_ACCOUNTS.",
+            "Some of these payments go to bank accounts nobody has checked yet. Check those accounts first, then download again.",
         },
       };
     }

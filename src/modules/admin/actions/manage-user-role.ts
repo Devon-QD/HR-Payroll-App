@@ -300,7 +300,7 @@ export async function assignUserRole(
     return {
       status: "error",
       message:
-        "The role could not be assigned. Check the server log and try again.",
+        "The role could not be assigned. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 }
@@ -489,7 +489,7 @@ export async function revokeUserRole(
     return {
       status: "error",
       message:
-        "The role could not be revoked. Check the server log and try again.",
+        "The role could not be revoked. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 }

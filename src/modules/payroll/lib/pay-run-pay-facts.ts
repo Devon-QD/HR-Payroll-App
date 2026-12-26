@@ -24,7 +24,7 @@ export type PayRunPayFacts = {
 };
 
 export type PayRunClosingItem = {
-  id: "posted" | PayRunCloseGateId | "matched";
+  id: "posted" | PayRunCloseGateId | "emails" | "matched";
   label: string;
   detail: string;
   done: boolean;
@@ -53,14 +53,19 @@ export function payRunPayDone(status: string, facts: PayRunPayFacts): { bank: bo
   // shows what really happened, not what closing would have needed.
   if (status === "CLOSED") return { bank: facts.markedSent, released: facts.unreleasedCount === 0 };
   const gates = gatesOf(status, facts);
-  return { bank: gates.payments_prepared && gates.disburse_sent_or_reconciled, released: gates.payslips_released };
+  // Released is released: emails still going out are their own line.
+  return { bank: gates.payments_prepared && gates.disburse_sent_or_reconciled, released: facts.unreleasedCount === 0 };
 }
 
-/** "0 of 12 released", or that emails are still going out. */
+/** "0 of 12 released". */
 export function releaseText(facts: PayRunPayFacts): string {
   if (facts.postedCount === 0) return "No payslips to release";
-  if (facts.unreleasedCount === 0 && facts.emailsPending > 0) return `${count(facts.emailsPending, "email")} still going out`;
   return `${facts.releasedCount} of ${facts.postedCount} released`;
+}
+
+/** "2 emails still going out", or null when none are waiting. */
+export function emailsText(facts: PayRunPayFacts): string | null {
+  return facts.emailsPending > 0 ? `${count(facts.emailsPending, "email")} still going out` : null;
 }
 
 /** "Before this run can be closed": every line, done or not. */
@@ -80,7 +85,10 @@ export function payRunClosingList(status: string, facts: PayRunPayFacts): PayRun
       detail: facts.markedSent ? "Marked sent" : gates.disburse_sent_or_reconciled ? "Matched to the bank" : "Not marked yet",
       done: gates.disburse_sent_or_reconciled,
     },
-    { id: "payslips_released", label: "Payslips released", detail: releaseText(facts), done: gates.payslips_released },
+    { id: "payslips_released", label: "Payslips released", detail: releaseText(facts), done: facts.unreleasedCount === 0 },
+    ...(facts.emailsPending > 0
+      ? [{ id: "emails" as const, label: "Payslip emails sent", detail: `${emailsText(facts)}. People can already see their payslip in the app.`, done: false }]
+      : []),
     {
       id: "matched",
       label: "Bank payments matched",

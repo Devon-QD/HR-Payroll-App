@@ -533,9 +533,13 @@ export function LeaveRequestForm({
 
         {!data.supervisor.canApprove && !historicalRecord ? (
           <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-ink">
-            <p className="font-medium">Approver not ready</p>
+            <p className="font-medium">
+              {isOnBehalf ? "Nobody is set to approve this leave yet" : "HR needs to finish setting up your leave approval"}
+            </p>
             <p className="mt-1 text-sm opacity-90">
-              {data.supervisor.issueMessage}
+              {isOnBehalf
+                ? data.supervisor.issueMessage
+                : "Nobody is set to approve your leave yet. This is for HR to fix, not you. Use New, then Ask for help, to let them know."}
             </p>
           </div>
         ) : null}
@@ -553,8 +557,10 @@ export function LeaveRequestForm({
               {!data.currentContract
                 ? isOnBehalf
                   ? "This employee needs a current employment contract first."
-                  : "Create a current employment contract first."
-                : "Leave entitlement rules may be missing, or balances could not be generated for this contract."}
+                  : "HR has not added your current contract yet, so there is no leave to choose from. Use New, then Ask for help, to let them know."
+                : isOnBehalf
+                  ? "Leave entitlement rules may be missing, or balances could not be generated for this contract."
+                  : "Your leave days are not set up yet. Use New, then Ask for help, to let HR know."}
             </p>
           </div>
         ) : (
@@ -1065,12 +1071,12 @@ export function LeaveRequestForm({
                       />
                       <span>
                         <span className="block text-sm font-medium">
-                          Physical supporting document received
+                          {isOnBehalf ? "Paper document received" : "I have given HR the paper copy"}
                         </span>
                         <span className="mt-0.5 block text-xs text-muted-foreground">
-                          Use when a paper or original document has been
-                          presented instead of (or in addition to) a digital
-                          upload. HR can also record this later on the request.
+                          {isOnBehalf
+                            ? "Tick this when a paper or original document was handed in, with or without an upload. HR can also record it later on the request."
+                            : "Leave this blank if you uploaded it, or will hand it in later."}
                         </span>
                       </span>
                     </label>

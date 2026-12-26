@@ -300,8 +300,8 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     source: row ? "CONFIGURED" : "BUILT_IN",
     rules: [
       route.separateFromPreparer
-        ? "Maker-checker: whoever created, calculated or changed lines on it can't approve it."
-        : "Maker-checker is off: the preparer may also approve.",
+        ? "Two people: whoever created, calculated or changed lines on it can't approve it."
+        : "Two people are not needed: the preparer may also approve.",
       "Payroll officers with the preparer-only role can't approve.",
     ],
     editHref: null,

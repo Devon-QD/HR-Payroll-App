@@ -96,7 +96,7 @@ test("quick search offers Plan my leave and shows people's photos", async ({ bro
   const page = await signedIn(browser, ADMIN);
   await page.goto("/");
   await page.keyboard.press("Control+k");
-  const input = page.getByPlaceholder(/Search apps, people/);
+  const input = page.getByPlaceholder(/Search people, pages/);
   await expect(input).toBeVisible();
   await input.fill("plan my");
   await expect(page.getByRole("option", { name: /Plan my leave/ })).toBeVisible();

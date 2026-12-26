@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BookMarked,
   CalendarPlus,
+  LifeBuoy,
   Maximize2,
   Menu,
   MessageSquare,
@@ -70,6 +71,7 @@ export function ShellHeader() {
     user?.employeeId ? { href: "/me/leave/new", label: "Request my leave", icon: CalendarPlus } : null,
     can("leave.manage") ? { href: "/people/leave/new", label: "Leave for an employee", icon: CalendarPlus } : null,
     user?.employeeId && !isBoard ? { href: "/me/expenses?new=claim", label: "New expense claim", icon: Receipt } : null,
+    user?.employeeId ? { href: "/messages/r/new", label: "Ask for help", icon: LifeBuoy } : null,
     user?.employeeId && !isBoard
       ? { href: "/messages/r/new?desk=HR&category=CONFIDENTIAL_GRIEVANCE", label: "Raise a grievance", icon: Scale }
       : null,

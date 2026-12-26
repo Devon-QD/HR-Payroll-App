@@ -399,7 +399,7 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
   const primary = data.payAccounts.find((row) => row.isPrimary) ?? data.payAccounts[0];
 
   return (
-    <CalmCard icon={PencilLine} title="Update your details" id="update-details">
+    <CalmCard icon={PencilLine} title="Update your details" id="update-details" className="scroll-mt-24">
       <div className="flex flex-col gap-4" data-testid="my-details-changes">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setOpenDialog("contacts")}>

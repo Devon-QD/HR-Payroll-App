@@ -481,7 +481,7 @@ describe.skipIf(!url)("Paying a posted pay run (database)", () => {
     it("must be out, and the bank file sent, before the pay run closes", async () => {
       const ids = await file(await run());
       const close = async () => { await as("fin"); return press(runs.closePayRun, { payRunId: ids.payRunId }); };
-      refused(await close(), "Bank sent or reconciled; Payslips released");
+      refused(await close(), "Sent to the bank; Payslips released");
       await works("fin", pay.releasePayRunPaymentBatch, ids);
       refused(await close(), /complete: Payslips released\./);
       await works("fin", runs.releasePayRunPayslips, { payRunId: ids.payRunId });

@@ -123,13 +123,12 @@ export function EmployeeTaxYearAdjustmentsPanel({
       <div className="space-y-1">
         <SectionHeading>Tax-year adjustments</SectionHeading>
         <p className="text-sm text-muted-foreground">
-          Maker-checker overrides for this employee&apos;s projection. Additive
-          types adjust buckets; absolute types replace formula inputs
-          (remaining periods, NIS portion, deduction cap). Org-wide rate
-          changes belong under Settings → Statutory rates → PAYE (versioned by
-          effective date). Approved changes refresh the live projection,
-          open projection versions, and draft pay runs — posted payslips stay
-          frozen.
+          Changes to how this employee&apos;s tax for the year is worked out.
+          Someone else has to approve each one. Some add to an amount; others
+          replace it (periods left, NIS portion, deduction limit). Once
+          approved, the tax forecast and draft pay runs are worked out again.
+          Posted payslips do not change. To change a rate for everyone, use
+          Settings → Statutory rates → PAYE.
         </p>
       </div>
 

@@ -117,7 +117,7 @@ function RequestOverrideForm({
       <div className="space-y-1.5 md:col-span-2">
         <p className="text-sm font-medium">Request period override</p>
         <p className="text-xs text-muted-foreground">
-          Maker-checker: save a draft or submit for approval. Amounts replace
+          Save a draft, or send it for someone else to approve. Amounts replace
           calculated PAYE / NIS / Health for the selected duration. For a
           prior-month error already paid by bank, set this month&apos;s absolute
           amount to <span className="font-medium">normal ± catch-up</span>{" "}
@@ -433,10 +433,9 @@ export function EmployeeStatutoryOverridesPanel({
       <div className="space-y-1">
         <SectionHeading>Statutory overrides</SectionHeading>
         <p className="text-sm text-muted-foreground">
-          Period-level PAYE / NIS / Health amount overrides with maker-checker
-          approval. Choose this month, through year end, or through contract end
-          when employment finishes before 31 Dec. Delete a row to remove an
-          erroneous request or approved amount.
+          Set a PAYE, NIS or Health Surcharge amount by hand. Someone else has
+          to approve it. It can cover this month, the rest of the year, or up
+          to the end of the contract. Delete a row to remove a mistake.
         </p>
       </div>
 

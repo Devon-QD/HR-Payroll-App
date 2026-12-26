@@ -244,10 +244,10 @@ function resolveNextAction(args: {
   }
   if (status === "REJECTED") {
     return {
-      title: "Rejected",
+      title: "Not approved",
       detail: request.finalDecisionByName
-        ? `Rejected by ${request.finalDecisionByName}.`
-        : "This request was rejected.",
+        ? `${request.finalDecisionByName} did not approve this request.`
+        : "This request was not approved.",
     };
   }
   if (status === "WITHDRAWN") {
@@ -329,6 +329,7 @@ export function LeaveRequestDetailView({
   governedContext = null,
   correctionLinks = null,
   coverOptions = null,
+  justSent = false,
   pendingChange = null,
   changes = null,
   duty = null,
@@ -337,6 +338,8 @@ export function LeaveRequestDetailView({
   request: LeaveRequestDetail;
   /** The sick leave case page, for those who may open it. */
   caseHref?: string | null;
+  /** The request was sent a moment ago: say so, and who has it now. */
+  justSent?: boolean;
   /** A change waiting on this leave, shown first. */
   pendingChange?: ReactNode;
   /** Asking for new dates, and earlier changes. */
@@ -402,6 +405,9 @@ export function LeaveRequestDetailView({
           detail: current.status === "HELD" ? "Nobody eligible can sign this stage now. An officer has been alerted." : current.name,
         }
       : resolveNextAction({ request, pipeline, needsAction });
+  const sentTo =
+    current?.officers.map((o) => o.name).join(", ") ||
+    (governed ? null : (pipeline.find((item) => item.status.toUpperCase() === "PENDING")?.title ?? null));
   const completedSteps = pipeline.filter((item) => {
     const status = item.status.toUpperCase();
     return (
@@ -525,6 +531,18 @@ export function LeaveRequestDetailView({
     <PageShell size={PEOPLE_SHELL_SIZE}>
       <RecordShell band={band} rail={rail}>
       {pendingChange}
+      {justSent ? (
+        <div role="status" className="rounded-xl border border-success/40 bg-success/10 px-4 py-3 text-sm" data-testid="leave-sent">
+          <p className="font-semibold text-heading">
+            {sentTo ? `Sent to ${sentTo}` : "Leave request sent"}
+          </p>
+          <p className="mt-0.5 text-muted-foreground">
+            {request.isOwner
+              ? "You will get a notice when there is a decision. Nothing else to do for now."
+              : `${request.employeeName} will get a notice when there is a decision.`}
+          </p>
+        </div>
+      ) : null}
       <CalmCard
         icon={CircleCheck}
         title="What’s next"
@@ -537,6 +555,33 @@ export function LeaveRequestDetailView({
         <p className="mt-1 text-sm leading-snug text-muted-foreground">
           {nextAction.detail}
         </p>
+
+        {request.status.toUpperCase() === "RETURNED" && request.finalDecisionComment ? (
+          <p className="mt-3 text-sm" data-testid="leave-returned-reason">
+            <span className="font-medium">What to correct: </span>
+            {request.finalDecisionComment}
+          </p>
+        ) : null}
+        {request.status.toUpperCase() === "REJECTED" ? (
+          <div className="mt-3 space-y-3 text-sm" data-testid="leave-refused">
+            <p>
+              <span className="font-medium">Reason given: </span>
+              {request.finalDecisionComment ?? "No reason was written."}
+            </p>
+            {request.isOwner ? (
+              <>
+                <p className="text-muted-foreground">
+                  Any days held for this request are back in your balance. Talk to{" "}
+                  {request.finalDecisionByName ?? "your manager"} if anything is unclear, or ask for other dates.
+                </p>
+                <Button nativeButton={false} variant="outline" render={<Link href="/me/leave/new" />}>
+                  <CalendarDays />
+                  Ask for other dates
+                </Button>
+              </>
+            ) : null}
+          </div>
+        ) : null}
 
         {approverContext ? (
           <LeaveApproverDecisionPanel

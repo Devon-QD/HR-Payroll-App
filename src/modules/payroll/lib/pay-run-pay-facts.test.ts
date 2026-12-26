@@ -26,6 +26,13 @@ describe("payRunClosingList", () => {
   it("counts payslips and waiting emails", () => {
     const release = (over: Partial<PayRunPayFacts>) => payRunClosingList("POSTED", facts(over)).find((item) => item.id === "payslips_released")!.detail;
     expect(release({ releasedCount: 3, unreleasedCount: 9 })).toBe("3 of 12 released");
-    expect(release({ emailsPending: 1 })).toBe("1 email still going out");
+    expect(release({ emailsPending: 1 })).toBe("12 of 12 released");
+  });
+
+  it("released payslips are done, with waiting emails on their own line", () => {
+    const list = payRunClosingList("POSTED", facts({ emailsPending: 2 }));
+    expect(list.find((item) => item.id === "payslips_released")!.done).toBe(true);
+    expect(list.find((item) => item.id === "emails")).toMatchObject({ done: false, detail: "2 emails still going out. People can already see their payslip in the app." });
+    expect(payRunClosingList("POSTED", facts()).some((item) => item.id === "emails")).toBe(false);
   });
 });

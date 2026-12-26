@@ -188,7 +188,7 @@ export function buildPayRunProblems(input: PayRunProblemInputs): PayProblem[] {
       employeeId: row.employeeId,
       name: row.name,
       reason: `Bank details changed on ${row.changedOn}, after payment file ${row.batchNumber} was made on ${row.fileMadeOn}. Check the file pays the right account, or make it again.`,
-      fixHref: `/payroll/runs/${input.runId}?tab=payments`,
+      fixHref: `/payroll/runs/${input.runId}/payments`,
       fixLabel: "Open payments",
     });
   }

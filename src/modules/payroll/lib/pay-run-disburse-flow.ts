@@ -138,17 +138,17 @@ export function buildPayRunDisburseFlow(
     switch (id) {
       case "prepare":
         hint = complete
-          ? "Payment snapshots frozen"
+          ? "Payments prepared"
           : posted
-            ? "Freeze bank destinations for this run"
-            : "Available after post";
+            ? "Work out who is paid, where and how much"
+            : "After the run is posted";
         href = posted ? paymentsHref : undefined;
         break;
       case "worksheet":
         hint = complete
-          ? "Excel / bank worksheet ready"
+          ? "Excel file downloaded"
           : prepareDone
-            ? "Download Excel for bank-website entry"
+            ? "Download the Excel file and pay on the bank's website"
             : "Prepare payments first";
         href = prepareDone ? excelHref : posted ? paymentsHref : undefined;
         break;
@@ -157,17 +157,17 @@ export function buildPayRunDisburseFlow(
           ? "Confirmed sent to bank"
           : worksheetDone
             ? input.activeBatchId
-              ? "Confirm after bank portal entry"
-              : "Create a tracking batch, then mark sent"
-            : "Download bank worksheet first";
+              ? "Confirm once the bank has it"
+              : "Create the bank record, then mark it sent"
+            : "Download the Excel file first";
         href = worksheetDone ? batchHref : prepareDone ? paymentsHref : undefined;
         break;
       case "reconcile":
         hint = complete
-          ? "Batch reconciled"
+          ? "Matched to the bank"
           : sentDone
-            ? "Match returns and settle the batch"
-            : "Mark sent after bank submission";
+            ? "Match the payments to the bank statement"
+            : "After it is marked sent";
         href = sentDone || input.activeBatchId ? batchHref : paymentsHref;
         break;
       default:
@@ -209,8 +209,8 @@ export function payRunDisburseAchBranchHint(input: {
   }
   return {
     label: input.paymentPrepared
-      ? "Optional: FCB ACH salary file"
-      : "Optional ACH after prepare",
+      ? "First Citizens file (optional)"
+      : "First Citizens file: prepare payments first",
     href: input.paymentPrepared
       ? `/payroll/runs/${input.payRunId}/ach`
       : undefined,

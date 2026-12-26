@@ -111,7 +111,7 @@ export function AnnualPayeProjectionActions({
           Save a versioned worksheet, submit for review, then approve. Approving
           auto-applies the recommended PAYE as approved overrides for all
           remaining open periods (posted payslips are skipped) and recalculates
-          draft pay runs. Maker-checker still applies on projection approve.
+          draft pay runs. Someone else has to approve it.
         </p>
       </div>
 

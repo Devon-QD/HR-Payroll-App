@@ -483,14 +483,14 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
           : view === "attention"
             ? "Nothing needs attention. Open items from joining and leaving, probation, documents and contracts show here."
             : noStaffYet
-              ? "No people yet. Add the first with New person."
+              ? "No people yet. Add the first with Add person."
               : "No people found. Adjust the search or filters."
       }
       action={
         noStaffYet ? (
           <Button nativeButton={false} render={<Link href="/people/employees/new" />}>
             <Plus />
-            New person
+            Add person
           </Button>
         ) : undefined
       }
@@ -540,7 +540,7 @@ export function EmployeeDirectory({ page, today }: EmployeeDirectoryProps) {
               render={<Link href="/people/employees/new" />}
             >
               <Plus />
-              New person
+              Add person
             </Button>
           </div>
         }

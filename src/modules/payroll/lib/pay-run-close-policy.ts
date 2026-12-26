@@ -59,7 +59,7 @@ export type PayRunCloseDecision =
 
 const GATE_LABEL: Record<PayRunCloseGateId, string> = {
   payments_prepared: "Payments prepared",
-  disburse_sent_or_reconciled: "Bank sent or reconciled",
+  disburse_sent_or_reconciled: "Sent to the bank",
   payslips_released: "Payslips released",
 };
 
@@ -100,26 +100,26 @@ export function evaluatePayRunCloseGates(
       label: GATE_LABEL.payments_prepared,
       satisfied: paymentsSatisfied,
       hint: paymentsSatisfied
-        ? "Payment allocations frozen"
-        : "Prepare payment allocations before close",
+        ? "Payments are prepared"
+        : "Prepare the payments first",
     },
     {
       id: "disburse_sent_or_reconciled",
       label: GATE_LABEL.disburse_sent_or_reconciled,
       satisfied: disburseSatisfied,
       hint: disburseSatisfied
-        ? "Bank worksheet/ACH sent or run reconciled"
-        : "Mark bank worksheet/ACH sent, or reconcile the run",
+        ? "Marked sent, or matched to the bank"
+        : "Mark the payments sent, or match them to the bank statement",
     },
     {
       id: "payslips_released",
       label: GATE_LABEL.payslips_released,
       satisfied: releaseSatisfied,
       hint: releaseSatisfied
-        ? "Posted slips released"
+        ? "Everyone can see their payslip"
         : input.unreleasedCount > 0
-          ? `${input.unreleasedCount} unreleased payslip${input.unreleasedCount === 1 ? "" : "s"}`
-          : `${input.releasePendingCount} payslip email${input.releasePendingCount === 1 ? "" : "s"} still pending`,
+          ? `${input.unreleasedCount} payslip${input.unreleasedCount === 1 ? "" : "s"} not released yet`
+          : `${input.releasePendingCount} payslip email${input.releasePendingCount === 1 ? "" : "s"} still going out`,
     },
   ];
 
@@ -160,9 +160,9 @@ export function decidePayRunClose(
       ok: false,
       waived: false,
       gates: evaluation.gates,
-      message: `Close blocked — complete: ${labels}. Or enter a waive reason for the audit trail.`,
+      message: `Not everything is done: ${labels}. Finish these, or give a reason for closing now.`,
       fieldErrors: {
-        closeWaiveReason: "Required when close gates are incomplete.",
+        closeWaiveReason: "Say why you are closing it before everything is done.",
       },
     };
   }
@@ -172,7 +172,7 @@ export function decidePayRunClose(
       ok: false,
       waived: false,
       gates: evaluation.gates,
-      message: `Waive reason must be at least ${MIN_WAIVE_REASON_LENGTH} characters.`,
+      message: `Write a reason of at least ${MIN_WAIVE_REASON_LENGTH} characters.`,
       fieldErrors: {
         closeWaiveReason: `Enter at least ${MIN_WAIVE_REASON_LENGTH} characters.`,
       },

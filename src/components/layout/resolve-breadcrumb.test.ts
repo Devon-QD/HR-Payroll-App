@@ -296,7 +296,7 @@ describe("employee route breadcrumbs", () => {
     ]);
     expect(labels("/people/employees/new")).toEqual([
       "People",
-      "New person",
+      "Add person",
     ]);
     expect(labels("/people/board/new")).toEqual([
       "People",

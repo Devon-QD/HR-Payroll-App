@@ -82,7 +82,7 @@ describe("decidePayRunClose", () => {
     expect(decision.ok).toBe(false);
     if (!decision.ok) {
       expect(decision.fieldErrors?.closeWaiveReason).toBeTruthy();
-      expect(decision.message).toMatch(/waive reason/i);
+      expect(decision.message).toMatch(/give a reason/i);
     }
   });
 

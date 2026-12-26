@@ -5,8 +5,9 @@
  *
  * Client-safe: pure.
  */
+import { approverNames } from "@/src/modules/payroll/lib/pay-run-moves";
 import type { PayProblemGroup } from "@/src/modules/payroll/lib/pay-problem-groups";
-import { payRunPayDone, releaseText, type PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
+import { emailsText, payRunPayDone, releaseText, type PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
 
 /** Calculated, check, approve, post, bank, payslips, close. */
 export const PAY_RUN_STEP_COUNT = 7;
@@ -42,6 +43,8 @@ export function payRunNextStep(input: {
   pay?: PayRunPayFacts | null;
   /** Once closed: what the tax offices are still owed, in words. */
   remitNext?: string | null;
+  /** Other people who can approve it, by name, when known. */
+  approvers?: readonly string[];
 }): PayRunNextStep {
   const { status } = input;
   if (status === "APPROVED") {
@@ -62,11 +65,12 @@ export function payRunNextStep(input: {
     if (!done.bank) {
       return { step: 5, kind: "bank", tab: "payments", title: "Send the payments to the bank", detail: "Pay everyone on the bank's website with the Excel file, then mark it sent." };
     }
-    if (!done.released && pay.unreleasedCount === 0) {
-      return { step: 6, kind: "release", tab: "payslips", title: "Payslip emails are going out", detail: `Everyone's payslip is released. ${releaseText(pay)}; the run can be closed once they are sent.` };
-    }
     if (!done.released) {
       return { step: 6, kind: "release", tab: "payslips", title: "Release the payslips", detail: `${releaseText(pay)}. People can't see a payslip until it is released.` };
+    }
+    const waiting = emailsText(pay);
+    if (waiting) {
+      return { step: 7, kind: "close", title: "Payslips are released", detail: `${waiting}. Close the run once they are sent, or sooner if you give a reason.` };
     }
     return {
       step: 7,
@@ -76,8 +80,9 @@ export function payRunNextStep(input: {
     };
   }
   const checks = groupsToCheck(input.groups);
+  const who = approverNames(input.approvers ?? []);
   if (checks.length === 0) {
-    return { step: 3, kind: "approve", title: "Approve the paysheet", detail: "No problems found. A second person approves it." };
+    return { step: 3, kind: "approve", title: "Approve the paysheet", detail: who ? `No problems found. ${who} can approve it.` : "No problems found. A second person approves it." };
   }
   const blocked = new Set(checks.filter((group) => group.severity === "blocks").flatMap((group) => group.problems.map((problem) => problem.employeeId))).size;
   const lines = checks.slice(0, 2).map(groupLine);

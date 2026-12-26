@@ -399,7 +399,7 @@ export async function saveDomainSettings(
     return {
       status: "error",
       message:
-        "Advanced settings could not be saved. Check the server log and try again.",
+        "Advanced settings could not be saved. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 }

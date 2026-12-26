@@ -1,10 +1,11 @@
 import {
   isOnPayrollApproverRoute,
+  payRunApprovers,
   payRunPreparers,
   payrollTwoPersonRule,
 } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { payRunBusyReason } from "@/src/modules/payroll/jobs/pay-engine-jobs";
-import { payRunMoves, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
+import { payRunMoves, type PayRunApproval, type PayRunMoves } from "@/src/modules/payroll/lib/pay-run-moves";
 
 /**
  * Server side of the Pay engine's move rules: gathers the Approval policy,
@@ -35,4 +36,21 @@ export async function getPayRunMoves(input: {
     outOfDate: input.outOfDate ?? false,
     viewer: { userId: input.viewer.userId, canManage: input.viewer.canManage, onApproverRoute },
   });
+}
+
+/**
+ * Before posting: who can approve this run, and whether the viewer would
+ * lose the right to approve it by pressing Calculate all.
+ */
+export async function getPayRunApproval(input: {
+  organizationId: string;
+  run: { id: string; createdById: string | null };
+  viewerUserId: string;
+}): Promise<PayRunApproval> {
+  const [twoPerson, preparerUserIds] = await Promise.all([payrollTwoPersonRule(input.organizationId), payRunPreparers(input.run)]);
+  const approvers = await payRunApprovers({ organizationId: input.organizationId, preparerUserIds });
+  return {
+    names: approvers.filter((user) => user.id !== input.viewerUserId).map((user) => `${user.firstName} ${user.lastName}`),
+    calculatingGivesItUp: twoPerson && approvers.some((user) => user.id === input.viewerUserId),
+  };
 }

@@ -13,7 +13,8 @@ import {
   type PayRunFormState,
 } from "@/src/modules/payroll/actions/manage-pay-run";
 import type { PayslipDeliverySummary } from "@/src/modules/payroll/lib/payslip-release";
-import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -45,11 +46,21 @@ function ReleaseButton({
     initialState, { resetOnSuccess: true },
   );
   useToastState(state);
+  const confirmRelease = useConfirmSubmit();
 
   const disabled = pending || unreleasedCount === 0;
+  const slips = `${unreleasedCount} ${unreleasedCount === 1 ? "payslip" : "payslips"}`;
 
   return (
-    <form onSubmit={formAction}>
+    <form
+      onSubmit={afterChecks(confirmRelease.handler({
+        title: `Release ${slips}?`,
+        description: `Each person can then see their payslip in the app${emailOn ? ", and gets an email if they have an address" : ""}. A released payslip can't be taken back.`,
+        confirmLabel: `Release ${slips}`,
+        cancelLabel: "Not yet",
+      }), formAction)}
+    >
+      {confirmRelease.dialog}
       <input type="hidden" name="payRunId" value={payRunId} />
       <Button type="submit" variant="success" disabled={disabled}>
         <Mail />
@@ -147,7 +158,7 @@ export function PayslipDeliveryOps({
     <div className="mb-4 flex flex-col gap-3 rounded-md border border-border/70 bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-2">
         <p className="text-sm font-medium text-foreground">
-          Release &amp; delivery
+          Release and email
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
           {summary.unreleasedCount > 0 ? (
@@ -159,14 +170,14 @@ export function PayslipDeliveryOps({
               {summary.releasedCount}/{summary.postedCount} released
             </Badge>
           ) : (
-            <Badge variant="outline">No posted slips</Badge>
+            <Badge variant="outline">No payslips yet</Badge>
           )}
           {summary.sentCount > 0 ? (
             <Badge variant="outline">{summary.sentCount} emailed</Badge>
           ) : null}
           {summary.pendingCount > 0 ? (
             <Badge variant="warning">
-              {summary.pendingCount} email{summary.pendingCount === 1 ? "" : "s"} queued
+              {summary.pendingCount} email{summary.pendingCount === 1 ? "" : "s"} waiting to go
             </Badge>
           ) : null}
           {summary.failedCount > 0 ? (
@@ -180,7 +191,7 @@ export function PayslipDeliveryOps({
         </div>
         <p className="text-xs text-muted-foreground">
           {summary.emailOn
-            ? "Emails use the secure ESS link. Status updates only after SMTP succeeds or fails — retry re-queues, it does not mark as sent."
+            ? "Each email has a link to the payslip in the app, never the figures. An email counts as sent only when the mail server accepts it."
             : "Email isn't set up, so nothing is emailed. Once released, each person can open their payslip in the app, and you can print or download any of them."}
         </p>
       </div>

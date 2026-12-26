@@ -89,8 +89,8 @@ export function AssignUserRoleForm({
 
         {roles.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No active roles are available to assign. Create a custom role under
-            Users and Roles, or ensure built-in roles are seeded.
+            There are no roles to give yet. Create one under Users and Roles
+            first.
           </p>
         ) : availableRoles.length === 0 ? (
           <p className="text-sm text-muted-foreground">

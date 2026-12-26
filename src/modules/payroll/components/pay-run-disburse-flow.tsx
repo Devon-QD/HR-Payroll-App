@@ -37,7 +37,7 @@ export function PayRunDisburseFlowRail({
   return (
     <HubPanel className="mb-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionHeading>Disburse</SectionHeading>
+        <SectionHeading>Payments</SectionHeading>
         {next ? (
           <p className="text-xs text-muted-foreground">
             Next:{" "}
@@ -53,7 +53,7 @@ export function PayRunDisburseFlowRail({
             )}
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground">Disburse complete</p>
+          <p className="text-xs text-muted-foreground">All done</p>
         )}
       </div>
       <ol
@@ -61,7 +61,7 @@ export function PayRunDisburseFlowRail({
           "mt-4 flex flex-wrap items-stretch gap-1 sm:gap-0",
           UI_MOTION.pageEnter,
         )}
-        aria-label="Pay run disburse flow"
+        aria-label="Payment steps"
       >
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1;

@@ -137,7 +137,7 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   credentials: "New credential",
   departments: "New department",
   documents: "New document",
-  employees: "New person",
+  employees: "Add person",
   board: "New board member",
   "job-descriptions": "New job description",
   leave: "Request leave",

@@ -53,7 +53,7 @@ async function apply(page: Page, n: number): Promise<string> {
     await page.waitForTimeout(700);
   }
   await page.getByRole("button", { name: "Send request" }).click();
-  await page.waitForURL(/\/people\/leave\/(?!new)[a-z0-9]{10,}$/);
+  await page.waitForURL(/\/people\/leave\/(?!new)[a-z0-9]{10,}(\?|$)/);
   return new URL(page.url()).pathname;
 }
 

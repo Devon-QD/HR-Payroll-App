@@ -345,8 +345,7 @@ export function AssetAssignForm({
             defaultValue=""
           />
           <span className="text-xs text-muted-foreground">
-            Stored as expectedReturnAt on the open assignment — overdue jobs and
-            hub filters use this date.
+            You will be reminded if it is not back by this date.
           </span>
         </label>
       ) : null}

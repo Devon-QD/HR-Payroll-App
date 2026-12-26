@@ -68,7 +68,7 @@ export async function saveAreaColours(
     console.error("Unable to save area colours:", error);
     return {
       status: "error",
-      message: "The area colours could not be saved. Check the server log and try again.",
+      message: "The area colours could not be saved. Please try again. If it keeps happening, tell whoever looks after the app.",
     };
   }
 

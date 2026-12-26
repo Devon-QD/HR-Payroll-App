@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
+import { canApprovePayroll, PAYROLL_PREPARER_ONLY_MARKER } from "@/src/modules/auth/lib/capability-check";
 import { DEFAULT_PAYROLL_APPROVER, editableProcess, mayApproveAsChecker, type PayrollConfig } from "@/src/modules/approvals/lib/editable-policies";
 import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
+import { findUsersWithPermission, type PermissionUser } from "@/src/modules/hr/data/find-users-with-permission";
 
 type PayrollProcessKey = "payroll:run" | "payroll:payment_batch" | "payroll:td4";
 type Actor = { userId: string; employeeId: string | null; permissions: readonly string[] };
@@ -79,6 +80,47 @@ async function routeCheck(
 /** Whether this person is on the configured approval route (permission or position). */
 export async function isOnPayrollApproverRoute(input: { organizationId: string; processKey: PayrollProcessKey; actor: Actor }): Promise<boolean> {
   return (await routeCheck(await liveConfig(input.organizationId, input.processKey), input.processKey, input.actor)).ok;
+}
+
+/**
+ * Everyone who could approve this pay run now: on the configured route, and
+ * not one of its preparers while the two-person rule is on. The page names
+ * them and the notices go to them.
+ */
+export async function payRunApprovers(input: {
+  organizationId: string;
+  preparerUserIds: readonly string[];
+}): Promise<PermissionUser[]> {
+  const config = await liveConfig(input.organizationId, "payroll:run");
+  const onRoute = await usersOnRoute(input.organizationId, config);
+  return onRoute.filter((user) =>
+    mayApproveAsChecker({ actorUserId: user.id, preparerUserIds: input.preparerUserIds, separateFromPreparer: config.separateFromPreparer }),
+  );
+}
+
+/** The same people routeCheck lets through, found the other way round. */
+async function usersOnRoute(organizationId: string, config: PayrollConfig): Promise<PermissionUser[]> {
+  const step = config.approver;
+  if (step.assigneeKind !== "CAPABILITY") {
+    if (!step.positionId) return [];
+    return prisma.user.findMany({
+      where: { organizationId, isActive: true, employee: { assignments: { some: { isCurrent: true, positionId: step.positionId } } } },
+      select: { id: true, email: true, firstName: true, lastName: true },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    });
+  }
+  const builtIn = DEFAULT_PAYROLL_APPROVER["payroll:run"]!;
+  const code = step.capabilityCode ?? builtIn;
+  if (code !== builtIn) return findUsersWithPermission(organizationId, code);
+  // Mirrors canApprovePayroll: the approve permission, or managing payroll without the prepare-only mark.
+  const [approve, manage, prepareOnly] = await Promise.all([
+    findUsersWithPermission(organizationId, code),
+    findUsersWithPermission(organizationId, "payroll.manage"),
+    findUsersWithPermission(organizationId, PAYROLL_PREPARER_ONLY_MARKER),
+  ]);
+  const marked = new Set(prepareOnly.map((user) => user.id));
+  const all = [...approve, ...manage.filter((user) => !marked.has(user.id))];
+  return [...new Map(all.map((user) => [user.id, user])).values()];
 }
 
 /**

@@ -10,6 +10,7 @@ import {
   cancelEmployeeOnboarding,
   type LifecycleActionState,
 } from "@/src/modules/hr/actions/manage-employee-lifecycle";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { LifecycleTaskList } from "@/src/modules/hr/components/lifecycle-task-list";
 import type {
   LifecycleCaseView,
@@ -45,8 +46,11 @@ export function EmployeeLifecyclePanel({
     }
   }, [cancelOnState, cancelOffState]);
 
+  const confirmCancel = useConfirmSubmit();
+
   return (
     <>
+      {confirmCancel.dialog}
       {cases.map((row) => {
         const joining = row.kind === "onboarding";
         const word = joining ? "onboarding" : "leaving";
@@ -75,7 +79,16 @@ export function EmployeeLifecyclePanel({
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <form action={joining ? cancelOnAction : cancelOffAction}>
+                <form
+                  action={joining ? cancelOnAction : cancelOffAction}
+                  onSubmit={confirmCancel.handler({
+                    title: joining ? "Cancel this onboarding checklist?" : "Cancel this leaving process?",
+                    description: `The checklist closes and its open tasks leave everyone's To do. ${joining ? "The person stays on file." : "Any final pay not yet paid is set aside, and a login already closed stays closed."} You can start a new one later.`,
+                    confirmLabel: joining ? "Cancel onboarding" : "Cancel leaving process",
+                    cancelLabel: "Keep it",
+                    tone: "destructive",
+                  })}
+                >
                   <input type="hidden" name="employeeId" value={employeeId} />
                   <input type="hidden" name="caseId" value={row.id} />
                   <Button

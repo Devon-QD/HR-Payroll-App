@@ -377,7 +377,7 @@ function UseOrLose({ settings }: { settings: LeaveForfeitureSettings }) {
           className="mt-2 w-full max-w-md rounded-md border border-input bg-background px-3 py-2 text-sm"
           placeholder="e.g. HR_OFFICER"
         />
-        <p className="mt-1 text-xs text-muted-foreground">Comma-separated access role codes (defaults to HR_OFFICER).</p>
+        <p className="mt-1 text-xs text-muted-foreground">The codes of the roles to tell, with commas between them. Leave as HR_OFFICER to tell HR.</p>
       </div>
       <label className="flex items-start gap-3">
         <input type="checkbox" name="sendEmailAlerts" defaultChecked={settings.sendEmailAlerts} className="mt-1 size-4" />
