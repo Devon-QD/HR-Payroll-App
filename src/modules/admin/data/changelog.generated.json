@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.263.0",
+    "title": "Pay run numbers stay close together",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The next pay run takes the number of a cancelled one.** This happens when the cancelled run was never posted and no later pay run exists. Cancel several in a row and the count goes back to the first free number.",
+                "children": []
+              },
+              {
+                "text": "**It also covers runs cancelled before this update,** if they were the newest ones.",
+                "children": []
+              },
+              {
+                "text": "**A posted pay run's number is never used again,** even if the run is deleted, because it is already on payslips and bank files.",
+                "children": []
+              },
+              {
+                "text": "**The audit trail still shows each cancelled run,** who cancelled it and when.",
+                "children": []
+              },
+              {
+                "text": "**A pay run posted at the same moment can't be cancelled by mistake.** The page asks for a refresh first.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Existing pay runs keep their numbers. Registry references work as before: a used number is not given out again."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.262.1",
     "title": "A message after every payment step",
     "sections": [
