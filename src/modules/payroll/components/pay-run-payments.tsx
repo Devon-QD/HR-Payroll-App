@@ -123,21 +123,26 @@ function PaymentActionForm({
   className?: string;
   confirm?: PaymentConfirm;
 }) {
-  const [state, formAction, pending] = useActionState(action, idle);
+  // The message comes from the result itself: a step that works often takes its
+  // own button off the page, and an effect in here would never run.
+  const [, formAction, pending] = useActionState(
+    async (previous: PayrollPaymentActionState, formData: FormData) => {
+      const result = await action(previous, formData);
+      if (result.status === "error") {
+        toast.error(result.message);
+      } else if (result.status === "success") {
+        toast.success(result.message);
+      }
+      return result;
+    },
+    idle,
+  );
   const ownRef = useRef<HTMLFormElement | null>(null);
   const confirmed = useRef(false);
   const [asking, setAsking] = useState(false);
   const [reason, setReason] = useState("");
   const [reasonMissing, setReasonMissing] = useState(false);
   const reasonId = useId();
-
-  useEffect(() => {
-    if (state.status === "error") {
-      toast.error(state.message);
-    } else if (state.status === "success") {
-      toast.success(state.message);
-    }
-  }, [state]);
 
   function setFormRef(node: HTMLFormElement | null) {
     ownRef.current = node;

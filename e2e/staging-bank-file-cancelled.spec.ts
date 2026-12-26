@@ -13,6 +13,7 @@ test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !P
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
+const says = (page: Page, message: string | RegExp) => expect(page.locator("[data-sonner-toast]").filter({ hasText: message }).first()).toBeVisible({ timeout: SETTLE });
 async function pick(page: Page, menu: string, item: string) {
   await expect(async () => {
     await button(page, menu).click();
@@ -21,7 +22,7 @@ async function pick(page: Page, menu: string, item: string) {
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 }
 
-test("a cancelled payment batch no longer offers its file", async ({ page }) => {
+test("a cancelled payment batch no longer offers its file, and every step says it worked", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/login");
   await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
@@ -57,6 +58,7 @@ test("a cancelled payment batch no longer offers its file", async ({ page }) => 
 
   await page.goto(batch);
   await pick(page, "Batch actions", "Generate file");
+  await says(page, "Download is available.");
   await expect(async () => {
     await page.goto(batch);
     await button(page, "Batch actions").click();
@@ -69,6 +71,7 @@ test("a cancelled payment batch no longer offers its file", async ({ page }) => 
   const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ hasText: "Cancel this payment batch?" });
   await dialog.locator("textarea, input[type=text], input:not([type])").first().fill("Browser test");
   await dialog.getByRole("button", { name: "Cancel batch" }).click();
+  await says(page, "Batch cancelled.");
   await expect(page.locator("main").getByText("Cancelled", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
 
   await page.goto(batch);
@@ -79,5 +82,19 @@ test("a cancelled payment batch no longer offers its file", async ({ page }) => 
   for (const file of ["download", "fcb-worksheet"]) {
     const response = await page.request.get(`${batch}/${file}`, { maxRedirects: 0 });
     expect([303, 409], file).toContain(response.status());
+  }
+
+  // The payments can go in a new batch, and each step on it says it worked.
+  const payments = batch.split("/").slice(0, 5).join("/");
+  await page.goto(payments);
+  await pick(page, "Payment actions", "Create tracking batch");
+  await says(page, /Created batch/);
+  const again = page.locator(`main a[href^="${payments}/c"]`).filter({ visible: true });
+  await expect.poll(() => again.evaluateAll((links, old) => links.map((link) => link.getAttribute("href")!).filter((href) => href.split("/").length === 6 && href !== old).length, batch), { timeout: SETTLE }).toBeGreaterThan(0);
+  await page.goto((await again.evaluateAll((links, old) => links.map((link) => link.getAttribute("href")!).find((href) => href.split("/").length === 6 && href !== old), batch))!);
+  for (const [step, message] of [["Mark sent", "Batch marked sent to bank."], ["Mark reconciled", "Batch reconciled."]] as const) {
+    await button(page, step).click();
+    await page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ visible: true }).getByRole("button", { name: step, exact: true }).click();
+    await says(page, message);
   }
 });
