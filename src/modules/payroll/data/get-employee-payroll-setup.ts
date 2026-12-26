@@ -234,6 +234,13 @@ export async function getEmployeePayrollSetups(
     ReturnType<typeof resolveStatutoryConfigBundle>
   >();
 
+  const defaultsByOrganization = new Map<string, Awaited<ReturnType<typeof getWorkforceStatutoryDefaults>>>();
+  for (const { organizationId } of employees) {
+    if (!defaultsByOrganization.has(organizationId)) {
+      defaultsByOrganization.set(organizationId, await getWorkforceStatutoryDefaults(organizationId));
+    }
+  }
+
   for (const employee of employees) {
     result.set(
       employee.id,
@@ -247,7 +254,7 @@ export async function getEmployeePayrollSetups(
         priorEmploymentBundle: priorEmploymentByEmployee.get(employee.id)!,
         openingYtdRow: openingYtdByEmployee.get(employee.id) ?? null,
         categoryStatutoryDefaults: statutoryDefaultsForCategory(
-          await getWorkforceStatutoryDefaults(employee.organizationId),
+          defaultsByOrganization.get(employee.organizationId)!,
           employee.workforceCategory,
         ),
         resolvePreviewStatutoryBundle: (periodEnd) => {

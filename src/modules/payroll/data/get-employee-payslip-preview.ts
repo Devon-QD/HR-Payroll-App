@@ -205,8 +205,11 @@ export async function getEmployeePayslipPreviews(
   employeeIds: string[],
   options?: Omit<
     EmployeePayslipPreviewOptions,
-    "variableEarnings" | "variableDeductions"
-  >,
+    "variableEarnings" | "variableDeductions" | "settledMonth"
+  > & {
+    /** Each person's own pay-run lines. */
+    variableLinesByEmployee?: ReadonlyMap<string, PayslipVariableLines>;
+  },
 ): Promise<Map<string, EmployeePayslipPreviewResult>> {
   const period = resolvePayslipPreviewPeriod(options);
   const loaded = await loadPayslipPreviewInputs(employeeIds, period, options);
@@ -217,7 +220,11 @@ export async function getEmployeePayslipPreviews(
     if (inputs) {
       result.set(
         employeeId,
-        buildEmployeePayslipPreview(inputs, loaded.shared, period, options),
+        buildEmployeePayslipPreview(inputs, loaded.shared, period, {
+          organizationName: options?.organizationName,
+          hidePlannedLastDay: options?.hidePlannedLastDay,
+          ...options?.variableLinesByEmployee?.get(employeeId),
+        }),
       );
     }
   }
@@ -241,10 +248,7 @@ export async function getEmployeePayslipPreviewsForBundles(
       Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>
     >;
     /** Per-employee pay-run lines (as a draft pay run would pass them). */
-    variableLinesByEmployee?: Map<
-      string,
-      Pick<EmployeePayslipPreviewOptions, "variableEarnings" | "variableDeductions">
-    >;
+    variableLinesByEmployee?: ReadonlyMap<string, PayslipVariableLines>;
   },
 ): Promise<Array<Map<string, EmployeePayslipPreviewResult>>> {
   const [firstBundle] = options.statutoryBundles;
@@ -308,6 +312,8 @@ export type EmployeePayslipPreviewOptions = {
     code?: DeductionCode;
   }>;
 };
+
+type PayslipVariableLines = Pick<EmployeePayslipPreviewOptions, "variableEarnings" | "variableDeductions">;
 
 type PayslipPreviewPeriod = {
   asOf: Date;
@@ -570,6 +576,10 @@ async function loadPayslipPreviewInputs(
   // Hours only matter for people with a daily or hourly contract.
   const hoursIds = [...new Set(contractRows.filter((row) => row.payBasis !== "SALARIED").map((row) => row.employeeId))];
   const organizationId = setups.values().next().value?.employee.organizationId ?? null;
+  // Pay rules, hours and holidays are one organisation's, so everybody must belong to it.
+  if ([...setups.values()].some((setup) => setup.employee.organizationId !== organizationId)) {
+    throw new Error("People of different organisations can't be worked out together.");
+  }
   const periodHours =
     organizationId != null
       ? await loadPeriodHours({ organizationId, employeeIds: hoursIds, periodStart, periodEnd })

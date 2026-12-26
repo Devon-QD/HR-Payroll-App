@@ -11,6 +11,7 @@ import {
 import {
   buildCorrectionDeltaEmployeeSnapshot,
   buildEmployeePayRunSnapshot,
+  buildEmployeePayRunSnapshots,
   toPayslipRecalcUpdateData,
   type PayRunEmployeeSnapshot,
 } from "@/src/modules/payroll/lib/build-pay-run-snapshots";
@@ -119,13 +120,14 @@ export async function buildRegularRunSnapshots(input: {
 }): Promise<{ snapshots: Array<{ payslipId: string; row: PayRunEmployeeSnapshot }>; notReady: string[] }> {
   const snapshots: Array<{ payslipId: string; row: PayRunEmployeeSnapshot }> = [];
   const notReady: string[] = [];
+  const { periodStart, periodEnd } = input.payRun.payrollPeriod;
+  const month = { periodStart, periodEnd, organizationName: input.organizationName };
+  // An off-cycle run looks at what each person was already paid, so it goes one by one.
+  const together = input.payRun.runKind === "OFF_CYCLE" ? null : await buildEmployeePayRunSnapshots(input.included, periodEnd, month);
   for (const slip of input.included) {
-    const { periodStart, periodEnd } = input.payRun.payrollPeriod;
-    const month = { periodStart, periodEnd, organizationName: input.organizationName, lineItems: slip.lineItems };
-    const snapshot =
-      input.payRun.runKind === "OFF_CYCLE"
-        ? await buildOffCycleSnapshot({ ...month, employeeId: slip.employeeId, payRunId: input.payRun.id })
-        : await buildEmployeePayRunSnapshot(slip.employeeId, periodEnd, month);
+    const snapshot = together
+      ? together.get(slip.employeeId)
+      : await buildOffCycleSnapshot({ ...month, lineItems: slip.lineItems, employeeId: slip.employeeId, payRunId: input.payRun.id });
     if (!snapshot) {
       notReady.push(`${slip.employeeName} (${slip.employeeNumber}): employee record not found.`);
       continue;

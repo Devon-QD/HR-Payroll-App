@@ -4,6 +4,8 @@ import { lineItemPayCode, type DeductionCode, type EarningCode } from "@/src/mod
 import { prisma } from "@/lib/prisma";
 import {
   getEmployeePayslipPreview,
+  getEmployeePayslipPreviews,
+  type EmployeePayslipPreviewResult,
   type PayslipDocumentMeta,
 } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { payslipPreviewToYtdContribution } from "@/src/modules/payroll/data/get-payslip-ytd";
@@ -17,12 +19,13 @@ import {
   type PayslipSnapshotPayload,
 } from "@/src/modules/payroll/lib/payslip-snapshot";
 
-/** Script-safe org display name (no session cookies). */
-async function resolveOrganizationNameForEmployee(
-  employeeId: string,
+/** Script-safe org display name (no session cookies). The people share one organisation. */
+async function resolveOrganizationNameForEmployees(
+  employeeIds: string[],
 ): Promise<string> {
-  const employee = await prisma.employee.findUnique({
-    where: { id: employeeId },
+  // board-allowed: payroll pays Board members (PAYE only)
+  const employee = await prisma.employee.findFirst({
+    where: { id: { in: employeeIds } },
     select: {
       organization: { select: { name: true, shortName: true } },
     },
@@ -132,7 +135,7 @@ export async function buildEmployeePayRunSnapshot(
 ): Promise<PayRunEmployeeSnapshot | null> {
   const organizationName =
     options?.organizationName?.trim() ||
-    (await resolveOrganizationNameForEmployee(employeeId));
+    (await resolveOrganizationNameForEmployees([employeeId]));
 
   const result = await getEmployeePayslipPreview(employeeId, {
     asOf,
@@ -143,11 +146,45 @@ export async function buildEmployeePayRunSnapshot(
     ...payRunLineItemsToVariableLines(options?.lineItems),
   });
 
-  if (!result) {
-    return null;
-  }
+  return result ? toEmployeeSnapshot(employeeId, result) : null;
+}
 
-  const { payslip, meta, statutory } = result;
+/**
+ * Many people's payslips for one month, loaded together: a fixed number of
+ * database reads however many people there are, then the same calculation as
+ * {@link buildEmployeePayRunSnapshot} for each. People not found are absent.
+ *
+ * For people of one organisation, in a month not yet paid. A month worked out
+ * again after it was paid goes through services/posted-month.ts, one by one.
+ */
+export async function buildEmployeePayRunSnapshots(
+  people: ReadonlyArray<{ employeeId: string; lineItems?: PayRunLineItemInput[] }>,
+  asOf: Date,
+  options?: { periodStart?: Date; periodEnd?: Date; organizationName?: string | null },
+): Promise<Map<string, PayRunEmployeeSnapshot>> {
+  const employeeIds = people.map((person) => person.employeeId);
+  if (employeeIds.length === 0) {
+    return new Map();
+  }
+  const organizationName =
+    options?.organizationName?.trim() ||
+    (await resolveOrganizationNameForEmployees(employeeIds));
+  const previews = await getEmployeePayslipPreviews(employeeIds, {
+    asOf,
+    periodStart: options?.periodStart,
+    periodEnd: options?.periodEnd,
+    organizationName,
+    variableLinesByEmployee: new Map(
+      people.map((person) => [person.employeeId, payRunLineItemsToVariableLines(person.lineItems)]),
+    ),
+  });
+  return new Map([...previews].map(([id, result]) => [id, toEmployeeSnapshot(id, result)]));
+}
+
+function toEmployeeSnapshot(
+  employeeId: string,
+  { payslip, meta, statutory }: EmployeePayslipPreviewResult,
+): PayRunEmployeeSnapshot {
   const totals = extractPayslipSnapshotTotals(payslip, meta);
   const snapshot = buildPayslipSnapshot(payslip, meta, statutory);
 

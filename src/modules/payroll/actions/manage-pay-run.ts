@@ -35,7 +35,7 @@ import {
 } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import {
   aggregatePayRunTotals,
-  buildEmployeePayRunSnapshot,
+  buildEmployeePayRunSnapshots,
   toPayslipCreateData,
   type PayRunEmployeeSnapshot,
 } from "@/src/modules/payroll/lib/build-pay-run-snapshots";
@@ -344,11 +344,10 @@ async function collectReadyEmployeeSnapshots(
         )
       : new Map<string, string>();
 
+  const byEmployee = await buildEmployeePayRunSnapshots(readyRows.map((row) => ({ employeeId: row.employeeId })), asOf, { periodStart, periodEnd });
+
   for (const row of readyRows) {
-    const snapshot = await buildEmployeePayRunSnapshot(row.employeeId, asOf, {
-      periodStart,
-      periodEnd,
-    });
+    const snapshot = byEmployee.get(row.employeeId);
 
     const endedReason = endedReasons.get(row.employeeId);
     if (endedReason != null && snapshot) {

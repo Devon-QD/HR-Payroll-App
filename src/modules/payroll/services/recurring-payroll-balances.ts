@@ -115,8 +115,9 @@ export async function decrementRecurringBalancesForPayRun(
   let updatedCount = 0;
   const recorded: Array<{ itemId: string; amount: number }> = [];
 
+  const itemsByEmployee = await loadEmployeesRecurringItems(transaction, input.employeeIds);
   for (const employeeId of input.employeeIds) {
-    const items = await loadEmployeeRecurringItems(transaction, employeeId);
+    const items = itemsByEmployee.get(employeeId) ?? [];
     const applied = applyRecurringItemsForPeriod(
       items,
       input.periodStart,

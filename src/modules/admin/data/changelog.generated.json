@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.249.0",
+    "title": "Faster payroll",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Payroll is worked out for everybody together** instead of one person at a time. This covers creating a pay run, Calculate all, approving, posting and the background check for changed pay details.",
+                "children": []
+              },
+              {
+                "text": "**No figure changes.** The old and new ways were compared on the same data: 187,433 numbers, on the test copy over 13 months and on 300 made-up people with loans, overtime, part months, sick leave, severance and back pay. There were no differences.",
+                "children": []
+              },
+              {
+                "text": "**Measured with 300 people:** creating a run went from 4.1 to 0.7 seconds, and Calculate all from 3.6 to 0.7 seconds.",
+                "children": []
+              },
+              {
+                "text": "**Unchanged:** extra runs and corrections still go one person at a time, because each depends on what that person was already paid.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.248.0",
     "title": "A pay run's seven steps",
     "sections": [
