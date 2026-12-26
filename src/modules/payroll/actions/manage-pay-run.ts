@@ -72,6 +72,7 @@ import {
   batchStatusCountsAsDisburseSent,
   decidePayRunClose,
 } from "@/src/modules/payroll/lib/pay-run-close-policy";
+import { isEmailSetUp } from "@/src/modules/notifications/services/smtp-config";
 import { summarizePayslipDelivery } from "@/src/modules/payroll/lib/payslip-release";
 import {
   notifyPayRunApproved,
@@ -2728,7 +2729,7 @@ export async function closePayRun(
     };
   }
 
-  const releaseSummary = summarizePayslipDelivery(payRun.payslips);
+  const releaseSummary = summarizePayslipDelivery(payRun.payslips, await isEmailSetUp(organization.id));
   const disburseSentOrReconciled = payRun.achPaymentBatches.some((batch) =>
     batchStatusCountsAsDisburseSent(batch.status),
   );
@@ -2853,7 +2854,9 @@ export async function releasePayRunPayslips(
 
     return {
       status: "success",
-      message: `Released ${result.released} payslip${result.released === 1 ? "" : "s"}; queued ${result.queued} email${result.queued === 1 ? "" : "s"}${
+      message: !(await isEmailSetUp())
+        ? `Released ${result.released} payslip${result.released === 1 ? "" : "s"}. Each person can now open theirs in the app.`
+        : `Released ${result.released} payslip${result.released === 1 ? "" : "s"}; queued ${result.queued} email${result.queued === 1 ? "" : "s"}${
         result.skipped > 0
           ? `; skipped ${result.skipped} without email.`
           : "."
@@ -2898,6 +2901,10 @@ export async function retryPayRunPayslipEmailDelivery(
 
   if (!payRunId) {
     return { status: "error", message: "Something went wrong opening this pay run. Refresh the page and try again." };
+  }
+
+  if (!(await isEmailSetUp())) {
+    return { status: "error", message: "Email isn't set up, so there is nothing to send. Released payslips can already be opened in the app." };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

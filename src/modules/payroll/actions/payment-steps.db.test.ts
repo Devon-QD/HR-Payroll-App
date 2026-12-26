@@ -397,6 +397,39 @@ describe.skipIf(!url)("Paying a posted pay run (database)", () => {
   });
 
   describe("payslips", () => {
+    // Email is set up here unless a test says it isn't; nothing is ever sent.
+    beforeEach(() => {
+      vi.stubEnv("SMTP_ENABLED", "true");
+      vi.stubEnv("SMTP_HOST", "mail.example.test");
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("with no email set up are released in the app, with nothing left waiting to be sent", async () => {
+      const { getHomeSignals } = await import("@/src/core/dashboard/get-home-signals");
+      const { getPayslipDeliveryReport } = await import("@/src/modules/reports/data/get-payslip-delivery-report");
+      const { getPayRunWorkspaceChrome } = await import("@/src/modules/payroll/data/get-pay-run-workspace-chrome");
+      const payRunId = await run();
+      await as("fin");
+      expect((await getHomeSignals()).undeliveredPayslipCount).toBe(6);
+      vi.stubEnv("SMTP_ENABLED", "false");
+      expect((await getHomeSignals()).undeliveredPayslipCount).toBe(0);
+      expect((await getPayslipDeliveryReport()).summary).toEqual({ unreleased: 6, emailPending: 0, emailFailed: 0 });
+
+      expect(await works("fin", runs.releasePayRunPayslips, { payRunId })).toBe("Released 6 payslips. Each person can now open theirs in the app.");
+      expect(await prisma.emailDelivery.count({ where: { organizationId: org.organizationId, templateKey: "payroll.payslip.released" } })).toBe(0);
+      expect(await opens("ao1", (await slipOf(payRunId, "ao1")).id)).toBe(20000);
+      expect(await prisma.notificationRecipient.count({ where: { userId: org.user.ao1, notification: { title: { startsWith: "Payslip available" } } } })).toBe(1);
+      await as("fin");
+      refused(await press(runs.retryPayRunPayslipEmailDelivery, { payRunId }), "Email isn't set up");
+
+      // Emails lined up before this rule are not counted as waiting either.
+      await prisma.payslip.updateMany({ where: { payRunId }, data: { emailDeliveryStatus: "PENDING" } });
+      expect((await getPayslipDeliveryReport()).rows).toEqual([]);
+      expect((await getPayRunWorkspaceChrome(payRunId))!.pay).toMatchObject({ releasedCount: 6, unreleasedCount: 0, emailsPending: 0 });
+      vi.stubEnv("SMTP_ENABLED", "true");
+      expect((await getPayslipDeliveryReport()).summary.emailPending).toBe(6);
+    });
+
     it("are hidden until released, then each person sees only their own", async () => {
       const payRunId = await run();
       const [ana, ben] = [await slipOf(payRunId, "ao1"), await slipOf(payRunId, "ao2")];

@@ -17,6 +17,7 @@ import {
   type PayRunChangeDigest,
 } from "@/src/modules/payroll/lib/pay-run-change-digest";
 import { isPayslipIncludedInRun } from "@/src/modules/payroll/lib/pay-run-membership";
+import { isEmailSetUp } from "@/src/modules/notifications/services/smtp-config";
 import { summarizePayslipDelivery } from "@/src/modules/payroll/lib/payslip-release";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
@@ -190,6 +191,7 @@ export type PayRunDetail = {
     sentCount: number;
     failedCount: number;
     skippedCount: number;
+    emailOn: boolean;
   };
   /**
    * Net-pay variance vs the employee's prior posted period (REGULAR
@@ -582,7 +584,8 @@ export async function getPayRunDetail(
     (slip) => !isPayslipIncludedInRun(slip.status),
   ).length;
 
-  const releaseSummary = summarizePayslipDelivery(run.payslips);
+  const emailOn = await isEmailSetUp(run.organizationId);
+  const releaseSummary = summarizePayslipDelivery(run.payslips, emailOn);
   const statutoryTotals = sumStatutoryTotalsFromSnapshots(
     payslipSnapshots.filter((row) =>
       includedPayslipIdsForTotals.includes(row.id),
@@ -785,7 +788,8 @@ export async function getPayRunDetail(
           ? (excluderNameById.get(slip.excludedByUserId) ?? null)
           : null,
         releasedAt: slip.releasedAt?.toISOString() ?? null,
-        emailDeliveryStatus: slip.emailDeliveryStatus,
+        // With no email server, "Email pending" or "failed" would say nothing useful.
+        emailDeliveryStatus: emailOn || slip.emailDeliveryStatus === "SENT" ? slip.emailDeliveryStatus : null,
         lineItems: displayLineItems,
         comparison,
         payrollWarnings:

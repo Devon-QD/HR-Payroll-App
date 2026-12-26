@@ -190,7 +190,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
           "Someone who did not prepare the run chooses Approve paysheet.",
           "Choose Post paysheet. This freezes the payslips for good, so check before you press it.",
           "On Payments, choose Prepare payments, have the batch approved, pay everyone on the bank's website with the Excel file, then choose Mark sent.",
-          "On Payslips, choose Release & email payslips. Nobody sees their payslip before this.",
+          "On Payslips, choose Release payslips (Release & email payslips when email is set up). Nobody sees their payslip before this.",
           "When everyone is paid, choose Close run. The run's own page always shows the next step.",
         ],
         link: { label: "Pay runs", href: "/payroll/runs" },

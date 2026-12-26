@@ -37,7 +37,11 @@ export function PayslipDeliveryReportView({
   return (
     <ReportLayout
       title="Payslip delivery status"
-      description="Posted payslips not yet released to employees or with pending/failed email delivery. Retry from the pay-run payslips page — status only flips to sent after SMTP succeeds."
+      description={
+        data.emailOn
+          ? "Posted payslips not yet released to employees or with pending/failed email delivery. Retry from the pay-run payslips page — status only flips to sent after SMTP succeeds."
+          : "Posted payslips not yet released to employees. Email isn't set up, so only releasing is tracked: once released, each person can open their payslip in the app."
+      }
       actions={
         <ReportOverflowActions
           printHref={reportPrintHref("/reports/payroll/payslip-delivery")}
@@ -48,13 +52,17 @@ export function PayslipDeliveryReportView({
       <ReportSummaryGrid
         items={[
           { label: "Unreleased", value: data.summary.unreleased },
-          { label: "Email pending", value: data.summary.emailPending },
-          { label: "Email failed", value: data.summary.emailFailed },
+          ...(data.emailOn
+            ? [
+                { label: "Email pending", value: data.summary.emailPending },
+                { label: "Email failed", value: data.summary.emailFailed },
+              ]
+            : []),
         ]}
       />
 
       {data.rows.length === 0 ? (
-        <ReportEmptyState message="All posted payslips are released and delivered." />
+        <ReportEmptyState message={data.emailOn ? "All posted payslips are released and delivered." : "All posted payslips are released."} />
       ) : (
         <ReportTable
           headers={[

@@ -8,6 +8,7 @@ import { payRunPayeeGroupLabel } from "@/src/modules/payroll/lib/pay-run-payee-g
 import { batchStatusCountsAsDisburseSent } from "@/src/modules/payroll/lib/pay-run-close-policy";
 import { isPayRunPosted, payRunStatusLabel } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import type { PayRunPayFacts } from "@/src/modules/payroll/lib/pay-run-pay-facts";
+import { isEmailSetUp } from "@/src/modules/notifications/services/smtp-config";
 import { summarizePayslipDelivery } from "@/src/modules/payroll/lib/payslip-release";
 
 export type PayRunWorkspaceChrome = {
@@ -51,7 +52,7 @@ async function payFacts(payRunId: string, organizationId: string): Promise<PayRu
   const sent = run.achPaymentBatches.filter((batch) => batchStatusCountsAsDisburseSent(batch.status));
   const latest = sent.find((batch) => batch.releasedAt) ?? null;
   const names = await userNames([latest?.releasedByUserId ?? null]);
-  const slips = summarizePayslipDelivery(run.payslips);
+  const slips = summarizePayslipDelivery(run.payslips, await isEmailSetUp(organizationId));
   return {
     prepared: run._count.payrollPayments > 0,
     paymentCount: run._count.payrollPayments,

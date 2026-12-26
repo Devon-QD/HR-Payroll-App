@@ -66,7 +66,7 @@ describe("release eligibility", () => {
 
 describe("summarizePayslipDelivery", () => {
   it("counts release and delivery buckets for posted slips only", () => {
-    const summary = summarizePayslipDelivery([
+    const rows: Parameters<typeof summarizePayslipDelivery>[0] = [
       { status: "EXCLUDED", releasedAt: null },
       { status: "POSTED", releasedAt: null },
       {
@@ -89,9 +89,20 @@ describe("summarizePayslipDelivery", () => {
         releasedAt: "2026-07-01",
         emailDeliveryStatus: "SKIPPED",
       },
-    ]);
+    ];
 
-    expect(summary).toEqual({
+    // With no email server, released is finished; only what really went out is counted.
+    expect(summarizePayslipDelivery(rows, false)).toEqual({
+      postedCount: 5,
+      releasedCount: 4,
+      unreleasedCount: 1,
+      pendingCount: 0,
+      sentCount: 1,
+      failedCount: 0,
+      skippedCount: 0,
+      emailOn: false,
+    });
+    expect(summarizePayslipDelivery(rows, true)).toEqual({
       postedCount: 5,
       releasedCount: 4,
       unreleasedCount: 1,
@@ -99,6 +110,7 @@ describe("summarizePayslipDelivery", () => {
       sentCount: 1,
       failedCount: 1,
       skippedCount: 1,
+      emailOn: true,
     });
   });
 });

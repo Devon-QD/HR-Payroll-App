@@ -34,9 +34,11 @@ function useToastState(state: PayRunFormState) {
 function ReleaseButton({
   payRunId,
   unreleasedCount,
+  emailOn = true,
 }: {
   payRunId: string;
   unreleasedCount: number;
+  emailOn?: boolean;
 }) {
   const [state, formAction, pending] = useKeepValuesFormAction(
     releasePayRunPayslips,
@@ -55,7 +57,9 @@ function ReleaseButton({
           ? "Releasing…"
           : unreleasedCount === 0
             ? "Payslips released"
-            : "Release & email payslips"}
+            : emailOn
+              ? "Release & email payslips"
+              : "Release payslips"}
       </Button>
     </form>
   );
@@ -175,8 +179,9 @@ export function PayslipDeliveryOps({
           ) : null}
         </div>
         <p className="text-xs text-muted-foreground">
-          Emails use the secure ESS link. Status updates only after SMTP
-          succeeds or fails — retry re-queues, it does not mark as sent.
+          {summary.emailOn
+            ? "Emails use the secure ESS link. Status updates only after SMTP succeeds or fails — retry re-queues, it does not mark as sent."
+            : "Email isn't set up, so nothing is emailed. Once released, each person can open their payslip in the app, and you can print or download any of them."}
         </p>
       </div>
 
@@ -185,6 +190,7 @@ export function PayslipDeliveryOps({
           <ReleaseButton
             payRunId={payRunId}
             unreleasedCount={summary.unreleasedCount}
+            emailOn={summary.emailOn}
           />
         ) : null}
         {showRetry ? (

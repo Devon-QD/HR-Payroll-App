@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { queueEmail } from "@/src/modules/notifications/services/email-queue";
+import { isEmailSetUp } from "@/src/modules/notifications/services/smtp-config";
 import {
   buildPayslipSecureUrl,
   canReleasePayRunPayslips,
@@ -95,13 +96,16 @@ export async function releasePayRunPayslipsCore(input: {
     };
   }
 
+  // No email server: open the payslips without lining up emails that can't go,
+  // and that would all go out late the day one is set up.
+  const emailOn = await isEmailSetUp(payRun.organizationId);
   const releasedAt = new Date();
   let queued = 0;
   let skipped = 0;
   const released: ReleasePayslipRow[] = [];
 
   for (const slip of eligible) {
-    const email = resolveRecipientEmail(slip);
+    const email = emailOn ? resolveRecipientEmail(slip) : null;
     const deliveryStatus = email ? "PENDING" : "SKIPPED";
 
     // Only the request that flips releasedAt queues the email, so a double

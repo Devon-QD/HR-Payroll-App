@@ -397,3 +397,9 @@ export function storedSmtpConfigurationToJson(
     maxConnections: stored.maxConnections,
   };
 }
+
+/** Whether the app can send email at all: an email server is set up and switched on. */
+export async function isEmailSetUp(organizationId?: string | null): Promise<boolean> {
+  const smtp = await resolveSmtpConfiguration(organizationId);
+  return smtp.enabled && Boolean(smtp.host);
+}

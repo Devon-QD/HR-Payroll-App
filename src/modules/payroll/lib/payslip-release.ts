@@ -63,10 +63,17 @@ export type PayslipDeliverySummary = {
   failedCount: number;
   skippedCount: number;
   unreleasedCount: number;
+  /** False when no email server is set up: releasing is all there is to do. */
+  emailOn: boolean;
 };
 
+/**
+ * With no email server set up nothing can be emailed, so emails are not
+ * counted as waiting, failed or skipped: a released payslip is finished.
+ */
 export function summarizePayslipDelivery(
   rows: PayslipReleaseRow[],
+  emailOn: boolean,
 ): PayslipDeliverySummary {
   const summary: PayslipDeliverySummary = {
     postedCount: 0,
@@ -76,6 +83,7 @@ export function summarizePayslipDelivery(
     failedCount: 0,
     skippedCount: 0,
     unreleasedCount: 0,
+    emailOn,
   };
 
   for (const row of rows) {
@@ -91,6 +99,7 @@ export function summarizePayslipDelivery(
     }
 
     summary.releasedCount += 1;
+    if (!emailOn && row.emailDeliveryStatus !== "SENT") continue;
 
     switch (row.emailDeliveryStatus) {
       case "PENDING":

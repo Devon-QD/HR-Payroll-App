@@ -321,7 +321,7 @@ export function PayslipDeliveryPrintContent({
       />
 
       {data.rows.length === 0 ? (
-        <ReportPrintEmptyState message="All posted payslips are released and delivered." />
+        <ReportPrintEmptyState message={data.emailOn ? "All posted payslips are released and delivered." : "All posted payslips are released."} />
       ) : (
         <ReportPrintTable
           headers={[

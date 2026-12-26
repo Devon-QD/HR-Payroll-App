@@ -1,3 +1,4 @@
+import { isEmailSetUp } from "@/src/modules/notifications/services/smtp-config";
 import { prisma } from "@/lib/prisma";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 
@@ -29,6 +30,8 @@ export type PayslipDeliveryReport = {
     emailPending: number;
     emailFailed: number;
   };
+  /** False when no email server is set up: only unreleased payslips are listed. */
+  emailOn: boolean;
 };
 
 /** Posted payslips with delivery gaps (unreleased, unsent, or failed email). */
@@ -39,14 +42,14 @@ export async function getPayslipDeliveryReport(input?: {
     await resolvePayrollOrganization({ actorUserId: input?.actorUserId })
   ).id;
 
+  const emailOn = await isEmailSetUp(organizationId);
   const payslips = await prisma.payslip.findMany({
     where: {
       organizationId,
       status: "POSTED",
       OR: [
         { releasedAt: null },
-        { emailDeliveryStatus: "PENDING" },
-        { emailDeliveryStatus: "FAILED" },
+        ...(emailOn ? [{ emailDeliveryStatus: "PENDING" as const }, { emailDeliveryStatus: "FAILED" as const }] : []),
       ],
     },
     orderBy: [
@@ -106,5 +109,5 @@ export async function getPayslipDeliveryReport(input?: {
     });
   }
 
-  return { rows, summary };
+  return { rows, summary, emailOn };
 }

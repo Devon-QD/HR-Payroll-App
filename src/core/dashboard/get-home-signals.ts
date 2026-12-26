@@ -10,6 +10,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getOrgEmployeeFileCompleteness } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { isEmailSetUp } from "@/src/modules/notifications/services/smtp-config";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { countWaitingPolicies } from "@/src/modules/signoff/data/get-sign-off";
 import { todayIsoDate } from "@/src/lib/today";
@@ -89,7 +90,9 @@ export async function getHomeSignals(): Promise<HomeSignals> {
           take: 5,
           select: { id: true, runNumber: true },
         }),
-        prisma.payslip.count({
+        // Owner 2026-12-26: with no email server set up, don't keep saying payslips
+        // are undelivered. The pay run itself still shows if they aren't released.
+        isEmailSetUp(organizationId).then((emailOn) => !emailOn ? 0 : prisma.payslip.count({
           where: {
             organizationId,
             status: "POSTED",
@@ -99,7 +102,7 @@ export async function getHomeSignals(): Promise<HomeSignals> {
               { emailDeliveryStatus: "FAILED" },
             ],
           },
-        }),
+        })),
         prisma.payrollPaymentAllocation.count({
           where: {
             status: { in: ["RETURNED", "REJECTED", "FAILED"] },
