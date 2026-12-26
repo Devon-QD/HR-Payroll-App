@@ -87,7 +87,8 @@ export async function getDashboardSpotlight(
         ? prisma.payRun.findMany({
             where: {
               organizationId,
-              runKind: "REGULAR",
+              // Off-cycle pay counts in its month's gross too.
+              runKind: { in: ["REGULAR", "OFF_CYCLE"] },
               status: { in: [...POSTED_STATUSES] },
             },
             orderBy: { createdAt: "desc" },

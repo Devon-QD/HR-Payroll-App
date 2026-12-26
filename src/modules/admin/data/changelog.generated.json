@@ -1,5 +1,28 @@
 [
   {
+    "version": "v0.252.0",
+    "title": "Off-cycle pay counts on Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Latest pay run on Home now counts off-cycle runs.** Each month's gross, in the card's text and its graph, adds posted off-cycle runs to the regular runs. Corrections are still left out, and the card still opens the regular run.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.251.0",
     "title": "Faster menu counts and Home",
     "sections": [
