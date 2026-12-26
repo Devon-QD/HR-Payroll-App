@@ -25,16 +25,19 @@ function unlabelled(path: string): string[] {
   const missing: string[] = [];
   const inRow = (row: ts.Node) => {
     const cells: ts.Node[] = [];
-    const walk = (node: ts.Node) => (["td", "th"].includes(name(node)) ? void cells.push(node) : ts.forEachChild(node, walk));
+    const walk = (node: ts.Node): void => {
+      if (["td", "th"].includes(name(node))) cells.push(node);
+      else ts.forEachChild(node, walk);
+    };
     ts.forEachChild(row, walk);
     for (const cell of cells.slice(1)) {
-      // An empty cell is hidden, and a person's name may head the card after their number.
+      // An empty cell is hidden, and a person's number and name head the card wherever they stand.
       const text = cell.getText();
-      if (attribute(cell, "data-label") || ts.isJsxSelfClosingElement(cell) || /[eE]mployeeName/.test(text)) continue;
+      if (attribute(cell, "data-label") || ts.isJsxSelfClosingElement(cell) || /[eE]mployee(Name|Number)/.test(text)) continue;
       missing.push(`${path}:${source.getLineAndCharacterOfPosition(cell.getStart()).line + 1}`);
     }
   };
-  const walk = (node: ts.Node, inTable: boolean) => {
+  const walk = (node: ts.Node, inTable: boolean): void => {
     if (name(node) === "thead") return;
     if (inTable && name(node) === "tr") return inRow(node);
     const cards = name(node) === "table" ? (attribute(node, "className")?.getText().includes("phone-cards") ?? false) : inTable;

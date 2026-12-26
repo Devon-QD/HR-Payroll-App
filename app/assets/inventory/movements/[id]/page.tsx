@@ -109,7 +109,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
                     <td className="py-2 pr-3" colSpan={anyBatch ? 5 : 4}>
                       Total
                     </td>
-                    <td className="py-2 text-right tabular-nums">{money(m.totalValue)}</td>
+                    <td data-label="Value" className="py-2 text-right tabular-nums">{money(m.totalValue)}</td>
                   </tr>
                 </tfoot>
               ) : null}

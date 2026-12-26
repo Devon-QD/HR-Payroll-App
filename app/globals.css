@@ -2665,7 +2665,7 @@ a.nx-home-status:focus-visible {
     clip-path: inset(50%);
   }
   .phone-cards > tbody > tr,
-  .phone-cards > tfoot > tr { padding: 0.75rem 1rem; }
+  .phone-cards > tfoot > tr { display: flex; flex-direction: column; padding: 0.75rem 1rem; }
   .phone-cards > * > tr > td,
   .phone-cards > * > tr > th {
     position: static !important;
@@ -2693,5 +2693,7 @@ a.nx-home-status:focus-visible {
   }
   /* Everything in the cell stays in the value column. */
   .phone-cards > * > tr > [data-label]:not([data-label=""]) > * { grid-column: 2; justify-self: start; text-align: left; }
+  /* The heading comes first, also where its column is further along. */
+  .phone-cards > * > tr > :not([data-label]) { order: -1; }
   .phone-cards > * > tr > td:empty { display: none; }
 }

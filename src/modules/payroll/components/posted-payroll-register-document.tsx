@@ -193,7 +193,7 @@ export function PostedPayrollRegisterDocument({
               >
                 {showSlipMeta ? (
                   <>
-                    <td className="px-3 py-2.5 text-muted-foreground">
+                    <td data-label="Period" className="px-3 py-2.5 text-muted-foreground">
                       {row.periodName ?? "—"}
                     </td>
                     <td data-label="Run" className="px-3 py-2.5">
