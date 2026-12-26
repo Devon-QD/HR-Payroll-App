@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.256.0",
+    "title": "Reminders before documents run out",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Reminders before a licence, permit, certificate or training runs out.** The person and HR are told 60, 30 and 7 days before, on the day, then every week until there is a new copy. Reminders are in the app only, not by email.",
+                "children": []
+              },
+              {
+                "text": "**Expiring documents works as a list to clear.** HR sees what has run out, what is next and when each person was last reminded, and adds the new copy on the same page. A new copy can be undone, and a document can be marked not needed.",
+                "children": []
+              },
+              {
+                "text": "**The old copy stays in the file.** It is marked Replaced. A required document it filled is now filled by the new one.",
+                "children": []
+              },
+              {
+                "text": "**People can add their own new copy from a phone.** The reminder and To do open one short page: new date, number and a photo. HR sees both copies.",
+                "children": []
+              },
+              {
+                "text": "**Home, To do and the calendar show them to HR** from 30 days before. The calendar has its own switch, Documents running out.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Employment setup → Document expiry reminders** sets the first reminder, the later ones and who is told. Their manager can be included, and sees only the name and date.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-26",
+    "live": false
+  },
+  {
     "version": "v0.255.0",
     "title": "A gratuity is marked paid only when it was paid",
     "sections": [
