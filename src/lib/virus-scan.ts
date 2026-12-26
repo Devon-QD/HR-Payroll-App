@@ -97,3 +97,38 @@ export async function assertCleanUpload(bytes: Uint8Array): Promise<void> {
     throw new Error("This file was blocked: the virus scanner found a threat in it. It was not saved.");
   }
 }
+
+const text = (value: string) => new TextEncoder().encode(value);
+
+/** The smallest file of each kind people upload, so each kind's rules are read. */
+const WARM_UP_FILES = [
+  text("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"),
+  Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Uint8Array.from([0x50, 0x4b, 0x05, 0x06, ...new Array<number>(18).fill(0)]), // an empty zip: Word and Excel files are zips
+];
+const WARM_FOR_MS = 10 * 60_000;
+
+let warmUntil = 0;
+let warming: Promise<void> | null = null;
+
+/**
+ * Wakes the scanner before a file arrives. Its virus list is close to 1 GB and
+ * the server moves it to disk after a quiet spell, so the first scan waits for
+ * it to be read back; starting while the person still fills in the form hides
+ * most of that wait. Safe to call often, never throws, and the upload is still
+ * scanned as usual.
+ */
+export function warmScanner(config = scannerConfig(), now = Date.now()): Promise<void> {
+  if (!config || now < warmUntil) return Promise.resolve();
+  warming ??= (async () => {
+    try {
+      for (const file of WARM_UP_FILES) await scanBytes(file, config);
+      warmUntil = Date.now() + WARM_FOR_MS;
+    } catch (error) {
+      console.warn("[virus-scan] warm-up:", error instanceof Error ? error.message : error);
+    } finally {
+      warming = null;
+    }
+  })();
+  return warming;
+}

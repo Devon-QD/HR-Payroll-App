@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
 import { installToastDurations, TOAST_DURATIONS } from "@/src/core/toast";
 import { AuditClientMetadataBinder } from "@/src/components/audit/audit-client-metadata-binder";
+import { UploadWarmUp } from "@/src/components/app/upload-warm-up";
 import { AppShell } from "@/src/components/layout/app-shell";
 import { ApplicationChromeProvider } from "@/src/core/providers/application-chrome-provider";
 import type { OrgTheme } from "@/src/lib/theme/palettes";
@@ -80,6 +81,7 @@ export function AppProviders({
                 {children}
               </AppShell>
               {gate}
+              <UploadWarmUp />
             </>
           )}
           <Toaster

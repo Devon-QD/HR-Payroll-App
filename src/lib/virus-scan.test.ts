@@ -2,7 +2,7 @@ import { createServer, type Server } from "node:net";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { parseClamdReply, scanBytes, scannerConfig, UploadBlockedError } from "@/src/lib/virus-scan";
+import { parseClamdReply, scanBytes, scannerConfig, UploadBlockedError, warmScanner } from "@/src/lib/virus-scan";
 
 let server: Server | null = null;
 afterEach(() => {
@@ -64,5 +64,20 @@ describe("virus scanning", () => {
 
   it("fails closed when the scanner can't be reached", async () => {
     await expect(scanBytes(new Uint8Array([1]), { host: "127.0.0.1", port: 1, timeoutMs: 2000 })).rejects.toThrow(UploadBlockedError);
+  });
+
+  it("wakes the scanner once, however many people ask, and never throws", async () => {
+    // Nothing listening: the upload's own scan reports that, not the warm-up.
+    await expect(warmScanner({ host: "127.0.0.1", port: 1, timeoutMs: 1000 })).resolves.toBeUndefined();
+
+    const config = { host: "127.0.0.1", port: await fakeClamd(), timeoutMs: 5000 };
+    let scans = 0;
+    server!.on("connection", () => scans++);
+    await Promise.all([warmScanner(config), warmScanner(config)]);
+    expect(scans).toBe(3);
+    await warmScanner(config);
+    expect(scans).toBe(3);
+    await warmScanner(config, Date.now() + 11 * 60_000);
+    expect(scans).toBe(6);
   });
 });
