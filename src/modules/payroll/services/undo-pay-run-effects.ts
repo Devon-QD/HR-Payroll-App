@@ -232,6 +232,9 @@ async function releaseGratuities(transaction: Prisma.TransactionClient, run: Run
 }
 
 async function reopenFinalPayTasks(transaction: Prisma.TransactionClient, of: { type: string; ids: string[] }, notes: string): Promise<void> {
+  // Final pay is often the last task, so posting also finished the exit. Money is
+  // owed again, so that exit opens too, unless they have a newer one open.
+  const finished = of.type === "FinalPay";
   const tasks = await transaction.employeeOffboardingTask.findMany({
     where: {
       code: "FINAL_PAY_CHECK",
@@ -239,12 +242,17 @@ async function reopenFinalPayTasks(transaction: Prisma.TransactionClient, of: { 
       relatedEntityType: of.type,
       relatedEntityId: { in: of.ids },
       notes: { startsWith: "Auto-completed:" },
-      case: { status: { in: ["OPEN", "CLEARED"] } },
+      case: { status: { in: finished ? ["OPEN", "CLEARED", "COMPLETED"] : ["OPEN", "CLEARED"] } },
     },
-    select: { id: true, caseId: true },
+    select: { id: true, caseId: true, case: { select: { status: true, employeeId: true } } },
   });
   for (const task of tasks) {
     await lockCase(transaction, task.caseId);
+    if (task.case.status === "COMPLETED") {
+      const newer = await transaction.employeeOffboardingCase.count({ where: { employeeId: task.case.employeeId, status: { in: ["OPEN", "CLEARED"] } } });
+      if (newer > 0) continue;
+      await transaction.employeeOffboardingCase.update({ where: { id: task.caseId }, data: { status: "OPEN", completedAt: null } });
+    }
     await transaction.employeeOffboardingTask.update({
       where: { id: task.id },
       data: { status: "PENDING", completedAt: null, completedByUserId: null, relatedEntityType: null, relatedEntityId: null, notes },

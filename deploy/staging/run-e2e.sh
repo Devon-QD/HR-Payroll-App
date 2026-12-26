@@ -457,6 +457,15 @@ playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e
 # approved in the browser, put on a real run, posted, then the run is deleted
 # again. Everybody else is left out of that run, so only this person changes.
 case "${E2E_SPECS:-staging-final-pay}" in *staging-final-pay*)
+  # What an unfinished earlier run left behind (our own fixed ids only).
+  staging_sql "
+    update hr.employment_contracts set \"terminationDate\" = null where \"isCurrent\" and \"employeeId\" in (select \"employeeId\" from hr.employee_offboarding_cases where id = 'e2e-final-pay-case');
+    delete from payroll.employee_gratuity_settlements where \"employeeId\" in (select \"employeeId\" from hr.employee_offboarding_cases where id = 'e2e-final-pay-case');
+    delete from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case';
+    delete from hr.employee_offboarding_tasks where id = 'e2e-final-pay-task';
+    delete from hr.employee_offboarding_cases where id = 'e2e-final-pay-case';
+    delete from payroll.employee_payroll_recurring_items where id = 'e2e-final-pay-item';
+    delete from payroll.payroll_component_definitions where id = 'e2e-final-pay-loan'" >/dev/null
   fp_month="$(staging_sql "
     select to_char(m, 'YYYY-MM') from generate_series(date_trunc('month', now()) + interval '1 month', now() + interval '14 months', interval '1 month') m
     where not exists (select 1 from payroll.payroll_periods p join payroll.pay_runs r on r.\"payrollPeriodId\" = p.id where p.\"periodKey\" = to_char(m, 'YYYY-MM'))
@@ -508,6 +517,7 @@ case "${E2E_SPECS:-staging-final-pay}" in *staging-final-pay*)
   fp_phase=undo playwright e2e/staging-final-pay.spec.ts
   fp_is "select status from payroll.final_pays where \"offboardingCaseId\" = 'e2e-final-pay-case'" DRAFT "should be back with payroll"
   fp_is "select status from hr.employee_offboarding_tasks where id = 'e2e-final-pay-task'" PENDING "the leaving task should open again"
+  fp_is "select status from hr.employee_offboarding_cases where id = 'e2e-final-pay-case'" OPEN "the leaving process should open again"
   fp_is "select \"remainingBalance\" from payroll.employee_payroll_recurring_items where id = 'e2e-final-pay-item'" 3200.00 "the loan balance should be put back"
   fp_is "select count(*) from payroll.employee_gratuity_settlements where \"contractId\" = '$fp_contract' and status in ('CALCULATED', 'ESTIMATED') and \"approvedAt\" is null" 1 "gratuity should be waiting again"
   fp_phase=""

@@ -143,9 +143,12 @@ export function loanLineAmount(deductions: readonly FigureLine[], name: string):
   return deductions.filter((line) => line.label === name && deductionCode(line as never) === "RECURRING_DEDUCTION").reduce((sum, line) => sum + line.amount, 0);
 }
 
+/** A line added on the final pay page carries the note "Final pay"; say what that means. */
+const lineDetail = (detail: string | null | undefined) => (detail?.endsWith("· Final pay") ? "Added by payroll" : (detail ?? null));
+
 export type FinalPayRow = { key: string; name: string; how: string | null; /** Null while it is not chosen yet. */ amount: number | null };
 
-const plain = (value: number) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const plainMoney = (value: number) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** "15 Jan". */
 export function shortDay(iso: string): string {
@@ -165,7 +168,7 @@ export function finalPayRows(input: {
     const code = earningCode(line);
     const name =
       code === "BASE_SALARY" && input.days ? `Salary, ${shortDay(input.days.from)} to ${shortDay(input.days.to)}` : code === "GRATUITY" ? "Gratuity" : line.label;
-    return { key: `pay-${index}`, name, how: code === "GRATUITY" ? (gratuity?.how ?? null) : (line.detail ?? null), amount: line.amount };
+    return { key: `pay-${index}`, name, how: code === "GRATUITY" ? (gratuity?.how ?? null) : lineDetail(line.detail), amount: line.amount };
   });
   const hasGratuity = figures.earnings.some((line) => earningCode(line) === "GRATUITY");
   if (gratuity && !hasGratuity && (gratuity.undecided || gratuity.choice === "NONE")) {
@@ -184,7 +187,7 @@ export function finalPayRows(input: {
     return {
       key: `off-${index}`,
       name: line.label === STATUTORY_LABELS.PAYE ? "PAYE" : line.label === STATUTORY_LABELS.NIS_EMPLOYEE ? "NIS" : line.label,
-      how: loan ? (loan.choice === "ALL" ? "All that is owed" : "Usual monthly amount") : (line.detail ?? null),
+      how: loan ? (loan.choice === "ALL" ? "All that is owed" : "Usual monthly amount") : code === "RECURRING_DEDUCTION" ? null : lineDetail(line.detail),
       amount: line.amount,
     };
   });
@@ -198,7 +201,7 @@ export function finalPayRows(input: {
 /** What each loan choice means in money. */
 export function loanChoiceDetail(choice: FinalPayLoanChoice, loan: { owed: number; usual: number }, firstName: string): string {
   const usual = Math.min(loan.usual, loan.owed);
-  if (choice === "ALL") return `${plain(loan.owed)}, if ${firstName} agreed`;
-  if (choice === "USUAL") return loan.owed - usual > 0 ? `${plain(usual)}. ${plain(loan.owed - usual)} stays owed` : `${plain(usual)}. Nothing stays owed`;
-  return `${plain(loan.owed)} stays owed`;
+  if (choice === "ALL") return `${plainMoney(loan.owed)}, if ${firstName} agreed`;
+  if (choice === "USUAL") return loan.owed - usual > 0 ? `${plainMoney(usual)}. ${plainMoney(loan.owed - usual)} stays owed` : `${plainMoney(usual)}. Nothing stays owed`;
+  return `${plainMoney(loan.owed)} stays owed`;
 }

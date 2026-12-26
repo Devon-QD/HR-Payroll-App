@@ -83,7 +83,7 @@ export type FinalPayWorking = NonNullable<Awaited<ReturnType<typeof workOutFinal
 
 function gratuityHow(row: { formulaKind: string; ratePercent: number; months: number; earnings: number }): string {
   return row.formulaKind === "PCT_OF_TERM_EARNINGS"
-    ? `${row.ratePercent}% of ${money(row.earnings)} earned over ${row.months} months`
+    ? `${row.ratePercent}% of ${money(row.earnings)} earned on this contract`
     : `By the gratuity policy, for ${row.months} months`;
 }
 

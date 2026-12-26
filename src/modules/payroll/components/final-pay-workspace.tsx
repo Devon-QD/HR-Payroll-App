@@ -143,7 +143,7 @@ function PayTable({ name, rows, total, amount, onRemove }: { name: string; rows:
                   {remove ? <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove ${row.name}`} onClick={remove}><Trash2 /></Button> : null}
                 </span>
               </th>
-              <td className="border-t border-border px-3.5 py-2.5 text-right align-middle tabular-nums">{row.amount == null ? "–" : money(row.amount)}</td>
+              <td className="border-t border-b-0 border-border px-3.5 py-2.5 text-right align-middle tabular-nums">{row.amount == null ? "–" : money(row.amount)}</td>
             </tr>
           );
         })}

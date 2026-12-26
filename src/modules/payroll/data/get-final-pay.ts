@@ -7,7 +7,7 @@ import { isOutstanding } from "@/src/modules/assets/lib/exit-assets";
 import { isOnPayrollApproverRoute, payrollTwoPersonRule } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { EXIT_REASONS } from "@/src/modules/hr/lib/exit-reasons";
 import { findBackPay } from "@/src/modules/payroll/data/get-back-pay";
-import { finalPayRows, finalPayStateLabel, finalPaySteps, listWords, parseLoanChoices, toFinalPayFigures, type FinalPayRow, type FinalPayStatus } from "@/src/modules/payroll/lib/final-pay";
+import { finalPayRows, plainMoney, finalPayStateLabel, finalPaySteps, listWords, parseLoanChoices, toFinalPayFigures, type FinalPayRow, type FinalPayStatus } from "@/src/modules/payroll/lib/final-pay";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import { finalPayApproverProblem, workOutFinalPay, type FinalPayWorking } from "@/src/modules/payroll/services/final-pay";
 import { todayIsoDate } from "@/src/lib/today";
@@ -269,7 +269,7 @@ export async function getFinalPayStatement(organizationId: string, of: { caseId:
     prisma.employmentContract.findFirst({
       where: { employeeId: row.employeeId, startDate: { lte: row.offboardingCase.lastWorkingDate }, status: { in: ["ACTIVE", "TERMINATED", "EXPIRED"] } },
       orderBy: { startDate: "desc" },
-      select: { jobTitle: true, startDate: true, gratuitySettlement: { select: { ratePercent: true, serviceYears: true, contractMonths: true, formulaKind: true } } },
+      select: { jobTitle: true, startDate: true, gratuitySettlement: { select: { ratePercent: true, eligibleGrossEarnings: true, formulaKind: true } } },
     }),
     userNames([row.sentByUserId, row.approvedByUserId]),
   ]);
@@ -285,7 +285,7 @@ export async function getFinalPayStatement(organizationId: string, of: { caseId:
     figures: toFinalPayFigures(payslip),
     days: { from: contractStart > monthStart ? contractStart : monthStart, to: lastDay },
     gratuity: settlement
-      ? { choice: null, undecided: false, how: settlement.formulaKind === "PCT_OF_TERM_EARNINGS" ? `${settlement.serviceYears != null ? Math.round(Number(settlement.serviceYears) * 1200) / 100 : settlement.contractMonths} months at ${Number(settlement.ratePercent)}%` : null }
+      ? { choice: null, undecided: false, how: settlement.formulaKind === "PCT_OF_TERM_EARNINGS" ? `${Number(settlement.ratePercent)}% of ${plainMoney(Number(settlement.eligibleGrossEarnings))} earned` : null }
       : null,
     loans: [],
   });

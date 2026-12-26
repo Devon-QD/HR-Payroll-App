@@ -62,7 +62,7 @@ test("decide, send, send back, approve", async ({ page, browser }) => {
   await expect(task).toBeVisible();
   await expect(task.getByRole("button", { name: "Mark done" })).toHaveCount(0);
   await shot(page, "1-leaving");
-  await card.getByRole("link", { name: "Open final pay" }).click();
+  await card.getByRole("button", { name: "Open final pay" }).click();
   await page.waitForURL((url) => url.pathname === PAGE);
 
   // Nothing can be sent until both are chosen.
@@ -116,11 +116,13 @@ test("decide, send, send back, approve", async ({ page, browser }) => {
   await other.goto(PAGE);
   await expect(other.getByTestId("final-pay-chosen")).toContainText("Take all of it");
   await expect(other.getByTestId("final-pay-chosen")).toContainText("Signed letter, 5 Jan");
+  await expect(other.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
   await noSideScroll(other);
   await shot(other, "5-approve-phone");
   await other.getByRole("button", { name: "Send back" }).click();
   await other.getByLabel("What should change").fill("Please confirm the letter is on file");
   await other.getByRole("dialog").getByRole("button", { name: "Send back" }).click();
+  await expect(other.getByRole("dialog")).toHaveCount(0, SETTLE);
   await expect(other.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0, SETTLE);
 
   await page.reload();
@@ -168,13 +170,15 @@ test("the pay run pays it and the statement shows it", async ({ page, browser })
   await signIn(page, ADMIN);
   await page.goto(`/payroll/runs/${RUN}`);
   await page.getByRole("button", { name: "Post paysheet" }).first().click();
-  await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: "Post paysheet" }).click();
-  await expect(page.getByRole("button", { name: "Post paysheet" })).toHaveCount(0, { timeout: 90_000 });
+  const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await confirm.getByRole("button", { name: "Post paysheet" }).click();
+  await expect(confirm).toHaveCount(0, { timeout: 90_000 });
+  await expect(page.getByRole("button", { name: /Post paysheet|Posting…/ })).toHaveCount(0, { timeout: 90_000 });
 
   await page.goto(PAGE);
   await expect(total(page)).toContainText("Paid, TTD");
   await shot(page, "8-paid");
-  await page.getByRole("link", { name: "Open statement" }).click();
+  await page.getByRole("button", { name: "Open statement" }).click();
   const statement = page.getByTestId("final-pay-statement");
   await expect(statement).toContainText("Staff loan, now fully paid");
   await expect(statement).toContainText("Thank you payment");
@@ -198,7 +202,7 @@ test("the leaver sees their statement once released, and deleting the run puts e
   if (LEAVER) {
     const own = await phone(browser, LEAVER);
     await own.goto("/me/payslips");
-    await own.getByRole("link", { name: "Open statement" }).click();
+    await own.getByRole("button", { name: "Open statement" }).click();
     await expect(own.getByTestId("final-pay-statement")).toContainText("Before deductions");
     await noSideScroll(own);
     await shot(own, "10-statement-phone");
