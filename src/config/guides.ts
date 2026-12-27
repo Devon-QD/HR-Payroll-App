@@ -168,7 +168,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
           "It saves as you type and is then sent for review instead of creating the record.",
           "Someone else in HR approves it under People → Drafts, which creates the record, or returns it with a note.",
           "Approving a new or returning person starts their onboarding, unless the entry says not to. Nothing is sent to people who already work here.",
-          "A returned entry reopens with what you typed (Fix and resubmit); you can't approve your own.",
+          "A returned entry reopens with what you typed (Fix and resubmit); you can't approve your own, unless nobody else has ever had HR access, as when you first set up.",
         ],
         link: { label: "New people to review", href: "/people/drafts" },
       },

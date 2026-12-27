@@ -41,6 +41,10 @@ describe("record drafts", () => {
     expect(draftReviewBlocker(draft, { userId: "u2", can: hr })).toBeNull();
     expect(draftReviewBlocker(draft, { userId: "u1", can: hr })).toMatch(/other than/);
     expect(draftReviewBlocker(draft, { userId: "u2", can: () => false })).toMatch(/Only HR/);
+    // A new install: nobody else can approve a person yet. Assets always wait for a second person.
+    expect(draftReviewBlocker(draft, { userId: "u1", can: hr, onlyApprover: true })).toBeNull();
+    expect(draftReviewBlocker(draft, { userId: "u1", can: () => false, onlyApprover: true })).toMatch(/Only HR/);
+    expect(draftReviewBlocker({ ...draft, kind: "ASSET" }, { userId: "u1", can: () => true, onlyApprover: true })).toMatch(/other than/);
     expect(draftReviewBlocker({ ...draft, kind: "ASSET" }, { userId: "u2", can: hr })).toMatch(/asset managers/);
     expect(draftReviewBlocker({ ...draft, status: "APPROVED" }, { userId: "u2", can: hr })).toMatch(/isn't waiting/);
   });

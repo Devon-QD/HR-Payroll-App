@@ -80,15 +80,21 @@ export function draftValue(payload: DraftPayload, key: string): string {
   return first(payload, key);
 }
 
-/** Why this person can't approve or return the draft, or null when they can. */
+/**
+ * Why this person can't approve or return the draft, or null when they can.
+ * `onlyApprover`: nobody else in the organisation could approve a new person.
+ * Without it the first person after the administrator could never be added.
+ */
 export function draftReviewBlocker(
   draft: { kind: DraftKind; status: string; createdByUserId: string },
-  reviewer: { userId: string; can: (code: string) => boolean },
+  reviewer: { userId: string; can: (code: string) => boolean; onlyApprover?: boolean },
 ): string | null {
   if (draft.status !== "SUBMITTED") return "This draft isn't waiting for review.";
   if (!reviewer.can(DRAFT_PERMISSIONS[draft.kind].approve)) {
     return draft.kind === "EMPLOYEE" ? "Only HR can approve new people." : "Only asset managers can approve new assets.";
   }
+  // The first people on a new install: there is nobody else to ask yet.
+  if (draft.kind === "EMPLOYEE" && reviewer.onlyApprover) return null;
   if (draft.createdByUserId === reviewer.userId) return "Someone other than the person who entered it approves it.";
   return null;
 }
