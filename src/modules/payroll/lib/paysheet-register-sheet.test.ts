@@ -165,7 +165,7 @@ describe("payroll register sheet", () => {
       expect(cell.formula).toBe(`SUM(${letter}${first}:${letter}${totals - 1})`);
       expect(cell.result).toBe(data.totals[key]);
     });
-    expect(sheet.getRow(totals).getCell(2).value).toBe("TOTAL");
+    expect(sheet.getRow(totals).getCell(2).value).toBe("Total");
   });
 
   it("takes the header figures from the totals row", async () => {
@@ -236,12 +236,12 @@ describe("payroll register sheet", () => {
     workbook.worksheets.forEach((sheet, index) => {
       const colours = new Set<string | undefined>();
       const texts: string[] = [];
-      for (let r = 1; r <= 8; r += 1) {
+      for (let r = 1; r <= 11; r += 1) {
         sheet.getRow(r).eachCell((cell) => {
           if (typeof cell.value === "string") texts.push(cell.value);
         });
       }
-      sheet.getRow(8).eachCell((cell) =>
+      sheet.getRow(12).eachCell((cell) =>
         colours.add((cell.fill as { fgColor?: { argb?: string } }).fgColor?.argb),
       );
       expect(texts, sheet.name).toContain(titles[index]);
@@ -249,9 +249,9 @@ describe("payroll register sheet", () => {
       expect(texts.some((value) => /Generated .+ by Jane Doe$/.test(value)), sheet.name).toBe(true);
       expect([...colours], sheet.name).toEqual(["FF1F3C75"]);
       expect(sheet.getImages(), sheet.name).toHaveLength(1);
-      expect(sheet.pageSetup.printTitlesRow).toBe("8:9");
+      expect(sheet.pageSetup.printTitlesRow).toBe("11:12");
       expect(sheet.headerFooter.oddFooter).toContain("by Jane Doe");
-      expect(sheet.views[0]).toMatchObject({ state: "frozen", xSplit: 2, ySplit: 9 });
+      expect(sheet.views[0]).toMatchObject({ state: "frozen", xSplit: 2, ySplit: 12 });
     });
   });
 
@@ -261,9 +261,9 @@ describe("payroll register sheet", () => {
       { ...data.nisRows[0]!, weeksInPeriod: 2, activeWeekSlots: [false, true, false, true, false] },
     ];
     const { workbook } = await open(data);
-    const line = workbook.getWorksheet("NIS contributions")!.getRow(10);
+    const line = workbook.getWorksheet("NIS contributions")!.getRow(13);
     expect([9, 10, 11, 12, 13].map((c) => line.getCell(c).value)).toEqual([0, 57.85, 0, 57.85, 0]);
-    expect(line.getCell(19).formula).toBe("SUM(I10:M10)");
+    expect(line.getCell(19).formula).toBe("SUM(I13:M13)");
     expect(line.getCell(19).result).toBe(115.7);
     expect(line.getCell(20).result).toBe(231.4);
     expect(line.getCell(21).result).toBe(347.1);

@@ -3,7 +3,6 @@ import { APP_TIME_ZONE } from "@/src/lib/today";
 import {
   applyCorporateColumnWidths,
   applyCorporatePageSetup,
-  corporateNumberFormat,
   corporatePalette,
   corporateTotalsRow,
   writeCorporateHeader,
@@ -14,11 +13,16 @@ import {
   type CorporateColumnGroup,
   type CorporateColumnKind,
   type CorporateReportBranding,
+  type CorporateTile,
+  CORPORATE_TILE_INTEGER_FORMAT,
+  CORPORATE_TILE_MONEY_FORMAT,
+  CORPORATE_TILE_NUMBER_FORMAT,
 } from "@/src/lib/xlsx-corporate-report";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 import type {
   ReportExportColumn,
   ReportExportColumnKind,
+  ReportExportMetadataLine,
   ReportExportTable,
 } from "@/src/modules/reports/lib/report-export-table";
 import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
@@ -155,34 +159,115 @@ function fillPageWidth(sheet: Worksheet, columnCount: number) {
   const total = widths.reduce((sum, width) => sum + width, 0);
   const target = columnCount <= 4 ? PAGE_WIDTH * 0.75 : PAGE_WIDTH;
   if (total >= target) return;
+  if (columnCount === 2 && widths[0]! <= target * 0.45) {
+    // The first column stays under the logo, the second under the title band.
+    sheet.getColumn(1).width = target * 0.45;
+    sheet.getColumn(2).width = target * 0.55;
+    return;
+  }
   widths.forEach((width, index) => {
     sheet.getColumn(index + 1).width = width * (target / total);
   });
 }
 
-/** Where the right-hand block starts, so its wording fits; and how many figures fit. */
-function placeRightBlock(widths: number[], reference: string, labels: string[]) {
-  const count = widths.length;
-  const sum = (from: number, to: number) =>
-    widths.slice(from - 1, to).reduce((total, width) => total + width, 0);
-  const minLeft = sum(1, count) * 0.45;
+const TILE_FORMATS: Partial<Record<CorporateColumnKind, string>> = {
+  money: CORPORATE_TILE_MONEY_FORMAT,
+  number: CORPORATE_TILE_NUMBER_FORMAT,
+  integer: CORPORATE_TILE_INTEGER_FORMAT,
+};
 
-  for (let shown = labels.length; shown >= 0; shown -= 1) {
-    for (let start = count; start >= 2; start -= 1) {
-      if (sum(1, start - 1) < minLeft) break;
-      if (sum(start, count) < reference.length * 1.3 + 2) continue;
-      if (shown === 0) return { rightFromCol: start, shown };
-      const span = Math.floor((count - start + 1) / shown);
-      if (span < 1) continue;
-      const first = count - span * shown + 1;
-      const fits = Array.from({ length: shown }, (_, index) => first + index * span).every(
-        (from, index) =>
-          sum(from, from + span - 1) >= Math.max(16, labels[index]!.length + 2),
-      );
-      if (fits) return { rightFromCol: start, shown };
-    }
+const MAX_TILES = 4;
+
+/**
+ * The report's main figures: its summary totals (or its first totals), or the
+ * first figures of a list of measures. Every number reads its own cell in the
+ * table, so a tile can never disagree with it. Reports without figures show
+ * how many records there are and the facts they cover.
+ */
+function reportTiles(
+  table: ReportExportTable,
+  columns: CorporateColumn<Row>[],
+  hasTotals: boolean,
+  subtotalCount: number,
+  facts: ReportExportMetadataLine[],
+): { tiles: CorporateTile[]; usedFacts: number } {
+  if (table.rows.length === 0) return { tiles: [], usedFacts: 0 };
+
+  const measure = table.columns.findIndex((column) => column.key === "measure");
+  const figure = table.columns.findIndex((column) => column.key === table.emphasis);
+  if (measure >= 0 && figure >= 0) {
+    const tiles = table.rows.flatMap((row, index): CorporateTile[] => {
+      const value = columns[figure]!.value(row);
+      const label = String(row.measure ?? "");
+      if (typeof value !== "number" || !label) return [];
+      return [
+        {
+          label,
+          value,
+          formula: (tableStart) =>
+            `${xlsxColumnLetter(figure + 1)}${tableStart + 2 + index}`,
+          numFmt: Number.isInteger(value)
+            ? CORPORATE_TILE_INTEGER_FORMAT
+            : CORPORATE_TILE_MONEY_FORMAT,
+          optional: true,
+        },
+      ];
+    });
+    return { tiles: tiles.slice(0, MAX_TILES), usedFacts: 0 };
   }
-  return { rightFromCol: Math.max(2, count), shown: 0 };
+
+  const count: CorporateTile[] =
+    table.countLabel === null
+      ? []
+      : [
+          {
+            label: table.countLabel ?? "Records",
+            value: table.rows.length,
+            numFmt: CORPORATE_TILE_INTEGER_FORMAT,
+            optional: true,
+          },
+        ];
+  const totals = hasTotals
+    ? columns.flatMap((column, index) =>
+        column.total != null &&
+        (table.summary == null || table.summary.includes(table.columns[index]!.key))
+          ? [{ column, index }]
+          : [],
+      )
+    : [];
+  if (totals.length > 0) {
+    return {
+      tiles: [
+        ...count,
+        ...totals.slice(0, MAX_TILES - 1).map(
+          ({ column, index }): CorporateTile => ({
+            label: column.header,
+            value: column.total!,
+            formula: (tableStart) =>
+              `${xlsxColumnLetter(index + 1)}${
+                corporateTotalsRow(tableStart, table.rows.length) + subtotalCount
+              }`,
+            numFmt: TILE_FORMATS[column.kind],
+          }),
+        ),
+      ],
+      usedFacts: 0,
+    };
+  }
+  const shown = facts.slice(0, MAX_TILES - 1);
+  // A count alone is no summary; it joins the small line instead.
+  if (shown.length === 0) return { tiles: [], usedFacts: 0 };
+  return {
+    tiles: [
+      ...count,
+      ...shown.map((line) => ({
+        label: line.label,
+        value: displayDate(line.value),
+        optional: true,
+      })),
+    ],
+    usedFacts: shown.length,
+  };
 }
 
 function buildGroups(table: ReportExportTable): {
@@ -217,6 +302,8 @@ function buildGroups(table: ReportExportTable): {
     const corporate: CorporateColumn<Row> = {
       header,
       plainWhole: column.plainWhole,
+      bar: column.bar,
+      quiet: header === "Emp. no.",
       kind: KINDS[kind],
       value: (row) => cellValue(row[column.key], kind),
       // Short headings stay on one line, clear of their neighbours.
@@ -262,78 +349,50 @@ function appendReportSheet(
   const subtotals = table.rows.length > 0 ? (table.subtotalRows ?? []) : [];
   applyCorporateColumnWidths(sheet, columns, [...table.rows, ...subtotals]);
   fillPageWidth(sheet, columns.length);
-  const widths = sheetColumnWidths(sheet, columns.length);
 
   const previewLabel = table.previewLabel ?? null;
-  // Header rows: optional preview bar, 2 name, rule, 3 title, spacer.
-  const tableStart = (previewLabel ? 1 : 0) + 8;
-  const totalsRow = corporateTotalsRow(tableStart, table.rows.length) + subtotals.length;
-
   const { reference, usedLabels } = reportReference(table);
-  const figures = hasTotals
-    ? columns.flatMap((column, index) =>
-        column.total != null && table.summary?.includes(table.columns[index]!.key)
-          ? [{ column, index }]
-          : [],
-      )
-    : [];
-  const { rightFromCol, shown } = placeRightBlock(
-    widths,
-    reference,
-    figures.map(({ column }) => column.header),
-  );
-  const leftWidth = widths.slice(0, rightFromCol - 1).reduce((sum, width) => sum + width, 0);
-
-  const facts = (table.metadata ?? [])
-    .filter((line) => !usedLabels.has(line.label))
-    .map((line) => `${line.label}: ${displayDate(line.value)}`);
+  const facts = (table.metadata ?? []).filter((line) => !usedLabels.has(line.label));
   if (
     columns.some((column) => column.kind === "money") &&
-    !facts.some((fact) => fact.startsWith("Currency:")) &&
+    !facts.some((fact) => fact.label === "Currency") &&
     !table.columns.some((column) => column.key === "currency")
   ) {
-    facts.push(
-      `Currency: ${table.columns.find((column) => column.currency)?.currency ?? "TTD"}`,
-    );
+    facts.push({
+      label: "Currency",
+      value: table.columns.find((column) => column.currency)?.currency ?? "TTD",
+    });
   }
-  if (facts.length === 0) {
-    facts.push(`${table.rows.length} ${table.rows.length === 1 ? "record" : "records"}`);
-  }
-  // The line under the title holds what fits; the rest joins the small line.
-  let onSubtitle = 1;
-  while (
-    onSubtitle < facts.length &&
-    facts.slice(0, onSubtitle + 1).join(" · ").length * 1.1 < leftWidth
-  ) {
-    onSubtitle += 1;
-  }
-  const [subtitle, rest] =
-    facts[0]!.length * 1.1 < leftWidth
-      ? [facts.slice(0, onSubtitle).join(" · "), facts.slice(onSubtitle)]
-      : ["", facts];
+  // The first fact stands under the title; each fact is said once.
+  const [lead, ...others] = facts;
+  const { tiles, usedFacts } = reportTiles(
+    table,
+    columns,
+    hasTotals,
+    subtotals.length,
+    others,
+  );
+  const wording = (line: ReportExportMetadataLine) =>
+    `${line.label}: ${displayDate(line.value)}`;
 
-  const nextRow = writeCorporateHeader(workbook, sheet, {
+  const tableStart = writeCorporateHeader(workbook, sheet, {
     branding,
     palette,
     columnCount: columns.length,
-    rightFromCol,
     title: table.title,
-    titleSize: Math.max(12, Math.min(20, Math.floor((leftWidth / table.title.length) * 10.5))),
     reference,
     confidentiality: CONFIDENTIALITY,
-    subtitle,
-    details: [...rest, generated].join(" · "),
+    subtitle: lead ? wording(lead) : "",
+    details: [
+      ...(tiles.length === 0 && table.rows.length > 0 && table.countLabel !== null
+        ? [`${table.rows.length} ${table.rows.length === 1 ? "record" : "records"}`]
+        : []),
+      ...others.slice(usedFacts).map(wording),
+      generated,
+    ],
     previewLabel,
-    summary: figures.slice(0, shown).map(({ column, index }) => ({
-      label: column.header,
-      formula: `${xlsxColumnLetter(index + 1)}${totalsRow}`,
-      result: column.total!,
-      numFmt: corporateNumberFormat(column.kind),
-    })),
+    tiles,
   });
-  if (nextRow !== tableStart) {
-    throw new Error(`${table.title}: header layout is out of step.`);
-  }
 
   const nameIndex = table.columns.findIndex((column) =>
     /^(employee|display|assignee|custodian)Name$/.test(column.key),
@@ -381,48 +440,57 @@ function uniqueSheetName(name: string, used: Set<string>): string {
   return candidate;
 }
 
-/**
- * Report workbook in the shared corporate style: one sheet per table, with
- * the payslip logo, who generated it, filters and print setup.
- */
-export async function buildStyledReportXlsx(input: {
-  tables: ReportExportTable[];
+type ReportSigning = {
   branding?: CorporateReportBranding | null;
   generatedBy?: string | null;
   generatedAt?: Date;
-}): Promise<Buffer> {
-  if (input.tables.length === 0) {
-    throw new Error("At least one report table is required.");
-  }
+};
 
-  // Lazy-load ExcelJS so export routes boot without compiling the full package.
-  const ExcelJS = (await import("exceljs")).default;
-  const generatedAt = input.generatedAt ?? new Date();
-  const branding = input.branding ?? {
-    organizationName: productBrand.name,
-    logo: null,
-    primaryColor: null,
-  };
-
-  const workbook = new ExcelJS.Workbook();
-  workbook.creator = input.generatedBy || branding.organizationName;
-  workbook.created = generatedAt;
-
+/** Adds report sheets to a workbook that also holds other sheets. */
+export function addReportSheets(
+  workbook: import("exceljs").Workbook,
+  tables: ReportExportTable[],
+  signing: ReportSigning,
+) {
+  const generatedAt = signing.generatedAt ?? new Date();
   const context: ReportContext = {
-    branding,
+    branding: signing.branding ?? {
+      organizationName: productBrand.name,
+      logo: null,
+      primaryColor: null,
+    },
     generated: `Generated ${formatReportGeneratedAt(generatedAt)}${
-      input.generatedBy ? ` by ${input.generatedBy}` : ""
+      signing.generatedBy ? ` by ${signing.generatedBy}` : ""
     }`,
   };
-  const usedNames = new Set<string>();
-  for (const table of input.tables) {
+  workbook.creator = signing.generatedBy || context.branding.organizationName;
+  workbook.created = generatedAt;
+
+  const usedNames = new Set(workbook.worksheets.map((sheet) => sheet.name.toLowerCase()));
+  for (const table of tables) {
     appendReportSheet(
       workbook,
       { ...table, sheetName: uniqueSheetName(table.sheetName ?? table.title, usedNames) },
       context,
     );
   }
+}
 
+/**
+ * Report workbook in the shared corporate style: one sheet per table, with
+ * the payslip logo, who generated it, filters and print setup.
+ */
+export async function buildStyledReportXlsx(
+  input: { tables: ReportExportTable[] } & ReportSigning,
+): Promise<Buffer> {
+  if (input.tables.length === 0) {
+    throw new Error("At least one report table is required.");
+  }
+
+  // Lazy-load ExcelJS so export routes boot without compiling the full package.
+  const ExcelJS = (await import("exceljs")).default;
+  const workbook = new ExcelJS.Workbook();
+  addReportSheets(workbook, input.tables, input);
   return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 

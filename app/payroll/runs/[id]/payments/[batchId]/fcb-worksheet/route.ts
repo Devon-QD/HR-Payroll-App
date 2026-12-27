@@ -1,3 +1,4 @@
+import { getCorporateReportBranding } from "@/src/modules/reports/data/get-corporate-report-branding";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -173,6 +174,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     periodEnd.toISOString().slice(0, 10);
 
   const buffer = await buildFirstCitizensManualWorkbook({
+    branding: await getCorporateReportBranding(batch.organizationId),
     entries,
     control: {
       organizationName: batch.payRun.organization.name,

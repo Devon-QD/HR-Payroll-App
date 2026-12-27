@@ -86,7 +86,7 @@ describe("report workbook", () => {
   it("totals the rows without counting subtotals twice", async () => {
     const sheet = (await open([payroll])).worksheets[0]!;
     const first = rowWith(sheet, "Ann Bee").number;
-    const total = rowWith(sheet, "TOTAL");
+    const total = rowWith(sheet, "Total");
     expect(total.number).toBe(first + 3);
     expect(total.getCell(5).value).toEqual({
       formula: `SUM(E${first}:E${first + 1})`,
@@ -106,7 +106,7 @@ describe("report workbook", () => {
     const sheet = (
       await open([{ ...payroll, subtotalRows: [], totalsRow: { grossPay: 999 } }])
     ).worksheets[0]!;
-    expect(rowWith(sheet, "TOTAL").getCell(5).value).toBe(999);
+    expect(rowWith(sheet, "Total").getCell(5).value).toBe(999);
   });
 
   it("never adds different currencies together", async () => {
@@ -122,9 +122,9 @@ describe("report workbook", () => {
         { currency: "USD", net: 7 },
       ],
     };
-    expect(allText((await open([table])).worksheets[0]!)).not.toContain("TOTAL");
+    expect(allText((await open([table])).worksheets[0]!)).not.toMatch(/^Total$/m);
     const single = { ...table, rows: [{ currency: "TTD", net: 5 }] };
-    expect(allText((await open([single])).worksheets[0]!)).toContain("TOTAL");
+    expect(allText((await open([single])).worksheets[0]!)).toMatch(/^Total$/m);
   });
 
   it("says so when a report is empty", async () => {
@@ -228,7 +228,7 @@ describe("summary reports", () => {
         },
       ],
     } as unknown as Parameters<typeof buildJournalExportTables>[0]);
-    const total = rowWith((await open(tables)).worksheets[0]!, "TOTAL");
+    const total = rowWith((await open(tables)).worksheets[0]!, "Total");
     const results = (total.values as unknown[])
       .filter((value): value is { result: number } => typeof value === "object" && value !== null && "result" in value)
       .map((value) => value.result);

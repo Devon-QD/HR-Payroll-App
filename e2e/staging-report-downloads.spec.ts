@@ -177,7 +177,7 @@ test("every report downloads as a branded workbook with the same rows as its CSV
     csvRows.forEach((csvRow, index) => {
       csvRow.forEach((value, column) => {
         const cell = sheet.getRow(first + index).getCell(column + 1);
-        if (!sameValue(value, cell) && !(cell.value === "TOTAL" && /^total$/i.test(value))) {
+        if (!sameValue(value, cell) && !(cell.value === "Total" && /^total$/i.test(value))) {
           problems.push(`${report.page} row ${index + 1} column ${column + 1}: CSV and Excel differ`);
         }
       });

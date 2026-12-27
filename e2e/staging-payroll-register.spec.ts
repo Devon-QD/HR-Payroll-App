@@ -49,7 +49,7 @@ test("every pay run's register adds up", async ({ page }) => {
     let total = 0;
     sheet.eachRow((row, number) => {
       if (row.getCell(1).value === "Emp. no.") header = number;
-      if (header && row.getCell(2).value === "TOTAL") total = number;
+      if (header && row.getCell(2).value === "Total") total = number;
     });
     expect(header, name).toBeGreaterThan(0);
     expect(total, name).toBeGreaterThan(header + 1);
