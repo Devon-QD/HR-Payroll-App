@@ -67,7 +67,11 @@ test("vacation has one colour on Home, Who's Out and the leave register", async 
     await setDark(page, dark);
     const chip = page.getByTestId("leave-register-filters").locator("label", { hasText: "Vacation Leave" }).locator("span").first();
     await expect(chip).toBeVisible();
-    expect(await background(chip), `register ${name}`).toBe(vacation);
+    // The app puts the saved light or dark choice back once it has loaded, so set it again if it did.
+    await expect(async () => {
+      await setDark(page, dark);
+      expect(await background(chip), `register ${name}`).toBe(vacation);
+    }).toPass({ timeout: 10_000 });
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-register-${name}.png`, fullPage: true, animations: "disabled" });
   }
 });
