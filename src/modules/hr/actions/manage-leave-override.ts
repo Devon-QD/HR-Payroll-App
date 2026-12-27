@@ -89,7 +89,7 @@ export async function recordLeaveOverride(
   if (Object.keys(fieldErrors).length > 0) return { status: "error", message: "Check the highlighted fields.", fieldErrors };
 
   const file = formData.get("file");
-  let stored: { fileStorageKey: string; fileName: string; fileMimeType: string; fileSize: number } | null = null;
+  let stored: { fileStorageKey: string; fileName: string; fileMimeType: string | null; fileSize: number } | null = null;
   if (file instanceof File && file.size > 0) {
     try {
       const saved = await storeUploadedFile({ storageKey: path.posix.join(STORAGE, organizationId, `${Date.now()}-${safeStoredFileName(file.name || "document")}`), file, resolveAbsolutePath: resolvePath });
@@ -104,7 +104,7 @@ export async function recordLeaveOverride(
   return saved;
 }
 
-type ExceptionTerms = { authorisedByUserId: string; effectiveFrom: Date | null; effectiveTo: Date | null; fileStorageKey?: string; fileName?: string; fileMimeType?: string; fileSize?: number };
+type ExceptionTerms = { authorisedByUserId: string; effectiveFrom: Date | null; effectiveTo: Date | null; fileStorageKey?: string; fileName?: string; fileMimeType?: string | null; fileSize?: number };
 
 async function saveOverride({ formData, actorUserId, organizationId, employeeId, kind, reason, authority, who, metadata, terms }: {
   formData: FormData;
