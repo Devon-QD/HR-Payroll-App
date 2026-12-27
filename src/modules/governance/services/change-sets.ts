@@ -118,16 +118,18 @@ export async function saveChangeSet(actor: Actor, input: DraftInput, today = tod
   return saved.ok ? { ok: true, ...saved.value, message: "Draft saved. Nothing has changed yet." } : saved;
 }
 
-/** Put one position into a draft, from the chart or the position panel. */
-export async function addToChangeSet(actor: Actor, input: { id: string | null; line: Line; title: string }, today = todayIsoDate()): Promise<Result<Saved>> {
+/** Put positions into a draft, from the chart, the position panel or the assignments table. */
+export async function addToChangeSet(actor: Actor, input: { id: string | null; lines: Line[]; title: string }, today = todayIsoDate()): Promise<Result<Saved>> {
+  if (!input.lines.length) return refuse("Choose at least one position.");
+  const moved = new Set(input.lines.map((l) => l.positionId));
   const row = input.id ? await prisma.orgChangeSet.findFirst({ where: { id: input.id, organizationId: actor.organizationId }, ...withItems }) : null;
   if (input.id && !row) return refuse(GONE);
-  const kept = (row?.items ?? []).filter((i) => i.positionId !== input.line.positionId).map((i) => ({ positionId: i.positionId, reportsToPositionId: i.toPositionId }));
+  const kept = (row?.items ?? []).filter((i) => !moved.has(i.positionId)).map((i) => ({ positionId: i.positionId, reportsToPositionId: i.toPositionId }));
   const result = await saveChangeSet(actor, {
     id: row?.id ?? null, seen: row?.updatedAt.toISOString() ?? null, title: row?.title ?? input.title, reason: row?.reason ?? "",
-    effectiveOn: row && iso(row.effectiveOn) > today ? iso(row.effectiveOn) : today, lines: [...kept, input.line],
+    effectiveOn: row && iso(row.effectiveOn) > today ? iso(row.effectiveOn) : today, lines: [...kept, ...input.lines],
   }, today);
-  return result.ok ? { ...result, message: `Added to "${row?.title ?? input.title}". Nothing has changed yet.` } : result;
+  return result.ok ? { ...result, message: `${input.lines.length > 1 ? `${input.lines.length} positions added` : "Added"} to "${row?.title ?? input.title}". Nothing has changed yet.` } : result;
 }
 
 /** A fresh draft with the same lines, for one that was declined, cancelled or is someone else's. */

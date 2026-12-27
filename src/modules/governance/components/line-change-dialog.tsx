@@ -5,13 +5,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
-import { addLineToDraft } from "@/src/modules/governance/actions/change-sets";
+import { addLinesToDraft } from "@/src/modules/governance/actions/change-sets";
 import { changeReportingLine } from "@/src/modules/governance/actions/workspace";
 import { ImpactDialog } from "@/src/modules/governance/components/impact-dialog";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
 import { seatName } from "@/src/modules/governance/lib/change-set";
 
+export const newDraftTitle = () => `Reporting changes, ${formatDisplayDate(todayIsoDate())}`;
 export type DraftChoice = { id: string; title: string };
 
 /** One position's line, reviewed first: change it now, or put it in a draft for later. */
@@ -34,7 +35,7 @@ export function LineChangeDialog({ workspace: w, positionId, managerId, drafts, 
       confirmLabel="Change it now"
       onClose={onClose}
       onConfirm={() => change.run(() => changeReportingLine({ ...line, updatedAt: seat.updatedAt }), onDone)}
-      secondary={(blocked) => <Button type="button" variant={w.approveReportingChanges ? "default" : "outline"} disabled={blocked} onClick={() => change.run(() => addLineToDraft({ id: draft || null, line, title: `Reporting changes, ${formatDisplayDate(todayIsoDate())}` }), onDone)}>Add to a draft</Button>}
+      secondary={(blocked) => <Button type="button" variant={w.approveReportingChanges ? "default" : "outline"} disabled={blocked} onClick={() => change.run(() => addLinesToDraft({ id: draft || null, lines: [line], title: newDraftTitle() }), onDone)}>Add to a draft</Button>}
       extra={
         <div className="space-y-2 border-t border-border pt-3">
           {planned.map((p) => <p key={p.id} className="text-warning-ink">{`"${p.title}" already moves this position on ${formatDisplayDate(p.on)}. Changing it now can stop that one from taking effect.`}</p>)}

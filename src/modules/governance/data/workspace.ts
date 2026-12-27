@@ -44,6 +44,8 @@ export type Workspace = {
   users: { id: string; name: string; employeeId: string | null }[];
   /** Agreed changes to come: which positions they move, and when. */
   planned: { id: string; title: string; on: string; positionIds: string[] }[];
+  /** Acting appointments in force on this day. */
+  acting: { employeeId: string; positionId: string; to: string | null }[];
   /** On an earlier date: the first day reporting history was kept. */
   linesSince: string | null;
   /** A second person approves reporting-line changes. */
@@ -120,6 +122,7 @@ export async function loadWorkspace(organizationId: string, asOf?: Date): Promis
     groups: [...org.groups.values()].map((g) => ({ id: g.id, name: g.name, isActive: g.isActive, members: g.members.filter((m) => !m.endedAt && inDates(at, m.from, m.to)).map((m) => ({ positionId: m.positionId, userId: m.userId })) })),
     users: [...org.users.values()].filter((u) => u.isActive).map((u) => ({ id: u.id, name: u.name, employeeId: u.employeeId })).sort((a, b) => a.name.localeCompare(b.name)),
     planned: planned.map((p) => ({ id: p.id, title: p.title, on: p.effectiveOn, positionIds: p.lines.map((l) => l.positionId) })),
+    acting: org.acting.filter((a) => inDates(at, a.from, a.to)).map((a) => ({ employeeId: a.employeeId, positionId: a.positionId, to: isoDay(a.to) })),
     linesSince,
     approveReportingChanges: org.policy.approveReportingChanges,
     problems: findProblems(org, at),

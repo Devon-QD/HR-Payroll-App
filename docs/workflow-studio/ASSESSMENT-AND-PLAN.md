@@ -117,6 +117,16 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - Live routing never reads planned or past lines. Only the chart, the route check for another day and the job-change preview do.
 - Not covered: who held each position on another day. The chart shows today's holders and says so.
 
+### Step 3 as built (27 December 2026, not released)
+
+- No table, permission or setting was added. The four views of the brief are tabs of the one Organisation page: Chart with Departments and positions, Assignments, Route check, and Changes.
+- Bulk changes have no write path of their own. They become lines in a step 2 draft, so circles, clashes, the first day and the second approval are all checked there. Tried together with what the draft already holds.
+- A bulk change moves positions. A person with their own line or rule keeps it, and the review names them.
+- "Since" comes from the recorded history. An older line shows "Before" the day history began; no date is guessed.
+- The route check uses the same resolver as live requests. It now also explains the workflow rule, each condition and who is next when nobody answers. The Studio's own simulation shows the same.
+- Two faults in earlier previews were fixed, on the leave form, the reviews of a change and the checks of leave routes. A stage signed by "anyone with a permission" looked as if nobody could sign it, and "the employee signs for others" was always taken as no. Live requests were not affected.
+- Not covered: appraisals, which join the engine in step 6. Leave facts such as colleagues away are entered by hand, not looked up.
+
 ## 7. Risks
 
 - **Live leave.** Steps 1 and 4 touch code that routes production leave. The compare tool must show every route unchanged before release.

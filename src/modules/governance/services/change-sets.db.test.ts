@@ -121,8 +121,12 @@ describe.skipIf(!url)("Planned reporting changes (database)", () => {
     const other = await setup();
     expect(await sets.saveChangeSet(other.as("gm"), { ...input, seen: await s.seen(id) }, TODAY)).toMatchObject({ ok: false });
     expect(await sets.saveChangeSet(other.as("gm"), { ...input, id: null }, TODAY)).toMatchObject({ ok: false, message: expect.stringContaining("couldn't find") });
-    expect(await sets.addToChangeSet(s.as("gm"), { id, line: s.to({ sup: "gm" })[0]!, title: "" }, TODAY)).toMatchObject({ ok: true });
-    expect((await s.row(id)).items).toHaveLength(2);
+    expect(await sets.addToChangeSet(s.as("gm"), { id, lines: s.to({ sup: "gm", ao2: "sup" }), title: "" }, TODAY)).toMatchObject({ ok: true });
+    expect((await s.row(id)).items).toHaveLength(3);
+    // Added again, a position's new line takes the place of the first.
+    expect(await sets.addToChangeSet(s.as("gm"), { id, lines: s.to({ sup: "adm" }), title: "" }, TODAY)).toMatchObject({ ok: true });
+    expect((await s.row(id)).items.filter((i) => i.positionId === s.seat.sup).map((i) => i.toPositionId)).toEqual([s.seat.adm]);
+    expect(await sets.addToChangeSet(s.as("adm"), { id, lines: s.to({ ao2: "adm" }), title: "" }, TODAY)).toMatchObject({ ok: false });
   });
 
   it("refuses circles, no-change lines and a second plan for the same position", async () => {

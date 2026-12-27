@@ -77,7 +77,7 @@ export function runOn(
   }
 }
 
-export type SimulatedStage = StagePlan & { round: number };
+export type SimulatedStage = StagePlan & { round: number; /** Who gets it when the first officer has not answered in time. */ onward?: StagePlan };
 export type Simulation = { stages: SimulatedStage[]; skippedStageKeys: string[]; outcome: Outcome | null; held: boolean };
 
 /** Walk a whole request, assuming each stage is completed by its officers. */
@@ -87,7 +87,11 @@ export function simulate(org: OrgSnapshot, graph: WorkflowGraph, request: Reques
   let run = runOn(org, graph, null, null, request, parties);
   let round = 1;
   for (; round <= graph.stages.length + 1; round += 1) {
-    stages.push(...run.plans.map((p) => ({ ...p, round })));
+    stages.push(...run.plans.map((p): SimulatedStage => {
+      if (p.kind !== "ASSIGN" || p.stage.escalateAfterHours == null) return { ...p, round };
+      const asked = new Set(p.officers.flatMap((o) => o.userId ?? []));
+      return { ...p, round, onward: planStage(org, graph, p.stage, request, parties, asked) };
+    }));
     const assigned = run.plans.filter((p) => p.kind === "ASSIGN");
     // A held stage is shown, then treated as settled so the rest can be seen.
     const held = run.plans.filter((p) => p.kind === "HOLD");

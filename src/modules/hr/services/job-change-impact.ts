@@ -12,10 +12,9 @@ import { countEmployeeOpenCustody } from "@/src/modules/assets/lib/employee-open
 import { planPositionRoleSync } from "@/src/modules/auth/lib/position-role-sync";
 import { loadAudienceCandidates } from "@/src/modules/communication/announcements/services/announcement-audience";
 import { withLinesOn } from "@/src/modules/governance/data/lines-on";
-import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import type { OrgSnapshot } from "@/src/modules/governance/lib/model";
-import { compareRoutes } from "@/src/modules/governance/services/impact";
-import { loadPublished } from "@/src/modules/governance/services/templates";
+import { compareRoutes, loadForRoutes } from "@/src/modules/governance/services/impact";
+import type { PublishedTemplates } from "@/src/modules/governance/services/templates";
 import { LEAVE_OPEN, inTheirName } from "@/src/modules/hr/services/exit-handover";
 import { IMPACT_LABEL, sortImpact, type ImpactArea, type ImpactRow, type ImpactState, type Placement } from "@/src/modules/hr/lib/job-change";
 import { probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
@@ -157,10 +156,9 @@ export function authorityImpact(org: OrgSnapshot, employeeId: string, seat: Prop
   };
 }
 
-type Found = { org: OrgSnapshot; after: OrgSnapshot; organizationId: string; employeeId: string; userId: string | null; seat: ProposedSeat; was: { positionId: string | null; departmentId: string | null } };
+type Found = { org: OrgSnapshot; after: OrgSnapshot; published: PublishedTemplates; organizationId: string; employeeId: string; userId: string | null; seat: ProposedSeat; was: { positionId: string | null; departmentId: string | null } };
 
-async function approvals({ org, after, organizationId, employeeId, seat }: Found): Promise<Said> {
-  const published = await loadPublished(organizationId);
+async function approvals({ org, after, published, employeeId, seat }: Found): Promise<Said> {
   if (!published.size) return { state: "SAME", text: "No leave workflow is published, so leave follows the reporting line above.", href: "/governance", link: "Organisation & Governance" };
   return approvalImpact(compareRoutes(org, after, published, at(seat.from)), employeeId);
 }
@@ -300,10 +298,11 @@ export async function assessSeatChange(organizationId: string, employeeId: strin
   const today = todayIsoDate();
   // A past day is judged on the organisation as it is now.
   const seat = { ...proposed, from: proposed.from < today ? today : proposed.from };
-  const org = await withLinesOn(await loadOrgSnapshot(organizationId, { asOf: at(seat.from) }), seat.from, today);
+  const { org: now, published } = await loadForRoutes(organizationId, at(seat.from));
+  const org = await withLinesOn(now, seat.from, today);
   const person = org.employees.get(employeeId);
   if (!person) return [];
-  const found: Found = { org, after: withChange(org, employeeId, seat), organizationId, employeeId, userId: person.userId, seat, was: { positionId: person.positionId, departmentId: person.departmentId } };
+  const found: Found = { org, published, after: withChange(org, employeeId, seat), organizationId, employeeId, userId: person.userId, seat, was: { positionId: person.positionId, departmentId: person.departmentId } };
   const read: Record<ImpactArea, () => Said | Promise<Said>> = {
     REPORTING: () => reportingImpact(org, found.after, employeeId, seat),
     APPROVALS: () => approvals(found),

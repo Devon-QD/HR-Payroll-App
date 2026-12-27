@@ -12,11 +12,13 @@ import type { Impact, ProposedChange } from "@/src/modules/governance/services/i
 
 /** Nothing from the chart or the matrix is saved until this has been read. */
 export function ImpactDialog({ title, summary, change, pending, error, onConfirm, onClose, confirmLabel = "Save change", extra, secondary, hideConfirm = false }: { title: string; summary: React.ReactNode; change: ProposedChange; pending: boolean; error: string | null; onConfirm: () => void; onClose: () => void; confirmLabel?: string; /** Shown under the effect. */ extra?: React.ReactNode; /** Another way on, beside the main button. */ secondary?: (blocked: boolean) => React.ReactNode; hideConfirm?: boolean }) {
-  const [impact, setImpact] = useState<Impact | null>(null);
+  const [found, setFound] = useState<{ key: string; impact: Impact } | null>(null);
   const key = JSON.stringify(change);
+  // The effect of an earlier choice is not the effect of this one.
+  const impact = found?.key === key ? found.impact : null;
   useEffect(() => {
     let live = true;
-    reviewImpact(JSON.parse(key) as ProposedChange).then((i) => { if (live) setImpact(i); }, () => { if (live) setImpact({ error: "The effect could not be worked out. Try again.", changes: [], people: 0, waiting: 0 }); });
+    reviewImpact(JSON.parse(key) as ProposedChange).then((i) => { if (live) setFound({ key, impact: i }); }, () => { if (live) setFound({ key, impact: { error: "The effect could not be worked out. Try again.", changes: [], people: 0, waiting: 0 } }); });
     return () => { live = false; };
   }, [key]);
   return (

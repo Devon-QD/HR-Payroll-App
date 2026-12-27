@@ -18,7 +18,7 @@ import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import * as setup from "@/src/modules/governance/services/authority-setup";
 import { recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
-import { previewImpact, simulateRequest, type Impact, type ProposedChange, type RouteView } from "@/src/modules/governance/services/impact";
+import { previewImpact, routesFor, simulateRequest, type Impact, type ProposedChange, type RouteSummary, type RouteView } from "@/src/modules/governance/services/impact";
 import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
 import { getGovernancePolicy, parseGovernancePolicy, saveGovernancePolicy } from "@/src/modules/governance/services/policy";
 import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
@@ -150,6 +150,16 @@ export async function previewRoute(input: { employeeId: string; requestType: str
   }
   const days = amount(input.days), money = amount(input.amount);
   return simulateRequest(viewer.organizationId, { employeeId: text(input.employeeId), requestType: text(input.requestType), days: days != null && Number.isFinite(days) ? days : null, amount: money != null && Number.isFinite(money) ? money : null, asOf: day(input.asOf), facts: input.facts, graph });
+}
+
+/** One kind of request for many people at once, from one reading. Read only. */
+export async function checkRoutes(input: { employeeIds: string[]; requestType: string; days?: number | null; amount?: number | null; asOf?: string | null; facts?: Record<string, string | number | boolean | null> }): Promise<RouteSummary[]> {
+  const viewer = await getGovernanceViewer();
+  if (!viewer.canView) return [];
+  const days = amount(input.days), money = amount(input.amount);
+  // Everyone at once, so no cut-off at the usual list length.
+  const ids = Array.isArray(input.employeeIds) ? [...new Set(input.employeeIds.filter((x) => typeof x === "string"))] : [];
+  return routesFor(viewer.organizationId, ids, { requestType: text(input.requestType), days: days != null && Number.isFinite(days) ? days : null, amount: money != null && Number.isFinite(money) ? money : null, asOf: day(input.asOf), facts: input.facts });
 }
 
 // ---------------------------------------------------------------- signing authority

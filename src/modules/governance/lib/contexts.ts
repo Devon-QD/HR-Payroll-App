@@ -44,6 +44,9 @@ export const CONDITION_FIELDS: readonly { field: string; label: string; type: "n
   { field: "isException", label: "Outside the sick leave policy", type: "yesno" },
 ];
 
+/** What a try-out assumes until told otherwise. */
+export const USUAL_FACTS: Readonly<Record<string, string | number | boolean | null>> = { hasDocument: false, isPaid: true, overlapping: 0, belowMinimumStaffing: false, noticeDays: 14 };
+
 export function leaveRequestType(category: string | null | undefined): string {
   return `leave.${(category ?? "OTHER").toLowerCase()}`;
 }

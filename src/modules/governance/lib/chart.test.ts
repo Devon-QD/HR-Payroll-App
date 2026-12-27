@@ -66,7 +66,7 @@ function organisation(): Workspace {
   const cell = (positionId: string | null): MatrixCell => ({ status: positionId ? "FOUND" : "NONE", positionId, userId: null, label: "", source: null, inherited: true, mandatory: false, ruleId: null, why: "", from: null, to: null });
   const line = { gm: "chair", ava: "gm", cal: "gm", ben: "lead-a", dee: "lead-b", eve: "spare" } as Record<string, string>;
   return {
-    asOf: "2026-12-13", planned: [], linesSince: null, approveReportingChanges: false,
+    asOf: "2026-12-13", planned: [], acting: [], linesSince: null, approveReportingChanges: false,
     people: [person("chairperson", "chair", { isBoard: true }), person("gm", "gm"), person("ava", "lead-a"), person("cal", "lead-b"), person("ben", "one"), person("dee", "two", { canSignIn: false }), person("eve", "three")],
     positions: [seat("chair", null, ["chairperson"], true), seat("gm", "chair", ["gm"]), seat("lead-a", "gm", ["ava"]), seat("lead-b", "gm", ["cal"]), seat("one", "lead-a", ["ben"]), seat("two", "lead-b", ["dee"]), seat("spare", "lead-a", []), seat("three", "spare", ["eve"])],
     departments: [{ id: "d", name: "d", parentId: null, managerPositionId: "gm", minimumOnDuty: null }], locations: [], classifications: [],

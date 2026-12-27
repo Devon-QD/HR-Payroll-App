@@ -17,6 +17,7 @@ import { dayFrom, dayNumber, type OrgSnapshot, type WorkflowGraph } from "@/src/
 import { simulate, type Simulation } from "@/src/modules/governance/lib/plan";
 import { setRules, type RuleInput } from "@/src/modules/governance/services/authority-setup";
 import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
+import { loadForRoutes } from "@/src/modules/governance/services/impact";
 import { chooseWorkflow, createTemplate, loadPublished, publishDraft } from "@/src/modules/governance/services/templates";
 import { LEAVE_CATEGORY_PIPELINE_KEYS, type LeaveCategoryPipelineKey } from "@/src/modules/hr/lib/leave-category-pipeline";
 import { parseWorkflowEngineSettings, WORKFLOW_ENGINE_SETTING_CODE } from "@/src/modules/workflow/lib/workflow-engine-settings";
@@ -101,7 +102,7 @@ export type ComparedRoute = { employeeId: string; employee: string; number: stri
 export type Comparison = { routes: number; counts: Record<Verdict, number>; rows: ComparedRoute[] };
 
 export async function compareWithToday(organizationId: string): Promise<Comparison> {
-  const [org, published] = await Promise.all([loadOrgSnapshot(organizationId), loadPublished(organizationId)]);
+  const { org, published } = await loadForRoutes(organizationId);
   const at = dayFrom(dayNumber(new Date()));
   const rows: ComparedRoute[] = [];
   for (const category of LEAVE_CATEGORY_PIPELINE_KEYS) {

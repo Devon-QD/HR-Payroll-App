@@ -16,7 +16,7 @@ import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { useUnsavedChangesWarning } from "@/src/lib/use-unsaved-changes";
 import { assignWorkflow, checkWorkflow, discardWorkflowVersion, endWorkflowRule, previewRoute, publishWorkflow, saveWorkflowDraft } from "@/src/modules/governance/actions/workspace";
-import { RouteSteps } from "@/src/modules/governance/components/route-steps";
+import { RouteOutcome, RouteSteps } from "@/src/modules/governance/components/route-steps";
 import { selectorText, SelectorFields, StagePanel, type Mode } from "@/src/modules/governance/components/studio-stage-panel";
 import { WorkflowMenu } from "@/src/modules/governance/components/workflow-menu";
 import { useChange } from "@/src/modules/governance/components/use-change";
@@ -289,10 +289,10 @@ function Simulator({ data, graph, employeeId, requestType, broken }: { data: Stu
         <div><label htmlFor="sim-which" className="block font-medium">Workflow</label><select id="sim-which" className="mt-1.5 w-full" value={f.which} onChange={(e) => set({ ...f, which: e.target.value as typeof f.which })}><option value="shown">The one shown here</option><option value="live">The one this person would get today</option></select></div>
         <div className="grid grid-cols-2 gap-3"><div><label htmlFor="sim-days" className="block font-medium">Working days</label><Input id="sim-days" type="number" min={0.5} step={0.5} className="mt-1.5" value={f.days} onChange={(e) => set({ ...f, days: e.target.value })} /></div><div><label htmlFor="sim-amount" className="block font-medium">Amount</label><Input id="sim-amount" type="number" className="mt-1.5" value={f.amount} onChange={(e) => set({ ...f, amount: e.target.value })} /></div></div>
         <div><label htmlFor="sim-day" className="block font-medium">Sent in on</label><Input id="sim-day" type="date" className="mt-1.5" value={f.asOf} onChange={(e) => set({ ...f, asOf: e.target.value })} /><p className="mt-1 text-xs text-muted-foreground">Absences and cover are judged on this day.</p></div>
-        {data.options.fields.filter((x) => x.type === "yesno").map((x) => <label key={x.field} className="flex items-center gap-2"><input type="checkbox" checked={facts[x.field] ?? x.field === "isPaid"} onChange={(e) => setFacts({ ...facts, [x.field]: e.target.checked })} />{x.label}</label>)}
+        {data.options.fields.filter((x) => x.type === "yesno" && x.field !== "subjectIsOfficer").map((x) => <label key={x.field} className="flex items-center gap-2"><input type="checkbox" checked={facts[x.field] ?? x.field === "isPaid"} onChange={(e) => setFacts({ ...facts, [x.field]: e.target.checked })} />{x.label}</label>)}
         <Button type="button" disabled={busy || (broken && f.which === "shown")} onClick={run}>{busy ? "Working out…" : "Run"}</Button>
       </section>
-      <section aria-live="polite">{route ? <><p className="mb-3 font-medium">{route.message ? "" : route.held ? "This request would be put on hold." : route.outcome === "APPROVED" ? "This request would end as approved." : route.outcome === "ACKNOWLEDGED" ? "This request would end as acknowledged, not approved." : "The employee would only be told."}</p><RouteSteps route={route} /></> : <p className="text-muted-foreground">Choose the details and run it to see who signs, and why.</p>}</section>
+      <section aria-live="polite">{route ? <div className="space-y-3"><RouteOutcome route={route} /><RouteSteps route={route} /></div> : <p className="text-muted-foreground">Choose the details and run it to see who signs, and why.</p>}</section>
     </div>
   );
 }

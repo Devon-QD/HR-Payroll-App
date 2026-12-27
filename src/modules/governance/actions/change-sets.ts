@@ -25,8 +25,8 @@ async function run<T>(work: (actor: Actor) => Promise<Result<T>>): Promise<Resul
 export async function saveChangeDraft(input: sets.DraftInput) {
   return run((actor) => sets.saveChangeSet(actor, { id: text(input.id) || null, seen: text(input.seen) || null, title: text(input.title, 120), reason: text(input.reason, 1000), effectiveOn: day(input.effectiveOn), lines: (Array.isArray(input.lines) ? input.lines : []).map(line) }));
 }
-export async function addLineToDraft(input: { id: string | null; line: Line; title: string }) {
-  return run((actor) => sets.addToChangeSet(actor, { id: text(input.id) || null, line: line(input.line), title: text(input.title, 120) }));
+export async function addLinesToDraft(input: { id: string | null; lines: Line[]; title: string }) {
+  return run((actor) => sets.addToChangeSet(actor, { id: text(input.id) || null, lines: (Array.isArray(input.lines) ? input.lines : []).map(line), title: text(input.title, 120) }));
 }
 export async function copyChange(id: string) {
   return run((actor) => sets.copyChangeSet(actor, text(id)));

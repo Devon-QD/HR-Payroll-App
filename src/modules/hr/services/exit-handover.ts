@@ -19,9 +19,8 @@ import { dayFrom, dayNumber, type OrgSnapshot } from "@/src/modules/governance/l
 import { describeScope } from "@/src/modules/governance/lib/rules";
 import { grantAuthority, revokeAuthority, saveGroup, setRules } from "@/src/modules/governance/services/authority-setup";
 import { assignByHand, recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
-import { compareRoutes } from "@/src/modules/governance/services/impact";
+import { compareRoutes, loadForRoutes } from "@/src/modules/governance/services/impact";
 import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
-import { loadPublished } from "@/src/modules/governance/services/templates";
 import type { LifecycleActor, TaskResult } from "@/src/modules/hr/services/lifecycle-tasks";
 import { probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -149,7 +148,7 @@ function without(org: OrgSnapshot, employeeId: string, userId: string | null): O
 }
 
 export async function getHandover(organizationId: string, employeeId: string, can: (permission: string) => boolean): Promise<Handover> {
-  const [login, org, published] = await Promise.all([loginOf(organizationId, employeeId), loadOrgSnapshot(organizationId), loadPublished(organizationId)]);
+  const [login, { org, published }] = await Promise.all([loginOf(organizationId, employeeId), loadForRoutes(organizationId)]);
   const userId = login?.id ?? null;
   const all = await loadAll(prisma, organizationId, employeeId, org, userId);
   const seats = new Set([org.employees.get(employeeId)?.positionId, ...(org.employees.get(employeeId)?.secondaryPositionIds ?? [])]);

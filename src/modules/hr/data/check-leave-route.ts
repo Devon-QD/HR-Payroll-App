@@ -1,7 +1,5 @@
 import { leaveRequestType } from "@/src/modules/governance/lib/contexts";
-import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { simulateOn, simulateRequest, type RouteView } from "@/src/modules/governance/services/impact";
-import { loadPublished } from "@/src/modules/governance/services/templates";
+import { loadForRoutes, simulateOn, simulateRequest, type RouteView } from "@/src/modules/governance/services/impact";
 import { snapshotLeaveCategoryPipelineForEmployee } from "@/src/modules/hr/data/leave-category-pipeline-server";
 import { resolveLeaveCategoryPipelineAssignees } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
 import type { LeaveCategoryPipelineKey } from "@/src/modules/hr/lib/leave-category-pipeline";
@@ -19,7 +17,7 @@ export async function leaveRouteProblems(organizationId: string, people: { id: s
   const out = new Map<string, string>();
   const categories = ["VACATION", "SICK"] as const;
   if (leaveMode === "GOVERNANCE") {
-    const [org, published] = await Promise.all([loadOrgSnapshot(organizationId), loadPublished(organizationId)]);
+    const { org, published } = await loadForRoutes(organizationId);
     for (const { id } of people) {
       for (const category of categories) {
         const problem = heldReason(simulateOn(org, published, { employeeId: id, requestType: leaveRequestType(category), days: 1 }));

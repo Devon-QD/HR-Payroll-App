@@ -2,21 +2,26 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRightLeft, BriefcaseBusiness, Building2, ListTree, Network, Plus, ShieldCheck, UserX, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, BriefcaseBusiness, Building2, ListTree, Network, Plus, Route, ShieldCheck, Table2, UserX, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { HubMetricGrid, HubMetricTile } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { AssignmentsTable } from "@/src/modules/governance/components/assignments-table";
 import { ChangeSets } from "@/src/modules/governance/components/change-sets";
 import { LineChangeDialog } from "@/src/modules/governance/components/line-change-dialog";
 import { LineHistory } from "@/src/modules/governance/components/line-history";
 import { OrganisationChart } from "@/src/modules/governance/components/organisation-chart";
 import { PositionExtras } from "@/src/modules/governance/components/position-extras";
+import { RouteCheck } from "@/src/modules/governance/components/route-check";
 import { StructureWorkspace } from "@/src/modules/governance/components/structure-workspace";
 import type { ChangeSetView, LineHistoryRow } from "@/src/modules/governance/data/change-sets";
+import type { RouteCheckOptions } from "@/src/modules/governance/data/route-check";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
+import type { LineDates } from "@/src/modules/governance/lib/assignments";
 import { ApprovalPathDialog } from "@/src/modules/hr/components/approval-path-dialog";
 import { AttachEmployeeToPositionDialog } from "@/src/modules/hr/components/attach-employee-to-position-dialog";
 import { OrganizationAttentionList, organizationAttentionCount } from "@/src/modules/hr/components/organization-attention-list";
@@ -48,7 +53,11 @@ export type PeopleOrganizationWorkspaceProps = {
   changeSets: ChangeSetView[];
   /** Earlier lines of the position that is open. */
   lineHistory: { positionId: string | null; rows: LineHistoryRow[] };
-  initial: { tab: OrganizationTab; view: string; focus: string | null; position: string | null; department: string | null; change: string | null };
+  /** When each line began. Read only for the assignments tab. */
+  lineDates: LineDates | null;
+  /** What can be checked. Read only for the route check tab. */
+  routeCheck: RouteCheckOptions | null;
+  initial: { tab: OrganizationTab; view: string; focus: string | null; position: string | null; department: string | null; change: string | null; employee: string | null };
   hierarchyHealth: OrganizationHierarchyHealth;
   coverDirectory: CoverDirectory;
   leaveRoutingPreview: LeaveRoutingPreview | null;
@@ -59,6 +68,8 @@ export type PeopleOrganizationWorkspaceProps = {
 const TABS: { value: OrganizationTab; label: string; icon: LucideIcon }[] = [
   { value: "chart", label: "Chart", icon: Network },
   { value: "structure", label: "Departments and positions", icon: ListTree },
+  { value: "assignments", label: "Assignments", icon: Table2 },
+  { value: "route", label: "Route check", icon: Route },
   { value: "changes", label: "Changes", icon: ArrowRightLeft },
   { value: "attention", label: "Needs attention", icon: AlertTriangle },
 ];
@@ -66,7 +77,7 @@ const TABS: { value: OrganizationTab; label: string; icon: LucideIcon }[] = [
 type PositionForm = { departmentId?: string; positionId?: string };
 
 /** The one page for the structure: the chart, the departments and positions, and what needs fixing. */
-export function PeopleOrganizationWorkspace({ workspace: w, departments, chartData, canManage, seesGovernance, canEditRelationships, governed, day, changeSets, lineHistory, initial, hierarchyHealth, coverDirectory, leaveRoutingPreview, jobDescriptions }: PeopleOrganizationWorkspaceProps) {
+export function PeopleOrganizationWorkspace({ workspace: w, departments, chartData, canManage, seesGovernance, canEditRelationships, governed, day, changeSets, lineHistory, lineDates, routeCheck, initial, hierarchyHealth, coverDirectory, leaveRoutingPreview, jobDescriptions }: PeopleOrganizationWorkspaceProps) {
   const router = useRouter();
   const positions = useMemo(() => flattenOrganizationPositions(chartData), [chartData]);
   const [tab, setTab] = useState<OrganizationTab>(initial.tab);
@@ -77,6 +88,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   const [assignId, setAssignId] = useState<string | null>(null);
   const [departmentForm, setDepartmentForm] = useState<{ id: string | null } | null>(null);
   const [positionForm, setPositionForm] = useState<PositionForm | null>(null);
+  const [routeFor, setRouteFor] = useState(initial.employee);
   const [line, setLine] = useState<{ positionId: string; managerId: string | null } | null>(null);
 
   /** Keeps the chart's own choices (view, date) in the address. */
@@ -88,7 +100,16 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   function chooseTab(next: OrganizationTab) {
     setTab(next);
     // Only the chart shows another day; everything else works on today's structure.
-    address({ tab: next === "chart" ? null : next, focus: null, change: null, ...(next === "chart" ? {} : { asOf: null }) });
+    address({ tab: next === "chart" ? null : next, focus: null, change: null, employee: null, ...(next === "chart" ? {} : { asOf: null }) });
+  }
+  function openChange(id: string) {
+    setTab("changes");
+    address({ tab: "changes", change: id });
+  }
+  function checkRoute(employeeId: string) {
+    setRouteFor(employeeId);
+    setTab("route");
+    address({ tab: "route", employee: employeeId });
   }
   function openPosition(id: string) {
     // A Board seat, or one in a department not in use, has only its own page.
@@ -117,7 +138,8 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   const pathPosition = pathTarget ? positions.get(pathTarget.positionId) : undefined;
   const pathHolder = pathPosition?.holders.find((h) => h.assignmentId === pathTarget?.assignmentId);
   const moving = line ? w.positions.find((p) => p.id === line.positionId) : undefined;
-  const drafts = changeSets.filter((c) => c.mine && c.status === "DRAFT").map((c) => ({ id: c.id, title: c.title }));
+  const myDrafts = changeSets.filter((c) => c.mine && c.status === "DRAFT");
+  const drafts = myDrafts.map((c) => ({ id: c.id, title: c.title }));
   const openChanges = changeSets.filter((c) => c.status === "DRAFT" || c.status === "SUBMITTED" || c.status === "SCHEDULED").length;
 
   const withoutCover = useMemo(() => peopleWithoutBackup(positions, coverDirectory), [positions, coverDirectory]);
@@ -129,6 +151,10 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
     });
     return { ...hierarchyHealth, issues, issueCount: issues.length };
   }, [hierarchyHealth, positions]);
+  const gaps = useMemo(() => {
+    const of = (...kinds: string[]) => new Set(health.issues.filter((i) => kinds.includes(i.kind)).map((i) => i.positionId));
+    return { missing: of("MISSING_REPORTS_TO", "BROKEN_REPORTS_TO"), emptyAbove: of("VACANT_SUPERVISOR") };
+  }, [health]);
   // The list already shows missing managers and managers not in use.
   const problems = w.problems.filter((p) => p.kind !== "NO_LINE" && p.kind !== "NOT_IN_USE");
   const attentionCount = organizationAttentionCount(health) + problems.length;
@@ -161,7 +187,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
       />
 
       <div role="tablist" aria-label="Organisation views" className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-lg border border-border/70 bg-muted/30 p-1">
-        {TABS.filter((t) => t.value !== "changes" || canManage).map(({ value, label, icon: Icon }) => (
+        {TABS.filter((t) => (t.value !== "changes" || canManage) && (t.value !== "route" || seesGovernance)).map(({ value, label, icon: Icon }) => (
           <button
             key={value}
             type="button"
@@ -199,6 +225,14 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
       ) : tab === "changes" ? (
         <div role="tabpanel" aria-label="Changes">
           <ChangeSets workspace={w} sets={changeSets} focus={initial.change} />
+        </div>
+      ) : tab === "assignments" ? (
+        <div role="tabpanel" aria-label="Assignments">
+          <AssignmentsTable workspace={w} dates={lineDates} gaps={gaps} drafts={myDrafts} canEdit={canManage} seesGovernance={seesGovernance} openPosition={openPosition} openChange={openChange} checkRoute={checkRoute} />
+        </div>
+      ) : tab === "route" ? (
+        <div role="tabpanel" aria-label="Route check">
+          {routeCheck ? <RouteCheck key={routeFor} workspace={w} options={routeCheck} employee={routeFor} inUse={governed} /> : <Skeleton className="h-64 w-full" />}
         </div>
       ) : (
         <HubMetricGrid columns={5}>

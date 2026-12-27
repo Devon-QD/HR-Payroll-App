@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Plus, Trash2 } from "luc
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OPERATOR_TEXT } from "@/src/modules/governance/lib/explain";
 import { STEP_LABEL } from "@/src/modules/governance/components/policy-form";
 import type { StudioData } from "@/src/modules/governance/data/studio";
 import { connect, disconnect, updateLink } from "@/src/modules/governance/lib/graph-edit";
@@ -80,7 +81,6 @@ export function SelectorFields({ selector, options, employees, mode, idPrefix, o
   );
 }
 
-const OPS = { eq: "is", ne: "is not", gt: "is more than", gte: "is at least", lt: "is less than", lte: "is at most", in: "is one of" } as const;
 
 export function ConditionEditor({ condition, options, label, onChange }: { condition: Condition | null; options: Options; label: string; onChange: (c: Condition | null) => void }) {
   const tests = condition?.tests ?? [];
@@ -97,7 +97,7 @@ export function ConditionEditor({ condition, options, label, onChange }: { condi
           <div key={i} className="space-y-1.5 rounded-lg border border-border p-2">
             <div className="flex gap-1.5"><select aria-label="Fact" className="min-w-0 flex-1" value={t.field} onChange={(e) => { const f = options.fields.find((x) => x.field === e.target.value)!; put({ field: f.field, op: f.type === "number" ? "gt" : "eq", value: f.type === "number" ? 5 : f.type === "yesno" ? true : (f.options?.[0]?.value ?? "") }); }}>{options.fields.map((f) => <option key={f.field} value={f.field}>{f.label}</option>)}</select><Button type="button" size="icon-sm" variant="ghost" aria-label="Remove condition" onClick={() => set(tests.filter((_, j) => j !== i))}><Trash2 /></Button></div>
             <div className="grid grid-cols-2 gap-1.5">
-              <select aria-label="Compare" value={t.op} onChange={(e) => put({ op: e.target.value as ConditionTest["op"] })}>{ops.map((o) => <option key={o} value={o}>{OPS[o]}</option>)}</select>
+              <select aria-label="Compare" value={t.op} onChange={(e) => put({ op: e.target.value as ConditionTest["op"] })}>{ops.map((o) => <option key={o} value={o}>{OPERATOR_TEXT[o]}</option>)}</select>
               {field.type === "number" ? <Input aria-label="Value" type="number" value={String(t.value ?? "")} onChange={(e) => put({ value: Number(e.target.value) })} /> : field.type === "yesno" ? <select aria-label="Value" value={t.value ? "yes" : "no"} onChange={(e) => put({ value: e.target.value === "yes" })}><option value="yes">Yes</option><option value="no">No</option></select> : field.options ? <select aria-label="Value" value={String(t.value)} onChange={(e) => put({ value: e.target.value })}>{field.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select> : <Input aria-label="Value" value={String(t.value ?? "")} onChange={(e) => put({ value: e.target.value })} />}
             </div>
           </div>
