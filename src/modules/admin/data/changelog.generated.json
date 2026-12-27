@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.278.0",
+    "title": "Exceptions, second check and private medical details",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Exceptions for one person.** On Leave balances, add days, or allow leave their employment profile does not offer. Every new exception names the officer who authorised it and can hold a document.",
+                "children": []
+              },
+              {
+                "text": "**Dates on exceptions.** A waived waiting period, or leave allowed outside the profile, can start and end on a day.",
+                "children": []
+              },
+              {
+                "text": "**Approval workflow per employment profile.** Workflow Studio can set who approves leave for the people under one profile.",
+                "children": []
+              },
+              {
+                "text": "**Second check.** Leave rules can ask for someone else to check a new policy version before it is activated.",
+                "children": []
+              },
+              {
+                "text": "**Private medical documents.** Leave rules can keep sick leave documents between the employee and HR.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For everyone"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Injured at work?** When asking for sick leave you can say work may have caused it. Only you, whoever sent the request for you, and HR see it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.277.0",
     "title": "Try a leave policy",
     "sections": [

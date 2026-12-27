@@ -105,7 +105,7 @@ describe.skipIf(!url)("leave exceptions and checks (database)", () => {
   const draft = async () => {
     const made = await profiles.createEmploymentProfile(idle, form({ name: "Officers" }));
     expect(made.status).toBe("success");
-    return prisma.employmentProfileVersion.findFirstOrThrow({ where: { profileId: made.id! } });
+    return prisma.employmentProfileVersion.findFirstOrThrow({ where: { profileId: made.profileId! } });
   };
   const activate = (versionId: string) => profiles.activateEmploymentProfileVersion(idle, form({ versionId, effectiveFrom: "2027-01-04", reviewed: "on" }));
   const send = (versionId: string) => checks.sendPolicyVersionForCheck(idle, form({ kind: "EMPLOYMENT_PROFILE", versionId }));
