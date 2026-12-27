@@ -65,4 +65,11 @@ describe("signing authority", () => {
     expect(said).toMatchObject({ state: "AUTO", lines: ["Gains Leave approval (SA-2)", expect.stringContaining("Keeps")] });
     expect(said.text).toContain("ends after");
   });
+  it("an acting appointment brings only what was given for it", () => {
+    const seat = { ...beside("fin", "finance"), actingId: "jc1" };
+    expect(authorityImpact(org, "e-sup", seat, "2027-01-04")).toMatchObject({ state: "HAND", text: expect.stringContaining("does not let them sign") });
+    const given = { ...org, authorities: [...org.authorities, authority({ holderType: "ACTING", holderId: "jc1", reference: "SA-5" })] };
+    expect(authorityImpact(given, "e-sup", seat, "2027-01-04")).toMatchObject({ state: "AUTO", lines: ["Leave approval (SA-5)"] });
+    expect(withChange(given, "e-sup", seat)).toMatchObject({ acting: [{ id: "jc1", positionId: "fin" }] });
+  });
 });

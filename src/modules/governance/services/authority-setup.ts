@@ -1,6 +1,6 @@
 /** Changes to relationships, signing authorities, groups and temporary cover. */
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { authoritiesOf, isAway, wouldCreateCoverageLoop } from "@/src/modules/governance/lib/authority";
+import { authoritiesOf, isAway, seatsOf, wouldCreateCoverageLoop } from "@/src/modules/governance/lib/authority";
 import { HUMAN_ACTIONS, SCOPE_TYPES, dayFrom, dayNumber, inDates, type OrgSnapshot, type Rule, type ScopeType } from "@/src/modules/governance/lib/model";
 import { contextChain, describeScope, findRuleConflicts } from "@/src/modules/governance/lib/rules";
 import { enqueue, deliverSoon } from "@/src/modules/governance/services/outbox";
@@ -142,23 +142,30 @@ export async function deleteContextType(actor: Actor, code: string): Promise<Res
 
 // ---------------------------------------------------------------- signing authorities
 
-export type AuthorityInput = { name: string; holderType: "POSITION" | "USER" | "GROUP"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays?: number | null; maxAmount?: number | null; canDelegate?: boolean; effectiveFrom: Date; effectiveTo?: Date | null; reason?: string | null };
+/** ACTING: `holderId` is the acting appointment, which also sets the dates. */
+export type AuthorityInput = { name: string; holderType: "POSITION" | "USER" | "GROUP" | "ACTING"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays?: number | null; maxAmount?: number | null; canDelegate?: boolean; effectiveFrom: Date; effectiveTo?: Date | null; reason?: string | null };
 const validLimit = (n: number | null | undefined) => n == null || (Number.isFinite(n) && n > 0);
 
-export async function grantAuthority(actor: Actor, input: AuthorityInput): Promise<Result<{ reference: string }>> {
+export async function grantAuthority(actor: Actor, given: AuthorityInput): Promise<Result<{ reference: string }>> {
   return changing(actor.organizationId, async (tx) => {
     const org = await loadOrgSnapshot(actor.organizationId, { db: tx });
-    const holder = input.holderType === "POSITION" ? org.positions.get(input.holderId)?.title : input.holderType === "USER" ? org.users.get(input.holderId)?.name : org.groups.get(input.holderId)?.name;
+    const appointment = given.holderType === "ACTING" ? org.acting.find((a) => a.id === given.holderId) : undefined;
+    if (given.holderType === "ACTING" && !appointment) return refuse("That acting appointment has ended or was cancelled.");
+    if (appointment && !given.reason?.trim()) return refuse("Give a reason.");
+    // The appointment's own dates apply, and what it gives can't be passed on.
+    const input = appointment ? { ...given, effectiveFrom: dayFrom(dayNumber(appointment.from)), effectiveTo: null, canDelegate: false } : given;
+    const acting = appointment ? org.employees.get(appointment.employeeId) : undefined;
+    const holder = appointment ? `${acting?.name ?? "an officer"}, acting ${org.positions.get(appointment.positionId)?.title ?? "in a position"}` : input.holderType === "POSITION" ? org.positions.get(input.holderId)?.title : input.holderType === "USER" ? org.users.get(input.holderId)?.name : org.groups.get(input.holderId)?.name;
     if (!holder) return refuse("Choose who holds this authority.");
     const problem = checkReach(org, input);
     if (problem) return refuse(problem);
     // Nobody gives themselves signing power.
-    const holders = input.holderType === "USER" ? [input.holderId] : [...org.users.keys()].filter((id) => authoritiesOf({ ...org, authorities: [{ id: "x", reference: "", name: "", holderType: input.holderType, holderId: input.holderId, actions: [], requestTypes: [], scopeType: "ORGANIZATION", scopeId: null, maxDays: null, maxAmount: null, canDelegate: false, effectiveFrom: input.effectiveFrom, effectiveTo: null, revokedAt: null }] }, id, today()).length > 0);
+    const holders = input.holderType === "USER" ? [input.holderId] : appointment ? [acting?.userId] : [...org.users.keys()].filter((id) => authoritiesOf({ ...org, authorities: [{ id: "x", reference: "", name: "", holderType: input.holderType, holderId: input.holderId, actions: [], requestTypes: [], scopeType: "ORGANIZATION", scopeId: null, maxDays: null, maxAmount: null, canDelegate: false, effectiveFrom: input.effectiveFrom, effectiveTo: null, revokedAt: null }] }, id, today()).length > 0);
     if (holders.includes(actor.userId)) return refuse("You cannot give yourself a signing authority. Ask another administrator.");
     const reference = await nextReference(tx, actor.organizationId, "SA", new Date());
     const row = await tx.signingAuthority.create({ data: { organizationId: actor.organizationId, reference, name: input.name.trim() || "Signing authority", holderType: input.holderType, holderId: input.holderId, actions: input.actions, requestTypes: input.requestTypes, scopeType: input.scopeType, scopeId: input.scopeId, maxDays: input.maxDays ?? null, maxAmount: input.maxAmount ?? null, canDelegate: input.canDelegate ?? false, effectiveFrom: input.effectiveFrom, effectiveTo: input.effectiveTo ?? null, reason: input.reason?.trim() || null, grantedByUserId: actor.userId } });
     await audit(tx, actor, { action: "GRANT", entityType: "SigningAuthority", entityId: row.id, description: `Gave signing authority ${reference} to ${holder}.`, after: row });
-    return { ok: true, message: `${reference} is in force.`, reference };
+    return { ok: true, message: input.effectiveFrom > today() ? `${reference} starts on ${formatDisplayDate(input.effectiveFrom)}.` : `${reference} is in force.`, reference };
   });
 }
 
@@ -293,8 +300,7 @@ export function mayAuthoriseCover(org: OrgSnapshot, actorUserId: string, isAutho
   }
   if (isAuthorityAdministrator) return null;
   let seat = org.positions.get(org.employees.get(org.users.get(fromUserId)?.employeeId ?? "")?.positionId ?? "");
-  const mine = org.employees.get(org.users.get(actorUserId)?.employeeId ?? "");
-  const seats = new Set([mine?.positionId, ...(mine?.secondaryPositionIds ?? [])]);
+  const seats = new Set(seatsOf(org, actorUserId));
   const seen = new Set<string>();
   while (seat?.reportsToPositionId && !seen.has(seat.id)) {
     seen.add(seat.id);

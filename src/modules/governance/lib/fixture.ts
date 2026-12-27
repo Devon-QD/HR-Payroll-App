@@ -26,7 +26,7 @@ export function makeOrg(change: (org: OrgSnapshot) => void = () => {}): OrgSnaps
   const org: OrgSnapshot = {
     organizationId: "org",
     positions: new Map([...positions].map(([k, v]) => [k, { ...v, holderIds: [...v.holderIds] }])),
-    employees: new Map(Object.entries(names).map(([k, name]) => [`e-${k}`, { id: `e-${k}`, name, number: k, status: "ACTIVE", isBoard: k === "board", userId: `u-${k}`, positionId: k, departmentId: positions.get(k)!.departmentId, reportsToPositionId: null, isActing: false, secondaryPositionIds: [], employmentType: "PERMANENT" }])),
+    employees: new Map(Object.entries(names).map(([k, name]) => [`e-${k}`, { id: `e-${k}`, name, number: k, status: "ACTIVE", isBoard: k === "board", userId: `u-${k}`, positionId: k, departmentId: positions.get(k)!.departmentId, reportsToPositionId: null, isActing: false, secondaryPositionIds: [], actingPositionIds: [], employmentType: "PERMANENT" }])),
     users: new Map<string, SnapshotUser>([...Object.entries(names).map(([k, name]) => [`u-${k}`, { id: `u-${k}`, name, email: `${k}@example.test`, isActive: true, employeeId: `e-${k}` }] as const), ["u-ext", { id: "u-ext", name: "Erin External", email: null, isActive: true, employeeId: null }] as const]),
     departments: new Map([
       ["exec", { id: "exec", name: "Executive", parentId: null, managerPositionId: "gm" }],
@@ -42,12 +42,23 @@ export function makeOrg(change: (org: OrgSnapshot) => void = () => {}): OrgSnaps
       ["leave.sick", { code: "leave.sick", name: "Sick leave", parentCode: "leave" }],
       ["leave.vacation", { code: "leave.vacation", name: "Vacation leave", parentCode: "leave" }],
     ]),
-    rules: [], authorities: [], coverages: [], groups: new Map(), personOverrides: [], backups: new Map(), absences: [],
+    acting: [], rules: [], authorities: [], coverages: [], groups: new Map(), personOverrides: [], backups: new Map(), absences: [],
     capabilityHolders: new Map([["leave.manage", ["u-adm"]]]),
     policy: { ...DEFAULT_POLICY },
   };
   change(org);
   return org;
+}
+
+/** `who` acts in the position beside their own. */
+export function actIn(org: OrgSnapshot, who: string, positionId: string, from = "2026-12-01", to: string | null = "2026-12-31") {
+  const id = `act-${who}-${positionId}`;
+  org.acting.push({ id, employeeId: `e-${who}`, positionId, from: d(from), to: to ? d(to) : null });
+  const person = org.employees.get(`e-${who}`)!;
+  person.secondaryPositionIds.push(positionId);
+  person.actingPositionIds.push(positionId);
+  org.positions.get(positionId)!.holderIds.push(person.id);
+  return id;
 }
 
 let n = 0;

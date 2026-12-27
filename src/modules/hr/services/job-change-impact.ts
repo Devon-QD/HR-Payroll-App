@@ -29,6 +29,8 @@ export type ProposedSeat = {
   /** ISO days. */
   from: string;
   to: string | null;
+  /** An acting appointment: this job change. It signs only what it is given. */
+  actingId?: string | null;
 };
 
 const at = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -46,8 +48,12 @@ export function withChange(org: OrgSnapshot, employeeId: string, seat: ProposedS
   };
   if (seat.placement === "BESIDE") {
     if (!seat.positionId || person.positionId === seat.positionId || person.secondaryPositionIds.includes(seat.positionId)) return org;
-    employees.set(employeeId, { ...person, secondaryPositionIds: [...person.secondaryPositionIds, seat.positionId] });
+    employees.set(employeeId, { ...person, secondaryPositionIds: [...person.secondaryPositionIds, seat.positionId], actingPositionIds: seat.actingId ? [...person.actingPositionIds, seat.positionId] : person.actingPositionIds });
     hold(seat.positionId, (others) => [...others, employeeId]);
+    if (seat.actingId) {
+      const acting = [...org.acting.filter((a) => a.id !== seat.actingId), { id: seat.actingId, employeeId, positionId: seat.positionId, from: at(seat.from), to: seat.to ? at(seat.to) : null }];
+      return { ...org, employees, positions, acting };
+    }
   } else {
     if (person.positionId && person.positionId !== seat.positionId && !person.secondaryPositionIds.includes(person.positionId)) hold(person.positionId, (others) => others);
     employees.set(employeeId, { ...person, positionId: seat.positionId, departmentId: seat.departmentId, reportsToPositionId: seat.reportsToPositionId, isActing: false });
@@ -121,6 +127,13 @@ export function approvalImpact(changes: ReturnType<typeof compareRoutes>, employ
 /** Pure: standing signing authority that goes with a position. */
 export function authorityImpact(org: OrgSnapshot, employeeId: string, seat: ProposedSeat, day: string): Said {
   const person = org.employees.get(employeeId);
+  if (seat.actingId) {
+    const given = org.authorities.filter((a) => a.holderType === "ACTING" && a.holderId === seat.actingId && !a.revokedAt);
+    const to = { href: "/governance/authority?tab=authorities", link: "Signing authority" };
+    return given.length
+      ? { state: "AUTO", text: `They sign only what they were given for this appointment${seat.to ? `, until ${formatDisplayDate(seat.to)}` : ""}.`, lines: some(given.map((a) => `${a.name} (${a.reference})`)), ...to }
+      : { state: "HAND", text: "Acting in a position does not let them sign for it. Say what they may sign, or requests go to the next officer.", ...to };
+  }
   const live = org.authorities.filter((a) => !a.revokedAt && a.effectiveFrom <= at(day) && (!a.effectiveTo || a.effectiveTo >= at(day)));
   const groupsOf = (id: string | null) => [...org.groups.values()].filter((g) => id && g.isActive && g.members.some((m) => m.positionId === id && !m.endedAt)).map((g) => `${g.name} (group)`);
   const held = (id: string | null) => [...live.filter((a) => id && a.holderType === "POSITION" && a.holderId === id).map((a) => `${a.name} (${a.reference})`), ...groupsOf(id)];
@@ -187,7 +200,7 @@ async function access({ organizationId, userId, seat, was }: Found): Promise<Sai
   const gains = (await prisma.role.findMany({ where: { organizationId, isActive: true, code: { in: target.filter((c) => !has.has(c)) } }, select: { name: true } })).map((r) => r.name);
   if (seat.placement === "BESIDE") {
     return gains.length
-      ? { state: "HAND", text: "An extra position gives signing, not a role. Give these in Access, with an end date, if they need them.", lines: gains, ...link }
+      ? { state: "HAND", text: "An extra position does not come with its roles. Give these in Access, with an end date, if they need them.", lines: gains, ...link }
       : { state: "SAME", text: "Their access stays as it is.", ...link };
   }
   const loses = held.filter((h) => h.source === "POSITION" && !target.includes(h.role.code)).map((h) => h.role.name);

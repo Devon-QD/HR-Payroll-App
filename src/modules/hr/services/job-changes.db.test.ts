@@ -14,6 +14,7 @@ vi.mock("server-only", () => ({}));
 
 const url = process.env.HR_TEST_DATABASE_URL;
 const TODAY = "2026-12-14", START = "2027-01-04";
+const isoIn = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 describe.skipIf(!url)("Job changes (database)", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
@@ -136,6 +137,38 @@ describe.skipIf(!url)("Job changes (database)", () => {
     expect(await jobs.endExtraSeat(s.as("gm"), { id, lastDay: "2026-12-13", reason: "Came back early." }, "2026-12-16")).toMatchObject({ ok: false });
     expect(await jobs.endExtraSeat(s.as("gm"), { id, lastDay: "2026-12-15", reason: "Came back early." }, "2026-12-16")).toMatchObject({ ok: true });
     expect([await holds("2026-12-15"), await holds("2026-12-16")]).toEqual([true, false]);
+  });
+
+  it("acting: signs only what it was given, given before it starts, and never by the person themself", async () => {
+    const s = await setup();
+    const setup2 = await import("@/src/modules/governance/services/authority-setup");
+    const { checkActor, resolveStage } = await import("@/src/modules/governance/lib/authority");
+    const { request, stage } = await import("@/src/modules/governance/lib/fixture");
+    const from = isoIn(5), to = isoIn(20);
+    const id = s.ok(await s.propose("gm", "sup", "fin", { kind: "ACTING_APPOINTMENT", effectiveFrom: from, effectiveTo: to }));
+    const give = (by: Who, over: object = {}) => setup2.grantAuthority({ userId: s.user[by], organizationId: s.organizationId }, { name: "Acting", holderType: "ACTING", holderId: id, actions: ["APPROVE"], requestTypes: ["leave"], scopeType: "ORGANIZATION", scopeId: null, maxDays: 5, effectiveFrom: day("2020-01-01"), canDelegate: true, reason: "Covers the vacancy.", ...over });
+    expect(await give("adm")).toMatchObject({ ok: false });
+    await s.decide("adm", id);
+    expect(await give("adm", { reason: "" })).toMatchObject({ ok: false, message: "Give a reason." });
+    expect(await give("sup")).toMatchObject({ ok: false, message: expect.stringContaining("yourself") });
+    const given = await give("adm");
+    if (!given.ok) throw new Error(given.message);
+    const row = await prisma.signingAuthority.findFirstOrThrow({ where: { organizationId: s.organizationId, reference: given.reference } });
+    expect(row).toMatchObject({ holderType: "ACTING", holderId: id, effectiveFrom: day(from), effectiveTo: null, canDelegate: false, grantedByUserId: s.user.adm });
+
+    await prisma.employee.update({ where: { id: s.employee.fin }, data: { employmentStatus: "SUSPENDED" } });
+    const asked = stage({ key: "a", selector: { kind: "POSITION", positionId: s.seat.fin } });
+    const ask = async (on: string, days = 5) => {
+      const r = resolveStage(await snapshot.loadOrgSnapshot(s.organizationId, { asOf: day(on) }), asked, request({ subjectEmployeeId: s.employee.ao2, initiatorUserId: s.user.ao2, days, asOf: day(on) }));
+      return r.status === "RESOLVED" ? r.officers[0]!.capacity : r.status;
+    };
+    expect([await ask(isoIn(0)), await ask(from), await ask(from, 6), await ask(to), await ask(isoIn(21))]).toEqual(["SUPERIOR", "ACTING", "SUPERIOR", "ACTING", "SUPERIOR"]);
+    expect(await jobs.applyJobChange(id, from)).toBe("APPLIED");
+    expect([await ask(from), await ask(to), await ask(isoIn(21))]).toEqual(["ACTING", "ACTING", "SUPERIOR"]);
+    expect(await setup2.revokeAuthority({ userId: s.user.adm, organizationId: s.organizationId }, row.id, "No longer needed")).toMatchObject({ ok: true });
+    expect(await ask(from)).toBe("SUPERIOR");
+    const org = await snapshot.loadOrgSnapshot(s.organizationId, { asOf: day(from) });
+    expect(checkActor(org, s.user.sup, [], { assigneeUserId: s.user.sup, capabilityCode: null, delegationId: null, capacity: "ACTING", onBehalfOfUserId: s.user.fin, authorityReference: given.reference }, { action: "APPROVE", request: request({ subjectEmployeeId: s.employee.ao2, asOf: day(from) }) })).toMatchObject({ ok: false });
   });
 
   it("acting, then given the position for good: the acting time ends the day before", async () => {

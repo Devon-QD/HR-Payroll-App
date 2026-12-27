@@ -10207,7 +10207,8 @@ model SigningAuthority {
   /// e.g. SA-2026-0007
   reference       String
   name            String
-  /// POSITION | USER | GROUP
+  /// POSITION | USER | GROUP | ACTING. ACTING: holderId is the acting
+  /// appointment (EmployeeJobChange), and it is live only while that is.
   holderType      String
   holderId        String
   actions         String[]

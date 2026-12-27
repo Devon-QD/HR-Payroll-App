@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { dbOrDefault } from "@/src/lib/db-or-default";
 import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
 import { DEFAULT_CONTEXTS } from "@/src/modules/governance/lib/contexts";
-import { dayFrom, dayNumber, type Authority, type Coverage, type OrgSnapshot, type Rule, type ScopeType } from "@/src/modules/governance/lib/model";
+import { dayFrom, dayNumber, type ActingAppointment, type Authority, type Coverage, type OrgSnapshot, type Rule, type ScopeType } from "@/src/modules/governance/lib/model";
 import { getGovernancePolicy } from "@/src/modules/governance/services/policy";
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -23,7 +23,7 @@ export async function loadOrgSnapshot(
   const ended = options.history ? {} : { endedAt: null };
   const revoked = options.history ? {} : { revokedAt: null };
 
-  const [policy, positions, employees, users, departments, locations, types, rules, authorities, coverages, groups, overrides, backups, leave, roles] = await Promise.all([
+  const [policy, positions, employees, users, departments, locations, types, rules, authorities, coverages, groups, overrides, backups, leave, roles, appointments, actingSeats] = await Promise.all([
     getGovernancePolicy(organizationId, db),
     db.position.findMany({
       where: { department: { organizationId } },
@@ -60,7 +60,26 @@ export async function loadOrgSnapshot(
       where: { ...effectiveUserRoleWhere(), user: { organizationId, isActive: true }, role: { isActive: true, permissions: { some: { permission: { code: { in: codes }, isActive: true } } } } },
       select: { userId: true, role: { select: { permissions: { where: { permission: { code: { in: codes }, isActive: true } }, select: { permission: { select: { code: true } } } } } } },
     }),
+    db.employeeJobChange.findMany({
+      where: { organizationId, kind: "ACTING_APPOINTMENT", placement: "BESIDE", status: { in: ["APPROVED", "APPLIED"] }, ...(options.history ? {} : { OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }) },
+      select: { id: true, employeeId: true, toPositionId: true, status: true, effectiveFrom: true, effectiveTo: true, appliedAssignmentId: true },
+    }),
+    db.employeeAssignment.findMany({
+      where: { employee: { organizationId }, isSecondary: true, isActing: true, ...(options.history ? {} : { OR: [{ endDate: null }, { endDate: { gte: today } }] }) },
+      select: { id: true, startDate: true, endDate: true },
+    }),
   ]);
+
+  // An applied appointment lasts as long as its seat; an approved one is still to come.
+  const seatDates = new Map(actingSeats.map((s) => [s.id, s]));
+  const now = dayNumber(new Date());
+  const acting = appointments.flatMap((a): ActingAppointment[] => {
+    if (!a.toPositionId) return [];
+    const base = { id: a.id, employeeId: a.employeeId, positionId: a.toPositionId };
+    if (a.status === "APPROVED") return dayNumber(a.effectiveFrom) > now ? [{ ...base, from: a.effectiveFrom, to: a.effectiveTo }] : [];
+    const seat = seatDates.get(a.appliedAssignmentId ?? "");
+    return seat ? [{ ...base, from: seat.startDate, to: seat.endDate }] : [];
+  });
 
   const userByEmployee = new Map(users.filter((u) => u.employeeId).map((u) => [u.employeeId!, u.id]));
   const holders = new Map<string, { id: string; rank: number; start: number }[]>();
@@ -89,6 +108,7 @@ export async function loadOrgSnapshot(
       reportsToPositionId: current?.reportsToPositionId ?? null,
       isActing: current?.isActing ?? false,
       secondaryPositionIds: secondary.map((s) => s.positionId!),
+      actingPositionIds: secondary.filter((s) => s.isActing).map((s) => s.positionId!),
       employmentType: e.employmentType,
     });
   }
@@ -130,6 +150,7 @@ export async function loadOrgSnapshot(
     groups: new Map(groups.map((g) => [g.id, { id: g.id, name: g.name, isActive: g.isActive, members: g.members.map((m) => ({ positionId: m.positionId, userId: m.userId, from: m.effectiveFrom, to: m.effectiveTo, endedAt: m.endedAt })) }])),
     personOverrides: overrides.map((o) => ({ employeeId: o.subjectEmployeeId, userId: o.approverUserId, workflowKey: o.workflowKey, from: o.effectiveFrom, to: o.effectiveTo })),
     backups: new Map(backups.map((b) => [b.subjectEmployeeId, b.backupUserId])),
+    acting,
     absences: leave
       // Back at work early: the rest of the leave no longer counts as away.
       .map((l) => ({ employeeId: l.employeeId, from: l.startDate, to: l.returnConfirmedAt && l.returnConfirmedAt < l.endDate ? dayFrom(dayNumber(l.returnConfirmedAt) - 1) : l.endDate, requestId: l.id }))

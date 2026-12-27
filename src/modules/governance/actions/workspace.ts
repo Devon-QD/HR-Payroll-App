@@ -154,11 +154,11 @@ export async function previewRoute(input: { employeeId: string; requestType: str
 
 // ---------------------------------------------------------------- signing authority
 
-export async function saveAuthority(input: { name: string; holderType: "POSITION" | "USER" | "GROUP"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays: number | null; maxAmount: number | null; canDelegate: boolean; from: string; to: string | null; reason: string }): Promise<Result> {
+export async function saveAuthority(input: { name: string; holderType: "POSITION" | "USER" | "GROUP" | "ACTING"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays: number | null; maxAmount: number | null; canDelegate: boolean; from: string; to: string | null; reason: string }): Promise<Result> {
   const gate = await actorFor("governance.authority.manage");
   if (!gate.ok) return gate;
   const from = day(input.from);
-  if (!from || !["POSITION", "USER", "GROUP"].includes(input.holderType)) return refuse("Check the dates and the holder.");
+  if (!from || !["POSITION", "USER", "GROUP", "ACTING"].includes(input.holderType)) return refuse("Check the dates and the holder.");
   const result = await setup.grantAuthority(gate.actor, { name: text(input.name, 120), holderType: input.holderType, holderId: text(input.holderId), actions: list(input.actions), requestTypes: list(input.requestTypes), scopeType: text(input.scopeType), scopeId: input.scopeId || null, maxDays: amount(input.maxDays), maxAmount: amount(input.maxAmount), canDelegate: input.canDelegate === true, effectiveFrom: from, effectiveTo: input.to ? day(input.to) : null, reason: text(input.reason) });
   if (result.ok) await settle(gate.actor.organizationId, "Signing authority changed.");
   return result;

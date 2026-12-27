@@ -90,9 +90,18 @@ Cover passes on **signing only**: chosen actions, chosen kinds of request, chose
 
 Cover never exceeds the officer's own authority, cannot be passed on unless you allow it, and ends on its last day. If the leave is extended, the gap is reported; cover is not stretched.
 
+## Acting officers
+
+An acting appointment puts someone in a position beside their own. It does not let them sign for that position.
+
+1. Open **Authority**, then **Signing authorities**. Acting appointments are listed at the top, including approved ones that have not started.
+2. Choose **Give signing authority**. Pick the actions, the kinds of request, who it covers and any limits, and give a reason.
+
+They sign when the position is vacant or its holder is away. They never sign the holder's own requests. What they were given ends with the appointment, or earlier if you revoke it. Until something is given, requests go to the next officer in line. Nobody can give it to themselves.
+
 ## When nobody can sign
 
-The request tries, in the order on the Approval policy page: the officer, their temporary cover, their standing alternate, an equivalent manager, the next superior and so on up. If nobody qualifies it is **on hold** and leave managers are told. It is never skipped. A leave manager can choose an officer by hand, with a reason.
+The request tries, in the order on the Approval policy page: the officer, whoever is acting in the position and may sign for it, their temporary cover, their standing alternate, an equivalent manager, the next superior and so on up. If nobody qualifies it is **on hold** and leave managers are told. It is never skipped. A leave manager can choose an officer by hand, with a reason.
 
 Things to look out for:
 

@@ -121,7 +121,7 @@ async function assign(run: Run, plan: Extract<StagePlan, { kind: "ASSIGN" }>, wh
   const mine = run.tasks.filter((t) => t.stageKey === plan.stage.key);
   const decided = new Set(mine.filter((t) => t.status === "COMPLETED").map((t) => t.decidedByUserId));
   const open = mine.filter((t) => (OPEN_TASKS as readonly string[]).includes(t.status));
-  const same = (t: WorkflowTask, o: Officer) => t.status === "PENDING" && t.assigneeUserId === o.userId && (t.capabilityCode ?? null) === o.capabilityCode && t.capacity === o.capacity && (t.delegationId ?? null) === o.coverageId;
+  const same = (t: WorkflowTask, o: Officer) => t.status === "PENDING" && t.assigneeUserId === o.userId && (t.capabilityCode ?? null) === o.capabilityCode && t.capacity === o.capacity && (t.delegationId ?? null) === o.coverageId && (o.capacity !== "ACTING" || t.authorityReference === o.authorityReference);
   const wanted = plan.officers.filter((o) => !o.userId || !decided.has(o.userId));
   const round = Math.max(0, ...mine.map((t) => t.round)) + 1;
   for (const task of open) {

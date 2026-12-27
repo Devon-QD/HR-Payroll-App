@@ -1,0 +1,117 @@
+# Organisation, Authority and Workflow Studio: assessment and plan
+
+Base: v0.267.0 (`ba6fe2ac`). Branch: `claude/workflow-studio`. Written 27 December 2026.
+Read with `docs/governance/ARCHITECTURE.md`, which describes the engine this extends.
+
+## 1. The short version
+
+About half of the brief is already live. The governance engine (v0.119.0 onwards) has run production leave since 14 December 2026. This program extends it. It adds no second engine, chart, calendar or structure page, and no new library.
+
+| Engine in the brief | What does that job today | Verdict |
+|---|---|---|
+| Organisation and reporting | `Position`, `EmployeeAssignment`, `EmployeeJobChange`, `governance_rules`, People → Organisation | Extend: drafts, dates, history |
+| Authority and delegation | `lib/authority.ts`, `signing_authorities`, `workflow_delegations` | Extend: acting scope |
+| Workflow and approval | `lib/graph.ts`, `lib/plan.ts`, `services/engine.ts` | Extend: employee stages, going back to a stage, more actions |
+| Conditional rules | `conditionPasses` in `lib/graph.ts` | Extend: groups, between, exclusion, more facts |
+| Notification and escalation | `governance_outbox`, reminders and escalation per stage | Extend: recipients, deadlines, choices |
+| Audit and versions | `workflow_decisions` (cannot be altered), `approval_policy_versions`, `audit_events` | Extend: review before publishing |
+
+## 2. What is already met
+
+- Positions exist without a holder, and reporting runs position to position, so a leaver does not break the line below them.
+- Primary, secondary, functional, technical and project relationships, by person, position, classification, department, location or organisation, with dates.
+- Circles are refused. Nobody signs for themselves. With nobody able to sign, a request is held, never skipped.
+- Sequential, parallel and conditional stages; any, all or a minimum of a group.
+- Published versions are immutable; a request keeps the version it started on; publishing can be scheduled.
+- One transaction and lock per decision, a revision number, one decision per task, one message per event.
+- Simulation uses the same code as live requests and says why each officer was chosen.
+- Medical certificate rules, missing-document holds and extended sick leave cases (Settings → Leave).
+- Approvers see overlapping leave, limited by the Who's Out visibility setting.
+- Blind self and supervisor ratings; "acknowledging is not agreeing" on the appraisal signature.
+- Probation decisions are made by a person, never by a rating.
+
+## 3. Gaps found
+
+### Faults to fix first
+
+1. **An acting officer is passed over while the usual officer is away.** An acting appointment is an extra seat ranked behind the usual holder (`load-snapshot.ts:79`), and routing only looks at the first person in a seat (`authority.ts:252`, `484`, `488`). Requests go to cover, an alternate or the next superior instead.
+2. **An acting officer in a vacant seat gets everything.** With the seat empty they are first in it, so they receive the position's full signing power, with no scope, limit or record of who authorised it.
+
+Staging has no acting appointments, so correcting this changes nobody's route there.
+
+### Organisation
+
+3. Reporting lines are overwritten. There is no history, and a chart for an earlier date shows today's lines.
+4. No drafts and no future-dated line changes. A change is reviewed, then applies at once.
+5. No table view for bulk reassignment.
+
+### Conditions
+
+6. One level of all or any. No groups, "between" or "is not one of".
+7. Missing facts: consecutive days, days taken in a period, balance, department, position, certificate needed, officer available; and every appraisal fact.
+8. Routes follow four leave categories. Bereavement, maternity and custom types all share "Other leave".
+
+### Workflow
+
+9. The employee can never act on a stage, which rules out self-assessment, response and acknowledgement.
+10. "Return" always ends the workflow. It cannot go back to an earlier stage.
+11. The actions of an appraisal do not exist: self-assess, evaluate, moderate, respond, plan, record.
+12. A stage cannot name who else is told, what information is needed, or who may see its notes.
+13. One person can write and publish a workflow. Publishing shows no list of who it affects.
+14. The library is a plain list. The Studio opens on two panels.
+
+### Appraisals
+
+15. The route is fixed in code (`appraisal-flow.ts`): nine stages, one query, HR, then General Manager. It uses the older resolver.
+16. No appraisal types, second reviewer, moderation, appeal, or saved earlier ratings after a change.
+
+### Duplicated logic
+
+17. Two resolvers: `workflow/lib/route-resolver.ts` (expenses, requisitions, appraisals, leave opened before the switch) and `governance/lib/authority.ts`. Appraisals move in step 6. The others stay until each has a `WorkflowSubject`; removing the old one is outside this program.
+
+## 4. Design decisions
+
+- **Current in one place, past and future in their own.** `positions.reportsToPositionId` stays the current line, because about 50 files read it. A past line goes to a history table when it is replaced. A future line lives in a change set until its day. No fact is stored twice.
+- **Transfers and acting keep their process.** `employee_job_changes` already proposes, approves and dates them. Change review shows them beside structure changes.
+- **An acting grant is separate from the appointment.** No grant means the acting officer holds the seat and signs nothing. It is a signing authority held by the appointment, so limits, scope, reason, reference, revoking and audit are the existing ones, and its dates are the appointment's. It can be given before the appointment starts.
+- **The acting officer stands where the usual holder would.** They are tried when the seat is vacant or its holder is away, before cover and alternates. They never sign the holder's own requests.
+- **The employee acts only on employee stages.** A new `SUBJECT` selector is allowed only with self-assess, respond and acknowledge. Approving your own request stays impossible.
+- **Going back is a move, not a loop.** Graphs stay without circles. Returning to a stage reopens it and what follows as a new round; earlier decisions stay.
+- **Appraisals switch the way leave did.** Make a workflow equal to today's route, compare, then switch. Appraisals in progress finish where they started.
+- **No figures are built in.** Every threshold starts empty or copies what is configured.
+
+## 5. Steps
+
+Each is its own release, and each leaves the app working.
+
+| Step | Brief | Contents |
+|---|---|---|
+| 1 | 11 | Acting authority: scope, limits, who authorised it, expiry; both faults fixed. Appraisals join as a kind of request in step 6, off until given |
+| 2 | 3, 4 | Reporting history, change sets, dated activation, before and after, optional second approval |
+| 3 | 4 | People → Organisation: Structure, Assignments, Route check and Changes |
+| 4 | 7, 8, 12 | Condition groups and facts, a route per leave type, employee stages, going back, new actions, review and impact before publishing |
+| 5 | 5, 6 | Three-panel Studio, library by category, phone layout |
+| 6 | 9, 10 | Leave: overlap at each stage, exception queue. Appraisals on the engine, types, reviewers, moderation, appeal, follow-up |
+| 7 | 13, 14 | Notification choices, deadlines, Needs you, employee progress view |
+| 8 | 17, 18 | Load, phone, keyboard and reduced-motion checks; migration and rollback rehearsal |
+
+## 6. Database plan
+
+Additive only. No existing row is updated or deleted.
+
+| Step | Change | Going back |
+|---|---|---|
+| 1 | No table. `signing_authorities.holderType` also accepts `ACTING` (one check constraint) | Put the old check back; existing rows are untouched |
+| 2 | `hr.position_line_history` (written by a trigger, so no writer can miss it), `core.org_change_sets`, `core.org_change_items` | Drop the trigger, then the tables |
+| 4 | New `WorkflowStepAction` values; review columns on `approval_policy_versions` | Values stay unused; finish requests that use them first |
+| 6 | Appraisal types, reviewers, rating revisions, appeals | Go back to the earlier process, as with leave |
+| 7 | Notification choices per event | Drop the table |
+
+Each migration runs on a throwaway database, then on the anonymised staging copy, before any release. New permissions or default rows must also go into `core.add_organization_defaults`, or new installs miss them.
+
+## 7. Risks
+
+- **Live leave.** Steps 1 and 4 touch code that routes production leave. The compare tool must show every route unchanged before release.
+- **Other branches.** `claude/simple-roles` (v0.268.0) changes roles. This branch must take it in before adding permissions.
+- **Shared staging and memory.** One session at a time on staging; no type check or test run beside it.
+- **Facts are fixed when a request is sent.** That keeps routing repeatable. Officer availability is the exception and is always read fresh.

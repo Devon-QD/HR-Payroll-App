@@ -21,21 +21,21 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { useRecordDeletionAllowed } from "@/src/core/providers/application-chrome-provider";
 import { acceptFallback, arrangeCover, deleteAuthorityGroup, endAuthority, removeAuthorityInError, saveAuthority, saveAuthorityGroup, setAuthorityGroupActive, stopCover } from "@/src/modules/governance/actions/workspace";
 import { useChange } from "@/src/modules/governance/components/use-change";
-import type { AuthorityView, CoverNeed } from "@/src/modules/governance/data/authority-view";
+import type { ActingRow, AuthorityView, CoverNeed } from "@/src/modules/governance/data/authority-view";
 import { CAPACITY_LABEL, type Capacity } from "@/src/modules/governance/lib/authority";
 import { ACTION_LABEL, HUMAN_ACTIONS, type StageAction } from "@/src/modules/governance/lib/model";
 
 const dates = (from: string, to: string | null) => `${formatDisplayDate(from)} ${to ? `to ${formatDisplayDate(to)}` : "onwards"}`;
-type Tab = "cover" | "authorities" | "groups";
+export type Tab = "cover" | "authorities" | "groups";
 type CoverDraft = { fromUserId: string; toUserId: string; from: string; to: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string; maxDays: string; maxAmount: string; sourceAuthorityId: string; reason: string; documentReference: string; allowSubdelegation: boolean; leaveRequestId: string | null };
 
 const newCover = (need?: CoverNeed): CoverDraft => ({ fromUserId: need?.officerUserId ?? "", toUserId: need?.suggestion?.userId ?? "", from: need ? (need.from < todayIsoDate() ? todayIsoDate() : need.from) : todayIsoDate(), to: need?.to ?? "", actions: need?.actions.length ? need.actions : ["APPROVE"], requestTypes: need?.requestTypes.length ? need.requestTypes : ["leave"], scopeType: "ORGANIZATION", scopeId: "", maxDays: "", maxAmount: "", sourceAuthorityId: "", reason: need ? "On leave" : "", documentReference: "", allowSubdelegation: false, leaveRequestId: need?.leaveRequestId ?? null });
 
-export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openNeed }: { view: AuthorityView; canManage: boolean; /** May arrange cover for someone. */ canArrange: boolean; full: boolean; openNeed: string | null }) {
+export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openNeed, openTab = "cover" }: { view: AuthorityView; canManage: boolean; /** May arrange cover for someone. */ canArrange: boolean; full: boolean; openNeed: string | null; openTab?: Tab }) {
   const requested = v.needs.find((n) => n.id === openNeed && n.canArrange && !n.resolvedBy && n.status !== "COVERED");
-  const [tab, setTab] = useState<Tab>("cover");
+  const [tab, setTab] = useState<Tab>(full && !requested ? openTab : "cover");
   const [draft, setDraft] = useState<CoverDraft | null>(requested ? newCover(requested) : null);
-  const [authority, setAuthority] = useState(false);
+  const [authority, setAuthority] = useState<boolean | ActingRow>(false);
   const [group, setGroup] = useState<AuthorityView["groups"][number] | "new" | null>(null);
   const [ending, setEnding] = useState<{ kind: "cover" | "authority" | "fallback"; id: string; title: string; to?: string | null } | null>(null);
   const change = useChange();
@@ -120,7 +120,20 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
 
       {tab === "authorities" ? (
         <>
-          {!v.requireExplicitAuthority ? <p className="text-sm text-muted-foreground">Right now an officer on the route may sign without a listed authority. Change this under Approval policy.</p> : null}
+          {!v.requireExplicitAuthority ? <p className="text-sm text-muted-foreground">Right now an officer on the route may sign without a listed authority, unless they are only acting in the position. Change this under Approval policy.</p> : null}
+          {v.acting.length ? (
+            <section aria-labelledby="acting-title" className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm">
+              <div><h2 id="acting-title" className="font-medium">Acting appointments</h2><p className="text-muted-foreground">Acting in a position does not let someone sign for it. Say what they may sign. It ends with the appointment.</p></div>
+              <ul className="divide-y divide-border">{v.acting.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1 basis-56"><p className="font-medium"><Link className="underline-offset-4 hover:underline" href={a.href}>{a.person}, acting {a.position}</Link></p><p className="text-xs text-muted-foreground">{dates(a.from, a.to)}{a.hasAccount ? "" : " · has no login, so can't sign"}</p></div>
+                  {a.upcoming ? <Badge variant="outline">Not started</Badge> : null}
+                  {a.signs.length ? a.signs.map((s) => <Badge key={s.id} variant="info">{s.name} · {s.reference}</Badge>) : <Badge variant="warning">Signs nothing yet</Badge>}
+                  {canManage && !a.own ? <Button type="button" size="sm" variant="outline" aria-label={`Give signing authority to ${a.person}, acting ${a.position}`} onClick={() => setAuthority(a)}>Give signing authority</Button> : null}
+                </li>
+              ))}</ul>
+            </section>
+          ) : null}
           <DataTable
             caption="Signing authorities"
             rows={v.authorities}
@@ -172,7 +185,7 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
           </div>
         ) : null}
       </Drawer>
-      {authority ? <AuthorityDrawer v={v} pending={change.pending} error={change.error} onClose={close} onSave={(x) => change.run(() => saveAuthority(x), close)} /> : null}
+      {authority ? <AuthorityDrawer v={v} acting={authority === true ? null : authority} pending={change.pending} error={change.error} onClose={close} onSave={(x) => change.run(() => saveAuthority(x), close)} /> : null}
       {group ? <GroupDrawer v={v} group={group === "new" ? null : group} pending={change.pending} error={change.error} onClose={close} onSave={(x) => change.run(() => saveAuthorityGroup(x), close)} /> : null}
       {ending ? <EndDialog ending={ending} pending={change.pending} error={change.error} onClose={close} onConfirm={(reason, lastDay) => change.run(() => ending.kind === "cover" ? stopCover({ id: ending.id, reason, lastDay }) : ending.kind === "authority" ? endAuthority({ id: ending.id, reason }) : acceptFallback({ id: ending.id, note: reason }), close)} /> : null}
       {confirmDialog}
@@ -219,21 +232,21 @@ function Limits({ maxDays, maxAmount, onChange }: { maxDays: string; maxAmount: 
   return <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="max-days" className="block font-medium">Most days per request (optional)</label><Input id="max-days" type="number" min={0.5} step={0.5} className="mt-1.5" value={maxDays} onChange={(e) => onChange({ maxDays: e.target.value })} /></div><div><label htmlFor="max-amount" className="block font-medium">Most money per request (optional)</label><Input id="max-amount" type="number" min={0} step="0.01" className="mt-1.5" value={maxAmount} onChange={(e) => onChange({ maxAmount: e.target.value })} /></div></div>;
 }
 
-function AuthorityDrawer({ v, pending, error, onClose, onSave }: { v: AuthorityView; pending: boolean; error: string | null; onClose: () => void; onSave: (x: Parameters<typeof saveAuthority>[0]) => void }) {
-  const [d, set] = useState({ name: "", holderType: "POSITION" as "POSITION" | "USER" | "GROUP", holderId: "", actions: ["APPROVE"], requestTypes: ["leave"], scopeType: "ORGANIZATION", scopeId: "", maxDays: "", maxAmount: "", canDelegate: false, from: todayIsoDate(), to: "", reason: "" });
+function AuthorityDrawer({ v, acting, pending, error, onClose, onSave }: { v: AuthorityView; /** For this acting appointment, which sets the holder and the dates. */ acting: ActingRow | null; pending: boolean; error: string | null; onClose: () => void; onSave: (x: Parameters<typeof saveAuthority>[0]) => void }) {
+  const [d, set] = useState({ name: acting ? `Acting ${acting.position}` : "", holderType: (acting ? "ACTING" : "POSITION") as "POSITION" | "USER" | "GROUP" | "ACTING", holderId: acting?.id ?? "", actions: ["APPROVE"], requestTypes: ["leave"], scopeType: "ORGANIZATION", scopeId: "", maxDays: "", maxAmount: "", canDelegate: false, from: todayIsoDate(), to: "", reason: "" });
   const holders = d.holderType === "POSITION" ? v.positions : d.holderType === "USER" ? v.users : v.groups.filter((g) => g.isActive);
   return (
-    <Drawer open onOpenChange={(o) => { if (!o) onClose(); }} width="lg" title="Give signing authority" description="This lets the holder sign. It gives no access to records or pages."
-      footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="button" disabled={pending || !d.name.trim() || !d.holderId} onClick={() => onSave({ ...d, scopeId: d.scopeType === "ORGANIZATION" ? null : d.scopeId, maxDays: d.maxDays ? Number(d.maxDays) : null, maxAmount: d.maxAmount ? Number(d.maxAmount) : null, to: d.to || null })}>{pending ? "Saving…" : "Give authority"}</Button></>}>
+    <Drawer open onOpenChange={(o) => { if (!o) onClose(); }} width="lg" title={acting ? `What ${acting.person} may sign` : "Give signing authority"} description={acting ? `While acting ${acting.position}, ${dates(acting.from, acting.to)}. It gives no access to records or pages.` : "This lets the holder sign. It gives no access to records or pages."}
+      footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="button" disabled={pending || !d.name.trim() || !d.holderId || (acting != null && !d.reason.trim())} onClick={() => onSave({ ...d, scopeId: d.scopeType === "ORGANIZATION" ? null : d.scopeId, maxDays: d.maxDays ? Number(d.maxDays) : null, maxAmount: d.maxAmount ? Number(d.maxAmount) : null, to: d.to || null })}>{pending ? "Saving…" : "Give authority"}</Button></>}>
       <div className="space-y-4 text-sm">
         {error ? <p role="alert" className="text-destructive">{error}</p> : null}
         <div><label htmlFor="auth-name" className="block font-medium">Name</label><Input id="auth-name" className="mt-1.5" placeholder="e.g. Leave approval, Finance" value={d.name} onChange={(e) => set({ ...d, name: e.target.value })} /></div>
-        <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="auth-type" className="block font-medium">Held by a</label><select id="auth-type" className="mt-1.5 w-full" value={d.holderType} onChange={(e) => set({ ...d, holderType: e.target.value as typeof d.holderType, holderId: "" })}><option value="POSITION">Position</option><option value="USER">Person</option><option value="GROUP">Group</option></select></div><Pick id="auth-holder" label="Which one" value={d.holderId} options={holders} onChange={(x) => set({ ...d, holderId: x })} /></div>
+        {acting ? null : <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="auth-type" className="block font-medium">Held by a</label><select id="auth-type" className="mt-1.5 w-full" value={d.holderType} onChange={(e) => set({ ...d, holderType: e.target.value as typeof d.holderType, holderId: "" })}><option value="POSITION">Position</option><option value="USER">Person</option><option value="GROUP">Group</option></select></div><Pick id="auth-holder" label="Which one" value={d.holderId} options={holders} onChange={(x) => set({ ...d, holderId: x })} /></div>}
         <Reach contexts={v.contexts} actions={d.actions} requestTypes={d.requestTypes} onChange={(x) => set({ ...d, ...x })} />
         <Scope v={v} scopeType={d.scopeType} scopeId={d.scopeId} onChange={(x) => set({ ...d, ...x })} />
         <Limits maxDays={d.maxDays} maxAmount={d.maxAmount} onChange={(x) => set({ ...d, ...x })} />
-        <div className="grid gap-3 sm:grid-cols-2"><Day id="auth-from" label="First day" value={d.from} onChange={(x) => set({ ...d, from: x })} /><Day id="auth-to" label="Last day (optional)" value={d.to} min={d.from} onChange={(x) => set({ ...d, to: x })} /></div>
-        <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={d.canDelegate} onChange={(e) => set({ ...d, canDelegate: e.target.checked })} /><span>The holder may arrange their own temporary cover</span></label>
+        {acting ? null : <><div className="grid gap-3 sm:grid-cols-2"><Day id="auth-from" label="First day" value={d.from} onChange={(x) => set({ ...d, from: x })} /><Day id="auth-to" label="Last day (optional)" value={d.to} min={d.from} onChange={(x) => set({ ...d, to: x })} /></div>
+        <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={d.canDelegate} onChange={(e) => set({ ...d, canDelegate: e.target.checked })} /><span>The holder may arrange their own temporary cover</span></label></>}
         <div><label htmlFor="auth-reason" className="block font-medium">Reason</label><Textarea id="auth-reason" rows={2} className="mt-1.5" value={d.reason} onChange={(e) => set({ ...d, reason: e.target.value })} /></div>
       </div>
     </Drawer>

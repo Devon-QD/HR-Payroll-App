@@ -169,6 +169,8 @@ export type SnapshotEmployee = {
   reportsToPositionId: string | null;
   isActing: boolean;
   secondaryPositionIds: string[];
+  /** The extra seats held only as an acting appointment. They sign nothing without an ACTING authority. */
+  actingPositionIds: string[];
   employmentType: string | null;
 };
 
@@ -176,11 +178,15 @@ export type SnapshotUser = { id: string; name: string; email: string | null; isA
 export type SnapshotNode = { id: string; name: string; parentId: string | null; managerPositionId?: string | null };
 export type Absence = { employeeId: string; from: Date; to: Date; requestId: string | null };
 
+/** Someone acting in a position beside their own, now or on approved later days. */
+export type ActingAppointment = { id: string; employeeId: string; positionId: string; from: Date; to: Date | null };
+
 export type Authority = {
   id: string;
   reference: string;
   name: string;
-  holderType: "POSITION" | "USER" | "GROUP";
+  /** ACTING: `holderId` is the acting appointment, and its dates apply too. */
+  holderType: "POSITION" | "USER" | "GROUP" | "ACTING";
   holderId: string;
   actions: string[];
   requestTypes: string[];
@@ -272,6 +278,7 @@ export type OrgSnapshot = {
   absences: Absence[];
   capabilityHolders: Map<string, string[]>;
   policy: GovernancePolicy;
+  acting: ActingAppointment[];
 };
 
 /** One request being routed. */
