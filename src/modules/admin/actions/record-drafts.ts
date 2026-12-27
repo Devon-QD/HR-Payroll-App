@@ -36,6 +36,7 @@ import { registerPerson } from "@/src/modules/hr/services/register-person";
 import { prepareReturn } from "@/src/modules/hr/services/returning-people";
 import { todayIsoDate } from "@/src/lib/today";
 import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
+import { isOnlyPeopleApprover } from "@/src/modules/admin/data/only-approver";
 
 export type DraftFormState = {
   status: "idle" | "success" | "error";
@@ -302,7 +303,7 @@ async function approvePerson(
       action: "APPROVE_DRAFT",
       entityType: "RecordDraft",
       entityId: draft.id,
-      description: `Approved new person "${draft.title}" (entered by another user).`,
+      description: `Approved new person "${draft.title}" (${userId === draft.createdByUserId ? "entered by the same person: nobody else could approve new people" : "entered by another user"}).`,
       newValues: { resultId: employeeId, notice: result.notice },
       ...audit,
     });
@@ -312,7 +313,7 @@ async function approvePerson(
       await closeDuplicateDraft(tx, { ...repeat, organizationId: draft.organizationId }, employeeId, userId, audit);
     }
   });
-  if (tellAuthor) {
+  if (tellAuthor && draft.createdByUserId !== userId) {
     await notifyWithPreferences({
       type: "profile_changes",
       userIds: [draft.createdByUserId],
@@ -341,7 +342,7 @@ export async function approveDraftBatch(batchId: string, skipIds: string[]): Pro
   const { userId } = session.actor;
   const where = { organizationId, batchId, kind: "EMPLOYEE" as const, status: "SUBMITTED" as const, id: { notIn: skipIds.filter((id) => typeof id === "string").slice(0, 1000) } };
   const drafts = await prisma.recordDraft.findMany({ where, orderBy: { createdAt: "asc" }, take: BATCH_STEP });
-  if (drafts.some((draft) => draft.createdByUserId === userId)) return stop("Someone other than the person who sent the import approves it.");
+  if (drafts.some((draft) => draft.createdByUserId === userId) && !(await isOnlyPeopleApprover(organizationId, userId))) return stop("Someone other than the person who sent the import approves it.");
   const audit = await getAuditRequestMetadata();
   const failed: { id: string; title: string; message: string }[] = [];
   let approved = 0;
@@ -354,7 +355,7 @@ export async function approveDraftBatch(batchId: string, skipIds: string[]): Pro
     else failed.push({ id: draft.id, title: draft.title, message: result.message });
   }
   const left = (await prisma.recordDraft.count({ where })) - failed.length;
-  if (left <= 0 && drafts[0]) {
+  if (left <= 0 && drafts[0] && drafts[0].createdByUserId !== userId) {
     await notifyWithPreferences({
       type: "profile_changes",
       userIds: [drafts[0].createdByUserId],
@@ -434,7 +435,11 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
   const id = String(formData.get("draftId") ?? "");
   const draft = await prisma.recordDraft.findFirst({ where: { id, organizationId: organizationId ?? "" } });
   if (!draft) return { status: "error", message: "We couldn't find this draft. It may have been deleted — refresh the page." };
-  const blocker = draftReviewBlocker(draft, { userId: capabilities.userId, can: (code) => capabilities.can(code) });
+  const blocker = draftReviewBlocker(draft, {
+    userId: capabilities.userId,
+    can: (code) => capabilities.can(code),
+    onlyApprover: draft.kind === "EMPLOYEE" && draft.createdByUserId === capabilities.userId && (await isOnlyPeopleApprover(draft.organizationId, capabilities.userId)),
+  });
   if (blocker) return { status: "error", message: blocker };
   if (draft.kind === "EMPLOYEE") {
     const result = await approvePerson(draft, capabilities.userId, await getAuditRequestMetadata(formData));

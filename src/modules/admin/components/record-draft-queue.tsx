@@ -71,13 +71,24 @@ function OnFileActions({ id, canRemove, isAuthor }: { id: string; canRemove: boo
   );
 }
 
-function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canApprove: boolean; viewerUserId: string }) {
+function ReviewActions({ row, canApprove, approvesOwn, viewerUserId }: { row: DraftRow; canApprove: boolean; approvesOwn: boolean; viewerUserId: string }) {
   const [approveState, approve, approving] = useKeepValuesFormAction(approveRecordDraft, idle, { resetOnSuccess: true });
   const [sendBack, returning] = useToastAction(returnRecordDraft, idle);
   const [showReturn, setShowReturn] = useState(false);
   useToast(approveState);
   if (row.onFile) {
     return <OnFileActions id={row.id} canRemove={canApprove} isAuthor={row.createdByUserId === viewerUserId} />;
+  }
+  if (row.createdByUserId === viewerUserId && approvesOwn && canApprove) {
+    return (
+      <div className="flex gap-2">
+        <DiscardButton id={row.id} />
+        <form onSubmit={approve}>
+          <input type="hidden" name="draftId" value={row.id} />
+          <Button type="submit" size="sm" disabled={approving}>{approving ? "Creating…" : "Approve and create"}</Button>
+        </form>
+      </div>
+    );
   }
   if (row.createdByUserId === viewerUserId) {
     return (
@@ -121,7 +132,7 @@ function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canAp
 }
 
 /** Everyone from one file, reviewed together or one at a time. */
-function ImportBatch({ rows, canApprove, viewerUserId }: { rows: DraftRow[]; canApprove: boolean; viewerUserId: string }) {
+function ImportBatch({ rows, canApprove, approvesOwn, viewerUserId }: { rows: DraftRow[]; canApprove: boolean; approvesOwn: boolean; viewerUserId: string }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [done, setDone] = useState(0);
@@ -160,7 +171,9 @@ function ImportBatch({ rows, canApprove, viewerUserId }: { rows: DraftRow[]; can
         </div>
         {mine ? (
           <div className="flex flex-col items-end gap-1">
-            <p className="text-xs text-muted-foreground">Waiting for someone else to approve.</p>
+            {approvesOwn && canApprove
+              ? <Button size="sm" disabled={busy} onClick={approveAll}>{busy ? `Adding… ${done} of ${total}` : `Approve all ${rows.length}`}</Button>
+              : <p className="text-xs text-muted-foreground">Waiting for someone else to approve.</p>}
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => start(async () => { const r = await discardDraftBatch(id); if (r.ok) toast.success(r.message); else toast.error(r.message); router.refresh(); })}>Discard all</Button>
           </div>
         ) : canApprove ? (
@@ -173,14 +186,14 @@ function ImportBatch({ rows, canApprove, viewerUserId }: { rows: DraftRow[]; can
       <details className="mt-2">
         <summary className="cursor-pointer text-sm font-medium text-primary">See everyone</summary>
         <ul className="mt-1 flex flex-col divide-y border-l border-border pl-4">
-          {rows.map((row) => <WaitingRow key={row.id} row={row} canApprove={canApprove} viewerUserId={viewerUserId} />)}
+          {rows.map((row) => <WaitingRow key={row.id} row={row} canApprove={canApprove} approvesOwn={approvesOwn} viewerUserId={viewerUserId} />)}
         </ul>
       </details>
     </li>
   );
 }
 
-function WaitingRow({ row, canApprove, viewerUserId }: { row: DraftRow; canApprove: boolean; viewerUserId: string }) {
+function WaitingRow({ row, canApprove, approvesOwn, viewerUserId }: { row: DraftRow; canApprove: boolean; approvesOwn: boolean; viewerUserId: string }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-4 py-3" data-testid="draft-row">
       <div className="min-w-0 space-y-1.5">
@@ -199,7 +212,7 @@ function WaitingRow({ row, canApprove, viewerUserId }: { row: DraftRow; canAppro
         ) : null}
         <Details row={row} />
       </div>
-      <ReviewActions row={row} canApprove={canApprove} viewerUserId={viewerUserId} />
+      <ReviewActions row={row} canApprove={canApprove} approvesOwn={approvesOwn} viewerUserId={viewerUserId} />
     </li>
   );
 }
@@ -211,6 +224,7 @@ export function RecordDraftQueue({
   returned,
   decided,
   canApprove,
+  approvesOwn = false,
   viewerUserId,
   justSubmitted,
 }: {
@@ -220,6 +234,8 @@ export function RecordDraftQueue({
   returned: DraftRow[];
   decided: DraftRow[];
   canApprove: boolean;
+  /** Nobody else can approve yet, so the viewer approves their own entries. */
+  approvesOwn?: boolean;
   viewerUserId: string;
   justSubmitted: boolean;
 }) {
@@ -228,7 +244,11 @@ export function RecordDraftQueue({
   const noun = kind === "EMPLOYEE" ? "person" : "asset";
   return (
     <div className="flex flex-col gap-3.5" data-testid={`draft-queue-${kind.toLowerCase()}`}>
-      {justSubmitted ? (
+      {approvesOwn && canApprove && waiting.some((row) => row.createdByUserId === viewerUserId) ? (
+        <p className="rounded-lg border border-info/40 bg-info-bg p-3 text-sm" data-testid="draft-approves-own">
+          Nobody else can approve new people yet, so you can approve your own entries. As soon as someone else has HR access, they approve what you enter.
+        </p>
+      ) : justSubmitted ? (
         <p className="rounded-lg border bg-muted/40 p-3 text-sm" data-testid="draft-submitted">
           Sent for review. Someone else on the team approves it, and you&apos;ll get a notice when they do.
         </p>
@@ -281,10 +301,10 @@ export function RecordDraftQueue({
         ) : (
           <ul className="flex flex-col divide-y">
             {[...batches].map(([id, rows]) => (
-              <ImportBatch key={id} rows={rows} canApprove={canApprove} viewerUserId={viewerUserId} />
+              <ImportBatch key={id} rows={rows} canApprove={canApprove} approvesOwn={approvesOwn} viewerUserId={viewerUserId} />
             ))}
             {waiting.filter((row) => !row.batch).map((row) => (
-              <WaitingRow key={row.id} row={row} canApprove={canApprove} viewerUserId={viewerUserId} />
+              <WaitingRow key={row.id} row={row} canApprove={canApprove} approvesOwn={approvesOwn} viewerUserId={viewerUserId} />
             ))}
           </ul>
         )}

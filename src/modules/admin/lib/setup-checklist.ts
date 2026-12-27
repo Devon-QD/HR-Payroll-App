@@ -141,8 +141,9 @@ export function buildSetupChecklist(facts: SetupFacts, state: SetupChecklistStat
       found: facts.otherApprovers.length === 0
         ? "Only you can prepare and approve"
         : facts.otherApprovers.length <= 2 ? list(facts.otherApprovers) : `${facts.otherApprovers[0]} and ${facts.otherApprovers.length - 1} others`,
-      why: "New people and pay need two people: one prepares, someone else approves. With only you, nothing can be approved.",
-      go: { label: "Add a person who signs in", href: "/administration/access" },
+      why: "One person prepares and someone else approves. Add them with their email, then give them HR or payroll access in Users & roles. Until then you can approve new people yourself, but nobody can approve pay.",
+      go: { label: "Add a person", href: "/people/employees/new" },
+      also: { label: "Open users and roles", href: "/administration/access" },
     },
     {
       id: "leave", group: "people", title: "Leave types and public holidays",
@@ -158,7 +159,7 @@ export function buildSetupChecklist(facts: SetupFacts, state: SetupChecklistStat
       id: "people", group: "people", title: "Add your people",
       done: people > 0,
       found: people === 0 ? "Nobody yet" : count(people, "person", "people"),
-      why: "Bring everyone in from one file, or add them one at a time. Someone else approves the file before any record is made.",
+      why: "Bring everyone in from one file, or add them one at a time. Someone else approves the file before any record is made, or you do while nobody else can.",
       go: { label: "Import from a file", href: "/people/employees/import" },
       also: { label: "Add one person", href: "/people/employees/new" },
     },

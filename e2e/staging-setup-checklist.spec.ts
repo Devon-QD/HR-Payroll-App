@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
+import { fillPersonEntry } from "./person-entry";
+
 /**
  * Get set up, on STAGING. Run by deploy/staging/run-setup-e2e.sh:
  * - "existing": the staging copy, which already runs payroll.
@@ -163,4 +165,24 @@ test("steps tick themselves off, and the card can be hidden and brought back", a
   await page.getByRole("switch", { name: "Get set up" }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("home-setup")).toBeVisible(SETTLE);
+});
+
+test("the only administrator can add the first person who signs in", async ({ page }) => {
+  test.skip(PHASE !== "first-person");
+  test.setTimeout(180_000);
+  await signIn(page);
+  await page.goto("/people/employees/new");
+  const entry = await fillPersonEntry(page, { first: "Cara", last: "Lewis", email: "cara.lewis@example.test", start: "2026-02-02" });
+  await entry.finish();
+  await page.waitForURL("**/people/drafts?submitted=1");
+  await expect(page.getByTestId("draft-approves-own")).toContainText("Nobody else can approve new people yet");
+  await noSideScroll(page);
+  await shot(page, "7-first-person");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noSideScroll(page);
+  await shot(page, "8-first-person-phone");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByTestId("draft-row").filter({ hasText: "Cara" }).getByRole("button", { name: "Approve and create" }).click();
+  await page.waitForURL((url) => /^\/people\/employees\/(?!new)[^/]+$/.test(url.pathname), SETTLE);
+  await expect(page.locator("h1").first()).toContainText("Cara", SETTLE);
 });

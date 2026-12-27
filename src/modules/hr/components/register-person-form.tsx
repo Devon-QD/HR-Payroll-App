@@ -33,7 +33,7 @@ const STAGES = {
   ids: { title: "Contacts and IDs", help: "Payroll and their employee file use these. Leave blank anything you don't have yet." },
   job: { title: "Job", help: "Their department and position decide who approves their leave." },
   setup: { title: "Set-up", help: "What should happen once someone approves this." },
-  review: { title: "Review", help: "Someone else in HR approves this before the record is created." },
+  review: { title: "Review", help: "Someone else in HR approves this before the record is created. If nobody else can yet, you approve it on the next page." },
 } as const;
 type Stage = keyof typeof STAGES;
 

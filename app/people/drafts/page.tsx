@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { RecordDraftQueue } from "@/src/modules/admin/components/record-draft-queue";
 import { getRecordDrafts } from "@/src/modules/admin/data/get-record-drafts";
+import { isOnlyPeopleApprover } from "@/src/modules/admin/data/only-approver";
 import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
@@ -20,7 +21,10 @@ export default async function PeopleDraftsPage({ searchParams }: { searchParams:
   if (!capabilities.canAny(...DRAFT_PERMISSIONS.EMPLOYEE.submit)) notFound();
   const [organizationId, params] = await Promise.all([getSessionOrganizationId(), searchParams]);
   if (!organizationId) notFound();
-  const drafts = await getRecordDrafts(organizationId, "EMPLOYEE", capabilities.userId);
+  const [drafts, approvesOwn] = await Promise.all([
+    getRecordDrafts(organizationId, "EMPLOYEE", capabilities.userId),
+    isOnlyPeopleApprover(organizationId, capabilities.userId),
+  ]);
   return (
     <PageShell>
       <PeoplePageHeader
@@ -31,6 +35,7 @@ export default async function PeopleDraftsPage({ searchParams }: { searchParams:
         kind="EMPLOYEE"
         {...drafts}
         canApprove={capabilities.can(DRAFT_PERMISSIONS.EMPLOYEE.approve)}
+        approvesOwn={approvesOwn}
         viewerUserId={capabilities.userId}
         justSubmitted={params.submitted === "1"}
       />
