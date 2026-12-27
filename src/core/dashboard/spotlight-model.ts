@@ -175,7 +175,7 @@ export function annualOccurrence(date: string, today: string): string {
 }
 
 /** This year's (or next year's) date for a recurring holiday. */
-function holidayOccurrence(date: string, isRecurring: boolean, today: string): string {
+export function holidayOccurrence(date: string, isRecurring: boolean, today: string): string {
   if (!isRecurring) return date;
   return annualOccurrence(date, today);
 }

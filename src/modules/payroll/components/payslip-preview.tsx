@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CircleCheck, Download, Printer } from "lucide-react";
 import Link from "@/src/components/app/link";
 
@@ -44,6 +45,7 @@ export function PayslipPreviewView({
    * AppHeader crumbs own navigation.
    */
   nestUnderWorkspace = false,
+  explained,
 }: {
   payslip: PayslipPreview;
   meta: PayslipDocumentMeta;
@@ -64,6 +66,8 @@ export function PayslipPreviewView({
   isPreviewFallback?: boolean;
   embedded?: boolean;
   nestUnderWorkspace?: boolean;
+  /** Plain words for the person it belongs to, above the payslip. */
+  explained?: ReactNode;
 }) {
   const headerDescription =
     description ??
@@ -153,6 +157,8 @@ export function PayslipPreviewView({
           </Badge>
         </section>
       ) : null}
+
+      {explained}
 
       {/* Screen only: the payslip itself stays a clean printable document. */}
       <p className="mb-3 text-xs text-muted-foreground print:hidden" data-slot="payslip-words">

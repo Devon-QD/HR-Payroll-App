@@ -30,6 +30,16 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     title: "For everyone",
     topics: [
       {
+        id: "getting-started",
+        title: "Get started",
+        steps: [
+          "My Profile opens with a few short steps for your first weeks: your phone and address, someone to call in an emergency, your TD1, and where to find leave and payslips.",
+          "Do them in any order. Skip for now puts them away.",
+          "To see them again, use the link below.",
+        ],
+        link: { label: "Getting started", href: "/me?start=1" },
+      },
+      {
         id: "request-leave",
         title: "Request leave",
         steps: [
@@ -51,6 +61,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
           "Deductions are taken from it: PAYE is income tax, NIS is National Insurance and Health Surcharge goes to public health care. Loans or other amounts you agreed to are listed too.",
           "Net pay is what is left, and what goes to your bank account.",
           "Year to date is the running total since 1 January.",
+          "Open What each line means, above the payslip, for every line on your own payslip and what changed since the last one.",
           "If a figure looks wrong, choose New, then Ask for help, and say which month and which line.",
         ],
         link: { label: "My payslips", href: "/me/payslips" },

@@ -16,7 +16,11 @@ import { getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-task
 import { getMyLeaving } from "@/src/modules/hr/data/get-my-leaving";
 import { getMySetUp } from "@/src/modules/hr/data/get-my-set-up";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
-import { MeOverviewAttention } from "@/src/modules/hr/components/me-overview-attention";
+import { localDateLabel, localGreeting } from "@/src/core/dashboard/greeting";
+import { GettingStartedCard } from "@/src/modules/hr/components/getting-started-card";
+import { MyTodayCard } from "@/src/modules/hr/components/my-today-card";
+import { getGettingStarted, getMyTodayFacts, myTodayRows } from "@/src/modules/hr/data/get-my-today";
+import { needsYouLine } from "@/src/modules/hr/lib/my-today";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { countPendingCorrespondenceAcknowledgements } from "@/src/modules/hr/data/get-employee-correspondence";
 import { getMyChangeRequests } from "@/src/modules/hr/data/get-employee-change-requests";
@@ -33,8 +37,9 @@ export const dynamic = "force-dynamic";
 
 /**
  * My Profile Overview (round 4, "every fact once"):
- * 1. Needs attention (letters to acknowledge, expiring items, forfeiture)
- *    and, while joining, what is still needed from them
+ * 1. Getting started for someone new, then Today: what needs them, their next
+ *    leave, newest payslip and holiday, and the four things people come for.
+ *    While joining, what is still needed from them follows
  * 2. For a manager without a Home: approvals and team availability
  * 3. Missing details line, Employment, Personal, Emergency contact,
  *    Identity & statutory
@@ -42,7 +47,7 @@ export const dynamic = "force-dynamic";
  * on Contracts / Payslips; the timeline is on History; "Need help?" and
  * announcements are on the dashboard.
  */
-export default async function MyProfilePage() {
+export default async function MyProfilePage({ searchParams }: { searchParams: Promise<{ start?: string }> }) {
   const capabilities = await requireAuthenticatedCapabilities();
 
   if (!capabilities.can("people.profile.view_own")) {
@@ -56,8 +61,10 @@ export default async function MyProfilePage() {
   }
 
   const employeeId = capabilities.employeeId;
+  const { start } = await searchParams;
+  const mayAskForLeave = capabilities.can("leave.request");
 
-  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving, duty, comments] =
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving, duty, comments, todayFacts, welcome] =
     await Promise.all([
       getEmployeeProfile(employeeId),
       getCachedProfileExtras(employeeId),
@@ -80,6 +87,8 @@ export default async function MyProfilePage() {
             })
           : null,
       ),
+      getSessionOrganizationId().then((id) => (id ? getMyTodayFacts(employeeId, id) : null)),
+      getGettingStarted({ userId: capabilities.userId, employeeId, canAskForLeave: mayAskForLeave, asked: start === "1" }),
     ]);
 
   if (!employee) {
@@ -99,9 +108,20 @@ export default async function MyProfilePage() {
     vacationForfeitureWarning: extras.vacationForfeitureWarning,
   });
 
+  const canAskForLeave = mayAskForLeave && employee.workforceCategory !== "BOARD";
+  const rows = todayFacts ? myTodayRows(todayFacts, attentionItems) : [];
+  const firstName = employee.preferredName?.trim() || employee.firstName;
+
   return (
     <>
-      <MeOverviewAttention items={attentionItems} />
+      {welcome ? <GettingStartedCard data={welcome} firstName={firstName} /> : null}
+      <MyTodayCard
+        // People with a Home are greeted there.
+        title={capabilities.isEmployeeOnly && !welcome ? `${localGreeting()}, ${firstName}` : "Today"}
+        line={`${localDateLabel()} · ${needsYouLine(rows, setUp ? setUp.items.filter((item) => !item.done).length : 0)}`}
+        rows={rows}
+        canAskForLeave={canAskForLeave}
+      />
       {setUp ? <MySetUpCard data={setUp} /> : null}
       {leaving ? <MyLeavingCard data={leaving} /> : null}
       {teamCards ? (

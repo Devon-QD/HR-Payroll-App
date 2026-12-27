@@ -1014,6 +1014,8 @@ model UserHomeLayout {
   /// Which Needs you alerts take turns ({ kinds, withinDays }). Null until the
   /// person chooses: Home then uses the organisation's earlier choice.
   alertRotation Json?
+  /// Getting started on My Profile: the steps looked at, and "skip" once put away.
+  gettingStarted String[] @default([])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

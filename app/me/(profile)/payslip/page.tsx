@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { PayslipExplained } from "@/src/modules/payroll/components/payslip-explained";
 import { PayslipPreviewView } from "@/src/modules/payroll/components/payslip-preview";
 import { getApprovedProjectedTaxYearPosition } from "@/src/modules/payroll/data/get-annual-paye-projections";
 import { getEmployeePayslipPreview } from "@/src/modules/payroll/data/get-employee-payslip-preview";
+import { getPreviousPayslip } from "@/src/modules/payroll/data/get-previous-payslip";
 import { isHandSetPayeWarning } from "@/src/modules/payroll/lib/hand-set-paye";
 import {
   getStoredPayslip,
@@ -67,9 +69,11 @@ export default async function MyPayslipPage({
     ) {
       notFound();
     }
+    const previous = await getPreviousPayslip(posted.id, capabilities.employeeId);
 
     return (
       <PayslipPreviewView
+        explained={<PayslipExplained payslip={posted.payslip} previous={previous} />}
         payslip={posted.payslip}
         meta={posted.meta}
         ytd={posted.ytd}
@@ -149,6 +153,7 @@ export default async function MyPayslipPage({
 
   return (
     <PayslipPreviewView
+      explained={<PayslipExplained payslip={payslip} previous={null} />}
       payslip={payslip}
       meta={meta}
       ytd={ytd}
