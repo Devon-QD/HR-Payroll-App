@@ -59,6 +59,7 @@ test("approvals are explained on one page, and Workflow Studio opens on Quick", 
   await page.goto("/settings/approvals");
   const card = page.getByTestId("approvals-explained");
   await expect(card).toContainText("Who may sign, and who covers for them?", { timeout: SETTLE });
+  await expect(card).toBeVisible({ timeout: SETTLE });
   await shot(page, "approvals");
   await card.getByRole("link", { name: /Change the steps a leave request goes through/ }).click();
   await page.waitForURL(/\/governance\/studio/, { timeout: SETTLE });

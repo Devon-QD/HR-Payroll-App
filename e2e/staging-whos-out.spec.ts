@@ -127,15 +127,23 @@ test("HR names who covers; Who's Out shows it", async ({ page }) => {
 });
 
 test("turning animations off stops the pulse", async ({ browser }) => {
-  // The app's Animations setting decides (account menu: off on this browser), not the device alone.
+  // The app's Animations setting decides (account menu: it follows the person), not the device alone.
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   await signIn(page);
-  await context.addCookies([{ name: "nx-motion", value: "off", url: new URL(page.url()).origin }]);
+  const choose = async (choice: "off" | "default") => {
+    await page.getByRole("button", { name: /^Account menu for/ }).filter({ visible: true }).first().click();
+    const saved = page.waitForResponse((response) => response.request().method() === "POST" && response.ok());
+    await page.getByTestId(`motion-${choice}`).click();
+    await saved;
+    await page.keyboard.press("Escape");
+  };
+  await choose("off");
   await page.goto("/people/leave/calendar");
   const live = page.locator('[data-testid="whos-out-bar"][data-live="true"]').filter({ visible: true });
   await expect(live.first()).toBeVisible();
   expect(await live.first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await choose("default");
   await context.close();
 });
 

@@ -55,6 +55,7 @@ test("the receiver decides who sees it", async ({ page }) => {
   const card = page.getByTestId("my-moments");
   await expect(card).toContainText(NOTE, { timeout: SETTLE });
   await expect(card).toContainText("Only you see this");
+  await expect(card).toBeVisible({ timeout: SETTLE });
   await shot(page, "received");
 
   await page.goto("/me/thanks");
