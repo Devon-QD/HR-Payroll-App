@@ -1,5 +1,58 @@
 [
   {
+    "version": "v0.271.0",
+    "title": "Leave for an event, and leave without a balance",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Leave without a balance.** Untick \"Uses a balance of days\" on a leave type, and people can request it with no days taken from any balance.",
+                "children": []
+              },
+              {
+                "text": "**Leave for an event.** Each leave type has an Events page, for leave given when something happens, such as a death in the family or a court summons. Set who it may concern, the days for each event, how often, when it may start and the document needed.",
+                "children": []
+              },
+              {
+                "text": "**Changes have a start date.** Each change is a new version, and earlier versions are kept. Requests keep what they were sent with.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For staff"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Say what the leave is for, privately.** Where a leave asks for the event, only you, HR and anyone who sends the request for you can see it and its documents, unless HR lets the people deciding see them. The form tells you which.",
+                "children": []
+              },
+              {
+                "text": "**Colleagues see only \"Leave\".** The name of this kind of leave is not shown to them on the calendar, the leave list or Home.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.270.0",
     "title": "Employment profiles for leave",
     "sections": [

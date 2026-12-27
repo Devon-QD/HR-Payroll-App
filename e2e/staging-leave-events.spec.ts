@@ -28,6 +28,17 @@ async function signIn(page: Page, email: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
 }
 
+/** From the dates to "Check your request". */
+async function toReview(page: Page) {
+  const form = page.locator("form").first();
+  const next = form.getByRole("button", { name: "Continue" });
+  await next.click();
+  for (let i = 0; i < 6 && !(await form.getByRole("heading", { name: /check your request/i }).isVisible()); i += 1) {
+    await next.click();
+    await page.waitForTimeout(500);
+  }
+}
+
 const picture = (page: Page, name: string) => page.screenshot({ path: `/out/events-${name}.png`, fullPage: true });
 
 test("leave for an event asks what it is for and keeps it private", async ({ page }) => {
@@ -82,18 +93,14 @@ test("leave for an event asks what it is for and keeps it private", async ({ pag
   await form.getByLabel(/^Private note/).fill("Browser check");
   await expect(form.getByTestId("leave-event-left")).toHaveText("1 of 2 days for this event left after this.");
   await picture(page, "form");
-  await next.click();
-  for (let i = 0; i < 6 && !(await form.getByRole("heading", { name: /check your request/i }).isVisible()); i += 1) {
-    await next.click();
-    await page.waitForTimeout(500);
-  }
+  await toReview(page);
   await expect(form.getByTestId("leave-event-review")).toContainText("Death in the family");
   await picture(page, "review");
   await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
   await expect(page.getByTestId("leave-event-detail")).toContainText("Browser check", { timeout: SETTLE });
   await picture(page, "request");
-  const request = new URL(page.url()).pathname;
+  let request = new URL(page.url()).pathname;
   const number = (await page.getByText(/^LR-\d{8}-\d+$/).first().innerText()).trim();
 
   if (OTHER) {
@@ -109,6 +116,25 @@ test("leave for an event asks what it is for and keeps it private", async ({ pag
     const row = page.locator("main").getByRole("row").filter({ hasText: number, hasNotText: name });
     await expect(row.first()).toContainText("Leave", { timeout: SETTLE });
     await picture(page, "list");
+
+    // Sent back: the employee's form still holds the event, and can be sent again.
+    await page.goto(request);
+    const decision = page.getByTestId("governed-decision");
+    await decision.getByLabel("Comment").fill("Browser test: please check the dates.");
+    await decision.getByRole("button", { name: "Return for correction" }).click();
+    await expect(decision).toHaveCount(0, { timeout: SETTLE });
+    await signIn(page, EMPLOYEE);
+    await page.goto(`/me/leave/new?correct=${request.split("/").pop()}`);
+    await expect(form.getByLabel("Event", { exact: true }).locator("option:checked")).toHaveText("Death in the family", { timeout: SETTLE });
+    await expect(form.getByLabel("Who does it concern?")).toHaveValue("Parent");
+    await expect(form.getByLabel("Date of the event")).toHaveValue(day);
+    await expect(form.getByLabel(/^Private note/)).toHaveValue("Browser check");
+    await picture(page, "correction");
+    await toReview(page);
+    await page.getByRole("button", { name: "Send request" }).click();
+    await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
+    await expect(page.getByTestId("leave-event-detail")).toContainText("Browser check", { timeout: SETTLE });
+    request = new URL(page.url()).pathname;
   }
 
   await signIn(page, EMPLOYEE);
