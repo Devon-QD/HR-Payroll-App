@@ -93,6 +93,61 @@ describe("summary tiles", () => {
   });
 });
 
+describe("layout with real report shapes", () => {
+  const logo = { bytes: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), width: 90, height: 51 };
+  it.each([
+    [[40, 18]],
+    [[10, 40, 18, 18]],
+    [[48, 14, 14]],
+    [[12, 48, 10]],
+    [[24, 24, 24, 24, 24, 24]],
+  ])("puts the logo at the left for columns of %j", async (widths) => {
+    const sheet = (
+      await load(
+        await buildStyledReportXlsx({
+          branding: { organizationName: "Acme", logo, primaryColor: null },
+          tables: [
+            {
+              title: "Report",
+              columns: widths.map((width, i) => ({ header: `H${i}`, key: `k${i}`, width })),
+              rows: [Object.fromEntries(widths.map((width, i) => [`k${i}`, "word ".repeat(width / 5)]))],
+            },
+          ],
+        }),
+      )
+    ).worksheets[0]!;
+    expect(sheet.getImages()[0]!.range.tl.nativeCol).toBeLessThan(2);
+    // The first row belongs to the band: its first column is left white.
+    expect(sheet.getRow(1).getCell(1).fill).toBeUndefined();
+    expect(sheet.getRow(1).getCell(widths.length).fill).toBeDefined();
+  });
+
+  it("says a report's own count once", async () => {
+    const sheet = (
+      await load(
+        await buildStyledReportXlsx({
+          tables: [
+            {
+              title: "Contracts",
+              metadata: [
+                { label: "Window", value: "All" },
+                { label: "Contracts", value: "2" },
+                { label: "Expired", value: "0" },
+              ],
+              columns: ["a", "b", "c"].map((key) => ({ header: key, key, width: 30 })),
+              rows: [{ a: "x" }, { a: "y" }],
+            },
+          ],
+        }),
+      )
+    ).worksheets[0]!;
+    const all = texts(sheet);
+    expect(all).toContain("Expired");
+    expect(all.filter((text) => /Contracts/.test(text))).toEqual(["Contracts", "Contracts"]);
+    expect(all).not.toContain("Records");
+  });
+});
+
 describe("files read back by the app or a bank", () => {
   it("keeps a template's headings on row 1, so the upload still reads them", async () => {
     const workbook = new ExcelJS.Workbook();

@@ -154,19 +154,33 @@ const sheetColumnWidths = (sheet: Worksheet, count: number) =>
 /** About one landscape A4 page at full size; smaller tables are widened to it. */
 const PAGE_WIDTH = 146;
 
+/** Share of the sheet the logo's columns take, so it always stands at the left. */
+const LOGO_SHARE = { least: 0.3, ideal: 0.4, most: 0.46 };
+
 function fillPageWidth(sheet: Worksheet, columnCount: number) {
-  const widths = sheetColumnWidths(sheet, columnCount);
-  const total = widths.reduce((sum, width) => sum + width, 0);
-  const target = columnCount <= 4 ? PAGE_WIDTH * 0.75 : PAGE_WIDTH;
-  if (total >= target) return;
-  if (columnCount === 2 && widths[0]! <= target * 0.45) {
-    // The first column stays under the logo, the second under the title band.
-    sheet.getColumn(1).width = target * 0.45;
-    sheet.getColumn(2).width = target * 0.55;
-    return;
+  const natural = sheetColumnWidths(sheet, columnCount);
+  const sum = (widths: number[]) => widths.reduce((total, width) => total + width, 0);
+  const target = Math.max(
+    sum(natural),
+    columnCount <= 4 ? PAGE_WIDTH * 0.75 : PAGE_WIDTH,
+  );
+  let widths = natural.map((width) => width * (target / sum(natural)));
+
+  // The title band starts where a column starts: with few columns, the first
+  // is sized to leave the logo its place.
+  let left = 0;
+  const hasPlace = widths.slice(0, -1).some((width) => {
+    left += width;
+    return left >= target * LOGO_SHARE.least && left <= target * LOGO_SHARE.most;
+  });
+  if (columnCount > 1 && columnCount <= 4 && !hasPlace) {
+    const first = Math.max(natural[0]!, target * LOGO_SHARE.ideal);
+    const others = natural.slice(1);
+    const scale = Math.max(1, (target - first) / sum(others));
+    widths = [first, ...others.map((width) => width * scale)];
   }
   widths.forEach((width, index) => {
-    sheet.getColumn(index + 1).width = width * (target / total);
+    sheet.getColumn(index + 1).width = width;
   });
 }
 
@@ -190,6 +204,7 @@ function reportTiles(
   hasTotals: boolean,
   subtotalCount: number,
   facts: ReportExportMetadataLine[],
+  countLabel: string | null,
 ): { tiles: CorporateTile[]; usedFacts: number } {
   if (table.rows.length === 0) return { tiles: [], usedFacts: 0 };
 
@@ -217,11 +232,11 @@ function reportTiles(
   }
 
   const count: CorporateTile[] =
-    table.countLabel === null
+    countLabel === null
       ? []
       : [
           {
-            label: table.countLabel ?? "Records",
+            label: countLabel,
             value: table.rows.length,
             numFmt: CORPORATE_TILE_INTEGER_FORMAT,
             optional: true,
@@ -262,7 +277,8 @@ function reportTiles(
       ...count,
       ...shown.map((line) => ({
         label: line.label,
-        value: displayDate(line.value),
+        value: /^\d{1,9}$/.test(line.value) ? Number(line.value) : displayDate(line.value),
+        numFmt: CORPORATE_TILE_INTEGER_FORMAT,
         optional: true,
       })),
     ],
@@ -352,7 +368,16 @@ function appendReportSheet(
 
   const previewLabel = table.previewLabel ?? null;
   const { reference, usedLabels } = reportReference(table);
-  const facts = (table.metadata ?? []).filter((line) => !usedLabels.has(line.label));
+  const given = (table.metadata ?? []).filter((line) => !usedLabels.has(line.label));
+  // A report that names its own count ("Contracts: 17") has it on the count
+  // tile, not beside a second "Records 17".
+  const ownCount =
+    table.countLabel === undefined && table.rows.length > 0
+      ? given.find((line) => line.value === String(table.rows.length))
+      : undefined;
+  const facts = given.filter((line) => line !== ownCount);
+  const countLabel =
+    table.countLabel === undefined ? (ownCount?.label ?? "Records") : table.countLabel;
   if (
     columns.some((column) => column.kind === "money") &&
     !facts.some((fact) => fact.label === "Currency") &&
@@ -371,6 +396,7 @@ function appendReportSheet(
     hasTotals,
     subtotals.length,
     others,
+    countLabel,
   );
   const wording = (line: ReportExportMetadataLine) =>
     `${line.label}: ${displayDate(line.value)}`;
@@ -384,8 +410,8 @@ function appendReportSheet(
     confidentiality: CONFIDENTIALITY,
     subtitle: lead ? wording(lead) : "",
     details: [
-      ...(tiles.length === 0 && table.rows.length > 0 && table.countLabel !== null
-        ? [`${table.rows.length} ${table.rows.length === 1 ? "record" : "records"}`]
+      ...(tiles.length === 0 && table.rows.length > 0 && countLabel !== null
+        ? [`${countLabel}: ${table.rows.length}`]
         : []),
       ...others.slice(usedFacts).map(wording),
       generated,
