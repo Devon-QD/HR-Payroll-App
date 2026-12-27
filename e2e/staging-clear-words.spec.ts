@@ -47,7 +47,7 @@ test("an employee can ask for a change, ask for help and find a how-to", async (
   await expect(page.getByRole("option", { name: /Read your payslip/ })).toBeVisible({ timeout: SETTLE });
   await shot(page, "search-guide");
   await page.getByPlaceholder(/Search people, pages/).fill("surcharge");
-  await page.getByRole("option", { name: /Health Surcharge/ }).first().click();
+  await page.getByRole("group", { name: "What words mean" }).getByRole("option", { name: /Health Surcharge/ }).first().click();
   await page.waitForURL(/\/guides#health-surcharge$/, { timeout: SETTLE });
 });
 

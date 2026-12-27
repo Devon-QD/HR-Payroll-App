@@ -1,5 +1,94 @@
 [
   {
+    "version": "v0.266.0",
+    "title": "Clear words and a calmer pay run",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For everyone"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Request a change** on My Profile opens the form.",
+                "children": []
+              },
+              {
+                "text": "**After asking for leave,** you see who it was sent to. If it is not approved, you see the reason and can ask for other dates.",
+                "children": []
+              },
+              {
+                "text": "**Ask for help** is in the New button.",
+                "children": []
+              },
+              {
+                "text": "**Search finds guides and what words mean.** New guides: reading your payslip, handing in a TD1 and doing your appraisal.",
+                "children": []
+              },
+              {
+                "text": "**Plainer words** in place of setting names and codes.",
+                "children": []
+              },
+              {
+                "text": "**It asks first** before cancelling a joining or leaving process.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The pay run says who does what:** who can approve it, and who can post it. It warns you if calculating would stop you from approving.",
+                "children": []
+              },
+              {
+                "text": "**Less on the page.** Totals, who changed, and downloads and history are one line each until you open them.",
+                "children": []
+              },
+              {
+                "text": "**A review page for the approver,** with the totals, who changed and the problems, and the decision at the bottom.",
+                "children": []
+              },
+              {
+                "text": "**Paying people is Prepare, Send, Match.** After paying at the bank, press I've paid everyone. When the payments show on the statement, press They all match, which also marks the run as matched.",
+                "children": []
+              },
+              {
+                "text": "**It asks first** before releasing payslips.",
+                "children": []
+              },
+              {
+                "text": "**A closed run says the month is done** and thanks the people who did it.",
+                "children": []
+              },
+              {
+                "text": "**Opening the First Citizens page no longer prepares payments.**",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "No pay sum or approval rule is changed, and no existing record is changed."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.265.0",
     "title": "Payslips without email",
     "sections": [
