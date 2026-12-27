@@ -10,6 +10,8 @@ const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 const SETTLE = 30_000;
+// The staging copy scrubs "Administrator" out of names.
+const OLD_ROLE = /^Super (Administrator|User)$/;
 
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
@@ -32,9 +34,9 @@ test("the Roles tab explains ten roles and folds the old ones away", async ({ pa
     await expect(page.locator(`[data-role-code="${code}"]`)).toHaveCount(0);
   }
   const old = page.locator("details").filter({ hasText: /Old roles \(\d+\)/ });
-  await expect(old.getByRole("link", { name: "Super Administrator" })).toBeHidden();
+  await expect(old.getByRole("link", { name: OLD_ROLE })).toBeHidden();
   await old.locator("summary").click();
-  await expect(old.getByRole("link", { name: "Super Administrator" })).toBeVisible();
+  await expect(old.getByRole("link", { name: OLD_ROLE })).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/simple-roles.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
@@ -54,7 +56,7 @@ test("a role is explained, given, works, and is removed again", async ({ browser
 
   const form = admin.locator("form#assign-role").filter({ visible: true }).first();
   const role = form.getByLabel("Role", { exact: true });
-  await expect(role.locator("option", { hasText: /Super Administrator|Department Head|Intake Clerk|Supervisor/ })).toHaveCount(0);
+  await expect(role.locator("option", { hasText: /Super (Administrator|User)|Department Head|Intake Clerk|Supervisor/ })).toHaveCount(0);
   await expect(async () => {
     await role.selectOption({ label: "Auditor" });
     await expect(form.getByText("Cannot do")).toBeVisible({ timeout: 2_000 });
