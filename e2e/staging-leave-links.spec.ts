@@ -29,10 +29,16 @@ async function signIn(page: Page, email: string) {
 }
 
 const picture = (page: Page, name: string) => page.screenshot({ path: `/out/links-${name}.png`, fullPage: true });
-const daysOn = async (page: Page, name: RegExp) => {
-  const text = await page.locator("form").first().getByRole("button", { name }).innerText();
-  return Number(/([\d.]+) days? left/.exec(text)?.[1]);
-};
+/** Vacation left, in the leave year of that day, after one day of this leave. */
+async function leftAfterOneDay(page: Page, name: string, day: string) {
+  await page.goto("/me/leave/new");
+  const form = page.locator("form").first();
+  await form.getByRole("button", { name: new RegExp(name) }).click({ timeout: SETTLE });
+  await form.getByLabel("First day").fill(day);
+  await form.getByLabel("Last day").fill(day);
+  await expect(form.getByTestId("leave-days-result")).toContainText("1 calendar day");
+  return Number(/([\d.]+) days? left/.exec(await form.getByTestId("leave-linked-days").innerText())?.[1]);
+}
 
 test("leave that shares vacation's days takes them from vacation, and gives them back", async ({ page }) => {
   const errors: string[] = [];
@@ -47,13 +53,13 @@ test("leave that shares vacation's days takes them from vacation, and gives them
   await page.locator('[name="category"]').selectOption("OTHER");
   const link = page.getByTestId("leave-balance-link");
   await link.getByLabel(/It has no days of its own/).check();
-  await link.getByLabel("The other leave").selectOption({ label: "Vacation Leave" });
+  await link.getByLabel("The other leave", { exact: true }).selectOption({ label: "Vacation Leave" });
   await page.getByTestId("leave-day-count").getByLabel(/^Calendar days/).check();
   const save = page.getByRole("button", { name: /^(Create|Save|Add)/ }).last();
   // Its own balance is still ticked: refused in plain words, and nothing typed is lost.
   await save.click();
   await expect(link.getByRole("alert")).toContainText("Untick", { timeout: SETTLE });
-  await expect(link.getByLabel("The other leave").locator("option:checked")).toHaveText("Vacation Leave");
+  await expect(link.getByLabel("The other leave", { exact: true }).locator("option:checked")).toHaveText("Vacation Leave");
   await picture(page, "settings");
   await page.getByLabel("Uses a balance of days").uncheck();
   await save.click();
@@ -63,11 +69,13 @@ test("leave that shares vacation's days takes them from vacation, and gives them
   const settings = new URL(page.url()).pathname;
 
   await signIn(page, EMPLOYEE);
+  // The leave falls in a later leave year, so that year's days are compared.
+  const later = week(WEEKS_AHEAD + 1).from;
+  const before = await leftAfterOneDay(page, name, later);
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
   const card = form.getByRole("button", { name: new RegExp(name) });
   await expect(card).toContainText("left", { timeout: SETTLE });
-  const before = await daysOn(page, new RegExp(name));
   await card.click();
   // Friday to Sunday: three calendar days, one of them worked.
   const friday = week(WEEKS_AHEAD).to;
@@ -88,17 +96,13 @@ test("leave that shares vacation's days takes them from vacation, and gives them
   await page.getByRole("button", { name: "Send request" }).click();
   await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
   const request = new URL(page.url()).pathname;
-  await page.goto("/me/leave/new");
-  await expect(card).toContainText("left", { timeout: SETTLE });
-  expect(await daysOn(page, new RegExp(name)), "three days held").toBe(before - 3);
+  expect(await leftAfterOneDay(page, name, later), "three days held").toBe(before - 3);
 
   await page.goto(request);
   await page.getByText("Withdraw request").first().click();
   await page.getByRole("button", { name: "Withdraw", exact: true }).click();
   await expect(page.getByText(/Withdrawn/).first()).toBeVisible({ timeout: SETTLE });
-  await page.goto("/me/leave/new");
-  await expect(card).toContainText("left", { timeout: SETTLE });
-  expect(await daysOn(page, new RegExp(name)), "and given back").toBe(before);
+  expect(await leftAfterOneDay(page, name, later), "and given back").toBe(before);
 
   await signIn(page, ADMIN);
   await page.goto(`${settings}/edit`);
